@@ -1,0 +1,1136 @@
+Rank refinement — held results
+Run 84b05bf86be40271, topic rank-refinement, slot 3. Registered in ledger #1502, locked #1556.
+The weight-only estimator is refine.estimate. The code, derivation and limits are in method.md.
+Unless specified, ratios compare corrected MSE to iid risk. The two numbers in each pair follow σ = .002, .004.
+
+M passed. Pooled full-cap and individual-spend upper 95% limits were below 1 at n=256 and 4/4 small
+levels at both noises (target 3/4). They were below 1 at all 9 levels even with the pooled 36-way
+Bonferroni sensitivity. ARC .002 passed at n=256 and 3/4 small levels (target 2/4).
+At the 230.4M cap the pooled ratios were .187 [.163,.213], .164 [.144,.186]. On actual spend
+they were .139 [.121,.158], .123 [.107,.139]. The full-cap ratios were .306 and .188 on ARC,
+.174 and .160 on the other five. The four small levels averaged .355 and .391 pooled, with
+paired differences from the old rule of −.018 [−.047,.011] and −.006 [−.040,.028].
+
+C passed. The n=256 upper limits were below .65 and the paired full-cap differences favored refinement
+over both the unchanged control (5.783, 5.277) and staggered conditional points (.344, .298).
+Same-grid integration minus stagger was −.157 [−.194,−.122] and −.134 [−.167,−.104]. Thus
+the outer rule alone already helps. Exact interval integration improves it further. The family
+lattice scored .332 and .289. Its difference from refinement on ARC alone is inconclusive.
+Removing pair calibration left .187 and .167. Varying the full assignments gave n=256 means
+of .244 and .271 across eight alternatives on the smaller panel. The chosen result has layout risk.
+Freezing gates, considering just three outputs or only integrating exactly at the final slot failed.
+At n=256 the corrected within-family ratios over 720 families were .298 and .330 for refinement,
+.493 and .510 for stagger and .617 and .548 for lattice, conditional on 8 copies per base.
+
+D met both point thresholds, with weak evidence for the precise .002 threshold. The old forecast
+was high by .002785 and .003183. Replacing fifth and lower ranks alone removed .505 [.493,.518]
+and .570 [.554,.586] of absolute pooled bias. Replacing the upper coordinates alone removed .607
+and .530. Replacing both removed .891 and .935. The refined estimator removed .983 and .982.
+The forward interventions also change how marginal nodes couple. Mapping back onto the old support
+while retaining the new layout weights increased predictions by .001341 and .001758 for the lower
+ranks and .000663 and .000610 for the upper ranks. The signed effects for the slot rule alone were
++.000001 and −.000034. With all changes, .001956 and .002344, the first missed the exploratory
+>.002 prediction. The old lower simplex preserved two moments in uniform coordinates. With the
+exact fifth rank, it puts .00855 mass on a minimum below −2 versus .20557, and gives the bottom
+five a second moment of .87814 versus 1. Replacing just the minimum had a much larger effect than
+replacing the largest of those five. Extending the high endpoint alone had negligible impact.
+The evidence supports a joint magnitude and coupling defect. The lower tail is a major part.
+
+Persistent error
+The squared pooled bias alone cost 5.248 and 4.822 iid risks at n=256, about 91% of the old
+corrected MSE at each noise. With fixed nonzero bias, this term grows linearly in the iid count.
+Exhausting 91,445,760 combinations of the old ideal product on the clean example gave .9541863653
+versus reference .9530689716. The +.0011174 error cleared the exploratory +.0005 threshold even
+allowing arbitrary continuation above 4. Applying both the worst-case tail bound and a two-sided
+exact binomial 95% reference interval gave [+.000913,+.001322] for the bias. This isolates a support floor on this clean model.
+The old n=256 forecast .95504736 was higher still. The new one was .95283914.
+
+Accounting and timing
+Integrate all three true-label intervals on each line. Charge 24,000 once plus 650 per line, then
+count the sparse projections, interval arithmetic and CDFs. Raw per-model counts and interventions
+are in the attached arrays. No stops or cap overruns for the new rule or unchanged estimator.
+At n=256 mean new charge was 178.13M and 177.73M. Sparse iid at full cap gave .275 and .242.
+Separate dense and doubled-outer repricings still fit. Combining both would overrun some caps.
+Advice comprises fixed code, one design seed and network-independent transforms. Layout selection
+used 64 geometric candidates and took about 6 CPU s. Strategy development used archived networks and
+references. Each estimate reads only W and budget. Compilation, cached geometry and wall are separate.
+Warm n=256 means over 30 models were 46.84 ms new, 68.47 old, 22.64 fresh iid, 11.60 reused iid,
+9.44 cached lattice and 58.38 stagger. New geometry cost 27.46 ms and 4,167,688 bytes at n=256.
+The matched-grid old and new kernels agreed on root counts and within the stated tail bound.
+On a repeat benchmark, 2× fresh iid or 4× reused iid consumed about the same warm time as the new
+estimator. Lattice at 4× the cap took less mean wall and had lower point MSE on the common subset.
+There is no general wall-time lead. Estimates depend on cache state, hardware and batch size.
+
+Failures, further checks and scope
+ARC at n=4, .002 scored 1.130 [.955,1.317], with signed bias −.007367. On the clean ARC example
+the same level missed by −1.268 iid SD. The post hoc audit ranked the layout 61st of 64 at n=4 on
+noisy ARC .002. Six failed to beat iid there and none failed pooled. Slots 9 and 10 contributed about 79.5%
+of the corrected ARC loss. Swapping the earlier gap assignment alone gave a mean .265 over eight
+alternatives. No selection changed. At .004, s2 at n=1 scored .983 [.772,1.207]. Sparse iid at the
+full n=1 cap overlaps parity pooled at .004. The secant control overran 52 and 571 noisy budgets.
+The first synthetic score dry run failed on an axis permutation in the alternate-layout table.
+This was fixed before reference evaluation. Every model and prespecified level was retained.
+The post hoc slot share above corrects an interim ledger addition error. See the raw terms below.
+
+Exploratory extension on 12 copies per base and noise passed at n=512,1024,2048. At 1.8432B the
+original 2^22 reference gave .192 and .263 versus old 21.807 and 26.897. Subtracting reference
+noise accounts for .153 ratio units there. A second uncollapsed reference, combined for 2^23
+per model, gave .219 [.136,.317] and .194 [.114,.283] versus old 22.467 and 26.745.
+CIs condition on these six bases and the chosen design. The consistency argument in method.md
+applies to the ideal real-arithmetic rule. It gives no iid dominance or cumulative loss guarantee.
+A stronger transfer test would freeze this rule on independently trained, unseen M16,10 models
+and compare both arithmetic and wall budgets, with timing for cold and amortized geometry.
+
+
+=== Inputs and protocol ===
+Rank refinement 84b05bf86be40271, slot 3
+M16,10 biasless ReLU. Standard Gaussian independent inputs, position of the second largest. First logit index on ties. All probabilities float64.
+Starting HEAD 03d55fc988821bb55cb83d49b7e058bf56692a05. Baseline rank-elimination #1495 commit dcfc389c82b806cca71e2a63055c2959d7f1d622.
+Core freeze f800a2a86f85562ca6b1997f17f43cfa17a67e3a. Main predictions cf9f507b483c913425a46c1f56b35bb4e6b01535.
+Python 3.12.16 NumPy 2.5.5 SciPy 1.18.1 Torch 2.11.0+cu128 x86_64
+CUDA_VISIBLE_DEVICES '' OMP_NUM_THREADS 2 OPENBLAS_NUM_THREADS 1
+models.npz SHA256 9adb82451deb9eb8e505f2d528055e555e3ca6355f21f8653c62c06a413aedf7
+0 example f8d3dc132faf534307ece33a56b9b3d8238975e4d7e59936ab2c5304c7fd2622
+1 s0 e91e0818438c27f7128023f4b9652404921645b703995eb2576dd599ac565e4b
+2 s1 a5e1eed5d90f0ed00ac40280e83a052b4e4b9f84c6c6eb423b764446fc916a25
+3 s2 ca5362c9dd6cca257a52a0d2de40110154fe4ce49a39e4dad1c1482395cb6b58
+4 s3 4a4ffc6ef06409ab3197264191227dfd54b380e5c64a461a23fe56c6c1ffefaa
+5 s4 46b37a938383ab12349268da0a918a888eb647a56d07023e1edd007f20137e0d
+Forecast arrays store SHA256 of each W in Wi,Wh,Wo order, float64 C contiguous. Layout index 2152021 via geometric criterion only. No truth values used by the estimator.
+PCG64 panel order g=0,1 sigma=.002,.004 each b=0..5 above, j=0..95 per b from az.model.noisy(2140000+10*g+b). Clean g=2 six once at end.
+Reference FP64 2^22 noisy or 2^24 clean in two independent halves [2141000,g,b,j,half], standard_normal((10,32768)) blocks.
+Four direct iid controls [2142000,g,b,j,r], all budgets nested within r. Sparse audit [2144200,g,b,j], 8192. Stagger [2144000,n].
+Other assignments 2144100..07 first 8/base and clean. Forward factor assignments 2150000..01, H intervention 8. Timing 2144250..52 and 2144400. Bootstrap 2143000/2144300/2144500. Independent rerating 2144600/2144700. Wall stress 2144800..04.
+Primary, reverse coarsening and extension forecasts committed before generating any held truth. Forensics, direct wall stress and limiting support are post hoc. Fixed bases reused for development. No exclusions.
+Corrected loss (p−r)^2−v/N, v=Nr(1−r)/(N−1), N reference count. Ratio mean loss / mean v/floor(C/2880). Full cap or actual per-copy charge.
+Raw outputs in forecast.npz, coarse.npz, extension.npz, observed.npz, repeat.npz, timing.npz, cross.npz, forensics.npz, wall.npz and limit.npz. scores.csv has per-base CIs, charges and biases. See method.md and study.py for schemas.
+Reproduce from checkout root with bash runs/84b05bf86be40271/run.sh or add quick to audit.
+Outer rule schedule DFDFZFD then FDZY12345P cyclically, power 4/3, assignment generator default_rng(2152021).
+Layout search 2152000..2152063. Old estimator fixed historical seed 2098213. Model development from archived 2087400+10*g+b noisy panels.
+model name	: AMD Ryzen 7 7800X3D 8-Core Processor
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+Frozen estimator and study SHA256
+32c631ff70306ef01e49688ee15fbe10d4f2f2fc2bf9c3667862ab3a096ed04c  runs/84b05bf86be40271/refine.py
+fd73391031f2e1c9cf2f0d6cf42ce25238d85865e7c656dec72d20222de948dd  runs/84b05bf86be40271/sweep.cpp
+e9be861b35b2252f2a1b037a2368405357114f520615af2f8fc795b4c6d4e6a2  runs/84b05bf86be40271/sweep.py
+d32d5bb71da5d11cfc28ee6d25b03ab136570923c4c4e5b6d8d43eee3e40008f  runs/84b05bf86be40271/study.py
+63ec7b4eb32b0db3a8241d622ebb6b3863f8e571d15206205b0ec1708d5bce24  runs/84b05bf86be40271/controls.py
+578b80bf13182794eb82f7a22ccc01e2b44a489805bb6bc0b9d4fa2d93b14ced  runs/84b05bf86be40271/diagnose.py
+da75b59ff84e527ab5a72e9d9a7959223b18a353862f47601014968357b1e894  runs/84b05bf86be40271/layout.py
+
+=== Development only, first eight archived copies per base and noise ===
+old        bias x1e3 (calibrated and raw) [[2.8278, 2.9443], [3.0983, 3.3734]] MSE/iid [[5.654, 6.225], [5.15, 6.018]]
+L          bias x1e3 (calibrated and raw) [[1.4077, 1.5288], [1.4361, 1.7128]] MSE/iid [[1.605, 1.932], [1.484, 1.871]]
+Y          bias x1e3 (calibrated and raw) [[2.8251, 2.9443], [3.0496, 3.3257]] MSE/iid [[5.738, 6.312], [5.013, 5.884]]
+YL         bias x1e3 (calibrated and raw) [[1.3708, 1.4921], [1.3758, 1.6528]] MSE/iid [[1.586, 1.882], [1.352, 1.787]]
+F          bias x1e3 (calibrated and raw) [[2.0763, 2.1916], [2.283, 2.5543]] MSE/iid [[3.216, 3.572], [2.948, 3.649]]
+D          bias x1e3 (calibrated and raw) [[1.9628, 1.9817], [2.2866, 2.267]] MSE/iid [[2.805, 2.832], [2.975, 2.939]]
+Z          bias x1e3 (calibrated and raw) [[2.1512, 2.1932], [2.137, 2.4165]] MSE/iid [[3.991, 4.398], [2.955, 3.724]]
+FDZ        bias x1e3 (calibrated and raw) [[1.2768, 1.192], [1.4595, 1.3567]] MSE/iid [[1.872, 1.74], [1.964, 1.844]]
+P          bias x1e3 (calibrated and raw) [[2.7074, 2.834], [2.9647, 3.2416]] MSE/iid [[5.211, 5.788], [4.665, 5.668]]
+FDZYL      bias x1e3 (calibrated and raw) [[-0.1708, -0.2509], [-0.3298, -0.4259]] MSE/iid [[0.416, 0.523], [0.532, 0.632]]
+FDZYLP     bias x1e3 (calibrated and raw) [[-0.1877, -0.2704], [-0.2714, -0.3711]] MSE/iid [[0.364, 0.427], [0.522, 0.57]]
+H          bias x1e3 (calibrated and raw) [[2.8278, 2.9443], [3.0983, 3.3734]] MSE/iid [[5.654, 6.225], [5.15, 6.018]]
+
+=== Network-independent assignment criterion ===
+True marginal Gaussian near-tie masses [(0.05, (np.float64(0.0748125581307032), np.float64(0.1204827377675064))), (0.2, (np.float64(0.2745560999711072), np.float64(0.4115156273121192))), (0.5, (np.float64(0.5738489487353804), np.float64(0.7559991885609347)))]
+Designs range(2152000, 2152064) dimensions (64, 9, 8, 4) order [2152021 2152030 2152033 2152039 2152061 2152051 2152016 2152026 2152054
+ 2152062 2152036 2152027 2152024 2152048 2152049 2152034 2152000 2152053
+ 2152005 2152013 2152002 2152058 2152043 2152045 2152001 2152031 2152015
+ 2152011 2152009 2152046 2152028 2152025 2152060 2152012 2152041 2152057
+ 2152022 2152035 2152007 2152006 2152023 2152042 2152010 2152059 2152063
+ 2152044 2152014 2152029 2152019 2152056 2152037 2152040 2152017 2152038
+ 2152018 2152032 2152052 2152008 2152004 2152020 2152055 2152050 2152003
+ 2152047]
+2152021 1.09665 per-budget [0.902 0.968 0.997 0.76  0.831 0.913 0.815 1.041 0.77 ]
+2152030 1.10144 per-budget [0.822 0.94  0.803 0.806 1.    1.059 0.804 0.981 0.791]
+2152033 1.11565 per-budget [0.927 0.836 1.047 1.045 1.031 0.815 0.789 0.811 0.855]
+2152039 1.13121 per-budget [0.704 1.065 0.872 0.996 0.896 1.141 1.036 0.755 0.662]
+2152061 1.14 per-budget [0.75  0.829 0.74  1.088 0.812 1.034 0.736 1.161 1.022]
+CPU 5.962441951
+Selected 2152021
+
+=== Preflight checks and controls ===
+Cubic marginals, coarse cells, placements, spacings, answer masses and tail bounds OK. Max beta error 1.4432899320127035e-15
+n 1 endpoint lines 660 max error 3.7492231541591536e-13 terminal counters exact 216
+n 256 endpoint lines 576 max error 1.2237433288930788e-13 terminal counters exact 162
+Zero network, non-dyadic levels, gauge max error 2.020605904817785e-14 intentional stop lines (np.int64(1), 110)
+CPU 2.580896801
+example sparse cost mean 1788.8075561523438
+s0 sparse cost mean 2096.0835571289062
+s1 sparse cost mean 1902.1900024414062
+s2 sparse cost mean 1798.9140014648438
+s3 sparse cost mean 1968.4995727539062
+s4 sparse cost mean 2049.5822143554688
+Predictions, second largest and order tags matched Torch and NumPy 196608
+reference [1048576  644713] wall/CPU 0.3383209230087232 0.33737709800000015
+draw 644713 wall/CPU 0.30307846100186 0.30008755499999973
+reference [1048576  644713] wall/CPU 0.3294224629935343 0.3283079759999996
+draw 644713 wall/CPU 0.32949154402012937 0.32856474700000016
+example 1 qmc 0.911111 GL and stagger [(0.94623, 0.981, 0.00786), (0.943942, 0.981, 0.01046)]
+example 8 qmc 0.9375 GL and stagger [(0.943453, 0.957, 0.02826), (0.933751, 0.957, 0.02418)]
+example 256 qmc 0.932361 GL and stagger [(0.943064, 0.953, 0.06123), (0.931948, 0.953, 0.05893)]
+s0 1 qmc 0.840741 GL and stagger [(0.844361, 0.981, 0.01347), (0.827759, 0.981, 0.01227)]
+s0 8 qmc 0.834028 GL and stagger [(0.855054, 0.957, 0.02386), (0.841624, 0.957, 0.02268)]
+s0 256 qmc 0.835542 GL and stagger [(0.84453, 0.953, 0.06511), (0.837472, 0.953, 0.05682)]
+s1 1 qmc 0.825926 GL and stagger [(0.771427, 0.981, 0.01365), (0.76835, 0.981, 0.00948)]
+s1 8 qmc 0.816667 GL and stagger [(0.827852, 0.957, 0.01824), (0.808826, 0.957, 0.01924)]
+s1 256 qmc 0.811639 GL and stagger [(0.820596, 0.953, 0.05298), (0.810531, 0.953, 0.03993)]
+s2 1 qmc 0.940741 GL and stagger [(0.931098, 0.981, 0.00825), (0.922017, 0.981, 0.0081)]
+s2 8 qmc 0.927778 GL and stagger [(0.940509, 0.957, 0.01928), (0.936298, 0.957, 0.01825)]
+s2 256 qmc 0.932153 GL and stagger [(0.940562, 0.953, 0.06503), (0.93231, 0.953, 0.05285)]
+s3 1 qmc 0.911111 GL and stagger [(0.907951, 0.981, 0.01056), (0.903559, 0.981, 0.01165)]
+s3 8 qmc 0.89375 GL and stagger [(0.9152, 0.957, 0.0202), (0.906764, 0.957, 0.02143)]
+s3 256 qmc 0.903972 GL and stagger [(0.913599, 0.953, 0.06464), (0.903642, 0.953, 0.05218)]
+s4 1 qmc 0.82963 GL and stagger [(0.817759, 0.981, 0.01327), (0.812297, 0.981, 0.01227)]
+s4 8 qmc 0.806944 GL and stagger [(0.826022, 0.957, 0.02251), (0.818237, 0.957, 0.02358)]
+s4 256 qmc 0.811306 GL and stagger [(0.82148, 0.953, 0.06367), (0.811914, 0.953, 0.05291)]
+Torch: QMC and small point controls matched. CPU 3.695174442
+
+=== Development pilot, complete scheduling path and throughput ===
+Shapes [('model', ()), ('forecast', (9, 11, 2)), ('counters', (9, 11)), ('role', (2, 6, 24)), ('changes', (13, 2)), ('family', (6, 720)), ('layout', (8, 3, 2))]
+Dev example ('exact', 'old', 'lattice', 'stagger', 'gauss', 'plain', 'oldplain', 'three', 'frozen', 'terminal', 'secant')
+[[0.920491 0.914369 0.937037 0.926594 0.935385 0.921547 0.91248  0.925218
+  0.579946 0.916074 0.920515]
+ [0.926342 0.92637  0.907407 0.930502 0.936569 0.930605 0.931407 0.937059
+  0.595661 0.918958 0.913806]
+ [0.916245 0.919353 0.915278 0.917925 0.925787 0.91705  0.918862 0.929963
+  0.600329 0.908003 0.914647]
+ [0.921697 0.921226 0.925    0.923276 0.934166 0.921923 0.920883 0.933857
+  0.584848 0.914869 0.923159]
+ [0.921554 0.918531 0.92338  0.920003 0.933172 0.921446 0.918296 0.930746
+  0.593475 0.914664      nan]
+ [0.918278 0.922988 0.921644 0.918385 0.929115 0.918251 0.9229   0.930656
+  0.586509 0.911068      nan]
+ [0.922663 0.921123 0.921111 0.923029 0.934364 0.922652 0.921833 0.932196
+  0.593475 0.915205      nan]
+ [0.920026 0.922063 0.920777 0.92092  0.931866 0.920054 0.921839 0.931014
+  0.590635 0.912669      nan]
+ [0.921007 0.922842 0.921333 0.921555 0.933332 0.921029 0.923093 0.931581
+  0.591538 0.913791      nan]]
+cost/cap [[0.855 0.882 0.9   0.981 0.981 0.855 0.882 0.791 0.446 0.789 0.848]
+ [0.845 0.888 0.9   0.967 0.967 0.845 0.888 0.78  0.433 0.779 0.821]
+ [0.85  0.874 0.6   0.96  0.96  0.85  0.874 0.785 0.427 0.771 0.785]
+ [0.841 0.869 0.6   0.957 0.957 0.841 0.869 0.776 0.424 0.768 0.751]
+ [0.842 0.866 0.9   0.955 0.955 0.842 0.866 0.777 0.422 0.766 0.   ]
+ [0.845 0.871 0.9   0.954 0.954 0.845 0.871 0.78  0.421 0.765 0.   ]
+ [0.844 0.869 0.938 0.954 0.954 0.844 0.869 0.779 0.421 0.765 0.   ]
+ [0.844 0.87  0.919 0.954 0.954 0.844 0.87  0.779 0.421 0.765 0.   ]
+ [0.846 0.87  0.938 0.953 0.953 0.846 0.87  0.781 0.42  0.765 0.   ]]
+Dev six forecast j 0 wall 10.652 CPU 20.413
+Dev six forecast j 8 wall 6.949 CPU 13.037
+Dev six forecast j 24 wall 4.462 CPU 8.633
+Two dev half references [4028357 3739215] wall 0.69 CPU 1.351
+Two dev half references [4028357 3739215] wall 0.698 CPU 1.379
+trial CPU 51.142 wall 31.321
+
+=== Held forecast batches and pin ===
+forecast 0 example 96 2a2a13e67a2048dfd1c962f5c950a279924e16a76d3f88d5af55a77c51d9afa1 CPU 149.76
+forecast 0 s0 96 3aaaa7a60b9328efb8a3133d033a56d547d8d4b395dac153316369622ed58fee CPU 115.54
+forecast 0 s1 96 58d8a00641cdec6db9dc871ddd3a11e73e0af13df42ad7d2b0302822c34570e8 CPU 121.24
+forecast CPU 388.845 wall 201.048
+forecast 0 s2 96 357760361546ba863a150f6c5a044feae797c19de1350cf3c1ddbc50ab6646d9 CPU 142.71
+forecast 0 s3 96 aa7b983898384ff0d8064bbddf3b67ca78057a45b3b7f689ee3180c36ec1ac50 CPU 127.77
+forecast 0 s4 96 a1eb0fa8732c9385e9e8bd0f0e60b4ff160a4776be0480976041e7c66b1e188c CPU 115.44
+forecast CPU 388.696 wall 200.491
+forecast 1 example 96 c9b7e34be10dcb5b5b8e30757969da80738812b8d1635c3d7f2fa7cfd2682052 CPU 143.21
+forecast 1 s0 96 a253d0217a13ca8d3625ff4621901311b64fac69c569de5b96f4eb5ad9bd3598 CPU 119.12
+forecast 1 s1 96 527376844267834aa9b9c433f7d7031d41041ca34a266b3dc7ccc8b58170ffa2 CPU 107.47
+forecast CPU 372.478 wall 191.783
+forecast 1 s2 96 2e54d67126776f2c9a5709aca72fbab2c0243d288c2e686ca68566dadbe1bfda CPU 116.07
+forecast 1 s3 96 dd5a36987d9f3a42b7087a164a56f996229a63fc8355ea4cab53cfa392323816 CPU 107.53
+forecast 1 s4 96 11467820d86acff010eaf9ed986c587c9ec059dc11b18b9023b6238c44e196c7 CPU 81.56
+forecast CPU 307.646 wall 158.073
+forecast 2 example 1 4ead033cd50cb8bd4706b5e9046edf8722a107a9bfbc1e7dde96badf3049137a CPU 3.23
+forecast 2 s0 1 351a6b91e6082a4af542f11ff0a2bad9d22820d48ccd0667e6d36b81b26d5f2f CPU 2.12
+forecast 2 s1 1 fef677777a0dbbfb28e84f3777e7a7f526eb9f7586d0fa15a0b33906499cbc89 CPU 2.22
+forecast 2 s2 1 cfa35a313e23dcc02fe717c5497a1a2ee9e10147d75504dd45c785efcd28b09e CPU 2.79
+forecast 2 s3 1 be39cc358bd04257ba4d51980b42e804cc9c0a8435348e2e548c584854537edb CPU 2.86
+forecast 2 s4 1 822d8a9db9740afb71bcf797fe9ac4987d23eff70267258cea8d97b89aec0622 CPU 2.52
+forecast CPU 17.649 wall 18.945
+forecast SHA 680050c56de0fed32165edfb4c02e9cfc993f4f60449bf93dada70a3375c2dde shapes {'model': (1158,), 'forecast': (1158, 9, 11, 2), 'counters': (1158, 9, 11), 'role': (1158, 2, 6, 24), 'changes': (1158, 13, 2), 'family': (102, 6, 720), 'layout': (102, 8, 3, 2)}
+Stops exact,old 0 0
+Max cost/cap {'exact': 0.87686, 'old': 0.94304, 'lattice': 0.9375, 'stagger': 0.98074, 'gauss': 0.98074, 'plain': 0.87686, 'oldplain': 0.94304, 'three': 0.80369, 'frozen': 0.50059, 'terminal': 0.88195, 'secant': 1.21719}
+Mean forecast by group [[0.85287525 0.85323785 0.85577391 0.85837196 0.85686077 0.85541425
+  0.85664291 0.85605309 0.85650931]
+ [0.76190219 0.76507109 0.76753862 0.76860578 0.76857922 0.76689129
+  0.76809375 0.76749907 0.76804813]]
+collect CPU 1.45 wall 0.386
+
+=== Reverse coarsening pilot and pin ===
+Max unchanged coordinate and coefficient error 2.220446049250313e-14 2.710505431213761e-20
+Analytic marginal checks independent of W. True law vs replacing the five lowest CDFs by old corners.
+Pr(min < -1.5) true 0.49914295 projected 0.61606391
+Pr(min < -2.0) true 0.20556896 projected 0.0085504391
+Pr(min < -2.5) true 0.060389879 projected 6.5475048e-06
+Pr(min < -3.0) true 0.013417275 projected 8.1541557e-10
+Jacobi 128 moments of a random bottom-five value E[X],E[X²] true and projected [-0.73892027  1.         -0.71424602  0.8781375 ]
+Jacobi 512 moments of a random bottom-five value E[X],E[X²] true and projected [-0.73892027  1.         -0.71424602  0.8781375 ]
+Negative S,T,U true [0.01074219 0.0546875  0.171875  ] old independent product [np.float64(0.010391069754330389), np.float64(0.060028692108062755), np.float64(0.1614583448049646)]
+Smallest normalized earlier gap, Pr(smaller) 0.006267140709012797 0.012495004365358997
+Dev [(np.float64(0.9039680965047723), np.float64(0.9039905019068962)), (np.float64(0.9036284845123816), np.float64(0.9036143644619391)), (np.float64(0.9045067860551987), np.float64(0.9045269224350407)), (np.float64(0.9039721781678531), np.float64(0.903993845000669)), (np.float64(0.9049815308118522), np.float64(0.9050029149295788)), (np.float64(0.9045121902797866), np.float64(0.9045348654091944)), (np.float64(0.9042532563574459), np.float64(0.9042409800922429)), (np.float64(0.9049118885245472), np.float64(0.9049337043962091)), (np.float64(0.9052731529589555), np.float64(0.9052620024711395)), (np.float64(0.9055047372040258), np.float64(0.9054952732906623))]
+CPU 2.057224871
+2152021 CPU 43.652
+2144100 CPU 84.867
+2144101 CPU 126.102
+2144102 CPU 166.439
+Coarsening SHA fa5c08b84310eb3b0b9ed870ef5b8f73bf08d2aec99cff808d431d77452ea318
+CPU 166.442451389
+
+=== Exploratory extension pilot and pin ===
+n=512,1024,2048 1 avg CPU 2.168
+Stops [[0 0]
+ [0 0]
+ [0 0]] max ratio [[0.84175712 0.85859051 0.984375  ]
+ [0.84326962 0.85837786 0.984375  ]
+ [0.84392384 0.85792075 0.98554688]]
+[[[8.16316811e-01 3.87881680e+08 8.17845870e-01 3.95638505e+08
+   8.16931217e-01 4.53600000e+08 1.00000000e+00 1.00000000e+00]
+  [8.17125401e-01 7.77157283e+08 8.18288250e-01 7.91081036e+08
+   8.16590608e-01 9.07200000e+08 1.00000000e+00 1.00000000e+00]
+  [8.16519828e-01 1.55552042e+09 8.19437974e-01 1.58131954e+09
+   8.16830163e-01 1.81656000e+09 1.00000000e+00 1.00000000e+00]]]
+CPU 4.428220809
+extension 24 CPU 43.937423787
+extension 48 CPU 83.601866605
+extension 72 CPU 121.44416819
+extension 96 CPU 161.63625663
+extension 120 CPU 199.456946183
+extension 144 CPU 235.873817612
+n=512,1024,2048 150 avg CPU 1.615
+Stops [[0 0]
+ [0 0]
+ [0 0]] max ratio [[0.85753279 0.87649505 0.984375  ]
+ [0.85838967 0.8763092  0.984375  ]
+ [0.85939384 0.87566621 0.98554688]]
+Extension digest 455e6fcc5107885f80a2c9ffcb4a2eb4befcfe8d74c3fa3797592d66f29600f6
+CPU 244.543381412
+Coarsening shifts versus new ×1e3
+('F', 'D', 'Z', 'Y', 'L', 'P', 'FDZ', 'YL', 'FDZYL', 'FDZYLP')
+[[ 4.1140e-01  3.4700e-02  1.9130e-01  2.4600e-02  1.3005e+00  1.3000e-03
+   6.6280e-01  1.3409e+00  2.0053e+00  1.9564e+00]
+ [ 3.9050e-01 -1.5500e-02  2.2590e-01  4.4300e-02  1.7086e+00 -3.3900e-02
+   6.0970e-01  1.7576e+00  2.3636e+00  2.3442e+00]]
+Three forecast sets matched 455e6fcc5107885f80a2c9ffcb4a2eb4befcfe8d74c3fa3797592d66f29600f6
+Active stops 0
+
+=== Independent observations in two halves ===
+observed 0 example 96 cdbd18f0c2056b4fc69dda1cf680c9a5010dfbdb85dc20e56f217bca5d1f82e4 CPU 119.86
+observed 0 s0 96 eadb719a8ea469c1a623a7395a319bc58e3c4aecc40944954df5973b248ea8ef CPU 118.46
+observed 0 s1 96 6d2398eb582f89289f5eb7dcd43413bd16dd887f19c33331b34ecb4a0e85d302 CPU 114.41
+observed CPU 353.878 wall 178.572
+observed 0 s2 96 6d2cb339aa718503e2c8a67a1cb85a4ca4ca8629abcb58232250a93dd6b8b827 CPU 125.54
+observed 0 s3 96 da4761ca0e677802579dbe258ef1969282075f69fff07cbf1faf84dadbd62bc6 CPU 131.97
+observed 0 s4 96 825929a42e4b345cc6c0aa07edb2a4b745877d7749b76b9c6e21307e2506fdcc CPU 126.92
+observed CPU 385.808 wall 194.574
+observed 1 example 96 acc000279393bec3776c06c578fa79dc17bdf18f5cb1b509d9f96449d1382705 CPU 133.33
+observed 1 s0 96 3e8b2bbf68017c67de959a47bbc81c62851921b0dc6b7da0517518b62ca9d961 CPU 134.96
+observed 1 s1 96 2b19f0a7b02055aafbce14557416db59b1314fa5f97a853346693fcb246f26bf CPU 136.61
+observed CPU 406.049 wall 204.567
+observed 1 s2 96 5a2e92187471884462b584d453b0b0f6ab38dce12b0fd3ba839318798fc7c4ea CPU 133.35
+observed 1 s3 96 3560638de18aeab149dd5b4b0bab10599f85898c75f390e19abdd4282fd72cf1 CPU 137.19
+observed 1 s4 96 77db62f5b4cd5b6b205f7d2f188d97007d2e9f18577460a7228a19c65fe3a02d CPU 131.13
+observed CPU 402.939 wall 202.449
+observed 2 example 1 73d707b9083c4d3cb9b32092e18b86527bebbfff19fc40a9de811c34f91345b7 CPU 5.13
+observed 2 s0 1 b606e1724691fa12c17fd176b5fac42e0a2f1f3f342414a2a873ca2a846b4e48 CPU 5.05
+observed 2 s1 1 aaf978db1d6a1a0ace1c765daf4ce40c1c9fae237133a240bc4804abd1c2a05d CPU 4.85
+observed 2 s2 1 54ff1789de2bfa62bfd9daac17ae21d232cbf7366efb69ee7337fc9411a7aeb4 CPU 4.66
+observed 2 s3 1 c56ff2921e1f01853145a8b9aa905bed2d874a64c2a3932c1f73553d4f987d6a CPU 5.12
+observed 2 s4 1 b336dc069d7e8a5f437f575c09dfa22d21469eef95f42d4e8263d3762bb02d31 CPU 4.59
+observed CPU 30.581 wall 29.876
+observed SHA 86d05e050d763cc1edd81ea91abac109f9e42010876cf90bc5bc200c32c5dbab shapes {'model': (1158,), 'hist': (1158, 2, 2, 24), 'draw': (1158, 4, 9), 'sparse': (1158, 2), 'family_hist': (102, 2, 2, 720)}
+nRef (array([ 4194304, 16777216]), array([1152,    6]))
+collect CPU 1.477 wall 0.265
+
+=== Held scores, diagnostics and timing sensitivity ===
+Forecast and observed digest 680050c56de0fed32165edfb4c02e9cfc993f4f60449bf93dada70a3375c2dde 86d05e050d763cc1edd81ea91abac109f9e42010876cf90bc5bc200c32c5dbab
+Pointwise 95% paired copy resamples 20000 2143000 Bonferroni sensitivity 36 endpoints separately per scope
+Depths (1, 2, 4, 8, 16, 32, 64, 128, 256) cap MACs [   900000   1800000   3600000   7200000  14400000  28800000  57600000
+ 115200000 230400000] iid k [  312   625  1250  2500  5000 10000 20000 40000 80000] iid replicates 4
+sigma 0.002 models 576 clean separate. iid 95% from paired copy resampling.
+reference p mean 0.8565567351049848 range 0.6159968376159668 0.9460861682891846 rms SE 0.00016790884858831857 halves standardized mean / sd -0.017028999814614407 0.9881587742606406
+Sparse iid MACs mean and range 1930.8293851216633 1762.097412109375 2098.421142578125 plus 272 setup.
+Overruns {'exact': 0, 'old': 0, 'lattice': 0, 'stagger': 0, 'gauss': 0, 'plain': 0, 'oldplain': 0, 'three': 0, 'frozen': 0, 'terminal': 0, 'secant': 52}
+Incomplete exact / old 0 0
+n exact charges mean min max dense mean; avg roots pieces merged arcs per line
+1 703001 600639 787402 758829 7.009 10.009 2.696
+2 1390115 1188076 1562895 1502866 7.097 10.097 2.704
+4 2781211 2401718 3103799 3007342 7.166 10.166 2.708
+8 5540432 4785195 6147326 5992235 7.168 10.168 2.704
+16 11081171 9553093 12335638 11987988 7.182 10.182 2.705
+32 22176803 19157333 24577410 23987751 7.212 10.212 2.703
+64 44376765 38305715 49250949 48002740 7.235 10.235 2.701
+128 88858591 76766274 98616146 96116934 7.260 10.260 2.704
+256 178132578 153982931 197408840 192688641 7.295 10.295 2.705
+example full 0.372[0.257,0.510] 0.284[0.193,0.396] 1.130[0.955,1.317] 0.168[0.125,0.214] 0.094[0.068,0.125] 0.314[0.224,0.419] 0.188[0.144,0.237] 0.285[0.222,0.359] 0.306[0.232,0.386]
+example paid 0.317 0.239 0.959 0.141 0.079 0.265 0.158 0.241 0.259 sparse 0.603 0.459 1.829 0.271 0.153 0.508 0.304 0.462 0.496 max Bonf upper full/paid 1.437 1.218
+example n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 5.957[4.598,7.428] 0.0092782 0.3723 0.3722 0.372[0.257,0.510] 0.317[0.219,0.435] 0.317 0.603[0.416,0.826] 0.514[0.355,0.704] 1.010[0.865,1.168] 0.614 0.523
+2 2.694[1.696,3.710] 0.0057221 0.2838 0.2836 0.284[0.193,0.396] 0.239[0.162,0.333] 0.239 0.459[0.312,0.640] 0.386[0.262,0.539] 0.989[0.842,1.148] 0.477 0.401
+4 -7.367[-8.045,-6.715] 0.0080782 1.1308 1.1305 1.130[0.955,1.317] 0.959[0.810,1.117] 0.959 1.829[1.545,2.132] 1.552[1.311,1.808] 0.918[0.785,1.062] 1.437 1.218
+8 0.513[0.081,0.935] 0.0021999 0.1683 0.1678 0.168[0.125,0.214] 0.141[0.105,0.180] 0.141 0.271[0.202,0.346] 0.228[0.170,0.290] 0.962[0.835,1.095] 0.246 0.207
+16 0.413[0.198,0.633] 0.0011667 0.0955 0.0946 0.094[0.068,0.125] 0.079[0.057,0.106] 0.079 0.153[0.109,0.203] 0.128[0.092,0.171] 0.927[0.811,1.051] 0.150 0.126
+32 -1.069[-1.287,-0.862] 0.0015056 0.3166 0.3147 0.314[0.224,0.419] 0.265[0.189,0.353] 0.265 0.508[0.362,0.678] 0.429[0.305,0.571] 0.940[0.826,1.065] 0.496 0.418
+64 0.487[0.350,0.618] 0.0008226 0.1923 0.1885 0.188[0.144,0.237] 0.158[0.121,0.200] 0.158 0.304[0.233,0.384] 0.256[0.197,0.324] 0.962[0.837,1.097] 0.270 0.228
+128 -0.605[-0.687,-0.526] 0.0007173 0.2948 0.2872 0.285[0.222,0.359] 0.241[0.187,0.303] 0.241 0.462[0.359,0.581] 0.389[0.303,0.490] 0.984[0.851,1.131] 0.410 0.346
+256 -0.436[-0.500,-0.371] 0.0005257 0.3254 0.3102 0.306[0.232,0.386] 0.259[0.196,0.326] 0.259 0.496[0.376,0.625] 0.419[0.317,0.528] 0.969[0.828,1.119] 0.447 0.378
+example exact mean across .9..7.2M 0.488[0.419,0.561]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.646 0.231 0.198 0.109 0.342 0.505 0.333 0.334 4.915 delta 0.193[0.127,0.261] -4.609[-5.114,-4.129]
+lattice 1.463 0.770 0.964 0.463 0.470 0.693 0.455 0.397 0.328 delta -0.427[-0.556,-0.301] -0.021[-0.133,0.088]
+stagger 1.167 0.358 0.948 0.263 0.244 0.283 0.274 0.263 0.315 delta -0.195[-0.257,-0.136] -0.009[-0.072,0.050]
+gauss 1.377 2.173 0.360 5.026 8.332 12.330 35.259 57.137 118.862 delta -1.745[-1.876,-1.618] -118.556[-125.916,-111.154]
+plain 0.477 0.468 0.896 0.165 0.101 0.306 0.198 0.277 0.308 delta -0.013[-0.043,0.014] -0.002[-0.006,0.002]
+oldplain 0.829 0.431 0.342 0.217 0.393 0.612 0.222 0.417 5.149 delta 0.034[-0.040,0.107] -4.843[-5.326,-4.376]
+three 0.872 1.394 0.269 3.549 4.932 8.541 20.042 36.873 71.926 delta -1.032[-1.318,-0.809] -71.620[-90.631,-55.980]
+frozen 476.733 867.203 1638.660 3623.908 7074.697 14554.207 28426.139 57333.195 114823.761 delta -1651.138[-1756.443,-1543.925] -114823.455[-122031.183,-107378.445]
+terminal 0.204 0.220 2.539 0.650 1.704 5.359 6.371 18.275 33.291 delta -0.415[-0.528,-0.313] -32.985[-42.208,-24.764]
+secant 0.496 0.372 0.470 0.473 delta 0.036[-0.063,0.133] -
+s0 full 0.211[0.150,0.284] 0.289[0.204,0.394] 0.217[0.159,0.280] 0.433[0.348,0.523] 0.135[0.101,0.173] 0.392[0.311,0.479] 0.337[0.257,0.429] 0.152[0.110,0.202] 0.240[0.171,0.316]
+s0 paid 0.163 0.222 0.166 0.331 0.103 0.301 0.259 0.117 0.185 sparse 0.290 0.398 0.299 0.595 0.186 0.539 0.464 0.209 0.330 max Bonf upper full/paid 0.585 0.448
+s1 full 0.733[0.599,0.882] 0.507[0.382,0.644] 0.427[0.339,0.520] 0.248[0.165,0.354] 0.367[0.276,0.468] 0.292[0.214,0.380] 0.400[0.321,0.484] 0.641[0.503,0.794] 0.166[0.114,0.223]
+s1 paid 0.509 0.348 0.293 0.170 0.251 0.200 0.274 0.441 0.114 sparse 1.110 0.767 0.646 0.376 0.555 0.443 0.606 0.971 0.251 max Bonf upper full/paid 0.979 0.680
+s2 full 0.788[0.655,0.930] 0.154[0.112,0.202] 0.151[0.117,0.187] 0.175[0.133,0.219] 0.158[0.121,0.200] 0.449[0.371,0.531] 0.189[0.143,0.239] 0.792[0.690,0.903] 0.126[0.083,0.176]
+s2 paid 0.678 0.132 0.128 0.147 0.133 0.379 0.160 0.670 0.107 sparse 1.265 0.247 0.241 0.280 0.253 0.720 0.303 1.271 0.202 max Bonf upper full/paid 1.044 0.898
+s3 full 0.124[0.092,0.160] 0.198[0.150,0.250] 0.363[0.288,0.445] 0.358[0.288,0.434] 0.146[0.111,0.187] 0.307[0.246,0.374] 0.069[0.048,0.095] 0.106[0.077,0.139] 0.143[0.098,0.198]
+s3 paid 0.103 0.162 0.295 0.291 0.119 0.249 0.056 0.086 0.116 sparse 0.182 0.289 0.531 0.524 0.214 0.449 0.101 0.155 0.209 max Bonf upper full/paid 0.501 0.407
+s4 full 0.287[0.215,0.367] 0.327[0.257,0.404] 0.224[0.160,0.299] 0.344[0.262,0.434] 0.231[0.164,0.317] 0.211[0.156,0.274] 0.197[0.137,0.267] 0.145[0.104,0.191] 0.154[0.119,0.192]
+s4 paid 0.194 0.218 0.150 0.230 0.155 0.142 0.132 0.098 0.104 sparse 0.404 0.460 0.315 0.484 0.326 0.298 0.278 0.204 0.217 max Bonf upper full/paid 0.489 0.328
+other full 0.421[0.375,0.471] 0.329[0.285,0.378] 0.287[0.252,0.323] 0.323[0.284,0.365] 0.224[0.192,0.260] 0.316[0.282,0.353] 0.267[0.233,0.303] 0.345[0.302,0.391] 0.174[0.148,0.200]
+other paid 0.311 0.241 0.210 0.236 0.164 0.231 0.195 0.253 0.127 sparse 0.612 0.478 0.416 0.470 0.326 0.459 0.388 0.502 0.252 max Bonf upper full/paid 0.502 0.371
+other n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 -5.609[-6.421,-4.803] 0.0131087 0.4207 0.4206 0.421[0.375,0.471] 0.311[0.277,0.348] 0.322 0.612[0.545,0.684] 0.452[0.402,0.506] 1.012[0.948,1.078] 0.502 0.371
+2 -4.521[-5.104,-3.939] 0.0081953 0.3295 0.3293 0.329[0.285,0.378] 0.241[0.208,0.276] 0.249 0.478[0.414,0.549] 0.349[0.302,0.401] 1.014[0.947,1.082] 0.414 0.303
+4 0.534[0.152,0.917] 0.0054059 0.2869 0.2866 0.287[0.252,0.323] 0.210[0.185,0.236] 0.217 0.416[0.367,0.469] 0.304[0.268,0.343] 0.975[0.906,1.045] 0.347 0.254
+8 2.076[1.781,2.362] 0.0040606 0.3240 0.3234 0.323[0.284,0.365] 0.236[0.207,0.266] 0.244 0.470[0.412,0.530] 0.343[0.301,0.387] 0.983[0.913,1.058] 0.393 0.287
+16 0.282[0.098,0.467] 0.0023912 0.2255 0.2242 0.224[0.192,0.260] 0.164[0.140,0.190] 0.169 0.326[0.279,0.378] 0.238[0.203,0.276] 1.001[0.931,1.074] 0.285 0.208
+32 -1.157[-1.295,-1.021] 0.0020067 0.3183 0.3158 0.316[0.282,0.353] 0.231[0.206,0.258] 0.239 0.459[0.410,0.513] 0.335[0.299,0.374] 0.984[0.915,1.057] 0.378 0.276
+64 0.006[-0.088,0.099] 0.0013050 0.2720 0.2671 0.267[0.233,0.303] 0.195[0.170,0.222] 0.202 0.388[0.339,0.441] 0.284[0.248,0.322] 0.978[0.913,1.044] 0.325 0.238
+128 -0.483[-0.544,-0.422] 0.0010486 0.3546 0.3448 0.345[0.302,0.391] 0.253[0.221,0.287] 0.261 0.502[0.439,0.569] 0.367[0.322,0.416] 1.041[0.976,1.108] 0.422 0.309
+256 0.030[-0.016,0.075] 0.0005260 0.1927 0.1732 0.174[0.148,0.200] 0.127[0.109,0.147] 0.132 0.252[0.216,0.291] 0.185[0.158,0.214] 0.984[0.916,1.053] 0.221 0.162
+other exact mean across .9..7.2M 0.340[0.319,0.362]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.333 0.362 0.349 0.481 0.488 0.936 0.726 1.774 5.881 delta -0.042[-0.073,-0.010] -5.707[-5.976,-5.449]
+lattice 0.754 0.861 1.025 0.754 0.552 0.459 0.552 0.508 0.333 delta -0.509[-0.564,-0.454] -0.159[-0.216,-0.107]
+stagger 0.406 0.478 0.496 0.406 0.340 0.398 0.394 0.455 0.348 delta -0.107[-0.124,-0.089] -0.174[-0.214,-0.136]
+gauss 0.460 0.406 1.125 2.775 3.582 5.190 13.227 23.664 52.196 delta -0.851[-0.904,-0.799] -52.023[-54.229,-49.853]
+plain 0.466 0.402 0.348 0.380 0.222 0.315 0.269 0.359 0.174 delta -0.059[-0.081,-0.038] -0.000[-0.003,0.003]
+oldplain 0.357 0.625 0.441 0.667 0.578 1.425 0.926 1.575 6.501 delta -0.183[-0.220,-0.146] -6.328[-6.611,-6.049]
+three 0.483 0.676 1.868 4.453 7.192 12.674 27.166 50.368 109.555 delta -1.530[-1.665,-1.403] -109.382[-118.022,-101.357]
+frozen 161.346 284.067 515.738 1122.180 2136.090 4399.507 8813.989 17468.077 35110.381 delta -520.493[-533.415,-507.712] -35110.207[-35980.846,-34246.732]
+terminal 0.779 0.617 0.389 0.616 1.234 3.077 4.018 10.412 16.830 delta -0.261[-0.294,-0.229] -16.656[-18.055,-15.290]
+secant 0.560 0.583 0.657 0.636 delta -0.269[-0.333,-0.207] -
+pool full 0.416[0.372,0.462] 0.325[0.284,0.369] 0.372[0.336,0.410] 0.308[0.271,0.345] 0.211[0.182,0.243] 0.316[0.283,0.350] 0.259[0.228,0.292] 0.339[0.300,0.381] 0.187[0.163,0.213]
+pool paid 0.312 0.240 0.276 0.227 0.156 0.234 0.192 0.252 0.139 sparse 0.611 0.477 0.547 0.452 0.310 0.464 0.381 0.498 0.275 max Bonf upper full/paid 0.494 0.370
+pool n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 -3.681[-4.394,-2.968] 0.0125517 0.4158 0.4157 0.416[0.372,0.462] 0.312[0.279,0.346] 0.325 0.611[0.547,0.678] 0.457[0.409,0.507] 1.012[0.952,1.073] 0.494 0.370
+2 -3.319[-3.835,-2.811] 0.0078375 0.3248 0.3247 0.325[0.284,0.369] 0.240[0.210,0.273] 0.250 0.477[0.416,0.541] 0.352[0.308,0.400] 1.011[0.949,1.074] 0.402 0.298
+4 -0.783[-1.117,-0.443] 0.0059355 0.3727 0.3724 0.372[0.336,0.410] 0.276[0.249,0.304] 0.287 0.547[0.493,0.603] 0.405[0.365,0.446] 0.969[0.906,1.034] 0.439 0.326
+8 1.815[1.558,2.065] 0.0038141 0.3081 0.3075 0.308[0.271,0.345] 0.227[0.201,0.255] 0.237 0.452[0.399,0.507] 0.333[0.294,0.374] 0.981[0.916,1.049] 0.370 0.274
+16 0.304[0.146,0.462] 0.0022342 0.2123 0.2111 0.211[0.182,0.243] 0.156[0.134,0.180] 0.162 0.310[0.267,0.357] 0.229[0.197,0.264] 0.993[0.930,1.061] 0.266 0.196
+32 -1.142[-1.262,-1.024] 0.0019322 0.3181 0.3157 0.316[0.283,0.350] 0.234[0.210,0.259] 0.243 0.464[0.416,0.515] 0.343[0.307,0.380] 0.979[0.915,1.047] 0.373 0.276
+64 0.086[0.005,0.167] 0.0012378 0.2639 0.2591 0.259[0.228,0.292] 0.192[0.169,0.217] 0.200 0.381[0.335,0.429] 0.281[0.248,0.317] 0.976[0.917,1.038] 0.312 0.231
+128 -0.504[-0.556,-0.451] 0.0010010 0.3485 0.3390 0.339[0.300,0.381] 0.252[0.223,0.283] 0.261 0.498[0.440,0.560] 0.369[0.326,0.415] 1.035[0.975,1.097] 0.409 0.304
+256 -0.047[-0.087,-0.009] 0.0005259 0.2062 0.1872 0.187[0.163,0.213] 0.139[0.121,0.158] 0.145 0.275[0.239,0.312] 0.204[0.178,0.232] 0.982[0.920,1.046] 0.231 0.172
+pool exact mean across .9..7.2M 0.355[0.335,0.376]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.365 0.349 0.334 0.443 0.474 0.893 0.686 1.627 5.783 delta -0.018[-0.047,0.011] -5.596[-5.841,-5.360]
+lattice 0.826 0.852 1.019 0.725 0.544 0.483 0.542 0.496 0.332 delta -0.500[-0.551,-0.450] -0.145[-0.197,-0.097]
+stagger 0.483 0.466 0.542 0.392 0.330 0.386 0.382 0.436 0.344 delta -0.116[-0.133,-0.099] -0.157[-0.194,-0.122]
+gauss 0.553 0.585 1.048 3.004 4.066 5.916 15.467 27.068 58.976 delta -0.942[-0.993,-0.893] -58.789[-60.898,-56.705]
+plain 0.468 0.409 0.404 0.359 0.209 0.314 0.262 0.351 0.187 delta -0.055[-0.075,-0.035] -0.000[-0.003,0.002]
+oldplain 0.405 0.605 0.431 0.622 0.559 1.343 0.855 1.457 6.364 delta -0.161[-0.195,-0.127] -6.177[-6.437,-5.924]
+three 0.523 0.749 1.706 4.361 6.962 12.253 26.441 48.995 105.729 delta -1.479[-1.604,-1.362] -105.541[-113.419,-98.142]
+frozen 193.421 343.372 629.940 1376.608 2638.351 5432.248 10808.561 21522.392 43217.296 delta -635.480[-649.590,-621.313] -43217.109[-44179.752,-42252.970]
+terminal 0.721 0.577 0.608 0.620 1.282 3.309 4.258 11.211 18.504 delta -0.276[-0.308,-0.245] -18.317[-19.906,-16.779]
+secant 0.554 0.562 0.638 0.619 delta -0.238[-0.296,-0.182] -
+Spending sensitivity: dense, double outer charge, dense+double, all unbounded
+0.333 0.257 0.296 0.244 0.167 0.250 0.206 0.270 0.149 overruns 0
+0.356 0.271 0.309 0.253 0.173 0.259 0.213 0.279 0.154 overruns 0
+0.378 0.288 0.328 0.269 0.185 0.276 0.227 0.297 0.164 overruns 1728
+Upper95 pooled full 0.462 0.369 0.410 0.345 0.243 0.350 0.292 0.381 0.213 paid 0.346 0.273 0.304 0.255 0.180 0.259 0.217 0.283 0.158
+n256 signed bias ×1000. Old, lower YL, upper FDZ, both, new 2.785[2.730,2.842] 1.378[1.326,1.429] 1.094[1.039,1.149] -0.303[-0.356,-0.251] -0.047[-0.087,-0.009]
+Fraction |bias| removed vs old: lower, upper, both, new 0.505[0.493,0.518] 0.607[0.589,0.625] 0.891[0.871,0.910] 0.983[0.968,0.997]
+Factorial interaction in bias ×1000 0.010[-0.034,0.055]
+Symmetric contributions to old−both ×1000: lower,upper 1.402[1.370,1.436] 1.686[1.628,1.745]
+Raw largest standardized residual per level; individual count exceeding one iid SD, noise seed, j, predicted, reference, signed z
+1 61 s2 2140003 31 0.8910912 0.9207571 -1.940
+2 36 s1 2140002 93 0.7888020 0.8202550 -2.048
+4 71 example 2140000 59 0.8718774 0.8892939 -1.962
+8 31 s1 2140002 75 0.7183996 0.7331202 -1.664
+16 14 s4 2140005 85 0.8409305 0.8318129 +1.724
+32 45 example 2140000 58 0.8891267 0.8943088 -1.686
+64 23 s0 2140001 63 0.8336561 0.8378744 -1.619
+128 54 s1 2140002 77 0.7258731 0.7303751 -2.029
+256 21 s0 2140001 63 0.8397793 0.8378744 +1.462
+n256 diagnostic subset first 24 per base. Bias×1000 and corrected MSE/full iid, calibrated/uncalibrated
+old 2.7611 2.9175 5.637 6.306
+YL 1.3183 1.4777 1.571 1.886
+FDZ 1.0578 1.0055 1.662 1.608
+FDZYL -0.3540 -0.4038 0.423 0.542
+L 1.3762 1.5359 1.653 1.978
+Y 2.6612 2.8183 5.287 5.924
+F 1.8945 2.0482 2.783 3.252
+D 1.8803 1.9263 2.957 3.152
+Z 2.0158 2.0992 3.644 4.088
+P 2.5185 2.6801 4.666 5.352
+FDZYLP -0.2840 -0.3356 0.340 0.394
+H 2.7611 2.9175 5.637 6.306
+m 1.9381 2.0951 2.937 3.389
+M 2.6879 2.8444 5.285 5.920
+Alternate assignments first 8 per base n=1,8,256. New then old; bias×1e3, corrected ratios
+selected bias -4.326 1.945 -0.170 -0.935 1.452 2.732 ratio 0.441 0.334 0.098 0.388 0.389 5.388
+2144100 bias -9.988 1.104 0.426 -12.766 3.301 2.032 ratio 0.726 0.321 0.427 1.072 0.599 3.488
+2144101 bias -2.846 -0.295 -0.239 -1.867 2.817 2.126 ratio 0.285 0.447 0.254 0.560 0.326 3.308
+2144102 bias -1.348 -0.021 0.073 -11.693 1.272 1.824 ratio 0.571 0.379 0.274 0.845 0.352 2.759
+2144103 bias -12.225 2.342 -0.229 1.357 1.523 1.533 ratio 0.918 0.335 0.190 0.757 0.202 2.051
+2144104 bias -1.765 -0.884 0.414 -6.149 2.656 2.205 ratio 0.406 0.294 0.301 0.516 0.523 3.990
+2144105 bias -6.444 1.236 -0.133 0.044 0.136 1.628 ratio 0.482 0.305 0.239 0.360 0.300 2.588
+2144106 bias -3.917 0.899 -0.165 -6.432 -0.701 1.950 ratio 0.518 0.238 0.162 0.823 0.272 3.242
+2144107 bias 0.180 -0.477 -0.019 -6.735 3.136 1.709 ratio 0.367 0.155 0.104 0.524 0.672 2.376
+Alt mean and range at n256 new then old 0.244 2.975 0.104 2.051 0.427 3.990
+n256 signed bias across layouts ×1000 0.016 1.876 rms layout SD ×1000 0.619 0.773
+Conditional diagnostics. Method order ('exact', 'lattice', 'stagger', 'gauss', 'three', 'terminal') . Corrected stratified MSE ratio at equal iid allocation in each ordered family.
+n256 first 8 per base, true families 720, iid k 111 ref min 5472 bias -0.000185 -0.000021 0.000090 0.008692 0.010478 -0.005302 ratio 0.298 0.617 0.493 0.807 0.989 0.683
+8 24 cells k×arriving rank, population-weighted corrected RMSE 0.024457 0.034170 0.029140 0.030686 0.028619 0.027265
+256 24 cells k×arriving rank, population-weighted corrected RMSE 0.003081 0.003794 0.004046 0.015722 0.017015 0.010618
+k=3..10 exact signed bias by incoming rank 3/2/1 ×1000
+3 -2.9585 2.5038 -2.6527
+4 2.9143 -1.6425 1.2327
+5 5.0729 -1.8416 -4.3049
+6 -0.0688 0.7990 2.0628
+7 -1.4692 -0.6427 0.9066
+8 0.3610 0.8667 0.3760
+9 -0.5984 -0.9092 -0.0280
+10 0.0591 -0.7424 0.0187
+last position true then conditional forecasts for third, second, first
+ref 0.852114 0.887267 0.809035
+exact 0.852173 0.886525 0.809054
+lattice 0.853034 0.887478 0.808678
+stagger 0.852259 0.886864 0.809229
+gauss 0.852053 0.887843 0.810170
+three 0.865531 0.893558 0.838660
+terminal 0.852173 0.886525 0.809054
+sigma 0.004 models 576 clean separate. iid 95% from paired copy resampling.
+reference p mean 0.7681056401795812 range 0.47141432762145996 0.9218893051147461 rms SE 0.00020020124074645432 halves standardized mean / sd -0.01611711121820668 1.032637348645336
+Sparse iid MACs mean and range 1928.671112484402 1741.951904296875 2103.632568359375 plus 272 setup.
+Overruns {'exact': 0, 'old': 0, 'lattice': 0, 'stagger': 0, 'gauss': 0, 'plain': 0, 'oldplain': 0, 'three': 0, 'frozen': 0, 'terminal': 0, 'secant': 571}
+Incomplete exact / old 0 0
+n exact charges mean min max dense mean; avg roots pieces merged arcs per line
+1 701248 597043 789175 757476 7.004 10.004 2.484
+2 1387101 1183562 1565558 1500713 7.092 10.092 2.497
+4 2774770 2384753 3123501 3002545 7.160 10.160 2.500
+8 5527253 4755271 6244499 5982189 7.160 10.160 2.499
+16 11056303 9482836 12491016 11970007 7.175 10.175 2.497
+32 22127466 19023635 24914304 23952459 7.208 10.208 2.496
+64 44278120 38043374 49980731 47931149 7.229 10.229 2.496
+128 88654662 76223005 99878472 95968483 7.254 10.254 2.499
+256 177725100 152751775 200197424 192392092 7.289 10.289 2.499
+example full 0.721[0.536,0.920] 0.409[0.310,0.512] 0.560[0.431,0.700] 0.243[0.183,0.308] 0.168[0.119,0.223] 0.399[0.310,0.494] 0.236[0.179,0.297] 0.304[0.233,0.381] 0.188[0.139,0.244]
+example paid 0.615 0.344 0.475 0.204 0.141 0.336 0.199 0.256 0.159 sparse 1.169 0.662 0.908 0.393 0.272 0.646 0.383 0.492 0.306 max Bonf upper full/paid 1.049 0.894
+example n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 2.610[-0.762,6.018] 0.0172224 0.7207 0.7206 0.721[0.536,0.920] 0.615[0.457,0.784] 0.614 1.169[0.869,1.491] 0.997[0.742,1.272] 0.990[0.841,1.153] 1.049 0.894
+2 2.274[0.502,4.049] 0.0091648 0.4089 0.4088 0.409[0.310,0.512] 0.344[0.261,0.431] 0.345 0.662[0.503,0.829] 0.559[0.424,0.699] 0.998[0.857,1.148] 0.578 0.487
+4 -5.173[-6.275,-4.072] 0.0075863 0.5605 0.5601 0.560[0.431,0.700] 0.475[0.366,0.593] 0.475 0.908[0.699,1.134] 0.770[0.593,0.962] 1.171[1.003,1.347] 0.793 0.673
+8 -0.208[-0.914,0.506] 0.0035301 0.2432 0.2425 0.243[0.183,0.308] 0.204[0.154,0.258] 0.204 0.393[0.296,0.499] 0.330[0.249,0.419] 1.049[0.894,1.216] 0.349 0.293
+16 0.654[0.250,1.052] 0.0020755 0.1689 0.1675 0.168[0.119,0.223] 0.141[0.100,0.187] 0.141 0.272[0.194,0.361] 0.229[0.163,0.304] 1.013[0.877,1.161] 0.266 0.224
+32 -1.360[-1.720,-0.996] 0.0022626 0.4010 0.3983 0.399[0.310,0.494] 0.336[0.261,0.416] 0.336 0.646[0.502,0.801] 0.545[0.424,0.675] 1.114[0.973,1.258] 0.558 0.471
+64 -0.382[-0.618,-0.146] 0.0012314 0.2409 0.2354 0.236[0.179,0.297] 0.199[0.151,0.251] 0.199 0.383[0.290,0.482] 0.323[0.244,0.406] 0.944[0.819,1.079] 0.336 0.283
+128 -0.752[-0.885,-0.620] 0.0009872 0.3131 0.3020 0.304[0.233,0.381] 0.256[0.197,0.322] 0.256 0.492[0.378,0.619] 0.415[0.319,0.522] 0.896[0.787,1.013] 0.437 0.368
+256 -0.243[-0.346,-0.136] 0.0005500 0.2075 0.1854 0.188[0.139,0.244] 0.159[0.117,0.206] 0.159 0.306[0.225,0.396] 0.258[0.190,0.334] 0.898[0.747,1.060] 0.278 0.235
+example exact mean across .9..7.2M 0.483[0.416,0.554]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.798 0.267 0.337 0.439 0.234 0.445 0.453 0.649 5.118 delta 0.023[-0.060,0.107] -4.930[-5.492,-4.382]
+lattice 0.771 1.053 1.236 0.560 0.391 0.440 0.328 0.224 0.207 delta -0.422[-0.565,-0.281] -0.019[-0.114,0.075]
+stagger 1.066 0.426 0.676 0.345 0.266 0.389 0.470 0.326 0.289 delta -0.145[-0.201,-0.094] -0.101[-0.165,-0.037]
+gauss 1.185 1.283 0.488 1.964 3.976 4.686 13.343 22.693 50.863 delta -0.747[-0.907,-0.597] -50.674[-58.357,-43.391]
+plain 1.055 0.725 0.557 0.240 0.181 0.398 0.252 0.300 0.192 delta -0.161[-0.226,-0.098] -0.003[-0.010,0.003]
+oldplain 1.332 0.358 0.545 0.668 0.292 0.556 0.438 0.692 5.709 delta -0.243[-0.368,-0.119] -5.521[-6.260,-4.822]
+three 1.995 3.257 3.807 11.016 21.255 39.017 75.724 156.654 321.052 delta -4.536[-6.589,-2.882] -320.864[-452.810,-212.441]
+frozen 205.709 370.379 688.138 1481.817 2919.781 5979.669 11698.626 23568.146 47110.673 delta -686.028[-763.112,-614.724] -47110.484[-52448.863,-42174.841]
+terminal 0.765 0.556 2.159 1.638 3.034 8.421 14.195 29.071 53.071 delta -0.796[-0.990,-0.623] -52.882[-66.187,-40.942]
+secant 0.956 0.831 0.962 1.358 delta -0.544[-0.779,-0.327] -
+s0 full 0.493[0.375,0.628] 0.336[0.244,0.442] 0.252[0.191,0.318] 0.282[0.206,0.373] 0.180[0.136,0.229] 0.203[0.156,0.254] 0.240[0.174,0.320] 0.170[0.129,0.216] 0.123[0.089,0.161]
+s0 paid 0.379 0.256 0.192 0.215 0.137 0.155 0.183 0.130 0.095 sparse 0.679 0.462 0.347 0.388 0.248 0.279 0.330 0.234 0.169 max Bonf upper full/paid 0.730 0.561
+s1 full 0.662[0.470,0.888] 0.537[0.399,0.687] 0.341[0.262,0.429] 0.281[0.207,0.366] 0.354[0.265,0.453] 0.334[0.250,0.427] 0.300[0.228,0.381] 0.416[0.308,0.541] 0.190[0.136,0.253]
+s1 paid 0.459 0.368 0.234 0.192 0.241 0.228 0.205 0.285 0.131 sparse 1.004 0.814 0.517 0.427 0.536 0.506 0.456 0.631 0.289 max Bonf upper full/paid 1.035 0.718
+s2 full 0.983[0.772,1.207] 0.227[0.165,0.294] 0.202[0.150,0.261] 0.265[0.198,0.339] 0.226[0.169,0.291] 0.487[0.380,0.605] 0.223[0.160,0.293] 0.565[0.462,0.675] 0.203[0.146,0.266]
+s2 paid 0.839 0.192 0.171 0.223 0.190 0.410 0.187 0.476 0.172 sparse 1.580 0.364 0.325 0.426 0.363 0.783 0.358 0.908 0.327 max Bonf upper full/paid 1.363 1.165
+s3 full 0.373[0.287,0.467] 0.210[0.154,0.273] 0.177[0.132,0.227] 0.243[0.182,0.313] 0.344[0.265,0.429] 0.441[0.356,0.533] 0.174[0.125,0.230] 0.178[0.136,0.225] 0.156[0.112,0.206]
+s3 paid 0.309 0.171 0.144 0.197 0.278 0.356 0.141 0.144 0.126 sparse 0.546 0.307 0.259 0.356 0.504 0.645 0.255 0.261 0.229 max Bonf upper full/paid 0.596 0.482
+s4 full 0.535[0.388,0.702] 0.520[0.398,0.652] 0.189[0.141,0.243] 0.301[0.229,0.381] 0.328[0.258,0.402] 0.167[0.128,0.212] 0.199[0.148,0.256] 0.227[0.156,0.311] 0.146[0.102,0.194]
+s4 paid 0.361 0.345 0.127 0.201 0.219 0.112 0.133 0.152 0.098 sparse 0.754 0.732 0.266 0.424 0.461 0.235 0.281 0.320 0.205 max Bonf upper full/paid 0.829 0.559
+other full 0.592[0.517,0.672] 0.398[0.346,0.453] 0.242[0.213,0.273] 0.279[0.244,0.317] 0.288[0.255,0.323] 0.298[0.265,0.332] 0.234[0.204,0.266] 0.298[0.260,0.339] 0.160[0.139,0.184]
+other paid 0.439 0.292 0.178 0.204 0.210 0.218 0.171 0.219 0.118 sparse 0.863 0.580 0.353 0.406 0.420 0.434 0.341 0.434 0.234 max Bonf upper full/paid 0.729 0.541
+other n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 -7.966[-9.301,-6.630] 0.0182799 0.5923 0.5922 0.592[0.517,0.672] 0.439[0.383,0.498] 0.452 0.863[0.754,0.980] 0.639[0.558,0.726] 1.009[0.943,1.079] 0.729 0.541
+2 -4.096[-4.890,-3.319] 0.0105927 0.3985 0.3983 0.398[0.346,0.453] 0.292[0.253,0.332] 0.301 0.580[0.504,0.660] 0.425[0.369,0.483] 0.967[0.901,1.037] 0.490 0.359
+4 0.354[-0.131,0.848] 0.0058420 0.2426 0.2423 0.242[0.213,0.273] 0.178[0.156,0.200] 0.183 0.353[0.310,0.398] 0.259[0.227,0.292] 1.001[0.938,1.066] 0.294 0.216
+8 0.642[0.254,1.021] 0.0044308 0.2794 0.2788 0.279[0.244,0.317] 0.204[0.179,0.231] 0.210 0.406[0.356,0.461] 0.297[0.260,0.337] 1.001[0.938,1.064] 0.344 0.251
+16 0.438[0.181,0.694] 0.0031836 0.2891 0.2878 0.288[0.255,0.323] 0.210[0.186,0.236] 0.217 0.420[0.371,0.471] 0.306[0.271,0.344] 1.000[0.931,1.072] 0.344 0.252
+32 -1.185[-1.357,-1.015] 0.0022891 0.3000 0.2976 0.298[0.265,0.332] 0.218[0.194,0.243] 0.224 0.434[0.387,0.484] 0.317[0.282,0.354] 0.987[0.923,1.055] 0.354 0.259
+64 0.062[-0.054,0.177] 0.0014346 0.2386 0.2337 0.234[0.204,0.266] 0.171[0.149,0.195] 0.176 0.341[0.297,0.388] 0.249[0.218,0.284] 0.996[0.931,1.064] 0.286 0.210
+128 -0.577[-0.662,-0.494] 0.0011449 0.3074 0.2976 0.298[0.260,0.339] 0.219[0.191,0.249] 0.225 0.434[0.379,0.494] 0.318[0.278,0.362] 0.966[0.903,1.031] 0.364 0.267
+256 -0.020[-0.075,0.034] 0.0005942 0.1795 0.1599 0.160[0.139,0.184] 0.118[0.102,0.135] 0.121 0.234[0.202,0.268] 0.172[0.148,0.197] 0.980[0.919,1.042] 0.200 0.147
+other exact mean across .9..7.2M 0.378[0.351,0.406]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.433 0.403 0.358 0.357 0.426 0.859 1.007 1.707 5.300 delta -0.010[-0.047,0.026] -5.139[-5.415,-4.872]
+lattice 0.718 0.721 0.820 0.628 0.431 0.429 0.362 0.363 0.301 delta -0.344[-0.400,-0.289] -0.140[-0.196,-0.089]
+stagger 0.646 0.491 0.341 0.372 0.330 0.367 0.367 0.354 0.299 delta -0.084[-0.102,-0.066] -0.139[-0.176,-0.105]
+gauss 0.612 0.483 0.547 0.964 1.567 1.629 4.826 7.523 17.322 delta -0.274[-0.302,-0.246] -17.161[-18.318,-16.011]
+plain 0.748 0.476 0.303 0.323 0.308 0.294 0.237 0.314 0.163 delta -0.085[-0.106,-0.064] -0.003[-0.006,0.000]
+oldplain 0.546 0.718 0.476 0.549 0.527 1.423 1.225 1.435 5.910 delta -0.195[-0.239,-0.150] -5.749[-6.058,-5.445]
+three 1.118 1.782 3.956 8.863 16.804 31.653 65.960 126.370 263.105 delta -3.552[-3.991,-3.152] -262.944[-291.910,-236.597]
+frozen 86.500 147.302 263.798 576.255 1090.108 2263.975 4512.367 8979.522 18010.038 delta -268.086[-276.542,-259.938] -18009.878[-18577.106,-17465.039]
+terminal 0.919 0.703 0.502 0.916 1.464 3.718 5.127 12.634 21.305 delta -0.382[-0.420,-0.346] -21.145[-22.787,-19.601]
+secant 0.788 0.882 0.786 1.043 delta -0.497[-0.594,-0.405] -
+pool full 0.609[0.538,0.682] 0.400[0.352,0.450] 0.283[0.252,0.315] 0.274[0.243,0.308] 0.273[0.243,0.304] 0.310[0.280,0.343] 0.234[0.207,0.263] 0.299[0.265,0.336] 0.164[0.144,0.186]
+pool paid 0.459 0.298 0.211 0.204 0.203 0.231 0.174 0.223 0.123 sparse 0.899 0.590 0.417 0.405 0.402 0.458 0.346 0.441 0.242 max Bonf upper full/paid 0.733 0.553
+pool n bias ×1000 RMSE raw cross full paid mean-cost sparse-cap sparse-paid actual-iid Bonf95 upper(full,paid)
+1 -6.203[-7.453,-4.961] 0.0181079 0.6086 0.6085 0.609[0.538,0.682] 0.459[0.405,0.515] 0.474 0.899[0.794,1.008] 0.676[0.597,0.758] 1.007[0.944,1.070] 0.733 0.553
+2 -3.035[-3.759,-2.320] 0.0103684 0.3998 0.3997 0.400[0.352,0.450] 0.298[0.262,0.335] 0.308 0.590[0.519,0.664] 0.438[0.386,0.493] 0.971[0.910,1.034] 0.484 0.360
+4 -0.567[-1.010,-0.114] 0.0061671 0.2831 0.2828 0.283[0.252,0.315] 0.211[0.188,0.235] 0.218 0.417[0.372,0.465] 0.311[0.277,0.346] 1.022[0.963,1.083] 0.336 0.250
+8 0.500[0.159,0.835] 0.0042938 0.2748 0.2742 0.274[0.243,0.308] 0.204[0.180,0.229] 0.210 0.405[0.358,0.455] 0.300[0.266,0.337] 1.007[0.948,1.066] 0.333 0.248
+16 0.474[0.251,0.698] 0.0030272 0.2738 0.2725 0.273[0.243,0.304] 0.203[0.181,0.226] 0.209 0.402[0.359,0.449] 0.298[0.266,0.333] 1.002[0.938,1.067] 0.323 0.240
+32 -1.214[-1.369,-1.059] 0.0022847 0.3129 0.3104 0.310[0.280,0.343] 0.231[0.208,0.255] 0.239 0.458[0.413,0.506] 0.340[0.306,0.376] 1.003[0.944,1.065] 0.365 0.272
+64 -0.012[-0.116,0.092] 0.0014028 0.2389 0.2339 0.234[0.207,0.263] 0.174[0.154,0.196] 0.180 0.346[0.306,0.388] 0.257[0.227,0.289] 0.990[0.931,1.051] 0.281 0.209
+128 -0.607[-0.681,-0.534] 0.0011202 0.3081 0.2982 0.299[0.265,0.336] 0.223[0.198,0.250] 0.230 0.441[0.391,0.496] 0.328[0.291,0.369] 0.957[0.900,1.016] 0.359 0.268
+256 -0.058[-0.106,-0.009] 0.0005870 0.1831 0.1632 0.164[0.144,0.186] 0.123[0.107,0.139] 0.126 0.242[0.212,0.274] 0.181[0.158,0.204] 0.970[0.912,1.028] 0.199 0.149
+pool exact mean across .9..7.2M 0.391[0.366,0.417]
+Controls: full ratio by n, paired exact-minus-control mean over n1,2,4,8 and at n256
+old 0.480 0.386 0.355 0.367 0.402 0.807 0.937 1.572 5.277 delta -0.006[-0.040,0.028] -5.113[-5.362,-4.869]
+lattice 0.725 0.764 0.873 0.620 0.426 0.430 0.357 0.346 0.289 delta -0.354[-0.405,-0.303] -0.125[-0.174,-0.077]
+stagger 0.699 0.482 0.383 0.368 0.322 0.370 0.380 0.350 0.298 delta -0.092[-0.110,-0.075] -0.134[-0.167,-0.104]
+gauss 0.685 0.585 0.539 1.091 1.874 2.018 5.910 9.455 21.592 delta -0.334[-0.365,-0.304] -21.428[-22.730,-20.146]
+plain 0.787 0.508 0.336 0.312 0.292 0.308 0.239 0.312 0.167 delta -0.094[-0.114,-0.074] -0.003[-0.006,0.000]
+oldplain 0.646 0.673 0.485 0.564 0.497 1.312 1.125 1.340 5.884 delta -0.201[-0.243,-0.159] -5.720[-6.003,-5.442]
+three 1.230 1.970 3.937 9.137 17.370 32.590 67.203 130.226 270.482 delta -3.677[-4.144,-3.253] -270.318[-300.657,-242.480]
+frozen 101.678 175.704 317.824 691.549 1323.058 2737.049 5427.306 10836.915 21715.069 delta -321.297[-331.652,-311.137] -21714.905[-22424.278,-21023.732]
+terminal 0.899 0.684 0.713 1.008 1.664 4.316 6.281 14.727 25.350 delta -0.435[-0.476,-0.395] -25.186[-27.446,-23.076]
+secant 0.810 0.875 0.808 1.083 delta -0.503[-0.593,-0.418] -
+Spending sensitivity: dense, double outer charge, dense+double, all unbounded
+0.492 0.320 0.226 0.219 0.218 0.248 0.187 0.239 0.132 overruns 0
+0.524 0.335 0.235 0.227 0.225 0.256 0.193 0.247 0.136 overruns 0
+0.557 0.357 0.251 0.242 0.240 0.273 0.206 0.263 0.145 overruns 1717
+Upper95 pooled full 0.682 0.450 0.315 0.308 0.304 0.343 0.263 0.336 0.186 paid 0.515 0.335 0.235 0.229 0.226 0.255 0.196 0.250 0.139
+n256 signed bias ×1000. Old, lower YL, upper FDZ, both, new 3.183[3.109,3.259] 1.370[1.301,1.438] 1.497[1.419,1.575] -0.208[-0.277,-0.138] -0.058[-0.106,-0.009]
+Fraction |bias| removed vs old: lower, upper, both, new 0.570[0.554,0.586] 0.530[0.509,0.552] 0.935[0.912,0.957] 0.982[0.967,0.997]
+Factorial interaction in bias ×1000 0.109[0.053,0.166]
+Symmetric contributions to old−both ×1000: lower,upper 1.759[1.711,1.808] 1.632[1.557,1.707]
+Raw largest standardized residual per level; individual count exceeding one iid SD, noise seed, j, predicted, reference, signed z
+1 118 s1 2140012 79 0.6284734 0.6888654 -2.304
+2 58 s4 2140015 9 0.6628122 0.6958306 -1.794
+4 37 example 2140010 14 0.8918280 0.9066434 -1.800
+8 30 s0 2140011 37 0.7574870 0.7429190 +1.667
+16 30 s1 2140012 82 0.6227815 0.6328697 -1.480
+32 50 s2 2140013 17 0.8905477 0.8956065 -1.654
+64 24 s0 2140011 88 0.7641542 0.7693596 -1.748
+128 38 s1 2140012 34 0.5780573 0.5821974 -1.679
+256 13 s1 2140012 13 0.5649488 0.5671234 -1.241
+n256 diagnostic subset first 24 per base. Bias×1000 and corrected MSE/full iid, calibrated/uncalibrated
+old 3.2494 3.3784 5.443 5.908
+YL 1.3586 1.4908 1.304 1.596
+FDZ 1.5904 1.5501 2.266 2.262
+FDZYL -0.2239 -0.2610 0.431 0.498
+L 1.4573 1.5890 1.407 1.677
+Y 3.1458 3.2756 5.119 5.589
+F 2.4899 2.6179 3.425 3.785
+D 2.4425 2.5154 3.332 3.527
+Z 2.3682 2.4306 3.380 3.695
+P 3.1088 3.2439 4.945 5.491
+FDZYLP -0.3872 -0.4238 0.466 0.502
+H 3.2494 3.3784 5.443 5.908
+m 2.2148 2.3433 2.673 3.021
+M 3.1004 3.2296 4.960 5.405
+Alternate assignments first 8 per base n=1,8,256. New then old; bias×1e3, corrected ratios
+selected bias -6.338 1.289 -0.012 0.989 0.461 3.196 ratio 0.799 0.316 0.189 0.287 0.267 5.365
+2144100 bias -6.510 1.815 0.606 -13.210 3.787 2.526 ratio 0.599 0.263 0.414 0.666 0.575 3.743
+2144101 bias -5.888 0.116 -0.087 -4.615 1.076 2.576 ratio 0.643 0.289 0.204 0.611 0.347 3.651
+2144102 bias -1.881 0.517 0.013 -7.036 1.267 2.331 ratio 0.630 0.323 0.236 0.603 0.303 3.077
+2144103 bias -7.486 2.970 -0.192 -3.857 1.992 1.918 ratio 0.586 0.336 0.214 0.514 0.466 2.375
+2144104 bias -2.578 -2.067 0.450 -5.512 2.870 2.667 ratio 0.341 0.372 0.377 0.425 0.641 4.106
+2144105 bias 0.487 0.362 -0.287 -2.883 1.219 2.362 ratio 0.305 0.437 0.343 0.585 0.275 3.814
+2144106 bias -5.793 1.712 -0.117 -3.212 -2.142 2.282 ratio 0.674 0.298 0.183 0.735 0.406 3.156
+2144107 bias -3.216 -0.792 0.093 -6.342 3.285 2.209 ratio 0.506 0.203 0.199 0.514 0.484 3.009
+Alt mean and range at n256 new then old 0.271 3.366 0.183 2.375 0.414 4.106
+n256 signed bias across layouts ×1000 0.060 2.359 rms layout SD ×1000 0.721 0.901
+Conditional diagnostics. Method order ('exact', 'lattice', 'stagger', 'gauss', 'three', 'terminal') . Corrected stratified MSE ratio at equal iid allocation in each ordered family.
+n256 first 8 per base, true families 720, iid k 111 ref min 5462 bias -0.000021 0.000182 0.000094 0.005725 0.020370 -0.005653 ratio 0.330 0.548 0.510 0.749 2.002 0.758
+8 24 cells k×arriving rank, population-weighted corrected RMSE 0.029827 0.038554 0.034193 0.034141 0.041075 0.033650
+256 24 cells k×arriving rank, population-weighted corrected RMSE 0.003786 0.004047 0.004898 0.012629 0.031376 0.014137
+k=3..10 exact signed bias by incoming rank 3/2/1 ×1000
+3 -6.0420 -0.1672 -5.1702
+4 2.3640 -3.5327 -0.5367
+5 5.1130 -1.5172 -2.0789
+6 0.2956 0.4677 1.6756
+7 -1.6114 -0.7930 1.4632
+8 0.4746 0.8018 0.4457
+9 -0.0325 -0.9323 -0.0868
+10 -0.2470 -0.6880 -0.1175
+last position true then conditional forecasts for third, second, first
+ref 0.761270 0.809409 0.762647
+exact 0.761023 0.808721 0.762530
+lattice 0.761805 0.809548 0.762435
+stagger 0.761099 0.809022 0.762810
+gauss 0.760933 0.809751 0.763070
+three 0.785249 0.824481 0.801835
+terminal 0.761023 0.808721 0.762530
+Clean models, N 16777216 truth [approx 95% iid], all forecasts, error in iid SD
+example 0.9530690 ± 0.0001012 0.9596363 0.9524629 0.9454820 0.9532162 0.9536098 0.9527086 0.9537127 0.9526134 0.9528391 z 0.548 -0.072 -1.268 0.035 0.181 -0.170 0.430 -0.431 -0.307
+s0 0.9100400 ± 0.0001369 0.9036439 0.9089637 0.9085302 0.9160524 0.9097756 0.9084646 0.9081469 0.9108861 0.9104985 z -0.395 -0.094 -0.187 1.051 -0.065 -0.551 -0.936 0.591 0.453
+s1 0.8800986 ± 0.0001554 0.8670946 0.8803666 0.8915299 0.8799423 0.8797369 0.8812643 0.8807006 0.8796061 0.8805040 z -0.707 0.021 1.244 -0.024 -0.079 0.359 0.262 -0.303 0.353
+s2 0.9485855 ± 0.0001057 0.9424733 0.9449807 0.9521268 0.9500396 0.9492624 0.9469985 0.9486893 0.9472368 0.9487882 z -0.489 -0.408 0.567 0.329 0.217 -0.719 0.066 -1.221 0.260
+s3 0.9321676 ± 0.0001203 0.9361547 0.9263700 0.9271106 0.9354829 0.9328083 0.9310268 0.9322476 0.9321299 0.9316175 z 0.280 -0.576 -0.711 0.659 0.180 -0.454 0.045 -0.030 -0.619
+s4 0.8895087 ± 0.0001500 0.8974194 0.8919034 0.8904507 0.8953490 0.8916467 0.8913875 0.8886700 0.8896794 0.8894688 z 0.446 0.191 0.106 0.931 0.482 0.599 -0.378 0.109 -0.036
+Score rows 1504
+Per-model median of 3 calls, 2 copies/base/sigma and clean, mean over 30. Warm milliseconds.
+n, wall exact old iid reuse lattice stagger, CPU same, speedup old/exact p10 median p90
+1 0.2253 0.3125 0.1211 0.0703 0.0645 0.6500 0.2239 0.3114 0.1206 0.0700 0.0642 0.6466 1.170 1.373 1.576
+2 0.4006 0.5746 0.2066 0.1137 0.0985 0.8465 0.3984 0.5712 0.2057 0.1134 0.0982 0.8418 1.249 1.406 1.579
+4 0.7639 1.1148 0.4031 0.2150 0.1282 1.1897 0.7595 1.1098 0.4019 0.2139 0.1279 1.1823 1.246 1.453 1.589
+8 1.4853 2.1641 0.7629 0.4055 0.2306 1.9180 1.4764 2.1516 0.7590 0.4038 0.2303 1.9097 1.227 1.442 1.613
+16 2.9698 4.2517 1.4591 0.7758 0.6154 3.3320 2.9551 4.2250 1.4525 0.7704 0.6125 3.3057 1.196 1.426 1.600
+32 5.8702 8.6642 2.9049 1.5031 1.1863 6.2716 5.8365 8.6235 2.8908 1.4947 1.1788 6.2351 1.224 1.496 1.611
+64 11.8167 17.5051 5.6878 3.0025 2.4665 12.0025 11.7483 17.4310 5.6610 2.9849 2.4549 11.9492 1.242 1.491 1.603
+128 23.5919 34.8088 11.6833 5.9812 4.7563 23.9030 23.4871 34.6843 11.6390 5.9549 4.7342 23.8031 1.284 1.444 1.709
+256 46.8445 68.4673 22.6420 11.5952 9.4371 58.3792 46.6198 68.1301 22.5138 11.5366 9.3884 57.9876 1.176 1.454 1.667
+Cold geometry ms exact old iid-reuse lattice stagger increment and new bytes
+1 1.966 1.136 0.131 31.597 0.852 16288
+2 1.937 1.071 0.161 2.024 0.803 32568
+4 2.245 1.409 0.296 3.101 0.913 65128
+8 2.520 1.440 0.498 4.126 1.155 130248
+16 3.675 2.048 1.312 6.447 1.499 260488
+32 4.675 3.479 2.268 10.072 2.676 520968
+64 8.608 5.546 5.174 16.674 4.487 1041928
+128 11.733 6.781 7.608 24.895 6.264 2083848
+256 27.458 20.582 18.541 66.882 17.752 4167688
+Throughput-only sensitivity: k_wall=floor(k*exact_time/iid_time) by base at each cap.
+Linear scaling with cached geometry ignores fixed overhead and machine noise. No wall confidence claim.
+0.002 fresh 0.730 0.619 0.675 0.574 0.409 0.608 0.503 0.670 0.381
+0.002 reuse 1.227 1.115 1.253 1.091 0.768 1.170 0.956 1.278 0.738
+0.004 fresh 1.081 0.728 0.504 0.504 0.514 0.592 0.460 0.555 0.312
+0.004 reuse 1.850 1.303 0.956 0.950 0.965 1.140 0.864 1.104 0.608
+Score CPU 4.80988471
+
+=== Reverse coarsening assessment ===
+Coarsening SHA fa5c08b84310eb3b0b9ed870ef5b8f73bf08d2aec99cff808d431d77452ea318
+Analytic marginal checks independent of W. True law vs replacing the five lowest CDFs by old corners.
+Pr(min < -1.5) true 0.49914295 projected 0.61606391
+Pr(min < -2.0) true 0.20556896 projected 0.0085504391
+Pr(min < -2.5) true 0.060389879 projected 6.5475048e-06
+Pr(min < -3.0) true 0.013417275 projected 8.1541557e-10
+Jacobi 128 moments of a random bottom-five value E[X],E[X²] true and projected [-0.73892027  1.         -0.71424602  0.8781375 ]
+Jacobi 512 moments of a random bottom-five value E[X],E[X²] true and projected [-0.73892027  1.         -0.71424602  0.8781375 ]
+Negative S,T,U true [0.01074219 0.0546875  0.171875  ] old independent product [np.float64(0.010391069754330389), np.float64(0.060028692108062755), np.float64(0.1614583448049646)]
+Smallest normalized earlier gap, Pr(smaller) 0.006267140709012797 0.012495004365358997
+sigma 0.002 first 8 copies/base. n=256 mean Δ ×1e3 and 95% CI vs new, by layout, bias calibrated/raw, calibrated corrected MSE/full iid.
+New layout biases ×1000 [-0.17039604  0.4259844  -0.23946276  0.07305523]
+F [0.4114 0.3778 0.4452] [0.4565 0.2405 0.5005 0.448 ] [0.4337 0.4334] 0.3557
+D [ 0.0347 -0.0152  0.0856] [ 0.0933  0.0525  0.1193 -0.1264] [0.057 0.056] 0.2982
+Z [0.1913 0.1634 0.2207] [0.2164 0.1215 0.2703 0.1571] [0.2136 0.2183] 0.2454
+Y [0.0246 0.0095 0.0399] [ 0.0187  0.034  -0.0004  0.0462] [0.0469 0.0467] 0.2722
+L [1.3005 1.2204 1.3911] [1.4272 1.2698 1.1763 1.3289] [1.3228 1.3225] 1.6436
+P [ 0.0013 -0.0557  0.0596] [ 0.0476 -0.0469 -0.077   0.0815] [0.0236 0.0232] 0.2918
+FDZ [0.6628 0.5919 0.7334] [0.7101 0.4228 0.9412 0.5768] [0.685  0.6883] 0.5357
+YL [1.3409 1.2592 1.4341] [1.4599 1.3086 1.2048 1.3902] [1.3632 1.3629] 1.7234
+FDZYL [2.0053 1.9056 2.112 ] [2.0524 1.7164 2.2203 2.0321] [2.0276 2.031 ] 3.1454
+FDZYLP [1.9564 1.8377 2.0818] [2.0133 1.7066 2.0361 2.0694] [1.9786 1.9821] 3.0423
+sigma 0.004 first 8 copies/base. n=256 mean Δ ×1e3 and 95% CI vs new, by layout, bias calibrated/raw, calibrated corrected MSE/full iid.
+New layout biases ×1000 [-0.01180572  0.60586975 -0.08661603  0.01261493]
+F [0.3905 0.3529 0.4269] [0.4061 0.1911 0.4927 0.472 ] [0.5205 0.5198] 0.3663
+D [-0.0155 -0.0795  0.044 ] [-0.067   0.0431  0.0087 -0.0468] [0.1145 0.1147] 0.2946
+Z [0.2259 0.1914 0.2602] [0.2581 0.1788 0.2706 0.1959] [0.3559 0.3573] 0.3257
+Y [0.0443 0.0299 0.0585] [0.035  0.0287 0.0465 0.0672] [0.1744 0.1737] 0.2688
+L [1.7086 1.5822 1.8495] [1.7864 1.6708 1.6025 1.7748] [1.8386 1.8378] 2.1628
+P [-0.0339 -0.1168  0.0543] [-0.0397 -0.0948 -0.0477  0.0466] [0.0961 0.0952] 0.301
+FDZ [0.6097 0.5347 0.6804] [0.6386 0.3985 0.782  0.6196] [0.7397 0.742 ] 0.5439
+YL [1.7576 1.626  1.905 ] [1.8179 1.7061 1.6531 1.8534] [1.8876 1.8868] 2.268
+FDZYL [2.3636 2.2075 2.5236] [2.3617 2.0957 2.5499 2.4472] [2.4937 2.496 ] 3.5375
+FDZYLP [2.3442 2.1718 2.5284] [2.3876 2.1266 2.4161 2.4464] [2.4742 2.4765] 3.4751
+CPU 1.521016804
+
+=== Extrapolation to three further budgets ===
+Extended panel 455e6fcc5107885f80a2c9ffcb4a2eb4befcfe8d74c3fa3797592d66f29600f6 count 12 stops [0 0]
+Mean charges new old QMC [[3.56407395e+08 3.57164131e+08 4.53600000e+08]
+ [7.14147732e+08 7.13968493e+08 9.07200000e+08]
+ [1.43018233e+09 1.42742606e+09 1.81656000e+09]]
+Depths (512, 1024, 2048) new, old, lattice, paired resamples 20000 seed 2144500.
+0 example new full 0.789 0.042 0.167
+0 s0 new full 0.070 0.090 0.055
+0 s1 new full 0.433 0.395 0.257
+0 s2 new full 0.480 0.750 0.086
+0 s3 new full 0.127 0.175 0.409
+0 s4 new full 0.145 0.152 0.200
+sigma 0.002 n, signed bias×1000, full95, paid95, raw, paired new−QMC
+512 -0.2121 1.7258 0.1932 0.287[0.186,0.413] 4.586[3.995,5.199] 0.323[0.187,0.484] 0.214[0.139,0.307] 3.386[2.949,3.842] 0.318[0.184,0.477] 0.325 4.624 0.361 -0.035[-0.231,0.158]
+1024 0.0383 1.5814 -0.0629 0.246[0.140,0.371] 8.299[7.456,9.200] 0.349[0.238,0.465] 0.184[0.105,0.277] 6.123[5.497,6.792] 0.343[0.234,0.458] 0.323 8.375 0.425 -0.102[-0.258,0.053]
+2048 -0.0197 1.9130 -0.0420 0.192[0.085,0.313] 21.807[20.011,23.579] 0.532[0.351,0.724] 0.144[0.063,0.234] 16.086[14.743,17.407] 0.525[0.346,0.714] 0.345 21.959 0.685 -0.340[-0.556,-0.130]
+1 example new full 0.381 0.229 0.377
+1 s0 new full 0.239 0.114 0.216
+1 s1 new full 0.215 0.170 0.098
+1 s2 new full 0.152 0.170 0.398
+1 s3 new full 0.327 0.201 0.364
+1 s4 new full 0.358 0.039 0.278
+sigma 0.004 n, signed bias×1000, full95, paid95, raw, paired new−QMC
+512 -0.0018 2.2517 0.1176 0.278[0.189,0.380] 5.919[4.897,7.045] 0.301[0.199,0.413] 0.208[0.142,0.285] 4.392[3.632,5.233] 0.297[0.196,0.407] 0.316 5.957 0.340 -0.024[-0.159,0.111]
+1024 -0.0781 2.1286 -0.0042 0.142[0.081,0.208] 10.300[9.047,11.661] 0.321[0.226,0.426] 0.107[0.061,0.157] 7.638[6.707,8.652] 0.316[0.223,0.419] 0.218 10.376 0.397 -0.179[-0.295,-0.072]
+2048 0.0076 2.5161 -0.0684 0.263[0.151,0.385] 26.897[24.243,29.647] 0.517[0.290,0.798] 0.198[0.114,0.290] 19.942[17.960,22.000] 0.509[0.286,0.787] 0.415 27.049 0.669 -0.254[-0.524,-0.023]
+Clean true and extended forecasts
+example 0.9530690 0.9525150 0.9529478 0.9529676
+s0 0.9100400 0.9101222 0.9101306 0.9101117
+s1 0.8800986 0.8800050 0.8798049 0.8803055
+s2 0.9485855 0.9481709 0.9489295 0.9485566
+s3 0.9321676 0.9321057 0.9320110 0.9319853
+s4 0.8895087 0.8900017 0.8895293 0.8896346
+CPU 1.396155203
+
+=== Supplementary rerating ===
+Direct vs collapsed pilot 196608 inputs identical
+Dev 2^20 fresh twice 726216 0.525635058
+Repeat CPU 1.674723196
+0 example CPU 14.757910755
+0 s0 CPU 27.986470248
+0 s1 CPU 40.59175102
+0 s2 CPU 52.8673985
+0 s3 CPU 65.412762114
+0 s4 CPU 78.103650942
+1 example CPU 91.101316354
+1 s0 CPU 103.777777358
+1 s1 CPU 116.832381234
+1 s2 CPU 129.941148707
+1 s3 CPU 142.483382551
+1 s4 CPU 154.972567929
+Repeat digest 578d062183a5e3260417f8199649a90011da302f341e8ec59a8b8e25ee7fd3d0
+Repeat CPU 154.974428097
+Repeat digest 578d062183a5e3260417f8199649a90011da302f341e8ec59a8b8e25ee7fd3d0 additional 2^22 using uncollapsed reference, seed [2144600,g,b,j].
+First 12 per base. 20000 PCG64(2144700) fixed-base resamples. New, old, lattice.
+sigma 0.002 standardized reference disagreement mean/sd 0.23233963115887382 0.9568092869245549
+n, pooled reference corrected95, second reference only, residual product normalized to pooled iid risk
+256 0.118[0.072,0.180] 5.608[5.058,6.168] 0.275[0.198,0.361] 0.109 5.744 0.242 0.118 5.608 0.275
+512 0.263[0.179,0.360] 4.738[4.185,5.331] 0.349[0.222,0.495] 0.238 4.889 0.375 0.263 4.738 0.350
+1024 0.203[0.136,0.279] 8.579[7.819,9.412] 0.365[0.243,0.495] 0.158 8.860 0.381 0.204 8.580 0.366
+2048 0.219[0.136,0.317] 22.467[20.767,24.185] 0.560[0.366,0.785] 0.243 23.128 0.585 0.220 22.468 0.561
+sigma 0.004 standardized reference disagreement mean/sd -0.04808059282487376 1.0364184348371923
+n, pooled reference corrected95, second reference only, residual product normalized to pooled iid risk
+256 0.188[0.134,0.247] 5.261[4.606,5.952] 0.263[0.167,0.380] 0.188 5.255 0.260 0.187 5.260 0.262
+512 0.265[0.188,0.353] 5.834[4.890,6.867] 0.289[0.198,0.391] 0.256 5.754 0.281 0.262 5.832 0.287
+1024 0.161[0.097,0.233] 10.225[9.004,11.499] 0.261[0.180,0.349] 0.189 10.159 0.210 0.157 10.221 0.257
+2048 0.194[0.114,0.283] 26.745[24.160,29.412] 0.514[0.330,0.737] 0.143 26.610 0.527 0.185 26.737 0.505
+Repeat CPU 1.394170867
+
+=== Warm and cold measurements ===
+First call incl compile wall+CPU excluding compiler child [[0.93049, 0.00224], [1.54816, 0.00253], [0.34707, 0.00095]]
+cold geometry ms [new,old,reuse,lattice,stagger incremental] and stored bytes exact
+[[ 1.96555399  1.13593499  0.130712   31.59655599  0.851889  ]
+ [ 1.936963    1.07079401  0.16071298  2.023615    0.80263801]
+ [ 2.24532999  1.40937199  0.29608601  3.10066901  0.91274999]
+ [ 2.519706    1.43972199  0.49777201  4.12632199  1.154906  ]
+ [ 3.67510199  2.04815599  1.31225001  6.44732401  1.498803  ]
+ [ 4.67473501  3.47855798  2.26848101 10.072465    2.67600999]
+ [ 8.60798301  5.54624401  5.173835   16.674463    4.486641  ]
+ [11.73314199  6.78120201  7.60842999 24.89511599  6.26395   ]
+ [27.45849401 20.58159999 18.54056501 66.88161401 17.752377  ]]
+[  16288   32568   65128  130248  260488  520968 1041928 2083848 4167688]
+timed 6 CPU 9.63
+timed 12 CPU 17.93
+timed 18 CPU 26.04
+timed 24 CPU 33.77
+timed 30 CPU 42.28
+warm ms ('exact', 'old', 'iid', 'reuse', 'lattice', 'stagger')
+[[2.25300e-01 3.12500e-01 1.21100e-01 7.03000e-02 6.45000e-02 6.50000e-01]
+ [4.00600e-01 5.74600e-01 2.06600e-01 1.13700e-01 9.85000e-02 8.46500e-01]
+ [7.63900e-01 1.11480e+00 4.03100e-01 2.15000e-01 1.28200e-01 1.18970e+00]
+ [1.48530e+00 2.16410e+00 7.62900e-01 4.05500e-01 2.30600e-01 1.91800e+00]
+ [2.96980e+00 4.25170e+00 1.45910e+00 7.75800e-01 6.15400e-01 3.33200e+00]
+ [5.87020e+00 8.66420e+00 2.90490e+00 1.50310e+00 1.18630e+00 6.27160e+00]
+ [1.18167e+01 1.75051e+01 5.68780e+00 3.00250e+00 2.46650e+00 1.20025e+01]
+ [2.35919e+01 3.48088e+01 1.16833e+01 5.98120e+00 4.75630e+00 2.39030e+01]
+ [4.68445e+01 6.84673e+01 2.26420e+01 1.15952e+01 9.43710e+00 5.83792e+01]]
+timing CPU 42.280780845
+
+=== Kernels crossed with both grids ===
+Crossed grids. n, bound, max discrepancy, mean line MACs old/new, ms old/new, median speedup, root-count disagreements.
+old 1 0.00013480023185015355 3.193312301186246e-05 [5990.7 5458.5] [0.3369 0.2058] 1.671 0
+old 8 0.00011757409948139381 2.0738119671070976e-05 [5953.6 5424.3] [2.2013 1.2914] 1.729 0
+old 256 0.00010532667786902013 1.540898511642741e-05 [5982.  5453.6] [66.9161 39.5745] 1.74 0
+new 1 4.859325929233078e-07 8.744624369061427e-08 [6046.4 5505.9] [0.309  0.2076] 1.496 0
+new 8 4.833075675812331e-08 4.298506217637055e-09 [6158.9 5613.3] [2.1531 1.3987] 1.53 0
+new 256 1.45097596727531e-09 1.6023116167218632e-10 [6218.5 5669.1] [73.6788 46.6789] 1.569 0
+Cross CPU 14.079829216
+
+=== Post hoc ARC 3.6M miss ===
+Trial arrays (64,) (48,)
+CPU 1.480258522
+n4 CPU 54.736307833
+Forensics digest 0c142c9d322b8b9a23af5bb2ade64063f5bc2fbc80f32e8d20d150c456ad4121
+CPU 101.099852659
+POST HOC n4 layout audit after seeing ARC .002. Lower rank is better, no reselection. Seed 2152021
+Full iid ratios. Selected, rank of 64, p05 p50 p95, count >1; n4 Spearman with analytic n4 discrepancy.
+0 pool 4 0.3724 42 0.227 0.357 0.594 0 0.2627
+0 example 1 0.3722 31 0.247 0.386 0.959 3 -
+0 example 2 0.2836 34 0.145 0.264 0.700 0 -
+0 example 4 1.1305 61 0.124 0.214 1.126 6 0.2484
+0 example 8 0.1677 14 0.120 0.273 0.756 1 -
+ARC n4 bias -0.007367 additive signed bias ×1000 and corrected MSE shares, arriving rank 3 2 1
+3 -0.082 0.202 -0.260 0.004 -0.025 0.028
+4 0.262 0.246 -0.487 -0.033 -0.035 0.083
+5 0.451 -0.103 -0.539 -0.054 0.017 0.106
+6 -0.161 0.270 0.914 0.016 -0.027 -0.094
+7 -0.321 0.246 -1.197 0.044 -0.026 0.150
+8 -0.593 0.228 -0.023 0.075 -0.026 0.003
+9 -0.583 -0.606 -1.567 0.082 0.071 0.188
+10 -0.997 0.263 -2.928 0.130 -0.025 0.349
+Change one group of assignments, ARC n4. MSE ratios mean/median/range over eight assignments, mean bias ×1000
+F 0.596 0.453 0.261 1.648 -3.705
+D 0.265 0.282 0.123 0.342 -1.444
+Z 0.363 0.370 0.159 0.745 -1.040
+Y 0.934 0.909 0.748 1.198 -6.532
+L 0.714 0.721 0.442 0.891 -5.662
+P 0.403 0.431 0.220 0.542 -4.009
+1 pool 4 0.2828 9 0.264 0.352 0.561 0 0.2089
+1 example 1 0.7206 23 0.513 0.811 1.313 15 -
+1 example 2 0.4088 40 0.229 0.380 0.607 0 -
+1 example 4 0.5602 57 0.214 0.313 0.726 2 0.3161
+1 example 8 0.2426 19 0.213 0.300 0.587 0 -
+ARC n4 bias -0.005173 additive signed bias ×1000 and corrected MSE shares, arriving rank 3 2 1
+3 0.041 0.474 0.019 -0.004 -0.046 -0.009
+4 0.154 0.652 -0.722 -0.008 -0.070 0.139
+5 0.690 0.130 -0.945 -0.054 0.063 0.169
+6 -0.021 0.445 1.699 -0.021 0.000 -0.078
+7 -0.866 0.317 -0.673 0.082 -0.019 0.103
+8 -0.802 0.440 0.512 0.066 -0.025 -0.040
+9 -0.627 -0.491 -1.088 0.089 0.031 0.124
+10 -1.889 0.332 -2.954 0.209 -0.013 0.312
+Change one group of assignments, ARC n4. MSE ratios mean/median/range over eight assignments, mean bias ×1000
+F 0.461 0.418 0.308 0.882 -2.330
+D 0.322 0.335 0.229 0.403 -1.945
+Z 0.389 0.399 0.227 0.643 -0.993
+Y 0.453 0.454 0.389 0.546 -4.357
+L 0.449 0.448 0.327 0.544 -4.500
+P 0.315 0.318 0.249 0.385 -2.962
+CPU 1.569579935
+
+=== Post hoc larger workloads at measured warm times ===
+Dev ms [[ 0.30172675  0.25351813  0.222205    0.14311562]
+ [ 0.5362245   0.4791555   0.43199475  0.2489955 ]
+ [ 1.02860799  0.88951501  0.8664895   0.677645  ]
+ [ 1.97722501  1.70280799  1.71652899  1.34730001]
+ [ 3.878307    3.255872    3.363795    2.756242  ]
+ [ 8.30123501  6.42440299  6.73258098  5.24480699]
+ [15.321502   12.80899599 13.43355901 10.77513001]
+ [30.63516298 25.416597   26.62624401 22.451761  ]
+ [62.79931098 49.628938   49.879603   44.843171  ]]
+CPU 3.410865946
+CPU 34.368242182
+POST HOC 30-model warm wall ms, same design as timing.py. New, iid 2k fresh, 4k reused, lattice 4× cap.
+Median of three, mean across models. Then p10/50/90 wall relative to new for each control.
+1 0.2160 0.2008 0.1840 0.1164 0.770 0.894 1.098 0.740 0.842 1.002 0.457 0.525 0.645
+2 0.3994 0.3963 0.3669 0.2063 0.857 0.932 1.205 0.792 0.922 1.090 0.447 0.492 0.616
+4 0.7563 0.7599 0.7389 0.5776 0.866 1.012 1.194 0.842 0.969 1.158 0.647 0.776 0.923
+8 1.4056 1.4304 1.4260 1.1050 0.887 0.984 1.204 0.878 0.986 1.193 0.663 0.774 0.948
+16 2.8685 2.8444 2.9150 2.3052 0.849 0.977 1.196 0.869 1.049 1.218 0.682 0.763 0.988
+32 5.7212 5.5758 5.7419 4.5062 0.826 0.969 1.204 0.870 0.996 1.237 0.672 0.769 0.984
+64 11.3225 11.1014 11.3110 9.2153 0.839 0.987 1.206 0.859 1.012 1.223 0.693 0.808 1.007
+128 21.7861 21.4108 22.1771 18.6477 0.837 0.967 1.208 0.871 1.000 1.242 0.724 0.864 1.062
+256 45.4497 44.6420 46.2627 38.4457 0.790 0.967 1.302 0.857 1.019 1.262 0.720 0.843 1.028
+First 12 per base, 20k paired resamples. Ratios vs iid at original k. Exact, lattice 4×, difference, exact vs fresh 2k and reused 4k.
+Larger workloads are wall sensitivities only. Times are unequal. Comparisons use the analytic iid risk.
+sigma 0.002
+1 0.406[0.281,0.549] 0.218[0.165,0.278] 0.188[0.044,0.344] 0.812[0.562,1.098] 1.624[1.125,2.195]
+2 0.250[0.171,0.338] 0.171[0.132,0.212] 0.080[-0.011,0.178] 0.500[0.342,0.677] 1.001[0.685,1.353]
+4 0.314[0.247,0.385] 0.178[0.130,0.232] 0.136[0.051,0.223] 0.627[0.495,0.769] 1.254[0.989,1.538]
+8 0.304[0.235,0.381] 0.107[0.076,0.142] 0.197[0.120,0.282] 0.609[0.469,0.763] 1.217[0.938,1.526]
+16 0.150[0.082,0.239] 0.147[0.095,0.211] 0.002[-0.095,0.110] 0.299[0.164,0.478] 0.598[0.327,0.955]
+32 0.308[0.235,0.383] 0.115[0.085,0.146] 0.193[0.111,0.277] 0.616[0.469,0.765] 1.233[0.939,1.530]
+64 0.204[0.136,0.285] 0.077[0.055,0.101] 0.127[0.050,0.216] 0.407[0.273,0.571] 0.815[0.545,1.142]
+128 0.324[0.241,0.418] 0.081[0.047,0.121] 0.243[0.151,0.344] 0.648[0.482,0.836] 1.296[0.965,1.673]
+256 0.127[0.076,0.190] 0.087[0.060,0.116] 0.040[-0.022,0.111] 0.254[0.152,0.381] 0.507[0.304,0.761]
+sigma 0.004
+1 0.825[0.558,1.128] 0.257[0.200,0.318] 0.569[0.298,0.878] 1.650[1.117,2.257] 3.301[2.234,4.513]
+2 0.446[0.299,0.619] 0.188[0.122,0.261] 0.258[0.086,0.452] 0.892[0.599,1.237] 1.784[1.197,2.475]
+4 0.242[0.164,0.328] 0.094[0.069,0.121] 0.148[0.068,0.236] 0.485[0.329,0.657] 0.970[0.658,1.314]
+8 0.279[0.206,0.361] 0.074[0.053,0.098] 0.205[0.128,0.291] 0.558[0.412,0.723] 1.116[0.824,1.446]
+16 0.260[0.193,0.334] 0.080[0.057,0.109] 0.179[0.104,0.262] 0.520[0.387,0.669] 1.039[0.773,1.338]
+32 0.290[0.206,0.386] 0.079[0.059,0.100] 0.211[0.121,0.313] 0.579[0.412,0.772] 1.158[0.824,1.544]
+64 0.223[0.155,0.298] 0.067[0.042,0.096] 0.156[0.081,0.236] 0.447[0.309,0.597] 0.894[0.619,1.193]
+128 0.285[0.206,0.375] 0.075[0.050,0.103] 0.210[0.126,0.305] 0.570[0.412,0.751] 1.141[0.823,1.501]
+256 0.190[0.131,0.255] 0.080[0.057,0.106] 0.109[0.053,0.171] 0.379[0.262,0.510] 0.759[0.524,1.021]
+CPU 1.70645885
+
+=== Post hoc finite old support and squared bias ===
+Nuisance rows 381024 range -2.094263276182531 3.0638290362616303 mean true-label masses [0.33350345 0.33298603 0.33351051]
+Unique atoms verified. Archived lines matched 128
+Projected kernel CPU by archived grid 301.89
+CPU 2.32461674
+Exhausted 24 placements CPU 43.01
+Exhausted 48 placements CPU 79.51
+Exhausted 72 placements CPU 106.03
+Exhausted 96 placements CPU 144.75
+Exhausted 120 placements CPU 175.65
+Exhausted 144 placements CPU 197.63
+Exhausted 168 placements CPU 224.64
+Exhausted 192 placements CPU 246.63
+Exhausted 216 placements CPU 263.84
+Exhausted 240 placements CPU 277.97
+CPU 277.968216356
+POST HOC limiting product for clean example, model f8d3dc132faf534307ece33a56b9b3d8238975e4d7e59936ab2c5304c7fd2622 digest 61bd67af1fb87e21a18c192e539b5d6100c73060283314f0e6a9c202452441fe
+91,445,760 archived lines. Sum kernel operations and roots 722189371285 951269813
+Mean label masses [0.33350345 0.33298603 0.33351051] uncalibrated 0.9541882774627091 limiting calibration 0.9541863652915805
+Reference 0.9530689716339111 N 16777216 bias and approximate 95% limits 0.0011173936576693855 0.0010161918343604603 0.0012185954809783106
+Tail ≤ 0.0001031181406952032 exact-binomial reference limits 0.9529676636689294 0.9531701232162482 ideal product bias limits allowing arbitrary x>4 0.0009131239346371611 0.0013218197633463324
+Old finite n256 0.9550473647768458 new n256 0.9528391359851075
+Pooled bias² contribution to full-cap ratio, corrected by variance of mean residual.
+0 n, new old bias², new old residual dispersion
+1 0.03576 0.00991 0.37992 0.35528
+2 0.05822 0.00037 0.26644 0.34865
+4 0.00648 0.00122 0.36592 0.33282
+8 0.06966 0.06939 0.23789 0.37362
+16 0.00391 0.11483 0.20715 0.35878
+32 0.11038 0.51157 0.20534 0.38103
+64 0.00125 0.35715 0.25787 0.32912
+128 0.08579 1.05944 0.25318 0.56787
+256 0.00149 5.24795 0.18565 0.53476
+1 n, new old bias², new old residual dispersion
+1 0.07142 0.00399 0.53713 0.47572
+2 0.03424 0.00049 0.36544 0.38506
+4 0.00239 0.00322 0.28041 0.35227
+8 0.00372 0.03397 0.27046 0.3335
+16 0.00667 0.09893 0.2659 0.30301
+32 0.08772 0.43728 0.22278 0.36927
+64 1e-05 0.53733 0.2341 0.39936
+128 0.08753 1.0094 0.21104 0.56298
+256 0.00154 4.82246 0.16245 0.45408
+CPU 1.710830232
+k, calibrated old, bounded after restoring line mass, maximum extension, full role discrepancy
+2 0.0039816924470082475 0.003981333499958291 4.2966488760906263e-07 [0.00000000e+00 1.11022302e-16 8.61914863e-05]
+3 0.003964937102983778 0.003964554178437262 4.296637508240152e-07 [1.11022302e-16 1.66533454e-16 9.19492809e-05]
+4 0.0040234257254690604 0.004023016833734983 4.29662614044983e-07 [-2.22044605e-16 -5.55111512e-17  9.81848793e-05]
+5 0.004013086384040779 0.00401266397664199 4.2966147727196593e-07 [-5.55111512e-17  0.00000000e+00  1.01430588e-04]
+6 0.003983317798543952 0.003982891913104039 4.2966034050496416e-07 [-5.55111512e-17  1.66533454e-16  1.02266024e-04]
+7 0.003849486684150951 0.0038491375639295345 4.2965920374397754e-07 [-5.55111512e-17  1.66533454e-16  8.38329465e-05]
+8 0.00400660287298043 0.004006180356951267 4.2965806698900596e-07 [0.         0.         0.00010146]
+9 0.003971005467567015 0.003970616842076117 4.2965693024004943e-07 [-1.66533454e-16 -5.55111512e-17  9.33196944e-05]
+CPU 14.943544985
+
+=== Decisive replay and independent audit ===
+Stored arrays 680050c56de0fed32165edfb4c02e9cfc993f4f60449bf93dada70a3375c2dde 86d05e050d763cc1edd81ea91abac109f9e42010876cf90bc5bc200c32c5dbab
+Recomputed rows 1504 bootstrap intervals 18 largest absolute difference 5.820766091346741e-11
+Replay 0 example CPU 10.059
+Replay 0 s0 CPU 16.071
+Replay 0 s1 CPU 21.896
+Replay 0 s2 CPU 28.77
+Replay 0 s3 CPU 35.16
+Replay 0 s4 CPU 40.656
+Replay 1 example CPU 47.9
+Replay 1 s0 CPU 53.824
+Replay 1 s1 CPU 59.541
+Replay 1 s2 CPU 66.634
+Replay 1 s3 CPU 73.368
+Replay 1 s4 CPU 78.773
+Replay 2 example CPU 79.153
+Replay 2 s0 CPU 79.537
+Replay 2 s1 CPU 79.915
+Replay 2 s2 CPU 80.373
+Replay 2 s3 CPU 80.774
+Replay 2 s4 CPU 81.074
+Model IDs 1158 n256 forecasts 1158 full forecasts with old and Torch QMC 162 references incl iid draws 12 Torch labels/tags 786432
+n 8 endpoint lines 10560 max error 4.916733686854968e-12 terminal counters exact 3456
+n 256 endpoint lines 1152 max error 5.882516695976392e-13 terminal counters exact 324
+Replay CPU 86.212254194
+example 7200000 0.9532162394207868 6055029
+example 230400000 0.9528391359851075 194972337
+s0 7200000 0.9160524168044228 5519433
+s0 230400000 0.9104985354528519 178216297
+s1 7200000 0.8799423345260711 4929918
+s1 230400000 0.8805040095622547 158938197
+s2 7200000 0.9500396361192687 6087988
+s2 230400000 0.9487882378929473 195390259
+s3 7200000 0.9354829213008928 5857156
+s3 230400000 0.9316174874459624 187170219
+s4 7200000 0.8953489678365572 4836959
+s4 230400000 0.8894688241488266 155521475
+Standalone package 54 clean predictions and charges matched, no old or study dependencies.
+Quick reproduction audited all seven score reports and regenerated identical scores.csv.
+
+=== CPU meter ===
+CPU seconds sum user and system including compiler children. Peak RSS uses GNU time.
+Commands include development pilots, failed dry run, fresh predictions and references, supplements and replay.
+Meter omits incidental shell, Git, ledger and text preparation. No GPU. Two compute threads maximum.
+User s, system s, wall s, max RSS KiB, exit, command. Some pilot scripts were disposable scratch.
+2.48 0.35 2.86 688776 0 SCIENCE -u -
+7.13 0.32 7.49 693760 0 SCIENCE -u runs/84b05bf86be40271/diagnose.py 1  L YL FDZ P FDZYLP H
+70.91 0.29 71.53 694036 0 SCIENCE -u runs/84b05bf86be40271/diagnose.py 8  L Y YL F D Z FDZ P FDZYL FDZYLP H
+2.29 0.32 2.64 688988 0 SCIENCE -u -
+5.33 0.32 5.68 688232 0 SCIENCE -u runs/84b05bf86be40271/.cache/explore.py 1 2 1 1 2 4 8 16 32 64 128 256
+5.38 0.53 5.97 694192 0 SCIENCE -u runs/84b05bf86be40271/.cache/test_sweep.py
+143.18 0.44 144.39 689652 0 SCIENCE -u runs/84b05bf86be40271/.cache/explore.py 3 9 5 8 64 256
+2.93 0.34 3.30 694532 0 SCIENCE -u runs/84b05bf86be40271/.cache/develop.py 1 1 1 1 2 4 8 16 32 64 128 256
+3.41 0.65 3.80 686648 0 SCIENCE -u runs/84b05bf86be40271/iid.py
+125.84 0.37 126.84 703908 0 SCIENCE -u runs/84b05bf86be40271/.cache/develop.py 5 11 6 1 4 8 32 128
+0.40 0.08 0.49 93752 0 SCIENCE -u runs/84b05bf86be40271/layout.py 2
+6.12 0.07 6.21 107184 0 SCIENCE -u runs/84b05bf86be40271/layout.py
+30.30 0.34 30.82 689488 0 SCIENCE -u runs/84b05bf86be40271/.cache/candidate.py 24
+0.21 0.04 0.26 62992 0 SCIENCE -u runs/84b05bf86be40271/.cache/inverse.py
+8.49 1.12 9.68 668736 0 SCIENCE -u runs/84b05bf86be40271/.cache/speed.py
+5.90 0.09 6.03 100256 0 SCIENCE -u runs/84b05bf86be40271/layout.py
+0.13 0.03 0.17 58212 0 SCIENCE -u -
+3.41 0.36 3.82 696396 0 SCIENCE -u runs/84b05bf86be40271/check.py
+3.39 0.88 3.60 790564 0 SCIENCE -u runs/84b05bf86be40271/controls.py
+51.94 2.67 33.34 1040544 0 SCIENCE -u runs/84b05bf86be40271/study.py trial
+2.93 0.47 3.44 768540 0 SCIENCE -u runs/84b05bf86be40271/.cache/checkspeed.py
+7.22 0.83 8.17 797208 0 SCIENCE -u runs/84b05bf86be40271/timing.py trial
+8.25 0.78 9.15 877584 0 SCIENCE -u -
+387.92 7.46 202.74 1109852 0 SCIENCE -u runs/84b05bf86be40271/study.py forecast 0 3
+1.75 0.31 2.09 733900 0 SCIENCE -u -
+388.37 7.37 202.62 1087600 0 SCIENCE -u runs/84b05bf86be40271/study.py forecast 3 6
+Command exited with non-zero status 1
+1.60 0.30 1.94 746856 1 SCIENCE -u runs/84b05bf86be40271/.cache/smoke.py
+2.33 0.28 2.64 753272 0 SCIENCE -u runs/84b05bf86be40271/.cache/smoke.py
+371.90 6.88 193.63 1092600 0 SCIENCE -u runs/84b05bf86be40271/study.py forecast 6 9
+2.72 0.40 3.14 735780 0 SCIENCE -u runs/84b05bf86be40271/coarse.py trial
+310.46 3.16 159.81 1081228 0 SCIENCE -u runs/84b05bf86be40271/study.py forecast 9 12
+3.88 0.43 4.35 734940 0 SCIENCE -u runs/84b05bf86be40271/cross.py trial
+19.50 0.77 20.35 985436 0 SCIENCE -u runs/84b05bf86be40271/study.py forecast 12 18
+1.40 0.23 1.65 732968 0 SCIENCE -u runs/84b05bf86be40271/study.py collect forecast
+167.66 0.55 86.12 754996 0 SCIENCE -u runs/84b05bf86be40271/coarse.py forecast
+6.57 0.64 7.25 1255364 0 SCIENCE -u runs/84b05bf86be40271/extension.py trial
+249.14 0.99 127.11 1357904 0 SCIENCE -u runs/84b05bf86be40271/extension.py forecast
+1.27 0.28 1.57 732724 0 SCIENCE -u runs/84b05bf86be40271/.cache/checkpin.py
+353.67 0.87 179.90 750876 0 SCIENCE -u runs/84b05bf86be40271/study.py observed 0 3
+2.08 0.30 2.25 736796 0 SCIENCE -u runs/84b05bf86be40271/repeat.py trial
+0.05 0.02 0.08 36380 0 SCIENCE -u runs/84b05bf86be40271/.cache/peek.py 0 3
+385.41 1.22 196.17 750808 0 SCIENCE -u runs/84b05bf86be40271/study.py observed 3 6
+0.09 0.01 0.10 38168 0 SCIENCE -u runs/84b05bf86be40271/.cache/peek.py 0 6
+2.05 0.34 2.42 743588 0 SCIENCE -u runs/84b05bf86be40271/forensics.py trial
+404.92 1.89 205.96 749220 0 SCIENCE -u runs/84b05bf86be40271/study.py observed 6 9
+0.06 0.01 0.08 36024 0 SCIENCE -u runs/84b05bf86be40271/.cache/peek.py 1 3
+402.45 1.47 204.05 753012 0 SCIENCE -u runs/84b05bf86be40271/study.py observed 9 12
+0.08 0.01 0.10 38256 0 SCIENCE -u runs/84b05bf86be40271/.cache/peek.py 1 6
+30.83 0.30 31.29 740792 0 SCIENCE -u runs/84b05bf86be40271/study.py observed 12 18
+1.48 0.23 1.73 733532 0 SCIENCE -u runs/84b05bf86be40271/study.py collect observed
+43.42 1.96 45.63 797152 0 SCIENCE -u runs/84b05bf86be40271/timing.py
+16.28 0.49 16.88 735164 0 SCIENCE -u runs/84b05bf86be40271/cross.py
+4.44 0.69 5.17 872368 0 SCIENCE -u runs/84b05bf86be40271/score.py
+1.52 0.27 1.82 749508 0 SCIENCE -u runs/84b05bf86be40271/coarse.py report
+1.38 0.27 1.66 750248 0 SCIENCE -u runs/84b05bf86be40271/extension.py report
+154.36 1.10 113.03 733688 0 SCIENCE -u runs/84b05bf86be40271/repeat.py observe
+1.37 0.29 1.69 786780 0 SCIENCE -u runs/84b05bf86be40271/repeat.py report
+102.60 0.58 58.07 771464 0 SCIENCE -u runs/84b05bf86be40271/forensics.py run
+1.56 0.26 1.85 735836 0 SCIENCE -u runs/84b05bf86be40271/forensics.py report
+4.38 0.52 4.94 880040 0 SCIENCE -u runs/84b05bf86be40271/wall.py trial
+35.35 0.60 36.14 883644 0 SCIENCE -u runs/84b05bf86be40271/wall.py run
+1.67 0.31 2.01 761156 0 SCIENCE -u runs/84b05bf86be40271/wall.py report
+8.40 0.60 9.06 773988 0 SCIENCE -u runs/84b05bf86be40271/replay.py quick
+89.07 0.76 90.36 807756 0 SCIENCE -u runs/84b05bf86be40271/replay.py
+3.43 0.33 3.80 696064 0 SCIENCE -u runs/84b05bf86be40271/check.py
+3.02 0.53 3.30 686644 0 SCIENCE -u runs/84b05bf86be40271/iid.py
+3.58 0.81 3.75 784876 0 SCIENCE -u runs/84b05bf86be40271/controls.py
+3.69 0.48 4.20 864004 0 SCIENCE -u runs/84b05bf86be40271/limit.py trial
+1.19 0.25 1.46 732516 0 SCIENCE -u runs/84b05bf86be40271/.cache/setupmeta.py
+279.34 0.54 142.97 857624 0 SCIENCE -u runs/84b05bf86be40271/limit.py run
+1.73 0.30 2.06 734068 0 SCIENCE -u runs/84b05bf86be40271/limit.py report
+1.80 0.30 2.15 734776 0 SCIENCE -u runs/84b05bf86be40271/limit.py report
+15.61 0.70 16.51 774712 0 SCIENCE -u runs/84b05bf86be40271/limit.py audit
+3.00 0.43 3.49 690272 0 SCIENCE -u -
+28.26 3.60 32.43 823888 0 bash runs/84b05bf86be40271/run.sh quick
+Total metered CPU 4873.04 s, summed wall 2935.25 s, peak RSS 1357904 KiB.

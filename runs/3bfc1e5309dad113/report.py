@@ -98,7 +98,7 @@ def p1(f,p,o):
         same=signs(m,y[:,None]).mean(0)
         vals=[*same[[0,5,1,2,3]],cos(g,y).mean(),1-sq(g-y).sum()/sq(y).sum(),
               1-sq(g-y).sum()/sq(m[:,5]-y).sum(),signs(g,z[:,7,k]-origin).mean(),
-              signs(b[:,k],y).mean(),cos(b[:,k],y).mean(),np.sqrt(np.mean(y*y)),np.sqrt(np.mean(g*g))]
+              signs(b[:,k],y).mean(),cos(b[:,k],y).mean() if step<=256 else np.nan,np.sqrt(np.mean(y*y)),np.sqrt(np.mean(g*g))]
         print(step,matrix(vals))
     print('Natural movement alone at +32 (no label contrast subtracted)')
     y=z[:,7,j]-origin
@@ -182,7 +182,7 @@ def p3(f,p,o,z):
         line(f'{name} predicted main D +32',ahead[:,i,j])
         line(f'{name} main D sign +32',signs(ahead[:,i:i+1,j],y[:,i:i+1]))
     print('time, predicted main D B L O, actual B L O, pair-order model/instantaneous, rms residual, '
-          'observed N−T, first-order interactions summed, response sign on R B L O')
+          'observed N−T, sum of higher interactions, response sign on R B L O')
     motion=effects(o['w'][:,:8,:,R].astype(float))
     for k,t in enumerate(STEPS):
         y=main[:,:,k,0]

@@ -70,5 +70,17 @@ fi
 scores
 job verify verify.py
 report
+job lockPilot lock.py pilot 972980 1
+job lockForecast lock.py predict 973000 48 > "$c/lockForecast.log"
+job lockFreeze lock.py freeze
+job lockRun lock.py run 973000 48 > "$c/lockRun.log"
+job lockReplay lock.py all 973000 1 --check
+job lockSummary lock.py report
+job releasePilot release.py all 972980 1
+job releasePredict release.py predict 973000 32 > "$c/releasePredict.log"
+job releaseFreeze release.py freeze 973000 32
+job releaseRun release.py run 973000 32 > "$c/releaseRun.log"
+job releaseReplay release.py all 973000 1 --check
+job releaseSummary release.py report 973000 32
 awk '$1~/^[0-9]/ {cpu+=$1+$2; if ($3>rss) rss=$3}
      END {print "Total CPU s",cpu,"max per-process KiB",rss}' "$c"/*.cost

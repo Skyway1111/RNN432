@@ -89,13 +89,18 @@ def report(n):
         a=p['pred'][:,i].mean()
         b=p['additive'][:,i-1].mean() if i else a
         print(key,r.matrix([a,b,*s[:,i].mean(0)]),np.sum(y[:,i]<0))
+    print('Descriptive overlap with target among the 16 released weights, lock-positive and arm-negative count')
+    extra=p['release']&~p['release'][:,:1]
+    for i,key in enumerate(RULES[1:],1):
+        print(key,(extra[:,i]&extra[:,1]).sum(1).mean(),np.count_nonzero((y[:,0]>0)&(y[:,i]<0)))
     for i,key in enumerate(RULES):
         if i==1:
             r.line('speculative target D',y[:,i],0,'<')
         else:
             r.line('target minus '+key+' D (edited scores)',y[:,i]-y[:,1],.002 if i==2 else 0)
-    r.line('target minus random R10',s[:,2,1]-s[:,1,1])
-    r.line('target minus random H',s[:,2,2]-s[:,1,2])
+    for i in (1,4):
+        r.line(RULES[i]+' minus random R10',s[:,2,1]-s[:,i,1])
+        r.line(RULES[i]+' minus random H',s[:,2,2]-s[:,i,2])
     r.gain('joint vs sum from single D',p['pred'][:,1:],p['additive'],y[:,1:])
     r.gain('joint vs no release D',p['pred'][:,1:],p['pred'][:,:1],y[:,1:])
     r.gain('joint vs zero D',p['pred'],0.,y)

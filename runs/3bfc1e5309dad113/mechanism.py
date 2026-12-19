@@ -54,7 +54,7 @@ def summary(f,p,o):
     proj=p['tracker'][:,NAMES.index('rawT'),0]
     q=p['pre']
     for key,g in zip(('B','L','O','F'),(b,l,a,full)):
-        print(key,'median raw norm, P-scaled norm, dot D1 unit, dot D32',
+        print(key,'medians raw norm/P-scaled norm/initial work, mean D32 work',
               matrix([np.median(np.sqrt(sq(g))),np.median(np.sqrt(sq(q*g))),
                       np.median((q*g*full).sum(1)),np.mean((p['delta'][:,PIVOT]*g).sum(1))]))
     print('Mean F_R cosine vs B,L,N,T and B vs L')

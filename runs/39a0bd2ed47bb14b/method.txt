@@ -1,8 +1,8 @@
 Run 39a0bd2ed47bb14b · inhibition-formation
 
-From the RNN432 root with the pinned science environment
+From the RNN432 root with the pinned science environment and a C11 compiler
   bash runs/39a0bd2ed47bb14b/run.sh audit
-Recompute every model forecast feature by adding "full". Both commands use CPU only.
+Recompute all 1280 cut features by adding "full". Both commands use CPU only.
 A fresh checkout with the three referenced archives in Git, RNN432_DB set to
 an absolute filename, GPU permission, a free lock, and an empty run cache can
 also run "regenerate" in place of "audit". Regeneration compares each packed
@@ -99,17 +99,12 @@ Additional challenges after the primary analysis
                      with fixed histories and local edge changes. Gaussian
                      panel PCG64 1711050 n=2048. Does not recompute later CE.
   overlap.py         Match top risk to lower scores without replacement, using
-                     maximum cardinality then minimum distance on log A and
+                     maximum cardinality then minimum distance on log(1+A) and
                      all-row strength (log1p), polarity, accuracy and gain.
                      Within-model receiver pairs share sender and input sign.
   formation.py       Count weight sign changes separately from path strength.
                      Resolve log(1+q) using symmetric changes in recurrence
                      and I/O in an activation RMS convention on 256 iid rows.
-The P control in the original 962048 cuDNN fork reconstructs the full gradient
-only on the selected entries. It measures divergence from numerical changes
-without intentional credit deletion. These paired old-case histories are
-illustrative and have no independent seed uncertainty.
-
   reset.npz          Erase all three selected weights and Adam moments at
                      t8192, retain the network and clock, train to t16384
                      with the original paired inputs and nine arms.
@@ -118,5 +113,20 @@ illustrative and have no independent seed uncertainty.
                      when high activation exceeds low. Compare 10% and 100%
                      of that shift, and the same standardized displacement
                      on the next three rows. PCG64 1711060, 1024 prefixes.
+  exact.npz          Independent panel PCG64 1711070, 2048 prefixes. For each
+                     state, cut the final Gaussian input at every gate zero.
+                     Within each cell, intersect the nine strict affine score
+                     inequalities. Intersect across both orders of LL and HL
+                     on x10 low, both orders of LH on x10 high, then multiply
+                     the two conditional Gaussian masses. A veto is an interval
+                     between two zeros. Resample starts and prefixes separately,
+                     retaining pairs and renormalizing prefix weights on each
+                     of 20000 draws (PCG64 1712002).
+
+The P control in the original 962048 cuDNN fork reconstructs the full gradient
+only on the selected entries. It measures divergence from numerical changes
+without intentional credit deletion. These paired old-case histories are
+illustrative and have no independent seed uncertainty.
+
 The reset tests regrowth in a previously learned network. It cannot identify
 the original symmetry-breaking event.

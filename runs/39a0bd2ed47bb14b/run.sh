@@ -21,6 +21,7 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/cap.py" report
     "$SCIENCE" "$d/reset.py" report
     "$SCIENCE" "$d/signed.py" report
+    "$SCIENCE" "$d/exact.py" report
     "$SCIENCE" "$d/early.py" report
     "$SCIENCE" "$d/graft.py" report
     for path in "$d"/ie*.npz; do
@@ -67,6 +68,8 @@ cpu graft_check graft check
 cpu graft graft collect
 cpu signed_check signed check
 cpu signed signed collect
+cpu exact_check exact check
+cpu exact exact collect 2048
 n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["sites"]))' "$d/earlycut.npz")
 cpu early_check early check
 gpu early_cut early earlycut "$n"

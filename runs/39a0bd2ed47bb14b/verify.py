@@ -113,7 +113,19 @@ def main():
     data = load(HERE/'signed.npz')['data']
     for i in ids:
         check(data[i],np.stack([signed.one(t,ix[i],signed.P) for t in w[i]]))
-    print('Native verification complete')
+    import exact
+    from tempfile import TemporaryDirectory
+    w,ix = exact.inputs()
+    obs = load(HERE/'exact.npz')
+    panel = exact.panel(2048,1711070)
+    check(panel[0].mass,obs['mass'])
+    CACHE.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=CACHE) as tmp:
+        exact.CACHE = Path(tmp)
+        fn = exact.kernel()
+        for i in range(0,len(w),32):
+            check(obs['data'][i],np.stack([exact.exact(fn,x,ix[i],panel) for x in w[i]]).astype('f'))
+    print('Conditional integration audit and native verification complete')
 
 
 def streams():

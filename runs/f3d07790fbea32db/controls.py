@@ -1,6 +1,7 @@
 """Capacity, sparse calibration and a segregated logit projection comparator."""
 import importlib.util
 from itertools import combinations
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -93,8 +94,10 @@ def sparse(dev):
 def load_projection():
     dst = CACHE/'prior'
     dst.mkdir(exist_ok=True)
+    common = Path(os.getenv('RNN432_DB', '.')).parent
+    git = ['git', '--git-dir', str(common)] if (common/'objects').is_dir() else ['git']
     for source in ('model.py','pairs.cpp'):
-        content = subprocess.check_output(['git','show',PRIOR+source])
+        content = subprocess.check_output([*git,'show',PRIOR+source])
         (dst/source).write_bytes(content)
     spec = importlib.util.spec_from_file_location('prior_interaction',dst/'model.py')
     old = importlib.util.module_from_spec(spec)

@@ -13,7 +13,11 @@ function science_run() {
   /usr/bin/time -f 'cost user=%U sys=%S wall=%e maxrssKiB=%M exit=%x' "$SCIENCE" -u "$D/$script.py" "$@"
 }
 science_run check
-for name in diagnostics audit trades boxes controls challenge replicate fixed; do science_run "$name" dev; done
+science_run fit dev
+science_run evaluate dev
+science_run train dev
+for name in diagnostics audit trades boxes controls challenge replicate fixed slots; do science_run "$name" dev; done
+if [[ ${1:-} == check ]]; then exit 0; fi
 science_run train {0..15}
 science_run fit archive
 science_run evaluate archive
@@ -38,3 +42,6 @@ science_run fixed main
 science_run replicate P
 science_run replicate T
 science_run replicate second
+science_run cost
+science_run slots main
+science_run pool

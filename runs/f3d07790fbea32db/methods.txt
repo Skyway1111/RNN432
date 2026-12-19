@@ -5,8 +5,8 @@ Can sums of functions of at most two original inputs explain an RNN's actual
 answers, including its errors? All students receive only the winning index on
 each calibration row. Their scores need not reproduce any teacher margin. We
 use fixed lowest-index tie priority and float64 decisions. No row is dropped.
-The zero-bias ReLU teacher is invariant to positive scaling. Architecture and
-weights alone do not imply a probability of failing to match its answers.
+The zero-bias ReLU teacher is invariant to positive scaling. Approximation
+error also depends on the score family and input distribution.
 
 Endpoint
 Let y be the teacher, p the fitted rule and a the position of the runner-up.
@@ -25,6 +25,8 @@ E u/E v is (u − ratio v)/mean(v). Aggregate all models and all views within
 a row first. Contrasts use paired influences, pointwise normal 95% intervals
 conditional on the fitted rules. Neither training nor model selection error
 is included. The separate replay uses fused Torch and different score code.
+ARC's example has no time series here. Its END tag means the supplied final
+weights. s2, s3 and s4 use the checkpoint at 1048576 updates.
 
 New starts
 Fresh ARC teachers trained from scratch on CPU with az.zoo, FP32 batches of
@@ -42,9 +44,10 @@ Fitting
 Write u=max(x,0), v=max(−x,0), f=u−.1v. Fixed prior score at position i
 is −3f_i − 2 sum_j (f_j−f_i)+, an exact pairwise sorter. As a function of
 candidate value its slope between adjacent f values is twice the number
-above minus three. This peaks at the second largest. All primary corrections
-are homogeneous of degree one, so scaling the whole row to unit RMS inside
-the loss leaves the decision unchanged. Raw inputs only at inference.
+above minus three. This peaks at the second largest. P, T, S, W and Wide use
+degree-one homogeneous corrections. For every model we divide all ten raw
+student scores by input RMS inside the loss, preserving the argmax. Inference
+uses raw inputs. The spline controls A and V need not be homogeneous.
 
 All dense features have independent coefficients to all ten outputs. B has
 20 u,v and 45 minima of each of (++),(−−),(+−),(−+) ordered by slot pair.
@@ -55,8 +58,9 @@ c_ij = sum_{k≠i,j} q_ik. Add 90 features u_i q_ij times a multiplier.
     W    1−c_ij
     S    1−min(c_ij,1)
 Every term of T or W uses at most three inputs after expanding the sum. S
-can depend on all ten. No sorting, centering on the input mean, or hidden
-features enter P. A finite-difference arity check uses four disjoint groups.
+can depend on all ten. P uses no rank inputs or hidden activations. Its
+prior implements the task by sums over pairs. The finite-difference arity
+check uses four disjoint groups.
 
 For each i<j put l=min(x_i,x_j), d=x_i−x_j, h=l−2|d|. If h>0 add the same
 coefficient times clip(10z,0,h) to score i and subtract it from score j.
@@ -76,7 +80,7 @@ features of A as corrections. Z uses P's design with zero prior. The loss is
 L-BFGS on preconditioned coordinates (see student.py). This need not find
 an optimum. Ages 1024/16384/65536/final use 65536/131072/131072/524288 labels,
 46/55/55/60 iterations and prior multipliers 0/3/10/40. Cross-age tests
-therefore measure the frozen procedure, not only changes of the weights.
+therefore combine changes in teacher weights and fitting procedure.
 The only retrospective logit fits are segregated in controls.py. The
 49-knot Gaussian comparator reads pinned code at 62ca015, using two
 independent 1024-row Sobol scrambles and no coefficients from the students.
@@ -88,9 +92,9 @@ eight slots. In the second case designate the slot holding the maximum.
 Conditional on A,B and these three positions, J is either below B or above A.
 With L=Phi(B), H=Phi(−A), the likelihoods are proportional to L^8/8 and H L^7,
 respectively. Thus high has weight 8H/(8H+L). All other seven inputs are
-independent normals truncated below B. For each draw couple one conditional
-low and high J with the 128 antithetic binary grids over the other seven
-sites. Averaging over the 256 corners with branch weight divided by 128
+independent normals conditioned to lie below B. Couple low and high J
+with 128 antithetic combinations over the seven remaining inputs.
+Averaging over the 256 corners with branch weight divided by 128
 recovers the ordinary input law in expectation. Groups with A−B≥.125 and
 B≥.15 contribute zero to the lower bound, keeping the original denominator.
 
@@ -103,7 +107,7 @@ nonpositive (or the reverse under fixed priority). Every selected set costs
 at least its lightest corner. Pack disjoint sets greedily per grid. Verify
 moments, disjointness and all eight winners again with exact integers on the
 dyadic inputs and stored weights. The mean of the resulting costs estimates
-a population lower bound, not the optimum or all existing conflicts.
+a population lower bound. Greedy packing can miss other conflicts.
 
 For a simultaneous one-sided limit, cap each grid cost at 1/128, multiply
 by 128, and invert the bounded-variable Chernoff inequality with Bernoulli
@@ -127,6 +131,13 @@ The difference of ordinary and crossed-view agreement is E[δy·δp]/2. Divide
 by the teacher change rate to obtain G. This is zero for fixed responses
 and one for exact reproduction. The reversed control preserves both marginal
 answers and the predicted switch rate. Exact ordered hits require both views.
+slots.py picks a uniform ordered pair among the seven lower positions.
+One comparison swaps their values, the other redraws the first below the
+third largest. Every view separately has the original law. Crossing means
+at least one top-three position lies strictly between the selected slots.
+Compare change rates at the same slot distance, averaging three contrasts
+at distances 2, 3 and 4 equally. Leader timing can differ between groups.
+In slots dev, P denotes a perfect copy and T a permuted view for unit checks.
 Cut 7 and 9 use both prefix orders, one high suffix and one low suffix per
 prefix. Weight each quartet by the smaller conditional probability. allMatch
 means all four teacher answers, allGivenError restricts to quartets with at
@@ -137,6 +148,35 @@ positive half-normal triples, other inputs zero. Evaluate new magnitudes at
 seen and unseen sets of slots and with fresh Gaussian values below the third.
 The capacity and support controls do not inform primary score fitting.
 All clipping or coefficient edits apply to fitted scores, never to the RNN.
-Cap changes may require refitting. The student's order is an upper bound
-within this family of input-output explanations, not evidence for which
-internal paths run or a lower bound on approximation error.
+Cap changes may require refitting. The fitted score arity gives a feasible
+approximation at its measured fidelity. It does not identify internal paths.
+
+Checks
+For age sensitivity fixed.py uses every saved checkpoint, 32768 calibration
+rows per teacher (1762003), no sorter prior, plain cross-entropy and 46
+iterations throughout. Its test (1767050) is separate from the primary study.
+For teacher training the first hashes refer to stored float32 weights. The
+calibration hashes refer to the same weights cast to float64. The frozen
+main path fits each teacher independently. The recorded run split the 16
+fits into two groups of eight for scheduling.
+
+The second certificate sample draws rank quantiles directly. Given branch
+d=0 or 1, U=Phi(A) is Beta(10−d,1+d) and Phi(B)=U times an independent
+Beta(9−d,1). The check draws new conditional branches, reconstructs teacher
+choices with Torch, compares each pair of coordinates on the two quartets,
+and repeats the integer check. CP uses 1/1024 times the one-sided binomial
+lower limit for the probability that grid cost reaches 1/1024.
+
+The independent calibration replicate uses 1762002 at the original size.
+For like designs, averaging student scores equals averaging coefficients.
+The new panel uses 1769200/1. pool.py uses only the original fits and pools
+four already opened iid tests descriptively. First-hit examples use exact
+integer teacher verification. Indices are zero based.
+
+The fits constrain specific score families. Only the balanced trades bound
+all pairwise classifiers with fixed priority. Measured fitting cost includes
+teacher queries and optimization. At inference, P, T, W and S each have
+2900 dense multiply-add slots plus eight per active edge
+(2.83 edges per calibration row on average), base sorting scores and feature
+work. T, W and S also compute count-dependent multipliers. Wide has 3800
+dense slots. The CPU cost check includes feature construction and argmax.

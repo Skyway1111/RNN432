@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import torch
 
-from archive import load, SEEDS
+from archive import ARCHIVE, load, SEEDS
 from base import data, digest, draw, generator, log, PILOT, restore, vector, zoo
 from score import panel
 from specific import design, evaluate, FILE, METRICS, NAMES, STREAM, TEST, trial
@@ -141,7 +141,7 @@ def recount():
     with np.load(FILE) as pack:
         d = dict(pack)
     # The archive carries edits and forecast displacements for the panel recount.
-    with np.load(ROOT/'primary.npz') as primary:
+    with np.load(ARCHIVE) as primary:
         first = {k: primary[k][0] for k in ('fork','rg')}
     replay(d, first)
     out = []

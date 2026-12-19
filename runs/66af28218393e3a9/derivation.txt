@@ -1,0 +1,165 @@
+The estimand is the inner product over independent continuous Gaussian inputs and all output slots.
+Write quantiles as independent uniforms. N,Z are one-hot labels at the second and at the
+first-or-third ranks. Z chooses first iff 1−M > T−V, where M>S>T>V, V=0 at n=3.
+
+Exact rank counts (exact.py, check.py)
+--------------------------------------
+Take k=2 or 3 observed quantiles a>b>c, c=0 for k=2. Write d=1−a, m=n−k,
+g=2a−1 and assume m>0. Unknown slots are exchangeable. The known N masses
+are m d a^(m−1), b^m, 0. For Z count the following disjoint events.
+
+* a is maximum. From a^m subtract cases in which third minus fourth is at least d.
+  Third = b contributes m(a−b)(b−d)^(m−1) for b−d>c. Third = c contributes
+  (c−d)^m if c>d. An unknown third between c and b contributes
+  m integral_{c+d}^b (t−d)^(m−1) dt, zero if the interval is empty. An unknown
+  third above b contributes m(m−1) integral_{b+d}^a (a−t)(t−d)^(m−2) dt
+  for m>=2 and a>b+d.
+* a is third. Two unknowns are higher. If their maximum is h, the other must
+  lie between a and h and all lower values must be below h+a−1. Thus for m>=2 add
+  m(m−1) integral_{max(a,1−a+b)}^1 (h−a)(h+a−1)^(m−2) dh to Z at a.
+* b is third. Exactly one unknown is higher. Its being below a gives
+  m(a−b)(a+b−1)^(m−1) for a+b−1>c. Its being above a contributes
+  m integral_{max(a,1−b+c)}^1 (h+b−1)^(m−1) dh.
+* c is third. Its mass is (c−d)_+^m. For more observed values c−d must
+  exceed the known fourth. No still lower slot can win.
+
+Multiply unknown-slot residual masses and divide by m to include their dot product.
+For k=1 the two known probabilities coincide at (n−1)(1−u)u^(n−2). For k=n
+the Gram entries are 1,1,0. For k=0 all equal 1/n.
+
+Only comparisons among consecutive spacings in (1,a,b,c,0) enter the branches.
+Omit the duplicate zero at k=2. The k+1 spacings have uniform simplex law. On
+each of their (k+1)! equiprobable orderings write the increasing spacings as
+h_j = sum_{i<=j} y_i/(k+1−i), i from 0. The y are again uniform simplex.
+Each Gram entry is now homogeneous of degree r=2m in y if the endpoint 1 is
+replaced by sum(y). At integer y clear denominators by scaling all h by
+lcm(1..k+1). Integrate each polynomial P exactly with integer arithmetic.
+
+Let S(t) be sum P(v+1) over k+1 nonnegative integer coordinates summing to t.
+For a monomial y^alpha, S(t) is polynomial of degree r+k with top coefficient
+prod(alpha_i!)/(r+k)!, since the leading pole of sum_{j>=0}(j+1)^a z^j is
+a!/(1−z)^(a+1). The (r+k)th forward difference at zero times k!/(r+k)!
+therefore integrates P against normalized simplex measure. Undo the common
+scale and average chambers. If M_k denotes this Gram, subtract
+sum_{j<k} choose(k,j) C_j recursively to obtain C_k, the pure Gram per subset.
+Total Gram at order k = choose(n,k) C_k. This calculation uses neither the
+published posterior difference formula nor its simplex integration recipe.
+
+As an independent check, integrate one further observed coordinate on all exact
+rank and gap breakpoints by an open polynomial rule over rational numbers.
+Continue through the hard winner at zero missing. Reconstruct the actual
+training projections on separate rows with these rank counts.
+
+Matched edits
+-------------
+Conditional on the top three positions, fourth quantile V and lower values, the
+top values before ordering are iid uniforms in (V,1). Order their distances
+from (1+V)/2 as A>B>C. Conditional on those absolute distances and positions
+all three signs are independent fair. With equal A,B signs the median is B,
+else C. A is the extreme closer to its interval boundary and Z picks the other
+extreme. Hence D=N−Z=sign_A sign_B (e_B−e_C).
+
+For position pair set S substitute Z for N exactly when {A,B} is in S. This
+uses |S|/choose(n,2) of examples and never changes a one-input conditional.
+A missing A or B sign averages the intervention to zero. For observed i,j it
+therefore projects to 1_{ij in S} E[D|x_i,x_j]. Renaming positions maps first
+to last, preserves matching with N and with Z, and preserves every order Gram.
+F,L switch only pair {1,2} or {n−1,n}. I,J switch all pairs touching 1 or n.
+Any learner equivariant to position renaming would give paired mean differences
+of zero. Realized minibatch counts and gradient lengths can differ.
+They share the same batches, initialization, clock and optimizer as N and Z.
+
+The signed pair switches f,l,K subtract the corresponding projections of D
+from N and keep the prediction subtraction. u,v match the Euclidean gradient
+edit length of f,l at each own state at each step, down to the smaller of
+their two lengths. Their Adam moments and post-Adam update lengths can differ.
+Pure probes B,C use only N2,Z2 respectively as the descent source. Here the
+arm letter C denotes the Z2 probe, separate from the position C above.
+A is uniform plus the shared first-order projection. R is a second run of N.
+
+Why time can defeat order geometry
+----------------------------------
+For a logit Jacobian J the descent source y gives E[J^T y]. At R=0, Wi and
+Wo only see the final input so their pure pair forces vanish. R_{rs} has
+derivative Wo[:,r] 1_{Wi_r X_n>0} relu(Wi_s X_{n−1}). A centered pair
+source Y retains only
+  sign(Wi_r)|Wi_s| Wo[:,r]·(P_Y+sign(Wi_s) Q_Y)/4,
+  P_Y = E[Y sign(X_n)(|X_{n−1}|−sqrt(2/pi))],
+  Q_Y = E[Y sign(X_n)X_{n−1}].
+Kernel P,Q retain just the final pair. Independent centered initial readouts
+and fair input-weight signs give ensemble Gram proportional to P·P' + Q·Q'.
+At nonzero R all times can contribute. The two-step ablation keeps R but
+zeros the state entering the penultimate step. The last-pair baseline uses
+the entire recurrence with only its final pair of teaching inputs retained.
+The pure Gaussian degree-two cross term for each i,j is
+  κ X_i X_j (e_i+e_j−2 mean_{k≠i,j} e_k)
+by exchangeability and centering, κ=E[Y_i X_i X_j]. Its total is a scalar
+multiple of center(X_i sum_{j≠i} X_j). For N, κ=(1−E[runner-up²])/(n(n−1))
+by independence of the sample mean and all order differences. Numerical
+kernel quadrature splits the Gaussian plane by signs and absolute order.
+
+Two direct panels estimate raw initial force and batch second moments. A
+separate D estimator balances ordered A,B positions and all four signs. To get
+D2 instead, replace remaining inputs in the Jacobian by independent normals
+and average e_C uniformly over remaining indices. Conditional pair projection
+and self-adjointness justify replacing the Jacobian inputs in this manner.
+The integration panels are independent of training. Adam directions use
+mean/sqrt(mean² + per-example variance/1024) with epsilon outside the root.
+The actual first step has zero LR. We report its gradient and normalized
+direction separately from cumulative movements at 128 and 512.
+
+How much of the motion survives stochastic training? (noise.py)
+--------------------------------------------------------------
+Freeze W, a common diagonal Adam scaler P and the per-row gradients. Through
+update t let c_i = sum_{j=i}^{t−1} lr_j (1−β) β^(j−i)/(1−β^(j+1))
+times the subsequent decay product inside the sum, β=.9. Then the displacement
+contrast divided by sum c_i is a weighted mean of iid batch gradients passed
+through P. For two single-example contrasts g,h on the same row,
+
+  Q(g,h) = (1−ε) E[Pg]·E[Ph] + ε E[(Pg)·(Ph)],
+  ε = sum c_i² / (batch_size (sum c_i)²)
+
+is the expected dot product of their normalized displacements. Only terms using
+the very same example contribute the second moment. For a hard swap g_S=1_S g,
+so the last term is the power restricted to S when h=g. For the pair projection
+use D2,D directly. Take each ratio after pooling Q values across starts.
+This is exact under the frozen assumptions. In actual
+training the states, gradients and both Adam moments can diverge.
+
+Reading the measurements
+------------------------
+The primary recurrent gradient cosine uses the two independent panels in
+opposite orders, averaged. Unadjusted, factorial and preconditioned controls
+use sample means. For actual cumulative displacements, compute the sums of dots
+and norms across 28 paired starts before normalizing, within each width and length.
+The intervention projection t(M;D) compares (W_M−W_N) with (W_D−W_N) in all
+parameters, in units of the latter's squared length. A value of one need not
+mean that the two changes are identical. Read the cosine and relative squared
+error as well. Sign counts credit a zero in either argument with half.
+
+q(M) pools agreement with the Z-trained network only where the N- and Z-trained
+networks disagree. The strict version requires both reference choices strict
+and credits M only for a strict match. bothq requires both reference choices
+different from initialization. keep counts agreement with N on disagreements.
+new is the fraction of all rows with the same new answer. old in the pair
+tables is the fraction where both keep the initial answer. NR repeats N with
+independent batches. NA, ZA compare against the additive teacher. A tie without
+an explicit strict requirement uses the first output index.
+
+The extra factorial test at n=4,5 holds Y2 fixed while adding either or both
+of A1 and −(p−uniform). Its mean descent at W0 follows by linear combination.
+Measurements include the actual shared-new choice rates and agreement with the
+corresponding hard teacher on identical inputs. The plan and design are in
+plan.txt and design.txt. Noise and factorial extensions were registered in the
+ledger before scoring, after the initial predictions were frozen.
+
+The separate length-five check (repeat.py) forecasts the sign of the dot
+between the two pure-pair recurrent displacements, within a start. Across
+128 new starts it uses the same W0 moment prescription and panels, with a
+separate implementation of the recurrent adjoint. For widths 8 and 16,
+resample the 128 starts paired across widths. Report width 4 separately.
+The positive and negative signs use constant cosine +1 and −1 as controls.
+Post hoc, compare sign(g), sign(g) sqrt(|g|), scaling by one v shared across
+teachers, and replacing the coordinate-wise batch variance with its average
+over the recurrent matrix for each teacher. These are diagnostics of the
+predictor. No starts are added to the original cohort.

@@ -1,0 +1,1073 @@
+marginal-release / 31cadf3d075f1de3 / mixed
+
+Four early primary forecasts passed on 40 new paired M16,10 starts. Reported accuracies
+measure correctness. Agreement measures whether two models pick the same position.
+
+At update 512 replacing interactions B by independently permuted B (M) kept .9693 of
+weight-change signs and .9070 of choices, including .9010 of the natural network's mistakes.
+The repeat with independent batches kept .9237 of choices. True accuracy was only .2179 vs
+.2184 natural. A alone kept .7066 of choices but scored .2300 accuracy. Preserving the one-input
+force and the noise level mattered for matching the natural path. Removing that force (D) left
+.5050 of signs and .2058 of choices. This supports early sufficiency with the specified noise.
+
+The target RMS sham S matched mean squared edit and energy, but its edit reached the
+parameters more strongly. The exploratory G control matched conditional expected squared
+gradient edit and the same added noise before Adam, evaluated at its own states. M still
+led G by .1967 [.1584,.2359] in choice agreement on those 28 pairs. Matching edit size
+restored most of the deficit from reversing wrong-class weights. Adam step sizes can differ.
+
+Timing mattered. At 1024 M still matched .9209 of signs but only .8192 of choices.
+At 2048 it matched .8373 of signs and .4254 of choices. Order accuracy trailed N by .1848.
+At 4096 releasing at 512 gave .7125 choice agreement vs .5048 after release at 2048.
+Independent natural training gave .7084. The short release recovered aggregate accuracy,
+without reproducing every choice. These are early warmup results. Timing also changes rates.
+
+Both late primary comparisons are unresolved. Of 40 pulses started after 2048, 38 M and all
+40 A crossed the 10000-logit guard before release. A further M crossed on restored update 18.
+Allowing arbitrary missing proportions makes the sign of each primary contrast uncertain.
+No corresponding C,S,F or K controls crossed. Noise delayed the guard on all 40 pairs,
+mean 124.8 [112.6,136.8] more completed pulse steps, censored at 2048. The early long
+pulse had one A failure and no M failures. Even there, 26/40 M readouts at 2048 had a
+negative empirical slope of the mean projected loss under readout scaling.
+
+The population problem is real. Three ReLU units can score class 10 as -s times
+min(max(x9,0),max(-x10,0)), others zero. The expected loss for A and M goes to minus
+infinity as s increases. An analytic upper bound on the slope is -0.0001274. Two numerical
+integrals give -0.0018745. See ray.py. This construction establishes a failure of the
+objective. It does not identify what a trained network implemented.
+
+In the exploratory bounded pulse all rows are valid probabilities. The forecast of >.05
+higher order accuracy for scaled C than scaled M failed, .00244 [-.03099,.03389].
+Strict pair reversals increased .00169 [.00076,.00284] but signed interaction strength
+changed opposite the forecast. The 128-step pulse also missed the predicted recovery.
+The bounded test weakens both teachers. It cannot replace the missing primary endpoints.
+On independent inputs the bounded M and C choices differed on .5185 of cases at 4096,
+despite an accuracy difference of only .0123. M picked the largest value .1852 more often.
+Disagreement fell to .2117 after 512 natural updates. Holding the signal fixed while
+removing added noise changed just .0278 of M's choices at 4096.
+
+Unexpected control result, exploratory. Two arms with attenuated true-label means on
+1..2048 beat natural training at 4096. On new inputs C-N accuracy +.1049 and S-N +.0968
+in 40 pairs. The clean K arm uses standard label smoothing .530383 on 1..2048 then ordinary
+labels. Its new 4096 extension beat N in all eight starts on accuracy (.6167 vs .4662), order
+(.7873 vs .6048), strict pair4 (.1607 vs .0274) and all4 (.0707 vs .0059). Its small lead
+over C was uncertain. These starts were already observed at earlier times. Fresh training
+should test whether the advance persists and how much depends on the moments at release.
+
+Methods
+
+M16,10 second argmax. Training uses stock FP32 torch.nn.RNN with ReLU, no biases,
+AdamW wd .001 and the ARC 2^20 schedule, batch 1024. CPU only, one torch thread
+per job, at most two jobs. Full training stops far later than these experiments.
+ARC source 4433f505a90e85a37d35d34f80f6cccf4a37cef4. Base 6c8d7d815fe6d8653c1ac9af4176f1e74f92c723.
+Archive and earlier cohorts served as development data. Only fresh training seeds count here.
+
+Each arm edits CE by subtracting mean dot(logits, centered_teacher - T).
+T = onehot(position of second largest) - .1. For position i with quantile u_i,
+p_i = 9 (1-u_i) u_i^8, A_i = p_i - mean(p_j for j != i). Then B = T - A.
+A sums all one-input conditional expectations of T. Under iid Gaussian inputs
+E[B|x_i]=0 for every i and E A·B=0. E||A||^2 = 100/9 (162/(17*18*19) - .01).
+For a uniform row-wise random class permutation P, E[PB | x] = 0, so M has the
+same mean teacher as A, with E||M||^2=.9, E||M-T||^2=2 E||B||^2, both matched by S.
+C matches M's conditional added noise exactly and the RMS norm of its conditional mean.
+These are target-space controls. The parameter-space comparison is reported separately.
+Each arm has its own evolving network and optimizer. At release only the true labels return.
+Weights, moments and schedule continue uninterrupted. Nothing is clipped.
+
+The registered plan is in plan.txt. The follow-ups in addendum.txt and mirror.txt
+were defined after seeing guard events and before measuring the held-out decisions.
+Primary starts 785000..785039. Data torch seed+1000000, unrelated repeat +2000000,
+permutations and sham coins +3000000. Common Gaussian evaluations PCG64(785100), 8192
+inputs. The same ranks determine the order profiles. Conditional quartets PCG64(785101),
+4096 prefixes, cuts after position seven. At 512 and 4096 repeat evaluation with +10.
+N natural. R alternate batches. M=A+PB. S=T with probability r and PT otherwise. C=sqrt(r)T+PB.
+F=T+PB. K=sqrt(r)T. D=B+PA. Here r=5770/26163 and the supplied teacher is centered.
+M,S,C,A,F,K,D run from update 1 through 2048. E uses M through 512, then releases.
+L versions run from update 2049 through 4096. J releases LM,LC after 128 updates.
+V scales the centered L teacher by .18 for a full 2048 updates, yielding simplex rows.
+X and G intervene through 512. Every edited arm returns to natural training unless
+stopped by the guard. The original late endpoints remain visible with missing counts.
+Loss unboundedness concerns the population objective on a particular representable
+weight ray. It does not show that an optimized model implements the three-unit example.
+A guard event records a threshold crossing. The subsequent trajectory is unknown.
+
+Reproduction from the original checkout in the swarm science environment
+  bash runs/31cadf3d075f1de3/run.sh audit
+  bash runs/31cadf3d075f1de3/run.sh full
+The first recomputes the report and recounts primary decisions against az.model.logits.
+The second also retrains all branches and regenerates the compressed data.
+data.npz and extradata.npz contain seed-by-checkpoint weights (Wi, Wh row-major, Wo
+row-major), interval health, guard records and target audits. scores.npz indexes these
+by named arm and checkpoint, offset 10 denotes the independent evaluation repeat.
+mirror.npz adds X,G and reference N. grad.npz stores common-state gradient diagnostics.
+
+The post hoc extension is in extension.txt and extension.npz. K through 2560 and all
+primary scores were known before forecasting its 4096 checkpoint. The first four took
+27.169 CPU seconds, under the 29-second cutoff for continuing. Replay fixes all eight.
+True labels resumed at 2049. New PCG64 seeds 785140 for 8192 iid and order profiles,
+785141 for 4096 quartet draws. The supplementary sample sizes use consecutive starts
+only, chosen by runtime before evaluation. No training-seed exclusions. Guard events
+remain missing from later summaries, with observed counts reported. Bootstrap intervals
+are descriptive after exploratory selection. No multiple-comparison adjustment.
+
+Verification and timing
+Development checks include an initial 128-step smoke on archive s0.
+The first scorer validation passed 8192 ordinary inputs to the 4096-draw loss reference.
+It failed a shape check. Restricting its ordinary input to 4096 fixed the check before fresh scoring.
+torch=2.11.0+cu128 numpy=2.5.5 scipy=1.18.1 threads=1 CUDA=False
+A2=577/2907 B2=0.7015135879 ratio=0.2205404579 scale=0.4696173526
+Independent double conditional posteriors and permuted teachers max error=4.47e-07, logit gradient × batch max error=4.41e-07 vs softmax−signed target
+131072 examples: max absolute energy/edit/dot(T)/dot(A) discrepancy=0.00367
+All five archive starts agree on every weight.
+1024 natural steps bitwise vs stock LambdaLR, nonzero optimizer fork exact, all development branches steps=9728 cpu=10.605s
+Population slope rigorous upper bound -191107597/1500000000000 = -0.0001274051
+Numerical population slope, direct and layer integrals -0.001874496366 -0.001874496366
+az.model.trace exact-ray check on 8192 inputs PCG64(785120) max error=2.22e-16
+Shrinking centered M/C by .18 ensures per-component minimum at least 0.00405113 0.00284602
+Independent quartet scoring matches reversal.py and reversal_loss.py on 4 archive states. Development 111 weights cpu=1.363s
+Common-state BPTT checked on s1 vs torch autograd, max discrepancy 2.08e-17
+Development s0 max correct-target, norm2, edit2, induced RMS rel error [5.96046448e-08 1.49011612e-07 5.96046448e-07 5.96046448e-07]
+seed=785000 stage=replay failures={'LA': (2810, '(11038.080078125, 16.240280151367188, -24.893047332763672, 1940905.9070358276)'), 'LM': (2969, '(10910.599609375, 26.907865524291992, -3.2739124298095703, 12172125.283115387)')} cpu=76.028s rss=649.2MiB
+packed {'weights': (40, 133, 432), 'health': (40, 133, 9), 'audits': (40, 64, 7, 10)}
+packed {'weights': (24, 37, 432), 'health': (24, 37, 9), 'audits': (24, 32, 4, 10)}
+offset=0 weights=5480 cpu=66.667s
+offset=10 weights=1040 cpu=14.919s
+Common-state BPTT checked on s1 vs torch autograd, max discrepancy 2.08e-17
+Matched natural states (40, 4, 7, 7) per seed and step batches 8
+512 M sign independent count (doubled) 33498/34560
+512 S sign independent count (doubled) 26394/34560
+offset=0 independent Torch recount verified 1076 choice, rank and pair statistics, including missingness at stopped endpoints
+offset=10 independent Torch recount verified 1076 choice, rank and pair statistics, including missingness at stopped endpoints
+
+Resources per process, GNU time. CPU seconds user / system, peak KiB, elapsed seconds.
+785000a 128.01 0.29 803744 128.98
+785000b 123.30 0.26 804128 124.23
+785004a 253.23 0.32 806868 254.88
+785004b 250.37 0.34 807000 252.08
+audit 10.83 9.63 779948 20.59
+check 13.23 0.25 823984 13.57
+ext_report 1.20 0.28 687456 1.50
+ext_score 5.22 0.35 755748 5.62
+extend 53.96 0.41 805476 54.90
+extension_audit 2.06 0.51 745120 2.60
+extension_check 2.24 0.35 804728 2.61
+extra785000a 32.86 0.26 803296 33.30
+extra785000b 33.65 0.23 803964 34.05
+extra785004 83.18 0.33 807928 84.01
+extra785008a 84.74 0.33 807652 85.55
+extra785008b 83.32 0.32 807776 84.15
+extra785016 91.39 0.35 807684 92.92
+extra785020 92.36 0.42 807860 93.40
+extra_pack 1.20 0.25 740508 1.47
+extra_pack_first 1.36 0.25 734404 1.63
+gradient 4.66 0.29 824632 5.01
+gradient_check 1.09 0.25 823328 1.35
+mirror785000 70.55 0.38 808152 71.62
+mirror785016 54.03 0.36 808056 54.71
+mirror_check 5.07 0.24 806852 5.35
+mirror_pack 4.43 0.27 746812 4.74
+pack 1.53 0.25 748288 1.80
+pack_first 1.51 0.28 740228 1.81
+preflight 2.43 0.26 806148 2.73
+ray 0.77 0.19 713804 0.98
+ray_first 0.73 0.21 726096 0.95
+replay 76.88 0.33 807268 77.71
+report 0.99 0.24 685116 1.25
+score 82.90 0.28 753688 83.63
+sign_check 0.15 0.02 68144 0.17
+smoke 2.59 0.23 739936 2.84
+smoke_fail 1.09 0.22 739920 1.32
+train785012a 244.32 0.29 803592 245.91
+train785012b 242.85 0.29 802884 244.40
+train785020a 261.09 0.36 807144 263.00
+train785020b 270.34 0.39 806564 272.28
+train785028a 291.70 0.35 806504 293.70
+train785028b 296.50 0.38 806768 298.56
+train785036a 148.28 0.37 805876 149.53
+train785036b 148.08 0.40 807004 149.35
+Measured experimental CPU 3585.13 s (59.752 min), peak 805.3 MiB per process, at most two, CUDA hidden.
+eb2c9969c77b216f2f651d87b5b388c6aed82b918208ad2efe460c5ba89a9237  data.npz
+06a1328e5453e027402bffa219ae6e11c5b21bac2b29da5532f70d6ea008c7be  extension.npz
+92b3d40f8758b6e2e7fd7d74c55dd70b3c8951824e0eea3d303347b27f49c9ab  extradata.npz
+fc770132e34eac66d10e4776868a3789dd424dd06273ad2f4769bcae0f74c33d  grad.npz
+6e9e467029a5675f5a160be42c91922864328af931073ff89805b680d3fa85fa  mirror.npz
+2e1cb0d505c1134ca1ce34d682fecebad2ce9c2ec551651678c23565767f46b5  scores.npz
+
+Matched M16,10 torch CPU starts 40 exploratory follow-up 24
+Each contrast gives mean and paired training-seed bootstrap 2.5% / 97.5% quantiles,
+20000 PCG64(785102) resamples, pointwise conditional on common held-out inputs.
+Unavailable contrasts describe surviving pairs only. One pair has no interval. No success credited with missing endpoints.
+
+Registered primary, PASS requires lower pointwise 95% limit > threshold
+PASS 512 M sign >0.85 0.969271 0.964525 0.973495
+PASS 512 M-S sign >0.04 0.205556 0.192998 0.217766
+PASS 512 M agree >0.7 0.907010 0.891522 0.921253
+PASS 512 M-D agree >0.15 0.701224 0.668069 0.735547
+UNRESOLVED 4096 LC-LM order >0.08 available 2/40 0.190430 0.047607 0.333252
+  range if failed proportions anywhere in [0,1] order -0.445865 0.504135
+UNRESOLVED 4096 LC-LM pair4 >0.01 available 2/40 0.001383 0.000281 0.002484
+  range if failed proportions anywhere in [0,1] pair4 -0.937771 0.012229
+Independent inputs at the same saved weights, sensitivity only
+PASS 512 M agree >0.7 0.906982 0.891159 0.921405
+PASS 512 M-D agree >0.15 0.701907 0.668969 0.736151
+UNRESOLVED 4096 LC-LM order >0.08 available 2/40 0.191895 0.046387 0.337402
+  range if failed proportions anywhere in [0,1] order -0.448203 0.501797
+UNRESOLVED 4096 LC-LM pair4 >0.01 available 2/40 0.001395 0.000153 0.002637
+  range if failed proportions anywhere in [0,1] pair4 -0.936817 0.013183
+
+Registered secondary, evaluated on point means
+PASS 512 M-C sign >0 0.082639 0.074711 0.090856
+PASS 512 A sign >0.88 0.935764 0.927257 0.943809
+PASS 512 M-R agree abs<0.1 -0.016718 -0.031891 -0.003906
+PASS 512 M-N acc abs<0.03 -0.000497 -0.002139 0.001089
+PASS 1024 M signWh >0.8 0.914355 0.898926 0.927832
+PASS 2048 N-M order >0.08 0.184830 0.163190 0.206302
+PASS M 512-2048 agree >0.15 0.481589 0.450146 0.510208
+UNRESOLVED M 512-LM 2560 agree >0.1 available 38/40 0.546027 0.520964 0.569214
+  range if failed proportions anywhere in [0,1] M 512-LM 2560 agree 0.513293 0.563293
+PASS 4096 E-N acc abs<0.03 0.009949 -0.001135 0.022760
+PASS 4096 E-M agree >0.05 0.207684 0.156518 0.260080
+PASS 4096 E agree <0.95 0.712485 0.675027 0.751764
+UNRESOLVED 4096 N-LM order >0.15 available 2/40 0.367188 0.326416 0.407959
+  range if failed proportions anywhere in [0,1] 4096 N-LM order -0.351257 0.598743
+UNRESOLVED 4096 LF-LM order >0.12 available 2/40 0.353821 0.311646 0.395996
+  range if failed proportions anywhere in [0,1] 4096 LF-LM order -0.379739 0.570261
+UNRESOLVED 4096 LK-LA order >0.08 available 0/40 NA
+  range if failed proportions anywhere in [0,1] 4096 LK-LA order -0.470602 0.529398
+UNRESOLVED 4096 N-LM all4 >0.005 available 2/40 0.000636 0.000000 0.001273
+  range if failed proportions anywhere in [0,1] 4096 N-LM all4 -0.939397 0.010603
+UNRESOLVED 4096 N-LM gain >0.03 available 2/40 6.212903 4.925202 7.500603
+UNRESOLVED 4096 LC-LM force >0 available 2/40 -0.012431 -0.022392 -0.002471
+UNRESOLVED 4096 LM increment sign <0.65 available 2/40 0.531250 0.523148 0.539352
+UNRESOLVED 4096 LM increment cosWh <0.5 available 2/40 0.111041 0.085254 0.136828
+UNRESOLVED 4608 N-LM order >0.05 available 1/40 0.313232 nan nan
+  range if failed proportions anywhere in [0,1] 4608 N-LM order -0.338440 0.636560
+UNRESOLVED 6144 LM order deficit shrinks >half >0 available 1/40 -0.146606 nan nan
+UNRESOLVED 6144 LM agree <0.8 available 1/40 0.366943 nan nan
+
+Exploratory follow-up after signed failures, point forecasts on first 24
+PASS 2176 JC-JM order >0 0.020264 -0.008311 0.052394
+MISS 3072 J deficit shrinks >half >0 -0.010696 -0.027176 0.007454
+MISS 4096 VC-VM order >0.05 0.002436 -0.030986 0.033885
+PASS 4608 VC-VM order gap shrinks >0 0.014582 -0.019059 0.046875
+MISS 4096 VK-VA order >0.05 0.003789 -0.028997 0.034739
+PASS 4608 VK-VA order gap shrinks >0 0.017242 -0.014349 0.048050
+MISS 4096 VC-VM force >0 -0.000599 -0.000863 -0.000352
+PASS 4096 VC-VM pair4 >0 0.001685 0.000755 0.002839
+
+Health data.npz first/last seed 785000 785039
+Tripped guard before applying update. Count / started, Wilson 95%, first/median/last step, mean CE and signed loss on stopping batches. Peaks and batch counts cover completed intervals only.
+arm stops n lower upper first median last stop_CE stop_loss peak_grad peak_logit min_objective negative_batches peak_weight
+N 0 40 0.000000 0.087622 nan nan nan nan nan 40.517388 63.757687 0.568791 0.000000 5.754653
+R 0 40 0.000000 0.087622 nan nan nan nan nan 33.656558 71.750381 0.958584 0.000000 4.381838
+M 0 40 0.000000 0.087622 nan nan nan nan nan 1386.354077 3730.640625 -26.080751 2879.000000 3.664033
+S 0 40 0.000000 0.087622 nan nan nan nan nan 14.458708 45.206352 0.813558 0.000000 4.928061
+C 0 40 0.000000 0.087622 nan nan nan nan nan 21.821208 47.268761 0.692324 0.000000 4.506825
+A 1 40 0.004427 0.128814 2017.000000 2017.000000 2017.000000 11.862083 -20.236301 3512.097231 9907.480469 -32.519279 10391.000000 3.627556
+F 0 40 0.000000 0.087622 nan nan nan nan nan 9.904735 55.328049 1.014028 0.000000 2.162083
+K 0 40 0.000000 0.087622 nan nan nan nan nan 8.762349 32.548111 0.984870 0.000000 2.723252
+D 0 40 0.000000 0.087622 nan nan nan nan nan 22.093830 289.206268 0.533786 0.000000 3.053483
+E 0 40 0.000000 0.087622 nan nan nan nan nan 16.452146 57.863380 0.814672 0.000000 4.776152
+LM 39 40 0.871186 0.995573 2408.000000 2957.000000 4114.000000 16.537101 -22.345323 3698.632920 9989.373047 -68.625656 11080.000000 4.710743
+LS 0 40 0.000000 0.087622 nan nan nan nan nan 50.687968 52.924965 0.588979 0.000000 5.453550
+LC 0 40 0.000000 0.087622 nan nan nan nan nan 26.944607 66.193932 0.559464 0.000000 5.932565
+LA 40 40 0.912378 1.000000 2327.000000 2816.000000 4060.000000 17.592813 -19.662184 3053.196172 7964.916016 -25.942570 9491.000000 4.907593
+LF 0 40 0.000000 0.087622 nan nan nan nan nan 36.761799 62.914268 0.577122 0.000000 5.018771
+LK 0 40 0.000000 0.087622 nan nan nan nan nan 23.421957 42.771828 0.810626 0.000000 3.514260
+Actual optimizer updates excluding tripped steps 2181237
+Stopped attempts: seed arm first_failed_update max_abs_logit CE signed_loss grad2
+785000 LM 2969.000000 10910.599609 26.907866 -3.273912 12172125.283115
+785000 LA 2810.000000 11038.080078 16.240280 -24.893047 1940905.907036
+785001 A 2017.000000 10030.973633 11.862083 -20.236301 911037.583738
+785001 LM 2791.000000 10576.159180 11.542322 -23.739222 1232745.193527
+785001 LA 2653.000000 11683.957031 12.450253 -26.013599 971011.620117
+785002 LM 3312.000000 10587.843750 25.692612 6.793755 2131907.289551
+785002 LA 3268.000000 10338.265625 22.856554 -21.583754 1475965.409042
+785003 LM 2840.000000 10774.398438 16.597874 -19.163208 2361239.965855
+785003 LA 2750.000000 10186.318359 10.316652 -20.176039 981870.269596
+785004 LM 3315.000000 10063.392578 13.845313 -35.079437 1803218.102558
+785004 LA 3133.000000 10097.999023 19.749537 -22.314791 2986442.072689
+785005 LM 2645.000000 12964.929688 10.982430 -24.951122 657995.017456
+785005 LA 2523.000000 11264.977539 17.204008 -27.209063 2106222.035942
+785006 LM 3187.000000 10008.937500 16.695061 -16.941803 2867125.705864
+785006 LA 3050.000000 10266.395508 26.392065 -4.844353 5563654.127924
+785007 LM 3126.000000 10390.502930 17.977699 -47.568413 5192882.411819
+785007 LA 2982.000000 10225.365234 23.683334 -25.374657 11016546.445499
+785008 LM 2862.000000 10550.959961 11.526917 -32.557800 1461054.812492
+785008 LA 2766.000000 10205.291992 14.164398 -7.366638 1778655.317646
+785009 LM 3019.000000 10592.781250 14.352811 -31.386684 760023.603531
+785009 LA 2855.000000 10613.969727 25.379446 -9.132151 2742795.512990
+785010 LM 2942.000000 10794.277344 15.821418 -74.342575 3367097.648163
+785010 LA 2814.000000 10284.534180 17.862358 -39.512352 7368872.107384
+785011 LM 2978.000000 10450.187500 18.002703 -22.402716 1606214.915771
+785011 LA 2818.000000 10641.583984 18.267395 -24.873730 2746960.637928
+785012 LM 3479.000000 10536.349609 18.792063 -73.021530 1225098.576782
+785012 LA 3318.000000 10278.953125 22.256998 -14.690607 999444.413010
+785013 LM 3414.000000 10658.481445 13.286126 -33.686790 960175.570797
+785013 LA 3275.000000 10632.952148 28.852821 -17.458553 11649016.134388
+785014 LM 3123.000000 10203.257812 22.397638 0.982821 2530941.844528
+785014 LA 2960.000000 11312.261719 13.576009 -18.539768 3495436.637112
+785015 LM 2753.000000 10826.709961 10.203362 -47.532715 429767.777435
+785015 LA 2601.000000 13092.732422 10.380228 -26.403578 758166.686722
+785016 LM 3586.000000 11017.739258 20.414282 -3.872465 1025130.544952
+785016 LA 3457.000000 10093.692383 17.554903 -21.093390 3688620.296410
+785017 LM 3098.000000 10679.554688 22.831726 -19.043472 4826892.861336
+785017 LA 2996.000000 10710.674805 21.147882 -18.852125 7098823.820858
+785018 LM 2810.000000 10210.546875 8.949800 -19.857420 386080.164009
+785018 LA 2641.000000 12505.434570 9.847590 -21.100918 669343.876343
+785019 LM 2462.000000 10387.328125 10.453596 -33.305016 591750.982086
+785019 LA 2394.000000 10082.787109 26.247643 -24.914654 2788808.114822
+785020 LM 3049.000000 11271.400391 14.394901 5.829870 927939.544197
+785020 LA 2893.000000 10126.906250 20.777596 -13.324169 1915146.229151
+785021 LM 2795.000000 10248.842773 15.578392 -36.216160 3458247.276459
+785021 LA 2655.000000 10822.980469 13.817761 -25.142181 2455439.936829
+785022 LM 2574.000000 10132.456055 11.480195 -0.670479 1162021.989098
+785022 LA 2479.000000 10016.703125 12.094345 -15.420475 867493.039482
+785023 LM 3131.000000 11109.380859 18.445690 -0.126261 1945814.313694
+785023 LA 2953.000000 10736.519531 14.321707 -22.358885 1497128.650646
+785024 LM 2689.000000 10408.283203 16.940556 -28.553234 764173.550781
+785024 LA 2551.000000 10026.508789 17.316355 -35.728363 849218.239380
+785025 LM 2895.000000 10789.812500 13.699456 -56.101349 958520.111359
+785025 LA 2765.000000 11305.242188 10.922728 -22.901453 608782.281616
+785026 LM 2408.000000 10407.853516 19.133015 -12.783585 760126.411270
+785026 LA 2327.000000 10217.291016 11.252404 -21.475601 398912.968136
+785027 LA 4060.000000 10006.943359 24.372696 -5.460274 1287682.010067
+785028 LM 2595.000000 12637.210938 12.948112 -30.683079 875456.438873
+785028 LA 2514.000000 10939.590820 13.829197 -27.829464 1527225.967625
+785029 LM 3365.000000 10152.445312 16.561922 -3.796949 876043.952049
+785029 LA 3227.000000 12768.942383 20.077202 -17.939960 2765611.147675
+785030 LM 2957.000000 10604.164062 12.079643 -27.726192 1667061.095482
+785030 LA 2855.000000 15452.373047 16.492838 -13.154833 7261101.296539
+785031 LM 4114.000000 11077.847656 12.945346 12.945346 1442031.269531
+785031 LA 3973.000000 10539.503906 17.194586 -2.513895 2154586.113281
+785032 LM 2784.000000 10386.580078 15.037549 -16.859196 1760303.885742
+785032 LA 2708.000000 11035.281250 16.273075 -11.870342 2129533.593302
+785033 LM 3053.000000 10157.047852 33.332462 4.205006 7211063.476929
+785033 LA 2933.000000 11329.908203 28.352055 -8.946873 6431892.416540
+785034 LM 2708.000000 10008.468750 19.233641 -13.247137 3159100.130417
+785034 LA 2620.000000 10308.683594 17.259468 -31.495907 1911913.971344
+785035 LM 2745.000000 12960.347656 12.204069 -27.589888 685814.063354
+785035 LA 2586.000000 10254.735352 10.534053 -9.573190 732210.136185
+785036 LM 3073.000000 10547.771484 29.613035 -18.467993 3385145.528893
+785036 LA 2902.000000 11862.708008 15.599396 -33.184322 5342788.564964
+785037 LM 2776.000000 10220.851562 14.163386 -22.319267 1065808.454571
+785037 LA 2679.000000 11234.216797 18.931061 -18.742725 2608736.439467
+785038 LM 3037.000000 10037.549805 17.257029 -19.881979 2380175.854004
+785038 LA 2990.000000 10858.732422 14.467999 -22.686073 1582316.475067
+785039 LM 2823.000000 10078.325195 12.624925 -25.475357 684324.744217
+785039 LA 2636.000000 11560.978516 15.395649 -10.390614 955856.319061
+Tripped during pulse A 1 after release 0 on restored updates []
+Completed without a stop A [785000, 785002, 785003, 785004, 785005, 785006, 785007, 785008, 785009, 785010, 785011, 785012, 785013, 785014, 785015, 785016, 785017, 785018, 785019, 785020, 785021, 785022, 785023, 785024, 785025, 785026, 785027, 785028, 785029, 785030, 785031, 785032, 785033, 785034, 785035, 785036, 785037, 785038, 785039]
+Tripped during pulse LM 38 after release 1 on restored updates [18]
+Completed without a stop LM [785027]
+Tripped during pulse LA 40 after release 0 on restored updates []
+Completed without a stop LA []
+Exploratory restricted time contrast, completed pulse updates through 4096.
+LM minus LA paired mean and limits 124.800000 112.625000 136.750000 median 133.5 positive 40 / 40
+Target audits every 64th batch starting with first, rows per teacher 2621440 . Same designs generated even after a fork stops.
+arm power edit2 dot_T dot_A negative_entry over_one_entry outside_row min_target max_target sum_error_peak RMS_edit
+M 0.899920 1.403098 0.198411 0.198438 0.358828 0.007713 0.999840 -0.433049 1.432553 0.000000 1.184524
+S 0.900000 1.402189 0.198906 0.043859 0.000000 0.000000 0.000000 -0.000000 1.000000 0.000000 1.184141
+C 0.899914 0.954737 0.422588 0.093199 0.339263 0.010231 0.997878 -0.436624 1.650780 0.000001 0.977107
+A 0.198448 0.701491 0.198478 0.198448 0.255567 0.000000 0.569202 -0.255108 0.489667 0.000001 0.837550
+F 1.601356 0.701491 0.899933 0.198469 0.580008 0.035580 1.000000 -0.489662 2.128124 0.000001 0.837550
+K 0.198486 0.253175 0.422656 0.093209 0.000000 0.000000 0.000000 0.053038 0.522656 0.000000 0.503165
+D 0.900155 0.396927 0.701614 0.000015 0.358930 0.007724 0.999837 -0.433049 1.432692 0.000000 0.630022
+
+Health extradata.npz first/last seed 785000 785023
+Tripped guard before applying update. Count / started, Wilson 95%, first/median/last step, mean CE and signed loss on stopping batches. Peaks and batch counts cover completed intervals only.
+arm stops n lower upper first median last stop_CE stop_loss peak_grad peak_logit min_objective negative_batches peak_weight
+N 0 24 0.000000 0.137976 nan nan nan nan nan 10.164195 57.830498 1.233611 0.000000 1.922534
+JM 0 24 0.000000 0.137976 nan nan nan nan nan 39.940405 224.500000 -0.646081 3.000000 2.718310
+JC 0 24 0.000000 0.137976 nan nan nan nan nan 15.989904 54.013378 1.114401 0.000000 2.809725
+VM 0 24 0.000000 0.137976 nan nan nan nan nan 23.859303 41.800343 1.091281 0.000000 2.995967
+VC 0 24 0.000000 0.137976 nan nan nan nan nan 25.199056 41.591156 1.100596 0.000000 3.040989
+VA 0 24 0.000000 0.137976 nan nan nan nan nan 23.544207 41.829338 1.090354 0.000000 2.961644
+VK 0 24 0.000000 0.137976 nan nan nan nan nan 24.886438 41.618530 1.101070 0.000000 3.044674
+Actual optimizer updates excluding tripped steps 347136
+Stopped attempts: seed arm first_failed_update max_abs_logit CE signed_loss grad2
+Target audits every 64th batch starting with first, rows per teacher 786432 . Same designs generated even after a fork stops.
+arm power edit2 dot_T dot_A negative_entry over_one_entry outside_row min_target max_target sum_error_peak RMS_edit
+M 0.029150 0.857876 0.035637 0.035680 0.000000 0.000000 0.000000 0.004051 0.339800 0.000000 0.926216
+C 0.029152 0.777139 0.076007 0.016736 0.000000 0.000000 0.000000 0.003428 0.379140 0.000000 0.881555
+A 0.006428 0.835011 0.035708 0.035713 0.000000 0.000000 0.000000 0.036081 0.170119 0.000000 0.913790
+K 0.006431 0.754275 0.076078 0.016769 0.000000 0.000000 0.000000 0.091547 0.176078 0.000000 0.868490
+
+Exploratory wrong-class reflection, first 28 seeds. X fixes target y, clean and edit norms.
+G matches expected squared gradient edit conditional on weights and batch before Adam.
+Both add the same P B as M. Every 64th batch rechecks scaled gradient by autograd.
+Max absolute y, norm2, edit2 errors and relative scaled norm error [5.96046448e-08 1.78813934e-07 4.76837158e-07 4.76837158e-07]
+Gradient scale alpha pooled min/median/max 0.086058 0.203827 0.529602
+Peak logit and gradient, per X,G and pulse then release [[ 1.51486075  0.13919399]
+ [ 2.41560793  0.36565501]
+ [16.01169586  1.99097505]
+ [19.83032799  3.98969903]]
+PASS median alpha <.6 0.20382709056138992
+At 512 on each arm, agreement with N on displacement signs and choices, pointwise intervals.
+early R 40 0.984144 0.982118 0.986113 0.923727 0.911414 0.935269
+early M 40 0.969271 0.964525 0.973495 0.907010 0.891522 0.921253
+early A 40 0.935764 0.927257 0.943809 0.706577 0.670083 0.742770
+early S 40 0.763715 0.752083 0.775405 0.508102 0.466521 0.550675
+early D 40 0.505035 0.487442 0.523090 0.205786 0.171625 0.239963
+early C 40 0.886632 0.878009 0.894907 0.651733 0.620091 0.683502
+early F 40 0.969155 0.965278 0.972917 0.831305 0.809436 0.852591
+early K 40 0.928299 0.921528 0.934838 0.829941 0.808032 0.849973
+early X 28 0.360532 0.342593 0.378886 0.019400 0.013528 0.025596
+early G 28 0.931630 0.924521 0.938823 0.704551 0.663945 0.743828
+512 M, X, G sign means 0.969329 0.360532 0.931630
+M-G sign 0.037698 0.031002 0.044395
+PASS 512 M-X sign >0.1 0.608796 0.590939 0.626488
+PASS 512 G recovers >half M-X sign >0 0.266700 0.255291 0.277324
+512 M, X, G cosWh means 0.986553 -0.118952 0.961729
+M-G cosWh 0.024824 0.013303 0.033336
+512 M, X, G agree means 0.901219 0.019400 0.704551
+M-G agree 0.196668 0.158425 0.235915
+PASS 512 M-X agree >0.1 0.881818 0.862514 0.899937
+PASS 512 G recovers >half M-X agree >0 0.244241 0.204880 0.282119
+512 M, X, G wrongAgree means 0.895401 0.022088 0.695334
+M-G wrongAgree 0.200067 0.161017 0.239780
+512 M, X, G acc means 0.213967 0.032122 0.197405
+M-G acc 0.016562 0.010280 0.023119
+512 M, X, G order means 0.229736 0.028460 0.211155
+M-G order 0.018581 0.010668 0.026773
+1024 E, X, G sign means 0.944692 0.703869 0.935185
+E-G sign 0.009507 -0.004216 0.022073
+1024 E, X, G cosWh means 0.964764 0.533550 0.956191
+E-G cosWh 0.008573 -0.016227 0.031657
+1024 E, X, G agree means 0.917027 0.692998 0.897173
+E-G agree 0.019854 -0.000332 0.041644
+1024 E, X, G wrongAgree means 0.922349 0.710595 0.905276
+E-G wrongAgree 0.017074 -0.004851 0.040449
+1024 E, X, G acc means 0.255694 0.257385 0.253732
+E-G acc 0.001962 -0.003314 0.008584
+1024 E, X, G order means 0.259953 0.267055 0.255663
+E-G order 0.004290 -0.005576 0.015673
+
+Additional paired estimates, exploratory. Values are differences left minus right.
+512 agree M-S 40 available 0.398907 0.360855 0.436985 positive 40
+512 agree M-C 40 available 0.255276 0.227026 0.284021 positive 40
+512 agree M-A 40 available 0.200433 0.168487 0.232993 positive 40
+512 agree M-F 40 available 0.075705 0.055813 0.096375 positive 37
+512 agree M-R 40 available -0.016718 -0.031891 -0.003906 positive 15
+512 sign M-D 40 available 0.464236 0.445370 0.482523 positive 40
+512 sign M-A 40 available 0.033507 0.027025 0.040104 positive 37
+512 sign M-F 40 available 0.000116 -0.004340 0.004340 positive 19
+512 sign M-R 40 available -0.014873 -0.019444 -0.010937 positive 2
+512 cosWh M-D 40 available 1.128478 1.076277 1.180581 positive 40
+512 cosWh M-A 40 available 0.023848 0.019235 0.028940 positive 40
+512 cosWh M-C 40 available 0.078537 0.069959 0.086922 positive 39
+512 cosWh M-S 40 available 0.329670 0.304905 0.355484 positive 40
+512 cosWh M-F 40 available -0.003475 -0.011513 0.001321 positive 24
+512 cosWh M-R 40 available -0.009931 -0.018885 -0.004577 positive 1
+512 acc M-D 40 available 0.110388 0.102570 0.118262 positive 40
+512 acc M-S 40 available 0.040707 0.034305 0.047687 positive 40
+512 acc M-A 40 available -0.012106 -0.017157 -0.007370 positive 9
+512 acc M-C 40 available 0.018591 0.013345 0.024027 positive 34
+512 acc M-F 40 available 0.010129 0.007248 0.013086 positive 36
+1024 agree M-N 40 available -0.180823 -0.196872 -0.165347 positive 0
+1024 agree M-S 40 available 0.330533 0.303809 0.356171 positive 40
+1024 agree M-A 40 available 0.058929 0.047317 0.070831 positive 39
+1024 agree M-C 40 available 0.082584 0.067328 0.097657 positive 37
+1024 agree M-F 40 available -0.048865 -0.064954 -0.032348 positive 5
+1024 agree M-R 40 available -0.063058 -0.082645 -0.043158 positive 8
+2048 order C-M 40 available 0.167404 0.140625 0.193945 positive 39
+2048 order S-M 40 available 0.145721 0.121670 0.170368 positive 39
+2048 order K-A 39 available 0.311467 0.286192 0.336229 positive 39
+2176 order LC-LM 40 available 0.012885 -0.008640 0.036930 positive 18
+2176 order LK-LA 40 available 0.017496 -0.004242 0.041438 positive 18
+2176 order LF-LM 40 available 0.144815 0.126013 0.163263 positive 38
+4096 agree E-R 40 available 0.004114 -0.029350 0.038388 positive 18
+4096 agree M-R 40 available -0.203571 -0.247446 -0.160693 positive 3
+4096 order E-N 40 available 0.009695 -0.005698 0.027228 positive 21
+4096 order LF-N 40 available -0.028482 -0.037158 -0.020483 positive 4
+4096 order VC-VM 24 available 0.002436 -0.030986 0.033885 positive 15
+4096 order VK-VA 24 available 0.003789 -0.028997 0.034739 positive 15
+4096 acc VC-VM 24 available -0.010981 -0.030482 0.007034 positive 14
+4096 acc VK-VA 24 available -0.008916 -0.026846 0.008148 positive 14
+4096 pair4 VK-VA 24 available 0.001801 0.000840 0.002991 positive 20
+4608 order VC-VM 24 available -0.012146 -0.033986 0.005910 positive 10
+4608 order VK-VA 24 available -0.013453 -0.035950 0.005336 positive 9
+
+Signed recession slope on shared held-out inputs. Negative means fixed-model empirical CE
+has no lower bound when scaling its readout and using the conditional mean A teacher.
+t arm n negative min median max median_true_CE median_zScale
+512 N 40 0 0.064105 0.290739 0.470980 2.212299 0.259007
+512 M 40 0 0.068048 0.290572 0.483248 2.215669 0.257236
+512 A 40 0 0.091956 0.351370 0.514961 2.166871 0.358188
+1024 N 40 0 0.642828 0.685211 0.730259 1.768844 1.449213
+1024 M 40 0 0.621794 0.694395 0.731206 1.809384 1.259072
+1024 A 40 0 0.489735 0.674464 0.722294 1.724274 1.465949
+1536 N 40 0 0.515719 0.616260 0.776197 1.507735 2.799133
+1536 M 40 1 -0.123688 0.556362 0.700020 1.652525 2.613718
+1536 A 40 15 -2.229854 0.271046 0.659803 1.736639 9.680084
+2048 N 40 0 0.466934 0.607426 0.835161 1.391231 3.654160
+2048 M 40 26 -7.428675 -0.528554 0.575321 2.252048 27.013813
+2048 A 39 35 -27.362166 -4.051986 0.602842 3.844160 119.272193
+2176 N 40 0 0.497808 0.611669 0.845259 1.377287 3.741803
+2176 LM 40 2 -0.202087 0.356006 0.557191 1.561664 6.684686
+2176 LA 40 5 -0.491609 0.286269 0.536747 1.562900 7.967999
+2560 N 40 0 0.495488 0.631485 0.890256 1.335801 3.966591
+2560 LM 38 35 -18.060022 -2.717657 0.439338 3.381893 95.731671
+2560 LA 34 32 -19.063594 -4.467548 0.479847 4.713581 148.141184
+3072 N 40 0 0.521182 0.678469 0.982468 1.299401 4.119920
+3072 LM 14 13 -20.413333 -8.083877 0.260601 9.619360 279.919996
+3072 LA 8 7 -18.387523 -9.183547 0.035696 7.457339 247.862304
+
+Natural CE gain and interaction work, exploratory. T=A+B. W_B=mean B dot change in logits.
+t0 t1 gain CI W_B CI W_B/gain (ratio of means) CI
+0 512 0.106072 0.091553 0.121717 0.002770 0.002208 0.003365 0.026110 0.021708 0.030534
+512 1024 0.450023 0.426922 0.473658 0.016947 0.012540 0.021905 0.037658 0.028586 0.047581
+1024 2048 0.345724 0.323846 0.367682 0.077915 0.062124 0.096023 0.225368 0.184581 0.270216
+2048 4096 0.199578 0.174229 0.229761 0.241061 0.199440 0.294186 1.207856 1.080398 1.328165
+4096 6144 0.141700 0.118587 0.165948 0.305628 0.230675 0.397932 2.156872 1.824426 2.551168
+
+Exploratory common-state derivative RMS. Eight new Gaussian batches of 1024 per model,
+shared PCG64(785130). Conditional means integrate only P and the sham coin, given x.
+t arm natural_norm edit_norm added_noise_norm mean_edit_norm mean_force_norm mean_force_cosine edit_noise_dot
+0 M 0.054349 0.025519 0.017429 0.018059 0.052585 0.945933 0.000011
+0 S 0.054349 0.045102 0.018851 0.041479 0.016630 0.839618 -0.000021
+0 C 0.054349 0.032528 0.017429 0.028225 0.027531 0.975614 -0.000021
+0 F 0.054349 0.017429 0.017429 0.000000 0.054349 1.000000 0.000000
+0 A 0.054349 0.018059 0.000000 0.018059 0.052585 0.945933 0.000000
+0 K 0.054349 0.028225 0.000000 0.028225 0.027531 0.975614 0.000000
+0 D 0.054349 0.052838 0.009394 0.051365 0.021560 0.302346 0.000033
+512 M 0.226596 0.188398 0.126799 0.139887 0.173278 0.857747 -0.000076
+512 S 0.226596 0.346131 0.141221 0.312778 0.215544 -0.127213 0.001017
+512 C 0.226596 0.251304 0.126799 0.212830 0.163550 0.469318 0.000890
+512 F 0.226596 0.126799 0.126799 0.000000 0.226596 1.000000 0.000000
+512 A 0.226596 0.139887 0.000000 0.139887 0.173278 0.857747 0.000000
+512 K 0.226596 0.212830 0.000000 0.212830 0.163550 0.469318 0.000000
+512 D 0.226596 0.385647 0.066319 0.378696 0.322281 -0.170915 0.000457
+2048 M 3.094311 4.142529 1.847143 3.805837 3.321321 0.297732 -0.367895
+2048 S 3.094311 12.445751 2.101714 12.594473 11.880794 -0.079079 -4.070617
+2048 C 3.094311 8.708246 1.847143 8.569900 8.038474 0.036889 -0.510790
+2048 F 3.094311 1.847143 1.847143 0.000000 3.094311 1.000000 0.000000
+2048 A 3.094311 3.805837 0.000000 3.805837 3.321321 0.297732 0.000000
+2048 K 3.094311 8.569900 0.000000 8.569900 8.038474 0.036889 0.000000
+2048 D 3.094311 13.113959 1.048463 13.183490 12.716664 -0.007154 -1.463881
+4096 M 4.909440 6.205214 2.156900 5.980049 7.352934 0.457461 -0.954262
+4096 S 4.909440 19.641245 2.718188 20.147376 20.834525 0.229246 -13.763386
+4096 C 4.909440 13.737039 2.156900 13.709266 14.656327 0.298941 -1.944981
+4096 F 4.909440 2.156900 2.156900 0.000000 4.909440 1.000000 0.000000
+4096 A 4.909440 5.980049 0.000000 5.980049 7.352934 0.457461 0.000000
+4096 K 4.909440 13.709266 0.000000 13.709266 14.656327 0.298941 0.000000
+4096 D 4.909440 20.720710 1.372199 20.874978 21.699575 0.250406 -4.149916
+edit RMS / natural RMS with paired intervals, pooling squares
+0 M 0.469541 0.459608 0.480233
+0 S 0.829859 0.817307 0.843109
+0 C 0.598503 0.588196 0.609302
+0 F 0.320687 0.312037 0.329857
+0 A 0.332289 0.323972 0.340901
+0 K 0.519326 0.511216 0.527810
+0 D 0.972211 0.957404 0.987611
+512 M 0.831426 0.725315 0.914568
+512 S 1.527528 1.372450 1.689291
+512 C 1.109040 1.005232 1.216212
+512 F 0.559584 0.482631 0.619743
+512 A 0.617341 0.545199 0.674778
+512 K 0.939249 0.846898 1.039681
+512 D 1.701915 1.520495 1.896791
+2048 M 1.338756 1.219645 1.461811
+2048 S 4.022139 3.663541 4.385895
+2048 C 2.814276 2.564548 3.066664
+2048 F 0.596948 0.561720 0.635297
+2048 A 1.229946 1.106214 1.357530
+2048 K 2.769566 2.517225 3.025883
+2048 D 4.238087 3.876141 4.613356
+4096 M 1.263935 1.016174 1.563912
+4096 S 4.000710 3.209936 4.943038
+4096 C 2.798087 2.244712 3.457846
+4096 F 0.439337 0.368098 0.525788
+4096 A 1.218072 0.974083 1.516771
+4096 K 2.792430 2.236979 3.456405
+4096 D 4.220586 3.404530 5.195394
+
+Trajectories. Means on available checkpoints, never impute a stopped model.
+Agreements vs N on all examples and conditional on N being wrong. First rank=largest.
+Order uses the same ranks at the Gaussian order statistic means. Avalue+Bvalue=accuracy−.1.
+Pair4 and all4 use strict wins in all four cases weighted by min(H,L), k=7.
+gain = binary additive ceiling in loss minus actual pair loss. force = mean HL I/(2(H+L)).
+Irel divides weighted mean I by weighted mean sum of absolute pair margins.
+Weight sign, cos and norm ratio vs N changes since 2048 for L,J,V or since start otherwise.
+
+step arm n acc agree wrongAgree order orderAgree top rank Avalue Bvalue CE zScale zMax tie
+0 N 40 0.102682 1.000000 1.000000 0.102820 1.000000 0.101645 5.447171 0.002553 0.000129 2.304130 0.062502 0.580936 0.000015
+512 N 40 0.218396 1.000000 1.000000 0.231796 1.000000 0.289337 3.165829 0.111283 0.007113 2.198057 0.282798 2.127312 0.000000
+512 R 40 0.219131 0.923727 0.917702 0.232559 0.927179 0.289017 3.163101 0.111535 0.007597 2.198194 0.280735 2.118252 0.000000
+512 M 40 0.217899 0.907010 0.900966 0.232153 0.912625 0.289203 3.175269 0.110866 0.007033 2.200407 0.278440 2.108984 0.000000
+512 S 40 0.177191 0.508102 0.497292 0.184845 0.516422 0.193561 3.981039 0.072349 0.004842 2.287831 0.049303 0.508705 0.000000
+512 C 40 0.199307 0.651733 0.638844 0.211282 0.664380 0.231079 3.578629 0.092336 0.006971 2.262310 0.104791 0.936344 0.000000
+512 A 40 0.230005 0.706577 0.685100 0.244943 0.720676 0.338242 2.874109 0.124467 0.005538 2.152554 0.396082 3.071630 0.000000
+512 F 40 0.207770 0.831305 0.825505 0.220389 0.836307 0.264490 3.362808 0.101750 0.006020 2.218622 0.234265 1.785798 0.000000
+512 K 40 0.229163 0.829941 0.814060 0.246725 0.838303 0.291232 3.056335 0.119020 0.010143 2.224765 0.169398 1.336592 0.000000
+512 D 40 0.107510 0.205786 0.211805 0.107370 0.199631 0.105957 5.350052 0.006033 0.001477 2.302688 0.029149 0.320699 0.000009
+1024 N 40 0.251752 1.000000 1.000000 0.253397 1.000000 0.626257 1.602219 0.177252 -0.025501 1.748034 1.529873 11.716609 0.000000
+1024 R 40 0.254837 0.882236 0.892329 0.257690 0.906070 0.621066 1.609732 0.177320 -0.022483 1.749644 1.513483 11.654997 0.000000
+1024 M 40 0.225378 0.819177 0.855445 0.209497 0.858270 0.655011 1.583923 0.174766 -0.049387 1.805143 1.318976 11.696455 0.000000
+1024 S 40 0.274298 0.488644 0.492373 0.294513 0.534299 0.395117 2.318259 0.155770 0.018528 2.203556 0.154377 1.119895 0.000000
+1024 C 40 0.277979 0.736594 0.743564 0.286734 0.783289 0.557944 1.720166 0.177321 0.000657 1.998538 0.438209 2.654037 0.000000
+1024 A 40 0.208383 0.760248 0.817474 0.172678 0.799789 0.698077 1.465408 0.177118 -0.068734 1.725497 1.724783 18.908542 0.000000
+1024 F 40 0.256982 0.868042 0.875398 0.261374 0.893124 0.601501 1.679492 0.174507 -0.017525 1.794183 1.387934 10.247581 0.000000
+1024 K 40 0.271042 0.798203 0.810586 0.273477 0.843045 0.624329 1.533652 0.183128 -0.012086 1.914779 0.487892 2.888969 0.000000
+1024 D 40 0.101859 0.103726 0.103396 0.094339 0.096677 0.099661 5.669937 -0.006167 0.008026 2.302112 0.020891 0.222164 0.000000
+1024 E 40 0.253131 0.923846 0.929998 0.254623 0.941232 0.622989 1.609164 0.177111 -0.023980 1.752658 1.502576 11.458919 0.000000
+1536 N 40 0.294800 1.000000 1.000000 0.322589 1.000000 0.582446 1.592776 0.184004 0.010795 1.523247 2.754514 21.031224 0.000000
+1536 R 40 0.302521 0.798846 0.808081 0.334198 0.812061 0.570053 1.611707 0.184194 0.018327 1.522873 2.770822 21.269162 0.000000
+1536 M 40 0.226447 0.653293 0.723747 0.196799 0.669519 0.650955 1.543405 0.176269 -0.049823 1.662868 3.923424 41.769845 0.000000
+1536 S 40 0.303717 0.596426 0.616676 0.328009 0.641574 0.533423 1.717365 0.182194 0.021523 2.119968 0.206995 1.218519 0.000000
+1536 C 40 0.294513 0.672482 0.700117 0.317560 0.702570 0.596725 1.553409 0.186559 0.007954 1.856041 0.514853 2.789613 0.000000
+1536 A 40 0.247327 0.537595 0.587786 0.236002 0.543869 0.548886 1.822928 0.167346 -0.020020 1.903017 18.296149 240.143742 0.000000
+1536 F 40 0.282294 0.804163 0.828079 0.299344 0.815057 0.602765 1.565366 0.183365 -0.001072 1.569907 2.376439 16.990164 0.000000
+1536 K 40 0.348978 0.650961 0.640775 0.422256 0.671674 0.522400 1.642856 0.191613 0.057365 1.764461 0.556682 3.070173 0.000000
+1536 D 40 0.158807 0.160632 0.148928 0.155850 0.154474 0.135696 5.487573 0.012527 0.046281 2.255677 0.181580 2.547013 0.000000
+1536 E 40 0.295505 0.849182 0.859105 0.320410 0.859079 0.580353 1.592386 0.184010 0.011495 1.521553 2.746859 20.476548 0.000000
+2048 N 40 0.363263 1.000000 1.000000 0.439182 1.000000 0.473160 1.743695 0.186584 0.076679 1.402310 3.667668 27.671345 0.000000
+2048 R 40 0.357932 0.754349 0.750768 0.429318 0.768491 0.473038 1.755667 0.185840 0.072091 1.403935 3.628060 27.148788 0.000000
+2048 M 40 0.253195 0.425421 0.469651 0.254352 0.407825 0.470093 2.058075 0.159965 -0.006770 2.611905 53.688263 723.635497 0.000003
+2048 S 40 0.346967 0.567276 0.568060 0.400073 0.604550 0.506607 1.692990 0.189887 0.057080 2.051984 0.237220 1.405820 0.000000
+2048 C 40 0.352185 0.606949 0.607927 0.421756 0.639740 0.513846 1.660101 0.191157 0.061028 1.762000 0.558058 3.050177 0.000000
+2048 A 39 0.245183 0.365782 0.397177 0.250326 0.347506 0.404169 2.354639 0.145650 -0.000467 4.943635 175.933319 2465.967411 0.000016
+2048 F 40 0.339767 0.746902 0.757401 0.398361 0.758478 0.504462 1.706680 0.185189 0.054578 1.442979 3.233478 23.296618 0.000000
+2048 K 40 0.441992 0.570694 0.498105 0.564972 0.606665 0.375385 1.859912 0.193552 0.148441 1.674494 0.593277 3.428505 0.000000
+2048 D 40 0.291498 0.229935 0.126922 0.370651 0.277881 0.084793 4.844763 0.048519 0.142978 2.129248 1.539019 29.265066 0.000000
+2048 E 40 0.360602 0.788464 0.782967 0.434781 0.800513 0.475543 1.743234 0.186427 0.074174 1.401180 3.657893 26.774057 0.000000
+2176 N 40 0.367929 1.000000 1.000000 0.447409 1.000000 0.458325 1.772897 0.186239 0.081690 1.383537 3.797249 28.488127 0.000000
+2176 R 40 0.369406 0.740036 0.728164 0.447482 0.753201 0.455856 1.777518 0.186147 0.083259 1.384141 3.761592 28.002852 0.000000
+2176 M 40 0.263614 0.483676 0.534079 0.265079 0.475024 0.523602 1.845065 0.170224 -0.006610 1.867880 36.018809 488.967648 0.000000
+2176 S 40 0.341882 0.597513 0.601697 0.400385 0.617340 0.507706 1.693521 0.187974 0.053908 1.458762 2.394196 14.282211 0.000000
+2176 C 40 0.365759 0.613770 0.603604 0.444257 0.638931 0.474713 1.734271 0.188209 0.077550 1.372100 2.450573 13.704705 0.000000
+2176 A 39 0.251399 0.402879 0.442190 0.254905 0.390378 0.450349 2.172598 0.153805 -0.002406 2.957382 113.675031 1692.561675 0.000263
+2176 F 40 0.355743 0.762286 0.761340 0.428076 0.774872 0.485394 1.726462 0.186325 0.069418 1.412253 3.464400 25.309085 0.000000
+2176 K 40 0.438559 0.571835 0.501930 0.554611 0.605713 0.365991 1.884857 0.189734 0.148825 1.263391 2.528244 13.912127 0.000000
+2176 D 40 0.444101 0.414700 0.302288 0.533481 0.465210 0.240942 2.518057 0.162668 0.181433 1.559740 2.134827 24.101743 0.000000
+2176 E 40 0.369446 0.775452 0.764236 0.448169 0.788916 0.459155 1.767654 0.186567 0.082879 1.381417 3.772520 27.434818 0.000000
+2176 LM 40 0.294046 0.558270 0.588171 0.300201 0.544473 0.467981 1.900659 0.170683 0.023363 1.566697 7.373737 73.354595 0.000000
+2176 LS 40 0.224396 0.274347 0.283126 0.242538 0.297562 0.251132 3.217462 0.107859 0.016537 2.168032 0.291465 2.519294 0.000021
+2176 LC 40 0.285562 0.473068 0.496025 0.313086 0.483368 0.434598 2.094223 0.162924 0.022638 1.918378 0.586772 3.925772 0.000000
+2176 LA 40 0.290714 0.549136 0.579559 0.296021 0.532065 0.467508 1.914847 0.169113 0.021600 1.601068 9.493415 100.954611 0.000000
+2176 LF 40 0.366089 0.862720 0.858656 0.445016 0.872366 0.457382 1.777902 0.185937 0.080152 1.391447 3.625282 26.966575 0.000000
+2176 LK 40 0.285959 0.479437 0.503902 0.313516 0.489291 0.442297 2.066284 0.164179 0.021780 1.913957 0.588017 3.931949 0.000000
+2176 JM 24 0.290909 0.540080 0.572917 0.296341 0.521957 0.460073 1.930359 0.170121 0.020788 1.575574 7.658597 76.281488 0.000000
+2176 JC 24 0.285477 0.449132 0.466867 0.316605 0.455714 0.406275 2.194082 0.158607 0.026870 1.935139 0.578819 4.077521 0.000000
+2176 VM 24 0.206741 0.237885 0.244952 0.221812 0.257319 0.215276 3.492706 0.093620 0.013121 2.194910 0.275779 2.563210 0.000000
+2176 VC 24 0.179499 0.196650 0.204211 0.191818 0.214656 0.176376 3.959793 0.070381 0.009118 2.236043 0.241161 2.363151 0.000000
+2176 VA 24 0.206624 0.237915 0.245171 0.222254 0.257553 0.215602 3.492325 0.093686 0.012938 2.194892 0.275690 2.563855 0.000000
+2176 VK 24 0.179647 0.196767 0.204446 0.191808 0.214605 0.176758 3.957174 0.070614 0.009032 2.235994 0.241071 2.362530 0.000000
+2560 N 40 0.395026 1.000000 1.000000 0.493674 1.000000 0.415515 1.834921 0.186834 0.108191 1.335037 4.077653 29.867176 0.000000
+2560 R 40 0.402118 0.725137 0.697675 0.504932 0.749228 0.408032 1.841678 0.187138 0.114980 1.328181 4.057471 29.376143 0.000000
+2560 M 40 0.278848 0.508380 0.555602 0.287723 0.501370 0.541211 1.740872 0.176778 0.002070 1.608653 23.480426 304.374405 0.000000
+2560 S 40 0.433701 0.572498 0.507770 0.548419 0.610400 0.367206 1.890970 0.189019 0.144681 1.275804 3.232540 18.853249 0.000000
+2560 C 40 0.440991 0.582718 0.516104 0.561774 0.624963 0.366904 1.878717 0.189216 0.151775 1.240828 3.073736 18.233234 0.000000
+2560 A 39 0.262811 0.424996 0.468938 0.266041 0.413371 0.489518 1.984679 0.163482 -0.000670 2.145204 68.648178 1042.058504 0.000050
+2560 F 40 0.389380 0.761978 0.745626 0.482315 0.782565 0.428104 1.812851 0.186513 0.102867 1.346713 3.887761 27.821212 0.000000
+2560 K 40 0.499210 0.545526 0.428551 0.637204 0.592694 0.286813 1.983640 0.190574 0.208636 1.158081 3.096199 18.569798 0.000000
+2560 D 40 0.525290 0.435037 0.267071 0.649185 0.507404 0.187347 2.419275 0.172162 0.253128 1.287814 2.818636 23.677541 0.000000
+2560 E 40 0.400131 0.755994 0.731141 0.497906 0.778525 0.410999 1.837445 0.187204 0.112928 1.328053 4.012851 28.365708 0.000000
+2560 LM 38 0.256293 0.361807 0.384598 0.261709 0.338845 0.382520 2.376385 0.145987 0.010306 4.066083 128.968289 1727.339963 0.000016
+2560 LS 40 0.254773 0.377304 0.404134 0.277869 0.400867 0.388406 2.463208 0.144613 0.010159 2.153277 0.218917 1.767082 0.000000
+2560 LC 40 0.318652 0.611996 0.641759 0.375381 0.626059 0.558847 1.607056 0.188257 0.030396 1.805729 0.575746 3.502653 0.000000
+2560 LA 34 0.248108 0.339574 0.357894 0.253551 0.320549 0.349724 2.567307 0.136965 0.011143 5.550380 179.084227 2486.265090 0.000025
+2560 LF 40 0.390381 0.848517 0.840012 0.485794 0.860934 0.422498 1.826489 0.186910 0.103471 1.348990 3.838239 27.664548 0.000000
+2560 LK 40 0.317221 0.616025 0.647233 0.374133 0.628247 0.564694 1.594919 0.188338 0.028883 1.804695 0.573187 3.561085 0.000000
+2560 JM 24 0.382736 0.859263 0.857076 0.465490 0.870951 0.423157 1.835169 0.185622 0.097114 1.348593 5.006298 40.677992 0.000000
+2560 JC 24 0.387817 0.902379 0.900948 0.481079 0.910878 0.426783 1.818329 0.186836 0.100982 1.348753 3.834466 27.636940 0.000000
+2560 VM 24 0.231634 0.311981 0.333029 0.250453 0.331573 0.323212 2.855581 0.125727 0.005906 2.196759 0.182671 1.604281 0.000000
+2560 VC 24 0.189952 0.223811 0.237076 0.204259 0.242477 0.222438 3.718572 0.083634 0.006317 2.254865 0.122012 1.356929 0.000000
+2560 VA 24 0.231455 0.312775 0.333685 0.250081 0.332586 0.323201 2.860184 0.125473 0.005982 2.196624 0.182700 1.602164 0.000000
+2560 VK 24 0.190832 0.224935 0.239047 0.205643 0.244130 0.224167 3.680191 0.084998 0.005833 2.254860 0.121562 1.370707 0.000000
+3072 N 40 0.425348 1.000000 1.000000 0.538922 1.000000 0.366238 1.908044 0.187485 0.137863 1.285353 4.247235 30.177390 0.000000
+3072 R 40 0.435098 0.720068 0.675254 0.552917 0.753857 0.355658 1.917459 0.187727 0.147371 1.273470 4.271567 29.848381 0.000000
+3072 M 40 0.301236 0.511975 0.542660 0.323730 0.511206 0.522482 1.736307 0.180278 0.020958 1.500749 16.402838 201.877712 0.000000
+3072 S 40 0.493729 0.557532 0.444402 0.636816 0.615704 0.289270 1.987894 0.190014 0.203715 1.166280 3.653634 21.697460 0.000000
+3072 C 40 0.498007 0.567325 0.455665 0.644287 0.629022 0.290619 1.977216 0.190122 0.207885 1.147376 3.407389 21.382782 0.000000
+3072 A 39 0.268649 0.426254 0.471871 0.277516 0.415837 0.511950 1.879861 0.170232 -0.001584 1.792445 42.846898 660.070075 0.000000
+3072 E 40 0.432315 0.740662 0.699801 0.549341 0.775665 0.359680 1.912817 0.187357 0.144958 1.273882 4.194536 28.352880 0.000000
+3072 LM 14 0.242885 0.288644 0.298056 0.248378 0.268555 0.322527 2.737017 0.130311 0.012574 10.784804 333.620848 4655.411345 0.000105
+3072 LS 40 0.268604 0.430219 0.472072 0.286157 0.436209 0.506357 1.937408 0.168159 0.000445 2.105481 0.229638 1.587791 0.000000
+3072 LC 40 0.341040 0.606256 0.623167 0.415775 0.630548 0.534677 1.628409 0.191054 0.049986 1.773079 0.571689 3.457590 0.000000
+3072 LA 8 0.248535 0.278671 0.288932 0.250931 0.249649 0.337952 2.580399 0.138109 0.010426 7.739957 258.250103 3574.040771 0.000046
+3072 LF 40 0.415775 0.826904 0.812247 0.521564 0.845892 0.381845 1.884534 0.187394 0.128380 1.307803 3.954462 27.690387 0.000000
+3072 LK 40 0.340753 0.615482 0.632556 0.414313 0.638110 0.537784 1.620566 0.191268 0.049485 1.769106 0.571983 3.572582 0.000000
+3072 JM 24 0.411097 0.860321 0.851818 0.512507 0.877864 0.375427 1.907664 0.185807 0.125290 1.304667 4.793799 36.698146 0.000000
+3072 JC 24 0.422053 0.919673 0.912566 0.533335 0.930613 0.364482 1.916641 0.186722 0.135331 1.291737 4.179155 29.609170 0.000000
+3072 VM 24 0.243408 0.354116 0.389266 0.257238 0.362584 0.442947 2.288386 0.151511 -0.008102 2.175538 0.171900 1.342354 0.000000
+3072 VC 24 0.203863 0.256282 0.274586 0.216507 0.275940 0.287684 3.341446 0.101678 0.002185 2.259357 0.083980 1.155542 0.000000
+3072 VA 24 0.243617 0.354223 0.389294 0.258026 0.363241 0.442907 2.293243 0.151517 -0.007900 2.175395 0.171880 1.344757 0.000000
+3072 VK 24 0.206772 0.257863 0.275860 0.221914 0.277252 0.289591 3.298274 0.104207 0.002565 2.259347 0.083387 1.191088 0.000000
+4096 N 40 0.472330 1.000000 1.000000 0.611111 1.000000 0.300281 1.996484 0.188767 0.183563 1.202732 4.418229 29.264224 0.000000
+4096 R 40 0.482019 0.708371 0.634659 0.619836 0.761847 0.289713 2.004575 0.188878 0.193141 1.188800 4.441043 29.798351 0.000000
+4096 M 40 0.338495 0.504800 0.506070 0.387921 0.509717 0.474878 1.781384 0.183304 0.055190 1.403542 10.184336 112.974185 0.000000
+4096 S 40 0.568689 0.552460 0.377108 0.727176 0.651593 0.210083 2.069565 0.191009 0.277680 1.024011 4.139511 26.407728 0.000000
+4096 C 40 0.575735 0.560416 0.382430 0.738519 0.661862 0.206558 2.065631 0.191431 0.284304 1.007437 3.952707 26.805090 0.000000
+4096 A 39 0.287585 0.426110 0.457430 0.306515 0.404131 0.527409 1.764664 0.176995 0.010590 1.564581 22.459281 320.819276 0.000000
+4096 E 40 0.482278 0.712485 0.640153 0.620807 0.765332 0.293359 1.996436 0.188983 0.193296 1.186239 4.399216 28.836907 0.000000
+4096 LM 2 0.236206 0.269287 0.268382 0.247375 0.272522 0.300415 2.851196 0.124166 0.012040 14.761439 597.422843 8616.381293 0.000000
+4096 LS 40 0.310056 0.485666 0.511011 0.354935 0.479419 0.556064 1.634454 0.186737 0.023319 2.037994 0.251503 1.579074 0.000000
+4096 LC 40 0.407846 0.603964 0.568435 0.516504 0.648923 0.429126 1.784286 0.192980 0.114866 1.709776 0.583450 3.495155 0.000000
+4096 LF 40 0.454919 0.809497 0.781729 0.582629 0.836395 0.318716 1.977679 0.188138 0.166781 1.236997 4.097103 27.038004 0.000000
+4096 LK 40 0.413242 0.614035 0.576031 0.529398 0.660117 0.423639 1.788516 0.193745 0.119497 1.698359 0.588925 3.711093 0.000000
+4096 VM 24 0.249354 0.396968 0.448746 0.250732 0.364349 0.577225 1.727188 0.177305 -0.027951 2.127183 0.189201 1.311688 0.000000
+4096 VC 24 0.238373 0.307922 0.326249 0.253169 0.311050 0.391108 2.630824 0.137226 0.001147 2.252221 0.070240 1.112056 0.000000
+4096 VA 24 0.249268 0.396896 0.448726 0.251663 0.364955 0.577342 1.727153 0.177339 -0.028071 2.126912 0.189336 1.321296 0.000000
+4096 VK 24 0.240351 0.308655 0.327213 0.255452 0.312342 0.392217 2.598246 0.138968 0.001383 2.252174 0.069787 1.259410 0.000000
+4608 N 40 0.498880 1.000000 1.000000 0.643854 1.000000 0.270889 2.025864 0.189170 0.209710 1.162790 4.498655 29.608316 0.000000
+4608 LM 1 0.270020 0.260620 0.273451 0.291748 0.251221 0.354492 2.372925 0.150029 0.019991 3.466889 149.973524 2450.516204 0.000000
+4608 LS 40 0.437189 0.666721 0.626040 0.556848 0.712512 0.356497 1.911316 0.188525 0.148664 1.264032 3.571701 23.501007 0.000000
+4608 LC 40 0.487360 0.676120 0.597825 0.619104 0.740909 0.293738 1.987994 0.189429 0.197931 1.184478 3.190591 18.551543 0.000000
+4608 LF 40 0.485416 0.882251 0.859891 0.625906 0.906097 0.285992 2.009766 0.188903 0.196513 1.185917 4.359113 28.465172 0.000000
+4608 LK 40 0.493405 0.676331 0.592528 0.628354 0.743665 0.284048 2.001901 0.189514 0.203891 1.176949 3.216098 18.891171 0.000000
+4608 VM 24 0.430166 0.679042 0.645050 0.545207 0.720210 0.362411 1.908696 0.188013 0.142152 1.279627 3.747001 24.829020 0.000000
+4608 VC 24 0.419978 0.651759 0.616469 0.533061 0.683085 0.374451 1.896525 0.187578 0.132400 1.303698 3.682254 24.662596 0.000000
+4608 VA 24 0.429769 0.676860 0.643018 0.544968 0.717926 0.364080 1.905624 0.187958 0.141811 1.279805 3.766984 24.785592 0.000000
+4608 VK 24 0.418976 0.652990 0.619331 0.531514 0.683792 0.375239 1.896388 0.187458 0.131517 1.300148 3.709081 24.842379 0.000000
+6144 N 40 0.550372 1.000000 1.000000 0.708545 1.000000 0.218558 2.077722 0.190366 0.260006 1.061032 4.789792 32.210294 0.000000
+6144 LM 1 0.298462 0.366943 0.370246 0.318604 0.369507 0.424683 2.043945 0.167664 0.030798 1.655090 66.743444 953.328131 0.000000
+6144 LS 40 0.561740 0.704959 0.579034 0.720804 0.802188 0.213464 2.072559 0.191055 0.270685 1.038237 4.257832 28.032445 0.000000
+6144 LC 40 0.604218 0.664642 0.486271 0.768381 0.787732 0.175345 2.105453 0.191315 0.312902 0.957557 4.114514 28.342860 0.000000
+6144 LF 40 0.543442 0.896988 0.860348 0.699954 0.930396 0.224576 2.072913 0.190177 0.253265 1.075683 4.658181 30.152179 0.000000
+
+step arm n high low pair4 all4 positive gain force I Irel margWork intWork margSlope
+0 N 40 0.099553 0.099666 0.000012 0.000000 0.486277 -0.123187 -0.000007 -0.000115 -0.000411 0.000292 0.000189 0.084544
+512 N 40 0.026045 0.104658 0.000016 0.000000 0.443024 -0.130971 -0.000091 -0.001442 -0.001722 0.146436 0.002959 0.286920
+512 R 40 0.025921 0.104700 0.000022 0.000000 0.444928 -0.130828 -0.000090 -0.001423 -0.001678 0.145549 0.002991 0.286452
+512 M 40 0.025855 0.105600 0.000009 0.000000 0.446295 -0.130899 -0.000064 -0.001006 -0.001235 0.143214 0.002309 0.282854
+512 S 40 0.040313 0.079975 0.000010 0.000000 0.494348 -0.122663 -0.000005 -0.000088 -0.000565 0.015516 0.000504 0.061040
+512 C 40 0.029674 0.083413 0.000036 0.000000 0.490420 -0.123523 -0.000024 -0.000382 -0.001018 0.045104 0.001350 0.124361
+512 A 40 0.029051 0.138159 0.000019 0.000000 0.413045 -0.139071 -0.000092 -0.001393 -0.001372 0.228089 0.002460 0.356577
+512 F 40 0.028369 0.095581 0.000017 0.000000 0.457439 -0.128543 -0.000071 -0.001124 -0.001445 0.113223 0.002635 0.251342
+512 K 40 0.016482 0.097065 0.000053 0.000000 0.466507 -0.125309 -0.000052 -0.000830 -0.001820 0.091556 0.002327 0.182814
+512 D 40 0.100324 0.104362 0.000008 0.000000 0.496262 -0.122564 -0.000002 -0.000031 -0.000253 0.000073 0.000262 0.040316
+1024 N 40 0.086954 0.293459 0.000188 0.000000 0.414508 -0.237384 0.002040 0.032544 0.012774 1.332327 0.019906 0.683470
+1024 R 40 0.086263 0.293286 0.000226 0.000000 0.415207 -0.237661 0.002046 0.032632 0.012705 1.320954 0.021020 0.686791
+1024 M 40 0.075893 0.259020 0.000005 0.000000 0.352493 -0.257669 0.000581 0.009234 0.003655 1.158904 -0.004746 0.684582
+1024 S 40 0.010304 0.167774 0.000043 0.000000 0.465467 -0.126314 -0.000063 -0.001028 -0.003569 0.108067 0.003113 0.159664
+1024 C 40 0.063466 0.295305 0.000000 0.000000 0.503142 -0.153012 0.000426 0.006922 0.005519 0.386801 0.011066 0.319815
+1024 A 40 0.095228 0.238809 0.000010 0.000000 0.349931 -0.260709 0.001039 0.016321 0.006661 1.526267 -0.023256 0.652515
+1024 F 40 0.076886 0.290990 0.000092 0.000000 0.431306 -0.234616 0.001597 0.025486 0.010064 1.178709 0.017169 0.686223
+1024 K 40 0.105070 0.318293 0.000065 0.000000 0.524326 -0.155422 0.000997 0.015939 0.012638 0.481954 0.024235 0.314381
+1024 D 40 0.087303 0.096624 0.000158 0.000000 0.504470 -0.122441 0.000004 0.000060 0.000641 -0.000247 0.000948 0.029604
+1024 E 40 0.087393 0.294612 0.000166 0.000000 0.411080 -0.237885 0.001948 0.031097 0.012234 1.309587 0.019928 0.685108
+1536 N 40 0.139868 0.355881 0.001857 0.000170 0.531798 -0.200385 0.006567 0.104883 0.041690 2.449213 0.054905 0.626236
+1536 R 40 0.133063 0.357356 0.002318 0.000212 0.524418 -0.196941 0.006773 0.108158 0.043019 2.445438 0.059957 0.628712
+1536 M 40 0.124690 0.256252 0.000090 0.000000 0.444698 -0.259004 0.002903 0.045533 0.016956 2.975714 -0.179460 0.528708
+1536 S 40 0.074341 0.324295 0.000015 0.000000 0.527048 -0.132548 0.000207 0.003346 0.004279 0.191432 0.013154 0.176878
+1536 C 40 0.136309 0.345674 0.000406 0.000022 0.584072 -0.148427 0.001825 0.029075 0.022588 0.531960 0.049214 0.321743
+1536 A 40 0.153589 0.273285 0.000485 0.000012 0.417362 -0.375189 0.004642 0.072415 0.016096 10.353184 -1.127531 -0.026880
+1536 F 40 0.126487 0.334209 0.000922 0.000160 0.515522 -0.211849 0.005357 0.085462 0.033808 2.129195 0.047779 0.645757
+1536 K 40 0.169606 0.405992 0.003998 0.000465 0.624141 -0.131582 0.003559 0.056573 0.044405 0.608982 0.090606 0.321809
+1536 D 40 0.055015 0.098574 0.005271 0.000028 0.592327 -0.115904 0.005034 0.080822 0.065409 0.002929 0.067717 0.226814
+1536 E 40 0.142041 0.355772 0.002136 0.000156 0.528201 -0.200102 0.006700 0.107014 0.042595 2.443501 0.057547 0.629458
+2048 N 40 0.164850 0.433961 0.008389 0.000829 0.569972 -0.165542 0.010809 0.172856 0.067056 3.269068 0.097821 0.599248
+2048 R 40 0.177579 0.430625 0.008047 0.000782 0.573347 -0.167047 0.010996 0.175730 0.066665 3.248996 0.105881 0.614528
+2048 M 40 0.177090 0.273721 0.000487 0.000016 0.411343 -0.693303 0.006844 0.106858 0.013840 26.732959 -3.313510 -1.327199
+2048 S 40 0.132214 0.383543 0.000375 0.000039 0.585033 -0.127953 0.000819 0.012991 0.015338 0.239970 0.040266 0.195174
+2048 C 40 0.163305 0.405521 0.003393 0.000231 0.645267 -0.131561 0.003875 0.061728 0.046475 0.606942 0.096687 0.331897
+2048 A 39 0.206621 0.271345 0.000416 0.000021 0.386376 -1.785122 0.012723 0.197973 0.009477 80.278412 -10.115142 -5.613563
+2048 F 40 0.166256 0.413576 0.005335 0.000524 0.569352 -0.179677 0.009638 0.153788 0.057538 2.912811 0.091832 0.628988
+2048 K 40 0.229760 0.495769 0.015736 0.003387 0.683106 -0.109038 0.008334 0.132757 0.095009 0.655291 0.160434 0.357134
+2048 D 40 0.078009 0.262750 0.016284 0.000152 0.818585 -0.096394 0.062868 1.010143 0.293099 -0.241832 0.813730 1.330204
+2048 E 40 0.177345 0.431343 0.007895 0.000802 0.567373 -0.167570 0.011143 0.178014 0.068116 3.267624 0.107471 0.612006
+2176 N 40 0.183804 0.443951 0.009674 0.001230 0.578876 -0.163473 0.011967 0.191422 0.071203 3.414717 0.114063 0.614563
+2176 R 40 0.186907 0.444554 0.008856 0.001123 0.586475 -0.164319 0.012004 0.191852 0.070135 3.390346 0.119746 0.624596
+2176 M 40 0.143682 0.290827 0.000348 0.000000 0.409208 -0.369155 0.004836 0.075943 0.019856 18.006375 -2.211995 -1.132793
+2176 S 40 0.154170 0.396785 0.001744 0.000113 0.601791 -0.187074 0.005207 0.083177 0.030903 2.301313 0.144218 0.665260
+2176 C 40 0.180215 0.432186 0.006953 0.000498 0.645968 -0.166376 0.010443 0.166705 0.061663 2.514716 0.209742 0.689297
+2176 A 39 0.172144 0.273226 0.000524 0.000027 0.360568 -0.890247 0.004325 0.067004 0.008892 47.991964 -6.354077 -4.006034
+2176 F 40 0.160795 0.428467 0.007246 0.000735 0.578917 -0.168459 0.010646 0.170010 0.064919 3.112714 0.103371 0.615642
+2176 K 40 0.236929 0.506347 0.020104 0.003845 0.685257 -0.138110 0.020764 0.332249 0.106488 2.697198 0.356014 0.801930
+2176 D 40 0.131412 0.438187 0.020698 0.001161 0.784914 -0.117434 0.052034 0.831946 0.219047 1.257031 0.715745 1.257647
+2176 E 40 0.185403 0.440686 0.009658 0.001166 0.578064 -0.165068 0.012403 0.198220 0.072764 3.400262 0.122013 0.623521
+2176 LM 40 0.194107 0.332756 0.001538 0.000129 0.528175 -0.219779 0.005860 0.091775 0.030810 5.489592 -0.355000 0.318573
+2176 LS 40 0.114702 0.184763 0.002749 0.000090 0.549610 -0.126021 0.001247 0.019950 0.025498 0.175531 -0.000410 0.223195
+2176 LC 40 0.196839 0.308876 0.002499 0.000415 0.590529 -0.136844 0.003121 0.049779 0.041145 0.525691 0.012272 0.270671
+2176 LA 40 0.195922 0.326914 0.001289 0.000096 0.518193 -0.239026 0.005912 0.092386 0.028739 6.680296 -0.496926 0.230642
+2176 LF 40 0.175207 0.438798 0.009234 0.000789 0.582216 -0.162263 0.011546 0.184644 0.070153 3.273611 0.110195 0.608777
+2176 LK 40 0.198160 0.310900 0.002591 0.000407 0.588848 -0.137250 0.003101 0.049463 0.041025 0.530104 0.013268 0.271359
+2176 JM 24 0.206628 0.325856 0.001035 0.000113 0.516824 -0.222019 0.005365 0.084237 0.028325 5.681191 -0.381795 0.302849
+2176 JC 24 0.201149 0.303827 0.002004 0.000245 0.577492 -0.135832 0.002663 0.042376 0.035415 0.502706 0.012947 0.269526
+2176 VM 24 0.111320 0.167138 0.002493 0.000042 0.527193 -0.125179 0.000797 0.012753 0.016730 0.146123 -0.001995 0.224640
+2176 VC 24 0.096929 0.136509 0.002492 0.000004 0.517927 -0.123567 0.000654 0.010391 0.013860 0.094664 0.000499 0.237556
+2176 VA 24 0.111343 0.167291 0.002440 0.000027 0.526627 -0.125190 0.000792 0.012671 0.016635 0.146150 -0.002014 0.224439
+2176 VK 24 0.096708 0.136683 0.002505 0.000004 0.517874 -0.123570 0.000651 0.010329 0.013802 0.094723 0.000477 0.237318
+2560 N 40 0.198511 0.471990 0.013633 0.001793 0.596435 -0.151943 0.014845 0.237523 0.082884 3.731812 0.152228 0.633482
+2560 R 40 0.198727 0.472292 0.013975 0.002329 0.603382 -0.151250 0.014862 0.237517 0.081982 3.730052 0.163979 0.645837
+2560 M 40 0.137366 0.319984 0.001167 0.000056 0.428832 -0.248136 0.006814 0.108244 0.036015 12.747351 -1.282947 -0.554899
+2560 S 40 0.219229 0.492020 0.012931 0.001656 0.671642 -0.147755 0.015794 0.252033 0.083359 3.260544 0.277138 0.727040
+2560 C 40 0.217903 0.510817 0.023871 0.004941 0.701515 -0.136406 0.025027 0.400637 0.124269 3.225227 0.341441 0.786464
+2560 A 39 0.163105 0.290413 0.000571 0.000008 0.349672 -0.498749 0.005245 0.082782 0.016767 29.657983 -3.709559 -2.294385
+2560 F 40 0.192162 0.468796 0.012549 0.001549 0.611749 -0.154209 0.014283 0.228271 0.081851 3.555713 0.147340 0.632442
+2560 K 40 0.283615 0.551586 0.042229 0.012862 0.728573 -0.113228 0.039224 0.628020 0.174665 3.285337 0.507054 0.934030
+2560 D 40 0.228453 0.541882 0.057423 0.008528 0.833744 -0.090198 0.089332 1.430423 0.295378 2.074065 0.950608 1.419848
+2560 E 40 0.204129 0.473477 0.014601 0.002171 0.597595 -0.152785 0.015557 0.248747 0.085815 3.706315 0.165616 0.648812
+2560 LM 38 0.229970 0.284817 0.000683 0.000059 0.446751 -1.404447 0.011885 0.182619 0.012767 62.718405 -7.656623 -4.045212
+2560 LS 40 0.126555 0.232279 0.002461 0.000150 0.593190 -0.127598 0.001600 0.025665 0.043415 0.170314 0.002681 0.149121
+2560 LC 40 0.162424 0.361173 0.003485 0.000576 0.616692 -0.137267 0.003701 0.058904 0.049765 0.606485 0.052350 0.286778
+2560 LA 34 0.211242 0.266917 0.000616 0.000040 0.440840 -1.996469 0.012121 0.186920 0.010074 85.705138 -10.611826 -5.449777
+2560 LF 40 0.193349 0.464238 0.012595 0.001581 0.596880 -0.153452 0.013994 0.223817 0.079551 3.526510 0.145201 0.630494
+2560 LK 40 0.156405 0.360540 0.003602 0.000480 0.611329 -0.136949 0.003627 0.057724 0.049398 0.606030 0.052694 0.284565
+2560 JM 24 0.186439 0.454905 0.012080 0.001378 0.572819 -0.156169 0.013995 0.223850 0.085716 4.336078 0.080932 0.558700
+2560 JC 24 0.190809 0.462418 0.011599 0.001556 0.579478 -0.155752 0.012444 0.199147 0.074031 3.539309 0.142416 0.623052
+2560 VM 24 0.112193 0.195424 0.002093 0.000056 0.569442 -0.126022 0.000979 0.015849 0.031811 0.124977 -0.002747 0.130990
+2560 VC 24 0.107020 0.147346 0.002906 0.000061 0.516766 -0.123589 0.000637 0.010262 0.023908 0.054515 0.000846 0.116713
+2560 VA 24 0.111864 0.194952 0.001918 0.000039 0.566676 -0.126030 0.000972 0.015731 0.031577 0.125130 -0.002751 0.130911
+2560 VK 24 0.104728 0.146601 0.002826 0.000048 0.514672 -0.123580 0.000636 0.010250 0.023914 0.054510 0.000827 0.115888
+3072 N 40 0.218953 0.498738 0.020104 0.003547 0.616013 -0.139339 0.019141 0.306447 0.100222 3.972732 0.208013 0.678827
+3072 R 40 0.224551 0.503220 0.019695 0.004005 0.619750 -0.139650 0.018947 0.302926 0.097168 4.012760 0.226431 0.695279
+3072 M 40 0.138013 0.348117 0.002476 0.000258 0.444418 -0.205843 0.008842 0.141232 0.051642 9.582151 -0.748689 -0.166581
+3072 S 40 0.275977 0.542801 0.033637 0.008952 0.715951 -0.121749 0.032339 0.517024 0.149518 3.752943 0.431087 0.858094
+3072 C 40 0.281682 0.559085 0.045582 0.014449 0.742179 -0.112411 0.044036 0.704936 0.189278 3.589605 0.493530 0.919895
+3072 A 39 0.149230 0.294422 0.000652 0.000028 0.356949 -0.328853 0.005337 0.084473 0.022077 19.287874 -2.236052 -1.279723
+3072 E 40 0.227352 0.503336 0.023467 0.004270 0.618312 -0.136927 0.021340 0.341243 0.110375 3.961072 0.231325 0.698231
+3072 LM 14 0.236623 0.254333 0.000745 0.000043 0.427761 -3.669741 0.013332 0.209595 0.007575 153.226103 -19.311275 -8.800083
+3072 LS 40 0.158451 0.277298 0.001418 0.000143 0.607938 -0.130343 0.001840 0.029354 0.046931 0.213698 0.010267 0.152298
+3072 LC 40 0.170392 0.390079 0.004978 0.000645 0.620319 -0.130739 0.003908 0.062194 0.053386 0.622483 0.071334 0.289343
+3072 LA 8 0.260790 0.259999 0.000663 0.000087 0.472555 -2.824263 0.014806 0.233036 0.008064 125.828932 -16.276564 -8.816955
+3072 LF 40 0.214114 0.486758 0.016895 0.002602 0.611625 -0.144071 0.017305 0.276946 0.091575 3.706584 0.188329 0.664375
+3072 LK 40 0.169470 0.394076 0.005673 0.000843 0.611844 -0.130034 0.003930 0.062537 0.053661 0.625955 0.072540 0.289605
+3072 JM 24 0.212368 0.485303 0.016921 0.002193 0.587674 -0.144517 0.016261 0.260145 0.092725 4.312796 0.152334 0.619593
+3072 JC 24 0.225139 0.497386 0.017309 0.002622 0.606635 -0.141395 0.017266 0.276378 0.093289 3.917800 0.207286 0.678694
+3072 VM 24 0.125065 0.231578 0.001105 0.000075 0.594452 -0.127863 0.001086 0.017497 0.038629 0.144952 -0.003059 0.112070
+3072 VC 24 0.099679 0.167265 0.002959 0.000078 0.531385 -0.123624 0.000578 0.009330 0.031881 0.046433 0.000442 0.077063
+3072 VA 24 0.124734 0.232504 0.001099 0.000086 0.593598 -0.127863 0.001082 0.017439 0.038463 0.145046 -0.003005 0.111773
+3072 VK 24 0.094243 0.160318 0.002849 0.000057 0.527494 -0.123618 0.000573 0.009254 0.031437 0.046431 0.000423 0.076363
+4096 N 40 0.280569 0.536181 0.036055 0.010611 0.657577 -0.121432 0.033097 0.529528 0.144586 4.253430 0.338882 0.794935
+4096 R 40 0.286848 0.537952 0.032780 0.010217 0.659643 -0.120894 0.031233 0.499493 0.141649 4.297460 0.354308 0.804824
+4096 M 40 0.161874 0.392070 0.007771 0.000981 0.483846 -0.175888 0.012189 0.195262 0.074778 6.748998 -0.262138 0.227502
+4096 S 40 0.354202 0.609365 0.089110 0.038638 0.777076 -0.076111 0.082539 1.319868 0.295297 4.270839 0.730677 1.130806
+4096 C 40 0.364099 0.622269 0.096977 0.040644 0.799127 -0.070075 0.093291 1.491958 0.321074 4.112516 0.774142 1.165573
+4096 A 39 0.148804 0.315122 0.001244 0.000184 0.373911 -0.225387 0.006378 0.101503 0.033992 11.309101 -1.073778 -0.459015
+4096 E 40 0.288173 0.541116 0.041574 0.012689 0.654388 -0.118492 0.036247 0.579227 0.156701 4.275665 0.359703 0.803295
+4096 LM 2 0.220090 0.250915 0.000486 0.000152 0.388526 -6.368470 0.015315 0.254854 0.003495 244.627009 -30.759553 -16.155916
+4096 LS 40 0.171549 0.349337 0.002864 0.000385 0.624788 -0.127117 0.001969 0.031262 0.048026 0.267553 0.029784 0.160979
+4096 LC 40 0.208985 0.466924 0.012253 0.002592 0.674533 -0.114937 0.007005 0.111500 0.084031 0.645707 0.126019 0.333139
+4096 LF 40 0.272462 0.522779 0.029570 0.008078 0.648616 -0.129198 0.027731 0.443427 0.128599 3.955069 0.297347 0.766424
+4096 LK 40 0.216307 0.474365 0.015036 0.003541 0.668934 -0.112482 0.007668 0.122062 0.091614 0.654590 0.132556 0.336748
+4096 VM 24 0.141676 0.274712 0.000294 0.000030 0.610633 -0.129382 0.001137 0.018233 0.041403 0.193534 -0.000012 0.107584
+4096 VC 24 0.094294 0.196159 0.001979 0.000062 0.527940 -0.123938 0.000537 0.008657 0.039259 0.052073 0.000881 0.058251
+4096 VA 24 0.142463 0.275700 0.000216 0.000030 0.609961 -0.129358 0.001128 0.018090 0.041129 0.193870 -0.000052 0.107456
+4096 VK 24 0.097840 0.200730 0.002017 0.000019 0.519688 -0.123923 0.000532 0.008559 0.038788 0.052116 0.000867 0.057443
+4608 N 40 0.302968 0.548446 0.047604 0.016439 0.683085 -0.111358 0.044075 0.704445 0.176672 4.351143 0.410479 0.853186
+4608 LM 1 0.241454 0.302678 0.001500 0.000000 0.476057 -1.137139 0.012877 0.201659 0.013891 66.291006 -9.990863 -6.880518
+4608 LS 40 0.234227 0.515930 0.023563 0.004558 0.660075 -0.134042 0.022847 0.365410 0.115949 3.534417 0.267535 0.732403
+4608 LC 40 0.275673 0.552932 0.041046 0.012296 0.718547 -0.114544 0.039060 0.625414 0.171340 3.328706 0.453327 0.902396
+4608 LF 40 0.288642 0.542068 0.041217 0.013381 0.671584 -0.116268 0.037439 0.598652 0.158207 4.215776 0.368019 0.813674
+4608 LK 40 0.280076 0.557978 0.045499 0.014251 0.721135 -0.110962 0.043419 0.695110 0.183089 3.346905 0.473052 0.922635
+4608 VM 24 0.232080 0.504079 0.021080 0.003173 0.631291 -0.136696 0.019353 0.309208 0.103256 3.631588 0.234140 0.699530
+4608 VC 24 0.217673 0.494863 0.019903 0.002724 0.629143 -0.140256 0.018973 0.303175 0.099448 3.522347 0.225539 0.707033
+4608 VA 24 0.232501 0.502833 0.020918 0.002916 0.630550 -0.137943 0.019367 0.309404 0.103263 3.649753 0.234809 0.702224
+4608 VK 24 0.221406 0.494901 0.019909 0.002762 0.626657 -0.139779 0.019045 0.304336 0.100072 3.556729 0.221319 0.699594
+6144 N 40 0.367146 0.594959 0.085481 0.037961 0.740787 -0.081623 0.088590 1.414553 0.273206 4.709609 0.644511 1.065581
+6144 LM 1 0.239997 0.358116 0.000994 0.000177 0.514649 -0.285208 0.004012 0.060542 0.014483 33.995785 -4.655763 -3.792515
+6144 LS 40 0.365343 0.613052 0.093643 0.041032 0.761100 -0.074632 0.093504 1.494062 0.298204 4.299614 0.716201 1.130434
+6144 LC 40 0.408690 0.654786 0.138143 0.066845 0.833173 -0.043796 0.139199 2.225961 0.403638 4.203313 0.968140 1.354684
+6144 LF 40 0.359239 0.590596 0.079533 0.033711 0.737089 -0.084959 0.081258 1.297579 0.258842 4.594003 0.611332 1.033914
+
+step arm n sign signWi signWh signWo cos cosWi cosWh cosWo norm normWi normWh normWo
+512 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+512 R 40 0.984144 0.996875 0.984082 0.982969 0.998111 0.999454 0.998258 0.997496 1.000491 1.000575 1.000959 0.999225
+512 M 40 0.969271 0.985938 0.963672 0.976562 0.989722 0.996238 0.988327 0.992152 0.992383 0.988950 0.993644 0.989680
+512 S 40 0.763715 0.704688 0.750684 0.790469 0.682528 0.508345 0.658657 0.771035 0.359724 0.372744 0.325324 0.435993
+512 C 40 0.886632 0.882812 0.879102 0.899062 0.913905 0.899602 0.909789 0.927025 0.631508 0.616329 0.627263 0.643729
+512 A 40 0.935764 0.973437 0.924707 0.949687 0.965581 0.984212 0.964479 0.965960 1.203876 1.169982 1.194539 1.235408
+512 F 40 0.969155 0.984375 0.962793 0.977812 0.992044 0.995414 0.991802 0.992180 0.893452 0.901927 0.897653 0.880050
+512 K 40 0.928299 0.932813 0.934277 0.918281 0.974608 0.962866 0.978998 0.965021 0.893141 0.829073 0.895321 0.895936
+512 D 40 0.505035 0.429688 0.458887 0.586406 -0.005942 -0.289555 -0.140151 0.259626 0.239555 0.283635 0.204008 0.308139
+1024 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+1024 R 40 0.970602 0.968750 0.968164 0.974688 0.983697 0.996253 0.981202 0.987270 1.002941 1.003020 1.003419 1.001782
+1024 M 40 0.920891 0.915625 0.914355 0.931875 0.946409 0.964543 0.938557 0.964338 0.956668 0.957106 0.957451 0.955039
+1024 S 40 0.767130 0.692187 0.771680 0.767344 0.701180 0.592958 0.707658 0.723871 0.541676 0.279306 0.553083 0.565335
+1024 C 40 0.860127 0.804688 0.856934 0.870781 0.876651 0.835605 0.877429 0.896403 0.768062 0.529971 0.790748 0.758452
+1024 A 40 0.900289 0.904687 0.892285 0.912656 0.913181 0.942925 0.903272 0.936638 1.068280 1.023802 1.078775 1.051549
+1024 F 40 0.955440 0.964063 0.951855 0.960313 0.976989 0.992662 0.974351 0.980008 0.953232 0.970171 0.949150 0.960238
+1024 K 40 0.860706 0.776563 0.857520 0.874219 0.868688 0.803847 0.870569 0.892018 0.898578 0.627077 0.933988 0.856413
+1024 D 40 0.517882 0.415625 0.480566 0.587812 0.053196 -0.173859 -0.012689 0.244522 0.295572 0.167424 0.280386 0.362764
+1024 E 40 0.951678 0.962500 0.948730 0.955313 0.974210 0.990646 0.970869 0.979299 0.992587 0.997469 0.992046 0.993034
+1536 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+1536 R 40 0.953646 0.953125 0.952051 0.956250 0.961028 0.979715 0.958692 0.963284 1.008523 1.012583 1.005692 1.013819
+1536 M 40 0.884317 0.862500 0.875488 0.900625 0.863836 0.877548 0.853860 0.902610 1.007352 1.065743 1.017430 0.946803
+1536 S 40 0.746354 0.589063 0.748828 0.758125 0.619911 0.412769 0.630706 0.671752 0.623242 0.292321 0.657118 0.621024
+1536 C 40 0.818866 0.750000 0.818164 0.826875 0.753459 0.705613 0.750535 0.804523 0.805929 0.548332 0.840426 0.790426
+1536 A 40 0.857523 0.814063 0.849316 0.875000 0.795815 0.814102 0.787956 0.849275 1.263843 1.582352 1.265604 1.075543
+1536 F 40 0.938021 0.939063 0.936426 0.940469 0.947981 0.969360 0.944951 0.950498 0.953664 0.946509 0.951393 0.966250
+1536 K 40 0.802141 0.751563 0.796875 0.815625 0.722203 0.691518 0.716088 0.774021 0.952713 0.704336 0.986924 0.936984
+1536 D 40 0.569387 0.628125 0.552051 0.591250 0.145873 0.353516 0.115299 0.203068 0.756980 0.403119 0.747357 0.902660
+1536 E 40 0.929745 0.928125 0.926953 0.934375 0.938399 0.964561 0.935098 0.940408 0.998174 1.006143 0.995740 1.003739
+2048 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+2048 R 40 0.941030 0.939063 0.937988 0.946094 0.945033 0.963965 0.944942 0.942210 1.006045 1.006142 1.002644 1.018234
+2048 M 40 0.837326 0.746875 0.829980 0.858125 0.759793 0.777037 0.764046 0.797931 1.319627 1.700369 1.326873 1.017033
+2048 S 40 0.724363 0.596875 0.724121 0.737500 0.530972 0.371172 0.539841 0.600895 0.702655 0.335487 0.761492 0.685672
+2048 C 40 0.783507 0.715625 0.780078 0.795781 0.659304 0.621969 0.656076 0.717762 0.848825 0.574734 0.900618 0.830121
+2048 A 39 0.822887 0.737179 0.816907 0.841026 0.692408 0.732098 0.706683 0.750090 1.661342 2.581818 1.579983 1.117507
+2048 F 40 0.923264 0.912500 0.920117 0.929375 0.923987 0.952158 0.922809 0.920162 0.957536 0.923134 0.963473 0.968551
+2048 K 40 0.769387 0.732812 0.762793 0.783594 0.631624 0.637468 0.621672 0.677319 0.996305 0.763355 1.027724 1.031621
+2048 D 40 0.553125 0.643750 0.544141 0.558437 0.115704 0.396326 0.068095 0.133674 1.567089 1.207304 1.351318 2.288408
+2048 E 40 0.913252 0.909375 0.908984 0.920469 0.908190 0.935442 0.908228 0.900213 1.003781 1.005107 0.996369 1.030082
+2176 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+2176 R 40 0.937269 0.942187 0.931445 0.946094 0.940767 0.959364 0.941013 0.938020 1.007417 1.008592 1.004106 1.020298
+2176 M 40 0.833333 0.757812 0.825000 0.854219 0.752800 0.762520 0.757569 0.779986 1.242659 1.481490 1.269667 0.985409
+2176 S 40 0.732870 0.728125 0.725195 0.745625 0.558052 0.602583 0.543394 0.608384 0.938726 0.659860 0.980376 0.977197
+2176 C 40 0.778414 0.767188 0.772949 0.788281 0.658334 0.681811 0.644812 0.706733 0.991615 0.825222 1.026144 0.996532
+2176 A 39 0.816417 0.717949 0.809896 0.836699 0.686175 0.710349 0.698402 0.736014 1.567456 2.277120 1.521993 1.085041
+2176 F 40 0.921701 0.920312 0.918750 0.926562 0.919277 0.950219 0.918630 0.912759 0.961749 0.925283 0.970051 0.970428
+2176 K 40 0.766782 0.765625 0.756348 0.783594 0.638372 0.678778 0.619437 0.680397 1.133231 1.036755 1.119449 1.249197
+2176 D 40 0.561285 0.643750 0.549609 0.571719 0.137841 0.411343 0.083642 0.162869 1.625313 1.266866 1.357676 2.454129
+2176 E 40 0.909722 0.906250 0.904785 0.917969 0.901921 0.929133 0.902656 0.892231 1.005971 1.007478 0.996993 1.037563
+2176 LM 40 0.600984 0.554688 0.555469 0.678438 0.217848 0.294197 0.170545 0.425367 3.480284 4.841258 3.448311 2.102277
+2176 LS 40 0.495312 0.360938 0.504590 0.493906 -0.125653 -0.383331 -0.017406 -0.153104 4.318319 4.767930 4.798442 2.888586
+2176 LC 40 0.502662 0.365625 0.510352 0.504063 -0.124527 -0.385648 -0.008989 -0.128954 3.575546 4.592618 3.695396 2.209182
+2176 LA 40 0.596296 0.560937 0.551172 0.672031 0.221296 0.327766 0.169185 0.400417 4.147703 5.655364 4.189570 2.438488
+2176 LF 40 0.882350 0.856250 0.886035 0.879062 0.935007 0.933988 0.934289 0.936569 0.967974 0.907908 0.983044 0.996674
+2176 LK 40 0.503067 0.368750 0.510840 0.504063 -0.125330 -0.383427 -0.006919 -0.132153 3.633873 4.624208 3.714586 2.344321
+2176 JM 24 0.594522 0.526042 0.547038 0.677344 0.198422 0.257285 0.135160 0.436655 3.596701 5.131356 3.548317 2.141049
+2176 JC 24 0.499035 0.351562 0.506022 0.502604 -0.101476 -0.425875 0.003588 -0.066492 3.634307 4.885090 3.764431 2.116686
+2176 VM 24 0.493538 0.304688 0.503906 0.495833 -0.114737 -0.446158 0.000745 -0.126175 4.519769 4.997702 5.033551 3.002083
+2176 VC 24 0.493152 0.302083 0.504232 0.494531 -0.105565 -0.437400 0.006449 -0.121938 4.761615 5.097917 5.370841 3.152616
+2176 VA 24 0.493056 0.304688 0.503418 0.495312 -0.114786 -0.446205 0.000974 -0.126614 4.523551 4.998361 5.035524 3.012209
+2176 VK 24 0.493441 0.299479 0.504395 0.495312 -0.105691 -0.437459 0.006569 -0.122260 4.764748 5.098965 5.372100 3.162813
+2560 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+2560 R 40 0.928935 0.943750 0.921582 0.939219 0.927916 0.945120 0.929154 0.923633 1.013631 1.017804 1.008080 1.032370
+2560 M 40 0.819444 0.745313 0.811523 0.839531 0.733146 0.733785 0.741042 0.744522 1.123017 1.130605 1.194065 0.912730
+2560 S 40 0.717593 0.712500 0.705566 0.737344 0.509103 0.593758 0.488064 0.535911 1.080311 0.882861 1.077463 1.217953
+2560 C 40 0.756308 0.756250 0.745996 0.772813 0.607163 0.658732 0.589494 0.641359 1.096358 1.010700 1.091215 1.177271
+2560 A 39 0.801816 0.709936 0.794071 0.823397 0.668100 0.670187 0.678980 0.700607 1.394668 1.722097 1.428628 0.994989
+2560 F 40 0.913715 0.901563 0.910742 0.919687 0.907696 0.945391 0.906958 0.897018 0.974139 0.938801 0.985722 0.981423
+2560 K 40 0.747396 0.754687 0.740039 0.758437 0.601066 0.670568 0.579659 0.626159 1.223433 1.215979 1.144986 1.441726
+2560 D 40 0.553588 0.635938 0.545020 0.559063 0.136861 0.413715 0.080749 0.140744 1.785142 1.385684 1.431444 2.767377
+2560 E 40 0.899653 0.884375 0.895898 0.907188 0.885266 0.915124 0.886131 0.873271 1.013158 1.019163 0.999466 1.053028
+2560 LM 38 0.583272 0.550987 0.552426 0.635855 0.218917 0.401935 0.154663 0.230308 4.348799 5.972097 4.481121 2.246631
+2560 LS 40 0.501794 0.339062 0.514355 0.497969 -0.156941 -0.430810 0.004317 -0.189637 1.511203 1.880092 1.550335 1.059868
+2560 LC 40 0.545197 0.359375 0.555176 0.547813 -0.076177 -0.405395 0.117847 -0.111176 1.429946 1.940008 1.392197 0.960944
+2560 LA 34 0.582176 0.558824 0.550207 0.635662 0.225814 0.420573 0.151158 0.231003 5.513084 8.120362 5.406698 2.641223
+2560 LF 40 0.942766 0.948438 0.944141 0.940000 0.980861 0.986746 0.981404 0.978307 0.875086 0.831012 0.893820 0.880152
+2560 LK 40 0.548611 0.357812 0.560059 0.549375 -0.068991 -0.400406 0.130425 -0.108808 1.444021 1.945457 1.398606 0.982161
+2560 JM 24 0.802276 0.768229 0.783203 0.836198 0.753741 0.733941 0.723481 0.833585 0.919340 0.879141 0.952527 0.893699
+2560 JC 24 0.860436 0.817708 0.852702 0.877083 0.845801 0.792869 0.855488 0.877468 0.793657 0.584576 0.860406 0.823812
+2560 VM 24 0.500000 0.309896 0.510905 0.501563 -0.169937 -0.502990 0.004170 -0.171285 1.582896 1.971334 1.655119 1.067275
+2560 VC 24 0.498457 0.302083 0.511882 0.496615 -0.154240 -0.498291 0.015427 -0.157963 1.704779 2.022872 1.835373 1.127152
+2560 VA 24 0.500386 0.309896 0.511230 0.502083 -0.170012 -0.503186 0.004361 -0.171119 1.583664 1.971090 1.655630 1.068644
+2560 VK 24 0.498071 0.302083 0.510905 0.497135 -0.154359 -0.498154 0.015361 -0.157886 1.706058 2.022625 1.836563 1.129065
+3072 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+3072 R 40 0.916030 0.904687 0.912305 0.923125 0.911055 0.929900 0.912100 0.904825 1.020513 1.027393 1.012892 1.040936
+3072 M 40 0.802257 0.745313 0.793848 0.821406 0.701828 0.702883 0.713043 0.713312 1.030601 0.881582 1.141804 0.853043
+3072 S 40 0.694965 0.706250 0.686523 0.707344 0.472414 0.574050 0.447941 0.478071 1.164326 1.012185 1.120460 1.377112
+3072 C 40 0.732639 0.735938 0.724805 0.744844 0.566986 0.641672 0.544708 0.588379 1.165090 1.118297 1.129551 1.288983
+3072 A 39 0.785138 0.687500 0.775240 0.810737 0.637355 0.626769 0.651066 0.659430 1.243836 1.276319 1.353931 0.908466
+3072 E 40 0.885243 0.857812 0.881152 0.894531 0.864060 0.897519 0.864415 0.849095 1.020470 1.027287 1.003463 1.062845
+3072 LM 14 0.560020 0.531250 0.539621 0.595536 0.195288 0.440086 0.092536 0.118032 3.507163 4.947526 3.799695 1.511539
+3072 LS 40 0.514120 0.342187 0.524902 0.514062 -0.156497 -0.453007 0.056799 -0.191271 0.926784 1.210476 0.916563 0.644751
+3072 LC 40 0.586748 0.376563 0.598145 0.589531 0.048302 -0.340839 0.269580 0.041926 0.937100 1.154776 0.988989 0.647650
+3072 LA 8 0.565972 0.539062 0.553223 0.589063 0.168350 0.461519 0.091387 0.065836 3.471279 4.898824 4.006397 1.584940
+3072 LF 40 0.951273 0.953125 0.953027 0.948281 0.982850 0.989273 0.984553 0.980710 0.847843 0.790638 0.881898 0.847065
+3072 LK 40 0.590220 0.375000 0.601953 0.592969 0.057195 -0.326552 0.281230 0.043515 0.950695 1.147378 1.001514 0.674297
+3072 JM 24 0.875675 0.875000 0.859212 0.902083 0.888344 0.889466 0.866020 0.933091 0.847851 0.776187 0.869284 0.864351
+3072 JC 24 0.925829 0.927083 0.916178 0.941146 0.949797 0.959045 0.950558 0.959576 0.918628 0.750109 0.975882 0.951442
+3072 VM 24 0.509838 0.322917 0.521159 0.510417 -0.191170 -0.529802 0.040500 -0.190713 0.978903 1.278884 0.977402 0.670199
+3072 VC 24 0.506366 0.309896 0.522298 0.500521 -0.173686 -0.540716 0.044949 -0.169281 1.051727 1.281189 1.111705 0.703242
+3072 VA 24 0.510995 0.322917 0.521322 0.513281 -0.191294 -0.529485 0.040688 -0.191145 0.980093 1.278788 0.978278 0.671689
+3072 VK 24 0.505980 0.304688 0.521973 0.500521 -0.173769 -0.540046 0.044870 -0.169703 1.052777 1.280488 1.112534 0.705217
+4096 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+4096 R 40 0.892419 0.889062 0.889355 0.897656 0.880530 0.906482 0.877030 0.872419 1.022723 1.042716 1.011901 1.030648
+4096 M 40 0.777546 0.737500 0.765137 0.801406 0.640899 0.650663 0.659671 0.662407 0.919090 0.656681 1.077530 0.793404
+4096 S 40 0.659259 0.678125 0.651563 0.669687 0.425332 0.551483 0.386843 0.406111 1.250048 1.129018 1.167272 1.509726
+4096 C 40 0.702894 0.728125 0.694141 0.714375 0.520683 0.626211 0.483982 0.519643 1.244835 1.225986 1.166334 1.413211
+4096 A 39 0.757775 0.660256 0.750000 0.779968 0.571980 0.561883 0.596429 0.596455 1.044580 0.799778 1.255185 0.790356
+4096 E 40 0.863947 0.839063 0.858105 0.875781 0.824723 0.867276 0.822376 0.803098 1.024663 1.035271 1.007258 1.055671
+4096 LM 2 0.531250 0.562500 0.531250 0.528125 0.066415 0.304818 0.111041 -0.122626 1.812819 1.450401 2.676717 1.341687
+4096 LS 40 0.550694 0.353125 0.569727 0.540000 -0.131584 -0.494361 0.172927 -0.145026 0.638588 0.789901 0.663213 0.453465
+4096 LC 40 0.636053 0.470313 0.644336 0.639375 0.223922 -0.109621 0.390127 0.276474 0.758070 0.676301 0.949448 0.578561
+4096 LF 40 0.943808 0.939063 0.942969 0.945625 0.979019 0.988430 0.983462 0.975845 0.843128 0.773365 0.897989 0.845212
+4096 LK 40 0.637905 0.482812 0.645410 0.641406 0.239079 -0.042677 0.399681 0.270409 0.784155 0.680542 0.978726 0.610434
+4096 VM 24 0.537519 0.333333 0.552734 0.533594 -0.220490 -0.571912 0.101628 -0.211639 0.650727 0.839763 0.629158 0.466509
+4096 VC 24 0.511381 0.322917 0.528483 0.502865 -0.213221 -0.584411 0.066517 -0.184389 0.660234 0.778632 0.698339 0.454123
+4096 VA 24 0.536362 0.335938 0.551595 0.532031 -0.220458 -0.571436 0.102102 -0.213539 0.651821 0.840195 0.629915 0.467444
+4096 VK 24 0.511092 0.322917 0.527832 0.503125 -0.212969 -0.583321 0.066637 -0.185560 0.660301 0.776645 0.698530 0.454895
+4608 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+4608 LM 1 0.555556 0.625000 0.554688 0.550000 0.280205 0.436144 0.126602 0.174194 1.666213 1.272609 2.603176 1.400815
+4608 LS 40 0.727025 0.692187 0.718262 0.744531 0.564462 0.550896 0.586723 0.614282 0.701670 0.523722 0.876649 0.671185
+4608 LC 40 0.713600 0.726562 0.700391 0.733437 0.558712 0.617780 0.518783 0.616307 0.970644 0.799627 1.174126 0.935636
+4608 LF 40 0.949190 0.950000 0.949805 0.948125 0.980943 0.989612 0.985124 0.977808 0.861343 0.797064 0.915101 0.869719
+4608 LK 40 0.714873 0.731250 0.701367 0.734844 0.564061 0.632798 0.521657 0.610192 1.014978 0.880496 1.189761 0.988970
+4608 VM 24 0.747299 0.713542 0.739095 0.763802 0.626790 0.596431 0.615778 0.706426 0.668613 0.477324 0.809337 0.655415
+4608 VC 24 0.724248 0.682292 0.717285 0.739583 0.563275 0.505681 0.599104 0.605635 0.667941 0.504087 0.793425 0.675362
+4608 VA 24 0.745467 0.710938 0.737793 0.761198 0.628357 0.595605 0.620065 0.706944 0.670572 0.478859 0.809094 0.659226
+4608 VK 24 0.728106 0.671875 0.719564 0.747396 0.563637 0.503983 0.597804 0.616890 0.657399 0.493572 0.782249 0.661753
+6144 N 40 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000 1.000000
+6144 LM 1 0.532407 0.687500 0.531250 0.518750 0.243346 0.414322 0.115270 0.101521 1.132956 0.764451 2.026648 1.063273
+6144 LS 40 0.750347 0.787500 0.738184 0.766094 0.679726 0.748048 0.628856 0.692674 1.017516 0.887676 1.125878 1.114959
+6144 LC 40 0.706192 0.745313 0.693457 0.722656 0.592904 0.717303 0.503560 0.587920 1.222094 1.126315 1.307894 1.322750
+6144 LF 40 0.954225 0.950000 0.952441 0.957500 0.980799 0.985443 0.982361 0.980853 0.923637 0.873977 0.969247 0.945413
+
+K step 128 exact
+K replay through 2560 exact, extended to 4096 seed=785000 cumulative_cpu=7.158
+K replay through 2560 exact, extended to 4096 seed=785001 cumulative_cpu=13.796
+K replay through 2560 exact, extended to 4096 seed=785002 cumulative_cpu=20.480
+K replay through 2560 exact, extended to 4096 seed=785003 cumulative_cpu=27.169
+K replay through 2560 exact, extended to 4096 seed=785004 cumulative_cpu=33.560
+K replay through 2560 exact, extended to 4096 seed=785005 cumulative_cpu=40.045
+K replay through 2560 exact, extended to 4096 seed=785006 cumulative_cpu=46.222
+K replay through 2560 exact, extended to 4096 seed=785007 cumulative_cpu=52.674
+Exploratory K extension, first 8 paired starts, PCG64 785140/1, forecasts in extension.txt
+K uses ordinary label smoothing 1−sqrt(r) followed by natural labels. All earlier K states exact.
+4096 paired mean differences and 95% intervals. N,C,S use all 40, K comparisons use first 8
+C-N acc arms 0.569812 0.464938 delta 0.104874 0.084589 0.126264 positive 39
+C-N order arms 0.735226 0.604697 delta 0.130530 0.103280 0.159012 positive 37
+C-N top arms 0.208554 0.305084 delta -0.096530 -0.115693 -0.078680 positive 1
+C-N pair4 arms 0.096750 0.034992 delta 0.061758 0.038331 0.086539 positive 34
+C-N all4 arms 0.039954 0.010201 delta 0.029753 0.018345 0.042265 positive 33
+C-N gain arms -0.071116 -0.123229 delta 0.052113 0.036623 0.068306 positive 36
+C-N force arms 0.092765 0.032715 delta 0.060050 0.038813 0.082922 positive 36
+S-N acc arms 0.561746 0.464938 delta 0.096808 0.073697 0.118686 positive 37
+S-N order arms 0.723093 0.604697 delta 0.118396 0.088537 0.147287 positive 37
+S-N top arms 0.213977 0.305084 delta -0.091107 -0.112821 -0.067834 positive 3
+S-N pair4 arms 0.088522 0.034992 delta 0.053530 0.031069 0.075776 positive 29
+S-N all4 arms 0.038423 0.010201 delta 0.028222 0.017474 0.039375 positive 31
+S-N gain arms -0.076724 -0.123229 delta 0.046505 0.031003 0.061638 positive 34
+S-N force arms 0.082384 0.032715 delta 0.049669 0.030426 0.068369 positive 32
+C-S acc arms 0.569812 0.561746 delta 0.008066 -0.011691 0.028159 positive 20
+C-S order arms 0.735226 0.723093 delta 0.012134 -0.011762 0.037100 positive 21
+C-S top arms 0.208554 0.213977 delta -0.005423 -0.026059 0.013971 positive 20
+C-S pair4 arms 0.096750 0.088522 delta 0.008228 -0.017361 0.034679 positive 18
+C-S all4 arms 0.039954 0.038423 delta 0.001531 -0.011736 0.015010 positive 17
+C-S gain arms -0.071116 -0.076724 delta 0.005608 -0.010476 0.022479 positive 19
+C-S force arms 0.092765 0.082384 delta 0.010381 -0.011580 0.033641 positive 19
+K-N acc arms 0.616745 0.466202 delta 0.150543 0.115020 0.186096 positive 8
+PASS 4096 K-N acc >0.08 0.150543 0.115020 0.186096
+K-N order arms 0.787292 0.604813 delta 0.182480 0.147797 0.227417 positive 8
+PASS 4096 K-N order >0.1 0.182480 0.147797 0.227417
+K-N top arms 0.165512 0.299149 delta -0.133636 -0.167282 -0.101211 positive 0
+K-N pair4 arms 0.160709 0.027442 delta 0.133267 0.088536 0.183531 positive 8
+PASS 4096 K-N pair4 >0.04 0.133267 0.088536 0.183531
+K-N all4 arms 0.070727 0.005880 delta 0.064847 0.039069 0.092819 positive 8
+PASS 4096 K-N all4 >0.01 0.064847 0.039069 0.092819
+K-N gain arms -0.029636 -0.126983 delta 0.097347 0.074112 0.119516 positive 8
+K-N force arms 0.151144 0.027574 delta 0.123571 0.085032 0.165818 positive 8
+K-C acc arms 0.616745 0.595306 delta 0.021439 -0.013352 0.057114 positive 4
+PASS 4096 K-C acc >0.02 0.021439 -0.013352 0.057114
+K-C order arms 0.787292 0.770386 delta 0.016907 -0.020920 0.054733 positive 4
+K-C top arms 0.165512 0.188400 delta -0.022888 -0.053452 0.007248 positive 3
+K-C pair4 arms 0.160709 0.131030 delta 0.029679 -0.051469 0.109313 positive 6
+K-C all4 arms 0.070727 0.061121 delta 0.009606 -0.029240 0.047363 positive 4
+K-C gain arms -0.029636 -0.050436 delta 0.020800 -0.024498 0.064866 positive 6
+K-C force arms 0.151144 0.126590 delta 0.024554 -0.048307 0.094904 positive 6
+K-S acc arms 0.616745 0.593689 delta 0.023056 -0.007385 0.048449 positive 6
+K-S order arms 0.787292 0.767960 delta 0.019333 -0.014877 0.049835 positive 6
+K-S top arms 0.165512 0.184616 delta -0.019104 -0.047516 0.009186 positive 2
+K-S pair4 arms 0.160709 0.123790 delta 0.036919 -0.017024 0.093462 positive 6
+K-S all4 arms 0.070727 0.053915 delta 0.016813 -0.010022 0.046108 positive 6
+K-S gain arms -0.029636 -0.052400 delta 0.022764 -0.007529 0.053634 positive 5
+K-S force arms 0.151144 0.118535 delta 0.032610 -0.014233 0.082142 positive 6
+New independent bounded-control choices, first 24. Disagreement and rank-frequency differences.
+VM-VC 4096 different choice, accuracy, max 0.518519 0.466161 0.573507 0.012299 -0.005854 0.031972 0.185211 0.140598 0.221960
+VM-VC 4608 different choice, accuracy, max 0.211711 0.155339 0.272863 0.010559 -0.000092 0.023865 -0.012416 -0.030156 0.002294
+PASS 4096 VM VC different choice >0.25 0.518519 0.466161 0.573507
+PASS 4096 VM-VC acc abs<0.04 0.012299 -0.005854 0.031972
+PASS 4096 VM-VC max >0.1 0.185211 0.140598 0.221960
+PASS disagreement falls >0 0.306808 0.227055 0.379207
+PASS max gap falls >0 0.197627 0.157638 0.234665
+VA-VK 4096 different choice, accuracy, max 0.514557 0.464030 0.568096 0.010986 -0.006572 0.029714 0.184006 0.138900 0.220566
+VA-VK 4608 different choice, accuracy, max 0.210459 0.154498 0.271185 0.011388 0.000508 0.024608 -0.011241 -0.027909 0.002864
+VM-VA 4096 different choice, accuracy, max 0.027817 0.022944 0.033910 -0.000488 -0.001266 0.000458 0.000631 -0.000895 0.001963
+VM-VA 4608 different choice, accuracy, max 0.032257 0.018509 0.054872 0.000946 -0.000148 0.002090 -0.002045 -0.004054 -0.000259
+VC-VK 4096 different choice, accuracy, max 0.086899 0.036982 0.157868 -0.001801 -0.004598 0.000295 -0.000575 -0.002218 0.000900
+VC-VK 4608 different choice, accuracy, max 0.039937 0.017578 0.077607 0.001775 -0.000254 0.005040 -0.000870 -0.002777 0.000549
+K extension independent Torch recount verified all 16 accuracy counts

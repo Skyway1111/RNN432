@@ -1,0 +1,71 @@
+cube-growth   d59f58ec7b35bf6b   base 63c6477   acquisition f30ef92
+Run from repository root with protocol SCIENCE, Linux AVX512 and libmvec.
+bash runs/d59f58ec7b35bf6b/run.sh check    direct Torch derivatives and saved digests
+bash runs/d59f58ec7b35bf6b/run.sh all      full CPU reproduction, completed cohorts only
+See plan.txt and freeze.txt for designs, times, seed ranges and one-sided gates.
+No shared library changes. Sampling intervals condition on panels. Paired bootstrap
+intervals collapse on a constant observed effect; use the marginal Wilson bounds too.
+
+Signed memory
+For y=stu times +1 on the low cube and −1 on the high, CE(P) = common − T/2
+where T=mean(y*(z0−z2)); Q reverses this sign. At each receiver on a prefix,
+D(z) = [q+az]+ − [q−az]+ = az + sign(a) clip(q,−|a|z,|a|z).
+Only l<|q/a|<h survives the q derivative of D(l)−D(h). Saturated signs still
+contribute to explicit a,c derivatives. The blind condition in plan.txt zeros both.
+Steering acts on the projected AdamW movement only. The unedited target model and
+all controls retain their own moments and ordinary tied recurrence throughout.
+
+In the odd paired scalar family on a positive suffix z, the first logit is
+C(z+clip(k,−z,z)) + D(z+clip(rk,−z,z)). k=w.h2 and 0<r<1.
+For k>0 the long/short response ratio rises from 1 to 2/(1+r), then falls to 1.
+For negative k it never exceeds 1 and is monotone where defined. Opposite switches
+therefore require positive k and 1<d=−D/C<2/(1+r). Relative to C the first score
+is positive precisely for d r k/(2−d)<z<(1−d r)k/(d−1).
+Thus the two prefix parity classes need separated scalar ranges. In the unclipped
+second step k=A_t+v B_t A_s the two B slopes must have opposite signs. Centering
+makes their initial common gradients vanish and isolates the seed sign A+−A−.
+The pulse changes optimizer moments once at rate zero. Its 1e−7 magnitude is in
+gradient units. It encodes the sign order but contains no P versus Q phase.
+The scalar kernel sums algebraically canceled terms jointly. Expanded floating
+point at zero readout can escape spuriously. See stock controls in result.txt.
+
+A second route
+Set A+=A−=M and B=0. Hidden reversal J pairs units 0↔3,1↔2. Even b,w erase
+the first sign. With c_long=1 and unscaled readout row c (gap row 2c),
+P−Q descent is −v/4 (a*w) a^T on R alone; * denotes componentwise product.
+It is orthogonal to b x^T and y w^T, the entire rank-one tangent.
+Add lambda d e^T to R with d normalized a*w. In the positive half of each
+odd vector, e sees the sum of its entries at h1 but their dot with
+(1+vM,1+rvM) at h2. p cancels the latter, m exchanges entries, g maximizes
+the initial signal. All start at lambda=0. p,m match both parameter gradients
+and norms. A constant direction k also works. Crossed arms change only the
+fixed sender used at each time. Results for pm and mp rule out an isolated
+bad second step as a full explanation. The tied assignment is consequential.
+
+In the symmetric full model Ja=−a, JR=RJ, OJ swaps rows 0 and 2. Replacing R
+by JR gives the same logits as negating x2. Mirrored training on this fixed
+cube exchanges P and Q by this isometry. Using the replacement only early
+predicts the original decision on −x1. Only late predicts the row swap on
+−x3. Numerical symmetry breaking can spoil either prediction.
+Exact search clips two-dimensional sign/argmax polygons for each half and
+intersects their v projections. Integer halfplanes on stored dyadics. Positive
+overlap iff both halves can hold strictly for some l<v<h<1. Rational forward
+checks on witnesses. Ordinary N uses the signed median with different labels.
+
+Reading the evidence
+S requires all sixteen strict winners. Times are completed updates. low/high
+require eight. T for N is a native margin, not a parity witness. F,D,R,X are
+forecast, nearest, random and adjacent. Scalar payloads in structure.npz carry
+S, first order, both slopes, class separation, positive C in that order. Channel
+booleans follow 256,1024,2048,4096,8192. gates.npz records all initial IDs,
+B-specific event predictions and exact bit-packed decisions in cube.py order.
+Exact files index model, prefix order, then lo/hi/joint. No witness is all-zero.
+External panels 1994000/1 each have 128 sorted absolute Gaussian quadruples,
+128 independent ±5% jitters and the reversed Gaussian prefix order. First 64
+starts per group, 128 symmetric phase swaps. Scale hidden rows by anchor RMS
+as in panels.py. rank replaces both uses by the leading singular component;
+one projects last drive only; size keeps its norm on that axis. Donors change
+v inside the same l,h interval and flip the first sign. Orthogonal controls
+match projected drive displacement, not reachability. Transfer to independent
+ratios is weak despite fixed-cube success. Changing ratios during training V
+and transferring one trained learner to unseen ratios are separate endpoints.

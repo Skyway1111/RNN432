@@ -1,0 +1,957 @@
+order-crossover / 66af28218393e3a9 / slot 3 / mixed
+Base 12589df8ec2d48407501fb41aa80daacd79ed244
+Ledger events include 734 topic, 799 plan, 820 design, 827 initial
+forecast hashes, 851 noise, 864 and 886 common terms, 893 opened main results,
+901/904/907 independent verification, 924 opened replication, 927 post hoc controls.
+
+The pair-label sign changes at five inputs. Initial recurrent gradient alignment
+changes at six. Full training already aligns at four. At five the sign of the
+pair-only movement varies with initialization and becomes predictable with
+a per-coordinate Adam calculation.
+
+                                  n4       n5       n6       n10
+Pair label cosine                −.271    +.077    +.234    +.442
+Triple label cosine              −.637    −.634    −.578    −.393
+Pure pair recurrent force        −.788    −.214    +.242    +.873
+Expected Adam direction          −.671    −.046    +.345    +.833
+Pair-only movement at 128        −.658    −.050    +.340    +.805
+Ordinary movement at 128         +.487    +.858    +.959    +.991
+Same new choice at 512, pair      .073     .087     .096     .153
+Same new choice at 512, hard      .346     .574     .609     .651
+
+Main experiment, 28 paired starts × 2 widths × 8 lengths. 13 of 14 registered
+thresholds passed. At n5, raw pair force −.21383 [−.29226,−.13192]. The
+prediction of negative movement after 128 updates missed, −.05028
+[−.10510,+.00314]. At 512 it was −.00128 [−.04275,+.03888]. Sixteen hidden
+units alone gave −.07127 at 128 and eight gave −.02929.
+Across lengths the frozen initial gradient forecast 95.46% of individual
+recurrent movement signs on pure pair arms at 128. Last pair alone 74.73%,
+Gaussian cross-quadratic 72.82%, zero-recurrence kernel 66.88%.
+
+Independent verification. Seeing the n5 split suggested forecasting the sign
+within each start using the initial gradient divided by predicted minibatch RMS.
+On 128 untouched starts paired across widths 8 and 16, it got 239/256 signs
+right at 128, .93359 [.90234,.96094], versus 197 raw, 160 at zero recurrence,
+131 from always predicting the label sign. At new width 4 it got 122/128.
+At 512 the first two widths dropped to 187/256. Post hoc, sharing v across
+teachers gave 235/256 at 128 and using only gradient signs gave 226/256.
+The gap between separate and shared scales was uncertain, +.01563
+[−.01563,+.04688] for separate v. Cosine MAE .02675 vs .06194.
+The original pooled sign prediction remains a miss. The extra cohort is separate.
+
+Causal results
+--------------
+* Exchange N and Z only for specified position pairs. First and last edits are
+  positional permutations with identical terms of every ANOVA Gram against N,Z,
+  identical one-input posteriors and equal population switch rates. At 128,
+  projection onto Z−N of the last-pair minus first-pair weight edit was +.26535
+  [.24189,.28917]. For all pairs touching last vs first it was +.38248.
+* At 512 on decisions where the N and Z networks disagree, the last-position
+  switch matched Z 18.72 percentage points more often than its first-position
+  control [16.46,20.90]. When both reference networks changed their initial
+  answer, +19.18 points. Last pair vs first pair alone +17.70 points. The
+  projected pair-only edit on top of N gave +18.96 points. Matching the two
+  pre-Adam edit gradient lengths at every update reduced this to +7.59 points
+  [6.77,8.51]. Post-Adam lengths still differ.
+* This is an average. The all-incident decision effect at n10 alone was
+  +2.19 points [−2.39,+6.91], width 16 alone −.31 points. For the latter
+  the last-pair weight contrast at 512 was −.07945 despite 24/28 positive
+  starts. Seed 1670022 contributed −.30280 to its numerator. Omitting one
+  seed at a time yielded [−.12534,+.07765]. All remain in the estimates.
+* The shared additive signal matters. In a factorial add-back at n4 and n5
+  with the pair contrast fixed, additive teaching alone beat model correction
+  alone by +33.86 points [30.28,37.56] on the same new decision at 512.
+  At n10 ordinary N,Z agree on 91.88% of inputs, 65.14% same new. Pure
+  pair signals agree on 81.33%, only 15.29% same new.
+
+Secondary model, frozen before scoring. A mean-gradient forecast misses how
+the position effect dwindles at longer lengths. Mixing gradient mean and
+single-example cross moments at the rate set by the LR and momentum, with
+a common diagonal Adam scaler, gave .05161 RMSE over both matched hard
+edits and the 16 cells at 128. Compare .21329 mean-only with the same scaler,
+.13496 mixed without it, .34425 from treating positions equally. At 512,
+.14010 vs .21285, .22835, .34253. Its endpoint is a weight projection.
+Test the noise interpretation by averaging 1 vs 8 independent
+label-contrast batches while keeping the N batch and scaler fixed. At d16 n10
+and 128 updates the predicted incident-position difference rises .247→.496.
+This proposal has no observed intervention result here.
+
+Scope and reproduction
+----------------------
+ARC bias-free CPU ReLU Wi(d), Wh(d,d), Wo(n,d), d=8,16, n=3..10.
+FP32 AdamW, betas .9,.999, epsilon 1e−8, decay .001, B1024 iid standard
+Gaussians, rate .04/sqrt(d) times min(t/16384,1) max(.01,.01^(2t/2^20))
+from t=0. Evaluate first argmax and ties on separate FP64 panels. Hard N
+is runner-up, Z is disjoint but matches every one-coordinate conditional.
+B,C are signed pure pair teaching probes, K/f/l/u/v and A also use signed
+sources. They are finite interventions. No inference about converged training.
+No outcome exclusions. Common panels, bootstrap clustered by matched start.
+Pointwise intervals conditional on those panels. Width and algorithm comparisons
+share random inputs. See derivation.txt for formulas, arm keys and estimands.
+
+Main seeds 1670000..1670027. Verification seeds 1671000..1671127 n5 only,
+widths 8,16,4. Training data use Torch seed +1000000, repeat +2000000.
+Both cohorts use the same initial moment integration designs. The individual
+sign check resamples the 128 starts with seed 1685001. Add-backs and main
+resample the original 28 with seed 1685000. Historical data, including
+teacher-cross 7514085 and emergence #724/#733, are development evidence only.
+
+From repo root with protocol SCIENCE set
+  bash runs/66af28218393e3a9/run.sh --summary
+  bash runs/66af28218393e3a9/run.sh
+The first rebuilds tables and the interactive chart from committed per-start
+statistics. The second runs the acquisition and exact array replay check on
+the recorded environment. Private temporary files go under this run's .tmp/.
+The second command is expensive. Acquisition was split into chunks here.
+Only selected trajectories were retrained a second time. All summary tables
+were rebuilt from the saved statistics.
+
+Checks, departures and cost
+---------------------------
+Verified the exact Gram by independent rank counts and integer finite
+differences. Recursive rational integration through hard winners passed 432
+cases. At n10 the pair cosine is .441733614940395..., so .44173361 to eight
+decimals. This clarifies the .44173362 approximation in #733.
+One early development sign-orbit smoke failed on the fourth-quantile array
+shape. Corrected to a column and reran before held-out forecasts. A batched
+backward prototype was slower and discarded. The explicit CPU adjoint replaced
+stock autograd for the other 27 main starts only after full first-start
+bitwise replay. It preserves the original gradients, LR and AdamW. Independent
+stock replays d16 n10 also checked three influential starts. The common
+add-backs and the n5 replication used stock autograd and replayed their first
+starts exactly. No sigma clipping, retries of unsuccessful starts or recoding
+of ties. See counters below. Integration errors remain possible for weak
+forces. Digests are native-array hashes for this software and CPU.
+
+GNU time user + system 3748.70 CPU seconds including pilots, failed smoke,
+forecasting, training, scoring, replays and the final saved-table rerun.
+3641.50 user + 107.20 system. Main training 2401.95, frozen fields 475.14,
+common control training 202.15, independent forecast and training 239.95,
+other work 429.51. Excludes light shell, Git and ledger operations. No GPU.
+At most two single-thread scientific jobs, maximum individual RSS 1275944 KiB.
+The CPU cap was 3900 s and the memory cap was 4 GiB.
+
+Python 3.12.16 Torch 2.11.0+cu128 NumPy 2.5.5 SciPy 1.18.1 x86_64 Linux
+
+Locked grid and arm design
+Freeze before fresh starts: 28 starts 1670000..1670027, widths 8,16, all lengths 3..10 and all 15 arms NZFLIJBCKflARuv. Blind 128-step pilot over all 16 cells 25.14 CPU s incl startup. Force pilot 12.42 CPU s, reserve ~12% in budget for variation after replay/scoring. Forecast at W0 using two independent scrambled Sobol designs of 65536 each seeded 1680000+n,1680100+n. Sign orbit gradients separately from two 2n−2 dimensional Sobol designs 1680200+n,1680300+n, 256 rows per ordered pair, four orientations per row. Raw recurrent cosine from split products of direct fields. Edge sign forecasts from their average. Compare pure cross-Hermite using numerical 2D coefficients and ordinary Jacobian, R=0 kernel and simpler truncation to last two steps with ordinary R. Report secondary signs of displacement contrasts from conditional hard and pure pair orbits. Primary t and q as planned. Evaluation 8192 normals each on PCG64 1684000+n,1684100+n. Additional u,v arms scale each minibatch l/f edit gradient (before Adam) at own current state to the smaller of the two Euclidean norms, then add own N descent. R repeats N at seed+2000000. Decisions FP64, first argmax and strict sensitivity.
+
+Independent exact label calculation
+Exact n3 order checks passed
+n k ||N_k||² ||Z_k||² <N_k,Z_k> cosine fraction ||Δ||²
+3 1 1/10 1/10 1/10 +1.0000000000 0.0000000000
+3 2 3/10 3/10 -1/5 -0.6666666667 0.5000000000
+3 3 4/15 4/15 -7/30 -0.8750000000 0.5000000000
+4 1 13/105 13/105 13/105 +1.0000000000 0.0000000000
+4 2 41/210 13/210 -5/168 -0.2707175511 0.1583333333
+4 3 5/21 19/70 -17/105 -0.6368783519 0.4166666667
+5 1 37/252 37/252 37/252 +1.0000000000 0.0000000000
+5 2 41/252 65/1008 1/126 +0.0774838844 0.1056547619
+5 3 17/84 61/432 -3/28 -0.6338045632 0.2789351852
+6 1 9/55 9/55 9/55 +1.0000000000 0.0000000000
+6 2 49/330 173/2464 3527/147840 +0.2336521254 0.0854910714
+6 3 632/3465 21067/199584 -17797/221760 -0.5783865450 0.2242283951
+7 1 151/858 151/858 151/858 +1.0000000000 0.0000000000
+7 2 11/78 3065/41184 4501/137280 +0.3200381302 0.0749368687
+7 3 73/429 127099/1389960 -8893/137280 -0.5193239148 0.1955819772
+8 1 253/1365 253/1365 253/1365 +1.0000000000 0.0000000000
+8 2 373/2730 13963/180180 24729/640640 +0.3751313267 0.0684619200
+8 3 811/5005 2276683/26943840 -26339/480480 -0.4684832246 0.1780857531
+9 1 131/680 131/680 131/680 +1.0000000000 0.0000000000
+9 2 91/680 496759/6223360 116351/2722720 +0.4134666534 0.0640892311
+9 3 829/5304 365532943/4536829440 -156467/3267264 -0.4267524129 0.1663229370
+10 1 577/2907 577/2907 577/2907 +1.0000000000 0.0000000000
+10 2 767/5814 34754825/425677824 78060023/1702711296 +0.4417336149 0.0609398500
+10 3 26/171 734667421/9403610112 -36434885/851355648 -0.3926627278 0.1578827594
+Registered exact label checks passed
+
+Preflight
+Exact recursive posterior integrals to hard ranks 432
+kernel n 3 B,C rows first penultimate last, P/Q/H [[[-0.0, 0.0, 0.0], [-0.171562562, 0.061030333, 0.11053223], [-0.183776298, 0.091888149, 0.091888149]], [[-0.0, -0.0, -0.0], [0.171562562, -0.061030333, -0.11053223], [0.183776298, -0.091888149, -0.091888149]]]
+kernel n 4 B,C rows first penultimate last, P/Q/H [[[-0.01219253, 0.024202117, 0.000182944], [-0.042890641, 0.030515166, 0.055266115], [-0.045944075, 0.045944075, 0.045944075]], [[0.006946286, 0.006946286, -0.020838857], [0.015257583, -0.015257583, -0.015257583], [0.012310678, -0.012310678, -0.012310678]]]
+kernel n 5 B,C rows first penultimate last, P/Q/H [[[-0.008128354, 0.024202117, 0.000182944], [-0.010892245, 0.013053813, 0.019622921], [-0.014781242, 0.022171863, 0.022171863]], [[0.0, 0.01219253, -0.01219253], [0.004831631, -0.007247447, -0.007247447], [0.003170037, -0.004755056, -0.004755056]]]
+kernel n 6 B,C rows first penultimate last, P/Q/H [[[-0.00462007, 0.019093871, -0.000613591], [-0.001531115, 0.004323136, 0.001801325], [-0.005142879, 0.010285758, 0.010285758]], [[-0.001347065, 0.012211311, -0.006823051], [0.003623724, -0.005276551, -0.009218343], [0.002377528, -0.004755056, -0.004755056]]]
+kernel n 7 B,C rows first penultimate last, P/Q/H [[[-0.0025151, 0.013985625, -0.001410126], [0.001232625, 1.659e-06, -0.006164783], [-0.001615727, 0.004039317, 0.004039317]], [[-0.001175809, 0.010276718, -0.004397672], [0.003108133, -0.004667656, -0.01087301], [0.002154332, -0.005385831, -0.005385831]]]
+kernel n 8 B,C rows first penultimate last, P/Q/H [[[-0.001331154, 0.009959095, -0.001972171], [0.001886394, -0.002115219, -0.009203147], [-0.000204237, 0.00061271, 0.00061271]], [[-0.000770696, 0.008014137, -0.00338996], [0.0026144, -0.004417903, -0.011268496], [0.001922777, -0.00576833, -0.00576833]]]
+kernel n 9 B,C rows first penultimate last, P/Q/H [[[-0.000673508, 0.007014281, -0.002299726], [0.001860494, -0.003108614, -0.009914846], [0.00037649, -0.001317714, -0.001317714]], [[-0.000434166, 0.006008931, -0.00296977], [0.002155741, -0.004252432, -0.010837753], [0.001681351, -0.00588473, -0.00588473]]]
+kernel n 10 B,C rows first penultimate last, P/Q/H [[[-0.000308283, 0.004917534, -0.002451273], [0.001639938, -0.003519083, -0.00960042], [0.000603445, -0.002413779, -0.002413779]], [[-0.000204309, 0.004402289, -0.00276782], [0.001763507, -0.00408953, -0.010018527], [0.001455549, -0.005822194, -0.005822194]]]
+Hard N,Z,A,B reversal & midpoint masks, N2,Z2 vs posterior sums, max discrepancy 1.086630785351872e-14
+Forces, moments, sign-orbit masks, zero R gate formula vs PyTorch max discrepancy 6.938893903907228e-17
+Independent AdamW 8 3 12 updates NZFLIJBCKflARuv maximum error 0.0
+Independent AdamW 16 5 12 updates NZFLIJBCKflARuv maximum error 0.0
+Independent AdamW 8 10 12 updates NZFLIJBCKflARuv maximum error 0.0
+memory 8 128 epsilon 9.137994554755687e-06 effective batches 106.86836090220338
+memory 8 512 epsilon 2.473494346116182e-06 effective batches 394.81088830195773
+memory 16 128 epsilon 9.137992179496357e-06 effective batches 106.86838868074229
+memory 16 512 epsilon 2.4734797364868647e-06 effective batches 394.813220255862
+moment check 8 3 passed
+moment check 16 10 passed
+Add-back derivative maximum errors, independent losses and pair contrasts 3.725290298461914e-09 2.7939677238464355e-08
+common pilot 1689028 128 cpu_s 1.6697
+common pilot 1689028 1 sha256 b78e4631f155ca5289f3044aa2e2e2b30831655ed8be141114b9a2105a626d42
+forecast per start cpu_s 0.19379408899999984
+training per start cpu_s 1.942451926 both d8,d16 cosine checks exact
+
+Frozen estimates, acquisition and audit
+freeze 3 1670000 14 cpu_s 22.5527
+freeze 4 1670000 14 cpu_s 18.86
+freeze 5 1670000 14 cpu_s 22.5316
+freeze 6 1670000 14 cpu_s 29.8285
+freeze 7 1670000 14 cpu_s 33.6512
+freeze 8 1670000 14 cpu_s 33.9691
+freeze 9 1670000 14 cpu_s 33.597
+freeze 10 1670000 14 cpu_s 41.0891
+freeze 1670000 14 sha256 16e2c659074779fc43a439a40d14b9d7d06c0b2fca5161463b1101ef3aad6fa8 cpu_s 236.0797
+freeze 3 1670014 14 cpu_s 22.8685
+freeze 4 1670014 14 cpu_s 18.6102
+freeze 5 1670014 14 cpu_s 20.9937
+freeze 6 1670014 14 cpu_s 30.274
+freeze 7 1670014 14 cpu_s 33.8643
+freeze 8 1670014 14 cpu_s 35.1423
+freeze 9 1670014 14 cpu_s 33.9582
+freeze 10 1670014 14 cpu_s 39.237
+freeze 1670014 14 sha256 153dc2befdef17b60c0b6336de8d5eafec5df513d66c35786c01cb2b0463e8b2 cpu_s 234.9485
+signal and power 8 3 28 cpu_s so far 1.085
+signal and power 16 3 28 cpu_s so far 3.689
+signal and power 8 4 28 cpu_s so far 4.825
+signal and power 16 4 28 cpu_s so far 7.586
+signal and power 8 5 28 cpu_s so far 8.993
+signal and power 16 5 28 cpu_s so far 11.896
+signal and power 8 6 28 cpu_s so far 13.331
+signal and power 16 6 28 cpu_s so far 16.551
+signal and power 8 7 28 cpu_s so far 18.053
+signal and power 16 7 28 cpu_s so far 21.457
+signal and power 8 8 28 cpu_s so far 23.141
+signal and power 16 8 28 cpu_s so far 26.961
+signal and power 8 9 28 cpu_s so far 28.636
+signal and power 16 9 28 cpu_s so far 32.416
+signal and power 8 10 28 cpu_s so far 34.603
+signal and power 16 10 28 cpu_s so far 39.288
+Supplement hash 6f56ee4cc67331e5f257e010b16a3fa08f452a2453f334ed5205605500fa454b (16, 28, 3, 2, 5)
+train NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+train 1670000 16 cells 15 arms cpu_s 95.9012
+train NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+train 1670001 16 cells 15 arms cpu_s 83.91
+train 1670002 16 cells 15 arms cpu_s 79.5091
+train 1670003 16 cells 15 arms cpu_s 78.8627
+train 1670004 16 cells 15 arms cpu_s 81.1897
+train 1670005 16 cells 15 arms cpu_s 80.641
+train 1670006 16 cells 15 arms cpu_s 85.2867
+train NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+train 1670007 16 cells 15 arms cpu_s 86.7673
+train 1670008 16 cells 15 arms cpu_s 73.0592
+train 1670009 16 cells 15 arms cpu_s 82.7283
+train 1670010 16 cells 15 arms cpu_s 94.9501
+train 1670011 16 cells 15 arms cpu_s 95.5343
+train 1670012 16 cells 15 arms cpu_s 100.5985
+train 1670013 16 cells 15 arms cpu_s 92.6233
+train 1670014 16 cells 15 arms cpu_s 81.0744
+train NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+train 1670015 16 cells 15 arms cpu_s 83.6454
+train 1670016 16 cells 15 arms cpu_s 77.5811
+train 1670017 16 cells 15 arms cpu_s 79.6608
+train 1670018 16 cells 15 arms cpu_s 80.1083
+train 1670019 16 cells 15 arms cpu_s 82.3607
+train 1670020 16 cells 15 arms cpu_s 85.0528
+train NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+train 1670021 16 cells 15 arms cpu_s 78.2052
+train 1670022 16 cells 15 arms cpu_s 76.3608
+train 1670023 16 cells 15 arms cpu_s 92.1747
+train 1670024 16 cells 15 arms cpu_s 96.0638
+train 1670025 16 cells 15 arms cpu_s 91.3539
+train 1670026 16 cells 15 arms cpu_s 96.93
+train 1670027 16 cells 15 arms cpu_s 83.3048
+replay NZFLIJBCKflARuv threads 1 1 torch 2.11.0+cu128
+replay 1670000 16 cells 15 arms cpu_s 77.7998
+replay 3 1670000 1 cpu_s 0.7528
+replay 4 1670000 1 cpu_s 0.8806
+replay 5 1670000 1 cpu_s 0.9892
+replay 6 1670000 1 cpu_s 1.2483
+replay 7 1670000 1 cpu_s 1.3617
+replay 8 1670000 1 cpu_s 1.6914
+replay 9 1670000 1 cpu_s 2.0731
+replay 10 1670000 1 cpu_s 2.2287
+replay 1670000 1 sha256 5607a1403687c4d86dee2e7e66e1ea7f0b367862690140e3c62454e1fe0fd869 cpu_s 11.226
+metrics (1002, 16, 28, 3) cpu_s 2.6843
+Audit 28 starts x 16 cells 12544 sufficient-statistic checks, maximum discrepancy 1.7763568394002505e-15
+All training states, minibatch counters, matched doses and decisions SHA256 f6ca582f7746985304a9d9e086acc21513fa7df7d581653f02d630761b6fbc69
+eval 1670000 choices 8126464 errors 0 cpu_s 1.757
+eval 1670000 1 sha256 44d8fb8c7282440258b68788f67c7dc2a54559651c68bce903af3ffcaef49201
+recount 1670000 choices 8126464 errors 0 cpu_s 6.274
+recount 1670000 1 sha256 44d8fb8c7282440258b68788f67c7dc2a54559651c68bce903af3ffcaef49201
+d16 n10 verified 1670010 LF JI numerators and denominator 0.06220865622131008 0.11274869741935803 0.2888458509250954 decision and tie checks 507904
+d16 n10 verified 1670012 LF JI numerators and denominator 0.017371365446695475 0.3577560852461908 0.4582658251242915 decision and tie checks 507904
+d16 n10 verified 1670022 LF JI numerators and denominator -0.3027955802949869 -0.18007660316613794 0.43915662544235484 decision and tie checks 507904
+eval 1670027 choices 8126464 errors 0 cpu_s 2.118
+eval 1670001 27 sha256 9d84055df000a78fa2fd21e27bf2e634a6ec65a3ed8104178cb5af11b5c39faf
+common train 1670027 512 cpu_s 5.835
+common train 1670000 28 sha256 8a9a001e22a73fb781fd893dce49a68d68c832f3aab71e1bc4613ad7c13294d8
+common replay 1670000 512 cpu_s 6.6305
+common replay 1670000 1 sha256 a28cde9c6247df1412b94aa4d034d8f2ede84888f6aebab482c992a8bdd1089a
+forecast 1671000 128 sha256 212e9d5aaf3025eebc7eaa4f1698bce9ef15c2a0b6c4b1b22b4cbf6a2c75deb8
+train 1671000 128 sha256 631e254160100438f021b5600b62d448662d5acfbe7174e730a00b30b4aa09e2
+replay 1671000 1 sha256 38b5a543e8c8f0ebffadc2e7b4b5a43d18f19c5f399451347dd4c016c90a74bf
+Recomputed every original forecast exactly, added post hoc controls.
+
+Rebuilt tables
+PRIMARY, paired start bootstrap, pointwise 95% intervals, 20000 draws
+Starts 28 cells 16 No outcomes excluded. Cosines pool dot products within cells.
+P1 n5 G.pair                          <0.00  -0.213827 [-0.292258,-0.131917]  pass
+P1 n5 128.BC.r                        <0.00  -0.050279 [-0.105101,0.003137]  miss
+P1 n10 G.pair                         >0.00  0.872603 [0.844020,0.897587]  pass
+P1 n10 128.BC.r                       >0.00  0.805099 [0.774023,0.833875]  pass
+P1 n4 128.NZ.r                        >0.00  0.487068 [0.442450,0.529193]  pass
+P2 128.diff.LF                        >0.20  0.265345 [0.241891,0.289174]  pass
+P2 128.diff.JI                        >0.30  0.382475 [0.350946,0.412749]  pass
+P2 128.diff.lf                        >0.25  0.414734 [0.378976,0.446257]  pass
+P2 512.diff.JI                        >0.15  0.385476 [0.336505,0.427526]  pass
+P2 512 q(J)−q(I)                      >0.10  0.187202 [0.164570,0.209008]  pass
+P2 512 q(L)−q(F)                      >0.00  0.177023 [0.160666,0.193772]  pass
+P3 128 signs G                        >0.65  0.954612 [0.951464,0.957559]  pass
+P3 128 signs G−zero                   >0.06  0.285784 [0.275652,0.295519]  pass
+P3 128 signs G−H                      >0.06  0.226423 [0.221653,0.231005]  pass
+Passed 13 of 14 pointwise thresholds. No joint coverage claim.
+
+Frozen label-space and zero-recurrence controls
+n label_2 label_3 κN κZ Hermite_cosine theoretical_R0 measured_R0 last_pair two_steps full_G
+3 -0.666667 -0.875000 0.091888 -0.091888 -1.000000 -1.000000 -1.000000 -0.987093 -0.983414 -0.986453
+4 -0.270718 -0.636878 0.045944 -0.012311 -1.000000 -0.729975 -0.732829 -0.791981 -0.758634 -0.788027
+5 0.077484 -0.633805 0.022172 -0.004755 -1.000000 -0.113809 -0.094032 -0.257015 -0.193998 -0.213827
+6 0.233652 -0.578387 0.010286 -0.004755 -1.000000 0.476378 0.476199 0.173337 0.212711 0.241820
+7 0.320038 -0.519324 0.004039 -0.005386 -1.000000 0.845808 0.835016 0.365696 0.403054 0.411555
+8 0.375131 -0.468483 0.000613 -0.005768 -1.000000 0.962022 0.960749 0.672696 0.646170 0.691932
+9 0.413467 -0.426752 -0.001318 -0.005885 1.000000 0.990357 0.988122 0.812428 0.796912 0.805862
+10 0.441734 -0.392663 -0.002414 -0.005822 1.000000 0.997420 0.997415 0.876655 0.855898 0.872603
+
+Raw recurrent force → expected Adam direction → 128 and 512 cumulative movement
+d n G.pair G.pair.adam 128.BC.r 512.BC.r G.hard G.hard.adam 128.NZ.r 512.NZ.r
+8 3 -0.985582 -0.962590 -0.940482 -0.254376 -0.159394 -0.350921 -0.335913 -0.074864
+16 3 -0.987324 -0.962936 -0.933557 -0.220447 -0.268617 -0.349602 -0.336384 -0.056361
+8 4 -0.766544 -0.665637 -0.650712 -0.235026 0.776573 0.543024 0.531652 0.577141
+16 4 -0.809510 -0.676459 -0.665900 -0.165437 0.671448 0.448520 0.442484 0.497993
+8 5 -0.168221 -0.017044 -0.029293 -0.035655 0.947525 0.861452 0.854161 0.838067
+16 5 -0.259433 -0.075303 -0.071265 0.033095 0.941594 0.867435 0.860903 0.872673
+8 6 0.373092 0.412285 0.403833 0.381565 0.987529 0.969119 0.966107 0.973979
+16 6 0.110548 0.278042 0.275211 0.292144 0.980711 0.956529 0.952785 0.941289
+8 7 0.406288 0.506628 0.499953 0.527270 0.993877 0.980749 0.976760 0.977779
+16 7 0.416822 0.540159 0.529203 0.490464 0.992995 0.984343 0.979918 0.975519
+8 8 0.770384 0.727209 0.707805 0.663484 0.998400 0.990447 0.985385 0.989817
+16 8 0.613481 0.647036 0.644422 0.635485 0.996043 0.991079 0.987393 0.986298
+8 9 0.847027 0.827909 0.806616 0.779266 0.998857 0.994660 0.990553 0.993309
+16 9 0.764696 0.783519 0.770592 0.756393 0.998073 0.993337 0.989520 0.989338
+8 10 0.894680 0.843509 0.818054 0.842659 0.999741 0.994772 0.990519 0.995648
+16 10 0.850527 0.822987 0.792144 0.804047 0.998950 0.994723 0.990651 0.985746
+
+Integration sensitivity, recurrent pair and hard gradients. Orbit uses independently estimated D.
+n G.pair.panel0 G.pair.panel1 G.pair.orbit G.snr.B G.snr.C G.hard.orbit G.pair.strength2 G.hard.strength2
+3 -0.986471 -0.986406 -0.986451 0.999991 0.999990 -0.214960 146.268113 1.559884
+4 -0.788780 -0.787143 -0.789326 0.999941 0.999957 0.724245 3.393202 0.168370
+5 -0.215004 -0.212490 -0.217944 0.999620 0.999872 0.944027 1.398746 0.030755
+6 0.241047 0.242180 0.239380 0.999167 0.999754 0.984313 0.648606 0.008531
+7 0.408831 0.412070 0.410625 0.997973 0.999515 0.993358 0.418844 0.003510
+8 0.686490 0.691551 0.691486 0.995440 0.999324 0.996741 0.188489 0.001734
+9 0.796735 0.803735 0.800902 0.992126 0.998095 0.998481 0.116031 0.000771
+10 0.859840 0.865220 0.874738 0.987339 0.997918 0.999053 0.073037 0.000482
+
+One batch vs actual instantaneous Adam directions. At 1 learning rate is zero.
+n 1.BC.grad 1.BC.adam 128.BC.grad 128.BC.adam 512.BC.adam 1.NZ.adam 128.NZ.adam 512.NZ.adam
+3 -0.963381 -0.858276 -0.953665 -0.870339 -0.014679 -0.295359 -0.313262 0.076361
+4 -0.660342 -0.435810 -0.664375 -0.619631 0.072289 0.321608 0.457985 0.509241
+5 -0.122744 0.029195 -0.165357 -0.067650 0.092227 0.549306 0.824324 0.779762
+6 0.092260 0.149074 0.175189 0.318796 0.287405 0.588647 0.934281 0.884497
+7 0.301679 0.251079 0.207703 0.488563 0.440482 0.626623 0.949642 0.910448
+8 0.451081 0.333032 0.347872 0.609417 0.549247 0.613811 0.958537 0.937386
+9 0.358237 0.305023 0.401638 0.721156 0.583830 0.654197 0.958539 0.950304
+10 0.488393 0.319289 0.440029 0.712740 0.702176 0.552130 0.954895 0.933993
+n4 G.zero                             -0.732829 [-0.768849,-0.688636]
+n5 G.zero                             -0.094032 [-0.182502,0.003683]
+n6 G.zero                             0.476199 [0.426987,0.528565]
+n4 G.last                             -0.791981 [-0.821526,-0.751886]
+n5 G.last                             -0.257015 [-0.323350,-0.183849]
+n6 G.last                             0.173337 [0.078264,0.279711]
+n4 G.two                              -0.758634 [-0.794252,-0.712824]
+n5 G.two                              -0.193998 [-0.263582,-0.115335]
+n6 G.two                              0.212711 [0.128809,0.311315]
+n4 G.pair                             -0.788027 [-0.816216,-0.750921]
+n5 G.pair                             -0.213827 [-0.292258,-0.131917]
+n6 G.pair                             0.241820 [0.162092,0.319503]
+n4 G.pair.orbit                       -0.789326 [-0.818372,-0.751020]
+n5 G.pair.orbit                       -0.217944 [-0.297326,-0.134776]
+n6 G.pair.orbit                       0.239380 [0.160169,0.317052]
+n4 G.pair.adam                        -0.671048 [-0.693005,-0.647732]
+n5 G.pair.adam                        -0.046173 [-0.100916,0.006679]
+n6 G.pair.adam                        0.345164 [0.274442,0.416824]
+n4 128.BC.r                           -0.658306 [-0.681601,-0.632957]
+n5 128.BC.r                           -0.050279 [-0.105101,0.003137]
+n6 128.BC.r                           0.339522 [0.268769,0.411618]
+n4 512.BC.r                           -0.200231 [-0.243627,-0.155222]
+n5 512.BC.r                           -0.001280 [-0.042750,0.038880]
+n6 512.BC.r                           0.336854 [0.280761,0.391399]
+n4 128.NZ.r                           0.487068 [0.442450,0.529193]
+n5 128.NZ.r                           0.857532 [0.837198,0.875960]
+n6 128.NZ.r                           0.959446 [0.952995,0.965038]
+
+Causal projection t along Z−N for hard switches and along K−N for l,f and v,u
+d n 128.diff.LF 128.diff.JI 128.diff.lf 128.diff.vu 512.diff.LF 512.diff.JI 512.diff.lf 512.diff.vu
+8 3 0.441354 0.426073 0.465373 0.092059 0.402049 0.366470 0.435707 0.094810
+16 3 0.384003 0.371782 0.428756 0.047910 0.283919 0.256055 0.305916 0.024400
+8 4 0.397448 0.499594 0.449084 0.083605 0.362388 0.456551 0.349972 0.046498
+16 4 0.366389 0.462812 0.458711 0.061525 0.288800 0.386067 0.326483 0.015846
+8 5 0.329616 0.475105 0.475561 0.156465 0.416981 0.522334 0.594128 0.301590
+16 5 0.277813 0.467895 0.419133 0.132103 0.251261 0.376515 0.338627 0.076044
+8 6 0.298488 0.493060 0.467511 0.207652 0.307412 0.483719 0.505473 0.211576
+16 6 0.316260 0.474499 0.459442 0.174478 0.297821 0.444262 0.407097 0.226820
+8 7 0.292539 0.440991 0.464317 0.202449 0.296274 0.457322 0.412125 0.192806
+16 7 0.225628 0.392325 0.356412 0.156451 0.307523 0.423568 0.337329 0.120889
+8 8 0.167223 0.289252 0.353004 0.193620 0.194212 0.368933 0.265320 0.149996
+16 8 0.214619 0.349839 0.403196 0.191151 0.142168 0.356843 0.212423 0.146000
+8 9 0.126781 0.240969 0.335263 0.157934 0.212852 0.281588 0.452799 0.237977
+16 9 0.194739 0.308687 0.461439 0.226870 0.214202 0.506063 0.663682 0.120875
+8 10 0.097632 0.203727 0.345864 0.194226 0.168878 0.287662 0.264817 0.145901
+16 10 0.114984 0.222984 0.292681 0.148235 -0.079448 0.193672 0.195093 0.075993
+
+Projection onto hard and pair initial gradient contrasts, early weight contrasts at 128
+n D.LF D.JI D2.LF D2.JI 128.Z.L 128.Z.F 128.Z.J 128.Z.I 128.K.l 128.K.f
+3 0.574692 0.574692 0.641139 0.641139 0.610323 0.197644 0.796196 0.397268 0.641509 0.194445
+4 0.588829 0.699410 0.719481 0.813432 0.433879 0.051961 0.650742 0.169539 0.491743 0.037846
+5 0.557074 0.713101 0.663653 0.802970 0.327511 0.023797 0.559853 0.088353 0.462707 0.015360
+6 0.578295 0.741613 0.691390 0.825238 0.319018 0.011645 0.555335 0.071556 0.472612 0.009135
+7 0.613704 0.749552 0.701223 0.812187 0.270917 0.011833 0.497928 0.081270 0.415914 0.005550
+8 0.586328 0.757102 0.668229 0.821379 0.204660 0.013739 0.425462 0.105917 0.384865 0.006765
+9 0.603606 0.754748 0.677867 0.811630 0.175376 0.014616 0.406271 0.131443 0.401013 0.002662
+10 0.544884 0.723133 0.656799 0.820494 0.117133 0.010825 0.354082 0.140727 0.321087 0.001814
+
+Gradient control with incoming and matched norms, mean retained proportions and mismatch
+n match.fnorm match.lnorm match.udose match.vdose match.fscale match.lscale match.maxerr
+3 0.032624 0.062679 0.032480 0.032480 0.998137 0.523781 0.000000
+4 0.006665 0.019056 0.006660 0.006660 0.999798 0.351324 0.000000
+5 0.003613 0.008886 0.003591 0.003591 0.997367 0.421554 0.000000
+6 0.002673 0.005768 0.002600 0.002600 0.989547 0.485034 0.000000
+7 0.002112 0.004062 0.002020 0.002020 0.978629 0.543892 0.000000
+8 0.001843 0.003314 0.001723 0.001723 0.968750 0.573896 0.000000
+9 0.001496 0.002712 0.001384 0.001384 0.961903 0.582624 0.000000
+10 0.001338 0.002320 0.001217 0.001217 0.956053 0.600116 0.000000
+
+Position vs strength at 128. Norm² ratios and cosines distinguish dose from direction.
+n 128.Z.F.ratio2 128.Z.L.ratio2 128.Z.F.cos 128.Z.L.cos 128.K.u.ratio2 128.K.v.ratio2 128.K.u.cos 128.K.v.cos
+3 0.250685 0.673829 0.394836 0.743468 0.249439 0.237215 0.389387 0.542362
+4 0.050227 0.466427 0.233511 0.635271 0.048756 0.050117 0.172736 0.493160
+5 0.015353 0.342342 0.198979 0.559917 0.011647 0.085001 0.150147 0.547029
+6 0.010579 0.323811 0.112765 0.560659 0.004280 0.105325 0.137786 0.616311
+7 0.013571 0.255648 0.102220 0.535457 0.003954 0.100308 0.084870 0.581660
+8 0.016473 0.210233 0.106676 0.447577 0.004760 0.118670 0.102494 0.579492
+9 0.017311 0.165035 0.111089 0.430742 0.004718 0.111817 0.036007 0.580175
+10 0.015918 0.127848 0.085863 0.328626 0.006562 0.115229 0.024095 0.510452
+
+Does the pair projection of N−Z reproduce Z? Mean square error relative to staying with N.
+n D2.vs.D.cos D2.vs.D.mse 128.Z.K 128.Z.K.cos 128.Z.K.mse 512.Z.K 512.Z.K.cos 512.Z.K.mse 512.Z.R.mse
+3 0.987353 0.025661 0.912610 0.957503 0.083177 0.900676 0.936542 0.123529 0.991083
+4 0.878592 0.228239 0.576176 0.680880 0.560372 0.652604 0.717308 0.520682 1.001677
+5 0.862861 0.256203 0.500099 0.681004 0.538937 0.605759 0.753735 0.436517 0.999321
+6 0.897383 0.196833 0.506498 0.708027 0.499019 0.549341 0.741053 0.450386 0.986424
+7 0.927213 0.141191 0.431884 0.660249 0.564045 0.554219 0.775527 0.404356 1.025866
+8 0.927699 0.142246 0.352268 0.587969 0.654221 0.534826 0.785820 0.391217 1.063621
+9 0.951363 0.100178 0.277637 0.524786 0.725632 0.467610 0.700918 0.513860 0.960282
+10 0.953304 0.104808 0.199005 0.415478 0.831350 0.303719 0.535944 0.710231 0.879927
+all D2.vs.D.cos                       0.923221 [0.912557,0.931546]
+all D2.vs.D.mse                       0.149420 [0.135844,0.168513]
+all 128.Z.K.mse                       0.557094 [0.533640,0.585191]
+all 512.Z.K.mse                       0.443847 [0.413072,0.474878]
+all 128.diff.vu                       0.151671 [0.133702,0.169477]
+all 512.diff.vu                       0.136751 [0.114630,0.163957]
+all 128.diff.LF.cos                   0.448718 [0.418557,0.474237]
+all 512.diff.JI.cos                   0.527083 [0.463821,0.570240]
+n3:5 D2.vs.D.cos                      0.909602 [0.896724,0.921268]
+n3:5 D2.vs.D.mse                      0.170034 [0.149896,0.194323]
+n3:5 128.Z.K.mse                      0.394162 [0.368783,0.423210]
+n3:5 512.Z.K.mse                      0.360243 [0.329352,0.392002]
+n3:5 128.diff.vu                      0.095611 [0.081900,0.111085]
+n3:5 512.diff.vu                      0.093198 [0.059493,0.135463]
+n3:5 128.diff.LF.cos                  0.502436 [0.473393,0.531114]
+n3:5 512.diff.JI.cos                  0.472934 [0.439385,0.506915]
+n8:10 D2.vs.D.cos                     0.944122 [0.927131,0.954612]
+n8:10 D2.vs.D.mse                     0.115744 [0.098390,0.144412]
+n8:10 128.Z.K.mse                     0.737067 [0.699419,0.780244]
+n8:10 512.Z.K.mse                     0.538436 [0.469708,0.598921]
+n8:10 128.diff.vu                     0.185340 [0.153416,0.215102]
+n8:10 512.diff.vu                     0.146124 [0.119190,0.186424]
+n8:10 128.diff.LF.cos                 0.351375 [0.306158,0.386393]
+n8:10 512.diff.JI.cos                 0.511973 [0.345089,0.624364]
+
+Probability of matching Z when N and Z learned decisions differ. Counts per start across 16384 draws.
+d n 512.disagree 512.bothdis 512.q.L 512.q.F 512.q.J 512.q.I 512.q.l 512.q.f 512.q.K 512.q.R
+8 3 7872.000000 1802.071429 0.574128 0.184760 0.700149 0.289031 0.572059 0.167982 0.852175 0.020752
+16 3 10797.785714 2609.107143 0.454991 0.228794 0.639010 0.394995 0.468717 0.216364 0.871875 0.014841
+8 4 4450.321429 1570.357143 0.447632 0.135929 0.555088 0.189737 0.378079 0.085010 0.609466 0.082626
+16 4 5338.714286 2023.642857 0.391380 0.140517 0.517420 0.260563 0.339648 0.122488 0.602439 0.047771
+8 5 2456.250000 929.107143 0.423206 0.112861 0.560960 0.193995 0.393588 0.096227 0.633355 0.153355
+16 5 2107.142857 1040.000000 0.345627 0.113983 0.449678 0.250814 0.304966 0.077525 0.641220 0.123780
+8 6 1299.785714 551.428571 0.259851 0.065450 0.420234 0.200528 0.219624 0.018162 0.449332 0.258779
+16 6 1497.571429 821.750000 0.272632 0.062792 0.447510 0.197677 0.243275 0.032815 0.487098 0.187494
+8 7 835.964286 381.428571 0.258128 0.079293 0.403640 0.187551 0.217499 0.019439 0.404580 0.329688
+16 7 1546.357143 917.750000 0.212781 0.074946 0.325812 0.226107 0.181209 0.031780 0.381219 0.301977
+8 8 1014.321429 451.250000 0.163304 0.086335 0.345481 0.228513 0.126827 0.024365 0.330657 0.397979
+16 8 1497.321429 864.357143 0.149100 0.073727 0.331306 0.235134 0.125510 0.020894 0.319356 0.308169
+8 9 913.821429 512.607143 0.188885 0.070934 0.311486 0.240278 0.149021 0.020401 0.280142 0.367296
+16 9 1634.142857 947.714286 0.140200 0.083137 0.285689 0.247050 0.132201 0.019757 0.296092 0.391555
+8 10 877.285714 429.571429 0.137071 0.075965 0.275810 0.228994 0.099699 0.014656 0.273530 0.476063
+16 10 1784.964286 1197.285714 0.088597 0.085716 0.255027 0.258108 0.063387 0.014206 0.217952 0.333140
+512 q J−I                             0.187202 [0.164570,0.209008]
+512 q0 J−I                            0.186457 [0.163721,0.208233]
+512 q1 J−I                            0.187948 [0.165496,0.209774]
+512 strictq J−I                       0.187238 [0.164538,0.209044]
+512 bothq J−I                         0.191788 [0.160972,0.219990]
+512 keep J−I                          -0.188888 [-0.209633,-0.166379]
+512 q L−F                             0.177023 [0.160666,0.193772]
+512 q0 L−F                            0.176668 [0.160108,0.193568]
+512 q1 L−F                            0.177382 [0.161068,0.194092]
+512 strictq L−F                       0.176955 [0.160443,0.193820]
+512 bothq L−F                         0.184130 [0.158168,0.208948]
+512 keep L−F                          -0.188565 [-0.207238,-0.169861]
+512 q l−f                             0.189577 [0.176145,0.203571]
+512 q0 l−f                            0.189867 [0.176620,0.203871]
+512 q1 l−f                            0.189292 [0.175690,0.203388]
+512 strictq l−f                       0.189840 [0.176278,0.203890]
+512 bothq l−f                         0.194279 [0.172016,0.216191]
+512 keep l−f                          -0.207090 [-0.221297,-0.193301]
+512 q v−u                             0.075907 [0.067709,0.085055]
+512 q0 v−u                            0.075749 [0.067615,0.084799]
+512 q1 v−u                            0.076066 [0.067719,0.085320]
+512 strictq v−u                       0.075838 [0.067641,0.084911]
+512 bothq v−u                         0.080770 [0.067256,0.094710]
+512 keep v−u                          -0.075617 [-0.084791,-0.067194]
+
+Agreement decomposition, all rows. N errors measured against the native runner-up.
+n 512.NZ.same 512.NZ.old 512.NZ.new 512.NZ.strictnew 512.NZ.err 512.BC.same 512.BC.old 512.BC.new 512.BC.strictnew
+3 0.430243 0.294313 0.135931 0.135732 0.549561 0.374381 0.327072 0.047309 0.047302
+4 0.701262 0.355591 0.345672 0.345544 0.716794 0.432928 0.360354 0.072574 0.072573
+5 0.860736 0.286764 0.573972 0.573970 0.863047 0.523143 0.436553 0.086590 0.086485
+6 0.914631 0.306060 0.608572 0.607967 0.913798 0.635161 0.538918 0.096244 0.096154
+7 0.927297 0.282513 0.644784 0.643673 0.925115 0.678920 0.551120 0.127800 0.127784
+8 0.923351 0.253590 0.669761 0.669761 0.919682 0.752963 0.611922 0.141041 0.141017
+9 0.922242 0.230024 0.692218 0.692218 0.918316 0.780026 0.615867 0.164160 0.164106
+10 0.918755 0.267383 0.651372 0.650518 0.913966 0.813315 0.660371 0.152944 0.152926
+
+Decisions at 512 for ordinary, additive, stochastic repeat, and the signed switch.
+n 512.choice.N.N 512.choice.Z.N 512.choice.Z.Z 512.NA.new 512.ZA.new 512.NR.new 512.NK.new 512.ZK.new 512.NZ.bothchange
+3 0.575044 0.257028 0.563174 0.277503 0.274029 0.465598 0.151712 0.428652 0.270549
+4 0.369361 0.317838 0.356094 0.388390 0.438072 0.524079 0.361230 0.419633 0.455352
+5 0.296920 0.290658 0.317681 0.577517 0.605493 0.644939 0.591276 0.624196 0.634065
+6 0.272551 0.268963 0.291662 0.591549 0.598697 0.644212 0.629501 0.628790 0.650478
+7 0.248159 0.246926 0.263882 0.590515 0.594962 0.665131 0.668320 0.658361 0.684432
+8 0.240182 0.238375 0.239901 0.605268 0.611313 0.687897 0.696616 0.680094 0.709910
+9 0.215625 0.214062 0.215733 0.615696 0.607698 0.710696 0.725511 0.700413 0.736784
+10 0.198947 0.198383 0.205085 0.557965 0.561606 0.663839 0.688893 0.657658 0.701019
+n3 512.NZ.same                        0.430243 [0.402263,0.458610]
+n5 512.NZ.same                        0.860736 [0.838559,0.879266]
+n10 512.NZ.same                       0.918755 [0.906617,0.930894]
+n3 512.NZ.new                         0.135931 [0.117039,0.155817]
+n5 512.NZ.new                         0.573972 [0.534044,0.612891]
+n10 512.NZ.new                        0.651372 [0.621708,0.682852]
+n3 512.BC.same                        0.374381 [0.338551,0.412208]
+n5 512.BC.same                        0.523143 [0.478775,0.568726]
+n10 512.BC.same                       0.813315 [0.788425,0.836135]
+n3 512.BC.new                         0.047309 [0.037175,0.057575]
+n5 512.BC.new                         0.086590 [0.064833,0.112546]
+n10 512.BC.new                        0.152944 [0.128158,0.178549]
+n3 512.NR.new                         0.465598 [0.430390,0.500531]
+n5 512.NR.new                         0.644939 [0.602921,0.686518]
+n10 512.NR.new                        0.663839 [0.634159,0.695115]
+n3 512.NA.new                         0.277503 [0.246806,0.308582]
+n5 512.NA.new                         0.577517 [0.535741,0.618245]
+n10 512.NA.new                        0.557965 [0.525868,0.590752]
+
+Recurrent edge forecast at 128 for pure pair arms, equal arms, starts and cells
+sign G                                0.954612 [0.951464,0.957559]
+cos G                                 0.777408 [0.762387,0.794135]
+sign Adam                             0.954612 [0.951464,0.957559]
+cos Adam                              0.984352 [0.982723,0.985639]
+sign H                                0.728189 [0.723297,0.732962]
+cos H                                 0.472155 [0.459775,0.484313]
+sign zero                             0.668828 [0.657710,0.680416]
+cos zero                              0.432743 [0.409935,0.455698]
+sign last                             0.747345 [0.736842,0.757778]
+cos last                              0.594030 [0.574734,0.613414]
+sign two                              0.721470 [0.710658,0.732291]
+cos two                               0.565140 [0.546738,0.583671]
+sign hard                             0.569898 [0.556514,0.584006]
+cos hard                              0.117197 [0.088006,0.147512]
+sign A                                0.488809 [0.476070,0.502428]
+cos A                                 -0.047648 [-0.078264,-0.015586]
+sign P                                0.495575 [0.491167,0.500179]
+cos P                                 -0.013287 [-0.024680,-0.002865]
+sign first                            0.751351 [0.744568,0.758349]
+cos first                             0.496576 [0.482414,0.512290]
+sign other                            0.499141 [0.493914,0.504368]
+cos other                             -0.000621 [-0.010718,0.009111]
+n G H R0 last two hard additive other
+3 0.983782 0.941825 0.750907 0.767543 0.757603 0.820173 0.504116 0.493338
+4 0.980922 0.838693 0.698835 0.731515 0.731689 0.594203 0.467390 0.502965
+5 0.965402 0.708496 0.643520 0.733991 0.714634 0.524623 0.463728 0.494001
+6 0.961949 0.637207 0.643276 0.753034 0.718366 0.537074 0.497628 0.508196
+7 0.947335 0.597203 0.624512 0.742188 0.701277 0.522740 0.490199 0.507394
+8 0.942557 0.567836 0.649205 0.758440 0.720040 0.513044 0.486154 0.497524
+9 0.930176 0.751081 0.664062 0.750314 0.715890 0.516532 0.493408 0.485631
+10 0.924770 0.783168 0.676304 0.741734 0.712263 0.530797 0.507847 0.504081
+
+Cumulative movement signs at 128, i input, r recurrent, o readout.
+n 128.NZ.sall 128.NZ.si 128.NZ.sr 128.NZ.so 128.BC.sall 128.BC.si 128.BC.sr 128.BC.so 128.NR.sall 128.NA.sall
+3 0.452586 0.667411 0.355190 0.731771 0.061049 0.060268 0.058175 0.072917 0.992671 0.714528
+4 0.742069 0.796875 0.690778 0.869141 0.222568 0.251116 0.231236 0.186942 0.984964 0.842867
+5 0.893886 0.941964 0.868164 0.939732 0.470170 0.498884 0.492885 0.408259 0.982136 0.920715
+6 0.944190 0.962054 0.936872 0.957403 0.603885 0.632812 0.641741 0.525670 0.979817 0.954836
+7 0.957775 0.986607 0.953613 0.960459 0.677455 0.698661 0.705148 0.624681 0.979585 0.965402
+8 0.968514 0.979911 0.965681 0.970982 0.745562 0.736607 0.773368 0.709682 0.979942 0.973445
+9 0.967667 0.978795 0.968401 0.966146 0.766429 0.762277 0.809780 0.714596 0.974268 0.972752
+10 0.968493 0.983259 0.966309 0.968973 0.779556 0.770089 0.830148 0.724051 0.971378 0.975253
+
+Forecast from initial position-specific force, actual weight contrast signs at 128
+n 128.predict.NZ 128.predict.NK 128.predict.FL 128.predict.IJ 128.predict.fl 128.predict.uv 128.predict.NZ.other 128.predict.FL.other 128.predict.IJ.other
+3 0.928041 0.924135 0.898270 0.908092 0.894727 0.798707 0.499507 0.501451 0.502976
+4 0.862030 0.883117 0.848830 0.853527 0.867282 0.766320 0.503391 0.495231 0.501437
+5 0.765984 0.829596 0.765531 0.766016 0.836217 0.760233 0.507729 0.502660 0.498724
+6 0.703730 0.764929 0.718313 0.698753 0.788500 0.723263 0.490479 0.503601 0.503350
+7 0.640509 0.702032 0.670573 0.630883 0.749907 0.700149 0.507324 0.496187 0.511509
+8 0.597834 0.669416 0.630712 0.599783 0.718596 0.678880 0.496833 0.502689 0.502895
+9 0.582892 0.651590 0.610172 0.576863 0.687569 0.659584 0.507576 0.509506 0.505301
+10 0.564348 0.636190 0.577398 0.568934 0.658458 0.635649 0.498498 0.508056 0.501372
+sign pos-specific minus all-D FL      0.094315 [0.088690,0.100056]
+sign pos-specific minus all-D IJ      0.072460 [0.066600,0.078003]
+sign pos-specific minus all-D fl      0.142131 [0.135609,0.148762]
+
+Recurrent edge forecast at 512 for pure pair arms, equal arms, starts and cells
+sign G                                0.834181 [0.825117,0.842198]
+cos G                                 0.621750 [0.599576,0.645558]
+sign Adam                             0.834181 [0.825117,0.842198]
+cos Adam                              0.770190 [0.751677,0.786715]
+sign H                                0.689614 [0.683262,0.695252]
+cos H                                 0.388966 [0.373160,0.404605]
+sign zero                             0.652357 [0.641759,0.662968]
+cos zero                              0.356578 [0.335105,0.378966]
+sign last                             0.709294 [0.698752,0.719853]
+cos last                              0.464379 [0.442708,0.486963]
+sign two                              0.690177 [0.680407,0.699956]
+cos two                               0.443108 [0.422093,0.464756]
+sign hard                             0.547734 [0.536503,0.559222]
+cos hard                              0.055318 [0.028803,0.081383]
+sign A                                0.484432 [0.472818,0.496835]
+cos A                                 -0.070436 [-0.098476,-0.042190]
+sign P                                0.461317 [0.455436,0.466958]
+cos P                                 -0.108476 [-0.126412,-0.092504]
+sign first                            0.701303 [0.693852,0.708697]
+cos first                             0.392489 [0.375449,0.411084]
+sign other                            0.499193 [0.494267,0.504129]
+cos other                             -0.000326 [-0.009665,0.008856]
+n G H R0 last two hard additive other
+3 0.811244 0.807513 0.716413 0.715960 0.706438 0.740060 0.497663 0.492815
+4 0.807582 0.758336 0.659354 0.678920 0.675886 0.560931 0.465785 0.504639
+5 0.805420 0.677769 0.627651 0.674316 0.666051 0.520961 0.474784 0.491874
+6 0.831857 0.626535 0.624512 0.711670 0.681815 0.513079 0.481236 0.506941
+7 0.847273 0.593192 0.620292 0.716274 0.685686 0.510289 0.483817 0.499058
+8 0.850935 0.558524 0.636544 0.723179 0.697963 0.506801 0.483398 0.498884
+9 0.856236 0.733154 0.659528 0.727853 0.698451 0.507743 0.487200 0.493652
+10 0.862898 0.761893 0.674561 0.726179 0.709124 0.522008 0.501569 0.505685
+
+Cumulative movement signs at 512, i input, r recurrent, o readout.
+n 512.NZ.sall 512.NZ.si 512.NZ.sr 512.NZ.so 512.BC.sall 512.BC.si 512.BC.sr 512.BC.so 512.NR.sall 512.NA.sall
+3 0.508389 0.687500 0.431083 0.728795 0.388318 0.700893 0.328055 0.511533 0.986961 0.691146
+4 0.735242 0.784598 0.692522 0.841797 0.416078 0.661830 0.380790 0.453683 0.991615 0.814475
+5 0.876855 0.904018 0.853655 0.920536 0.495630 0.640625 0.487793 0.483482 0.989926 0.898198
+6 0.935989 0.944196 0.932059 0.945126 0.608521 0.709821 0.620954 0.568824 0.988483 0.933586
+7 0.953730 0.970982 0.943499 0.965402 0.686895 0.744420 0.694196 0.663106 0.986189 0.945545
+8 0.968422 0.978795 0.963797 0.973633 0.745775 0.791295 0.752651 0.729911 0.985410 0.952195
+9 0.972208 0.977679 0.968890 0.976066 0.788881 0.803571 0.805594 0.768725 0.983970 0.952362
+10 0.974637 0.985491 0.973633 0.975335 0.812315 0.832589 0.830985 0.791518 0.984599 0.948304
+
+Forecast from initial position-specific force, actual weight contrast signs at 512
+n 512.predict.NZ 512.predict.NK 512.predict.FL 512.predict.IJ 512.predict.fl 512.predict.uv 512.predict.NZ.other 512.predict.FL.other 512.predict.IJ.other
+3 0.740839 0.730590 0.723828 0.724758 0.716527 0.659384 0.499116 0.498679 0.493899
+4 0.666289 0.657846 0.610906 0.636281 0.616296 0.595545 0.501645 0.501204 0.501425
+5 0.628040 0.630820 0.600454 0.610564 0.604059 0.599211 0.499917 0.499978 0.507450
+6 0.586093 0.590483 0.589295 0.591083 0.592983 0.583007 0.488930 0.488745 0.499568
+7 0.576660 0.592680 0.579636 0.577404 0.575033 0.574986 0.509510 0.499093 0.495512
+8 0.560853 0.575134 0.559670 0.564379 0.574024 0.569422 0.499396 0.495442 0.498318
+9 0.555920 0.582229 0.569871 0.560199 0.577689 0.573782 0.509503 0.492724 0.501324
+10 0.547383 0.577798 0.562736 0.546204 0.569331 0.560818 0.505660 0.501124 0.505734
+sign pos-specific minus all-D FL      0.040825 [0.035219,0.046390]
+sign pos-specific minus all-D IJ      0.031174 [0.026572,0.035640]
+sign pos-specific minus all-D fl      0.051106 [0.043596,0.058177]
+
+Heterogeneity. Numerator strictly positive / negative / zero across starts, no weighting.
+d n G.pair 128.BC.r 128.NZ.r 128.diff.LF 128.diff.JI 512.diff.JI 512.q.L−F 512.q.J−I
+8 3 0/28/0 0/28/0 3/25/0 28/0/0 27/1/0 27/1/0 27/1/0 27/1/0
+16 3 0/28/0 0/28/0 0/28/0 27/1/0 28/0/0 27/1/0 26/2/0 27/1/0
+8 4 0/28/0 0/28/0 28/0/0 28/0/0 28/0/0 27/1/0 24/4/0 23/5/0
+16 4 0/28/0 0/28/0 28/0/0 28/0/0 28/0/0 28/0/0 26/2/0 27/1/0
+8 5 8/20/0 13/15/0 28/0/0 28/0/0 28/0/0 27/1/0 28/0/0 27/1/0
+16 5 6/22/0 10/18/0 28/0/0 28/0/0 27/1/0 27/1/0 26/2/0 23/5/0
+8 6 23/5/0 25/3/0 28/0/0 28/0/0 28/0/0 26/2/0 27/1/0 24/4/0
+16 6 21/7/0 25/3/0 28/0/0 28/0/0 27/1/0 26/2/0 26/2/0 22/6/0
+8 7 24/4/0 27/1/0 28/0/0 26/2/0 28/0/0 27/1/0 27/1/0 23/5/0
+16 7 27/1/0 28/0/0 28/0/0 28/0/0 28/0/0 27/1/0 24/4/0 16/12/0
+8 8 28/0/0 27/1/0 28/0/0 24/4/0 23/5/0 27/1/0 22/5/1 20/8/0
+16 8 28/0/0 28/0/0 28/0/0 27/1/0 28/0/0 26/2/0 21/7/0 22/6/0
+8 9 28/0/0 28/0/0 28/0/0 24/4/0 24/4/0 26/2/0 23/5/0 16/12/0
+16 9 28/0/0 28/0/0 28/0/0 27/1/0 27/1/0 26/2/0 20/8/0 15/13/0
+8 10 28/0/0 28/0/0 28/0/0 24/4/0 22/6/0 25/3/0 18/9/1 18/10/0
+16 10 28/0/0 28/0/0 28/0/0 27/1/0 26/2/0 25/3/0 20/8/0 17/11/0
+8x4 G.pair                            -0.766544 [-0.824606,-0.696667]
+8x4 128.BC.r                          -0.650712 [-0.698089,-0.602479]
+8x4 128.NZ.r                          0.531652 [0.458336,0.604199]
+8x5 G.pair                            -0.168221 [-0.273785,-0.060413]
+8x5 128.BC.r                          -0.029293 [-0.108309,0.046785]
+8x5 128.NZ.r                          0.854161 [0.817218,0.888300]
+8x6 G.pair                            0.373092 [0.230454,0.496990]
+8x6 128.BC.r                          0.403833 [0.299721,0.505146]
+8x6 128.NZ.r                          0.966107 [0.957363,0.973829]
+16x4 G.pair                           -0.809510 [-0.840823,-0.773372]
+16x4 128.BC.r                         -0.665900 [-0.700054,-0.633044]
+16x4 128.NZ.r                         0.442484 [0.402166,0.483283]
+16x5 G.pair                           -0.259433 [-0.349845,-0.156093]
+16x5 128.BC.r                         -0.071265 [-0.140241,-0.001285]
+16x5 128.NZ.r                         0.860903 [0.843761,0.877708]
+16x6 G.pair                           0.110548 [0.017718,0.209066]
+16x6 128.BC.r                         0.275211 [0.185710,0.365564]
+16x6 128.NZ.r                         0.952785 [0.944857,0.959751]
+
+Training row checks, summed over starts and widths. Ties and exact mask borders retained.
+n rows ties borders high F L I J
+3 29360128 2 0 14680480 9778440 9791304 19568824 19581688
+4 29360128 0 0 14673988 4893152 4889934 14681482 14678242
+5 29360128 6 0 14677966 2936448 2932554 11742932 11742710
+6 29360128 10 2 14676950 1957012 1957066 9782938 9787368
+7 29360128 14 0 14679848 1396436 1394138 8382192 8380976
+8 29360128 16 4 14683888 1050090 1047018 7343746 7342734
+9 29360128 22 4 14681844 815890 817198 6519366 6523376
+10 29360128 18 0 14680038 652054 651308 5868300 5878632
+maximum gradient dose mismatch 1.4901161193847656e-08
+max 512 choice tie rate across cells and arms 0.003376552036830357
+minimum per-cell denominator, disagreements 23407.0 strict 23151.0 both new 10680.0
+Auxiliary forecast. Signal + noise. Mean-only, single-example only, weighted sum. No fitted parameters.
+LF, JI = hard causal t differences. K = t(K;Z), mse = K error to Z relative to staying with N.
+
+ 128 RMSE over cells, conditional on common integration panels
+LF,JI  geometry    0.344245 [0.319597,0.371672]
+LF,JI  R0          0.686065 [0.660817,0.713072]
+LF,JI  meanraw     0.343294 [0.315663,0.380448]
+LF,JI  rowraw      0.252965 [0.231852,0.278311]
+LF,JI  mixedraw    0.134956 [0.119363,0.159927]
+LF,JI  meanAdam    0.213290 [0.188660,0.244984]
+LF,JI  rowAdam     0.284133 [0.266673,0.303981]
+LF,JI  mixedAdam   0.051612 [0.046268,0.064254]
+LF,JI  geometry RMSE minus mixedAdam 0.292633 [0.264856,0.316871]
+LF,JI  meanraw RMSE minus mixedAdam 0.291682 [0.258189,0.328231]
+LF,JI  meanAdam RMSE minus mixedAdam 0.161679 [0.132043,0.191033]
+LF,JI  mixedraw RMSE minus mixedAdam 0.083344 [0.062992,0.106096]
+LF,JI  rowAdam RMSE minus mixedAdam 0.232521 [0.209586,0.250688]
+K,mse  geometry    0.333377 [0.314264,0.352228]
+K,mse  R0          0.582223 [0.560314,0.608492]
+K,mse  meanraw     0.423818 [0.402602,0.452127]
+K,mse  rowraw      0.340009 [0.319752,0.359724]
+K,mse  mixedraw    0.133618 [0.119372,0.155774]
+K,mse  meanAdam    0.336772 [0.317740,0.360809]
+K,mse  rowAdam     0.348138 [0.327240,0.368455]
+K,mse  mixedAdam   0.081984 [0.071791,0.098065]
+K,mse  geometry RMSE minus mixedAdam 0.251392 [0.224363,0.272879]
+K,mse  meanraw RMSE minus mixedAdam 0.341833 [0.316717,0.368726]
+K,mse  meanAdam RMSE minus mixedAdam 0.254787 [0.234884,0.273772]
+K,mse  mixedraw RMSE minus mixedAdam 0.051634 [0.034063,0.070199]
+K,mse  rowAdam RMSE minus mixedAdam 0.266154 [0.238010,0.288543]
+n  LF(actual meanAdam mixedAdam)   JI(...)   K(...)   mse(...)
+3 0.412679 0.447797 0.447057 0.398928 0.447797 0.447057 0.912610 0.932969 0.932280 0.083177 0.108165 0.108980
+4 0.381918 0.416834 0.413118 0.481203 0.536545 0.531703 0.576176 0.646778 0.641582 0.560372 0.472523 0.477201
+5 0.303714 0.382581 0.370604 0.471500 0.553923 0.537134 0.500099 0.583045 0.566044 0.538937 0.421405 0.440147
+6 0.307374 0.397712 0.358002 0.483779 0.592093 0.536262 0.506498 0.630868 0.571865 0.499019 0.340232 0.406624
+7 0.259083 0.413833 0.326183 0.416658 0.572006 0.459079 0.431884 0.648837 0.518548 0.564045 0.297881 0.448877
+8 0.190921 0.432913 0.264581 0.319545 0.604836 0.387002 0.352268 0.691768 0.434680 0.654221 0.232281 0.533755
+9 0.160760 0.452853 0.195075 0.274828 0.599102 0.297383 0.277637 0.742992 0.338784 0.725632 0.174394 0.643194
+10 0.106308 0.475952 0.146271 0.213356 0.622076 0.237047 0.199005 0.771623 0.256248 0.831350 0.141361 0.743278
+meanraw nonfinite estimated ratios in central cell table 0
+meanAdam nonfinite estimated ratios in central cell table 0
+mixedraw nonfinite estimated ratios in central cell table 0
+mixedAdam nonfinite estimated ratios in central cell table 0
+
+ 512 RMSE over cells, conditional on common integration panels
+LF,JI  geometry    0.342529 [0.316582,0.377126]
+LF,JI  R0          0.691118 [0.661734,0.735128]
+LF,JI  meanraw     0.345358 [0.308301,0.414718]
+LF,JI  rowraw      0.257100 [0.235330,0.293285]
+LF,JI  mixedraw    0.228352 [0.209360,0.278762]
+LF,JI  meanAdam    0.212850 [0.179236,0.282119]
+LF,JI  rowAdam     0.282747 [0.264891,0.312504]
+LF,JI  mixedAdam   0.140095 [0.121179,0.202004]
+LF,JI  geometry RMSE minus mixedAdam 0.202435 [0.132969,0.244151]
+LF,JI  meanraw RMSE minus mixedAdam 0.205263 [0.167063,0.232019]
+LF,JI  meanAdam RMSE minus mixedAdam 0.072755 [0.049504,0.089874]
+LF,JI  mixedraw RMSE minus mixedAdam 0.088257 [0.063272,0.107317]
+LF,JI  rowAdam RMSE minus mixedAdam 0.142652 [0.082589,0.179154]
+K,mse  geometry    0.436441 [0.417294,0.468183]
+K,mse  R0          0.466535 [0.435328,0.502765]
+K,mse  meanraw     0.309052 [0.273526,0.349690]
+K,mse  rowraw      0.445233 [0.425552,0.476599]
+K,mse  mixedraw    0.139355 [0.127162,0.180846]
+K,mse  meanAdam    0.233380 [0.196297,0.277388]
+K,mse  rowAdam     0.452997 [0.433608,0.483782]
+K,mse  mixedAdam   0.101686 [0.075670,0.154880]
+K,mse  geometry RMSE minus mixedAdam 0.334755 [0.272999,0.380948]
+K,mse  meanraw RMSE minus mixedAdam 0.207366 [0.170551,0.227760]
+K,mse  meanAdam RMSE minus mixedAdam 0.131694 [0.099483,0.147600]
+K,mse  mixedraw RMSE minus mixedAdam 0.037669 [0.014201,0.067647]
+K,mse  rowAdam RMSE minus mixedAdam 0.351310 [0.290085,0.396784]
+n  LF(actual meanAdam mixedAdam)   JI(...)   K(...)   mse(...)
+3 0.342984 0.447797 0.447596 0.311263 0.447797 0.447596 0.900676 0.932969 0.932782 0.123529 0.108165 0.108386
+4 0.325594 0.416834 0.415820 0.421309 0.536545 0.535224 0.652604 0.646778 0.645360 0.520682 0.472523 0.473799
+5 0.334121 0.382581 0.379253 0.449424 0.553923 0.549258 0.605759 0.583045 0.578321 0.436517 0.421405 0.426613
+6 0.302616 0.397712 0.386010 0.463990 0.592093 0.575632 0.549341 0.630868 0.613483 0.450386 0.340232 0.359787
+7 0.301899 0.413833 0.385403 0.440445 0.572006 0.535397 0.554219 0.648837 0.606621 0.404356 0.297881 0.346807
+8 0.168190 0.432913 0.367462 0.362888 0.604836 0.519921 0.534826 0.691768 0.591500 0.391217 0.232281 0.349975
+9 0.213527 0.452853 0.329308 0.393825 0.599102 0.454238 0.467610 0.742992 0.548877 0.513860 0.174394 0.399745
+10 0.044715 0.475952 0.286366 0.240667 0.622076 0.401052 0.303719 0.771623 0.475873 0.710231 0.141361 0.486827
+meanraw nonfinite estimated ratios in central cell table 0
+meanAdam nonfinite estimated ratios in central cell table 0
+mixedraw nonfinite estimated ratios in central cell table 0
+mixedAdam nonfinite estimated ratios in central cell table 0
+P uses common sqrt of average N,Z expected squared batch gradient. Real Adam sees separate moments,
+varying states, occasional weak coordinates and changing gates. Ratio estimates involve correlated terms.
+Proposed test only, d16 n10 at 128. Keep P fixed and average extra independent label contrasts.
+batches 1 forecasts LF JI K mse [0.14938192 0.24712052 0.27068134 0.734078  ]
+batches 4 forecasts LF JI K mse [0.28962423 0.42064919 0.50540509 0.46128224]
+batches 8 forecasts LF JI K mse [0.35014721 0.49553722 0.60670248 0.3435545 ]
+
+Common-signal intervention 128 updates, equal cells at lengths four and five
+d n source W0_Gcos actual_Rcos same_answer shared_new shared_new_strict Nacc_Narm Nacc_Zarm agrees_hard
+8 4 pure -0.766512 -0.650712 0.949005 0.002317 0.002313 0.246647 0.240869 0.956894
+8 4 additive 0.799102 0.598858 0.976554 0.028397 0.028381 0.250534 0.248718 0.985700
+8 4 model 0.215183 -0.144401 0.963412 0.010354 0.010345 0.246593 0.241667 0.960958
+8 4 both 0.817439 0.609335 0.977953 0.029018 0.029000 0.250700 0.248383 0.991810
+8 4 hard 0.776386 0.531652 0.978407 0.026136 0.026114 0.250353 0.247709 1.000000
+16 4 pure -0.809477 -0.665900 0.931453 0.003285 0.003285 0.255040 0.247598 0.933096
+16 4 additive 0.759968 0.613224 0.970309 0.049399 0.049399 0.261640 0.258972 0.981769
+16 4 model -0.382542 -0.402517 0.937031 0.010890 0.010890 0.255110 0.247593 0.931305
+16 4 both 0.760881 0.609800 0.968630 0.048575 0.048575 0.261472 0.259048 0.985616
+16 4 hard 0.671248 0.442484 0.970084 0.041990 0.041990 0.261747 0.257741 1.000000
+8 5 pure -0.168207 -0.029293 0.961692 0.006293 0.006289 0.192461 0.190591 0.944545
+8 5 additive 0.958163 0.906081 0.989419 0.048780 0.048763 0.197139 0.197529 0.985017
+8 5 model 0.740129 0.464987 0.974899 0.015778 0.015754 0.191201 0.190591 0.947259
+8 5 both 0.960596 0.906490 0.987706 0.046369 0.046345 0.196633 0.196984 0.992338
+8 5 hard 0.947222 0.854161 0.987320 0.041770 0.041742 0.196385 0.196387 1.000000
+16 5 pure -0.259366 -0.071265 0.959523 0.006921 0.006921 0.192263 0.188808 0.920199
+16 5 additive 0.955724 0.918534 0.989624 0.071660 0.071660 0.203570 0.204047 0.988303
+16 5 model 0.266191 0.236552 0.965315 0.015113 0.015113 0.192775 0.189277 0.919555
+16 5 both 0.956608 0.920357 0.990843 0.071782 0.071782 0.203284 0.203729 0.992176
+16 5 hard 0.941313 0.860903 0.989073 0.066786 0.066786 0.202765 0.202615 1.000000
+Rcos additive minus pure > .20 1.113467 [1.083118,1.144844]
+Rcos model minus pure > .20 0.392948 [0.336190,0.451654]
+both minus pure, actual R cosine 1.115788 [1.086664,1.145116]
+both minus pure, shared new 0.044232 [0.037359,0.051620]
+
+Common-signal intervention 512 updates, equal cells at lengths four and five
+d n source W0_Gcos actual_Rcos same_answer shared_new shared_new_strict Nacc_Narm Nacc_Zarm agrees_hard
+8 4 pure -0.766512 -0.235026 0.498520 0.082251 0.082249 0.278889 0.207136 0.469552
+8 4 additive 0.799102 0.653143 0.755920 0.307750 0.307689 0.323798 0.317849 0.771620
+8 4 model 0.215183 -0.300933 0.368796 0.069763 0.069744 0.290870 0.206345 0.464353
+8 4 both 0.817439 0.577209 0.708882 0.312352 0.312230 0.347981 0.331802 0.864614
+8 4 hard 0.776386 0.577141 0.728374 0.310229 0.309974 0.346396 0.321221 1.000000
+16 4 pure -0.809477 -0.165437 0.367336 0.062897 0.062897 0.307826 0.189268 0.389398
+16 4 additive 0.759968 0.637136 0.728832 0.381182 0.381182 0.337843 0.327460 0.758100
+16 4 model -0.382542 -0.203344 0.163561 0.060104 0.060104 0.348966 0.139406 0.353785
+16 4 both 0.760881 0.597446 0.692416 0.420332 0.420332 0.380883 0.337474 0.843779
+16 4 hard 0.671248 0.497993 0.674151 0.381114 0.381114 0.392325 0.314455 1.000000
+8 5 pure -0.168207 -0.035655 0.538807 0.088460 0.088248 0.211173 0.187038 0.406660
+8 5 additive 0.958163 0.928857 0.847022 0.477539 0.477539 0.270750 0.270044 0.765542
+8 5 model 0.740129 0.060141 0.539348 0.131736 0.131417 0.218807 0.187241 0.414898
+8 5 both 0.960596 0.894889 0.859362 0.534498 0.534498 0.285697 0.286379 0.905952
+8 5 hard 0.947222 0.838067 0.850082 0.505160 0.505155 0.284334 0.280001 1.000000
+16 5 pure -0.259366 0.033095 0.507479 0.084721 0.084721 0.224965 0.164494 0.258016
+16 5 additive 0.955724 0.930927 0.851554 0.554646 0.554646 0.273403 0.277259 0.719208
+16 5 model 0.266191 0.047104 0.298364 0.105227 0.105227 0.242020 0.146164 0.257676
+16 5 both 0.956608 0.900815 0.872367 0.665621 0.665621 0.308611 0.303874 0.898470
+16 5 hard 0.941313 0.872673 0.871390 0.642785 0.642785 0.309505 0.301315 1.000000
+shared new additive minus model > .05 0.338572 [0.302772,0.375567]
+strict sensitivity 0.338641 [0.302862,0.375613]
+both minus pure, actual R cosine 0.843346 [0.809773,0.876344]
+both minus pure, shared new 0.403618 [0.369698,0.437195]
+Exploratory n5, predict sign of recurrent displacement dot for individual starts.
+128 positive observations per width [13, 10]
+positive (labels) sign hit 0.410714 [0.303571,0.517857] MAE 0.1901240474118768
+negative (Hermite) sign hit 0.589286 [0.482143,0.696429] MAE 0.9539837169249495
+G.zero sign hit 0.571429 [0.446429,0.696429] MAE 0.2521425513222543
+G.two sign hit 0.642857 [0.535714,0.750000] MAE 0.2519288157980876
+G.last sign hit 0.696429 [0.589286,0.803571] MAE 0.24899800199404534
+G.pair.unadjusted sign hit 0.767857 [0.660714,0.875000] MAE 0.1879497552072177
+G.pair.adam sign hit 0.982143 [0.946429,1.000000] MAE 0.028805714982432278
+1.BC.grad sign hit 0.678571 [0.571429,0.785714] MAE 0.23475340242404977
+512 positive observations per width [11, 18]
+positive (labels) sign hit 0.517857 [0.410714,0.625000] MAE 0.15830557659351308
+negative (Hermite) sign hit 0.482143 [0.375000,0.589286] MAE 0.9936586945762086
+G.zero sign hit 0.607143 [0.500000,0.714286] MAE 0.2438596383988381
+G.two sign hit 0.571429 [0.446429,0.696429] MAE 0.2680818359358948
+G.last sign hit 0.625000 [0.500000,0.750000] MAE 0.28486754675954623
+G.pair.unadjusted sign hit 0.625000 [0.500000,0.750000] MAE 0.23897101262422105
+G.pair.adam sign hit 0.696429 [0.535714,0.839286] MAE 0.1271054591830473
+1.BC.grad sign hit 0.678571 [0.553571,0.803571] MAE 0.2439487708880666
+Pooled causal differences and d16 n10 sensitivity, 512. No outliers removed.
+diff.LF all 0.254206 [0.223157,0.282192] n10 0.044715 [-0.098094,0.172465] d16 n10 -0.079448 [-0.362810,0.148509]
+ d16 n10 positive 24 median 0.09948902279671458 LOO range -0.1253372199532391 0.07764724557633484 largest denominator seed 1670012 share 0.2136903681163422 estimate omitting that seed -0.1113402228955666
+diff.JI all 0.385476 [0.336505,0.427526] n10 0.240667 [0.069170,0.426345] d16 n10 0.193672 [-0.138974,0.551234]
+ d16 n10 positive 25 median 0.208178577476262 LOO range 0.034146771700647845 0.3491391128856173 largest denominator seed 1670012 share 0.2136903681163422 estimate omitting that seed 0.034146771700647845
+q.LF all 0.177023 [0.160666,0.193772] n10 0.031993 [-0.012494,0.069542] d16 n10 0.002881 [-0.075082,0.062792]
+ d16 n10 positive 20 median 0.02415537606392218 LOO range -0.007118420773039247 0.04130605822187254 largest denominator seed 1670022 share 0.0844954881050041 estimate omitting that seed 0.04130605822187254
+q.JI all 0.187202 [0.164570,0.209008] n10 0.021868 [-0.023896,0.069116] d16 n10 -0.003081 [-0.062353,0.059556]
+ d16 n10 positive 17 median 0.05145156438026474 LOO range -0.01613271598529992 0.02034705830929277 largest denominator seed 1670022 share 0.0844954881050041 estimate omitting that seed 0.02034705830929277
+bothq.JI all 0.191788 [0.160972,0.219990] n10 -0.007562 [-0.060186,0.048780] d16 n10 -0.015123 [-0.078814,0.055221]
+ d16 n10 positive 18 median 0.02538534130229632 LOO range -0.02842281255805313 0.011820958958693053 largest denominator seed 1670022 share 0.10165851330390169 estimate omitting that seed 0.011820958958693053
+bothq.LF all 0.184130 [0.158168,0.208948] n10 0.027114 [-0.023485,0.070185] d16 n10 -0.009456 [-0.098409,0.056872]
+ d16 n10 positive 19 median 0.028608953964087365 LOO range -0.015975559303694747 0.037189533802629834 largest denominator seed 1670022 share 0.10165851330390169 estimate omitting that seed 0.037189533802629834
+d16 n10 512.NZ.new 0.699027 [0.654261,0.741423]
+d16 n10 512.NZ.old 0.192028 [0.152806,0.233662]
+d16 n10 512.BC.new 0.146229 [0.112677,0.184660]
+d16 n10 512.BC.old 0.647526 [0.590377,0.702835]
+d16 n10 512.NR.new 0.721616 [0.681627,0.760072]
+d16 n10 512.NA.new 0.570544 [0.522620,0.617210]
+Independent individual-dot verification 128 n=5 1671000 through 1671127
+d 8 positive 75 negative 53 zero 0
+d 16 positive 56 negative 72 zero 0
+d 4 positive 63 negative 65 zero 0
+d8,16 Adam hits 239.0 / 256 0.933594 [0.902344,0.960938] cosine MAE 0.026750 [0.024210,0.029320]
+d8,16 raw hits 197.0 / 256 0.769531 [0.718750,0.816406] cosine MAE 0.166750 [0.151366,0.182513]
+d8,16 R0 hits 160.0 / 256 0.625000 [0.562500,0.683594] cosine MAE 0.237606 [0.216264,0.259671]
+d8,16 positive hits 131.0 / 256 0.511719 [0.445312,0.578125] cosine MAE 0.998927 [0.964587,1.033506]
+d8,16 negative hits 125.0 / 256 0.488281 [0.421875,0.554688] cosine MAE 1.001073 [0.966494,1.035413]
+d8,16 other hits 141.0 / 256 0.550781 [0.484375,0.617188] cosine MAE 0.273615 [0.245799,0.302534]
+d8,16 Adam minus raw 0.164062 [0.117188,0.214844]
+d4 Adam hits 122.0 / 128 0.953125 [0.914062,0.984375] cosine MAE 0.043746 [0.037260,0.050603]
+d4 raw hits 104.0 / 128 0.812500 [0.742188,0.875000] cosine MAE 0.217830 [0.188196,0.249036]
+d4 R0 hits 82.0 / 128 0.640625 [0.554688,0.718750] cosine MAE 0.411828 [0.361522,0.464572]
+d4 positive hits 63.0 / 128 0.492188 [0.406250,0.578125] cosine MAE 0.992547 [0.919568,1.062837]
+d4 negative hits 65.0 / 128 0.507812 [0.421875,0.593750] cosine MAE 1.007453 [0.937163,1.080432]
+d4 other hits 66.0 / 128 0.515625 [0.429688,0.601562] cosine MAE 0.493990 [0.431723,0.558955]
+d4 Adam minus raw 0.140625 [0.062500,0.218750]
+Post hoc controls at 128 d8 and d16
+sign sign 0.882812 [0.843750,0.919922] cosine MAE 0.072057 [0.065044,0.079322] Adam minus control 0.050781 [0.013672,0.087891]
+signed-root sign 0.855469 [0.812500,0.894531] cosine MAE 0.093654 [0.084591,0.102941] Adam minus control 0.078125 [0.039062,0.117188]
+common-v sign 0.917969 [0.882812,0.949219] cosine MAE 0.061944 [0.055894,0.068101] Adam minus control 0.015625 [-0.015625,0.046875]
+scalar-variance sign 0.867188 [0.824219,0.906250] cosine MAE 0.081988 [0.073619,0.090710] Adam minus control 0.066406 [0.031250,0.101562]
+Independent individual-dot verification 512 n=5 1671000 through 1671127
+d 8 positive 78 negative 50 zero 0
+d 16 positive 77 negative 51 zero 0
+d 4 positive 68 negative 60 zero 0
+d8,16 Adam hits 187.0 / 256 0.730469 [0.675781,0.781250] cosine MAE 0.144160 [0.129230,0.159945]
+d8,16 raw hits 157.0 / 256 0.613281 [0.558594,0.667969] cosine MAE 0.246232 [0.225718,0.267581]
+d8,16 R0 hits 136.0 / 256 0.531250 [0.472656,0.589844] cosine MAE 0.268015 [0.244876,0.291984]
+d8,16 positive hits 155.0 / 256 0.605469 [0.546875,0.664062] cosine MAE 0.944239 [0.919447,0.968682]
+d8,16 negative hits 101.0 / 256 0.394531 [0.335938,0.453125] cosine MAE 1.055761 [1.031318,1.080553]
+d8,16 other hits 129.0 / 256 0.503906 [0.441406,0.566406] cosine MAE 0.259816 [0.233890,0.286396]
+d8,16 Adam minus raw 0.117188 [0.062500,0.171875]
+d4 Adam hits 97.0 / 128 0.757812 [0.679688,0.828125] cosine MAE 0.202243 [0.175415,0.231213]
+d4 raw hits 97.0 / 128 0.757812 [0.679688,0.828125] cosine MAE 0.265910 [0.231677,0.301376]
+d4 R0 hits 83.0 / 128 0.648438 [0.562500,0.726758] cosine MAE 0.433242 [0.379950,0.489736]
+d4 positive hits 68.0 / 128 0.531250 [0.445312,0.617188] cosine MAE 0.947637 [0.880979,1.013498]
+d4 negative hits 60.0 / 128 0.468750 [0.382812,0.554688] cosine MAE 1.052363 [0.986502,1.119021]
+d4 other hits 63.0 / 128 0.492188 [0.406250,0.578125] cosine MAE 0.471993 [0.414801,0.533206]
+d4 Adam minus raw 0.000000 [-0.078125,0.078125]
+Post hoc controls at 512 d8 and d16
+sign sign 0.714844 [0.662109,0.767578] cosine MAE 0.127957 [0.115710,0.140770] Adam minus control 0.015625 [-0.021484,0.052734]
+signed-root sign 0.683594 [0.628906,0.738281] cosine MAE 0.179891 [0.162675,0.198246] Adam minus control 0.046875 [0.003906,0.093750]
+common-v sign 0.753906 [0.699219,0.804688] cosine MAE 0.120220 [0.108789,0.132321] Adam minus control -0.023438 [-0.054688,0.007812]
+scalar-variance sign 0.687500 [0.632812,0.742188] cosine MAE 0.169914 [0.153468,0.187702] Adam minus control 0.042969 [0.003906,0.082031]

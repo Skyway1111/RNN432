@@ -2,7 +2,7 @@
 from time import monotonic
 
 from check import arc, multiplier, stock_init
-from recipe import BASE, DEV, END, THRESHOLDS, digest, initial, np, th
+from recipe import BASE, DEV, END, HERE, THRESHOLDS, digest, initial, np, th
 
 
 class Stock:
@@ -104,9 +104,22 @@ def local(Chain, seeds):
           "local errors SHA256", digest(errs), "terminal state SHA256", digest(tr.state()))
     print("overall primary", errs.max(0), "excursions", (errs[:,:4]>=THRESHOLDS).sum(0))
     print("exploratory matched, CPU, CUDA no-TF32 maxima", np.max(controls, axis=(0,2)))
-    assert np.all(errs[:,[0,1,3]] < THRESHOLDS[[0,1,3]])
-    assert np.median(errs[:,4]) < 1e-4 and errs[:,4].max() < .03
-    return np.all(errs[:,2] < THRESHOLDS[2])
+    passed = [*np.all(errs[:,:4] < THRESHOLDS, axis=0), np.median(errs[:,4]) < 1e-4,
+              errs[:,4].max() < .03]
+    print("registered W m v CE median-grad max-grad", np.array(passed))
+    controls = np.stack(controls)
+    assert not controls[:,0,:,1:3].any(), "same gradients must give identical m,v"
+    raw = dict(errors=np.stack(errors), controls=controls, seeds=seeds,
+               t=np.array([0,1,16383,16384,65536,524288,END-1]))
+    path = HERE / 'development.npz'
+    if path.exists():
+        with np.load(path) as z:
+            for key, data in raw.items():
+                assert np.array_equal(z[key], data), key
+        print("development replay exact")
+    else:
+        np.savez(path, **raw)
+    return all(passed)
 
 
 def validate(Chain, stock_x, full):
@@ -133,4 +146,4 @@ def validate(Chain, stock_x, full):
     print("bounds by test", results)
     assert all(results[:3])
     if not all(results):
-        print("REFUTED absolute second-moment bound, retained all seeds")
+        print("REFUTED joint numerical prediction, retained all seeds")

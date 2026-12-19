@@ -2,9 +2,8 @@
 from functools import cache
 import resource
 import sys
-from time import monotonic
 
-from recipe import BASE, CACHE, DEV, END, HERE, STEPS, cohorts, digest, initial, np, rates, th
+from recipe import BASE, DEV, END, HERE, np, rates, th
 
 
 @cache
@@ -49,10 +48,10 @@ class Chain:
             assert min(seeds) >= DEV and max(seeds) < DEV+10000
         self.w = th.nn.Parameter(th.zeros(n, 432, device='cuda'))
         self.t = th.zeros(1, dtype=th.long, device='cuda')
-        self.lr = th.zeros(1, device='cuda')
+        self.lr = th.zeros((), device='cuda')
         self.rates = th.tensor(rates(warm), device='cuda')
         self.loss = th.empty((n if measure else 0, 1024), device='cuda')
-        self.opt = th.optim.AdamW([self.w], lr=self.lr, weight_decay=.001, fused=True, capturable=True)
+        self.opt = th.optim.AdamW([self.w], lr=self.lr, weight_decay=.001, foreach=True, capturable=True)
         assert self.opt.defaults['betas'] == (.9,.999) and self.opt.defaults['eps'] == 1e-8
         stream = th.cuda.Stream()
         stream.wait_stream(th.cuda.current_stream())
@@ -67,7 +66,7 @@ class Chain:
         self.opt_state = self.opt.state[self.w]
 
     def step(self):
-        self.lr.copy_(self.rates.gather(0, self.t))
+        self.lr.copy_(self.rates.gather(0, self.t).squeeze())
         self.x = draw(self.seeds, self.t)
         target = self.x.reshape(-1,10).argsort(-1)[:, -2].contiguous()
         tmp = th.empty((self.n,64,27,16), device='cuda')
@@ -116,9 +115,12 @@ def main():
         test_draw()
         from development import validate
         validate(Chain, stock_x, full=sys.argv[1] == 'dev')
+        if sys.argv[1] == "smoke":
+            from acquire import smoke
+            smoke(Chain, stock_x)
     else:
         from acquire import train
-        train(Chain, *sys.argv[1:])
+        train(Chain, stock_x, *sys.argv[1:])
     th.cuda.synchronize()
     print("peak CUDA reserved MiB", th.cuda.max_memory_reserved()/2**20,
           "peak RSS MiB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)

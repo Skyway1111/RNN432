@@ -22,6 +22,7 @@ else
     smoke|dev) file=study ;;
     score) file=score ;;
     complete) file=complete ;;
+    probe|probecheck) file=probe ;;
     *) file=panel ;;
   esac
   meter "$1" "$SCIENCE" -u "$DR/$file.py" "$@"

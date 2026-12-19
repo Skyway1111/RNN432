@@ -110,7 +110,7 @@ def lock(g,i):
         print('gradient check abs',np.max(abs(y-fd)))
     return dict(estimate=dz,g0=g0,scores=scores,pred=pred,resid=resid,corr=corr,levels=levels)
 
-def test(g,i,a,repeat):
+def test(g,i,a,repeat,balanced=False):
     from live import train
     w=raw(g)[0][i,0].astype(float)
     d,n=sz(g)
@@ -119,6 +119,11 @@ def test(g,i,a,repeat):
     batch=inputs(g,i,stream,1)[0].astype(float)
     noise=rng(key(g,i,2)).standard_normal(d*d)
     moves,postpred,resid,corr=forks(step[0],gradient,a['scores'][i],noise,d)
+    if balanced:
+        from balance import equalize
+        moves,resid,angles=equalize(w,batch,d,step[0],gradient,moves,forwardloss)
+        rr=slice(d,d+d*d)
+        postpred=(moves[::2,rr]-moves[1::2,rr])@a['scores'][i].T
     seed=(5208800+i if g==6 else 5209450+i) if repeat else key(g,i,4)
     x=rng(seed).standard_normal((4096,n-1))
     p=Prefix(w,x,d)
@@ -128,8 +133,10 @@ def test(g,i,a,repeat):
     b=np.array([binary(m,p) for m in models[2:]]).reshape(len(NAMES),2)
     ce=np.array([forwardloss(w+m,batch,d) for m in moves]).reshape(len(NAMES),2)
     post=np.concatenate([scores[:,:,:2],b[:,:,None],ce[:,:,None]],axis=-1)
-    return dict(post=post,vals=scores,native=vals[0],delta=step[0],resid=resid,corr=corr,
+    records=dict(post=post,vals=scores,native=vals[0],delta=step[0],resid=resid,corr=corr,
                 checks=checks,postpred=postpred)
+    if balanced: records.update(angles=angles)
+    return records
 
 def filename(g,kind):
     return (HOME if g==6 else TMP)/f'steer{g}{kind}.npz'
@@ -139,7 +146,7 @@ def run(kind,g,m):
     records=[]
     if kind!='lock': a=dict(np.load(filename(g,'lock')))
     for i in range(m):
-        v=lock(g,i) if kind=='lock' else test(g,i,a,kind=='repeat')
+        v=lock(g,i) if kind=='lock' else test(g,i,a,'repeat' in kind,'balance' in kind)
         records.append(v)
         if i==0 or (i+1)%16==0: print('steer',kind,i+1,round(time.monotonic()-start,3))
     save(filename(g,kind),ids=raw(g)[1][:m],**{k:np.stack([q[k] for q in records]) for k in v})
@@ -147,11 +154,12 @@ def run(kind,g,m):
 def report(g,kind):
     a=dict(np.load(filename(g,'lock')))
     z=dict(np.load(filename(g,kind)))
-    B=boot(len(z['ids']),5209970+int(kind=='repeat'))
+    B=boot(len(z['ids']),5209970+int('repeat' in kind))
     dz=z['post'][:, :, 0]-z['post'][:, :, 1]
     print('Exploratory separation',kind,g,'n',len(z['ids']),'ids',z['ids'][[0,-1]])
     print('Matched max residuals',z['resid'].max(0),'projected score gradient cosines')
     print(a['corr'][:,:3,:3].mean(0))
+    if 'angles' in z: print('mean alignment after CE match vs original direction',fmt(np.cos(z['angles']).mean(0)))
     for j,name in enumerate(NAMES):
         pred=a['pred'][:,j]
         x=dz[:,j]

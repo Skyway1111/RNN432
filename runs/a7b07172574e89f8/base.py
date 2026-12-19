@@ -16,6 +16,7 @@ PIN = 'd28aa4debf318056f5026a8d148f140c33fb5b30'
 PRIOR = 'runs/483ecaee66453f1f/'
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT/'.cache'
+PILOT = CACHE/'pilot'
 REF = CACHE/PIN
 A,B,C,K,L,J,D,E = range(8)
 START, WARM = 1536, 16384

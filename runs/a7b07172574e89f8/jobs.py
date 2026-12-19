@@ -88,4 +88,6 @@ if __name__=='__main__':
         save(ROOT/(action+'.npz'),combine(action,base,sys.argv[3:]))
     else:
         lo,end=map(int,sys.argv[2:4])
-        save(CACHE/f'{action}{lo}.npz',collect(base,action,lo,end))
+        out=PILOT if pilot else CACHE
+        out.mkdir(exist_ok=True)
+        save(out/f'{action}{lo}.npz',collect(base,action,lo,end))

@@ -122,7 +122,7 @@ def collect_forks(base,z,action,lo,end):
 def datasets(pilot=False):
     if pilot:
         from jobs import dev
-        return dev(),cat([load(CACHE/f'observe{i}.npz') for i in (0,2)])
+        return dev(),load(PILOT/'observe0.npz')
     return load(ROOT/'screen.npz'),load(ROOT/'observe.npz')
 
 if __name__=='__main__':
@@ -135,5 +135,5 @@ if __name__=='__main__':
         save(ROOT/(action+'.npz'),data)
     else:
         lo,end=map(int,sys.argv[2:4])
-        dest=CACHE/f'{action}{lo}.npz'
+        dest=(PILOT if pilot else CACHE)/f'{action}{lo}.npz'
         save(dest,collect_forks(base,z,action,lo,end))

@@ -1,6 +1,7 @@
 """Development-only end-to-end check before freezing timed runs."""
 import archive
 import base
+import dose
 import forecast
 import geometry
 import replay
@@ -28,6 +29,8 @@ def check(seed):
     main = step("exchange", velocity.trial(seed, *args, spec))
     other = step("exchange2", velocity.trial(seed, *args, spec, independent=True))
     step("exchangeScore", velocity.scores(*args, spec, main, other))
+    w = step("dose", dict(weights=dose.run(seed, cut, masks)))
+    step("doseScore", dict(values=dose.score(w["weights"], pred)))
     base.log("pilot archive fingerprint", base.digest(archive.compact(seed)))
     replay.replay(seed)
     verify.check_local(seed)

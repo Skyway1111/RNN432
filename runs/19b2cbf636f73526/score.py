@@ -12,7 +12,8 @@ from train import ARMS, FACTORS, LIMITS, REPEAT
 
 TIMES = (0, 1, 2, 4, 8, 16, 32, 64, 128, 256)
 EFFECTS = ("alpha", "ceZ", "accN", "accZ", "kl", "chg", "fixed", "damaged", "wrong",
-           "norm2", "dot0", "proj", "toOld", "toOldWrong", "stable", "stableBack", "wrongBoth")
+           "norm2", "dot0", "proj", "toOld", "toOldWrong", "stable", "stableBack", "wrongBoth",
+           "stableWrong", "stableWrongBack", "initialWrong", "drift", "stockDrift")
 ARMSET = ARMS + tuple("r"+a for a in REPEAT)
 PREDICT = ("pop", "hold", "independent", "baseH", "baseK", "givenH", "givenK",
            "givenPop", "givenHold", "releaseH", "releaseK")
@@ -156,7 +157,9 @@ def effect(base, v, d, y, proj, old, initial):
     return [*base.effect(v), (ok & ~was).mean(), (~ok & was).mean(),
             ((c != base.c) & ~was).mean(), square(d), d @ y, (proj*(v-base.u)).sum(),
             (initial & back).mean(), (initial & back & (old != z)).mean(),
-            stable.mean(), (stable & back).mean(), (~ok & ~was & (c != base.c)).mean()]
+            stable.mean(), (stable & back).mean(), (~ok & ~was & (c != base.c)).mean(),
+            (stable & (old != z)).mean(), (stable & back & (old != z)).mean(),
+            (initial & (old != z)).mean(), (old != c).mean(), (old != base.c).mean()]
 
 
 def pair_stats(b, w, ub, uw):

@@ -14,6 +14,7 @@ bash "$D/build.sh"
 case "${1:-audit}" in
   summary)
     study_python report --primary
+    exit
     ;;
   audit)
     study_python check
@@ -22,20 +23,13 @@ case "${1:-audit}" in
     study_python paired check
     study_python paired replay
     study_python rival replay
-    study_python verify
-    study_python report
-    study_python acute
-    study_python crossing report
-    study_python paired_report
-    study_python stock report
-    study_python choice_check report
-    study_python rival report
     ;;
   recount)
     study_python score 0 1 verify
     study_python score 1 160 verify
     study_python report
     study_python paired_report
+    exit
     ;;
   full)
     study_python check
@@ -67,15 +61,17 @@ case "${1:-audit}" in
     study_python rival 0 1
     study_python rival 1 128
     study_python rival merge
-    study_python verify
-    study_python report
-    study_python acute
-    study_python crossing report
-    study_python paired_report
-    study_python stock report
-    study_python choice_check report
-    study_python rival report
     ;;
   *) echo "usage: bash $D/run.sh {summary|audit|recount|full}" >&2; exit 2;;
 esac
+study_python verify
+study_python verify_pairs
+study_python report
+study_python separation
+study_python acute
+study_python crossing report
+study_python paired_report
+study_python stock report
+study_python choice_check report
+study_python rival report
 

@@ -44,6 +44,7 @@
 | [noise](findings/noise.md) | W_hh is the fragile matrix: N(0, 0.002²) noise costs 2–11 points of accuracy, while W_hi and W_oh shrug it off. |
 | [orderings](findings/orderings.md) | At typical magnitudes the example model is exactly right on 3,627,397 of 3,628,800 orderings; nearly all its error comes from magnitudes. |
 | [orders](findings/orders.md) | Pairwise signals align negatively at four inputs and positively at five. Three-input signals still oppose each other at ten. |
+| [overlap](findings/overlap.md) | Two boundaries and their fluctuations predicted the next 4,096 updates of all ten weights after the comparison formed. |
 | [paths](findings/paths.md) | Changing the recurrent matrix’s teacher reversed the 32-weight model’s preference in 82.4% of paired trials at update 1,024. |
 | [pulse](findings/pulse.md) | After one batch changed, a forecast got 90.8% of recurrent weight directions right over the next 15 updates in the 432-weight model. |
 | [records](findings/records.md) | In every 432-weight model the first new record promotes the old leader. A second high input adds little to its lead over the old runner-up. |

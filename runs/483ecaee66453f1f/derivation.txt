@@ -1,0 +1,201 @@
+Why a sign need not last
+
+The two-input runner-up is the smaller input. Let a be the input vector,
+R the two-by-two recurrence and d the second readout row minus the first.
+The model has no bias. At 1536 let k maximize |a|, j the other, p=sign(a_k).
+Define X=p x, Y=p y, A=p a_j, B=p a_k, D=p d_j, E=p d_k and
+
+    L=Rjj, J=Rjk, C=Rkj, K=Rkk, r=[A X]+, s=[B X]+,
+    u=[A Y+L r+J s]+, v=[B Y+C r+K s]+, z=D u+E v.
+
+The actual logit difference is p z. In oriented coordinates the loss is
+softplus(sign(Y-X) z), with dL/dz = e = sigmoid(z)−1[Y<X]. The two
+readout rows have opposite loss gradients and identical Adam second
+moments. Store row 1's oriented m and v for each column, double its
+gradient-induced displacement in D,E and decay the contrast once.
+This reduction is exact over the reals. It does not impose bitwise
+agreement between FP64 implementations over a long training trajectory.
+
+Write h=e E 1[v>0] X 1[A X>0] and
+a0=e D 1[u>0](Y+L X 1[A X>0]). Batch averages obey
+
+    gA = a0 + C h,    gC = A h.
+
+If A,B>0 then h=gK/B for the actual batch. The same examples train K
+and couple A,C. For A=−a<0<B the first-state paths are disjoint. On
+X<0 write X=−U. The strong unit is open when Y>−C a U/B. If C a≤B,
+then Y>X on this event. With E<0, h is now nonnegative. Near zero and
+at large V=−BE, integrating over Y on the active side gives
+
+    H = E h ≈ log(2)/(2π B).
+
+Indeed set q=V(Y+C a U/B)>0. As a→0, C a/B→0, V→∞, the density at
+the boundary tends to φ(0), u tends to zero for fixed L,D, and
+∫σ(−q)dq=log(2) over q>0. The sign statement is exact. The size
+estimate does not apply to arbitrary states far from that boundary.
+
+One-step rejection under ordinary learning
+
+Let A approach zero from below, D<0, J<0 and V large. For fixed X>0
+the weak output closes as A→0. For X<0 the strong output dominates
+confidence on Y>0, where a0 tends to zero. On Y<0 put q=−Y/U>0.
+The weak unit opens for q>−L and e tends to sign(1−q)/2. Hence
+
+    E a0 ≈ −D Q(L),
+    Q(L) = ∫_{max(0,−L)}^∞ sign(1−q) (q+L)/(1+q²)^(3/2) dq / (4√(2π)).
+
+A primitive without the sign factor is (Lq−1)/√(1+q²). Multiplying
+Q by 4√(2π) gives −√(1+L²)−L when L≤−1, √(1+L²)−√2+(√2−1)L when
+−1<L<0, and (√2−1)(L−1) otherwise. This limit is negative for L<1.
+Its order is |D| while the reciprocal drive is of order |C|/B.
+With a tiny input and an unfavorable readout, a large step back to
+positive A can therefore dominate the reciprocal gradient. Test the
+next A with the first event's m,v and −D Q+C H. That local check uses
+the event state. All native probability forecasts start before it.
+
+A balance law for the approach
+
+Write β=.9, α=.1, η for the effective Adam rate and γ=1−.001η.
+After the cut the first-moment correction rounds to 1. Denote by
+d_i the current bias-corrected denominator including ε. Primes mean
+the next state. Let ρ=βη/(γ−β) evaluated at the current clock,
+
+    P=A mA−C mC,  Q'=mA'²/dA'−mC'²/dC',
+    U=dA A²−dC C²−2ρP.
+
+The shared h implies A gA−C gC=A a0 exactly. Thus
+P'=γ(βP+α A a0)−η Q'. Expanding the two weight squares gives
+
+    U'−U = (γ²−1)U
+         + γ²[A²(dA'−dA)−C²(dC'−dC)]
+         + (2γ²ρ−2γβ(η+ρ'))P
+         − 2γα(η+ρ') A a0
+         + η(η+2ρ') Q'.
+
+With fixed clock the P term vanishes. The sign of h by itself cannot
+explain a secular drift. The negative part of the last term comes
+from squared C momentum, which may be large even if C is near zero.
+This is an accounting identity along the trajectory. Its causal test
+delays C only in gA, by eight updates while A,B>0. The local change to
+A a0 in that formula is then (C_old−C) gC. The frozen-trajectory sum
+of its signed contribution predicts direction only. Controls transfer
+the identical raw perturbation to other sites, reflect it, preserve
+its average in time blocks or destroy its phase.
+
+The masked instability
+
+For A=−a<0 remove a0 from gA. Freeze dA,dC and the clock and use H
+for h. The growing coordinate and its velocity are
+
+    s=a√dA+C√dC,  q=mA/√dA−mC/√dC,
+    q'=β q+α H s/√(dA dC),   s'=γ s+η q'.
+
+The two eigenvalues have product βγ and sum γ+β+αηH/√(dA dC).
+With λ the larger root, s+ηβ q/(λ−β) is the left mode. Replacing A
+by A−δ before the update, its initial sign turns positive at
+
+    δ* = A − C √(dC/dA) − ηβ/(λ−β) [mA/dA − mC/√(dA dC)].
+
+Also require δ>A to enter the negative side immediately. This is an
+approximate separatrix, not a theorem of persistence. Noise, leaving
+that side early, later movement in d, changes in D or the mask ending
+can all break the prediction. In particular C and its stored momentum
+enter as different terms. Their roles can be exchanged separately.
+
+Finding two windows before seeing either outcome
+
+For common positive input weights let r0=−K−CA/B. For X>0 the strong
+gate opens at Y=r0 X. With JB<−3A near the cut and limited overlap
+of the weak gate, the dominant estimate is
+
+    E h ≈ −E [1/√2−r0/√(1+r0²)]+ / √(8π)
+          − log(2) / [2π B(1+r0²)].
+
+The first piece integrates X on the active wrong-label wedge, exactly
+for this gate. The second integrates the soft confidence layer under
+the same change of variable as H with ∫ X φ(X) φ(r0 X) dX on X>0.
+On the silent-first-state half the leading term in E a0 is
+D π²/(24√(2π) V²), using ∫ q σ(−q)dq=π²/12 over the positive axis.
+Propagate A,C,K with these two scalars for 1..24 predicted updates.
+The selector holds the other coefficients fixed. It requires opposite
+predicted C signs, proximity in A, separation in δ* and a check against
+pure input inertia. Give δ 36% of the way from the larger of both A's
+and the reinforcing threshold toward the opposing threshold. Either
+time order was independently assigned in advance. The map in window.h
+is evaluated on successive genuine pre-states and stops before any
+batch after selection. No condition uses actual later C signs.
+
+Stochastic forecasts
+
+On a constant-sign half-plane X=σ R cos θ, Y=R sin θ, R is Rayleigh.
+Split at the label and both final gate roots. Within a sector every
+gradient is a fixed linear function of the same vector Z=(|X|,Y)e.
+The coefficient matrix includes direct and recurrent uses of the same
+input. If z=R b and label sign c=sign(Y−X), then e=c sigmoid(c R b).
+Tabulate the Rayleigh averages of R sigmoid(−R|b|), R² sigmoid(−R|b|)
+and R² sigmoid²(−R|b|) with 96-point radial integration. Use the
+complement identities for the opposite margin. Split the angle near
+the short confidence layer and integrate with four-point Gaussian
+quadrature. The refined check subdivides further.
+
+For sector i let p_i be its mass, u_i=E[1_i Z], S_i=E[1_i ZZᵀ].
+Generate mutually independent scalar normals a_i and normal two-vectors
+b_i. Set L_i L_iᵀ=S_i−u_i u_iᵀ/p_i. A Gaussian draw of the batch
+average contribution of this sector is
+
+    u_i + (u_i a_i/√p_i + L_i b_i − u_i Σ_j √p_j a_j)/√1024.
+
+Omit zero-mass intervals. This matches the multinomial count covariance
+between sectors and the within-sector covariance. Apply each sector's
+coefficient matrix and sum. Pass the resulting 8 gradients to ordinary
+Adam, with one shared draw for all coordinates. A deterministic rival
+feeds the population mean to m and the raw second moment of the batch
+gradient to v. Neither forecast uses future training inputs. Gaussian
+draws can have impossible signs on a rare gate, unlike the simulated
+iid batches used in the higher-cost four-trajectory MC comparison.
+Only the actual learner uses real independent batches for the scores.
+
+Intervention accounting
+
+R and O name forecast windows, never a post hoc sort of the realized
+feedback. In the calendar test, each intervention uses the same raw
+input shift δ and 128 local path deletions, followed by full native
+learning. The first-crossing rival F can act only at T1≤15872. At a
+common deadline, no action yet means the untreated state. Also compare
+the eligible cases at equal follow-up. In the relative test, each start
+uses fresh batches shared across both times after the kick. Hence the
+first h extra untreated batches cannot masquerade as different teaching
+samples. Roles and the two clocks are retained. The remaining weight
+configuration and optimizer memory can be interchanged in small pieces.
+
+The C tape changes the gA multiplier only for 16 updates. Use h=gC/A
+for A≠0 from the recipient. Its forward model and all other derivatives
+are evaluated on its own states. Replay the extra gradient displacements
+as signed L or K edits in the shams. Other exchanges swap only the named
+state coordinates before the kick. Stopping gC does not erase mC.
+
+Equal pathway suppression need not cost equal raw gradient energy.
+Let b_i be the current own term in arm i. In the balanced experiments
+the raw gradient edits have A component −b_i and, on the arm with the
+smaller |b_i|, another component ±√|b_1²−b_2²| on B or K. This gives
+equal Euclidean norm before each Adam update and couples the arms. The
+single-coordinate minimum restricts both to min(|b_1|,|b_2|), in their
+own cancellation directions. The replay tests supply exactly the same
+signed raw correction sequence to both arms. A gradient that cancels
+the local pressure in the donor may force an entirely new excursion in
+the recipient, so onset persistence and eventual bilateral behavior
+are different outcomes. The tapes and balanced interventions are causal
+diagnostics requiring a paired trajectory, not standalone training rules.
+
+Scoring
+
+For X=±1 the final gate roots and the label cut partition Y. On each
+piece the contrast is affine and contributes at most one more root.
+Compute slopes from the exact dyadic FP64 weights with integer
+arithmetic. Integrate intervals (l,r) by [atan r−atan l]/(2π).
+Support is determined by open rational intervals, not a minimum mass.
+Pairwise intersections distinguish reversing a strict choice, resolving
+or creating a tie, and changing an answer under each fixed tie rule.
+Y=1 when each class wins strictly on positive Gaussian mass. This alone
+does not imply high accuracy. Y=1 requires the two classes to each own
+an open interval but the two intervals need not have comparable size.

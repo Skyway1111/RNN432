@@ -106,3 +106,40 @@ the saved measurements. Use `--check` for the 288 exchanges, `--replay 0` for
 one complete set of short paired trajectories or `--long 0` for the first
 ordinary and opposed learning-rate pair. Ledger entries #1293, #1306, #1434,
 #1617, #1866, #1901 and #1932 contain the designs, controls and tests.
+
+## Does the largest delayed signal deserve special protection?
+
+[Matched edits](../../experiments/matched_edits.py) · [Results](../../results/experiments/matched_edits.txt) · [Paired counts](../../results/experiments/matched_edits.npz)
+
+An earlier comparison (#1764, #1823) found large damage from editing the edge
+carrying the largest delayed pulse signal. Its sender was also more active.
+The follow-up (#1896, #1945) used fresh edits on 144 previously studied final
+models, seeds 2160048–2160191. The receiver has the best positive pulse fit.
+Rank its 15 other senders by RMS contribution after one to eight zeros.
+Let $s_k$ be the RMS activation of sender $k$ over nine prefixes of 4,096 iid rows.
+
+Edit one edge at a time in both directions. Measure how often correctness
+changes, averaging the two signs over the same 524,288 independent inputs.
+Compare the top sender $j$ with the bottom seven, pooling over models.
+
+| Edit to the coefficient from sender k | Top / weak | 95% interval |
+|---|---:|---:|
+| Same magnitude for all, ±.05 $a_c/s_j$ | 1.727 | [1.604, 1.862] |
+| Same RMS threshold shift, ±.01 $a_c/s_k$ | .984 | [.959, 1.010] |
+| Same RMS threshold shift, ±.05 $a_c/s_k$ | .992 | [.967, 1.018] |
+
+This matches the direct shift on original states. Subsequent recurrent effects
+can differ. At .05, pulse strength orders pairs of senders correctly 50% of the
+time. Weighting standardized activity by input density at the threshold gives
+78%. Propagating the perturbation through the gates gives 84%, close to 83%
+from weighting by the probability of opening alone.
+
+For **signed accuracy change**, [rank refinement](../angles/integration.md)
+uses the same grid before and after each edit. At .9, 1.8, 3.6 and 7.2 million
+operations per side, its reference-corrected MSE is .275, .201, .189 and .192 of
+paired iid at .01, and .567, .325, .268 and .268 at .05. Design examples are
+separate from estimation work. At .05 and the largest budget it orders mean
+accuracy losses correctly for 90.6% of pairs. These are arithmetic comparisons.
+
+Run `python -m experiments.matched_edits` to score, `--check` to rebuild every
+design or `--replay 48` for all 91 models at the first index, including references.

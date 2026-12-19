@@ -115,6 +115,31 @@ def reversal_stats(hidden,linear,panel,k,wi=None):
     return stats
 
 
+def control_check(net,weights,scores,arms,fields,n,panel):
+    x,y = panel[0],panel[3]
+    worst = np.zeros(3)
+    checks = 0
+    for arm in arms:
+        if arm in ('N','K'):
+            continue
+        t = 6144 if arm.startswith('N') else {'P':8192,'U':65536}.get(arm,4096)
+        size = 8192 if t==6144 else 32768
+        j = TIMES.searchsorted(t)
+        for i,row in enumerate(weights[arm][:n,j]):
+            states,output,_ = native(net,row)
+            z = output(states(x[:size]))
+            value,label = z.max(1)
+            hits = (label==y[:size]).double().mean().item()
+            ties = ((z==value[:,None]).sum(1)>1).double().mean().item()
+            ce = th.nn.functional.cross_entropy(z,y[:size]).item()
+            ref = scores[0,i,arms.index(arm),j,[fields.index(f) for f in ('acc','tie','ce')]]
+            err = np.abs(ref-[hits,ties,ce])
+            assert err[0]==err[1]==0 and err[2]<1e-9*(1+abs(ce)),(i,arm,t,ref,err)
+            worst = np.maximum(worst,err)
+            checks += 1
+    print('Independent native control checkpoints',checks,'max error acc tie CE',worst)
+
+
 def floor_check(net,weights,x,y):
     """Held-out FP32 rows where the logit norm floor weakens the C/D intervention."""
     x = x.float()
@@ -152,6 +177,8 @@ def audit(path,ncheck):
         seed = TEST+10*repeat
         profiles = ordinary(seed)
         q7,q9 = corners(seed+1,7),corners(seed+2,9)
+        if repeat==0:
+            control_check(net,weights,scores,arms,fields,ncheck,profiles)
         for i in range(ncheck):
             for arm in 'NK':
                 for step in [4096,8192]:

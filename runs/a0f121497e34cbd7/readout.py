@@ -6,7 +6,7 @@ import sys
 if __name__=='__main__':
     root = Path(__file__).resolve().parent
     for module in ('report','report repeat','growth','acute','credit','recovery','compensate','rescue',
-                   'dose','audit_repair','nullspace','omitted','filter','interval','future_report','window'):
+                   'dose','audit_repair','nullspace','omitted','filter','interval','future_report','forecast','window'):
         name,*opts = module.split()
         script = str(root/(name+'.py'))
         sys.argv = [script,*(opts or ['report'])]

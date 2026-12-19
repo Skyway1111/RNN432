@@ -37,6 +37,7 @@ active() {
     cpu credit check
     cpu credit main
     cpu credit repeat
+    cpu forecast main
     repair 65536
 }
 repair() {

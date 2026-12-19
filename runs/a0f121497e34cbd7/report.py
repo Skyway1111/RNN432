@@ -36,7 +36,7 @@ def show(name,v,lo=None,hi=None):
         prefix = 'PASS' if ok else 'MISS'
         goal = (f' > {lo}' if lo is not None else '')+(f' < {hi}' if hi is not None else '')
     missing = (~np.isfinite(v[1:])).sum()
-    bounds = f'undefined in {missing} resamples' if missing else f'{a: .7f},{b: .7f}'
+    bounds = f'undefined in {missing} of {len(v)-1} resamples' if missing else f'{a: .7f},{b: .7f}'
     print(f'{prefix} {name:<52} {p: .7f} [{bounds}]{goal}')
 
 

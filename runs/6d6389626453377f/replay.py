@@ -6,7 +6,7 @@ import time
 from collect import *
 from route import collect_route,compile_route,route
 from pack import pack
-from independent import repeat,collect_alternate,scale
+from independent import repeat,scale
 
 
 def local_checks(z,data):
@@ -127,8 +127,6 @@ def reproduce(root):
     for name,n in counts.items():
         if name=="route":
             collect_route(root,0,n)
-        elif name=="alt":
-            collect_alternate(root,0,n)
         else:
             collect(root,name,0,n)
         pack(root,root,name)

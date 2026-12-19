@@ -391,6 +391,31 @@ def follow_report(z,main,follow):
     table("Stock continuation on T",rows,z["T"][:n])
 
 
+def exceptions(z,main,route):
+    print("\nExploratory checks after scoring")
+    by_name=dict(zip(main["names"],main["y"].T))
+    j,k=by_name["Tj"],by_name["Tk"]
+    table("Paired probability of two strict winners",{"Tk minus Tj":1.*(k==0)-(j==0)})
+    for name in ("Qj","j512","Dj","Ej"):
+        print(name,"matches Tj exactly",np.sum(by_name[name]==j),len(j))
+    print("Outliers, seed arm p S T side A D N Tj Tk")
+    idx=((j!=k)&~((j==z["p"])&(k==0)))|(z["S"]&(j!=z["p"]))
+    for i in np.flatnonzero(idx):
+        print(*(z[key][i] for key in ("seed","arm","p","S","T","side","A","D")),
+              by_name["N"][i],j[i],k[i])
+    chosen=np.flatnonzero(z["T"])[:len(route["seed"])]
+    p=z["p"][chosen]
+    weak=1-z["k"][chosen]
+    w=route["probes"]
+    A=role(w[...,:2],weak)*p[:,None,None]
+    D=role(w[...,8:]-w[...,6:8],weak)*p[:,None,None]
+    print("At end of transfer, signed shadow, actual D, mean A and A<0 count. Then D, A and A<0 at 8192")
+    for i,name in enumerate(route["names"]):
+        if name.endswith(("-base","-direct","-both")):
+            print(name,(p*route["shadow"][:,i,0]).mean(),
+                  *(v for u in (2,3) for v in (D[:,u,i].mean(),A[:,u,i].mean(),(A[:,u,i]<0).sum())))
+
+
 def report(root):
     RESULT.clear()
     def read(name):
@@ -413,6 +438,8 @@ def report(root):
             fn(z,main,read(name))
     print("\nRegistered challenges and subtests",len(RESULT),"misses",sum(not b for _,b in RESULT))
     print("Missed",", ".join(n for n,b in RESULT if not b) or "none")
+    if (root/"route.npz").exists():
+        exceptions(z,main,np.load(root/"route.npz"))
 
 
 if __name__=="__main__":

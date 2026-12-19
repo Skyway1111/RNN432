@@ -1,6 +1,5 @@
 """Second stream plus a randomized, common column scale using the transfer operator."""
 import sys
-import time
 from study import *
 
 
@@ -69,20 +68,6 @@ def repeat(row,check=False):
                 at_event=np.stack([w for x,w in timing]))
 
 
-def collect_alternate(root,start,stop):
-    build()
-    z=dict(np.load(root/"panel.npz"))
-    assert start%16==stop%16==0 and stop<=len(z["seed"])
-    for left in range(start,stop,16):
-        path=root/f"alt-{left:04}.npz"
-        if path.exists():
-            raise FileExistsError(path)
-        tic=time.process_time()
-        result=stack(list(paired(lambda i:repeat(parts(z,i)),range(left,left+16))))
-        np.savez(path,**result)
-        print(path.name,digest(*result.values()),"cpu",round(time.process_time()-tic,3),flush=True)
-
-
 if __name__=="__main__":
     if sys.argv[1]=="dev":
         from check import DEV
@@ -92,4 +77,5 @@ if __name__=="__main__":
             repeat(prefix(seed,start,weak),True)
             print("alternate exact, including random stock check",seed,scale(seed))
     else:
-        collect_alternate(Path(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]))
+        from collect import collect
+        collect(Path(sys.argv[1]),"alt",int(sys.argv[2]),int(sys.argv[3]))

@@ -94,9 +94,13 @@ def collect(root,mode,start,stop):
             block=load_block(root,"main",left)
             def trial(b):
                 return extend(parts(block,b),CORE,1)
+        elif mode=="alt":
+            from independent import repeat
+            def trial(b):
+                return repeat(parts(z,left+b))
         else:
             def trial(b):
-                return run(parts(z,left+b),ALT if mode=="alt" else ARMS,alternate=mode=="alt")
+                return run(parts(z,left+b))
         out=stack(list(paired(trial,range(16))))
         np.testing.assert_array_equal(out["seed"],z["seed"][left:left+16])
         np.savez(path,**out)

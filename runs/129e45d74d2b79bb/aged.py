@@ -199,6 +199,14 @@ def report(z,aux):
     def gap(a,b,f='R10',t=SHORT):
         return abs(get(a,f,t)-get(b,f,t))
 
+    scale = r.log('RC',1,'path')/r.log('FC',1,'path')
+    print('Observed first-step R/F length ratio min mean max',scale.min(),scale.mean(),scale.max())
+    w0 = z['src'][positions,0].astype(float)
+    for name,target in (('X','FC'),('Y','RC')):
+        left = aux['w'][:,ARMS.index(name),0].astype(float)
+        right = z['w'][positions,INDEX[target,1]].astype(float)
+        err = np.linalg.norm(left-right,axis=1)/np.linalg.norm(right-w0,axis=1)
+        print(name,'relative first displacement error vs',target,'mean and max',err.mean(),err.max())
     print('Clock tests, paired start intervals')
     r.show('|R-A|-|F-A| R10',gap('R','A')-gap('F','A'),'>',.015)
     r.show('F-R accuracy',get('F','acc')-get('R','acc'),'>',.01)

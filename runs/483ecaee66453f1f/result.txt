@@ -1,0 +1,1877 @@
+repeat-crossing  483ecaee66453f1f  MIXED
+ARC M2,2    W = update 16384    two independent continuations per selected start
+
+The reciprocal term helps drive the weak input to zero. It predicts
+whether an induced excursion grows when the weak cell's own gradient
+is suppressed. At natural entrances that own gradient usually decides
+the return. The sign of C alone is a poor test for lasting escape.
+
+Read Y as both classes with positive strict winning mass. Differences
+are absolute changes in probability. The raw tables below list all
+prespecified cutoffs, intervals, cancellations, failures and costs.
+The two marked misses are the equal-follow-up first-crossing comparison
+and the optimizer-memory interaction at matched weight displacement.
+These limits change the interpretation of the large R versus O effect.
+
+Untreated forecasts and mechanism
+
+• S, 270 selected starts. Of 540 futures, 530 reached A<0, 527 returned
+  immediately and none of those first excursions lasted 64 states.
+  368/530 reentered by W, 459/530 still lacked Y at W. Among all
+  futures, Y=71/540. The two suffixes disagreed on repeat 7.41% and
+  Y 6.30%. Neither outcome is determined by the first sign change.
+
+• The frozen angular-sector Gaussian simulation from the pre-crossing
+  cut gave repeat and Y probabilities .7057 and .1259 on average,
+  against .6815 and .1315 observed. Brier scores .04273 and .03173
+  improved by .17434 [.15436,.19483] and .08247 [.05778,.10905]
+  over pooled risks. The best simple five-fold competitor among those
+  tried, 12-neighbor, scored .06480 and .04725. Four real-batch
+  simulations scored .04745 and .04282. Four Gaussian draws showed
+  no clear advantage over four true draws. With 24 Gaussian draws the
+  Y Brier ratio to four true draws was .741 [.584,.945], repeat .900
+  [.752,1.083]. Timed separately on 24 cuts, including generation and
+  event counting. Setup and actual acquisition are costed below.
+
+• Censored first and second entrance median-forecast MAE 271 and 310
+  updates. First beat the pooled median by 15.2% [9.1,20.9] but a
+  fitted linear rival got 268. The field overpredicted first entry
+  by +512, .531 vs .431. C entered positive 44.32 times on average
+  vs 40.18 predicted. First two C clock MAE 25 and 61. A entered
+  4.19 times vs 4.21 predicted. Deterministic mean with expected Adam
+  squares missed all first entries. Holding C fixed also failed.
+
+• On A>0, gA = own + C gK/B and gC = A gK/B. Removing that incoming
+  term during positive A reduced first entries to 1/540. Delaying
+  the C coefficient eight steps added 811 [668,961] updates to first
+  entry vs 833 forecast. L and K transfers of that same signed raw
+  correction hardly moved first time. Block mean forcing alone was
+  just 77 [−12,167] steps short of the delay, so fine phase has a
+  strong simpler rival. Suppressing the positive side only until W
+  then releasing raised late Y by .1068 [.0495,.1615]. Early entry
+  and lasting escape can move in opposite directions.
+
+• On small A<0 the own contribution is approximately −D Q(L), with
+  sign change at weak self-weight L=1 or readout contrast D=0.
+  At first entry all had D<0, L<1. Median |cross|/|own| was .000186.
+  Conditional next-A median error .000270 vs .000272 for own alone.
+  Removing the incoming term only on negative A moved repeat +.0130
+  [−.0093,.0352], Y −.0093 [−.0259,.0074]. Repeat discordance .0722.
+
+• P6, first 96 S to 32768. All 62/192 native A<0<D visits had a
+  prior failed episode. On each exit before that event, erase only
+  the mD increment acquired during the negative episode, or double
+  it. Ever joint 46/192 vs 74/192, double minus erase +.1458
+  [.0833,.2135]. Field predicted .2274 vs .3663, pooled over five
+  arms Brier gain .1399. Median forecast MAE for the native joint
+  clock with absence at 32769 was 1577 updates. Undoing just D's
+  realized displacement gave 62/192. Prepaying 64 steps of projected
+  displacement while erasing gave 65/192, yet differed from native on
+  14.1% of futures. Final Y rates for erase and double were 46/192
+  and 69/192. Pending readout motion from a rejection has causal value.
+
+Prospective intervention and its limits
+
+• Preschedule reinforcing R and opposing O, separated by 3–24 updates
+  (median 5), coin assigned order before qualification. Subtract the
+  same δ from A (median .00818) without changing moments. Suppress
+  the local component of gA for 128 updates. Every R and O kick entered A<0.
+  R acted 7.60 updates after the cut on average, O 2.23. Realized C
+  was positive only 72.0% of the time at R and 9.8% at O.
+
+• At cut+512, Y was 475/540 vs 36/540, gap .8130 [.7778,.8463].
+  Gaps by time order .865 and .746, by stochastic continuation .826
+  and .800. Midpoint 256, first-crossing F 162, R mask alone 2,
+  shift alone 1, shift on B or L with mask 2 each. R−O at W .6278
+  [.5778,.6759], late .3490 [.2917,.4063] on first 192.
+
+• Accuracy at cut+512 .9634 vs .7093 with ties to index zero, .9553
+  vs .7048 with ties to one. Improvements .2541 [.2318,.2767] and
+  .2505 [.2284,.2726]. Strict correct mass +.5042, tie mass −.5038.
+  Only .00273 of all inputs reversed a strict answer. Of answers that
+  changed, 98.94% and 98.92% involved a tie. Each kick directly
+  resolved about .190 mass and initially hurt accuracy on average.
+  The two immediate changes were nearly equal.
+
+• F applied the same shift and mask at first entrance by W−512.
+  R acted 606 [564,649] updates sooner on the 504 eligible futures.
+  With 512 updates for each, R 89.09% vs F 91.07%, difference −.0198
+  [−.0576,.0179], missing lower bound >0. Accuracy differences −.0051
+  and −.0094. At W on all S, R−F .0278 [−.0111,.0667]. No established
+  benefit over waiting given enough time. P7, 192 starts, R exceeded
+  the best in-sample common wait by .3229, but best two waits by
+  current C sign (0 and 16) by only .0443 [.0156,.0729]. These rivals
+  inherit the same selected trigger and δ.
+  Choosing the wait of highest predicted P(C>0) from the same field
+  paths came within .0104 [−.0182,.0391] of R on Y.
+
+• P4, paired relative futures. The growing-mode frontier in derivation.txt
+  combines C, mC, A, mA and both Adam denominators. Across eight doses
+  and both clocks, 92.45% [91.75,93.14] correct for uninterrupted A<0
+  through 64 updates vs 81.81% without moment terms and 73.08% for
+  A momentum alone. Forecast pooled Y Brier .1052 on six state exchanges.
+  R−O Y .813, still .822 after swapping A and mA. Swap only C, .420.
+  Swap only mC, −.428 [−.496,−.356]. Both, −.819 [−.852,−.781].
+  Removing gC reduced the O gain from mC transfer by .272. Swapping
+  only the first 16 C coefficients in gA gave R/O persistence .159/.591
+  vs .896/.074 for both equal-size L and K transfers. Corresponding
+  swapped Y .404/.544. With all gA blocked, persistence .965/.996 yet
+  Y .204/.194. The optimizer can preserve a negative sign without
+  substantial growth. At 2.5 times the kick both windows gave Y 1.
+
+• Equal binary exposure gave unequal calendar raw correction L2, mean
+  1.290 vs .636. P5 matched per-step total raw norm by carrying excess
+  on B or K, both signs, R−O Y .7972 [.7634,.8292], accuracy +.2494
+  and +.2474. This is a coupled two-site test. P8 matched the raw
+  magnitude on A alone to the RMS of the two current cancellations,
+  preserving their combined squared budget at every step. Y .759 vs
+  .826, gap −.0667 [−.1296,−.0037]. Only .022 and .006 sustained.
+  The minimum magnitude gave one Y apiece. Identical signed R tape
+  for 128 steps gave R−O Y .141 despite continuous-64 gap .694.
+  For only 16 steps the O arm reentered .528 more often and led Y
+  by .474. Opposing windows can win by forcing new entrances.
+
+• P8 matching current A movement after Adam while keeping ordinary
+  moments yielded zero Y in each arm. Keeping locally masked moments
+  gave .852 and .872. Difference of gaps −.0204 [−.0722,.0315],
+  missing >.25. The nominally identical rule incurs different future
+  expenditure between those two treatments. No universal window
+  advantage at equal delivered dose.
+
+Blind transfer
+
+• U, 1536 consecutive ordinary starts, independent unedited stage 5.
+  Already A<0 at 1536 for 1010 starts. Y at W 1061/1536, repeat
+  80/1536. Six-draw Brier .00123 and .00112. Among the 478 aligned
+  starts 47 reached A<0, 22 repeated and 5 had Y. For a separate
+  policy rollout on U, 32/1536 qualified (2.08% [1.43,2.80]).
+  Counting no-ops, R minus native at W +.01628 [.01042,.02279] Y,
+  accuracy +.00631 [.00385,.00908] and +.00388 [.00222,.00575].
+  Screening used 5900 ordinary updates per start on average to decide
+  eligibility. Expected cost 2.67 masked steps per start if all train
+  anyway. The selected result has narrow reach.
+
+Exploratory diagnostics after scoring (#1443, #1452–1453)
+
+• N and lagL replayed exactly to W. Consider one untreated N entrance
+  at a time with the same next 63 batches. 2244 of 2260 had that much
+  follow-up. The 16 late visits still count in all original endpoints.
+  Of 71 sustained excursions (median ordinal 11), 70 still lasted when
+  the reciprocal path into A was removed just then. Removing the own
+  path retained 9 and promoted 223 other entrances. The same sign can
+  thus arise by two different routes. With the own path removed all
+  95 C-positive entrances lasted, vs 137/2149 with nonpositive C.
+  The masked growing-mode test at actual entry classified 98.57%.
+  Without intervention, 6/95 and 65/2149 lasted. The sign criterion
+  for local reinforcement D(L−1)<0 split these into 50/72 sustained
+  vs 21/2172. This conditional association uses the event state.
+
+• The sufficient bound (−A)C≤B failed for 168301/183043 negative
+  states but never at any of the 2260 entrances or before the first
+  A<0<D. It is an onset argument. The sustained and Y counts both
+  equal 71, but one trajectory each way disagrees. All 71 Y cases
+  reentered and a further 297 reentered without Y.
+
+• Replaying the signed lag8 correction on L barely shifted first
+  entry, but gave Y .531 vs .131. L>1 at 369/530 first entries vs
+  0/530 for N. All 292 sustained lagL entrances began with L>1,D<0.
+  The nominally arbitrary recurrent perturbation changed a local
+  derivative that determines whether the weak input bounces back.
+
+• After that observation, freeze the Q,H one-step forecasts and swap
+  L between N and lagL first-visit states, leaving the moments. Two
+  new stochastic continuations each, no further lag intervention. 530
+  pairs from 267 starts, 529 synchronized. Predicted fraction negative
+  after one step on N with transplanted L .6962, observed .6962, sign
+  accuracy .9774. With L fixed at .75 or 1.25 the predictions 0 and
+  1 overshot the actual .209 and .736. The sign limit can fail near
+  threshold. N sustain64 gain .4519 [.4013,.5028], reciprocal removal
+  of that L in lagL −.4509 [−.5019,−.4004], mL and vL alone .0000
+  and .00094. These meet the exploratory >.25 and <.10 diagnostics.
+  Y gain on N at +512 .4453 [.3951,.4962], accuracy +.1379/.1378.
+  Median absolute L edit 3.53 is large. K shams did little. Same-size
+  C raised sustained by .1774 and Y by .4255. L vs C had .3425 less
+  repeat but only .0198 [−.0104,.0503] more Y. This comparison uses
+  fresh noise on existing selected states and is exploratory.
+
+• A<0<D matched all ordinary S and U endpoints at W. It missed 86
+  both-winner snapshots across 63528 scored checks, all with same-sign
+  inputs. The gate order formula in derivation.txt agreed with the
+  exact classifier on these 63528 and 19080 additional fork endpoints.
+
+Next test on fresh starts
+
+Forecast the ordinal of the first sustained ordinary excursion before
+T1. Near the forecast change of sign of D(L−1), exchange only the most
+recent rejected episode's mD contribution, or L across 1, versus C and
+mC controls matched on actual A displacement. Bound edits near the
+observed native range and commit to event-by-event predictions. Score
+the original excursion, new entrances, both strict winners and accuracy
+separately. This would test how the natural local threshold is reached
+without the large L transfers or suppression of the own path.
+
+Design and reproducibility
+
+Base 3ce0f7494873979aa01d15946c400a926cd0a695. Ledger idea #1195 follows
+tiny-reciprocal #1191 and the noise-moments #1327 recurrence observation.
+Main criteria #1336 and #1385–1388. P6 #1407 pre-outcome, P7 #1417 and P8 #1427
+supplemental while acquisition was running, all registered before scoring.
+P1–8 selection and forecast rules used no held outcomes. Only the
+explicitly exploratory sections were developed after opening P1–8.
+Development used prior reports and 44 old prefixes from 5bc9a8f with new
+2057000+ data, then a 2058000..2058255 pilot. Pilot effects are excluded.
+
+ARC zoo M2,2. Two iid N(0,1) values, choose the smaller. Batch 1024,
+no biases, ReLU, binary cross entropy. Ordinary AdamW .9/.999, eps 1e-8,
+decay .001, az.tiny learning-rate schedule scaled by .04/sqrt(2).
+FP64 CPU compressed contrast, no reset. New code for actual training,
+polar Gaussian batch forecasts, interventions and decisions. See
+derivation.txt for the equations and records.txt for arrays, stages and
+regeneration. Reproduce all estimates, identities and selected replays
+from the checkout root with bash runs/483ecaee66453f1f/verify.sh.
+
+U is 1536 ordinary consecutive seeds 2040000..2041535, with untouched
+stage 5 suffixes from 1536. Remaining seeds through 2056383 were screened
+by az.tiny radial initialization forecast, 24 blocks of 64. We trained
+2663 prefixes total. At 1536 the larger magnitude input sets orientation
+and stays designated strong. The weak input A must remain positive after
+1536 until the first qualifying cut, D,E initially negative. The strong
+self connection K and the weak to strong edge C share the gradient factor
+h. D is the oriented weak readout contrast. Two windows have opposed
+predicted C feedback under a kick, with order preassigned by coin. Trigger
+before sampling any future batch. Keep all 270 qualifying starts S out of
+the 384 target. All comparisons include wrong realized signs. S and U
+overlap and use independent branches after 1536. Outside the trigger both
+policies have the very same effect in U. No-op differences are zero by
+construction. All-start coverage uses U, never the enriched remainder.
+
+S has two independent real suffixes, 1 and 2, coupled across interventions
+within each suffix. At the common deadline compare cut+512 and W=16384.
+From W, first 192 starts release to 32768 with streams 8,9. Relative arm
+comparison uses common fresh 6,7 batches for 512 updates after the chosen
+clock. P6 uses first 96 starts. P7 uses first 192. P8 uses the S relative
+design. Lags count the first passage including the cut. Missing events
+are censored to one past the last available update. For the ordinary
+clocks, sustain64 means 64 consecutive observed negative states. The
+post-kick A64 measurement includes the kick and the following 64 updates.
+
+Y requires that each class win strictly on an open interval. Support uses
+exact dyadic geometry. Accuracy integrates standard Gaussian angular mass
+under each fixed tie convention. Confidence intervals are pointwise 95%
+percentile bootstraps over starts, 20000 PCG64 draws, seed 2056999. Keep
+both independent futures and all matched arms together. Condition on
+estimated thresholds, predictions, rival fits and selection. No multiple
+comparison adjustment or extrapolation to unrelated widths or tasks.
+
+Checks and cost
+
+A first pilot verifier passed the wrong object to snapshot and a second
+used abs on a list. Both were fixed. During development, inlined updates
+on equivalent arms differed by about 4.62e−14. Shared non-inlined gradient
+and update functions restored bitwise consistency. Before opening the
+outcomes, the response-shift table was corrected to pair intervention
+names. Zero-denominator resamples in a tiny pilot ratio were made explicit.
+No undefined bootstrap draws occurred on the main data. Empty diagnostic
+subgroups are undefined. No held learner was discarded.
+
+Full verification from clean Git archive 6fbdc0134253a9d5dd746d4b99609bd0396dc1d7,
+GCC 16.2.1 on AMD Ryzen 7 7800X3D. Torch max absolute prefix discrepancy
+1.42e−15, intervention errors ≤7.11e−15. Polar mean and second-moment
+relative differences to refined quadrature 5.51e−5 and 3.51e−5. Gaussian
+innovations approximate real batch gradients and miss some rare gate
+behavior. A separately timed one-thread simulation projected .148 CPU s
+for 24 field trajectories vs .417 for 4 real trajectories per cut. This
+excludes setup, prescreening, qualification and intervention branches.
+The full measured log includes these costs. The first 4-start episode
+timing check and the chunk starting at index 4 share the event4 label.
+
+3764.97 measured CPU seconds incl pilots, failed checks, verification
+and clean replay. Add 60 seconds for unmetered shell, Git, ledger and
+rounding for 3824.97 charged. 2030.85 summed process elapsed seconds,
+peak 1795404 KiB. CPU only, CUDA hidden, ≤2 compute threads. Compressed
+arrays include all stages needed to reproduce the reported quantities.
+The independent replay below is unedited stdout except for outer timing.
+The final two lines in each metered output are external timing summaries.
+
+
+Full standard output from clean verification
+
+Torch 2.11.0+cu128 numpy 2.5.5
+CPU Torch max errors 128 prefix, edits, matched norm 1.4155343563970746e-15 7.105427357601002e-15 5.093148125467906e-15
+Polar relative error, coarse vs refined mean/square 5.513798838999393e-05 3.507143282517697e-05
+MC-polar 0 scaled errors [ 0.211  0.794 -0.198 -0.198 -0.795] sd ratio [1.037 1.045 1.064 1.064 1.045] cov rel 0.1364
+MC-polar 1 scaled errors [ 0.584 -0.76   0.883  0.159 -1.139  1.298  0.6    0.756] sd ratio [1.009 1.    0.958 0.995 1.013 1.167 1.008 1.   ] cov rel 0.0518
+MC-polar 2 scaled errors [ 1.042  0.541  1.042  1.042 -0.541] sd ratio [1.037 1.018 1.038 1.038 1.018] cov rel 0.0677
+MC-polar 3 scaled errors [-0.49  -0.308 -0.961 -1.438 -0.826 -0.572 -0.498  0.312] sd ratio [1.029 1.007 1.04  1.053 1.008 0.92  1.029 1.006] cov rel 0.1032
+Grid mass max error 2.3192797165894063e-05
+late cohort 192
+screen 2663 03bf87d3bdb82c41751feb93bc7a931f898d955c27d46e0fc7c8d96401ab5762
+forecast 270 34c849a2b36a6ffae18a9202a8450602f733d6fb7a023992c5ac07621c0a56c9
+blindpred 1536 b119f628110072b82e7ab1d70057aafb5b9f630839be0a7cacb9536ca6759a39
+trial 270 c89f9def35c483e9977c9e6c05dfe12cc47ebcb2ac3bf0519d649610869b53f1
+blind 1536 ffec3879429ba1693298ff75f9eb8797582c454d5ba39f562b7d6e7e1b07eb8c
+forecast 1 CPU 0.734
+trial 1 CPU 4.901
+Replay exact 2040006
+forecast 2 CPU 0.375
+trial 2 CPU 4.846
+Replay exact 2040048
+forecast 270 CPU 1.394
+trial 270 CPU 2.17
+Replay exact 2056370
+blindpred 2 CPU 0.402
+blind 2 CPU 0.716
+Replay exact blind [2040000 2040001]
+Recomputed 270 two-window forecasts at locked cuts. Max abs error 8.638922910364499e-16
+Raw lag forces, L and K transfers, sign, phase and time-average controls agree on promised doses
+native 11880 support [   0 5241 5585 1054] A<0<D misses 4 Y among misses 4 same input signs among misses 4
+calendar 11880 support [   0 4543 4763 2574] A<0<D misses 0 Y among misses 0 same input signs among misses 0
+paired 17280 support [   0 4899 5191 7190] A<0<D misses 12 Y among misses 12 same input signs among misses 12
+late 3072 support [   0  636  768 1668] A<0<D misses 4 Y among misses 4 same input signs among misses 4
+blind 1536 support [   0  246  229 1061] A<0<D misses 0 Y among misses 0 same input signs among misses 0
+post-return 3840 support [   0 1464 1466  910] A<0<D misses 0 Y among misses 0 same input signs among misses 0
+forecasts 6480 support [   0 2691 2973  816] A<0<D misses 0 Y among misses 0 same input signs among misses 0
+single-site controls 7560 support [   0 1979 2064 3517] A<0<D misses 66 Y among misses 66 same input signs among misses 66
+Independent cone and closed-form support checks 63528
+memorypred 2 CPU 1.3
+Memory replay exact memorypred [2040006 2040048]
+check 2 CPU 10.384
+Memory replay exact check [2040006 2040048]
+screen 2663 03bf87d3bdb82c41751feb93bc7a931f898d955c27d46e0fc7c8d96401ab5762
+forecast 270 34c849a2b36a6ffae18a9202a8450602f733d6fb7a023992c5ac07621c0a56c9
+blindpred 1536 b119f628110072b82e7ab1d70057aafb5b9f630839be0a7cacb9536ca6759a39
+trial 270 c89f9def35c483e9977c9e6c05dfe12cc47ebcb2ac3bf0519d649610869b53f1
+blind 1536 ffec3879429ba1693298ff75f9eb8797582c454d5ba39f562b7d6e7e1b07eb8c
+Screen trained, U, aligned at 1536, A crossed before selection, timeout, selected
+all prefixed 2663 1536 1446 86 1090 270
+U 1536 1536 478 12 434 32
+prescreen 1127 0 968 74 656 238
+S raw seed range 2040006 2056370 late R 118 p positive 133 weak0 146
+selector cut n 270 mean 12157.8851852 q0,05,25,50,75,95,100 [ 8199.    8659.65 10662.   12161.5  13971.25 15593.2  15841.  ]
+selector late n 270 mean 0.437037 q0,05,25,50,75,95,100 [0. 0. 0. 0. 1. 1. 1.]
+selector separation n 270 mean 9.8333333 q0,05,25,50,75,95,100 [ 3.  3.  4.  5. 16. 23. 24.]
+selector dose n 270 mean 0.0139906 q0,05,25,50,75,95,100 [0.000467 0.001108 0.00352  0.008178 0.020773 0.044343 0.049982]
+selector AR n 270 mean 0.0121267 q0,05,25,50,75,95,100 [0.000366 0.000924 0.003123 0.00682  0.018222 0.038886 0.044916]
+selector AO n 270 mean 0.012056 q0,05,25,50,75,95,100 [0.000369 0.000888 0.002997 0.006929 0.018126 0.039202 0.045742]
+selector CR n 270 mean 0.0002294 q0,05,25,50,75,95,100 [0.000005 0.000023 0.000053 0.000134 0.000276 0.000686 0.004301]
+selector CO n 270 mean -0.0008402 q0,05,25,50,75,95,100 [-0.007184 -0.002545 -0.001167 -0.000568 -0.000236 -0.000057 -0.      ]
+selector thresholdR n 270 mean 0.0095538 q0,05,25,50,75,95,100 [0.000286 0.000701 0.002335 0.005649 0.014114 0.028829 0.040351]
+selector thresholdO n 270 mean 0.0169789 q0,05,25,50,75,95,100 [0.000636 0.001349 0.004238 0.010095 0.024852 0.053597 0.062449]
+selector coastR n 270 mean 0.0121173 q0,05,25,50,75,95,100 [0.000386 0.000927 0.003075 0.006673 0.018354 0.038875 0.046415]
+selector coastO n 270 mean 0.012034 q0,05,25,50,75,95,100 [0.000394 0.000887 0.003055 0.006827 0.018177 0.037596 0.045606]
+observed cut A n 270 mean 0.0121427 q0,05,25,50,75,95,100 [0.000369 0.000894 0.003013 0.007075 0.01809  0.039358 0.045742]
+observed cut B n 270 mean 14.4771465 q0,05,25,50,75,95,100 [ 6.643568  8.977553 11.747637 14.77598  17.080181 19.933126 22.509962]
+observed cut C n 270 mean -0.0003075 q0,05,25,50,75,95,100 [-0.007184 -0.002348 -0.000614  0.000037  0.000212  0.000601  0.004301]
+observed cut K n 270 mean -1.0015467 q0,05,25,50,75,95,100 [-1.116841 -1.061348 -1.008679 -0.989792 -0.984327 -0.977807 -0.966392]
+observed cut L n 270 mean -0.357325 q0,05,25,50,75,95,100 [-1.700061 -0.992362 -0.702282 -0.494307  0.033516  0.528791  0.939371]
+observed cut J n 270 mean -0.4008598 q0,05,25,50,75,95,100 [-1.006911 -0.772831 -0.539466 -0.395238 -0.219498 -0.068969 -0.009248]
+observed cut D n 270 mean -3.2060959 q0,05,25,50,75,95,100 [-16.308856 -10.762164  -4.01791   -2.018358  -0.969812  -0.468411  -0.173121]
+observed cut E n 270 mean -27.6012656 q0,05,25,50,75,95,100 [-49.786282 -41.92758  -32.789476 -26.003986 -21.276435 -16.241191 -14.073908]
+Paired 95% percentile intervals across starts, PCG64 2056999, 20000 draws. Fixed forecasts and rivals.
+
+P1 untreated paths, all S from the cut, two independent streams
+stream 1 n, T1, T2, sustain64, Y, C>0 at first 270 267 185 35 34 3
+stream 2 n, T1, T2, sustain64, Y, C>0 at first 270 263 183 36 37 3
+P1 repeat | T1                                           0.69434 [   0.64165,   0.74528]  >.25 PASS
+P1 sole | T1                                             0.86604 [   0.82674,   0.90341]  >.15 PASS
+T1 predicts Y, rate correct                              0.15000 [   0.11296,   0.19074]
+Both strict winners Y at W                               0.13148 [   0.09444,   0.17037]
+T1 frequency                                             0.98148 [   0.96481,   0.99444]
+Repeat frequency                                         0.68148 [   0.62778,   0.73333]
+Between streams Y disagreement                           0.06296 [   0.03704,   0.09259]
+Between streams repeat disagreement                      0.07407 [   0.04444,   0.10741]
+Between streams |lag T1 difference|                    350.87778 [ 318.06991, 384.15583]
+Between streams |lag T2 difference|                    379.41111 [ 327.61556, 435.27796]
+A<0<D sign errors at W                                   0.00000 [   0.00000,   0.00000]
+clock first attained 530 censored mean median 613.483 570.5
+clock second attained 368 censored mean median 2024.169 2027.0
+clock return attained 530 censored mean median 614.485 571.5
+clock sustain64 attained 71 censored mean median 3892.65 3941.0
+clock joint attained 93 censored mean median 3645.124 3626.0
+clock positiveD attained 83 censored mean median 3871.5 3946.0
+clock open attained 76 censored mean median 3893.946 3948.0
+clock Cup attained 540 censored mean median 51.75 25.0
+clock Cup2 attained 539 censored mean median 119.254 64.0
+clock negativeC attained 540 censored mean median 1.6 1.0
+P1 field Brier Y                                         0.03173 [   0.02144,   0.04331]
+P1 constant minus field Brier Y                          0.08247 [   0.05778,   0.10905]  >.015 PASS
+Y field / constant Brier                                 0.27782 [   0.19242,   0.38233]
+Y estimated irreducible Brier                            0.03148 [   0.01852,   0.04630]
+Y excess over irreducible                                0.00024 [  -0.00756,   0.00847]
+Y simulated forecast sampling variance                   0.00158 [   0.00122,   0.00197]
+P1 field Brier repeat                                    0.04273 [   0.03077,   0.05572]
+P1 constant minus field Brier repeat                     0.17434 [   0.15436,   0.19483]  >.015 PASS
+repeat field / constant Brier                            0.19684 [   0.14279,   0.25534]
+repeat estimated irreducible Brier                       0.03704 [   0.02222,   0.05370]
+repeat excess over irreducible                           0.00569 [  -0.00448,   0.01675]
+repeat simulated forecast sampling variance              0.00222 [   0.00182,   0.00265]
+P1 T1 MAE                                              271.08148 [ 254.05546, 288.34449]  <350 PASS
+P1 T2 MAE                                              310.37963 [ 276.43843, 345.32968]  <650 PASS
+P1 relative T1 MAE gain vs pooled median                 0.15216 [   0.09067,   0.20930]  >.10 PASS
+T1 MAE among actual first arrivals                     272.63302 [ 255.46391, 290.06081]
+T2 MAE among actual second arrivals                    432.38723 [ 396.27630, 469.85180]
+C>0 at actual first arrival                              0.01132 [   0.00375,   0.02079]
+C stays nonpositive from T1 through W                    0.00755 [   0.00187,   0.01518]
+T1 to second entrance, observed                       1378.68478 [1261.66501,1497.97256]
+Paths with invalid negative-side sign premise            0.12963 [   0.09259,   0.16852]
+A<0 steps with invalid sign premise                      0.91946 [   0.89398,   0.93655]
+pooled constants repeat,Y,medianT1,medianT2 0.6814814814814815 0.13148148148148148 570.5 2027.0
+forecast mean lag1,lag2, repeat,Y | Briers T1,T2,Y | lag1,lag2 MAE by method
+field      24 [ 522.522222 1988.083333    0.70571     0.125926    0.01059     0.042728    0.031726  271.081481  310.37963 ]
+mean       1 [4227.114815 4227.114815    0.          0.          0.981481    0.681481    0.131481 3613.631481 2202.946296]
+mean−field MAE T1                                     3342.55000 [3109.18250,3575.98042]
+mean−field Brier Y                                       0.09976 [   0.06595,   0.13606]
+mean−field Brier repeat                                  0.63875 [   0.58050,   0.69416]
+noNeg      12 [ 522.540741 1966.855556    0.699074    0.118827    0.011754    0.046425    0.035417  277.490741  313.162963]
+noNeg−field MAE T1                                       6.40926 [  -0.89634,  13.81880]
+noNeg−field Brier Y                                      0.00369 [  -0.00142,   0.00915]
+noNeg−field Brier repeat                                 0.00370 [  -0.00120,   0.00863]
+noPos      4 [4226.618519 4227.114815    0.          0.          0.975463    0.681481    0.131481 3613.135185 2202.946296]
+noPos−field MAE T1                                    3342.05370 [3108.97491,3575.51338]
+noPos−field Brier Y                                      0.09976 [   0.06595,   0.13606]
+noPos−field Brier repeat                                 0.63875 [   0.58050,   0.69416]
+fixedC     4 [4224.177778 4227.114815    0.          0.003704    0.969213    0.681481    0.126389 3610.694444 2202.946296]
+fixedC−field MAE T1                                   3339.61296 [3106.97472,3572.35148]
+fixedC−field Brier Y                                     0.09466 [   0.06191,   0.12988]
+fixedC−field Brier repeat                                0.63875 [   0.58050,   0.69416]
+lag8       12 [1366.314815 3513.064815    0.477778    0.032407    0.015252    0.136934    0.09195   843.181481 1497.607407]
+lag8−field MAE T1                                      572.10000 [ 437.26194, 713.90620]
+lag8−field Brier Y                                       0.06022 [   0.03636,   0.08579]
+lag8−field Brier repeat                                  0.09421 [   0.06966,   0.11984]
+lead8      12 [ 294.909259 1469.668519    0.776235    0.242901    0.015355    0.081559    0.087166  371.457407  593.1     ]
+lead8−field MAE T1                                     100.37593 [  80.09199, 121.00620]
+lead8−field Brier Y                                      0.05544 [   0.03497,   0.07743]
+lead8−field Brier repeat                                 0.03883 [   0.02350,   0.05571]
+MC         4 [ 587.612963 2038.505556    0.684259    0.117593    0.011574    0.047454    0.042824  276.653704  326.307407]
+MC−field MAE T1                                          5.57222 [ -10.09259,  21.25190]
+MC−field Brier Y                                         0.01110 [   0.00194,   0.02090]
+MC−field Brier repeat                                    0.00473 [  -0.00332,   0.01334]
+Equal draw comparison, first four field draws vs four iid-batch simulations
+MC−field4 Brier Y                                        0.00208 [  -0.00764,   0.01204]
+Y field1 / MC4 Brier                                     1.60000 [   1.13043,   2.23379]
+Y field2 / MC4 Brier                                     1.23243 [   0.93069,   1.65117]
+Y field4 / MC4 Brier                                     0.95135 [   0.75471,   1.21520]
+Y field8 / MC4 Brier                                     0.77432 [   0.60732,   0.98271]
+Y field12 / MC4 Brier                                    0.74234 [   0.59053,   0.93254]
+Y field24 / MC4 Brier                                    0.74084 [   0.58431,   0.94461]
+MC−field4 Brier repeat                                  -0.00208 [  -0.01296,   0.00926]
+repeat field1 / MC4 Brier                                1.79512 [   1.25670,   2.51779]
+repeat field2 / MC4 Brier                                1.22927 [   0.90706,   1.67060]
+repeat field4 / MC4 Brier                                1.04390 [   0.82470,   1.31847]
+repeat field8 / MC4 Brier                                0.91585 [   0.75572,   1.10737]
+repeat field12 / MC4 Brier                               0.91816 [   0.77838,   1.08991]
+repeat field24 / MC4 Brier                               0.90041 [   0.75187,   1.08320]
+MC−field4 T1 MAE                                       -15.34444 [ -34.10199,   3.33894]
+Field clocks risk mean, observed, Brier, pooled constant, median lag MAE, mean-lag bias
+first          [  0.983796   0.981481   0.01059    0.018176 271.081481 -66.984568]
+second         [  0.70571    0.681481   0.042728   0.217064 310.37963  -53.874691]
+return         [  0.983179   0.981481   0.010745   0.018176 270.937037 -64.33858 ]
+sustain64      [  0.128241   0.131481   0.031025   0.114194 124.303704  27.482253]
+joint          [  0.166358   0.172222   0.044805   0.142562 246.792593  89.006636]
+positiveD      [  0.14537    0.153704   0.038182   0.130079 121.961111  24.079938]
+open           [  0.134722   0.140741   0.0355     0.120933 116.905556  20.503549]
+Cup            [ 0.999228  1.        0.000045  0.       25.431481  1.913735]
+Cup2           [ 0.996296  0.998148  0.00153   0.001848 61.346296 -7.67716 ]
+negativeC      [1.       1.       0.       0.       0.581481 0.023148]
+beforeC        [  0.980401   0.974074   0.017779   0.025254 301.088889 -85.593364]
+nA pred vs actual / MAE vs median 4.213425925925926 4.185185185185185 0.8100308641975308 2.859259259259259
+nC pred vs actual / MAE vs median 40.18333333333333 44.31666666666667 11.370061728395063 24.30925925925926
+nCjoint pred vs actual / MAE vs median 0.15833333333333333 0.17592592592592593 0.15756172839506175 0.17592592592592593
+longest pred vs actual / MAE vs median 308.0260802469135 335.4240740740741 137.6445987654321 334.4611111111111
+time by first : horizon, forecast, observed, Brier
+4 [0. 0. 0.]
+16 [0.00093 0.      0.00004]
+64 [0.06173 0.07037 0.05831]
+128 [0.12454 0.11296 0.09052]
+512 [0.53086 0.43148 0.22503]
+1024 [0.87022 0.82778 0.09889]
+2048 [0.98302 0.97963 0.01219]
+4096 [0.9838  0.98148 0.01059]
+8192 [0.9838  0.98148 0.01059]
+time by second : horizon, forecast, observed, Brier
+4 [0. 0. 0.]
+16 [0. 0. 0.]
+64 [0. 0. 0.]
+128 [0.00031 0.      0.00001]
+512 [0.02222 0.02037 0.01758]
+1024 [0.10648 0.08889 0.05349]
+2048 [0.38549 0.32593 0.11349]
+4096 [0.69784 0.67222 0.04988]
+8192 [0.70571 0.68148 0.04273]
+time by Cup : horizon, forecast, observed, Brier
+4 [0.0037  0.      0.00019]
+16 [0.23904 0.25926 0.12092]
+64 [0.77469 0.77963 0.09633]
+128 [0.90093 0.89815 0.06353]
+512 [0.99753 0.99815 0.00201]
+1024 [0.9983  0.99815 0.00194]
+2048 [0.99877 0.99815 0.00192]
+4096 [0.99923 1.      0.00005]
+8192 [0.99923 1.      0.00005]
+time by Cup2 : horizon, forecast, observed, Brier
+4 [0. 0. 0.]
+16 [0.00309 0.      0.00014]
+64 [0.51065 0.50185 0.15869]
+128 [0.75093 0.75    0.12587]
+512 [0.98704 0.98704 0.01244]
+1024 [0.99167 0.98889 0.01082]
+2048 [0.9946  0.99444 0.00519]
+4096 [0.9963  0.99815 0.00153]
+8192 [0.9963  0.99815 0.00153]
+Y calibration n, predicted, observed, successes
+220 0.010416666666666666 0.011363636363636364 5.0
+15 0.2861111111111111 0.23333333333333334 7.0
+7 0.5 0.5 7.0
+10 0.6958333333333333 0.85 17.0
+18 0.9421296296296295 0.9722222222222222 35.0
+repeat calibration n, predicted, observed, successes
+56 0.04166666666666667 0.017857142857142856 2
+19 0.2850877192982456 0.05263157894736842 2
+10 0.4958333333333333 0.6 12
+14 0.6845238095238095 0.6071428571428571 17
+171 0.9839181286549707 0.97953216374269 335
+Rare high-confidence errors for Y and repeat, seed/forecast/truth means
+Y 2053598 0.7083333333333334 0.0
+Y 2042342 0.4583333333333333 1.0
+Y 2054672 0.5 0.0
+Y 2048512 0.5 0.0
+Y 2056370 0.041666666666666664 0.5
+repeat 2048496 0.8333333333333334 0.0
+repeat 2049640 0.7083333333333334 0.0
+repeat 2049051 0.6666666666666666 0.0
+repeat 2046715 0.4583333333333333 1.0
+repeat 2055262 0.0 0.5
+Simpler rivals. Stumps are optimistic, fitted and scored on the same data.
+Y D<=-0.543184 Brier 0.0700960291388054
+Y stump−field Brier                                      0.03837 [   0.01924,   0.05997]
+repeat clock<=12588 Brier 0.0931569595137633
+repeat stump−field Brier                                 0.05043 [   0.03245,   0.06949]
+momentum-only coast T1 rate and MAE 0.0 3613.6314814814814
+first-order constant velocity T1 MAE 2292.7409071656148
+rule D>−.7 Y Brier 0.11296296296296296
+Five-fold rivals by start. Probability outputs clipped, times clipped to possible interval.
+clock,D Brier Y/rep MAE T1/T2 0.0865195458735805 0.08103038128352245 291.71105121066205 627.546372613414
+clock,D−field MAE T1                                    20.62957 [   3.41073,  38.09759]
+clock,D−field Brier Y                                    0.05479 [   0.03928,   0.07160]
+clock,D−field Brier repeat                               0.03830 [   0.02974,   0.04671]
+linear Brier Y/rep MAE T1/T2 0.058943930930887026 0.08191241355637051 267.7724652900424 430.11774121146516
+linear−field MAE T1                                     -3.30902 [ -17.08950,  10.27550]
+linear−field Brier Y                                     0.02722 [   0.01855,   0.03628]
+linear−field Brier repeat                                0.03918 [   0.03006,   0.04822]
+squares Brier Y/rep MAE T1/T2 0.05046778028740613 0.07380361162560023 271.08103314045815 396.58300368111406
+squares−field MAE T1                                    -0.00045 [ -13.52450,  13.57077]
+squares−field Brier Y                                    0.01874 [   0.01060,   0.02744]
+squares−field Brier repeat                               0.03108 [   0.02161,   0.04118]
+12NN clock,D,A,L,C Brier Y/rep MAE T1/T2 0.04725437242798354 0.0648019547325103 291.317438271605 426.91157407407405
+12NN clock,D,A,L,C−field MAE T1                         20.23596 [   3.47190,  36.87368]
+12NN clock,D,A,L,C−field Brier Y                         0.01553 [   0.00709,   0.02482]
+12NN clock,D,A,L,C−field Brier repeat                    0.02207 [   0.01422,   0.03052]
+First twelve excursions by ordinal. Pred vs actual entry / persists 64 / enters with C positive; joint persistence Brier
+1 [0.983796 0.000463 0.003704] [0.981481 0.       0.011111] 3.2150205761316875e-05
+2 [0.70571  0.002315 0.01358 ] [0.681481 0.001852 0.02037 ] 0.0018454218106995883
+3 [0.50787  0.003549 0.013426] [0.494444 0.003704 0.012963] 0.002694187242798354
+4 [0.384568 0.006019 0.012346] [0.375926 0.007407 0.005556] 0.006282150205761316
+5 [0.309259 0.006944 0.010031] [0.290741 0.009259 0.011111] 0.008506944444444444
+6 [0.247377 0.006173 0.009414] [0.255556 0.007407 0.016667] 0.006854423868312756
+7 [0.199537 0.007562 0.01034 ] [0.207407 0.001852 0.014815] 0.002321244855967079
+8 [0.164506 0.009105 0.009105] [0.181481 0.005556 0.011111] 0.005844907407407407
+9 [0.134568 0.009105 0.008025] [0.142593 0.009259 0.009259] 0.0085326646090535
+10 [0.110185 0.009568 0.008333] [0.114815 0.014815 0.005556] 0.01396604938271605
+11 [0.088889 0.008488 0.008025] [0.088889 0.009259 0.009259] 0.010101594650205763
+12 [0.073765 0.009877 0.007716] [0.07037  0.009259 0.007407] 0.009606481481481481
+Descriptive episode links by C,D signs, number, fraction with duration=1, >=64, still negative at W
+0 0 2006 0.9496510468594217 0.016450648055832504 0.01694915254237288
+1 0 70 0.8285714285714286 0.0 0.0
+0 1 19 0.42105263157894735 0.47368421052631576 0.47368421052631576
+1 1 3 0.6666666666666666 0.3333333333333333 0.3333333333333333
+P(duration>=64) negative C among first twelve            0.02074 [   0.01383,   0.02806]
+P(duration>=64) positive C among first twelve            0.01370 [   0.00000,   0.04762]
+These conditional associations do not establish causation. Later entries beyond 12 contribute to clock counts.
+
+P2 native dependence, t before first entrance
+U accounting columns n, U0, Uend, decay, denominator, clock, local, velocity, residual, delayed path forcing
+actual / predicted means [613.464815   0.        -0.        -0.        -0.        -0.         0.000001  -0.000001   0.         0.000001] [546.482562   0.        -0.        -0.        -0.        -0.         0.000001  -0.000001   0.         0.000001]
+max residual per update 1.3069453678337837e-21 U0<=0 0
+P2 local positive and kinetic negative                   1.00000 [   1.00000,   1.00000]  >.85 PASS
+component/U0 on U0>0 6 n 540 mean 10.7894003 q0,05,25,50,75,95,100 [  0.193066   0.58909    3.201284   5.322276  10.847887  31.861263 301.603273]
+component/U0 on U0>0 7 n 540 mean -12.4600677 q0,05,25,50,75,95,100 [-311.104968  -36.317609  -12.548382   -6.949959   -4.428449   -2.125162   -1.25209 ]
+component/U0 on U0>0 9 n 540 mean 12.8947757 q0,05,25,50,75,95,100 [  0.134409   1.304597   4.138044   6.987081  12.609915  39.74235  410.004161]
+P2 return in one update | enough follow-up               0.99434 [   0.98488,   1.00000]  >.85 PASS
+P2 conditional first bounce numerical check 530 eligible 0.00027004419914104447 <.006 PASS
+First A after one update n 530 mean 0.0548451 q0,05,25,50,75,95,100 [-0.011562  0.018048  0.046958  0.058754  0.06587   0.073794  0.076744]
+Absolute bounce error n 530 mean 0.001292 q0,05,25,50,75,95,100 [0.       0.000003 0.000033 0.00027  0.001268 0.004818 0.029795]
+First event premises violated B,E,J,ratio,D [np.int64(0), np.int64(0), np.int64(0), np.int64(0), np.int64(0)]
+coast MAE sign-hit median 0.055622324916194815 0.005660377358490566 0.05960846162079649
+own only MAE sign-hit median 0.0012920758396639746 0.9943396226415094 0.00027177897065705156
+reciprocal only MAE sign-hit median 0.05551105421384318 0.005660377358490566 0.05944150840337496
+limit MAE sign-hit median 0.0012919582622061994 0.9943396226415094 0.00027004419914104447
+integral MAE sign-hit median 0.001293514776237249 0.9943396226415094 0.0002697289051630941
+observed MAE sign-hit median 6.280189942510375e-18 1.0 3.469446951953614e-18
+first median |polar cross| / |own| n 530 mean 0.000412 q0,05,25,50,75,95,100 [0.000001 0.000038 0.000094 0.000186 0.000413 0.001183 0.024391]
+Q local sign, empirical and integral errors 0.9943396226415094 0.015346552976393635 0.015339248012516408
+Natural interventions, risk T1,T2, sustained64, mean censored T1,T2, num entrances, Y, force sum/L1/L2/peak
+N          [   0.981481    0.681481    0.131481  613.483333 2024.168519    4.185185    0.131481    0.          0.          0.          0.      ]
+offNeg     [   0.981481    0.694444    0.131481  613.483333 2047.087037    4.3         0.122222   20.544043   64.052675    6.419951    1.649695]
+offPos     [   0.001852    0.          0.001852 4226.459259 4227.114815    0.001852    0.001852   -0.400075    0.63095     0.022835    0.005157]
+lag8       [   0.959259    0.488889    0.042593 1424.75     3450.987037    1.788889    0.040741   -0.245454    0.3742      0.023506    0.00974 ]
+lead8      [   0.994444    0.766667    0.240741  330.803704 1526.853704    7.031481    0.240741    0.122436    0.195298    0.01987     0.01106 ]
+lagL       [   0.981481    0.242593    0.540741  613.527778 3703.244444    1.251852    0.531481   -0.245454    0.3742      0.023506    0.00974 ]
+lagK       [   0.981481    0.675926    0.140741  608.024074 2041.046296    4.338889    0.138889   -0.245454    0.3742      0.023506    0.00974 ]
+mirror     [  1.         0.903704   0.361111 109.162963 777.531481  11.538889   0.353704   0.245454   0.3742     0.023506   0.00974 ]
+phase      [   0.975926    0.525926    0.075926 1292.888889 3289.681481    2.048148    0.064815   -0.245454    0.3742      0.023506    0.00974 ]
+signs      [   0.998148    0.827778    0.242593  259.088889 1289.453704    6.392593    0.233333    0.001395    0.3742      0.023506    0.00974 ]
+average    [   0.97963     0.503704    0.068519 1347.322222 3334.940741    2.062963    0.055556   -0.245454    0.247566    0.005334    0.000302]
+At W
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+N               [0.131481 0.73416  0.719051 0.453769 0.545674 0.000557 0.21916  0.234609] [  0 223 246  71]
+offNeg          [0.122222 0.730256 0.716295 0.448355 0.54984  0.001804 0.217313 0.231042] [  0 227 247  66]
+offPos          [0.001852 0.689605 0.6833   0.372965 0.626975 0.000061 0.183324 0.18964 ] [  0 265 274   1]
+lag8            [0.040741 0.704172 0.691722 0.396565 0.602765 0.00067  0.192339 0.204226] [  0 250 268  22]
+lead8           [0.240741 0.776313 0.745848 0.523201 0.475759 0.00104  0.246689 0.276512] [  0 183 227 130]
+lagL            [0.531481 0.85684  0.845625 0.704291 0.293882 0.001826 0.34595  0.358341] [  0 119 134 287]
+lagK            [0.138889 0.73739  0.721156 0.459234 0.540077 0.000689 0.221731 0.237504] [  0 221 244  75]
+mirror          [0.353704 0.804178 0.787966 0.594299 0.403546 0.002155 0.288705 0.305594] [  0 163 186 191]
+phase           [0.064815 0.713792 0.696047 0.412201 0.585438 0.002361 0.197894 0.214306] [  0 240 265  35]
+signs           [0.233333 0.767028 0.748926 0.518334 0.479286 0.00238  0.24953  0.268804] [  0 193 221 126]
+average         [0.055556 0.709576 0.697155 0.40873  0.589272 0.001998 0.198389 0.21034 ] [  0 246 264  30]
+P2 N−offPos first                                        0.97963 [   0.96296,   0.99259]  >.70 PASS
+P2 offNeg−N repeat                                       0.01296 [  -0.00926,   0.03519]  abs<.10 PASS
+offNeg vs N repeat discordance                           0.07222 [   0.05000,   0.09630]
+offNeg vs N Y discordance                                0.05741 [   0.03704,   0.07963]
+offNeg vs N absolute T2 shift                          190.18889 [ 159.21468, 222.55787]
+P2 lag8−N mean T1                                      811.26667 [ 668.38120, 960.68616]  >400 PASS
+offNeg−N bilateral W                                    -0.00926 [  -0.02593,   0.00741]
+offPos−N bilateral W                                    -0.12963 [  -0.16852,  -0.09444]
+lag8−N bilateral W                                      -0.09074 [  -0.12222,  -0.06111]
+lead8−N bilateral W                                      0.10926 [   0.07963,   0.14259]
+P2 lag8−lead8 mean T1                                 1093.94630 [ 940.66236,1253.89519]  >600 lo>350 PASS
+lagL−N bilateral W                                       0.40000 [   0.34815,   0.45185]
+P2 lag8−lagL mean T1                                   811.22222 [ 668.33454, 960.64199]  >350 PASS
+lagK−N bilateral W                                       0.00741 [  -0.01481,   0.02963]
+P2 lag8−lagK mean T1                                   816.72593 [ 673.56796, 967.42880]  >350 PASS
+mirror−N bilateral W                                     0.22222 [   0.17778,   0.26852]
+P2 lag8−mirror mean T1                                1315.58704 [1151.08125,1487.38569]  >350 PASS
+phase−N bilateral W                                     -0.06667 [  -0.09815,  -0.03704]
+P2 lag8−phase mean T1                                  131.86111 [  41.78056, 224.32394]
+signs−N bilateral W                                      0.10185 [   0.07037,   0.13519]
+P2 lag8−signs mean T1                                 1165.66111 [1004.67648,1334.20944]  >350 PASS
+average−N bilateral W                                   -0.07593 [  -0.10926,  -0.04630]
+P2 lag8−average mean T1                                 77.42778 [ -12.09130, 166.72185]  abs<350 PASS
+Predicted / actual shift noNeg first -0.33549382716049353 0.0 MAE 49.74043209876543 vs zero 0.0
+Predicted / actual shift noNeg second -11.71234567901234 22.918518518518518 MAE 241.55447530864197 vs zero 190.1888888888889
+Predicted / actual shift noPos first 3678.399382716049 3612.975925925926 MAE 262.4487654320988 vs zero 3612.975925925926
+Predicted / actual shift noPos second 2256.8209876543215 2202.946296296296 MAE 320.8441358024691 vs zero 2202.946296296296
+Predicted / actual shift lag8 first 832.8481481481481 811.2666666666667 MAE 532.6191358024691 vs zero 895.4703703703703
+Predicted / actual shift lag8 second 1454.7027777777778 1426.8185185185184 MAE 517.4398148148148 vs zero 1454.0333333333333
+Predicted / actual shift lead8 first -218.67962962962963 -282.67962962962963 MAE 274.11589506172834 vs zero 314.3611111111111
+Predicted / actual shift lead8 second -495.77469135802465 -497.31481481481484 MAE 444.47037037037035 vs zero 616.7444444444444
+
+P3 calendar interventions at cut+512
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+R               [0.87963  0.963392 0.955288 0.921127 0.076427 0.002446 0.456036 0.465091] [  0  26  39 475]
+O               [0.066667 0.709302 0.704798 0.416926 0.580248 0.002826 0.206335 0.210591] [  0 249 255  36]
+F               [0.3      0.772684 0.773524 0.554748 0.43671  0.008541 0.276997 0.277751] [  0 188 190 162]
+Fmask           [0.011111 0.690418 0.686793 0.381201 0.614808 0.00399  0.188217 0.192984] [  0 264 270   6]
+middle          [0.474074 0.837345 0.82969  0.670087 0.326861 0.003052 0.330825 0.339262] [  0 136 148 256]
+Rmask           [0.003704 0.690526 0.685117 0.376515 0.622613 0.000872 0.185679 0.190836] [  0 265 273   2]
+Omask           [0.003704 0.690628 0.684976 0.376713 0.622179 0.001108 0.185527 0.191185] [  0 265 273   2]
+Rkick           [0.001852 0.690198 0.684126 0.374485 0.625354 0.000161 0.184213 0.190272] [  0 265 274   1]
+Okick           [0.       0.689471 0.683836 0.373481 0.626343 0.000175 0.183927 0.189554] [  0 266 274   0]
+other           [0.003704 0.690498 0.684772 0.375653 0.623963 0.000384 0.185093 0.190561] [  0 265 273   2]
+self            [0.003704 0.690584 0.685098 0.376313 0.623057 0.00063  0.18542  0.190893] [  0 265 273   2]
+At warmup, only five long calendar arms
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+R               [0.905556 0.973879 0.964888 0.939738 0.059291 0.000971 0.465364 0.474374] [  0  19  32 489]
+O               [0.277778 0.782893 0.761265 0.546673 0.450812 0.002515 0.262587 0.284086] [  0 180 210 150]
+F               [0.877778 0.961392 0.960021 0.922348 0.076717 0.000935 0.460455 0.461893] [  0  32  34 474]
+Fmask           [0.318519 0.790349 0.780774 0.571977 0.42717  0.000853 0.281182 0.290794] [  0 177 191 172]
+middle          [0.622222 0.888969 0.872347 0.762671 0.235974 0.001355 0.372898 0.389773] [  0  90 114 336]
+P3 R−O +512 Y                                            0.81296 [   0.77778,   0.84630]  >.50 lo>.35 PASS
+P3 R−O +512 acc0                                         0.25409 [   0.23184,   0.27666]  >.12 PASS
+P3 R−O +512 acc1                                         0.25049 [   0.22844,   0.27258]  >.12 PASS
+P3 R−O +512 strict correct                               0.50420 [   0.48230,   0.52546]
+P3 R−O +512 tie                                         -0.50382 [  -0.52505,  -0.48195]
+P3 original Y criterion                                  0.81296 [   0.77778,   0.84630]  >.15 lo>0 PASS
+P3 original acc0                                         0.25409 [   0.23184,   0.27666]  >.04 PASS
+P3 original acc1                                         0.25049 [   0.22844,   0.27258]  >.04 PASS
+R later? 0 n 152
+P3 order-specific Y gap 0                                0.86513 [   0.82095,   0.90625]  >.32 PASS
+R−O stream 1 Y                                           0.82593 [   0.77778,   0.87037]
+R later? 1 n 118
+P3 order-specific Y gap 1                                0.74576 [   0.68981,   0.80000]  >.32 PASS
+R−O stream 2 Y                                           0.80000 [   0.75185,   0.84815]
+P3 R−F +512                                              0.57963 [   0.52963,   0.62963]  >.20 PASS
+P3 R−Fmask +512                                          0.86852 [   0.83519,   0.89815]
+P3 R−middle +512                                         0.40556 [   0.35556,   0.45556]  >.30 PASS
+P3 R−Rmask +512                                          0.87593 [   0.84444,   0.90556]  >.30 PASS
+P3 R−Omask +512                                          0.87593 [   0.84444,   0.90556]
+P3 R−Rkick +512                                          0.87778 [   0.84630,   0.90741]  >.30 PASS
+P3 R−Okick +512                                          0.87963 [   0.84815,   0.90741]
+P3 R−other +512                                          0.87593 [   0.84444,   0.90556]  >.30 PASS
+P3 R−self +512                                           0.87593 [   0.84444,   0.90556]  >.30 PASS
+P3 R−O W Y                                               0.62778 [   0.57778,   0.67593]  >.20 PASS
+P3 R−O W acc0                                            0.19099 [   0.16886,   0.21327]
+P3 R−O W acc1                                            0.20362 [   0.18121,   0.22663]
+P3 R−O W strict correct                                  0.39307 [   0.36235,   0.42310]
+P3 R−O W tie                                            -0.39152 [  -0.42162,  -0.36062]
+P3 R−N W Y                                               0.77407 [   0.72963,   0.81667]
+P3 R−N W acc0                                            0.23972 [   0.21639,   0.26343]
+P3 R−N W acc1                                            0.24584 [   0.22269,   0.26932]
+P3 R−N W strict correct                                  0.48597 [   0.45820,   0.51264]
+P3 R−N W tie                                            -0.48638 [  -0.51306,  -0.45859]
+P3 R−F W Y                                               0.02778 [  -0.01111,   0.06667]
+P3 R−F W acc0                                            0.01249 [  -0.00175,   0.02655]
+P3 R−F W acc1                                            0.00487 [  -0.00947,   0.01974]
+P3 R−F W strict correct                                  0.01739 [  -0.00703,   0.04180]
+P3 R−F W tie                                            -0.01743 [  -0.04187,   0.00704]
+O to R transitions +512
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.00273  0.504405 0.000585 0.257637 0.255864 0.001773 0.252812 0.251651 0.001161]
+P3 fraction involving tie, rule 0                        0.98941 [   0.98233,   0.99525]  >.90 PASS
+P3 fraction involving tie, rule 1                        0.98920 [   0.98202,   0.99515]  >.90 PASS
+strict flips                                             0.00273 [   0.00120,   0.00451]
+tie removed                                              0.50441 [   0.48278,   0.52540]
+tie created                                              0.00058 [   0.00007,   0.00156]
+changed rule0                                            0.25764 [   0.23567,   0.28008]
+fix0                                                     0.25586 [   0.23374,   0.27833]
+damage0                                                  0.00177 [   0.00088,   0.00289]
+changed rule1                                            0.25281 [   0.23093,   0.27474]
+fix1                                                     0.25165 [   0.22975,   0.27363]
+damage1                                                  0.00116 [   0.00055,   0.00196]
+O to R transitions W
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.002166 0.395436 0.003914 0.196158 0.193572 0.002586 0.207523 0.205573 0.00195 ]
+P3 fraction involving tie, rule 0                        0.98896 [   0.98176,   0.99491]
+P3 fraction involving tie, rule 1                        0.98956 [   0.98278,   0.99521]
+strict flips                                             0.00217 [   0.00099,   0.00354]
+tie removed                                              0.39544 [   0.36572,   0.42475]
+tie created                                              0.00391 [   0.00043,   0.00853]
+changed rule0                                            0.19616 [   0.17446,   0.21817]
+fix0                                                     0.19357 [   0.17177,   0.21560]
+damage0                                                  0.00259 [   0.00051,   0.00556]
+changed rule1                                            0.20752 [   0.18553,   0.23013]
+fix1                                                     0.20557 [   0.18344,   0.22837]
+damage1                                                  0.00195 [   0.00056,   0.00428]
+N to R transitions at W
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.00042  0.489205 0.002822 0.243642 0.24168  0.001962 0.249224 0.24753  0.001693]
+Direct edits at pulse time (native to edited before any gradient update)
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.       0.189762 0.       0.095266 0.032064 0.063202 0.094496 0.033241 0.061255]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.       0.189759 0.       0.095264 0.032061 0.063203 0.094496 0.033239 0.061256]
+Cost and first-event rival. R, O delay from cut
+R delay n 270 mean 7.6037037 q0,05,25,50,75,95,100 [ 0.  0.  0.  0. 16. 23. 24.]
+O delay n 270 mean 2.2296296 q0,05,25,50,75,95,100 [0. 0. 0. 3. 4. 5. 7.]
+Onset physical dose n 270 mean 0.0139906 q0,05,25,50,75,95,100 [0.000467 0.001108 0.00352  0.008178 0.020773 0.044343 0.049982]
+R absolute update n 270 mean 12165.4888889 q0,05,25,50,75,95,100 [ 8199.    8664.6  10665.25 12171.5  13985.   15603.1  15841.  ]
+F waiting, censored W+1 n 540 mean 613.4833333 q0,05,25,50,75,95,100 [  19.     47.95  303.25  570.5   871.   1352.35 2078.  ]
+F eligible by W−512 504 of 540
+F eligibility                                            0.93333 [   0.90556,   0.95926]
+R own+512 on F eligible                                  0.89087 [   0.86111,   0.91865]
+O own+512 on F eligible                                  0.06548 [   0.04260,   0.09020]
+F own+512 on F eligible                                  0.91071 [   0.88224,   0.93663]
+Fmask own+512 on F eligible                              0.16071 [   0.12745,   0.19643]
+P3 R−F own+512 improvement over waiting                 -0.01984 [  -0.05765,   0.01793]  lo>0 MISS
+P3 R−F earlier delivery, steps                         606.21825 [ 564.16061, 649.17289]
+timed arms mean applied gA correction: sum, L1, L2, peak
+R            [2.776642 9.2598   1.289918 0.414598]
+O            [1.611009 3.281761 0.635717 0.224025]
+F            [0.387664 5.673073 0.879829 0.309548]
+Fmask        [1.369997 2.731893 0.542272 0.188005]
+middle       [2.658785 8.26728  1.198214 0.378414]
+Rmask        [0.494315 0.5558   0.145943 0.053851]
+Omask        [0.422249 0.491124 0.135106 0.052116]
+Rkick        [0. 0. 0. 0.]
+Okick        [0. 0. 0. 0.]
+other        [0.499763 0.591653 0.149613 0.054525]
+self         [0.498888 0.557388 0.146594 0.053979]
+
+U unselected consecutive starts. Stage 5 separate ordinary suffix.
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+U W             [0.690755 0.900062 0.904085 0.80519  0.193766 0.001043 0.404672 0.400518] [   0  246  229 1061]
+n, eligible at 1536, qualified 1536 478 32
+U A<0 already at 1536 (counted as episode at lag zero) 1010
+all Y                                                    0.69076 [   0.66732,   0.71354]
+all repeat                                               0.05208 [   0.04102,   0.06315]
+all field Y Brier                                        0.00123 [   0.00022,   0.00286]
+all field repeat Brier                                   0.00112 [   0.00024,   0.00237]
+all sign A<0 predicts Y Brier                            0.03320 [   0.02474,   0.04232]
+all |T1 error|                                          14.39128 [  10.12233,  18.99840]
+predicted Y, repeat and observed T1, T2, Y n all 0.6905381944444445 0.052083333333333336 1105 80 1061.0 1536
+all repeat | reached A<0                                 0.07240 [   0.05741,   0.08804]
+all sole | reached A<0                                   0.03982 [   0.02868,   0.05166]
+all Y Brier gain vs constant                             0.21238 [   0.20366,   0.22130]
+all repeat Brier gain vs constant                        0.04825 [   0.03864,   0.05835]
+aligned Y                                                0.01046 [   0.00211,   0.02053]
+aligned repeat                                           0.04603 [   0.02840,   0.06526]
+aligned field Y Brier                                    0.00314 [   0.00024,   0.00815]
+aligned field repeat Brier                               0.00209 [   0.00050,   0.00450]
+aligned sign A<0 predicts Y Brier                        0.01046 [   0.00211,   0.02053]
+aligned |T1 error|                                      39.59728 [  27.10061,  53.35755]
+predicted Y, repeat and observed T1, T2, Y n aligned 0.009762900976290099 0.047419804741980466 47 22 5.0 478
+aligned repeat | reached A<0                             0.46809 [   0.32609,   0.61111]
+aligned sole | reached A<0                               0.89362 [   0.79630,   0.97674]
+aligned Y Brier gain vs constant                         0.00721 [   0.00040,   0.01601]
+aligned repeat Brier gain vs constant                    0.04181 [   0.02580,   0.05926]
+trigger elsewhere Y                                      0.15625 [   0.03571,   0.29412]
+trigger elsewhere repeat                                 0.59375 [   0.41934,   0.76000]
+trigger elsewhere field Y Brier                          0.03906 [   0.00096,   0.11254]
+trigger elsewhere field repeat Brier                     0.02691 [   0.00514,   0.06111]
+trigger elsewhere sign A<0 predicts Y Brier              0.15625 [   0.03571,   0.29412]
+trigger elsewhere |T1 error|                           359.62500 [ 284.19917, 436.21062]
+predicted Y, repeat and observed T1, T2, Y n trigger elsewhere 0.13020833333333331 0.5989583333333333 30 19 5.0 32
+trigger elsewhere repeat | reached A<0                   0.63333 [   0.45455,   0.80000]
+trigger elsewhere sole | reached A<0                     0.83333 [   0.68750,   0.96154]
+trigger elsewhere Y Brier gain vs constant               0.09277 [   0.01889,   0.18174]
+trigger elsewhere repeat Brier gain vs constant          0.21430 [   0.17470,   0.25300]
+U qualification                                          0.02083 [   0.01432,   0.02799]
+U screening updates total, mean, per trigger 9062602 5900.131510416667 283206.3125
+Absolute changes across U if no-op elsewhere. Distinct from unedited stage 5 path.
+U R−N at +512 Y                                          0.01855 [   0.01237,   0.02539]
+U R−N at +512 accuracy0                                  0.00683 [   0.00428,   0.00965]
+U R−N at +512 accuracy1                                  0.00449 [   0.00267,   0.00656]
+U R−N at +512 strict correct                             0.01137 [   0.00753,   0.01560]
+U R−O at +512 Y                                          0.01725 [   0.01139,   0.02376]
+U R−O at +512 accuracy0                                  0.00619 [   0.00382,   0.00885]
+U R−O at +512 accuracy1                                  0.00433 [   0.00252,   0.00638]
+U R−O at +512 strict correct                             0.01056 [   0.00692,   0.01464]
+U R−N at W Y                                             0.01628 [   0.01042,   0.02279]
+U R−N at W accuracy0                                     0.00631 [   0.00385,   0.00908]
+U R−N at W accuracy1                                     0.00388 [   0.00222,   0.00575]
+U R−N at W strict correct                                0.01021 [   0.00654,   0.01428]
+U R−O at W Y                                             0.01432 [   0.00911,   0.02018]
+U R−O at W accuracy0                                     0.00522 [   0.00309,   0.00763]
+U R−O at W accuracy1                                     0.00380 [   0.00210,   0.00575]
+U R−O at W strict correct                                0.00899 [   0.00568,   0.01270]
+U R−F at W Y                                             0.00098 [  -0.00163,   0.00391]
+U R−F at W accuracy0                                     0.00085 [  -0.00017,   0.00207]
+U R−F at W accuracy1                                    -0.00024 [  -0.00122,   0.00057]
+U R−F at W strict correct                                0.00061 [  -0.00103,   0.00244]
+U no-op included: expected shifted coordinates per start and masking steps 0.020833333333333332 2.6666666666666665
+
+Ordinary continuation from W through 32768 n 192
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+N               [0.348958 0.805703 0.784576 0.590984 0.408312 0.000704 0.284757 0.306227] [  0 114 136 134]
+offNeg          [0.341146 0.804561 0.778277 0.583195 0.416447 0.000358 0.278451 0.304744] [  0 113 140 131]
+offPos          [0.455729 0.83794  0.81952  0.657936 0.341589 0.000475 0.319745 0.338191] [  0  95 114 175]
+lag8            [0.307292 0.792673 0.771606 0.564934 0.434412 0.000654 0.272115 0.292819] [  0 122 144 118]
+lead8           [0.4375   0.833651 0.812171 0.64628  0.353263 0.000458 0.312391 0.333889] [  0  97 119 168]
+R               [0.945312 0.984335 0.979444 0.964714 0.034351 0.000935 0.479871 0.484843] [  0   8  13 363]
+O               [0.596354 0.876973 0.868381 0.745938 0.253477 0.000585 0.368684 0.377254] [  0  73  82 229]
+F               [0.911458 0.973116 0.968299 0.942389 0.056636 0.000974 0.468693 0.473696] [  0  14  20 350]
+late offNeg−N Y                                         -0.00781 [  -0.04948,   0.03385]
+late offNeg−N acc0                                      -0.00114 [  -0.01605,   0.01436]
+late offNeg−N acc1                                      -0.00630 [  -0.02258,   0.00928]
+late offNeg−N strict correct                            -0.00779 [  -0.03468,   0.01922]
+late offNeg−N tie                                        0.00814 [  -0.01882,   0.03501]
+late offPos−N Y                                          0.10677 [   0.04948,   0.16146]
+late offPos−N acc0                                       0.03224 [   0.01185,   0.05319]
+late offPos−N acc1                                       0.03494 [   0.01404,   0.05536]
+late offPos−N strict correct                             0.06695 [   0.03135,   0.10179]
+late offPos−N tie                                       -0.06672 [  -0.10182,  -0.03133]
+late lag8−N Y                                           -0.04167 [  -0.09115,   0.00781]
+late lag8−N acc0                                        -0.01303 [  -0.02999,   0.00356]
+late lag8−N acc1                                        -0.01297 [  -0.03273,   0.00650]
+late lag8−N strict correct                              -0.02605 [  -0.05710,   0.00521]
+late lag8−N tie                                          0.02610 [  -0.00535,   0.05722]
+late lag8−lead8 Y                                       -0.13021 [  -0.18229,  -0.08073]
+late lag8−lead8 acc0                                    -0.04098 [  -0.05856,  -0.02480]
+late lag8−lead8 acc1                                    -0.04056 [  -0.06064,  -0.02150]
+late lag8−lead8 strict correct                          -0.08135 [  -0.11345,  -0.05079]
+late lag8−lead8 tie                                      0.08115 [   0.05077,   0.11308]
+late R−O Y                                               0.34896 [   0.29167,   0.40625]
+late R−O acc0                                            0.10736 [   0.08560,   0.13007]
+late R−O acc1                                            0.11106 [   0.08892,   0.13424]
+late R−O strict correct                                  0.21878 [   0.18306,   0.25457]
+late R−O tie                                            -0.21913 [  -0.25502,  -0.18334]
+late R−F Y                                               0.03385 [  -0.00781,   0.07552]
+late R−F acc0                                            0.01122 [  -0.00247,   0.02566]
+late R−F acc1                                            0.01114 [  -0.00494,   0.02777]
+late R−F strict correct                                  0.02232 [  -0.00329,   0.04856]
+late R−F tie                                            -0.02228 [  -0.04856,   0.00327]
+late R−N Y                                               0.59635 [   0.53646,   0.65625]
+late R−N acc0                                            0.17863 [   0.15160,   0.20613]
+late R−N acc1                                            0.19487 [   0.16825,   0.22226]
+late R−N strict correct                                  0.37373 [   0.33602,   0.41138]
+late R−N tie                                            -0.37396 [  -0.41166,  -0.33619]
+Late O→R changes
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.00021  0.22575  0.006624 0.112663 0.110013 0.00265  0.120131 0.115597 0.004534]
+
+P4 growing mode and field predictions, paired relative data
+Predicted C at onset vs actual. R then O.
+A, C, positive C, mC<0, first16 positive C fraction and mean
+[0.012097 0.012014] [ 0.000107 -0.000889] [0.72037  0.098148] [0.868519 0.090741] [0.83125  0.040972] [ 0.001115 -0.001903]
+By order 0=R earlier, 1=R later
+0 C positive, mean C positive over first16, Y [1.       0.174342] [1.      0.07278] [0.973684 0.105263]
+1 C positive, mean C positive over first16, Y [0.360169 0.      ] [0.613877 0.      ] [0.762712 0.021186]
+predicted field C positive [0.721142 0.080556]
+fraction both arms enter at kick 1.0
+P(A negative through 64) fraction R and O by dose [[0.209259 0.851852 0.896296 0.914815 0.964815 0.990741 0.996296 1.      ]
+ [0.001852 0.038889 0.074074 0.101852 0.385185 0.835185 0.975926 1.      ]]
+closed pre-cut correct, informed correct, Brier 0.924537037037037 0.9844907407407407 0.05564879115226338
+projected probability by dose [[0.239198 0.874074 0.904321 0.930556 0.975926 0.99537  0.999691 1.      ]
+ [0.00679  0.051543 0.07037  0.096296 0.396605 0.889506 0.993827 1.      ]]
+withoutMom pre-cut correct, informed correct, Brier 0.8180555555555555 0.8393518518518519 0.15142425411522634
+plain pre-cut correct, informed correct, Brier 0.7854166666666667 0.7989583333333333 0.19495402520576133
+coast pre-cut correct, informed correct, Brier 0.7307870370370371 0.7353009259259259 0.2617380401234568
+signA pre-cut correct, informed correct, Brier 0.7189814814814814 0.7216435185185185 0.27716531635802466
+withoutMC pre-cut correct, informed correct, Brier 0.8201388888888889 0.8413194444444444 0.14997106481481481
+withoutMA pre-cut correct, informed correct, Brier 0.862037037037037 0.892824074074074 0.12023855452674899
+Cpos pre-cut correct, informed correct, Brier 0.656712962962963 0.7033564814814814 0.2633359053497943
+mCneg pre-cut correct, informed correct, Brier 0.7384259259259259 0.7314814814814815 0.2482638888888889
+P4 projected A64 grid hits                               0.92454 [   0.91748,   0.93137]  >.78 PASS
+P4 hit advantage over withoutMom                         0.10648 [   0.09537,   0.11736]  >.06 PASS
+P4 hit advantage over plain                              0.13912 [   0.12708,   0.15093]
+P4 hit advantage over coast                              0.19375 [   0.18194,   0.20486]  >.06 PASS
+P4 hit advantage over signA                              0.20556 [   0.19306,   0.21759]
+P4 hit advantage over withoutMC                          0.10440 [   0.09329,   0.11528]
+P4 hit advantage over withoutMA                          0.06250 [   0.05093,   0.07477]
+P4 hit advantage over Cpos                               0.26782 [   0.24630,   0.28981]
+P4 hit advantage over mCneg                              0.18611 [   0.17523,   0.19769]
+Relative Y field means, observations, Brier for R O
+both [0.874383 0.06821 ] [0.881481 0.068519] [0.084748 0.064069]
+C [0.692593 0.262963] [0.692593 0.272222] [0.130401 0.144239]
+mC [0.265432 0.69784 ] [0.281481 0.709259] [0.144599 0.122248]
+C+mC [0.066049 0.875   ] [0.072222 0.890741] [0.07073  0.082176]
+A+mA [0.875    0.066667] [0.890741 0.068519] [0.085571 0.067695]
+moments [0.249691 0.699383] [0.268519 0.712963] [0.140561 0.125772]
+P4 field pooled Y Brier                                  0.10523 [   0.09596,   0.11469]  <.15 PASS
+P4 field Y hit                                           0.86373 [   0.84846,   0.87855]
+P4 separate arm constants−field Brier                    0.03763 [   0.02852,   0.04703]
+P4 first projected F at cut+512 Brier                    0.20687 [   0.18693,   0.22791]
+actual relative endpoints by arm, R then O: Y, uninterrupted16, uninterrupted64, A64<−.01, nA
+both          [0.881481 0.068519 0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.114815 1.827778]
+swap          [0.403704 0.544444 0.216667 0.92963  0.159259 0.590741 0.261111 0.437037 1.714815 1.316667]
+sourceL       [0.875926 0.07037  0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.114815 1.818519]
+sourceK       [0.881481 0.068519 0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.116667 1.848148]
+C             [0.692593 0.272222 0.755556 0.592593 0.711111 0.305556 0.583333 0.198148 1.211111 1.533333]
+mC            [0.281481 0.709259 0.562963 0.748148 0.311111 0.716667 0.209259 0.585185 1.6      1.225926]
+C+mC          [0.072222 0.890741 0.231481 0.931481 0.072222 0.911111 0.05     0.781481 1.953704 1.07037 ]
+A             [0.890741 0.07037  0.937037 0.224074 0.914815 0.068519 0.783333 0.044444 1.083333 1.881481]
+mA            [0.875926 0.064815 0.905556 0.214815 0.892593 0.068519 0.764815 0.046296 1.112963 1.846296]
+A+mA          [0.890741 0.068519 0.92963  0.233333 0.911111 0.072222 0.775926 0.05     1.087037 1.846296]
+moments       [0.268519 0.712963 0.557407 0.761111 0.290741 0.72963  0.2      0.596296 1.714815 1.268519]
+clear         [0.851852 0.5      0.925926 0.659259 0.9      0.538889 0.722222 0.346296 1.088889 1.338889]
+freeze        [0.305556 0.044444 0.896296 0.533333 0.764815 0.148148 0.168519 0.02037  1.346296 1.6     ]
+noC           [0.522222 0.009259 0.9      0.181481 0.827778 0.022222 0.466667 0.007407 1.192593 1.851852]
+noCross       [0.203704 0.194444 0.975926 0.998148 0.964815 0.996296 0.018519 0.022222 1.27037  1.225926]
+sign          [0.555556 0.683333 0.453704 0.857407 0.362963 0.746296 0.383333 0.561111 1.548148 1.22037 ]
+amplitude     [0.848148 0.038889 0.872222 0.47037  0.85     0.038889 0.775926 0.031481 1.153704 1.835185]
+mOnly         [0.475926 0.127778 0.988889 0.868519 0.972222 0.609259 0.162963 0.007407 1.       1.075926]
+vOnly         [0.       0.001852 0.       0.       0.       0.       0.001852 0.       1.094444 1.083333]
+sameDepth     [0.892593 0.068519 0.922222 0.205556 0.905556 0.072222 0.77037  0.048148 1.109259 1.824074]
+matched       [0.001852 0.001852 0.012963 0.011111 0.       0.       0.       0.001852 1.307407 1.337037]
+x.85          [0.588889 0.012963 0.218519 0.014815 0.209259 0.001852 0.448148 0.003704 1.125926 2.446296]
+x.95          [0.833333 0.040741 0.87963  0.111111 0.851852 0.038889 0.716667 0.016667 1.116667 1.972222]
+x1.05         [0.9      0.101852 0.935185 0.327778 0.914815 0.101852 0.811111 0.061111 1.094444 1.714815]
+x1.2          [0.953704 0.357407 0.985185 0.790741 0.964815 0.385185 0.887037 0.27037  1.048148 1.527778]
+x1.4          [0.985185 0.811111 0.996296 0.968519 0.990741 0.835185 0.935185 0.707407 1.011111 1.177778]
+x1.8          [0.994444 0.972222 1.       1.       0.996296 0.975926 0.977778 0.914815 1.003704 1.016667]
+x2.5          [1.       1.       1.       1.       1.       1.       0.996296 0.97963  1.       1.      ]
+mask64        [0.662963 0.025926 0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.22963  1.764815]
+mask192       [0.9      0.092593 0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.138889 1.872222]
+B+            [0.898148 0.12037  0.911111 0.203704 0.896296 0.074074 0.792593 0.055556 1.101852 2.15    ]
+B-            [0.838889 0.055556 0.911111 0.218519 0.896296 0.072222 0.75     0.044444 1.083333 1.738889]
+K+            [0.883333 0.075926 0.911111 0.214815 0.896296 0.074074 0.766667 0.048148 1.137037 3.924074]
+K-            [0.883333 0.062963 0.911111 0.214815 0.896296 0.074074 0.768519 0.048148 1.092593 1.401852]
+sameR         [0.881481 0.740741 0.911111 0.253704 0.896296 0.201852 0.766667 0.744444 1.114815 2.231481]
+sameO         [0.362963 0.068519 0.07963  0.214815 0.059259 0.074074 0.333333 0.048148 1.905556 1.827778]
+mCnoC         [0.027778 0.377778 0.477778 0.698148 0.101852 0.609259 0.031481 0.266667 1.883333 1.285185]
+mCfreeze      [0.309259 0.05     0.896296 0.533333 0.764815 0.148148 0.168519 0.02037  1.346296 1.733333]
+clearC        [0.857407 0.475926 0.916667 0.611111 0.898148 0.511111 0.724074 0.346296 1.081481 1.325926]
+mCnoCross     [0.192593 0.194444 0.975926 0.998148 0.964815 0.996296 0.018519 0.022222 1.264815 1.22963 ]
+raw16         [0.02963  0.503704 0.77963  0.253704 0.02963  0.140741 0.02963  0.496296 1.214815 1.953704]
+raw32         [0.12037  0.659259 0.77963  0.253704 0.092593 0.209259 0.105556 0.662963 1.416667 2.051852]
+P4 Y mC O−R                                              0.42778 [   0.35556,   0.49630]  >.20 PASS
+P4 Y C+mC O−R                                            0.81852 [   0.78148,   0.85185]  >.50 PASS
+P4 Y mC vs C difference in O−R                           0.84815 [   0.70741,   0.97963]  >.25 PASS
+P4 Y A+mA R−O                                            0.82222 [   0.78889,   0.85556]  >.45 PASS
+P4 R−noCross                                             0.67778 [   0.62778,   0.72778]  >.45 PASS
+P4 R−noC                                                 0.35926 [   0.31111,   0.40926]  >.12 PASS
+P4 R−freeze                                              0.57593 [   0.52407,   0.62778]  >.25 PASS
+P4 R−clearC                                              0.02407 [  -0.00185,   0.05185]
+P4 R−clear                                               0.02963 [   0.00370,   0.05741]
+P4 R−mOnly                                               0.40556 [   0.35000,   0.46111]
+P4 R−vOnly                                               0.88148 [   0.85185,   0.90926]
+P4 O mC transfer lost with g_C removed                   0.27222 [   0.21852,   0.32593]  >.12 PASS
+Both C negative, triggered R−O Y                         0.62914 [   0.54930,   0.70769]
+Both C negative n 151
+mC force transfer without a live g_C may exploit accumulated moments and direct C drift.
+
+P5 supplementary matched dose tests
+P5 swap O−R vs sourceL uninterrupted64                   1.25370 [   1.18889,   1.31852]  >.70 lo>0 PASS
+P5 swap O−R vs sourceL on Y                              0.94630 [   0.88519,   1.00741]  >.48 lo>0 PASS
+P5 swap O−R vs sourceK uninterrupted64                   1.25370 [   1.18889,   1.31852]  >.70 lo>0 PASS
+P5 swap O−R vs sourceK on Y                              0.95370 [   0.89259,   1.01481]  >.48 lo>0 PASS
+P5 sign−magnitude difference O−R                         0.93704 [   0.85741,   1.01481]
+P5 same depth R−O                                        0.82407 [   0.79074,   0.85556]  >.40 PASS
+Relative energy: removed own L2,L1, C-transfer extra L2, min-dose L2, peak, first16 L2,
+swap total L2, signed A and C at onset, B+ and K+ matched L2
+[[ 1.279633  9.162025  0.000133  0.204947  0.415914  0.448184  0.878258 -0.001894  0.000107  1.321607  1.465246]
+ [ 0.627374  3.185977  0.00015   0.204947  0.218627  0.413161  1.370572 -0.001976 -0.000889  1.321607  1.465246]]
+Raw masked correction L2 R n 540 mean 1.2796328 q0,05,25,50,75,95,100 [ 0.024986  0.178624  0.438293  0.763396  1.572975  4.090224 10.978022]
+Raw masked correction L2 O n 540 mean 0.6273738 q0,05,25,50,75,95,100 [ 0.012433  0.051787  0.153234  0.322756  0.613529  2.022944 11.904875]
+Exact angular decisions at 512, R and O pairs. Coupled equal-norm arms have spillover on B or K.
+R
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+both            [0.881481 0.965176 0.956965 0.924892 0.072358 0.00275  0.458311 0.466581] [  0  27  37 476]
+swap            [0.403704 0.815267 0.807144 0.626355 0.369701 0.003945 0.309396 0.316959] [  0 155 167 218]
+C               [0.692593 0.909777 0.894601 0.808243 0.187892 0.003865 0.396196 0.412047] [  0  71  95 374]
+mC              [0.281481 0.77181  0.775926 0.550751 0.446233 0.003016 0.277554 0.273198] [  0 197 191 152]
+C+mC            [0.072222 0.708453 0.706456 0.417695 0.579519 0.002786 0.207926 0.209769] [  0 249 252  39]
+A+mA            [0.890741 0.96715  0.960937 0.930299 0.067491 0.002211 0.461991 0.468307] [  0  25  34 481]
+freeze          [0.305556 0.796182 0.767796 0.566291 0.431397 0.002312 0.268725 0.297566] [  0 167 208 165]
+matched         [0.001852 0.690355 0.684096 0.374614 0.625223 0.000163 0.18417  0.190444] [  0 265 274   1]
+B+              [0.898148 0.969554 0.964743 0.935485 0.063325 0.001189 0.46524  0.470246] [  0  24  31 485]
+B-              [0.838889 0.948625 0.938431 0.894943 0.09717  0.007887 0.442479 0.452464] [  0  38  49 453]
+K+              [0.883333 0.964841 0.957278 0.924749 0.072621 0.00263  0.458448 0.466301] [  0  26  37 477]
+K-              [0.883333 0.965614 0.959377 0.9271   0.070791 0.002109 0.460086 0.467014] [  0  27  36 477]
+raw16           [0.02963  0.699403 0.692416 0.393176 0.605468 0.001356 0.192973 0.200203] [  0 257 267  16]
+raw32           [0.12037  0.726461 0.71932  0.448167 0.549448 0.002385 0.221086 0.22708 ] [  0 233 242  65]
+sameR           [0.881481 0.965176 0.956965 0.924892 0.072358 0.00275  0.458311 0.466581] [  0  27  37 476]
+sameO           [0.362963 0.804088 0.794383 0.599809 0.398852 0.001339 0.294926 0.304883] [  0 165 179 196]
+O
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+both            [0.068519 0.710322 0.705566 0.419152 0.577583 0.003264 0.206606 0.212546] [  0 248 255  37]
+swap            [0.544444 0.86472  0.843966 0.715003 0.278678 0.006318 0.346349 0.368654] [  0 108 138 294]
+C               [0.272222 0.768306 0.773166 0.545592 0.450289 0.004119 0.274113 0.271479] [  0 199 194 147]
+mC              [0.709259 0.913652 0.900176 0.816595 0.180638 0.002767 0.401312 0.415283] [  0  68  89 383]
+C+mC            [0.890741 0.967816 0.960978 0.931232 0.06633  0.002438 0.462254 0.468978] [  0  25  34 481]
+A+mA            [0.068519 0.708356 0.705995 0.417425 0.579501 0.003074 0.207324 0.210101] [  0 250 253  37]
+freeze          [0.044444 0.705293 0.694884 0.402017 0.596143 0.00184  0.195451 0.206566] [  0 250 266  24]
+matched         [0.001852 0.690265 0.684024 0.374915 0.62446  0.000625 0.184339 0.190576] [  0 265 274   1]
+B+              [0.12037  0.727642 0.7212   0.450451 0.547939 0.00161  0.222123 0.228328] [  0 233 242  65]
+B-              [0.055556 0.705713 0.700894 0.409125 0.588357 0.002518 0.202161 0.206964] [  0 252 258  30]
+K+              [0.075926 0.709429 0.703912 0.415026 0.583289 0.001685 0.204524 0.210502] [  0 246 253  41]
+K-              [0.062963 0.708407 0.704082 0.414111 0.584266 0.001623 0.204894 0.209218] [  0 250 256  34]
+raw16           [0.503704 0.843258 0.844567 0.688656 0.310514 0.000831 0.344854 0.343801] [  0 135 133 272]
+raw32           [0.659259 0.891121 0.89319  0.785736 0.212839 0.001425 0.394043 0.391693] [  0  94  90 356]
+sameR           [0.740741 0.910026 0.917795 0.83497  0.157882 0.007149 0.421258 0.413712] [  0  75  65 400]
+sameO           [0.068519 0.710322 0.705566 0.419152 0.577583 0.003264 0.206606 0.212546] [  0 248 255  37]
+P5 equal raw norm mean Y gap                             0.79722 [   0.76343,   0.82917]  >.40 lo>.20 PASS
+P5 equal raw norm mean acc0                              0.24936 [   0.22780,   0.27140]  >.10 PASS
+P5 equal raw norm mean acc1                              0.24744 [   0.22599,   0.26866]  >.10 PASS
+P5 same min on A Y R                                     0.00185 [   0.00000,   0.00556]  <.10 PASS
+P5 same min on A Y O                                     0.00185 [   0.00000,   0.00556]  <.10 PASS
+P5 sameR Y gap                                           0.14074 [   0.09074,   0.19074]  <.28 PASS
+P5 local Y gap                                           0.81296 [   0.77778,   0.84630]  >.50 PASS
+P5 sameR 64 continuous gap                               0.69444 [   0.64444,   0.74074]  >.35 PASS
+P5 raw16 O−R Y                                           0.47407 [   0.41852,   0.52963]  >.10 PASS
+P5 raw16 R−O first 16 continuous                         0.52593 [   0.47222,   0.57963]  >.35 PASS
+P5 raw16 O−R repeat                                      0.52778 [   0.46852,   0.58519]  >.30 PASS
+both O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.002283 0.506959 0.001733 0.258635 0.256745 0.00189  0.254623 0.253011 0.001612]
+both R−O Y                                               0.81296 [   0.77778,   0.84630]
+both R−O acc0                                            0.25485 [   0.23271,   0.27743]
+both R−O acc1                                            0.25140 [   0.22946,   0.27319]
+both R−O strict correct                                  0.50574 [   0.48405,   0.52659]
+both R−O tie                                            -0.50523 [  -0.52618,  -0.48359]
+swap O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.003188 0.06171  0.152732 0.10954  0.030043 0.079496 0.111279 0.037229 0.074051]
+swap R−O Y                                              -0.14074 [  -0.18889,  -0.09259]
+swap R−O acc0                                           -0.04945 [  -0.06685,  -0.03224]
+swap R−O acc1                                           -0.03682 [  -0.05559,  -0.01808]
+swap R−O strict correct                                 -0.08865 [  -0.11861,  -0.05846]
+swap R−O tie                                             0.09102 [   0.06100,   0.12061]
+B+ O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.001599 0.485845 0.001232 0.24524  0.243576 0.001664 0.245036 0.244289 0.000747]
+B+ R−O Y                                                 0.77778 [   0.73889,   0.81481]
+B+ R−O acc0                                              0.24191 [   0.21957,   0.26472]
+B+ R−O acc1                                              0.24354 [   0.22173,   0.26536]
+B+ R−O strict correct                                    0.48503 [   0.46111,   0.50761]
+B+ R−O tie                                              -0.48461 [  -0.50729,  -0.46057]
+K- O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.001371 0.513582 0.000107 0.259632 0.258419 0.001212 0.2568   0.256047 0.000752]
+K- R−O Y                                                 0.82037 [   0.78704,   0.85190]
+K- R−O acc0                                              0.25721 [   0.23505,   0.27983]
+K- R−O acc1                                              0.25530 [   0.23344,   0.27716]
+K- R−O strict correct                                    0.51299 [   0.49181,   0.53315]
+K- R−O tie                                              -0.51347 [  -0.53365,  -0.49231]
+sameR O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.007353 0.116667 0.031143 0.083939 0.069545 0.014394 0.078578 0.058874 0.019704]
+sameR R−O Y                                              0.14074 [   0.09074,   0.19074]
+sameR R−O acc0                                           0.05515 [   0.03689,   0.07429]
+sameR R−O acc1                                           0.03917 [   0.02190,   0.05714]
+sameR R−O strict correct                                 0.08992 [   0.06054,   0.11975]
+sameR R−O tie                                           -0.08552 [  -0.11420,  -0.05722]
+sameO O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.001254 0.191799 0.013068 0.105007 0.099387 0.005621 0.102366 0.095591 0.006775]
+sameO R−O Y                                              0.29444 [   0.24630,   0.34259]
+sameO R−O acc0                                           0.09377 [   0.07462,   0.11333]
+sameO R−O acc1                                           0.08882 [   0.07100,   0.10725]
+sameO R−O strict correct                                 0.18066 [   0.15056,   0.21119]
+sameO R−O tie                                           -0.17873 [  -0.20942,  -0.14869]
+raw16 O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.000807 0.01072  0.305675 0.155504 0.005825 0.14968  0.162506 0.005177 0.157328]
+raw16 R−O Y                                             -0.47407 [  -0.52963,  -0.41852]
+raw16 R−O acc0                                          -0.14385 [  -0.16675,  -0.12160]
+raw16 R−O acc1                                          -0.15215 [  -0.17548,  -0.12937]
+raw16 R−O strict correct                                -0.29548 [  -0.33024,  -0.26028]
+raw16 R−O tie                                            0.29495 [   0.25978,   0.32980]
+raw32 O→R
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.0016   0.023947 0.360556 0.188955 0.012148 0.176808 0.198748 0.012439 0.186309]
+raw32 R−O Y                                             -0.53889 [  -0.60000,  -0.47778]
+raw32 R−O acc0                                          -0.16466 [  -0.19006,  -0.13984]
+raw32 R−O acc1                                          -0.17387 [  -0.19953,  -0.14869]
+raw32 R−O strict correct                                -0.33757 [  -0.37578,  -0.29963]
+raw32 R−O tie                                            0.33661 [   0.29842,   0.37489]
+raw16 repeat by 16, min A by 16, Y among O with repeat by 16
+[0.068519 0.711111] [-0.009208 -0.242751]
+raw16 O Y | repeat by 16                                 0.51042 [   0.44709,   0.57330]
+raw32 repeat by 16, min A by 16, Y among O with repeat by 16
+[0.068519 0.711111] [-0.009208 -0.242751]
+raw32 O Y | repeat by 16                                 0.61198 [   0.54717,   0.67488]
+sameR repeat by 16, min A by 16, Y among O with repeat by 16
+[0.001852 0.711111] [-0.004211 -0.242751]
+sameR O Y | repeat by 16                                 0.70573 [   0.64675,   0.76227]
+
+P6 readout memory after unsuccessful entrances 96 619dc8f887f3109619804dfbcd7acbb439270bd3fce755783adc3b12ceb31e2c d263c0dd09f1f2bf2baafc0918e3855a9a655345dde98bd319072658eb3af07d
+N matches main at W and late True True
+warmup
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+N               [0.14583333 0.73139232 0.7316805  0.46397079 0.53513124 0.00089797
+ 0.23176647 0.23220432] [ 0 82 82 28]
+offNeg          [0.13020833 0.72559424 0.72758489 0.4540999  0.54497933 0.00092077
+ 0.22770524 0.22639466] [ 0 84 83 25]
+drop            [1.04166667e-01 7.20426837e-01 7.16539049e-01 4.37146303e-01
+ 5.62673278e-01 1.80418140e-04 2.16615675e-01 2.20530628e-01] [ 0 85 87 20]
+double          [1.71875000e-01 7.40576059e-01 7.38551454e-01 4.79383811e-01
+ 5.20359892e-01 2.56297443e-04 2.38630069e-01 2.40753742e-01] [ 0 79 80 33]
+undoD           [1.40625000e-01 7.24805774e-01 7.34774194e-01 4.59808905e-01
+ 5.39962158e-01 2.28937078e-04 2.34854223e-01 2.24954682e-01] [ 0 85 80 27]
+prepay          [1.40625000e-01 7.32977191e-01 7.26682854e-01 4.59903453e-01
+ 5.39853140e-01 2.43407627e-04 2.26794980e-01 2.33108473e-01] [ 0 81 84 27]
+other           [1.66666667e-01 7.38089371e-01 7.37986610e-01 4.76384519e-01
+ 5.23306943e-01 3.08537304e-04 2.38127940e-01 2.38256579e-01] [ 0 80 80 32]
+equate          [0.15625    0.73459552 0.73197807 0.46746711 0.53163937 0.00089352
+ 0.2327252  0.23474191] [ 0 80 82 30]
+dropC           [0.16145833 0.73927662 0.73355093 0.47372142 0.52538471 0.00089387
+ 0.23428995 0.23943147] [ 0 79 82 31]
+first           [0.16145833 0.73540154 0.73740307 0.47369483 0.52541495 0.00089022
+ 0.23815102 0.23554381] [ 0 81 80 31]
+late
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+N               [3.22916667e-01 7.84790742e-01 7.88942933e-01 5.74103921e-01
+ 4.25525833e-01 3.70246045e-04 2.89115904e-01 2.84988017e-01] [ 0 66 64 62]
+offNeg          [3.17708333e-01 7.88528569e-01 7.82588536e-01 5.71484199e-01
+ 4.28148707e-01 3.67094001e-04 2.82792579e-01 2.88691619e-01] [ 0 64 67 61]
+drop            [2.39583333e-01 7.58934378e-01 7.63048217e-01 5.22272274e-01
+ 4.77438047e-01 2.89678855e-04 2.63197217e-01 2.59075058e-01] [ 0 74 72 46]
+double          [3.59375000e-01 7.99724191e-01 7.97633198e-01 5.97725756e-01
+ 4.01905878e-01 3.68366262e-04 2.97825738e-01 2.99900018e-01] [ 0 61 62 69]
+undoD           [3.22916667e-01 7.82891857e-01 7.90626270e-01 5.73868797e-01
+ 4.25780533e-01 3.50670162e-04 2.90816011e-01 2.83052786e-01] [ 0 67 63 62]
+prepay          [0.33333333 0.79436643 0.78649642 0.58189322 0.4170764  0.00103037
+ 0.28735512 0.29453811] [ 0 62 66 64]
+other           [3.28125000e-01 7.83921701e-01 7.93434226e-01 5.77709446e-01
+ 4.21937035e-01 3.53519141e-04 2.93623751e-01 2.84085695e-01] [ 0 67 62 63]
+equate          [3.48958333e-01 7.94369497e-01 7.96290789e-01 5.91027343e-01
+ 4.08605601e-01 3.67056440e-04 2.96487823e-01 2.94539520e-01] [ 0 63 62 67]
+dropC           [3.33333333e-01 7.92278192e-01 7.88315503e-01 5.80965936e-01
+ 4.18661824e-01 3.72240353e-04 2.88506846e-01 2.92459090e-01] [ 0 63 65 64]
+first           [0.35416667 0.79911434 0.79507071 0.59524888 0.40368728 0.00106384
+ 0.29531031 0.29993857] [ 0 61 63 68]
+arm, rates ever A<0<D, D positive, hazard cue, mean #prior returns, projected and immediate D credit, unc. first timing
+N [3.22917000e-01 3.22917000e-01 1.25000000e-01 8.14583300e+00
+ 1.40292900e+00 1.73285000e-01 2.76968698e+04]
+offNeg [3.38542000e-01 3.38542000e-01 2.55208000e-01 8.76562500e+00
+ 1.47714700e+00 2.91774000e-01 2.77976562e+04]
+drop [2.39583000e-01 2.39583000e-01 1.40625000e-01 1.05833330e+01
+ 2.24587600e+00 3.18158000e-01 2.94283958e+04]
+double [3.8541700e-01 3.8541700e-01 1.4062500e-01 7.6197920e+00 1.3117420e+00
+ 1.7551800e-01 2.6797974e+04]
+undoD [3.22917000e-01 3.22917000e-01 1.71875000e-01 8.55208300e+00
+ 1.52771000e+00 1.99670000e-01 2.78208542e+04]
+prepay [3.38542000e-01 3.43750000e-01 1.82292000e-01 8.32812500e+00
+ 1.39699700e+00 1.85011000e-01 2.76878802e+04]
+other [3.281250e-01 3.281250e-01 1.666670e-01 8.260417e+00 1.450029e+00
+ 1.891580e-01 2.770600e+04]
+equate [3.48958000e-01 3.48958000e-01 1.61458000e-01 8.38020800e+00
+ 1.41371300e+00 1.91465000e-01 2.75239635e+04]
+dropC [3.33333000e-01 3.33333000e-01 1.51042000e-01 8.16145800e+00
+ 1.37199000e+00 1.79332000e-01 2.74693385e+04]
+first [3.59375000e-01 3.59375000e-01 2.29167000e-01 8.22916700e+00
+ 1.44138900e+00 1.94631000e-01 2.73137188e+04]
+P6 N ever A<0<D                                          0.32292 [   0.23958,   0.41146]  >.20 PASS
+P6 prior failed episode | N ever                         1.00000 [   1.00000,   1.00000]  >.60 PASS
+P6 double−drop ever                                      0.14583 [   0.08333,   0.21354]  >.06 PASS
+P6 prepay−N ever                                         0.01562 [  -0.03646,   0.06771]  abs<.10 PASS
+P6 Brier gain over per-arm constants                     0.13990 [   0.11150,   0.17056]  >.03 PASS
+P6 censored N first simultaneous MAE                  1576.68750 [1020.11237,2188.67865]  <3500 PASS
+Gaussian field forecast vs observed rates and Brier
+N 0.3142361111111111 0.3229166666666667 0.08362268518518519 0.21864149305555558
+offNeg 0.31423611111111105 0.3385416666666667 0.09288194444444446 0.22393120659722224
+drop 0.22743055555555558 0.23958333333333334 0.05005787037037037 0.18218315972222224
+double 0.3663194444444444 0.3854166666666667 0.09635416666666667 0.23687065972222224
+undoD 0.2986111111111111 0.3229166666666667 0.05787037037037037 0.21864149305555555
+offNeg−N ever                                            0.01562 [  -0.03646,   0.07292]
+offNeg−N timing                                        100.78646 [-528.88867, 714.73581]
+offNeg−N Y late                                         -0.00521 [  -0.05729,   0.05208]
+offNeg vs N discordance                                  0.16146 [   0.10938,   0.21875]
+drop−N ever                                             -0.08333 [  -0.14583,  -0.02604]
+drop−N timing                                         1731.52604 [ 905.33750,2609.76732]
+drop−N Y late                                           -0.08333 [  -0.14583,  -0.02604]
+drop vs N discordance                                    0.14583 [   0.08854,   0.20833]
+double−N ever                                            0.06250 [  -0.00521,   0.13021]
+double−N timing                                       -898.89583 [-1750.69661, -69.46029]
+double−N Y late                                          0.03646 [  -0.02604,   0.09896]
+double vs N discordance                                  0.19792 [   0.13542,   0.26042]
+undoD−N ever                                             0.00000 [  -0.05729,   0.05729]
+undoD−N timing                                         123.98438 [-490.90221, 754.69909]
+undoD−N Y late                                           0.00000 [  -0.05729,   0.05729]
+undoD vs N discordance                                   0.12500 [   0.07292,   0.18229]
+prepay−N ever                                            0.01562 [  -0.03646,   0.06771]
+prepay−N timing                                         -8.98958 [-676.25703, 670.42357]
+prepay−N Y late                                          0.01042 [  -0.04688,   0.06771]
+prepay vs N discordance                                  0.14062 [   0.08854,   0.19792]
+other−N ever                                             0.00521 [  -0.05208,   0.06250]
+other−N timing                                           9.13021 [-677.03333, 689.35065]
+other−N Y late                                           0.00521 [  -0.05208,   0.06250]
+other vs N discordance                                   0.15104 [   0.09375,   0.21354]
+equate−N ever                                            0.02604 [  -0.02083,   0.07812]
+equate−N timing                                       -172.90625 [-765.66211, 388.24141]
+equate−N Y late                                          0.02604 [  -0.02083,   0.07812]
+equate vs N discordance                                  0.13021 [   0.07812,   0.18229]
+dropC−N ever                                             0.01042 [  -0.03646,   0.05729]
+dropC−N timing                                        -227.53125 [-879.97865, 415.28737]
+dropC−N Y late                                           0.01042 [  -0.03646,   0.05729]
+dropC vs N discordance                                   0.11458 [   0.07292,   0.16667]
+first−N ever                                             0.03646 [  -0.02083,   0.09375]
+first−N timing                                        -383.15104 [-1010.45951, 250.72604]
+first−N Y late                                           0.03125 [  -0.02083,   0.08333]
+first vs N discordance                                   0.14062 [   0.08333,   0.20312]
+Projected 64-step charge per N trajectory n 192 mean 1.4029292 q0,05,25,50,75,95,100 [0.02893156 0.13340258 0.66840626 1.38147088 1.88368137 2.87238508
+ 4.57561743]
+N realized D motion across failed excursions n 192 mean 0.1732853 q0,05,25,50,75,95,100 [0.00319975 0.01501758 0.08537452 0.15671231 0.21490367 0.41459913
+ 1.06296657]
+N sum of absolute mD increments available on returns n 192 mean 0.0001699 q0,05,25,50,75,95,100 [3.75515863e-07 1.13683992e-06 3.89032016e-06 1.74168308e-05
+ 8.70520547e-05 1.21033622e-03 1.57100705e-03]
+drop mean number of edits and L1 m corrections 10.583333333333334 0.0003073767595396881
+double mean number of edits and L1 m corrections 7.619791666666667 0.00016934600564331634
+prepay mean number of edits and L1 m corrections 8.328125 0.00018881146156280134
+other mean number of edits and L1 m corrections 8.260416666666666 0.00020856067615989584
+D became positive before joint                           0.12500 [   0.07292,   0.18750]
+Late drop to double
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[8.32393157e-05 9.59144155e-02 2.03822467e-02 5.73150265e-02
+ 4.90524200e-02 8.26260650e-03 5.91481143e-02 4.68665474e-02
+ 1.22815669e-02]
+Late N→drop
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[5.62087693e-05 2.09333543e-02 7.28455681e-02 4.71024822e-02
+ 1.06230589e-02 3.64794232e-02 4.67888578e-02 1.04470713e-02
+ 3.63417865e-02]
+
+P7 all preselected clocks 192 617559e48fae57007de60a4ee83437f318dea73cca013e51ff197675cbc429c7 a0be78a5154c1e8c6e54deafd2db0d441eea41665798f74a6893911adeffe033
+Grid includes exact two S arms. Means by wait, all starts and orders
+h A64 Y P(A64) Y earlyR Y lateR acc0 acc1
+0 0.54167 0.53385 0.54167 0.98558 0.0 0.86782 0.83505
+1 0.39844 0.3724 0.39193 0.6875 0.0 0.81703 0.78778
+2 0.22917 0.21875 0.23937 0.38462 0.02273 0.76941 0.73912
+3 0.14844 0.13542 0.15755 0.18269 0.07955 0.74344 0.71231
+4 0.13021 0.13281 0.14388 0.11058 0.15909 0.73736 0.71881
+5 0.14062 0.13802 0.16189 0.07692 0.21023 0.73603 0.72328
+6 0.1875 0.1849 0.20052 0.09135 0.29545 0.74778 0.73994
+7 0.20052 0.20312 0.24826 0.07212 0.35795 0.75303 0.74607
+8 0.27083 0.27083 0.29102 0.10577 0.46591 0.77816 0.7644
+9 0.31771 0.3099 0.34592 0.12981 0.52273 0.79455 0.77123
+10 0.36198 0.35417 0.40278 0.16827 0.57386 0.80399 0.7894
+11 0.40365 0.38021 0.45269 0.20192 0.59091 0.81018 0.7986
+12 0.45312 0.42188 0.48915 0.26442 0.60795 0.82282 0.81237
+13 0.47917 0.44531 0.51259 0.29327 0.625 0.83206 0.81793
+14 0.5026 0.48438 0.54449 0.34615 0.64773 0.83875 0.83473
+15 0.51823 0.51562 0.5651 0.41346 0.63636 0.85007 0.84226
+16 0.55729 0.55469 0.56402 0.47115 0.65341 0.86229 0.85522
+17 0.56771 0.54427 0.58377 0.47596 0.625 0.86198 0.8494
+18 0.55729 0.53906 0.58724 0.5 0.58523 0.86224 0.8457
+19 0.52344 0.5026 0.59614 0.46635 0.54545 0.85373 0.83333
+20 0.52604 0.51562 0.59332 0.48558 0.55114 0.85505 0.83877
+21 0.52083 0.51562 0.58876 0.45673 0.58523 0.85222 0.83945
+22 0.52083 0.51823 0.58984 0.48077 0.5625 0.85384 0.8401
+23 0.53906 0.53125 0.58919 0.52404 0.53977 0.85932 0.84372
+24 0.54948 0.54688 0.58724 0.52885 0.56818 0.85882 0.85437
+optimistic best fixed, by cut sign 16 [ 0 16]
+P7 R−best fixed                                          0.32292 [   0.26823,   0.37760]  >.05 PASS
+P7 R−best by cut sign                                    0.04427 [   0.01562,   0.07292]  abs<.15 PASS
+R gap over best fixed | late                             0.09659 [   0.03646,   0.15730]
+R wait n, mean and fixed choices by order
+wait n 104 mean 0.0 q0,05,25,50,75,95,100 [0. 0. 0. 0. 0. 0. 0.]
+wait n 88 mean 17.7272727 q0,05,25,50,75,95,100 [ 9.   11.35 14.   17.   22.   24.   24.  ]
+P7 achievable Y within 24 updates                        0.96615 [   0.94271,   0.98438]
+P7 Y R                                                   0.87760 [   0.83854,   0.91146]
+P7 O                                                     0.05208 [   0.02865,   0.07812]
+P7 one delay earlier, Y difference                      -0.00521 [  -0.02083,   0.00781]
+P7 one delay later, Y difference                         0.17969 [   0.13542,   0.22656]
+Candidate waits A64 ranking rivals, Brier, best chosen Y
+full 0.16886 0.875
+no moment 0.23256 0.70052
+P7 no moment Brier−full A64                              0.06371 [   0.05462,   0.07262]
+R Y minus best forecast no moment wait                   0.17708 [   0.12500,   0.23177]
+unscaled 0.36323 0.63802
+coast 0.55188 0.52865
+P7 coast Brier−full A64                                  0.38303 [   0.36099,   0.40580]
+R Y minus best forecast coast wait                       0.34896 [   0.28906,   0.40885]
+sign A 0.57974 0.53385
+noMC 0.22568 0.73958
+noMA 0.36522 0.60938
+Cpos 0.29862 0.86719
+P7 Cpos Brier−full A64                                   0.12976 [   0.11162,   0.14846]
+R Y minus best forecast Cpos wait                        0.01042 [  -0.01823,   0.03906]
+mCneg 0.23498 0.76042
+P7 mCneg Brier−full A64                                  0.06612 [   0.05316,   0.07993]
+R Y minus best forecast mCneg wait                       0.11719 [   0.06764,   0.16927]
+A after kick 0.57974 0.53385
+P7 A64 sign-clock Brier−field A64                        0.01942 [   0.01251,   0.02646]
+P7 Y sign-clock Brier−field A64                          0.01916 [   0.01198,   0.02635]
+Informed controls get actual future states. Uninterrupted 64 through each clock.
+informed 0 hit 0.968854
+informed 1 hit 0.774479
+informed 3 hit 0.431771
+informed 4 hit 0.416771
+C sign, mC sign hit 0.6991666666666667 0.7671875
+
+P8 single-site dose diagnostics 270 5150cbd27e4d8610ea5f3536f320ba08e468b735ae6bf3b88a7350d7ccbafe59
+P8 Torch one-update max discrepancy 7.105427357601002e-15
+P8 replay exact [2040006 2040048]
+Repeated minimum arm exact. R then O.
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+min             [1.85185185e-03 6.90354778e-01 6.84095984e-01 3.74613942e-01
+ 6.25222879e-01 1.63179619e-04 1.84170213e-01 1.90443728e-01] [  0 265 274   1]
+mean            [0.69814815 0.90131698 0.90339962 0.81441148 0.17589363 0.00969488
+ 0.40827503 0.40613645] [  0  83  80 377]
+RMS             [7.59259259e-01 9.26544217e-01 9.21066202e-01 8.48444937e-01
+ 1.50720544e-01 8.34519136e-04 4.21505168e-01 4.26939769e-01] [  0  61  69 410]
+max             [0.90555556 0.95969259 0.95615854 0.91733978 0.08117158 0.00148864
+ 0.45692749 0.46041229] [  0  22  29 489]
+move            [0.00000000e+00 6.89442231e-01 6.83780335e-01 3.73379594e-01
+ 6.26463378e-01 1.57028347e-04 1.83845524e-01 1.89534070e-01] [  0 266 274   0]
+moveMemory      [0.85185185 0.95506769 0.948313   0.90596816 0.09144436 0.00258747
+ 0.44948307 0.45648509] [  0  36  44 460]
+moveLocal       [0.00000000e+00 6.89505695e-01 6.83859970e-01 3.73514975e-01
+ 6.26335715e-01 1.49309559e-04 1.83925266e-01 1.89589709e-01] [  0 266 274   0]
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+min             [1.85185185e-03 6.90264760e-01 6.84024350e-01 3.74914593e-01
+ 6.24459925e-01 6.25482225e-04 1.84339026e-01 1.90575567e-01] [  0 265 274   1]
+mean            [0.65555556 0.89102241 0.88782457 0.78693684 0.20497329 0.00808987
+ 0.39110535 0.39583149] [  0  92  94 354]
+RMS             [8.25925926e-01 9.46510358e-01 9.42451720e-01 8.89819441e-01
+ 1.09323196e-01 8.57363373e-04 4.42911575e-01 4.46907866e-01] [  0  44  50 446]
+max             [0.94074074 0.9738133  0.97309461 0.94788795 0.051132   0.00098005
+ 0.47361573 0.47427222] [  0  14  18 508]
+move            [0.00000000e+00 6.89389481e-01 6.83797477e-01 3.73356716e-01
+ 6.26473527e-01 1.69757447e-04 1.83878477e-01 1.89478239e-01] [  0 266 274   0]
+moveMemory      [0.87222222 0.95933975 0.95758769 0.91950783 0.07791179 0.00258038
+ 0.45855577 0.46095205] [  0  33  36 471]
+moveLocal       [0.00000000e+00 6.89477519e-01 6.83923027e-01 3.73588484e-01
+ 6.26223578e-01 1.87937668e-04 1.84009684e-01 1.89578800e-01] [  0 266 274   0]
+P8 local gap−RMS raw gap                                 0.87963 [   0.80556,   0.95185]  >.20 PASS
+P8 moveMemory gap−move gap                              -0.02037 [  -0.07222,   0.03148]  >.25 MISS
+min R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.23403146 0.20494725 0.10217513 0.08989534]
+ [0.22686864 0.20494725 0.09956164 0.08865673]]
+zeros R,O and opposite signs out of 69120 [0 0] 84
+uninterrupted 64 and #entries R O [[0.         1.30740741]
+ [0.         1.33703704]]
+min Y R−O                                                0.00000 [   0.00000,   0.00000]
+min accuracy R−O tie0                                    0.00009 [  -0.00010,   0.00028]
+min accuracy R−O tie1                                    0.00007 [  -0.00009,   0.00024]
+mean R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.66362786 0.5732745  0.17403088 0.15896044]
+ [0.66071778 0.5732745  0.17340841 0.15945281]]
+zeros R,O and opposite signs out of 69120 [0 0] 17465
+uninterrupted 64 and #entries R O [[1.29629630e-02 5.25000000e+00]
+ [3.70370370e-03 5.21111111e+00]]
+mean Y R−O                                               0.04259 [  -0.00926,   0.09444]
+mean accuracy R−O tie0                                   0.01029 [  -0.00842,   0.02933]
+mean accuracy R−O tie1                                   0.01558 [  -0.00351,   0.03497]
+RMS R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.79870067 0.80396207 0.20176107 0.2073192 ]
+ [0.80371519 0.80396207 0.20247794 0.20652261]]
+zeros R,O and opposite signs out of 69120 [0 0] 17687
+uninterrupted 64 and #entries R O [[0.02222222 2.15185185]
+ [0.00555556 2.17037037]]
+RMS Y R−O                                               -0.06667 [  -0.12963,  -0.00370]
+RMS accuracy R−O tie0                                   -0.01997 [  -0.04155,   0.00179]
+RMS accuracy R−O tie1                                   -0.02139 [  -0.04573,   0.00334]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.0003859  0.10816028 0.14955763 0.12515092 0.05259239 0.07255853
+ 0.13333879 0.05597663 0.07736215]
+max R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.93603484 1.02938989 0.31584774 0.34647129]
+ [0.94520944 1.02938989 0.31139622 0.3416594 ]]
+zeros R,O and opposite signs out of 69120 [0 0] 14597
+uninterrupted 64 and #entries R O [[0.71111111 1.34444444]
+ [0.5962963  1.47777778]]
+max Y R−O                                               -0.03519 [  -0.07037,   0.00000]
+max accuracy R−O tie0                                   -0.01412 [  -0.02732,  -0.00114]
+max accuracy R−O tie1                                   -0.01694 [  -0.03070,  -0.00332]
+move R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.19681135 0.         0.05789269 0.05792823]
+ [0.19762182 0.         0.05794917 0.05792823]]
+zeros R,O and opposite signs out of 69120 [5 5] 4
+uninterrupted 64 and #entries R O [[0.         1.04259259]
+ [0.         1.03148148]]
+move Y R−O                                               0.00000 [   0.00000,   0.00000]
+move accuracy R−O tie0                                   0.00005 [  -0.00013,   0.00024]
+move accuracy R−O tie1                                  -0.00002 [  -0.00017,   0.00014]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.         0.00097763 0.00096748 0.00099913 0.00052594 0.00047319
+ 0.00094599 0.00046442 0.00048156]
+moveMemory R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.82238212 0.         0.37133377 0.37637081]
+ [0.86538232 0.         0.37755559 0.37637081]]
+zeros R,O and opposite signs out of 69120 [0 0] 14984
+uninterrupted 64 and #entries R O [[0.11666667 2.22222222]
+ [0.06666667 2.9       ]]
+moveMemory Y R−O                                        -0.02037 [  -0.07222,   0.03148]
+moveMemory accuracy R−O tie0                            -0.00427 [  -0.02316,   0.01431]
+moveMemory accuracy R−O tie1                            -0.00927 [  -0.02809,   0.00962]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[0.00145078 0.06983395 0.08336652 0.07585168 0.03578981 0.04006187
+ 0.08025035 0.03548783 0.04476252]
+moveLocal R,O L2 norm of local and delivered raw, local and delivered weight
+[[0.19684058 0.         0.0579902  0.0579902 ]
+ [0.19647014 0.         0.0578655  0.0578655 ]]
+zeros R,O and opposite signs out of 69120 [4 4] 6
+uninterrupted 64 and #entries R O [[0.         1.04074074]
+ [0.         1.03333333]]
+moveLocal Y R−O                                          0.00000 [   0.00000,   0.00000]
+moveLocal accuracy R−O tie0                              0.00003 [  -0.00013,   0.00020]
+moveLocal accuracy R−O tie1                             -0.00006 [  -0.00022,   0.00008]
+Raw zeros in move arms denote no direct gradient correction to form the baseline proposal.
+moveMemory then substitutes the local masked first and second moments. Other move arms keep native moments.
+
+P3 exact decision replay on F eligible, 512 post-intervention updates for each arm
+Exact arm_record matches 2016 through eligible follow-up
+Y, acc0, acc1, strictOK, tie, strictErr, correct0/1
+R [0.89087302 0.96546009 0.96121294 0.92868492 0.06930319 0.00201189
+ 0.46195778 0.46672713]
+O [0.06547619 0.70679169 0.7068339  0.41653642 0.58055274 0.00291083
+ 0.20864265 0.20789377]
+F [0.91071429 0.97059922 0.9705832  0.94347467 0.05423309 0.00229225
+ 0.47103051 0.47244416]
+Fmask [0.16071429 0.73610495 0.73558334 0.47408839 0.52351151 0.0024001
+ 0.23602223 0.23806615]
+Eligible R−F own+512 Y                                  -0.01984 [  -0.05765,   0.01793]
+Eligible R−F own+512 acc0                               -0.00514 [  -0.01930,   0.00891]
+Eligible R−F own+512 acc1                               -0.00937 [  -0.02308,   0.00403]
+Eligible R−F own+512 strictOK                           -0.01479 [  -0.03831,   0.00883]
+Eligible R−F own+512 tie                                 0.01507 [  -0.00827,   0.03846]
+Eligible F→R own+512 strict flip                         0.00271 [   0.00171,   0.00392]
+Eligible F→R own+512 resolved                            0.04458 [   0.03032,   0.06018]
+Eligible F→R own+512 created                             0.05965 [   0.04358,   0.07709]
+Eligible F→R own+512 changed0                            0.05522 [   0.04226,   0.06913]
+Eligible F→R own+512 fixed0                              0.02504 [   0.01635,   0.03489]
+Eligible F→R own+512 damage0                             0.03018 [   0.02062,   0.04075]
+Eligible F→R own+512 changed1                            0.05444 [   0.04172,   0.06814]
+Eligible F→R own+512 fixed1                              0.02253 [   0.01421,   0.03187]
+Eligible F→R own+512 damage1                             0.03190 [   0.02225,   0.04249]
+
+Speed check 3.12.16 x86_64 NumPy 2.5.5
+Cached library open, import SciPy and build radial table, CPU wall seconds [0.15567398 0.15642254]
+Exact replay count per method, updates 24 95957
+CPU and wall s per complete simulation, field then MC [[0.00615093 0.00616568]
+ [0.10433093 0.10505376]]
+Projected CPU and wall s for 24 field vs 4 MC per start [[0.14762223 0.14797642]
+ [0.41732372 0.42021504]]
+CPU and wall ratios, 24 field / 4 MC [0.35373555 0.3521445 ]
+
+Exploratory actual episode analysis after seeing P1–8, no new primary endpoints
+Replayed N, lag8, lagL to W on 270 starts two streams. Digest 50a6a8396367af285697138344126bfc60dce0e660d67732d1b5052b38630984
+Repeat episode replay exact [2040006 2040048]
+Counts bad, before A<0<D, before sustained, at entry, negative, neg before joint,
+neg before sustained, entries, sum offset, bad B, bad E, bad ratio
+N [168301      0      0      0 183043   7982   2432   2260   6513      0
+      0 168301]
+offset first premise violation after first joint (observed) n 70 mean 99.7571429 q0,05,25,50,75,95,100 [  16.     22.7    37.25   58.     65.    359.3  1395.  ]
+replayed excursions, with full horizon, feasible sustained, censored short 2260 2244 71 16
+N all number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+2244 [0.04233512 0.01960784 0.0285205  0.03208556 0.03431373]
+N first number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+530 [0.01132075 0.         0.         0.         0.        ]
+N sustained number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+71 [0.08450704 0.36619718 0.42253521 0.70422535 0.33802817]
+N L>1 on first entrance                                  0.00000 [   0.00000,   0.00000]
+N sustain64 on first entrance                            0.00000 [   0.00000,   0.00000]
+N sustain64 | L>1                                        0.46875 [   0.36667,   0.58929]
+N sustain64 | L<=1                                       0.01881 [   0.01313,   0.02434]
+N sustain64 | D>0                                        0.59091 [   0.40625,   0.80000]
+N sustain64 | D<=0                                       0.02045 [   0.01404,   0.02718]
+N sustain64 | C>0                                        0.06316 [   0.01449,   0.11494]
+N sustain64 | C<=0                                       0.03025 [   0.02315,   0.03743]
+N sustain64 | local reinforces                           0.69444 [   0.57647,   0.81944]
+N sustain64 | local rejects                              0.00967 [   0.00547,   0.01419]
+N L first n 530 mean -0.3538555 q0,05,25,50,75,95,100 [-1.68875263 -0.97639981 -0.69472488 -0.50045552  0.03506191  0.52626239
+  0.92428712]
+N D at sustained entrance n 71 mean -0.1924601 q0,05,25,50,75,95,100 [-1.47967866 -0.80143716 -0.43546355 -0.12089909  0.03465851  0.43809118
+  0.76521304]
+N ordinal at sustained entrance n 71 mean 11.5774648 q0,05,25,50,75,95,100 [ 2.   4.   8.  11.  15.5 21.  27. ]
+N nonpositive D at onset | sustained                     0.63380 [   0.49206,   0.77027]
+joint within sustained episode, median offset and q90
+70 [ 53.  209.1]
+lagL [1237445       0       0       0 1304940   56106     969     676   14262
+       0       0 1237445]
+offset first premise violation after first joint (observed) n 287 mean 50.5749129 q0,05,25,50,75,95,100 [  13.    19.3   25.    33.    43.5   65.7 4140. ]
+replayed excursions, with full horizon, feasible sustained, censored short 676 674 292 2
+lagL all number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+674 [0.02077151 0.02818991 0.75667656 0.72848665 0.0074184 ]
+lagL first number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+530 [0.01132075 0.         0.69622642 0.69622642 0.        ]
+lagL sustained number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD
+292 [0.03082192 0.         1.         1.         0.01027397]
+lagL L>1 on first entrance                               0.69623 [   0.64962,   0.74060]
+lagL sustain64 on first entrance                         0.43019 [   0.37757,   0.48295]
+lagL sustain64 | L>1                                     0.57255 [   0.51823,   0.62795]
+lagL sustain64 | L<=1                                    0.00000 [   0.00000,   0.00000]
+lagL sustain64 | D>0                                     0.00000 [   0.00000,   0.00000]
+lagL sustain64 | D<=0                                    0.44580 [   0.39910,   0.49307]
+lagL sustain64 | C>0                                     0.64286 [   0.35714,   0.90000]
+lagL sustain64 | C<=0                                    0.42879 [   0.38226,   0.47588]
+lagL sustain64 | local reinforces                        0.59470 [   0.54071,   0.64870]
+lagL sustain64 | local rejects                           0.00000 [   0.00000,   0.00000]
+lagL L first n 530 mean 4.2134831 q0,05,25,50,75,95,100 [-1.41264687 -0.55916388  0.52890999  3.13076321  6.87039688 12.44656437
+ 16.74163437]
+lagL D at sustained entrance n 292 mean -1.1849444 q0,05,25,50,75,95,100 [-10.04308452  -2.63185977  -1.50436093  -0.98132255  -0.67504297
+  -0.29781408  -0.04370751]
+lagL ordinal at sustained entrance n 292 mean 1.2465753 q0,05,25,50,75,95,100 [1. 1. 1. 1. 1. 2. 7.]
+lagL nonpositive D at onset | sustained                  1.00000 [   1.00000,   1.00000]
+joint within sustained episode, median offset and q90
+287 [161.  343.4]
+N one-step sign accuracy, pred vs observed return, MAE median 0.9594474153297683 0.9407308377896613 0.9188948306595366 0.0014731176829882193
+lagL one-step sign accuracy, pred vs observed return, MAE median 0.9718100890207715 0.2685459940652819 0.2818991097922849 7.356061217542176e-05
+Native onset then matched 63 updates. No shift. Intervene at one episode only.
+arm, eligible initial negatives, through64, wins retained, losses promoted, first return after one
+N 2244 71 71 0 2062
+dropCross 2244 76 70 6 2054
+dropCross−N 64 survival, same native entries             0.00223 [   0.00000,   0.00464]
+dropCross retains | N sustained                          0.98592 [   0.95294,   1.00000]
+toL 2244 63 62 1 2062
+toL−N 64 survival, same native entries                  -0.00357 [  -0.00665,  -0.00087]
+toL retains | N sustained                                0.87324 [   0.78082,   0.95000]
+toK 2244 71 71 0 2062
+toK−N 64 survival, same native entries                   0.00000 [   0.00000,   0.00000]
+toK retains | N sustained                                1.00000 [   1.00000,   1.00000]
+mirror 2244 63 63 0 2071
+mirror−N 64 survival, same native entries               -0.00357 [  -0.00607,  -0.00137]
+mirror retains | N sustained                             0.88732 [   0.81013,   0.95403]
+mask 2244 232 9 223 58
+mask−N 64 survival, same native entries                  0.07175 [   0.05178,   0.09157]
+mask retains | N sustained                               0.12676 [   0.04348,   0.22368]
+maskFreeze 2244 123 7 116 58
+maskFreeze−N 64 survival, same native entries            0.02317 [   0.00903,   0.03729]
+maskFreeze retains | N sustained                         0.09859 [   0.02899,   0.18033]
+inertia 2244 2244 71 2173 0
+inertia−N 64 survival, same native entries               0.96836 [   0.96163,   0.97526]
+inertia retains | N sustained                            1.00000 [   1.00000,   1.00000]
+zeroMC 2244 72 70 2 2062
+zeroMC−N 64 survival, same native entries                0.00045 [  -0.00096,   0.00197]
+zeroMC retains | N sustained                             0.98592 [   0.95294,   1.00000]
+zeroMA 2244 59 58 1 2119
+zeroMA−N 64 survival, same native entries               -0.00535 [  -0.00856,  -0.00246]
+zeroMA retains | N sustained                             0.81690 [   0.71875,   0.90541]
+zeroMD 2244 70 70 0 2062
+zeroMD−N 64 survival, same native entries               -0.00045 [  -0.00145,   0.00000]
+zeroMD retains | N sustained                             0.98592 [   0.95294,   1.00000]
+Masked native-entry survival vs same closed threshold, no shift. Observed rate, predicted rate, hit
+0 0.10338680926916222 0.10427807486631016 0.9857397504456328
+1 0.10338680926916222 0.04679144385026738 0.9416221033868093
+3 0.10338680926916222 1.0 0.10338680926916222
+Dropping own path through64 | C positive                 1.00000 [   1.00000,   1.00000]
+Dropping own path through64 | C nonpositive              0.06375 [   0.05040,   0.07679]
+Dropping own path through64 | D positive                 0.20455 [   0.11111,   0.30000]
+Dropping own path through64 | D nonpositive              0.10136 [   0.08027,   0.12221]
+
+Exploratory N/lagL first-entry weight exchange, stage 150/151 388cd285d53612cad028c3772b31dea791aa9ff6e8f2204359552407944c9f0c f4ef90683fb84fbf03cc7bc759dd753d80b5d88a7c0e6c8e8881290a33e18673
+Pre-step and real replay exact. First pairs, starts, simultaneous clock 530 267 529
+Exact additional support checks 19080
+Absolute L shift n 530 mean 4.5673495 q0,05,25,50,75,95,100 [2.89765301e-03 6.21081494e-02 7.34759873e-01 3.52756277e+00
+ 7.29957049e+00 1.25265420e+01 1.75691571e+01]
+N base visits. No further lag edit. Batches shared across input states and all arms.
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+native          [4.71698113e-03 6.90662687e-01 6.84830023e-01 3.76044325e-01
+ 6.23404060e-01 5.51615570e-04 1.84905276e-01 1.91139049e-01] [  0 519 536   5]
+weight          [0.45       0.8285757  0.82265652 0.65303612 0.34515997 0.0018039
+ 0.3235287  0.32950742] [  0 285 298 477]
+mom             [6.60377358e-03 6.91618458e-01 6.85196942e-01 3.77097409e-01
+ 6.22620581e-01 2.82009240e-04 1.85280758e-01 1.91816651e-01] [  0 518 535   7]
+joint           [0.45       0.82838056 0.82401228 0.65380537 0.34478209 0.00141254
+ 0.32476497 0.3290404 ] [  0 286 297 477]
+sameC           [4.30188679e-01 8.22126792e-01 8.19254792e-01 6.42151547e-01
+ 3.57078491e-01 7.69962529e-04 3.19629793e-01 3.22521754e-01] [  0 298 306 456]
+sameK           [0.00283019 0.68286258 0.6794019  0.36345171 0.63536107 0.00118723
+ 0.18022539 0.18322631] [  0 522 535   3]
+reflect         [1.88679245e-03 6.89246619e-01 6.84910010e-01 3.74351601e-01
+ 6.25453427e-01 1.94971501e-04 1.85023748e-01 1.89327853e-01] [  0 523 535   2]
+low             [0.06603774 0.70853985 0.70312526 0.41535958 0.58094595 0.00369447
+ 0.20491669 0.21044289] [  0 489 501  70]
+high            [0.3754717  0.80886419 0.79726311 0.60918243 0.38776244 0.00305513
+ 0.29849878 0.31068365] [  0 315 347 398]
+arm predicted vs observed P(still negative next), sign accuracy, MAE, through64, count, joint
+native [0.       0.012264 0.987736 0.001899 0.       1.203774 0.004717]
+weight [0.696226 0.696226 0.977358 0.003617 0.451887 1.045283 0.45283 ]
+mom [0.       0.012264 0.987736 0.001899 0.       1.2      0.006604]
+joint [0.696226 0.696226 0.977358 0.003617 0.450943 1.043396 0.45283 ]
+sameC [0.262264 0.227358 0.868868 0.01382  0.177358 1.440566 0.431132]
+sameK [0.       0.012264 0.987736 0.001899 0.       1.173585 0.001887]
+reflect [0.000000e+00 0.000000e+00 1.000000e+00 2.029000e-03 0.000000e+00
+ 2.353774e+00 1.887000e-03]
+low [0.       0.209434 0.790566 0.020825 0.001887 1.715094 0.073585]
+high [1.       0.735849 0.735849 0.027705 0.275472 1.228302 0.383962]
+N weight−base sustained                                  0.45189 [   0.40132,   0.50284]
+N weight−base Y                                          0.44528 [   0.39509,   0.49623]
+N mom−base sustained                                     0.00000 [   0.00000,   0.00000]
+N mom−base Y                                             0.00189 [  -0.00188,   0.00567]
+N joint−base sustained                                   0.45094 [   0.40038,   0.50189]
+N joint−base Y                                           0.44528 [   0.39493,   0.49714]
+N sameC−base sustained                                   0.17736 [   0.14165,   0.21591]
+N sameC−base Y                                           0.42547 [   0.37547,   0.47659]
+N sameK−base sustained                                   0.00000 [   0.00000,   0.00000]
+N sameK−base Y                                          -0.00189 [  -0.00851,   0.00282]
+N reflect−base sustained                                 0.00000 [   0.00000,   0.00000]
+N reflect−base Y                                        -0.00283 [  -0.01038,   0.00283]
+N low−base sustained                                     0.00189 [   0.00000,   0.00473]
+N low−base Y                                             0.06132 [   0.04528,   0.07830]
+N high−base sustained                                    0.27547 [   0.23774,   0.31474]
+N high−base Y                                            0.37075 [   0.32448,   0.41902]
+N weight−base acc0                                       0.13791 [   0.11707,   0.15990]
+N weight−base acc1                                       0.13783 [   0.11765,   0.15903]
+N weight−sameC sustained                                 0.27453 [   0.23674,   0.31321]
+N weight−sameK sustained                                 0.45189 [   0.40132,   0.50284]
+N weight−reflect sustained                               0.45189 [   0.40132,   0.50284]
+N weight−sameC Y                                         0.01981 [  -0.01042,   0.05029]
+N weight−sameC repeat                                   -0.34245 [  -0.38658,  -0.29811]
+N high−low sustained                                     0.27358 [   0.23590,   0.31285]
+N high−low still negative next                           0.52642 [   0.49527,   0.55744]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[2.63143581e-04 2.79430060e-01 1.18597470e-03 1.40939055e-01
+ 1.39426036e-01 1.51301874e-03 1.40203266e-01 1.39014881e-01
+ 1.18838528e-03]
+Per future sustained and Y base vs weight
+0 [0.         0.44339623] [0.00377358 0.44150943]
+1 [0.         0.46037736] [0.00566038 0.45849057]
+lagL base visits. No further lag edit. Batches shared across input states and all arms.
+arms, Y, acc0, acc1, strictOK, tie, strictErr, correct0/1, support counts 0,1,2,3
+native          [0.45       0.82837134 0.82401378 0.65380085 0.34478342 0.00141573
+ 0.3247667  0.32903415] [  0 286 297 477]
+weight          [6.60377358e-03 6.91615493e-01 6.85204207e-01 3.77102698e-01
+ 6.22614303e-01 2.82998309e-04 1.85287692e-01 1.91815006e-01] [  0 518 535   7]
+mom             [0.45       0.82858168 0.82266128 0.65304838 0.3451462  0.00180542
+ 0.3235339  0.32951448] [  0 285 298 477]
+joint           [4.71698113e-03 6.90663477e-01 6.84834489e-01 3.75932109e-01
+ 6.23633749e-01 4.34142121e-04 1.84909918e-01 1.91022191e-01] [  0 519 536   5]
+sameC           [0.02264151 0.69503171 0.68939547 0.4246831  0.53506098 0.04025592
+ 0.20878824 0.21589486] [  0 511 525  24]
+sameK           [0.4490566  0.79593731 0.79016189 0.5913983  0.4033026  0.0052991
+ 0.2930462  0.29835209] [  0 286 298 476]
+reflect         [0.42924528 0.82371145 0.81497059 0.64282418 0.35303367 0.00414214
+ 0.31660358 0.3262206 ] [  0 289 316 455]
+low             [0.03962264 0.70108338 0.6944759  0.39958902 0.59638123 0.00402975
+ 0.19697561 0.20261341] [  0 499 519  42]
+high            [0.35       0.79871843 0.79132363 0.592824   0.40439406 0.00278193
+ 0.29273674 0.30008727] [  0 334 355 371]
+arm predicted vs observed P(still negative next), sign accuracy, MAE, through64, count, joint
+native [0.696226 0.696226 0.977358 0.003616 0.450943 1.043396 0.45283 ]
+weight [0.       0.012264 0.987736 0.001899 0.       1.2      0.006604]
+mom [0.696226 0.696226 0.977358 0.003616 0.451887 1.045283 0.45283 ]
+joint [0.       0.012264 0.987736 0.001899 0.       1.20283  0.004717]
+sameC [0.658491 0.651887 0.938679 0.006691 0.231132 1.259434 0.031132]
+sameK [0.696226 0.696226 0.977358 0.003616 0.450943 1.016981 0.45283 ]
+reflect [0.771698 0.766981 0.974528 0.003387 0.441509 1.043396 0.438679]
+low [0.       0.210377 0.789623 0.020911 0.00283  1.748113 0.046226]
+high [1.       0.736792 0.736792 0.027592 0.253774 1.231132 0.362264]
+lagL weight−base sustained                              -0.45094 [  -0.50189,  -0.40038]
+lagL weight−base Y                                      -0.44340 [  -0.49527,  -0.39319]
+lagL mom−base sustained                                  0.00094 [   0.00000,   0.00284]
+lagL mom−base Y                                          0.00000 [  -0.00283,   0.00282]
+lagL joint−base sustained                               -0.45094 [  -0.50189,  -0.40038]
+lagL joint−base Y                                       -0.44528 [  -0.49714,  -0.39493]
+lagL sameC−base sustained                               -0.21981 [  -0.25610,  -0.18526]
+lagL sameC−base Y                                       -0.42736 [  -0.47834,  -0.37830]
+lagL sameK−base sustained                                0.00000 [   0.00000,   0.00000]
+lagL sameK−base Y                                       -0.00094 [  -0.00470,   0.00189]
+lagL reflect−base sustained                             -0.00943 [  -0.03524,   0.01607]
+lagL reflect−base Y                                     -0.02075 [  -0.04869,   0.00659]
+lagL low−base sustained                                 -0.44811 [  -0.50000,  -0.39792]
+lagL low−base Y                                         -0.41038 [  -0.45943,  -0.36226]
+lagL high−base sustained                                -0.19717 [  -0.23872,  -0.15655]
+lagL high−base Y                                        -0.10000 [  -0.13696,  -0.06309]
+lagL weight−base acc0                                   -0.13676 [  -0.15878,  -0.11587]
+lagL weight−base acc1                                   -0.13881 [  -0.16021,  -0.11849]
+lagL weight−sameC sustained                             -0.23113 [  -0.26504,  -0.19849]
+lagL weight−sameK sustained                             -0.45094 [  -0.50189,  -0.40038]
+lagL weight−reflect sustained                           -0.44151 [  -0.49527,  -0.39015]
+lagL weight−sameC Y                                     -0.01604 [  -0.02836,  -0.00283]
+lagL weight−sameC repeat                                -0.06887 [  -0.10413,  -0.03390]
+lagL high−low sustained                                  0.25094 [   0.21469,   0.28898]
+lagL high−low still negative next                        0.52642 [   0.49527,   0.55744]
+strict flip, tie resolved, created, first-rule disagree/fix/harm, last-rule same
+[1.07604226e-04 9.51829518e-04 2.78782714e-01 1.38934202e-01
+ 1.08917890e-03 1.37845023e-01 1.41015550e-01 1.10298735e-03
+ 1.39912563e-01]
+Per future sustained and Y base vs weight
+0 [0.44150943 0.        ] [0.44150943 0.00943396]
+1 [0.46037736 0.        ] [0.45849057 0.00377358]
+finalReplay 74.80 2.95 62.17 1034924 0
+CPU 3764.82 wall 2030.69 peak 1795404
+
+Cross-check of the two verifications and joint event counts
+
+Clean archive comparisons exact P1–6 930 lines
+Exact P8 and F matched follow-up
+Descriptive cross counts from trial.npz. Rows from ne events, columns Y from nw at W.
+name event both, event only, Y only, neither
+N T1 71 459 0 10
+N T2 71 297 0 172
+N sustained 70 1 1 468
+N joint 71 5 0 464
+offNeg T1 66 464 0 10
+offNeg T2 66 309 0 165
+offNeg sustained 65 6 1 468
+offNeg joint 66 3 0 471
+offPos T1 1 0 0 539
+offPos T2 0 0 1 539
+offPos sustained 1 0 0 539
+offPos joint 1 0 0 539
+lag8 T1 22 496 0 22
+lag8 T2 20 244 2 274
+lag8 sustained 22 1 0 517
+lag8 joint 22 4 0 514
+lead8 T1 130 407 0 3
+lead8 T2 128 286 2 124
+lead8 sustained 128 2 2 408
+lead8 joint 130 2 0 408
+lagL T1 287 243 0 10
+lagL T2 59 72 228 181
+lagL sustained 287 5 0 248
+lagL joint 287 12 0 241
+both relative Y and A64 both, A64 only, Y only, neither
+R 474 10 2 54
+O 32 8 5 495
+noCross relative Y and A64 both, A64 only, Y only, neither
+R 110 411 0 19
+O 105 433 0 2
+sameR relative Y and A64 both, A64 only, Y only, neither
+R 474 10 2 54
+O 109 0 291 140
+raw16 relative Y and A64 both, A64 only, Y only, neither
+R 15 1 1 523
+O 76 0 196 268
+matched relative Y and A64 both, A64 only, Y only, neither
+R 0 0 1 539
+O 0 0 1 539
+crosscheck 0.13 0.02 0.16 48712 0
+CPU 3764.97 wall 2030.85 peak 1795404
+
+Metered jobs in order. Columns are label, user s, system s, elapsed s, peak KiB and exit code.
+
+old 0.04 0.01 0.05 31296 0
+oldsel 1.00 0.20 1.23 667864 0
+pilot1 1.41 0.21 1.15 83904 0
+pilot44 19.02 0.24 10.04 364352 0
+paths 0.03 0.01 0.05 61952 0
+lead 0.04 0.00 0.05 181348 0
+scores 0.05 0.01 0.07 50980 0
+find 0.29 0.02 0.32 187972 0
+teachdev 4.22 0.52 2.70 216056 0
+teach128 3.99 0.16 2.27 216892 0
+field1 0.86 0.11 0.98 93188 0
+fieldpilot 0.31 0.07 0.36 83260 0
+field44 12.39 0.10 6.54 229184 0
+invariant 0.30 0.03 0.33 187008 0
+lag 0.28 0.03 0.32 186316 0
+stricter 5.50 0.15 2.96 225940 0
+windowcheck 1.48 0.08 1.58 95892 0
+warmedit 1.09 0.09 1.19 101636 0
+geom 0.88 0.07 0.96 98436 0
+trials2 3.15 0.27 2.27 337084 0
+trials17 28.29 0.70 14.97 337392 0
+pilotmatch 5.37 0.65 3.60 338916 0
+pairpilot 9.98 0.18 5.31 74884 0
+matchduration 3.51 0.21 2.00 57568 0
+screendev 8.10 0.24 4.85 707844 0
+devforecast 2.36 0.07 1.43 162412 0
+devblindpred 0.42 0.05 0.38 93412 0
+devblind 0.67 0.03 0.43 77580 0
+devtrial 5.87 0.07 4.52 434024 0
+devfc8 6.82 0.16 3.72 162852 0
+deval8 24.70 0.35 12.76 627568 0
+deb8 2.72 0.06 1.61 93176 0
+debout8 5.13 0.04 2.71 116004 0
+checkdev 0.08 0.01 0.10 35820 0
+Command exited with non-zero status 1
+chk1 1.87 0.29 2.19 801768 1
+Command exited with non-zero status 1
+chk2 2.75 0.37 3.17 835548 1
+chk3 17.98 0.45 18.12 995888 0
+screen 568.50 1.12 294.09 697456 0
+forecast0 6.73 0.13 3.93 182804 0
+forecast8 122.58 1.74 67.55 198792 0
+forecast136 139.84 2.16 78.22 194684 0
+forecastpack 0.41 0.06 0.49 81984 0
+pilotreport 0.58 0.05 0.64 80708 0
+bfp0 3.10 0.07 1.84 94880 0
+bfp16 126.17 0.16 67.45 98032 0
+bfp768 130.40 0.16 69.65 98728 0
+bfppack 0.09 0.01 0.11 40164 0
+mempilot1 6.65 0.66 7.34 428144 0
+memforecast 2.07 0.12 1.85 99620 0
+mempilot8 43.33 2.83 23.99 802992 0
+mp96 48.27 0.14 26.13 99812 0
+t0 19.04 0.27 9.83 631204 0
+blind-schema 0.05 0.01 0.07 30724 0
+t4 289.34 5.47 150.55 664784 0
+t64 291.51 1.97 150.67 683584 0
+t128 279.49 2.72 146.17 670444 0
+t192 133.92 0.90 70.38 353636 0
+tpack 0.34 0.02 0.37 59720 0
+gridpre 0.15 0.03 0.19 75644 0
+gridtrial 1.63 0.05 1.06 103568 0
+gridtest 0.11 0.01 0.13 44996 0
+pilotScore 0.40 0.03 0.44 80860 0
+gridforecast 0.53 0.15 0.54 77196 0
+gridreal 32.38 0.10 16.53 116480 0
+u0 5.35 0.05 2.79 117468 0
+u16 166.69 3.59 88.89 1732388 0
+u512 162.11 3.13 86.65 1792780 0
+u1024 161.88 4.09 87.36 1795404 0
+upack 0.10 0.02 0.12 38996 0
+budpilot 2.01 0.07 1.53 100232 0
+budcheck 2.32 0.30 2.48 709372 0
+m0 9.97 0.17 5.75 673720 0
+m2 138.56 0.98 73.39 851336 0
+m32 137.03 0.94 70.49 863276 0
+m64 141.39 0.87 73.88 813864 0
+mpack 0.06 0.01 0.07 35548 0
+budget 33.56 0.14 17.46 99972 0
+pilotFollow 0.62 0.02 0.38 98232 0
+pilotSpeed 0.88 0.06 0.95 87280 0
+pilotFullScore 0.49 0.06 0.55 81312 0
+pilotAudit 0.13 0.02 0.15 38260 0
+pilotCI 0.37 0.04 0.41 80800 0
+verify 65.60 1.30 52.41 1034520 0
+event4 0.95 0.04 0.73 296248 0
+event4 32.34 0.79 16.77 594440 0
+event96 35.28 2.67 19.25 585380 0
+event192 32.54 0.66 16.92 465188 0
+eventpack 0.15 0.01 0.17 50280 0
+eventreport 0.89 0.05 0.80 145440 0
+forkpred 0.08 0.01 0.09 40656 0
+fork0 3.11 0.06 1.64 74484 0
+forksize 0.08 0.01 0.10 38788 0
+fork12 69.80 1.19 35.82 78252 0
+fpack 0.11 0.02 0.13 41948 0
+freport 2.98 0.04 2.69 144784 0
+preclosed 0.10 0.02 0.12 34212 0
+archive 0.04 0.06 0.08 18844 0
+finalReplay 74.80 2.95 62.17 1034924 0
+crosscheck 0.13 0.02 0.16 48712 0

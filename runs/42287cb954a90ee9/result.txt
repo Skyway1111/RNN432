@@ -1,0 +1,1094 @@
+RNN432 center-transfer 42287cb954a90ee9, slot 5, mixed
+Base 878a9bb11d083a41603fa975dfff7ef66efba18c. Run from the repository root with the protocol SCIENCE interpreter
+  bash runs/42287cb954a90ee9/verify.sh
+Append full for fresh acquisition. The default checks seals, re-scores raw data, audits every prefix and reruns selected forecasts and trajectories. Method and array definitions in method.txt.
+
+Summary
+After both comparison gates open, gradients from near ties create fluctuations in two residual logit gaps. Adam memory and the shared input and readout weights couple those gaps. Their covariance affects slower drift through both the mean force on a curved decision surface and the gradient-square denominator. The sign dependence of this noise is experimentally manipulable with the correct labels and identical input marginals. The local law predicts the effect on each of the ten weights. The changed-β test exposes a limitation of local stationarity. The critical mechanism is conditional on entering the overlap regime. The calculation neither predicts entry nor establishes a larger ARC mechanism.
+
+P1–P6. Fresh AdamW training from 512 starts, 337 eligible at step 8192, plus 167/256 eligible in a separate matched control. 93/94 pointwise bounds. Noise suppression in m alone gives ordinary/suppressed late error 132.792 [131.362,134.253]. Suppression in v alone raises error 18.14%. Swapping true examples in momentum gives a 16.77-fold reduction and beats doubling independent examples. A Gaussian stationary forecast overestimates its error 6.00-fold. A separate marked Poisson forecast predicts 1.017 [0.960,1.080] times observed. Removing only the centered local restoring response in the swapped pairs recovers a 129-fold reduction. With normal noise suppressed, the slow motion of the mean accounts for 79.86% of the boundary variance across independent continuations. The theory predicts 80.14%. A fixed schedule computed at the cut and applied to the live normal Jacobian shrinks the remaining error 19.67-fold, giving 0.409 errors per million compared with 1067.7 ordinarily. This last edit changes the expected gradient, uses the known problem and Gaussian law, and makes no speed claim.
+
+Changing sign coupling from M to P moves S by −14.766, mean gate width by −.12411 and all four mean recurrent weights down. Predicted normalized squared errors .00894 for ten weights and .01987 for width, versus .03183 and .06181 for opposite-parity ridge. A full-label control in a separate cohort changes only 0.7812% of all rows near ties, giving .99868 [.99745,1.00002] of the width shift. The distant exchange changes the same rows with the same labels and radii, 49.27 times larger RMS input displacement, and negligible width effect −.00000545. Near-minus-distant matched weight contrast MSE .01008 [.00840,.01200] and 99.34% of raw signs correct. The two groups use the same v sampling rule evaluated at their own weights. The v arrays can diverge.
+
+The miss. Changing β1 from .7 to .99 increases lag one by .30926 with only a 1.0745 ratio of errors. The ten-weight change from the cut has normalized MSE ≤.00676 in N,F,L,Q,H. The contrast against N is harder. P2 across F,L,Q,H gives .58657 [.55249,.62046] against a strict <.55 bound. An independent future gives .58142. Cross-stream products estimate a .53968 stochastic share and conditional mean contrast MSE .09645 [.01659,.16604]. In particular β2=.99 is systematically wrong, with opposite-parity ridge .208 vs law .458. Predictions for the conditional mean cannot replace the registered outcome. Neither a free scalar change in rate nor an equilibrium covariance alone accounts for all arms.
+
+P7 and P8. Two new prospective cohorts following the P2 miss. With β1=.99 and normal innovations removed from m, erasing the inherited normal momentum increases final S by 3.452 [2.888,4.053]. Doubling instead of erasing costs 9.098 [7.825,10.431]. Reversing direction at equal magnitude changes S by only .1385. At β1=.9 erasing increases S by just .0447. An unforced two-mode forecast of the inherited pulse predicts changes in log v at +256 with normalized MSE .0500. Preloading its predicted v in the slow model brings ten-weight contrast MSE from 1.002 to .0669. In P8, exchanging only v at +256 transfers 73.17% [70.86%,75.44%] of the final S gap, with the rest attributed to W and m in the two-level factorial. A scalar intervention using the realized geometric mean of donor v approximates this well. Under native noisy β1=.99, the corresponding transfer is 42.62% [31.20%,51.79%], and transmitted gate width and total width have opposite signs. Directional details of v and its overall scale are distinct. Neither the slope nor the second moment is sufficient to explain every connection. P7 passed 10/10 and P8 passed 4/4 pointwise bounds. Neither test changes P2.
+
+Design and registration
+ARC M2,2 minimum. Ten parameters, bias-free two-step ReLU. Torch stock initialization, FP64 training on independent standard Gaussian inputs, B=1024, hard minimum-position labels, first-index ties. Native AdamW (.9,.999), eps=1e−8, wd=.001, lr=.04/sqrt(2) min(1,t/16384) max(.01,.01^(2t/1048576)), from t=0. Prefix through 8192, paired arms through 12288. Endpoint effects at +4096. Late error is exact angular error averaged over +2049..4096. Eligibility at the cut requires opposite input signs, both readout contrasts opposing their inputs, both gates active at y=x on both half-planes. No later selection. Earlier findings including emergence #1631 #1691 #1704 #1732 #1733 served only as development data.
+
+Torch init s, PCG64 [s,0] cut, [s,1] paired, [s,2] extra independent U, [s,3] independent replication. Arrays (steps,2,1024). 20,000 percentile bootstrap draws PCG64 2261000 over whole eligible starts, paired arms, times and columns. Restart resampling per cohort. Strict 95% pointwise bounds, correlated tests, no family-wise inference. Intervals condition on the frozen forecasts. No performance estimates on excluded starts. Negative conditional error estimates in the diagnostics reflect signed cross-products. Correlation of a zero forecast is undefined.
+
+P1–5 s=2260000..2260511. P6 s=2262000..2262255. P7 s=2264000..2264159, 108/160 eligible. P8 s=2265000..2265095, 67/96 eligible. In total 679/1024. Development s=2279000..2279063, 2279200..2279207, 2279300..2279307 and 2279400..2279403. Poisson PCG64 [2261001,s,arm] seeds mt19937_64 with 24 paths, absolute margin ≤18. Development keys [2279500,s,arm] and bootstrap 2279600. See plan.txt and p6.txt through p8.txt.
+Ledger #1754 P1–3, #1787 P4, #1797 P5, #1819 P6, #1824 second stream. Source 4974155823078594eb7278126225b140fb9b20a9. Primary forecasts, masks, residual model, scoring and P6 sealed 572489404a3caa47f96d1fb32f2e5f423785f689 before held outcomes. Following the main miss, #1874 P7 sealed 8e55df870adff10a00709965feb527e3e8077a99. After P7, #1884 P8 sealed a8f13ed972d6c8e949ae4269fa8bc78f340092c4. Each seal records predictions before observing its own futures. Development pilots did not change thresholds.
+
+Caveats and checks
+The first development call failed a ctypes arity check. Fixed before training. A derivative in Clin was missing a factor of two. An independent check caught it before measured C training. A NumPy checker initially used the paired v instead of the native batch for M and P. Corrected before held continuations. A development display had an undefined tail share when there were zero events. The tables leave correlations of zero predictions and inapplicable editing fractions as NaN.
+
+The first 24-path Poisson forecast failed a finiteness guard before saving. Repeated identical kernels, seed keys and path order with checkpoints before any held outcome. The 10 divergent paths all belong to C2 (10/8088 paths in that stress arm, 10/137496 overall). Each received cut persistence. Finite-only comparisons are below. Neither the primary W nor the altered β or half-batch W forecasts had a divergent path. Costs include both runs. The tie process uses a deterministic slow path and approximate event counts. A subset replay changed the reduction order of the slow path and failed an exact-equality guard. Largest aggregate difference .001221, largest error-rate difference 3.29e−6 on C2. The original full slow batch reproduced the archived stochastic forecasts exactly for the first two starts.
+
+Free-running agreement with az.tiny at absolute 1e−7 failed on 8 of 1024 prefixes. The worst endpoint gap was .032478. All 1024 eligibility decisions matched. On the eight failures, testing both kernels from the same weight and moment state every step gave a maximum local weight gap of 1.78e−15. Substituting all sensitive eligible primary cuts changed the N/Db ratio by .00043. The P6 width share changed from .998678 to .998670. The one flagged P7 cut was ineligible. The native flags and raw failure are retained below. The lag2 column of the initial score uses lag-0 mean and SD for both endpoints. The corrected diagnostic reverses one update at each edge using the saved post-update moments. LD lag2 is .98897, replacing the unadjusted 1.008. No threshold or registered score uses lag2.
+
+At identical checkpoint weights, both sign interventions have the same marginal input distribution. The positive half is identical sample by sample. The negative half gradient trace variance ratio is 1.028 [.994,1.061] at the cut. Cross-covariance shifts the trace variance of their combined momentum input by a factor 1.091 [1.073,1.109]. Matching marginal noise does not match total noise. The P6 near and far constructions match the changed labels to each other on every row. Either exchange can change the label relative to its own mirror control. Their true labels always follow the minimum rule.
+
+In an exploratory comparison of sealed P7 forecasts with γ=1, changing β1=.9 to .99 under noise suppression gives normalized ten-weight MSE 1.396, .088 and .057 for the original, preloaded and curvature-corrected models. With ordinary gradients the corresponding scores are .879, .794 and .781. Curvature helps the suppressed width forecast much more than preloading v alone. The inherited pulse is a partial explanation of optimizer memory. Another strong rival is the realized scalar v control in P8. It approximates the ten-weight effect of the full swap with MSE .062 in suppressed and .153 in ordinary training. It needs access to the actual future donor, whereas the pulse calculation uses only the cut.
+
+The strongest transfer test is to freeze the leading competing logit-gap Jacobians at larger ARC checkpoints, then predict lag, signed recurrent motion and risk under true-label pair exchanges concentrated at rival ties. Match label, radius, selected rows and ordinary v sampling to a distant exchange. Test for missing modes, especially when more than two contenders tie. The present evidence is limited to the two-sign, two-step comparison after entry.
+
+Verification record
+The compact command is bash runs/42287cb954a90ee9/verify.sh scores. The fast score output from a clean copy and the prior full audit matched byte-for-byte. Below are the re-scored tables, independent audit and expanded diagnostics in command order. The full-from-scratch mode is provided but was not run as a second complete acquisition. Development, original acquisition, numerical failures, audits and replays are metered below. CPU is the sum of measured user and system seconds across scientific commands and builds. Wall seconds are per process. Small shell, ledger and Git operations are outside the timing wrapper. CPU only, CUDA hidden, two workers, one BLAS thread per process. No shared source changes.
+
+Python 3.12.16 (main, Nov 11 2026, 00:15:59) [Clang 23.1.3 ] on Linux-7.3.9-300.fc45.x86_64-x86_64-with-glibc2.44
+NumPy 2.5.5 SciPy 1.18.1 Torch 2.11.0+cu128
+bursts.npz seeds(337,) arms(9,) rep() window() stats(337, 9, 3, 11) mc(337, 9, 3, 11) nonfinite(10, 4) valid_error(337, 9, 3) valid_count(337, 9, 3) controls(9,)
+cut.npz seeds(512,) initial(512, 10) state(512, 3, 10) ok(512,)
+forecast.npz seeds(337,) check(5,) full_arms(33,) full_weights(337, 33, 5, 10) full_v(337, 33, 5, 8) full_model(337, 33, 5, 14) full_failed(337, 33, 5) full_stiff(337, 33, 5) full_residual(337, 33, 5) independent_arms(8,) independent_weights(337, 8, 5, 10) independent_failed(337, 8, 5) flat_arms(9,) flat_weights(337, 9, 5, 10) flat_failed(337, 9, 5) nohessian_arms(9,) nohessian_weights(337, 9, 5, 10) nohessian_failed(337, 9, 5) noslope_arms(9,) noslope_weights(337, 9, 5, 10) noslope_failed(337, 9, 5) nofeedback_arms(9,) nofeedback_weights(337, 9, 5, 10) nofeedback_failed(337, 9, 5) frozen_arms(9,) frozen_weights(337, 9, 5, 10) frozen_failed(337, 9, 5) flow_arms(9,) flow_weights(337, 9, 5, 10) flow_failed(337, 9, 5) bias(337, 67, 4, 2)
+future.npz seeds(337,) arms(33,) check(5,) state(337, 5, 33, 3, 10) sums(337, 5, 33, 24) blocks(337, 32, 2, 2)
+memory-cut.npz seeds(160,) initial(160, 10) cut(160, 3, 10) ok(160,) original(108, 13, 10) original_failed(108, 13) base_v(108, 13, 8) pulse_v(108, 13, 8) preload(108, 13, 10) preload_failed(108, 13) drag(108, 13, 10) drag_failed(108, 13)
+memory-post.npz seeds(108,) v(108, 13, 8) state(108, 13, 3, 10) flags(108, 13)
+replicate.npz seeds(337,) names(17,) W(337, 17, 10) sums(337, 17, 24) blocks(337, 32, 2, 2)
+transfer-cut.npz seeds(96,) initial(96, 10) cut(96, 3, 10) ok(96,) prediction(67, 2, 10) failed(268, 5)
+transfer-post.npz seeds(67,) pre(67, 12, 3, 10) state(67, 12, 3, 10) sums(67, 12, 24) late(67, 12, 24)
+wedge-cut.npz seeds(256,) W(256, 10) cut(256, 3, 10) ok(256,) S(167, 1) R(167, 10) wp(167, 10, 10) hp(167, 10, 2) failed(334, 5)
+wedge-post.npz seeds(167,) state(167, 10, 3, 10) sums(167, 10, 24) metrics(167, 21)
+All archived floating arrays finite. Four distinct prefix cohorts, 1024 unique seed identifiers.
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+
+SHA256 seal files and outcomes
+d722abb9ab0bfccba8ef1197f98f5b26f6d604d191cfe1a70ea1c2625e876978  seal.txt
+e1756a5ee67ff0c4bb1fea740da2d21dc4b87f95f0dc4c4f03588e90a48819e3  memory-seal.txt
+740972242d83927d88a790e399d7f8779335bd676c6f3c96c055ec8ede7b2b4a  transfer-seal.txt
+87794ccc4704da1bce6bf644385baf1d47ab7fa7fbc765598f8e2729407f5115  outcomes.sha256
+6d65773b524cb3870b25177ee0a2b1edb2a963c367236fa6be506976101fe704  future.npz
+b9de610f0155199973538cb8c827fa097fa24750c1acc5d35686c9a376faaa3b  wedge-post.npz
+aaecb476f8631052886a84522a98d757b03c8ae83c3b16b7e11f298b8203dfb2  replicate.npz
+004adb7810b5bf5539f6e6abbd9d664c79136f1031e5e3fe7bbb37530e79873e  memory-post.npz
+88d7c79565df1517a90db6afc7f3a9c288ac359518f3fd69827058f5d9ece40a  transfer-post.npz
+
+Raw output
+plan.txt: OK
+p6.txt: OK
+build.sh: OK
+common.py: OK
+train.cpp: OK
+acquire.py: OK
+moments.cpp: OK
+law.py: OK
+forecast.py: OK
+bursts.cpp: OK
+bursts.py: OK
+wedge.cpp: OK
+wedge.py: OK
+precision.py: OK
+score.py: OK
+cut.npz: OK
+forecast.npz: OK
+bursts.npz: OK
+wedge-cut.npz: OK
+memory.py: OK
+p7.txt: OK
+memory-cut.npz: OK
+p8.txt: OK
+transfer.py: OK
+transfer-cut.npz: OK
+future.npz: OK
+wedge-post.npz: OK
+replicate.npz: OK
+memory-post.npz: OK
+transfer-post.npz: OK
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+P1 error D/N                            0.007530548266 0.007448622447 0.007612541237 (0.002,0.025) PASS
+P1 error V/N                            1.181421107 1.176864693 1.186070797 (1.04,inf) PASS
+P1 width D-N                            0.1112923788 0.1051540805 0.1179989948 (0.045,inf) PASS
+P1 width V-N                            -0.03975395648 -0.04090261389 -0.03863692544 (-inf,-0.01) PASS
+P1 S D-N                                39.22355014 38.88823803 39.55091456 (0,inf) PASS
+P1 error W/U                            0.08500617729 0.08007177074 0.08999031215 (-inf,0.15) PASS
+P1 width W-U                            0.06284491599 0.05928465435 0.0667866994 (0.02,inf) PASS
+P1 error U/N                            0.7016586197 0.6979678337 0.7053797829 (0.52,0.9) PASS
+P1 error FD/F                           0.007075203069 0.007004729558 0.007146282082 (-inf,0.06) PASS
+P1 error LD/L                           0.00791776851 0.007769381351 0.008072247658 (-inf,0.06) PASS
+P2 predicted/actual error N             1.055795054 1.050795412 1.060887079 (0.75,1.3) PASS
+P2 predicted/actual variance N          1.026460362 1.015858056 1.037342151 (0.6,1.5) PASS
+P2 lag1 forecast minus actual N         0.000889494021 0.0005288548529 0.001255664604 (-0.15,0.15) PASS
+P2 ten-W N                              0.001300920377 0.001147025923 0.001462553035 (-inf,0.045) PASS
+P2 recurrent N                          0.006152368318 0.00518597268 0.007250512461 (-inf,0.13) PASS
+P2 width N                              0.002786724907 0.001917020243 0.004502363502 (-inf,0.12) PASS
+P2 predicted/actual error F             1.061515969 1.058842131 1.064239296 (0.75,1.3) PASS
+P2 predicted/actual variance F          1.030388841 1.024611994 1.036118525 (0.6,1.5) PASS
+P2 lag1 forecast minus actual F         0.003385631084 0.002577787723 0.004176285734 (-0.15,0.15) PASS
+P2 ten-W F                              0.0006924122478 0.0006263473853 0.0007641943177 (-inf,0.045) PASS
+P2 recurrent F                          0.006549251314 0.005352507769 0.007932845973 (-inf,0.13) PASS
+P2 width F                              0.002475755623 0.001603411802 0.003930206258 (-inf,0.12) PASS
+P2 predicted/actual error L             1.038968126 1.024624879 1.053834874 (0.75,1.3) PASS
+P2 predicted/actual variance L          1.025921649 0.9961267975 1.05720068 (0.6,1.5) PASS
+P2 lag1 forecast minus actual L         1.154945228e-05 -7.684814363e-05 0.0001007548142 (-0.15,0.15) PASS
+P2 ten-W L                              0.006752986227 0.005944938296 0.007618612905 (-inf,0.045) PASS
+P2 recurrent L                          0.01218580488 0.01011280099 0.01447880205 (-inf,0.13) PASS
+P2 width L                              0.01219359326 0.008103541447 0.02077953099 (-inf,0.12) PASS
+P2 predicted/actual error Q             1.042540912 1.03836733 1.046777509 (0.75,1.3) PASS
+P2 predicted/actual variance Q          1.024606832 1.016033205 1.033381623 (0.6,1.5) PASS
+P2 lag1 forecast minus actual Q         -0.001278339177 -0.001628426323 -0.0009313593569 (-0.15,0.15) PASS
+P2 ten-W Q                              0.002019045651 0.001825891999 0.002218123676 (-inf,0.045) PASS
+P2 recurrent Q                          0.006900574753 0.005816938142 0.008107604827 (-inf,0.13) PASS
+P2 width Q                              0.002894126776 0.00206740633 0.004642097395 (-inf,0.12) PASS
+P2 predicted/actual error H             1.077227413 1.070884786 1.083539717 (0.75,1.3) PASS
+P2 predicted/actual variance H          1.045920439 1.03236358 1.05959157 (0.6,1.5) PASS
+P2 lag1 forecast minus actual H         0.0009875034825 0.0006243594688 0.001355187409 (-0.15,0.15) PASS
+P2 ten-W H                              0.001576071376 0.001413157471 0.001748473832 (-inf,0.045) PASS
+P2 recurrent H                          0.00974008591 0.008318847041 0.01129756814 (-inf,0.13) PASS
+P2 width H                              0.009113858728 0.006384648341 0.01357877823 (-inf,0.12) PASS
+P2 lag1 L-F                             0.3092614813 0.3083630311 0.3101496817 (0.15,inf) PASS
+P2 error F/L                            1.074527102 1.059164809 1.090325031 (0.9,1.7) PASS
+P2 beta contrasts ten-W                 0.5865690483 0.5524931992 0.6204597 (-inf,0.55) MISS
+P2 beta contrasts width                 0.4889653844 0.4484973414 0.5322606242 (-inf,0.6) PASS
+P2 width MSE vs flat                    0.0402884514 0.03383703126 0.04841270164 (-inf,0.6) PASS
+P2 width MSE vs nofeedback              0.162692906 0.1341690328 0.1992217438 (-inf,0.8) PASS
+P3 sign correlation M                   -0.6874013018 -0.7118556469 -0.6625339688 (-inf,-0.55) PASS
+P3 sign correlation P                   0.96831486 0.9627517115 0.9734567257 (0.55,inf) PASS
+P3 error P/M                            1.133706829 1.128090557 1.139263101 (1.05,inf) PASS
+P3 S P-M                                -14.76586839 -15.15597524 -14.3636263 (-inf,0) PASS
+P3 P-M contrasts ten-W                  0.008942124949 0.007907436676 0.01009112095 (-inf,0.6) PASS
+P3 P-M contrasts width                  0.01987341081 0.01694756888 0.02324556721 (-inf,0.65) PASS
+P3 predicted/actual error M             1.057145221 1.051549606 1.062790698 (0.7,1.4) PASS
+P3 predicted/actual variance M          1.021128422 1.009619126 1.032789477 (0.55,1.6) PASS
+P3 predicted/actual error P             1.067030968 1.061165122 1.07297618 (0.7,1.4) PASS
+P3 predicted/actual variance P          1.03239963 1.019567279 1.045438119 (0.55,1.6) PASS
+P3 predicted/actual error MPair         1.070439432 1.064860769 1.075990066 (0.7,1.4) PASS
+P3 predicted/actual variance MPair      1.036941332 1.025392069 1.048570238 (0.55,1.6) PASS
+P3 predicted/actual error PPair         1.063050825 1.057260524 1.068896869 (0.7,1.4) PASS
+P3 predicted/actual variance PPair      1.03099449 1.018455753 1.043770028 (0.55,1.6) PASS
+P4 error C0/W                           0.1295084601 0.1219755739 0.1378634722 (-inf,0.25) PASS
+P4 error C2/W                           14.251979 13.4332353 15.14746938 (2.0,inf) PASS
+P4 error Clin/W                         0.1295095091 0.1219773092 0.1378648292 (-inf,0.35) PASS
+P4 error FW/LW                          6.181766094 5.499244179 6.862735347 (3.0,inf) PASS
+P4 W share |c-s| above .001             0.6123047168 0.5885298062 0.6340454021 (0.4,inf) PASS
+P4 W rate above .001                    0.07939206811 0.07377393592 0.08501891184 (-inf,0.15) PASS
+P4 D variance forecast/actual           1.022252692 1.017094459 1.027450109 (0.7,1.4) PASS
+P4 W Gaussian error/actual              6.001140942 5.680777423 6.357269921 (2.0,inf) PASS
+P4 Poisson error/actual W               1.017221078 0.9600797353 1.079939159 (0.65,1.4) PASS
+P4 Poisson error/actual FW              1.039906723 1.017781819 1.062588067 (0.65,1.4) PASS
+P4 Poisson error/actual LW              1.042987866 0.9276396603 1.156122394 (0.65,1.4) PASS
+P4 Poisson error/actual Whalf           1.106902945 1.085173222 1.129518477 (0.65,1.4) PASS
+P5 error Db/D                           0.05085101847 0.04766211245 0.05417835788 (-inf,0.12) PASS
+P5 error Da/D                           2.006428286 2.005820748 2.0070397 (1.7,2.3) PASS
+P5 error Db/Ds                          0.3571633916 0.3448233775 0.3696718716 (-inf,0.65) PASS
+P5 error Db/Dt                          0.4838509191 0.4579612302 0.5106673157 (-inf,0.9) PASS
+P5 signed D bias                        7.357573544e-05 6.448181803e-05 8.307667721e-05 (-inf,0.005) PASS
+P5 D between-block variance share       0.7991255643 0.7720706206 0.8256030993 (0.7,inf) PASS
+P5 width Db-D                           4.474457393e-05 3.304180074e-05 5.765135081e-05 (-0.003,0.003) PASS
+observed N/D                            132.7924561 131.3621784 134.2530122 (-inf,inf) -
+observed N/Db                           2611.402094 2458.422856 2774.822 (-inf,inf) -
+observed N/W                            16.76577559 15.83828392 17.79436199 (-inf,inf) -
+observed N/Whalf                        2.48807288 2.4375222 2.540082294 (-inf,inf) -
+observed N/C0                           129.4569912 128.1161984 130.8182786 (-inf,inf) -
+observed N/Clin                         129.4559427 128.1151095 130.8163321 (-inf,inf) -
+observed N/M                            1.082206253 1.074705283 1.089840362 (-inf,inf) -
+observed N/P                            0.9545732857 0.9480724103 0.9610591448 (-inf,inf) -
+observed N/MPair                        1.05899496 1.051721697 1.06635507 (-inf,inf) -
+observed N/PPair                        0.9697515278 0.9631591954 0.9763533639 (-inf,inf) -
+observed width P-M                      -0.1241103801 -0.1259533064 -0.1222033398 (-inf,inf) -
+observed S P-M                          -14.76586839 -15.15597524 -14.3636263 (-inf,inf) -
+observed error P/M                      1.133706829 1.128090557 1.139263101 (-inf,inf) -
+observed width PPair-MPair              -0.0975705556 -0.09941651097 -0.09566119492 (-inf,inf) -
+observed S PPair-MPair                  -40.05286958 -41.58782285 -38.51757909 (-inf,inf) -
+observed error PPair/MPair              1.092027112 1.087182997 1.096861215 (-inf,inf) -
+observed width FP-FM                    -0.140151726 -0.1422022453 -0.1380201549 (-inf,inf) -
+observed S FP-FM                        -16.40734669 -16.75825574 -16.03661668 (-inf,inf) -
+observed error FP/FM                    1.15687528 1.153192051 1.160481547 (-inf,inf) -
+observed width LP-LM                    -0.1077348031 -0.111700358 -0.1039445503 (-inf,inf) -
+observed S LP-LM                        -12.97734291 -13.58107252 -12.35833377 (-inf,inf) -
+observed error LP/LM                    1.177251888 1.151444814 1.203347056 (-inf,inf) -
+observed width Db-Da                    0.000101665437 7.66563503e-05 0.0001293905906 (-inf,inf) -
+observed S Db-Da                        0.02482513131 0.02265344947 0.02702902258 (-inf,inf) -
+observed error Db/Da                    0.02534404984 0.02375549457 0.02700043613 (-inf,inf) -
+observed width C0-C2                    0.1127716838 0.1062593098 0.1199242752 (-inf,inf) -
+observed S C0-C2                        38.13507306 37.70002964 38.56893587 (-inf,inf) -
+observed error C0/C2                    0.009087051006 0.008923766927 0.009257545782 (-inf,inf) -
+observed width W-Cneg                   -0.0008721581112 -0.001573710193 -0.0002513054005 (-inf,inf) -
+observed S W-Cneg                       -0.2523992304 -0.3988826085 -0.1049256286 (-inf,inf) -
+observed error W/Cneg                   1.153054234 1.069026541 1.243863052 (-inf,inf) -
+observed N mean error                   0.001067717166 0.001062099367 0.001073335577 (-inf,inf) -
+observed D mean error                   8.040495655e-06 7.945198048e-06 8.13620076e-06 (-inf,inf) -
+observed Db mean error                  4.088673931e-07 3.849678555e-07 4.343310579e-07 (-inf,inf) -
+D predicted stationary / observed var   0.2029839862 0.1759210746 0.2309212342 (-inf,inf) -
+D predicted stationary / within-bin     1.010501837 0.9889235656 1.032092499 (-inf,inf) -
+pointwise count P1=10/10 P2=35/36 P3=14/14 P4=12/12 P5=7/7 all 78 / 79
+512 starts 512 opposite 337 oriented 337 eligible 337 all retained 337
+cuts 2260000 2260511 order counts [155 182]
+steps 45551616.0 tie steps mass 0.0 orientation loss, missed gates and intervention disabled [0. 0. 0.]
+forecast flags [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+arm   err  predicted  var(c)  predicted  sign-cor  predicted  lag1  predicted  lag2  predicted mean-c+ mean-c- pred+ pred- stationary-var%  tail(.001)  share  gate misses
+N      0.0010677172 0.0011272905 7.7137962e-05 7.9179061e-05 0.17243603 0.18110984 0.9005337 0.9014232 0.64172831 0.64443356 0.00011547789 -0.00011876909 5.8985079e-05 -5.8448123e-05 99.999956 0.896885 0.99233565 0
+D      8.0404957e-06 8.0921648e-06 7.5358682e-11 7.7035615e-11 -0.82969576 -0.83055441 0.96701697 0.96748697 0.90702484 0.88928972 5.0624279e-05 -5.0417905e-05 5.0945295e-05 -5.0743741e-05 19.856537 0 0 0
+V      0.0012614236 0.0013468531 0.00010946531 0.0001129345 0.16267596 0.1752359 0.88127341 0.88261339 0.57686052 0.58082029 0.00013769307 -0.00014917085 5.5419558e-05 -5.4767164e-05 99.99997 0.91085028 0.99436449 0
+F      0.001136444 0.0012063535 8.8108244e-05 9.0785751e-05 0.20083738 0.19933817 0.68114447 0.6845301 0.094713301 0.10163168 0.00012351235 -0.00013619942 5.9479449e-05 -5.8897886e-05 99.999963 0.90383612 0.99328173 0
+L      0.0010576225 0.001098836 7.3267398e-05 7.516661e-05 0.10654378 0.17855946 0.99040595 0.9904175 0.96193873 0.96204991 0.0001094179 -0.00012007705 5.8227017e-05 -5.7717553e-05 99.999953 0.89860485 0.99238389 0
+Q      0.0010411846 0.0010854775 7.1648113e-05 7.3411146e-05 0.14761034 0.18538038 0.90634983 0.90507149 0.66221092 0.65694002 0.00010502654 -0.00011382128 5.8680557e-05 -5.8154471e-05 99.999953 0.89599392 0.9920758 0
+H      0.0012652294 0.0013629398 0.00011089759 0.00011599005 0.161861 0.16858198 0.88057009 0.88155759 0.57426279 0.57730108 0.00014343615 -0.00015138633 5.8877152e-05 -5.8275288e-05 99.999971 0.91080319 0.99441267 0
+FD     8.0405722e-06 8.0993401e-06 8.0150348e-11 8.2142082e-11 -0.76858244 -0.77118992 0.86025153 0.86207017 0.71329485 0.69847498 5.0623875e-05 -5.0418446e-05 5.0990253e-05 -5.0788646e-05 24.796299 0 0 0
+LD     8.37401e-06 7.9952451e-06 8.5190932e-11 7.5016882e-11 -0.85351584 -0.85277664 0.99720006 0.99712757 1.0080861 0.98868074 5.272308e-05 -5.2510125e-05 5.0335857e-05 -5.0135298e-05 18.264728 0 0 0
+Z      0.0012322155 0.0013172988 0.00010490994 0.00010837975 0.2300673 0.22899807 0.43134963 0.43974789 -0.205613 -0.19650862 0.00013478164 -0.00014054711 5.9971855e-05 -5.9332388e-05 99.999971 0.91204707 0.99433046 0
+M      0.00098661153 0.0010429917 6.6364859e-05 6.7767044e-05 -0.6874013 -0.67321977 0.90674458 0.90711133 0.66338227 0.66449206 0.0001128468 -0.0001117908 5.5754284e-05 -5.5658328e-05 99.999936 0.88819808 0.99100933 0
+P      0.0011185282 0.0011935043 8.6446461e-05 8.9247294e-05 0.96831486 0.97169248 0.89683509 0.89806518 0.62889219 0.63265783 0.00012233261 -0.00012521805 5.9231444e-05 -5.8703307e-05 99.999965 0.89979585 0.9928916 0
+MPair  0.0010082363 0.0010792559 6.9931815e-05 7.251519e-05 -0.66722285 -0.60762076 0.90133401 0.90115159 0.64558102 0.64472266 0.00010314084 -0.0001021909 4.3010487e-05 -4.2997309e-05 99.999929 0.8890044 0.9912692 0
+PPair  0.0011010214 0.0011704417 8.3306326e-05 8.5888363e-05 0.96405988 0.96678629 0.89921394 0.90027956 0.63697746 0.64023889 0.00012516062 -0.00012764594 6.4267226e-05 -6.3763942e-05 99.999968 0.89858891 0.99268035 0
+I      0.0010675528 0.0011272905 7.7293017e-05 7.9179061e-05 0.17867761 0.18110984 0.90050584 0.9014232 0.64151256 0.64443356 0.00011735777 -0.00012574623 5.8985079e-05 -5.8448123e-05 99.999956 0.8969147 0.99233008 0
+W      6.3684329e-05 0.00038217863 1.5779293e-06 1.0259797e-05 0.20148752 0.21456613 0.7842677 0.81460939 0.2785183 0.36232202 4.9740512e-05 -4.9721804e-05 5.0474971e-05 -5.0279818e-05 99.999401 0.079392068 0.61230472 0
+U      0.00074917295 0.00077602102 3.7039126e-05 3.75289e-05 0.16829725 0.1794828 0.87323081 0.87352395 0.55015253 0.55075022 8.1220129e-05 -8.1074592e-05 5.6393426e-05 -5.6029416e-05 99.999888 0.85730814 0.9848946 0
+Whalf  0.0004291342 0.00085141845 2.7454186e-05 4.5451451e-05 0.16253731 0.19227276 0.84983814 0.87520263 0.47637205 0.55608522 6.2445444e-05 -6.5589943e-05 5.3018261e-05 -5.2704095e-05 99.999915 0.48147357 0.93597736 0
+FM     0.0010358502 0.0011050672 7.3410617e-05 7.5943673e-05 -0.83909225 -0.82766716 0.70709667 0.7109062 0.15457917 0.16259696 0.00012650062 -0.00012225266 5.7699388e-05 -5.7339441e-05 99.999946 0.89434362 0.99192106 0
+FP     0.0011983495 0.0012811474 9.929071e-05 0.00010262469 0.97792655 0.98076267 0.67068548 0.67573331 0.067321594 0.077599946 0.00014372715 -0.00012299181 5.8905029e-05 -5.8326258e-05 99.99997 0.90798506 0.99391143 0
+LM     0.00095393516 0.0010201799 6.0759081e-05 6.5647787e-05 -0.47369137 -0.41220921 0.99036712 0.99052073 0.96182741 0.9624774 0.00010126762 -9.5347242e-05 5.3795575e-05 -5.3916702e-05 99.999936 0.88580884 0.99051113 0
+LP     0.001123022 0.0011599275 8.539207e-05 8.4649346e-05 0.95033507 0.97171533 0.99001151 0.99004697 0.96041752 0.96058895 0.00012775824 -0.0001179889 5.9096098e-05 -5.861254e-05 99.999963 0.90255529 0.99309795 0
+FW     0.00013427022 0.00055536234 6.5135265e-06 1.9698266e-05 0.25234702 0.23975981 0.33417639 0.45335752 -0.47527141 -0.33924353 5.5649592e-05 -5.2414267e-05 5.0975167e-05 -5.0749357e-05 99.999748 0.16118715 0.79577355 0
+LW     2.1720365e-05 0.00030535192 1.2708812e-07 7.3088521e-06 0.14638163 0.20918201 0.98024691 0.98139457 0.92144798 0.92665597 5.2638737e-05 -5.2782321e-05 4.9840658e-05 -4.9650224e-05 99.999118 0.010181461 0.16873758 0
+C0     8.2476594e-06 8.3116654e-06 1.0078197e-09 1.0160582e-09 0.1195516 0.11753023 0.80392066 0.80466116 0.33768308 0.33847147 5.0607155e-05 -5.0384885e-05 5.0945716e-05 -5.0744175e-05 93.923796 0 0 0
+C2     0.00090762772 0.0014086406 9.1378749e-05 0.00012392498 0.17031855 0.18683419 0.90133227 0.9150773 0.64523619 0.69135197 0.00010845369 -0.00013472013 5.80658e-05 -5.74311e-05 99.999974 0.71979394 0.97983519 0
+Cneg   5.5230992e-05 0.00038217863 1.1095418e-06 1.0259797e-05 0.21644251 0.21456613 0.77649205 0.81460939 0.25563502 0.36232202 5.3241667e-05 -5.1118357e-05 5.0474971e-05 -5.0279818e-05 99.999401 0.064531366 0.53359729 0
+C50    8.573235e-06 9.5053066e-06 1.4196813e-09 2.6975826e-09 0.14177859 0.16495674 0.79969957 0.79541045 0.3233448 0.30761127 5.0586159e-05 -5.0393294e-05 5.094624e-05 -5.0744694e-05 97.711442 0 0 0
+Clin   8.2477262e-06 8.3116654e-06 1.0079006e-09 1.0160582e-09 0.1195613 0.11753023 0.80391997 0.80466116 0.33768063 0.33847147 5.0607378e-05 -5.0385004e-05 5.0945716e-05 -5.0744175e-05 93.923796 0 0 0
+Db     4.0886739e-07 4.221033e-07 1.5385482e-11 1.5296606e-11 0.10989277 0.14243141 0.79711656 0.79381201 0.31111074 0.29994442 -3.1855129e-07 3.2334383e-07 0 0 100 0 0 0
+Da     1.6132678e-05 1.6184313e-05 2.589232e-10 2.6225264e-10 -0.94320086 -0.94316715 0.98888152 0.98903386 0.98404041 0.96257541 0.00010157387 -0.00010116601 0.00010189059 -0.00010148748 5.8327746 0 0 0
+Ds     1.1447629e-06 1.0886843e-06 1.5751369e-11 1.5580846e-11 0.094334044 0.13667048 0.80429706 0.79945092 0.33701276 0.31898175 -6.8726856e-06 7.0788754e-06 -6.5542579e-06 6.7558117e-06 98.175708 0 0 0
+Dt     8.4502763e-07 8.4688682e-07 1.6232488e-11 1.6174626e-11 0.051336581 0.0705576 0.81141564 0.8099422 0.36106919 0.35464263 -3.1855398e-07 3.2340963e-07 6.0322821e-22 -4.7252877e-21 94.571616 0 0 0
+arm  ΔS pred  Δwidth pred  Δlambda pred   W-MSE/R/input/output/width/S/lambda signW signR |log-v| ΔW-L2   norm-gm² norm-gv² norm-update²  max stability fraction, fixed-point residual
+N      40.861565 40.386666 -0.18302284 -0.18637226 13.037196 12.747617 0.0013009204 0.0061523683 0.0014129429 0.0011867684 0.0027867249 0.0012691296 0.004691461 0.99762611 0.99406528 0.080562641 2.2410191 0.018030149 0.018030149 9.3605244e-05 0.065717666 9.9987748e-07
+D      80.085115 80.333862 -0.071730457 -0.071351953 34.14854 34.293284 7.3164216e-05 0.00017150161 8.9162737e-05 6.596819e-05 0.0001510152 8.2688753e-05 0.00010614068 0.99940653 0.99851632 0.032541462 4.0828484 1.6417718e-07 0.0048478273 1.5694295e-06 0.16884643 0
+V      43.420407 42.566027 -0.22277679 -0.22896725 12.565403 12.019275 0.0020399956 0.0074046798 0.0024014874 0.0017869662 0.0053302579 0.0019648757 0.0098745754 0.99821958 0.99554896 0.095670579 2.3721738 0.02407579 0.013135043 0.00015602823 0.075436175 9.9998251e-07
+F      38.140926 37.69018 -0.19619057 -0.19932651 11.489947 11.214058 0.00069241225 0.0065492513 0.00078753133 0.000552661 0.0024757556 0.00053444589 0.0027457105 0.99673591 0.99183976 0.065648977 2.1057936 0.019323016 0.019323016 0.00034129672 0.20553209 9.9999744e-07
+L      42.253978 41.879982 -0.17470709 -0.18075513 13.91334 13.551921 0.0067529862 0.012185805 0.0078743976 0.00621472 0.012193593 0.0072799701 0.023395918 0.99347181 0.98367953 0.18445299 2.3121769 0.017492414 0.017492414 8.9402523e-06 0.0064470531 9.999439e-07
+Q      42.08737 40.619301 -0.17283024 -0.18059713 13.918886 13.034895 0.0020190457 0.0069005748 0.0020174235 0.0019631603 0.0028941268 0.0021149369 0.0066166441 0.99673591 0.99183976 0.21001534 2.3148786 0.01733149 0.01733149 8.4732328e-05 0.064011261 9.9994222e-07
+H      39.901001 39.445123 -0.21332014 -0.21937469 11.568626 11.192015 0.0015760714 0.0097400859 0.0022091482 0.0011215744 0.0091138587 0.0012123525 0.01108635 0.99762611 0.99406528 0.035564921 2.1767365 0.023560708 0.023560708 0.00014714514 0.078037342 9.9996707e-07
+FD     80.065011 80.245577 -0.071503956 -0.071290885 34.147544 34.255283 6.7715118e-05 0.00016624385 8.2572431e-05 6.1015453e-05 0.00014939126 7.5887144e-05 9.5325109e-05 0.99881306 0.99703264 0.032527131 4.0818121 1.6491914e-07 0.0048479338 1.5803063e-06 0.56612114 0
+LD     77.479429 81.54986 -0.081665295 -0.072201612 32.611174 34.815047 0.0038807276 0.0060680832 0.0046399903 0.0035479753 0.0093291611 0.0049418129 0.0081731567 0.99554896 0.9888724 0.036584836 3.9698783 1.7412637e-07 0.004762421 1.6263643e-06 0.016125585 0
+Z      34.629743 34.07723 -0.21446148 -0.21804465 9.4491372 9.1213749 0.00084637837 0.006782284 0.00088771658 0.00069427614 0.0019377309 0.00062389734 0.0037705815 0.99821958 0.99554896 0.063990475 1.9315961 0.021361839 0.021361839 0.00072175036 0.37236524 9.9991425e-07
+M      50.108101 49.681086 -0.11582609 -0.11665604 19.314789 19.099683 0.00093394977 0.011781935 0.0011351478 0.00078844247 0.0035900409 0.00094739166 0.0021918128 0.99287834 0.98219585 0.090194303 2.707458 0.016601429 0.016920874 6.6790712e-05 0.075129773 9.9999917e-07
+P      35.342232 34.767209 -0.23993647 -0.2441701 8.8485846 8.4810759 0.0018350589 0.0046253415 0.0019113944 0.0017302979 0.0018852191 0.0018982045 0.010324961 0.99910979 0.99777448 0.086351832 1.9682428 0.019225387 0.018978343 0.00010870428 0.060482241 9.9999953e-07
+MPair  71.762142 67.224022 -0.12690613 -0.13053297 28.807077 26.533625 0.0071988109 0.012091465 0.0081577317 0.0068279539 0.006243714 0.0091306398 0.013706931 0.99020772 0.97551929 0.21165974 3.7816803 0.021112427 0.021112427 9.9587676e-05 0.098991367 9.9999505e-07
+PPair  31.709272 31.206523 -0.22447669 -0.22824201 7.8355272 7.5142665 0.0018705905 0.0046592503 0.0019403387 0.0017609018 0.0014262933 0.0019665115 0.010007144 0.99910979 0.99777448 0.090228394 1.7782297 0.018063537 0.018063537 9.284104e-05 0.059981872 9.9999076e-07
+I      40.793491 40.386666 -0.18377841 -0.18637226 12.986825 12.747617 0.0011685568 0.0073437434 0.0012299179 0.0010570387 0.0028713695 0.0010304368 0.0040796902 0.99614243 0.99035608 0.081411343 2.2380278 0.018009733 0.01805142 9.387667e-05 0.065717666 9.9987748e-07
+W      79.117081 73.58004 -0.074781694 -0.088691456 33.626365 30.730127 0.004435968 0.0063720125 0.0036291039 0.0047854035 0.012067027 0.0053129605 0.0079276097 0.99139466 0.97848665 0.39658456 4.0388491 0.00044832505 0.0053783441 5.659607e-06 0.1210185 1.3985462e-06
+U      53.652382 53.560833 -0.13762661 -0.13896809 20.097583 20.026826 0.00038109913 0.0037938145 0.00040295273 0.00035018721 0.0013839211 0.00037272588 0.00088369769 0.99614243 0.99035608 0.064654826 2.8604712 0.0086838286 0.012476266 5.8332266e-05 0.08631313 9.9997538e-07
+Whalf  65.284392 54.806749 -0.10860223 -0.13884195 26.31968 20.702517 0.022594167 0.025212095 0.022295788 0.022717786 0.040486528 0.027083454 0.047856808 0.98664688 0.96661721 0.33880697 3.4036466 0.0071126597 0.01131744 5.1277403e-05 0.084251922 9.9999861e-07
+FM     49.03734 48.420591 -0.11515086 -0.11740746 19.167128 18.862635 0.00073856114 0.014303365 0.0007746783 0.00064095282 0.0024545038 0.00074449944 0.0014203156 0.99020772 0.97551929 0.070772904 2.6445358 0.017962694 0.018303727 0.00021547915 0.24312218 9.9998685e-07
+FP     32.629993 32.102172 -0.25530258 -0.2601417 7.1437563 6.7910396 0.0013032559 0.0044912348 0.0013748992 0.0011689605 0.0018324888 0.0012072559 0.0092592274 0.99910979 0.99777448 0.066941785 1.8355287 0.020593837 0.020294272 0.00039707923 0.19713454 9.999315e-07
+LM     49.668153 49.467328 -0.12381072 -0.1251795 18.562398 18.457101 0.0066272914 0.024574429 0.0091787798 0.0054789859 0.032398623 0.0066177444 0.020252485 0.99347181 0.98367953 0.20108238 2.6992769 0.015110091 0.015383238 7.353848e-06 0.00722512 9.9996061e-07
+LP     36.69081 36.203113 -0.23154552 -0.23759218 9.8430291 9.4165335 0.012691159 0.012053239 0.014110426 0.012092458 0.010256288 0.014407954 0.063600458 0.99851632 0.9962908 0.22998241 2.0327242 0.01948625 0.019214885 1.0528377e-05 0.0058666555 9.9994108e-07
+FW     75.97817 67.683566 -0.08279177 -0.10402787 31.964923 27.611564 0.010243711 0.012960252 0.0090137461 0.010781451 0.027515028 0.012283772 0.019254228 0.98872404 0.97181009 0.37545213 3.8944809 0.0016421563 0.0067686126 5.4853586e-05 0.34706611 9.9998849e-07
+LW     76.600844 76.605095 -0.083961459 -0.084166751 32.137844 32.233486 0.0025936504 0.0047516343 0.0028159036 0.0024924798 0.0083460887 0.0030399997 0.0051233491 0.99169139 0.97922849 0.41325029 3.930084 3.5010904e-05 0.0047779631 1.6566222e-06 0.012265939 2.3055661e-06
+C0     80.083017 80.332243 -0.071693311 -0.071355284 34.148303 34.292431 7.2289761e-05 0.00013766769 8.8445188e-05 6.5094798e-05 0.00011493189 8.2367386e-05 0.00010300045 0.99940653 0.99851632 0.032548281 4.0827322 3.7970244e-07 0.004848212 1.5715742e-06 0.16884011 0
+C2     41.947944 33.057614 -0.18446499 -0.22147329 13.571884 8.6394632 0.04170987 0.029307071 0.045097956 0.040394379 0.035121018 0.047614716 0.1362084 0.99406528 0.9851632 0.24138975 2.2912558 0.022834207 0.020384925 0.00010947711 0.058794511 9.9999196e-07
+Cneg   79.36948 73.58004 -0.073909536 -0.088691456 33.762181 30.730127 0.004742105 0.006559864 0.0038764654 0.0051172536 0.013437609 0.0056820413 0.008477935 0.99169139 0.97922849 0.42758484 4.0502013 0.0003190987 0.0052114324 4.4771795e-06 0.1210185 1.3985462e-06
+C50    80.077179 80.329755 -0.071708704 -0.071360437 34.145293 34.291119 7.2802255e-05 0.00013876081 8.9001053e-05 6.5586973e-05 0.00011643645 8.2900206e-05 0.00010403204 0.99940653 0.99851632 0.032526056 4.0824737 4.7920728e-07 0.0048481541 1.5726659e-06 0.16882374 9.9990853e-07
+Clin   80.08287 80.332243 -0.071692394 -0.071355284 34.148242 34.292431 7.2232396e-05 0.00013755845 8.844203e-05 6.5013961e-05 0.00011494766 8.2328416e-05 0.00010290387 0.99940653 0.99851632 0.032547013 4.0827274 3.7972088e-07 0.004848208 1.5715772e-06 0.16884011 0
+Db     80.093683 80.333968 -0.071685713 -0.071346535 34.150687 34.29319 7.2664248e-05 0.00017193664 8.845848e-05 6.5554652e-05 0.00015278369 8.1975526e-05 0.00010554418 0.99910979 0.99777448 0.032522287 4.0832184 1.6419164e-07 0.0048485561 1.5695968e-06 0.16884643 0
+Da     80.068858 80.333757 -0.071787378 -0.07135737 34.142598 34.293379 7.4187288e-05 0.00017232002 9.0672944e-05 6.6779966e-05 0.0001516164 8.408647e-05 0.00010779378 0.99940653 0.99851632 0.032569078 4.0821386 1.6419031e-07 0.0048483958 1.5690784e-06 0.16884643 0
+Ds     80.094219 80.333997 -0.071677751 -0.071344645 34.150798 34.293191 7.2651964e-05 0.0001721156 8.8432698e-05 6.5547584e-05 0.00015340018 8.1927935e-05 0.00010552019 0.99881306 0.99703264 0.032521192 4.0832248 1.6419454e-07 0.0048487243 1.5695963e-06 0.16884643 0
+Dt     80.093837 80.333979 -0.07168549 -0.071346342 34.150754 34.293204 7.2659759e-05 0.00017195899 8.842468e-05 6.5562734e-05 0.00015277154 8.195241e-05 0.0001055114 0.99910979 0.99777448 0.032522092 4.0832078 1.6419153e-07 0.0048485482 1.569592e-06 0.16884643 0
+Poisson nonfinite path count 10 out of 137496
+Poisson cut fallback learner/arm/replicate/control 2260011 C2 18 0
+Poisson cut fallback learner/arm/replicate/control 2260062 C2 1 0
+Poisson cut fallback learner/arm/replicate/control 2260092 C2 6 0
+Poisson cut fallback learner/arm/replicate/control 2260168 C2 5 0
+Poisson cut fallback learner/arm/replicate/control 2260216 C2 15 0
+Poisson cut fallback learner/arm/replicate/control 2260219 C2 7 0
+Poisson cut fallback learner/arm/replicate/control 2260265 C2 16 0
+Poisson cut fallback learner/arm/replicate/control 2260272 C2 7 0
+Poisson cut fallback learner/arm/replicate/control 2260291 C2 16 0
+Poisson cut fallback learner/arm/replicate/control 2260419 C2 0 0
+Poisson finite-only error W [6.47810417e-05 8.22463420e-05 8.28012043e-06]
+Poisson finite-only error FW [1.39628503e-04 3.32081775e-04 8.50136177e-06]
+Poisson finite-only error LW [2.26540775e-05 2.61788804e-05 8.06579128e-06]
+Poisson finite-only error Whalf [4.75009910e-04 1.49828239e-03 8.88818523e-06]
+Poisson finite-only error C0 [8.28014487e-06]
+Poisson finite-only error C2 [0.001082]
+Poisson finite-only error Cneg [5.55854536e-05]
+Poisson finite-only error C50 [8.59606509e-06]
+Poisson finite-only error Clin [8.27925005e-06]
+Decision forecast components by late-window error. Poisson law controls use the same marks.
+name mode  error  estimate/observed  estimate-MC-SE  estimate/observed variance  tail rate  tail share  rate(|nu|>.25)
+W Poisson 6.4781042e-05 1.0172211 4.0240683e-07 0.99103307 0.081744306 0.62007875 0.060383601
+W fixed-v 8.2246342e-05 1.2914691 6.8401955e-07 1.8877762 0.098483666 0.70101389 0.075831382
+W additive 8.2801204e-06 0.13001818 7.0497059e-10 0.00064053513 0 0 0
+FW Poisson 0.0001396285 1.0399067 3.0843579e-07 1.051292 0.16837167 0.80247581 0.13068155
+FW fixed-v 0.00033208178 2.4732348 1.1069366e-06 4.9721183 0.29643785 0.92125969 0.25144694
+FW additive 8.5013618e-06 0.06331532 6.809297e-10 0.00021335272 0 0 0
+LW Poisson 2.2654078e-05 1.0429879 2.3518477e-07 0.84256264 0.012247389 0.17259897 0.0073945812
+LW fixed-v 2.617888e-05 1.2052689 3.3848652e-07 1.4554208 0.017268482 0.22946216 0.010647073
+LW additive 8.0657913e-06 0.37134694 1.5655424e-09 0.0082465092 0 0 0
+Whalf Poisson 0.00047500991 1.1069029 9.3432861e-07 1.1873648 0.50992793 0.94454284 0.43177462
+Whalf fixed-v 0.0014982824 3.4914076 2.9623921e-06 8.5164791 0.80281295 0.99139266 0.74672762
+Whalf additive 8.8881852e-06 0.020711901 1.343349e-09 7.127138e-05 0 0 0
+C0 Poisson 8.2801449e-06 1.0039388 7.1349387e-10 1.0038721 0 0 0
+C2 Poisson 0.0010820999 1.1922288 1.3449529e-06 1.2910441 0.78321592 0.98617475 0.71635789
+Cneg Poisson 5.5585454e-05 1.0064178 3.3378391e-07 1.0274974 0.065145732 0.53532036 0.045194299
+C50 Poisson 8.5960651e-06 1.0026629 1.4159431e-09 0.99421278 0 0 0
+Clin Poisson 8.2792501e-06 1.0038221 7.0203752e-10 1.003013 0 0 0
+Each endpoint. W, width MSE vs movement, S and slope-restricted lambda mean displacement observed/predicted
+N+F+L+Q+H 64 0.17681956 0.58914382 0.85421118 0.87752745 0.35031779 0.36553008
+N+F+L+Q+H 256 0.045445441 0.13207759 3.3190328 3.473168 1.3535546 1.4476453
+N+F+L+Q+H 1024 0.011536677 0.02198218 12.819224 13.030061 5.0987824 5.202056
+N+F+L+Q+H 2048 0.0046794057 0.011450997 23.878145 23.853607 8.9196632 8.8668215
+N+F+L+Q+H 4096 0.002574175 0.0058751515 40.648968 40.00425 12.785599 12.348101
+M+P+MPair+PPair 64 0.11924096 0.43858981 0.88037573 0.88052438 0.36618661 0.36577677
+M+P+MPair+PPair 256 0.013407003 0.099319386 3.4784015 3.4884358 1.4541002 1.4531113
+M+P+MPair+PPair 1024 0.0025727501 0.013122052 13.640864 13.623918 5.5545677 5.5369173
+M+P+MPair+PPair 2048 0.0016382358 0.0046352591 26.691843 26.567968 10.406813 10.32803
+M+P+MPair+PPair 4096 0.0043106985 0.0030062256 47.230437 45.71971 16.201495 15.407163
+D 64 0.0016695671 0.0043655318 0.97374743 0.98917667 0.43533669 0.44705721
+D 256 0.00032256953 0.001684144 4.0896207 4.1091293 1.8690173 1.8829118
+D 1024 9.89214e-05 0.0007293528 18.018421 18.06589 8.2062913 8.236938
+D 2048 7.3752086e-05 0.00031825321 38.789257 38.891926 17.371812 17.435949
+D 4096 7.3164216e-05 0.0001510152 80.085115 80.333862 34.14854 34.293284
+Db 64 0.0016665596 0.0044383903 0.97401742 0.98934754 0.43522732 0.44690562
+Db 256 0.00032171305 0.0016836735 4.0902341 4.1092968 1.8690807 1.8827623
+Db 1024 9.8327205e-05 0.00073812032 18.020786 18.066038 8.2070882 8.2368046
+Db 2048 7.325172e-05 0.00032345716 38.794284 38.892055 17.37349 17.435833
+Db 4096 7.2664248e-05 0.00015278369 80.093683 80.333968 34.150687 34.29319
+W+Whalf+FW+LW 64 0.097912257 0.33969655 0.92040668 0.97690332 0.39961885 0.43739116
+W+Whalf+FW+LW 256 0.038935432 0.10152798 3.7893954 4.0882533 1.6717037 1.863717
+W+Whalf+FW+LW 1024 0.014899069 0.0260448 17.212705 18.06048 7.7329217 8.2162574
+W+Whalf+FW+LW 2048 0.0091120755 0.020602604 37.500425 37.648491 16.642492 16.702917
+W+Whalf+FW+LW 4096 0.0090443072 0.022679618 74.245122 68.168862 31.012203 27.819423
+D and Db between- and within-64 update variance, modeled slow and fast variance
+D 6.022104896194168e-11 1.5137632637999006e-11 6.173900956106402e-11 1.529660558399502e-11
+Db 1.9320674281687414e-13 1.5192274775325302e-11 0.0 1.529660558399502e-11
+Threshold tests are conditional on signs and overlap at the cut. No forecast for excluded starts.
+Controls. MSE/actual change, W then width. MeanLOO and ridge use other held outcomes.
+N+F+L+Q+H law 0.002574175039268655 0.005875151522574061
+N+F+L+Q+H meanLOO 0.10127812420917687 0.6548623155991766
+N+F+L+Q+H parityRidge 0.005924418479105908 0.03057399205348594
+N+F+L+Q+H first64 0.5251565783734253 2.1928361205890483
+N+F+L+Q+H flat 0.0372906160937128 0.14582718666535419
+N+F+L+Q+H nohessian 0.013158726658139963 0.09312788353229881
+N+F+L+Q+H noslope 0.0627311073473449 0.018736583093342796
+N+F+L+Q+H nofeedback 0.08168621724456455 0.03611190964734853
+N+F+L+Q+H frozen 0.020849594311033847 0.14168912068543257
+N+F+L+Q+H flow 0.680964460408044 0.25265310846258937
+M+P+MPair+PPair law 0.0043106984752224135 0.0030062256477037383
+M+P+MPair+PPair meanLOO 0.10051732444219379 0.675736215165492
+M+P+MPair+PPair parityRidge 0.01127230836010201 0.0329244497540097
+M+P+MPair+PPair first64 0.3662192134916464 2.065140757802314
+M+P+MPair+PPair independent 0.11896461054701031 0.05982772374793445
+M+P+MPair+PPair flat 0.02525244473642722 0.16474095069169295
+M+P+MPair+PPair nohessian 0.012054186139424976 0.11948728294767015
+M+P+MPair+PPair noslope 0.034932601038131825 0.020428137124831425
+M+P+MPair+PPair nofeedback 0.11066298397800241 0.030625850073434675
+M+P+MPair+PPair frozen 0.12734450732860103 0.31830592603746055
+M+P+MPair+PPair flow 0.6140297246997946 0.27511306485131065
+D+V law 0.0005699086768018025 0.00389974516196787
+D+V meanLOO 0.0862044022524717 0.6968811398309078
+D+V parityRidge 0.002777792060084252 0.04332025390390278
+D+V first64 0.18206907276935463 2.466866910349205
+W+FW+LW+Whalf law 0.0090443071529214 0.02267961814005994
+W+FW+LW+Whalf meanLOO 0.07995855262032056 0.8621248633648244
+W+FW+LW+Whalf parityRidge 0.0030219829770798453 0.0713018848807413
+W+FW+LW+Whalf first64 0.11119905873964271 4.182441463236242
+Contrasts. MSE/observed, corr and signs over ten raw W and two widths, recurrent-only MSE/sign.
+oracle-time uses best scalar multiple of observed reference displacement for each learner and metric.
+F+L+Q+H-N law 0.58656905 0.6433995 0.78864985 0.48896538 0.70711426 0.77485163 0.55477237 0.77559347
+F+L+Q+H-N meanLOO 0.65329688 0.58857085 0.78494065 0.74772438 0.47739449 0.74703264 0.70382495 0.75148368
+F+L+Q+H-N parityRidge 0.64553547 0.60537681 0.78672107 0.6085854 0.62102617 0.75890208 0.64057467 0.75408012
+F+L+Q+H-N first64 1.4949327 0.22175228 0.62388724 4.0287179 0.18212392 0.65949555 2.0747064 0.70419139
+F+L+Q+H-N flat 1.2635626 0.17495666 0.48864985 1.0898676 0.082140993 0.4439911 1.0219731 0.39688427
+F+L+Q+H-N nohessian 0.63304682 0.60705268 0.62485163 0.90010232 0.32355396 0.52336795 1.047039 0.39966617
+F+L+Q+H-N noslope 1.4143945 0.15255738 0.65764095 0.52357908 0.68588983 0.77967359 0.5952657 0.77373887
+F+L+Q+H-N nofeedback 0.87163173 0.5567855 0.69287834 0.95809537 0.32153381 0.59606825 0.99504195 0.53449555
+F+L+Q+H-N frozen 1.2278087 0.47339774 0.36491098 2.5547477 0.30804019 0.33753709 1.9003767 0.32325668
+F+L+Q+H-N flow 11.055379 0.33269234 0.67210682 0.89472634 0.39756791 0.53931751 1.0499163 0.48942878
+F+L+Q+H-N oracle-time 0.18316437 0.90408514 0.63501484 0.54160387 0.66607305 0.77744807 1.5698368 0.26836053
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.0036141041 -0.0039562535 -0.013827452 -0.014063886 -0.0031254558 -0.0020670518 -0.0024003695 -0.0035694442
+  law -0.0075860475 -0.0076044936 -0.023355285 -0.023164201 -0.0035221909 -0.0041005703 -0.0042234772 -0.0034635093
+F-N law 0.27746612 0.84984027 0.82759644 0.49883206 0.60441468 0.72551929 0.83437629 0.66468843
+F-N meanLOO 0.33526001 0.81502923 0.82908012 0.78888216 -0.07161264 0.72700297 0.83948242 0.66839763
+F-N parityRidge 0.30825816 0.83220553 0.81186944 0.5809375 0.5496204 0.71958457 0.99846964 0.63946588
+F-N first64 0.46482081 0.73382446 0.7958457 1.4027368 0.36966813 0.6305638 1.1653931 0.63575668
+F-N flat 0.33965769 0.84216112 0.77863501 0.88941779 0.40419565 0.60830861 0.98542269 0.54228487
+F-N nohessian 0.29331529 0.84473255 0.76706231 0.74343161 0.55056975 0.58605341 0.9860702 0.51335312
+F-N noslope 0.38281677 0.84477691 0.82759644 0.52082429 0.594002 0.72551929 0.83781002 0.66468843
+F-N nofeedback 0.28493315 0.84926992 0.82937685 0.53412662 0.59969994 0.72106825 0.83237977 0.66913947
+F-N frozen 1.867864 0.83113042 0.8272997 10.187119 0.58689496 0.71958457 5.4380977 0.66394659
+F-N flow 0.9594571 0.83326572 0.73768546 1.0098052 -0.27936503 0.45994065 1.0031262 0.44362018
+F-N oracle-time 0.10345852 0.94993623 0.71008902 0.48361638 0.64317324 0.73738872 1.6667489 0.33827893
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.050967896 -0.05257979 -0.11142015 -0.11175066 -0.0051643392 -0.0048283586 -0.0051346112 -0.0058606568
+  law -0.051654894 -0.052191646 -0.11077137 -0.10957278 -0.0041286661 -0.0060013295 -0.0060394416 -0.0042192353
+L-N law 0.89009429 0.33155849 0.63412463 0.84504449 0.38520705 0.64688427 0.9110056 0.63501484
+L-N meanLOO 0.90627887 0.30591375 0.61424332 0.96181281 -0.27436843 0.56676558 0.93736244 0.58531157
+L-N parityRidge 1.0125181 0.24002646 0.59910979 0.97111693 0.24803838 0.58753709 1.0274018 0.59198813
+L-N first64 2.2442393 0.14983383 0.57566766 10.32226 0.22357996 0.58456973 4.7731838 0.57789318
+L-N flat 0.89488658 0.32855566 0.5810089 0.98207984 0.16241267 0.52818991 1.0068318 0.50296736
+L-N nohessian 0.89686978 0.32481467 0.5810089 0.95406205 0.25721256 0.5504451 1.0041431 0.50222552
+L-N noslope 0.8937594 0.33812007 0.63175074 0.85081465 0.40154769 0.6379822 0.91336517 0.62908012
+L-N nofeedback 0.89566284 0.32456963 0.6231454 0.90190346 0.32350019 0.59792285 0.94616995 0.60756677
+L-N frozen 1.001021 0.30824994 0.63234421 1.1633369 0.31300414 0.6305638 1.0583722 0.62908012
+L-N flow 0.90127502 0.32217442 0.57863501 0.99321147 0.13234426 0.54302671 1.0079974 0.4962908
+L-N oracle-time 0.12685887 0.93498608 0.68486647 0.68938302 0.52916972 0.67804154 1.9401189 0.33605341
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.022263234 0.024327057 0.061270224 0.060851939 0.0014735277 0.0058855063 0.0053374758 7.7229749e-05
+  law 0.027084903 0.028478325 0.061629581 0.061667455 0.0014814345 0.0026436734 0.0027336986 0.0017186034
+Q-N law 0.45769978 0.78557665 0.81691395 0.42033144 0.64872751 0.84421365 0.41961656 0.88278932
+Q-N meanLOO 0.36199571 0.79800236 0.87032641 0.58882308 -0.058586021 0.83976261 0.62056697 0.85905045
+Q-N parityRidge 0.20829226 0.8895676 0.87952522 0.43339204 0.53607282 0.85459941 0.39169392 0.87240356
+Q-N first64 1.4283496 -0.18421991 0.52017804 0.78548494 0.48271856 0.70326409 0.67742521 0.77893175
+Q-N flat 1.2318568 0.006713505 0.33709199 1.1359225 0.45972854 0.42433234 0.98125039 0.33308605
+Q-N nohessian 0.52812533 0.78223072 0.58486647 0.99282211 0.56265889 0.47922849 1.0109084 0.32418398
+Q-N noslope 1.1680741 0.13809562 0.61394659 0.44069343 0.61438338 0.8768546 0.38675332 0.88278932
+Q-N nofeedback 0.32574056 0.88431254 0.71454006 1.1754461 0.52236376 0.55192878 0.98615191 0.47106825
+Q-N frozen 1 nan 0 1 nan 0 1 0
+Q-N flow 16.823873 0.85564613 0.71780415 1.6174638 0.54362468 0.5652819 1.3046658 0.47551929
+Q-N oracle-time 0.23000216 0.88211865 0.58694362 0.51266087 0.42137192 0.85014837 1.8834365 0.14614243
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.0085473543 0.0093645748 0.07522495 0.075257721 0.0047950909 0.0045800739 0.0045995909 0.0042890051
+  law -0.0096310461 -0.0091924248 0.033061342 0.033213458 0.0022994986 0.0026455141 0.0029547598 0.0020813193
+H-N law 0.27082107 0.85211621 0.87596439 0.24774586 0.77039935 0.88278932 0.22549715 0.91988131
+H-N meanLOO 0.58239597 0.63900349 0.82611276 0.60318404 -0.50746367 0.85459941 0.50823199 0.89317507
+H-N parityRidge 0.35737089 0.79910686 0.85637982 0.3877724 0.59891365 0.87388724 0.27374863 0.91246291
+H-N first64 0.99677743 0.055450556 0.60385757 0.97196739 0.61989756 0.71958457 0.97116533 0.82418398
+H-N flat 3.7703846 -0.22656207 0.2578635 1.2295412 0.30331789 0.21513353 1.0535506 0.20919881
+H-N nohessian 0.46543384 0.74593859 0.56646884 0.90786842 0.66057165 0.47774481 1.1062888 0.25890208
+H-N noslope 4.6369285 -0.1504051 0.55727003 0.30822358 0.73185123 0.87833828 0.31702847 0.91839763
+H-N nofeedback 2.0080252 0.70361608 0.60445104 1.1220655 0.45948572 0.51335312 1.0990608 0.39020772
+H-N frozen 1 nan 0 1 nan 0 1 0
+H-N flow 52.654202 0.5763886 0.65430267 0.70733608 0.55298483 0.58902077 1.0604165 0.54228487
+H-N oracle-time 0.44283098 0.75681416 0.55816024 0.46336975 0.53229573 0.84421365 1.2477666 0.25296736
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.0057008918 0.0030631438 -0.080384834 -0.080614543 -0.013606103 -0.013905429 -0.014403933 -0.012783355
+  law 0.0038568477 0.0024877716 -0.077340696 -0.077964943 -0.013741031 -0.015690139 -0.016542926 -0.013434725
+P-M law 0.0089421249 0.99558007 0.99080119 0.019873411 0.97008816 0.97774481 0.04529551 0.98961424
+P-M meanLOO 0.12700491 0.93385627 0.98991098 0.32413277 -0.1200445 0.93916914 0.13226197 0.98813056
+P-M parityRidge 0.031829385 0.98386519 0.98249258 0.061805105 0.89958086 0.93768546 0.069870991 0.98293769
+P-M first64 0.66310504 0.75881099 0.9388724 0.091734996 0.87610575 0.95400593 0.095129533 0.98442136
+P-M independent 1 nan 0 1 nan 0 1 0
+P-M flat 0.11520833 0.97494161 0.75074184 0.95749378 0.30570491 0.50296736 1.0533609 0.40207715
+P-M nohessian 0.097200646 0.9765987 0.75074184 0.94028257 0.35479234 0.4925816 1.0621134 0.39094955
+P-M noslope 0.012180492 0.99461507 0.98783383 0.021479234 0.96632285 0.97626113 0.045206047 0.9888724
+P-M nofeedback 0.069239371 0.99331858 0.98902077 0.048661356 0.96279162 0.95252226 0.090333439 0.98738872
+P-M frozen 0.61129314 0.63516624 0.90326409 2.7728906 0.86875449 0.92433234 2.4544858 0.97774481
+P-M flow 1.0000001 -0.084564895 0.54540059 0.99999955 0.038941962 0.51632047 0.99999996 0.50222552
+P-M oracle-time 0.061162405 0.97510933 0.63382789 0.67283538 0.16161902 0.77744807 1.6280963 0.097922849
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.26233168 -0.27286312 -0.62690309 -0.62713849 -0.050541469 -0.058473326 -0.060321687 -0.052311296
+  law -0.263983 -0.2772341 -0.63420369 -0.6351521 -0.052165214 -0.06041457 -0.061936785 -0.053310768
+PPair-MPair law 0.020083963 0.99505444 0.98724036 0.030847404 0.96990304 0.93026706 0.065701455 0.96958457
+PPair-MPair meanLOO 0.14954612 0.92215296 0.98456973 0.50653727 -0.25177168 0.80860534 0.24377641 0.96290801
+PPair-MPair parityRidge 0.050364661 0.97448466 0.96706231 0.10574709 0.88969802 0.884273 0.12477476 0.95400593
+PPair-MPair first64 0.83612087 0.77076388 0.94718101 0.2025959 0.85467043 0.84124629 0.29548653 0.96513353
+PPair-MPair independent 1 nan 0 1 nan 0 1 0
+PPair-MPair flat 0.02974071 0.99021015 0.72967359 1.0241019 0.095153381 0.49406528 1.1833117 0.32566766
+PPair-MPair nohessian 0.02249226 0.98993206 0.72492582 1.0307339 0.087259243 0.46735905 1.185065 0.31379822
+PPair-MPair noslope 0.01137222 0.99497072 0.98694362 0.050494464 0.9488021 0.91988131 0.070448785 0.96884273
+PPair-MPair nofeedback 0.14173705 0.99452845 0.984273 0.05815322 0.94775395 0.87982196 0.094546403 0.96216617
+PPair-MPair frozen 0.81451741 0.54058487 0.89198813 3.9850464 0.75074296 0.85311573 4.6167589 0.96142433
+PPair-MPair flow 0.39611155 0.97694901 0.69703264 0.97400081 0.28633406 0.5 1.1926501 0.24406528
+PPair-MPair oracle-time 0.014717182 0.99359505 0.64718101 0.73662363 0.25457 0.76706231 2.7939073 0.1194362
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.67761286 -0.68444572 -1.71909 -1.7149561 -0.039183879 -0.044606978 -0.047269353 -0.039578993
+  law -0.61104596 -0.6246682 -1.5554229 -1.5527962 -0.038875785 -0.04533315 -0.04704996 -0.03912169
+FP-FM law 0.0041600306 0.9979047 0.99881306 0.017013101 0.91911999 0.99851632 0.039494364 0.99703264
+FP-FM meanLOO 0.082525814 0.95745482 0.99881306 0.107521 -0.078277212 0.99851632 0.098814879 0.99703264
+FP-FM parityRidge 0.013383773 0.99322552 0.99495549 0.022416682 0.88916353 0.99703264 0.043918164 0.99554896
+FP-FM first64 0.5602588 0.83398761 0.98605341 0.19821431 0.76015098 0.99703264 0.17093975 0.99703264
+FP-FM independent 1 nan 0 1 nan 0 1 0
+FP-FM oracle-time 0.05624643 0.97879195 0.64272997 0.43381777 0.036287487 0.84866469 1.5629982 0.10682493
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.31318645 -0.31994483 -0.68085655 -0.67815656 -0.066301025 -0.065488678 -0.066578225 -0.067422613
+  law -0.31252268 -0.31821275 -0.67918068 -0.6768006 -0.068011332 -0.066767237 -0.068272254 -0.068728565
+LP-LM law 0.12668682 0.93513835 0.95281899 0.12736521 0.89402846 0.88130564 0.13036535 0.94732938
+LP-LM meanLOO 0.26700563 0.85545421 0.9264095 0.61809518 -0.22537103 0.69732938 0.29665779 0.91246291
+LP-LM parityRidge 0.16351934 0.9142901 0.94421365 0.18806979 0.83432123 0.84421365 0.16264455 0.94065282
+LP-LM first64 0.79937671 0.81699683 0.93382789 0.49554252 0.83412845 0.86498516 0.47424147 0.94139466
+LP-LM independent 1 nan 0 1 nan 0 1 0
+LP-LM oracle-time 0.084608501 0.9612591 0.61958457 0.6856075 0.57104139 0.79821958 1.6595252 0.14688427
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.21068983 -0.22553488 -0.57058407 -0.57178637 -0.035565579 -0.052244079 -0.053150492 -0.035189719
+  law -0.21444376 -0.23427265 -0.58102159 -0.58552987 -0.037693451 -0.054041309 -0.055757113 -0.039097103
+D-N law 0.0020393026 0.99916176 1 0.011536855 0.98926908 0.99554896 0.032417507 1
+D-N meanLOO 0.065405873 0.96671139 1 0.48789321 -0.036035484 0.99554896 0.10543927 1
+D-N parityRidge 0.0027580643 0.9986195 0.99970326 0.019197117 0.98045907 0.99109792 0.041545709 1
+D-N first64 0.61376944 0.98167629 0.99554896 0.21864351 0.90775275 0.98071217 0.18729516 0.9888724
+D-N oracle-time 0.035356629 0.9853344 0.61216617 0.32013742 0.68761925 0.9495549 7.2084507 0.03041543
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.71870966 0.71516047 1.5028446 1.4796796 0.038833876 0.05153031 0.050670687 0.038980684
+  law 0.73124867 0.72836153 1.5309137 1.5102097 0.040518004 0.051895091 0.051629719 0.041688531
+V-N law 0.20087371 0.89542889 0.9115727 0.14620876 0.81381452 0.95994065 0.12320635 0.95548961
+V-N meanLOO 0.48098363 0.71341214 0.8768546 0.4161364 -0.086981314 0.94362018 0.33337463 0.93991098
+V-N parityRidge 0.24084684 0.87012888 0.90118694 0.17468736 0.76289219 0.95994065 0.1441366 0.95697329
+V-N first64 0.79964523 0.78839614 0.86142433 0.93336345 0.72997665 0.81454006 0.94266413 0.90133531
+V-N oracle-time 0.19827669 0.89926496 0.87477745 0.15266199 0.80993693 0.9421365 0.61465892 0.92878338
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.053663345 0.050685197 0.081684151 0.084105235 -0.019813274 -0.018544038 -0.01889916 -0.019306494
+  law 0.045460966 0.043558277 0.067849017 0.06843464 -0.020389484 -0.020161512 -0.020709892 -0.019998542
+W-U law 0.050172174 0.99705194 0.99970326 0.083159918 0.97622203 0.99554896 0.093862005 0.99925816
+W-U meanLOO 0.067987713 0.96538199 0.99970326 0.50161629 -0.055858815 0.99554896 0.13025522 0.99925816
+W-U parityRidge 0.0060637745 0.99696258 0.99940653 0.039359302 0.96053923 0.9851632 0.070288943 0.99925816
+W-U first64 0.75504828 0.98015246 0.99525223 0.42331228 0.88088987 0.97626113 0.36902569 0.98813056
+W-U oracle-time 0.019709632 0.99170187 0.62403561 0.41403249 0.67131833 0.86646884 4.8463099 0.060089021
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.45678908 0.45530618 0.95942386 0.94532957 0.021487376 0.02854067 0.028415896 0.022233819
+  law 0.36819749 0.36685199 0.74967887 0.74108469 0.018127956 0.022709935 0.022419142 0.018813464
+Db-Da law 0.96137584 0.24238117 0.76706231 0.82738877 0.84868035 0.55489614 0.8783946 0.87982196
+Db-Da meanLOO 0.72653004 0.52295722 0.7727003 0.95886767 -0.073557044 0.50296736 0.60250689 0.87982196
+Db-Da parityRidge 0.46380433 0.74047342 0.83145401 0.061219005 0.96827326 0.93323442 0.32010901 0.92804154
+Db-Da first64 354.16202 0.21196388 0.76350148 840.42445 0.84877256 0.66320475 44038.96 0.87982196
+Db-Da oracle-time 0.32593229 0.82103774 0.62492582 0.19913127 0.9192405 0.79673591 1.2971576 0.43026706
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome 0.00047894791 0.00048492266 0.00060118302 0.00058584517 5.1969046e-05 -4.0195433e-05 -4.4828121e-05 4.9001036e-05
+  law 3.4416614e-07 -6.9148267e-07 -3.9426679e-08 -9.8821873e-08 7.9333685e-05 -7.937886e-05 -7.9459629e-05 7.9269925e-05
+C2-C0 law 0.069355406 0.99759819 0.99821958 0.1318322 0.96953754 0.97626113 0.15691321 0.99554896
+C2-C0 meanLOO 0.072143829 0.96321489 0.99821958 0.53821705 -0.0070704311 0.97032641 0.12475682 0.99554896
+C2-C0 parityRidge 0.0063114687 0.99683741 0.99732938 0.04472726 0.95818888 0.97181009 0.063970524 0.99406528
+C2-C0 first64 0.57661861 0.93723747 0.99347181 0.15331267 0.88622418 0.96290801 0.20819827 0.98367953
+C2-C0 oracle-time 0.01159845 0.99517372 0.65578635 0.42712377 0.7934585 0.72403561 2.1840584 0.13946588
+  Δθ mean cut-aligned p,q,e,f,Rpp,Rpn,Rnp,Rnn
+  outcome -0.6901974 -0.68634825 -1.4681109 -1.449642 -0.038866124 -0.050717315 -0.051104766 -0.039099052
+  law -0.87153937 -0.86879059 -1.8378102 -1.8129698 -0.051987021 -0.06808628 -0.067901512 -0.053181914
+Raw EMA attenuation predicts F/L 5.926014432890248 for error vs realized 1.0745271024921934
+largest errors N [2260379 2260114 2260468] [0.00121766 0.00121145 0.00119552] lost 0
+largest errors D [2260414 2260165 2260256] [1.07401355e-05 1.01183568e-05 1.00461255e-05] lost 0
+largest errors M [2260419 2260033 2260396] [0.00115087 0.00114681 0.00114215] lost 0
+largest errors P [2260147 2260396 2260202] [0.0012869  0.00128316 0.00128214] lost 0
+largest errors W [2260487 2260067 2260147] [0.0002091  0.00017785 0.00016306] lost 0
+largest errors Db [2260419 2260033 2260092] [1.55439798e-06 1.52002853e-06 1.30232553e-06] lost 0
+largest errors C2 [2260118 2260271 2260372] [0.00117235 0.00116561 0.00115931] lost 0
+P6 seeds [2262000 2262255] eligible 167 of 256 failures 0
+P6 orientation or gate misses [0. 0.] pairs, edits, label mismatch, mask mismatch [3.50224384e+08 5.47195300e+06 0.00000000e+00 0.00000000e+00] max squared-radius diff 1.4210854715202004e-14 RMS input shift far/near 49.26969932961326
+P6 matched W RMS and signs 0.2565539920303563 0.9934131736526947
+P6 matched mean canonical W observed and predicted [-0.27761058 -0.28875907 -0.63731095 -0.64363477 -0.05033817 -0.06009245
+ -0.06038789 -0.05397633] [-0.2792526  -0.28829045 -0.63733657 -0.6427307  -0.05248923 -0.0613995
+ -0.06080825 -0.05563804]
+P6 matched width RMS and signs 0.15158128934218276 0.9700598802395209
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+P6 near-M S                             -15.21150653 -15.70085975 -14.69338467 (-inf,-8) PASS
+P6 near-M width                         -0.1242398812 -0.126715707 -0.1217850385 (-inf,-0.07) PASS
+P6 Far-Mstar S                          -0.0001444346476 -0.0007679577921 0.0004738261779 (-0.3,0.3) PASS
+P6 Far-Mstar width                      -5.45060641e-06 -2.495768702e-05 1.488893744e-05 (-0.005,0.005) PASS
+P6 width fraction                       0.9986781828 0.9974471433 1.00002037 (0.8,1.15) PASS
+P6 near sign correlation                0.9714591403 0.9652421895 0.9767431669 (0.85,inf) PASS
+P6 Far sign correlation                 -0.6968786438 -0.7272558953 -0.6654690576 (-inf,-0.55) PASS
+P6 matched DiD W                        0.01007755269 0.008395730978 0.01200051016 (-inf,0.15) PASS
+P6 narrow W                             0.02344253885 0.02144925181 0.02555556173 (-inf,0.22) PASS
+P6 vs full W                            0.3209245135 0.2811666802 0.3665226067 (-inf,0.5) PASS
+P6 vs fraction W                        0.02467882397 0.02258486288 0.0268970194 (-inf,0.5) PASS
+P6 matched DiD width                    0.01741930974 0.01417735349 0.02123764804 (-inf,0.25) PASS
+P6 narrow width                         0.03559307135 0.0308262517 0.04083462102 (-inf,0.28) PASS
+P6 vs full width                        0.3683346457 0.3139836366 0.4298141439 (-inf,0.5) PASS
+P6 vs fraction width                    0.03748794283 0.03248635473 0.04299411654 (-inf,0.5) PASS
+observed near S ratio                   0.9987988044 0.9975078657 1.000089141 (-inf,inf) -
+observed near error/M                   1.140066592 1.131257588 1.148865769 (-inf,inf) -
+observed near row fraction              0.00781206742 0.007806352441 0.007817790929 (-inf,inf) -
+pointwise count P6=15/15 all 15 / 15
+arm fraction of rows edited/empirical anchor covariance share/R predicted/cross/mean error/ΔS vs M/Δwidth vs M
+M nan nan 0.0 -0.6934632284929997 0.0009876286938488095 0.0 0.0
+P nan nan 1.0 0.9750666126392964 0.001125739794924533 -15.229800496869016 -0.12440432099350163
+k2048 0.00048668798572289016 0.3934621196014818 0.3955834810682105 0.059952567400383426 0.0010642670047314388 -8.441927107954912 -0.058812606269396495
+k1024 0.0009746637173041612 0.629742437498579 0.6318296730040511 0.4245342672302283 0.0010842994789792317 -11.29051426669841 -0.0844772414443587
+k512 0.0019514889060380217 0.8496674089206642 0.8509741681098631 0.7530965941563995 0.0011103910702431135 -13.71122618723748 -0.10811927430823232
+k256 0.003906602631072085 0.9632935897589135 0.9636593121272617 0.9325391993787638 0.0011217958655246562 -14.91575375517237 -0.12117149752279456
+k128 0.0078120674201828276 0.9939695982468041 0.9940382841611498 0.9714591402733329 0.0011259624790606563 -15.211506527558347 -0.12423988122592099
+k64 0.015622517305933786 0.9991803800052836 0.9991909394035178 0.9745987967111055 0.0011257539307734364 -15.228407748026989 -0.12439971629415472
+Mstar nan nan 0.0 -0.6968855200279153 0.0009812371171606781 0.263838236339092 0.0008891705554148146
+Far nan 1.539966053725281e-08 1.5691517390172268e-08 -0.6968786438420637 0.0009812374142655006 0.26369380169154033 0.0008837199490043196
+Second stream diagnostic. Signed cross-products estimate error of mean forecasts given cut.
+The denominator can be noisy. No clipping, no substitution in P1..P6.
+conditional error cross-run correlation N 0.19264594985797803 means 0.0010677171662790796 0.0010709018018985434
+conditional error cross-run correlation F 0.467607340798576 means 0.001136444020854775 0.001138590967195575
+conditional error cross-run correlation L -0.0367822880169815 means 0.0010576224817586968 0.001055361637907551
+conditional error cross-run correlation Q 0.18110400140941002 means 0.0010411845819303179 0.0010457568609055193
+conditional error cross-run correlation H 0.16223204106965547 means 0.001265229437879918 0.001258993613194718
+conditional error cross-run correlation M 0.16285647544941473 means 0.00098661152966123 0.0009851249543058604
+conditional error cross-run correlation P 0.08206582781623284 means 0.001118528228581005 0.0011250234810784583
+conditional error cross-run correlation D 0.9974453957147411 means 8.040495655420984e-06 8.044563758448586e-06
+conditional error cross-run correlation Db 0.9898201101407508 means 4.0886739308640493e-07 4.0602786014030493e-07
+conditional error cross-run correlation W 0.17267499637247036 means 6.368432887152823e-05 6.120398763045031e-05
+conditional error cross-run correlation FW -0.01231034449572111 means 0.00013427021812784413 0.0001349651986184238
+conditional error cross-run correlation LW -0.007721126419949551 means 2.1720365358213548e-05 2.118325175588233e-05
+conditional error cross-run correlation Whalf 0.1036013851982029 means 0.0004291342005949508 0.0004225807878240214
+conditional error cross-run correlation C0 0.9941018624779928 means 8.24765936743932e-06 8.255592383843555e-06
+conditional error cross-run correlation C2 -0.006293263595368821 means 0.0009076277178973906 0.0009054405935647656
+conditional error cross-run correlation Ds 0.9828247814402172 means 1.14476288093153e-06 1.1402427954171341e-06
+conditional error cross-run correlation Dt 0.9957133220001274 means 8.450276250775551e-07 8.413009566343782e-07
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+independent MSE FLQH-N W                0.5814158351 0.5465236893 0.6176775556 (-inf,inf) -
+conditional MSE FLQH-N W                0.09645371158 0.01658623716 0.1660422722 (-inf,inf) -
+stochastic share FLQH-N W               0.5396774897 0.4952560263 0.5856780359 (-inf,inf) -
+independent MSE FLQH-N width            0.5585004769 0.5063416416 0.6141879609 (-inf,inf) -
+conditional MSE FLQH-N width            0.09629810684 0.02177195078 0.1618658423 (-inf,inf) -
+stochastic share FLQH-N width           0.4743271655 0.4317186859 0.5186956184 (-inf,inf) -
+independent MSE F-N W                   0.26989982 0.2402061664 0.304215345 (-inf,inf) -
+conditional MSE F-N W                   -0.005348831345 -0.03492607175 0.02184682582 (-inf,inf) -
+stochastic share F-N W                  0.2776455451 0.2473128785 0.3101988927 (-inf,inf) -
+independent MSE F-N width               0.5316692359 0.4273539839 0.6714715512 (-inf,inf) -
+conditional MSE F-N width               -0.08421509072 -0.2615415119 0.06608182674 (-inf,inf) -
+stochastic share F-N width              0.5516815181 0.4676913569 0.6436812244 (-inf,inf) -
+independent MSE L-N W                   0.8628279556 0.803940964 0.9277674125 (-inf,inf) -
+conditional MSE L-N W                   0.2690900831 -0.3317805447 0.5462055772 (-inf,inf) -
+stochastic share L-N W                  0.8316145863 0.7470773929 0.9167356974 (-inf,inf) -
+independent MSE L-N width               0.8548557009 0.811299608 0.9003575093 (-inf,inf) -
+conditional MSE L-N width               0.4550825014 0.1234500958 0.6034332635 (-inf,inf) -
+stochastic share L-N width              0.7260163159 0.6273692385 0.8374143813 (-inf,inf) -
+independent MSE Q-N W                   0.4554705474 0.4255741493 0.486509917 (-inf,inf) -
+conditional MSE Q-N W                   0.3394840215 0.3108780456 0.3690043639 (-inf,inf) -
+stochastic share Q-N W                  0.177289527 0.1577545463 0.198733579 (-inf,inf) -
+independent MSE Q-N width               0.3985463128 0.3627059344 0.4365044912 (-inf,inf) -
+conditional MSE Q-N width               0.134354019 0.06384708877 0.2327874743 (-inf,inf) -
+stochastic share Q-N width              0.3171811263 0.2811324055 0.3550172138 (-inf,inf) -
+independent MSE H-N W                   0.3313139762 0.2903659704 0.3783426244 (-inf,inf) -
+conditional MSE H-N W                   -0.01950545756 -0.05747759791 0.01563258686 (-inf,inf) -
+stochastic share H-N W                  0.3127046152 0.273886983 0.3559591287 (-inf,inf) -
+independent MSE H-N width               0.294100177 0.226676608 0.3828970574 (-inf,inf) -
+conditional MSE H-N width               0.01808841722 -0.03480774207 0.07845599279 (-inf,inf) -
+stochastic share H-N width              0.2568638976 0.2138789574 0.3045174081 (-inf,inf) -
+independent MSE P-M W                   0.009210981029 0.008187965488 0.01029111618 (-inf,inf) -
+conditional MSE P-M W                   0.0001178515638 -0.0005753300593 0.0008272722887 (-inf,inf) -
+stochastic share P-M W                  0.008960775842 0.008040381745 0.009934938893 (-inf,inf) -
+independent MSE P-M width               0.02405525285 0.01936388282 0.02958002119 (-inf,inf) -
+conditional MSE P-M width               -0.001894622903 -0.004398545911 0.000541875028 (-inf,inf) -
+stochastic share P-M width              0.02382960221 0.01953607745 0.02859907821 (-inf,inf) -
+stream2 N/N                             1 1 1 (-inf,inf) -
+stream2 N/F                             0.9405500595 0.9359458456 0.9451716328 (-inf,inf) -
+stream2 N/L                             1.014724966 1.000252251 1.029847168 (-inf,inf) -
+stream2 N/Q                             1.02404473 1.021456077 1.02664879 (-inf,inf) -
+stream2 N/H                             0.8506014571 0.8462609317 0.8549984792 (-inf,inf) -
+stream2 N/M                             1.087072048 1.078891104 1.095302751 (-inf,inf) -
+stream2 N/P                             0.9518928448 0.9445102524 0.9592195919 (-inf,inf) -
+stream2 N/D                             133.1211777 131.7000066 134.5926396 (-inf,inf) -
+stream2 N/Db                            2637.508179 2484.705134 2801.149224 (-inf,inf) -
+stream2 N/W                             17.49725538 16.53722163 18.57983275 (-inf,inf) -
+stream2 N/FW                            7.934651398 7.749011846 8.130146227 (-inf,inf) -
+stream2 N/LW                            50.55417432 47.31131636 53.95882009 (-inf,inf) -
+stream2 N/Whalf                         2.534194248 2.482372107 2.58703837 (-inf,inf) -
+stream2 N/C0                            129.7183475 128.3820493 131.0975222 (-inf,inf) -
+stream2 N/C2                            1.182741098 1.167065641 1.199444863 (-inf,inf) -
+stream2 N/Ds                            939.1875188 911.2243652 967.3108699 (-inf,inf) -
+stream2 N/Dt                            1272.911666 1195.496255 1359.272966 (-inf,inf) -
+conditional drift share D               0.798567746 0.7712924066 0.8251322215 (-inf,inf) -
+predicted drift share D                 0.8014346279 0.7741865052 0.8279190125 (-inf,inf) -
+conditional drift share Db              0.0009000713473 0.0004816632048 0.001350229119 (-inf,inf) -
+predicted drift share Db                0 0 0 (-inf,inf) -
+pointwise count  all 0 / 0
+P7 fresh cohort [2264000 2264159] eligible 108 of 160 orientation losses or disabled 0.0 forecast flags [0, 0, 0]
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+P7 LD log v1/v0                         0.2579575687 0.2194641037 0.298478383 (0.12,inf) PASS
+P7 LD log v2/v0                         0.63711203 0.5613463629 0.7147641788 (0.32,inf) PASS
+P7 LD log v1/v-1                        -0.01027145353 -0.01849105955 -0.002387837037 (-0.09,0.09) PASS
+P7 D log v1/v0                          0.003878220201 0.002899361682 0.004994274636 (-inf,0.04) PASS
+P7 LD pulse log v MSE                   0.05004697307 0.03356574307 0.06981027649 (-inf,0.4) PASS
+P7 LD S0-S1                             3.451873506 2.887658726 4.053061034 (2.0,inf) PASS
+P7 LD S0-S2                             9.098351886 7.824614394 10.43085383 (5.0,inf) PASS
+P7 LD S1-S-1                            0.1384975004 0.01835831723 0.264356786 (-1.2,1.2) PASS
+P7 D S0-S1                              0.04470683369 0.03272644034 0.058022154 (-inf,0.7) PASS
+P7 LD preload ten-W MSE                 0.06692084752 0.04621630847 0.09341920077 (-inf,0.65) PASS
+L S0-S1                                 1.597245298 1.09001491 2.126695184 (-inf,inf) -
+N S0-S1                                 0.01239653659 0.006676066225 0.01885425899 (-inf,inf) -
+pointwise count P7=10/10 all 10 / 10
+Ordered as no normal momentum, original, double, then reversed if present
+LD +256 log v contrasts observed, pulse [0.25795757 0.63711203] [0.21882249 0.60715703]
+LD +256 log v MSE, correlation 0.05004697306775211 0.9531303375279313
+LD +4096 mean S observed [192.51564678 189.06377327 183.41729489 188.92527577]
+LD original mean S [193.26545399 193.27172189 193.27904899 193.26020974] W contrast MSE and corr 1.0023637886235093 -0.05111140741795935
+LD preload mean S [192.91131733 190.22568038 185.09997951 190.20084538] W contrast MSE and corr 0.06692084752366693 0.9665838486522396
+LD drag mean S [192.8843719  189.94000096 184.21114776 189.91707478] W contrast MSE and corr 0.04642320717569206 0.9770568845607124
+L +256 log v contrasts observed, pulse [0.28445463 0.64475998] [0.18665242 0.53440654]
+L +256 log v MSE, correlation 0.10716443671329838 0.9081726649710221
+L +4096 mean S observed [155.27396435 153.67671905 151.36111367]
+L original mean S [153.49008311 153.49607651 153.50287523] W contrast MSE and corr 1.0063778595107884 -0.08664352588087022
+L preload mean S [153.41911502 152.8626417  151.60304656] W contrast MSE and corr 0.5707974533619946 0.6825702836012648
+L drag mean S [153.39187679 152.58175254 150.75387576] W contrast MSE and corr 0.4656047150414739 0.7402734731259163
+D +256 log v contrasts observed, pulse [0.00387822 0.01424157] [0.00246259 0.00982213]
+D +256 log v MSE, correlation 0.2218200728316026 0.9047037988529121
+D +4096 mean S observed [191.81221511 191.76750828 191.64418561]
+D original mean S [192.06231206 192.06271312 192.06311455] W contrast MSE and corr 0.9972497574372848 0.05324692942663513
+D preload mean S [192.02396964 191.99629043 191.91149075] W contrast MSE and corr 0.2545612987934893 0.8995811245151967
+D drag mean S [192.02093871 191.99043427 191.89735862] W contrast MSE and corr 0.20898756543846267 0.9167703622195678
+N +256 log v contrasts observed, pulse [0.00352796 0.01302496] [0.00200069 0.00799036]
+N +256 log v MSE, correlation 0.5729095506166655 0.5696022382493547
+N +4096 mean S observed [152.2627362  152.25033967 152.21300814]
+N original mean S [152.00929852 152.00970082 152.0101036 ] W contrast MSE and corr 1.0114389779881103 0.026945715536407143
+N preload mean S [152.00215422 151.99783497 151.98354258] W contrast MSE and corr 0.7727354317469853 0.4817348575198946
+N drag mean S [151.99907561 151.99192233 151.96929592] W contrast MSE and corr 0.5840430129225365 0.6484436975105654
+P7 exact replay all doses first start.
+P8 [2265000 2265095] 67 of 96 replayed unswapped paths and transfers for first two. Flags orientation, missed gates, disabled [0. 0. 0.] forecast 0
+LD pulse corr, sign fraction 0.9529182030346729 0.9164179104477612
+LD scalar corr, sign fraction 0.9712185356825337 0.9074626865671642
+LD mean W H, pulse, scalar [ 1.78572758e-02 -4.35852235e-03 -4.38447392e-04  1.46883504e-03
+  1.95480750e-03 -2.08340533e-05  9.40879628e-03 -6.19455594e-03
+ -9.40879628e-03  6.19455594e-03] [ 1.65634857e-02 -1.33250838e-03  2.07121551e-04  1.81967024e-03
+  1.88987945e-03  8.40800673e-05  8.67815670e-03 -2.25622375e-03
+ -8.67815670e-03  2.25622375e-03] [ 0.01942573 -0.00846185 -0.00060656  0.00177637  0.00116454 -0.0006057
+  0.01443513 -0.00534904 -0.01443513  0.00534904]
+LD S columns 00,02,20,22,0scalar,2scalar [192.12290839 185.34976977 189.37011269 183.44771969 184.83976032
+ 189.78533178]
+L pulse corr, sign fraction 0.6273871667730061 0.7194029850746269
+L scalar corr, sign fraction 0.9223580777767255 0.8283582089552238
+L mean W H, pulse, scalar [ 0.00048913  0.00598441 -0.00400319 -0.00292217 -0.00199442 -0.00255903
+  0.00229947  0.00216475 -0.00229947 -0.00216475] [ 0.00214809  0.00189647 -0.00305531 -0.00262484 -0.00267787 -0.00308133
+ -0.00026732  0.00218034  0.00026732 -0.00218034] [ 0.00180609  0.00237162 -0.00384638 -0.00291225 -0.00245947 -0.00266552
+  0.00270338  0.00183414 -0.00270338 -0.00183414]
+L S columns 00,02,20,22,0scalar,2scalar [155.30030403 153.81622383 153.35450275 152.17209466 153.5623245
+ 153.5502918 ]
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+P8 LD H/T S                             0.7317150127 0.7085753044 0.7544210939 (0.5,1.15) PASS
+P8 LD H S                               6.347765807 5.049120738 7.725930648 (3.0,inf) PASS
+P8 L H S                                1.333244141 0.7425355719 1.952954678 (0.0,inf) PASS
+P8 LD H ten-W MSE                       0.1317053511 0.0502418089 0.2228103829 (-inf,0.45) PASS
+LD total S                              8.675188696 6.881037065 10.59653044 (-inf,inf) -
+LD transferred S                        6.347765807 5.049120738 7.725930648 (-inf,inf) -
+LD scalar S                             6.810380075 5.508489917 8.184675443 (-inf,inf) -
+LD total width                          0.01888486824 0.01319409831 0.02509914513 (-inf,inf) -
+LD transferred width                    0.003922334802 0.002259572297 0.005889308466 (-inf,inf) -
+LD scalar width                         0.003583837535 0.002174217005 0.00521091364 (-inf,inf) -
+LD total error                          -1.047954818e-06 -1.312917586e-06 -8.095350987e-07 (-inf,inf) -
+LD transferred error                    -7.111795352e-07 -8.812490165e-07 -5.534950298e-07 (-inf,inf) -
+LD scalar error                         -7.768017766e-07 -9.512888416e-07 -6.169886161e-07 (-inf,inf) -
+LD pulse ten-W MSE                      0.1317053511 0.0502418089 0.2228103829 (-inf,inf) -
+LD scalar ten-W MSE                     0.06189602552 0.03006190272 0.1131360703 (-inf,inf) -
+L total S                               3.128209366 2.180608778 4.13561227 (-inf,inf) -
+L transferred S                         1.333244141 0.7425355719 1.952954678 (-inf,inf) -
+L scalar S                              1.55808833 0.9976456777 2.150065682 (-inf,inf) -
+L total width                           0.01111308662 0.004694620156 0.01870547869 (-inf,inf) -
+L transferred width                     -0.003921310559 -0.007178694226 -0.0001915995552 (-inf,inf) -
+L scalar width                          -0.004347859514 -0.006928195307 -0.0017247647 (-inf,inf) -
+L total error                           1.206993104e-05 -8.684973606e-06 3.196018302e-05 (-inf,inf) -
+L transferred error                     6.293036619e-06 -9.06270622e-06 1.966909223e-05 (-inf,inf) -
+L scalar error                          9.749092915e-06 -1.819248663e-06 2.085478496e-05 (-inf,inf) -
+L pulse ten-W MSE                       0.6193630106 0.4439365018 0.8295347184 (-inf,inf) -
+L scalar ten-W MSE                      0.1530670277 0.09073076369 0.249745146 (-inf,inf) -
+pointwise count P8=4/4 all 4 / 4
+wedge independent trigonometric assignment and Torch gradient max 8.187894806610529e-16
+polar checks n= 13 including smallest slope. Max relative F,Q,C native and high-resolution [[1.13833150e-04 1.16338152e-04 3.21458142e-04]
+ [4.40066989e-10 3.11852575e-10 1.37405575e-08]]
+maximum derivative, Hessian absolute, Lyapunov relative, paired kernel absolute [1.42108547e-14 1.73443482e-10 2.51889777e-12 5.88071258e-16]
+permutation equivariance max 0.0
+32-step dense quadrature vs 64-step main max weights 0.0045845915328595055
+32-step dense quadrature vs 64-step main max model 0.006531553116059463
+sensitivity of error forecasts by arm ['N', 'D', 'F', 'Q', 'H', 'L', 'M', 'P', 'MPair', 'PPair', 'W'] [1.00088 1.00354 1.00092 1.00084 1.00103 1.00087 1.00119 1.00072 1.00185
+ 1.00065 1.00313]
+primary prefixes 512 quantiles[.5,.95,.99,max] [1.55431223e-14 2.22962204e-12 2.79806475e-07 5.56589090e-05]
+free az.tiny >1e-7 6 [2260000 2260033 2260054 2260267 2260370 2260479] [5.56589090e-05 1.29616399e-06 1.43301420e-06 3.10639243e-07
+ 6.92358396e-07 5.69598950e-07] eligibility differences []
+sensitive 2260000 first W delta crossings {1e-12: 872, 1e-10: 1107, 1e-08: 1332, 1e-06: 1498, 0.0001: 1703} peak (1716, np.float64(0.0005361961971691587))
+gate disagreements steps 79 count 79 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) (1646, 103, 0, np.float64(5.297583911437892e-06), np.float64(-7.285886437353312e-06), np.float64(4.6666090630510804e-05), np.float64(4.430172071323568e-05))
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 4.33680869e-19] raw replay of archived prefix 0.0
+sensitive 2260033 first W delta crossings {1e-12: 6636, 1e-10: 6970, 1e-08: 7258, 1e-06: 7472} peak (7501, np.float64(1.876113647325539e-06))
+gate disagreements steps 0 count 0 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) None
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 1.73472348e-18] raw replay of archived prefix 0.0
+sensitive 2260054 first W delta crossings {1e-12: 1096, 1e-10: 1936, 1e-08: 3278, 1e-06: 3655} peak (3684, np.float64(4.213916923512251e-06))
+gate disagreements steps 0 count 0 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) None
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 8.67361738e-19] raw replay of archived prefix 0.0
+sensitive 2260267 first W delta crossings {1e-12: 953, 1e-10: 1301, 1e-08: 1527} peak (1672, np.float64(5.119041495416088e-07))
+gate disagreements steps 1 count 1 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) (4165, 861, 0, np.float64(-2.665820326708257e-07), np.float64(3.095494819360667e-07), np.float64(3.2207717060028784e-07), np.float64(3.220658774671925e-07))
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 1.73472348e-18] raw replay of archived prefix 0.0
+sensitive 2260370 first W delta crossings {1e-12: 1489, 1e-10: 2362, 1e-08: 3018, 1e-06: 3206} peak (3217, np.float64(1.3548996801171498e-06))
+gate disagreements steps 0 count 0 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) None
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 4.33680869e-19] raw replay of archived prefix 0.0
+sensitive 2260479 first W delta crossings {1e-12: 6891, 1e-10: 7358, 1e-08: 7782} peak (8188, np.float64(6.042671882866557e-07))
+gate disagreements steps 0 count 0 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) None
+same-state W,m,v maximum all 8192 [8.88178420e-16 1.38777878e-17 1.73472348e-18] raw replay of archived prefix 0.0
+alternative eligible cut 2260000 late error N,M,P,D,Db,Da archived [1.06352758e-03 1.05324366e-03 1.15093834e-03 8.43781159e-06
+ 3.78758799e-07 1.69785171e-05] alternate [1.06352841e-03 1.05324151e-03 1.15093934e-03 8.43788454e-06
+ 3.78736305e-07 1.69785901e-05]
+alternative eligible cut 2260033 late error N,M,P,D,Db,Da archived [1.13860351e-03 1.14680957e-03 1.27797037e-03 8.85196711e-06
+ 1.52002853e-06 1.77637276e-05] alternate [1.13860352e-03 1.14680958e-03 1.27797038e-03 8.85196779e-06
+ 1.52002854e-06 1.77637282e-05]
+alternative eligible cut 2260054 late error N,M,P,D,Db,Da archived [1.01044668e-03 1.03585417e-03 1.04552783e-03 6.38239418e-06
+ 4.98899975e-07 1.28013816e-05] alternate [1.01044665e-03 1.03585416e-03 1.04552778e-03 6.38239274e-06
+ 4.98900140e-07 1.28013802e-05]
+alternative eligible cut 2260267 late error N,M,P,D,Db,Da archived [1.11041083e-03 9.28838221e-04 1.14520862e-03 7.89455603e-06
+ 2.99536199e-07 1.58530562e-05] alternate [1.11041084e-03 9.28838230e-04 1.14520863e-03 7.89455659e-06
+ 2.99536133e-07 1.58530568e-05]
+alternative eligible cut 2260370 late error N,M,P,D,Db,Da archived [1.03498121e-03 9.75202768e-04 1.07999993e-03 7.97172219e-06
+ 3.81642007e-07 1.59936375e-05] alternate [1.03498118e-03 9.75202737e-04 1.07999991e-03 7.97172115e-06
+ 3.81642116e-07 1.59936365e-05]
+sensitivity replacing all >1e-7 eligible cuts, N/D and N/Db original vs alternative [ 132.79245609 2611.40209352] [ 132.79245287 2611.40252142]
+P6 prefixes 256 quantiles[.5,.95,.99,max] [1.42108547e-14 3.41948692e-14 3.86408844e-10 3.24780172e-02]
+free az.tiny >1e-7 1 [2262097] [0.03247802] eligibility differences []
+sensitive 2262097 first W delta crossings {1e-12: 519, 1e-10: 638, 1e-08: 744, 1e-06: 845, 0.0001: 943} peak (1347, np.float64(0.771905445656852))
+gate disagreements steps 6813 count 124154 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) (960, 645, 0, np.float64(-6.981642488282784e-06), np.float64(7.158047712091414e-07), np.float64(0.00022496838541291586), np.float64(0.00024104686542858467))
+same-state W,m,v maximum all 8192 [8.88178420e-16 2.77555756e-17 8.67361738e-19] raw replay of archived prefix 0.0
+P7 prefixes 160 quantiles[.5,.95,.99,max] [1.46549439e-14 3.92574862e-14 1.34294126e-09 1.23557081e-04]
+free az.tiny >1e-7 1 [2264118] [0.00012356] eligibility differences []
+sensitive 2264118 first W delta crossings {1e-12: 2691, 1e-10: 3279, 1e-08: 3856, 1e-06: 4468, 0.0001: 5492} peak (7451, np.float64(0.00027305046281345113))
+gate disagreements steps 26 count 26 first (step,row,gate,pre1,pre2,pre-state gap,post-W gap) (4906, 871, 0, np.float64(4.41594265943035e-05), np.float64(-4.2349356056958776e-05), np.float64(2.2725877287743668e-05), np.float64(2.280666423482014e-05))
+same-state W,m,v maximum all 8192 [1.77635684e-15 2.77555756e-17 1.73472348e-18] raw replay of archived prefix 0.0
+P8 prefixes 96 quantiles[.5,.95,.99,max] [1.59872116e-14 3.28848060e-13 1.77906649e-09 2.55433248e-08]
+free az.tiny >1e-7 0 [] [] eligibility differences []
+prefix 6 stock 64 and independent az.tiny 8192 max [7.77156117e-16 5.56589090e-05]
+FAIL free-run az.tiny match at 1e-7. See check_prefix for gate crossings, local tests and impact.
+forks 6 x 33 x8 steps. max errors gradient,W,m,v,angle [5.82156545e-12 8.21800961e-13 9.29991544e-13 2.73392420e-15
+ 3.35885833e-16]
+stock N 64 post max 7.993605777301127e-15
+exact sectors vs analytic all post checkpoints 55605 max 3.8977068100853884e-16
+replay 2260000 max W by arm [4.44089210e-14 5.24025268e-14 3.81916720e-14 4.17443857e-14
+ 6.12843110e-14 4.08562073e-14 4.26325641e-14 4.79616347e-14] error max 5.712491840236672e-16
+replay 2260001 max W by arm [3.37507799e-14 4.35207426e-14 4.08562073e-14 3.55271368e-14
+ 4.97379915e-14 6.92779167e-14 5.59552404e-14 5.32907052e-14] error max 5.707053888715299e-16
+replay 2260004 max W by arm [5.41788836e-14 5.32907052e-14 4.70734562e-14 1.18127730e-13
+ 6.03961325e-14 4.79616347e-14 4.35207426e-14 3.81916720e-14] error max 5.712593484190343e-16
+independent continuation ['N', 'M', 'P', 'D', 'Db', 'Da', 'Ds', 'Dt'] 4096 max 1.1812772982011666e-13
+cut direct 160 eligible True 108 mean error, tie mass [0.0010617 0.       ] tie-free 108
+cut direct 160 eligible False 52 mean error, tie mass [0.30851242 0.61261286] tie-free 1
+cut direct 96 eligible True 67 mean error, tie mass [0.00103471 0.        ] tie-free 67
+cut direct 96 eligible False 29 mean error, tie mass [0.33224527 0.62468816] tie-free 0
+P7 and P8 full ten-weight autograd of logit gaps at both ties, maximum momentum edit error 2.7755575615628914e-17
+cut direct 512 eligible True 337 mean error, tie mass [0.00100813 0.        ] tie-free 337
+cut direct 512 eligible False 175 mean error, tie mass [0.34182172 0.62046132] tie-free 0
+cut direct 256 eligible True 167 mean error, tie mass [0.00100749 0.        ] tie-free 167
+cut direct 256 eligible False 89 mean error, tie mass [0.31515073 0.62445641] tie-free 0
+late orientation-loss steps 0.0
+independent bootstrap N/D 132.79245609183482 131.362178400625 134.25301216957732
+independent bootstrap N/Db 2611.402093522879 2458.422855959014 2774.8219996663133
+independent bootstrap N/W 16.765775587162242 15.838283920459594 17.794361986026853
+independent bootstrap N/C0 129.45699121550624 128.11619844455575 130.81827855541854
+independent bootstrap P-M ten-W 0.008942124949020955 0.007907436675690821 0.01009112095206868
+independent bootstrap P-M width 0.019873410808201878 0.016947568879898237 0.023245567208027194
+independent bootstrap beta ten-W 0.5865690482849935 0.5524931991855382 0.6204597000203785
+independent bootstrap beta width 0.4889653844239342 0.4484973414104536 0.5322606241865906
+Reordered all 33 branches, exact W,m,v, accumulated moments and bins on first three.
+forecast replay weights 3.3056890558214036e-14
+forecast replay v 4.5102810375396984e-17
+forecast replay model 6.217248937900877e-15
+slow paths (2, 3, 67, 41) elapsed 0.075
+burst rows 1 elapsed 5.43
+Subset batching versus original slow forecasts, max absolute stat difference 0.001220703125 max error-rate difference by arm and control [[1.49077799e-19 1.63985579e-18 6.77626358e-21]
+ [6.96599896e-18 3.02949506e-13 1.86347248e-20]
+ [1.36202898e-18 1.41285096e-18 5.08219768e-20]
+ [2.41198121e-14 1.32563514e-09 3.04931861e-20]
+ [2.71050543e-20 0.00000000e+00 0.00000000e+00]
+ [3.29263249e-06 0.00000000e+00 0.00000000e+00]
+ [8.67361738e-19 0.00000000e+00 0.00000000e+00]
+ [2.71050543e-20 0.00000000e+00 0.00000000e+00]
+ [2.20228566e-20 0.00000000e+00 0.00000000e+00]]
+Original slow-field batching, max absolute replay difference 0.0
+Tie-process prediction exactly reproduced on two starts using full slow-field batch.
+Corrected ancillary lag2 Pearson with both means and SDs adjusted at edges. Original table
+lag2 observed is unadjusted lag-2 product centered and normalized with lag-0 moments.
+arm, empirical, forecast
+N 0.6417808805634951 0.644433563791078
+D 0.8877206907424372 0.8892897198743526
+V 0.5768987474110642 0.5808202869425859
+F 0.0947283996199268 0.10163167970133012
+L 0.9620329584848732 0.9620499061424171
+Q 0.6622595336996588 0.6569400164470244
+H 0.5743346443982679 0.5773010783431151
+FD 0.6951791543261804 0.6984749788472122
+LD 0.9889671141464315 0.9886807443311025
+Z -0.20563134366855124 -0.19650862017149695
+M 0.6634791067950033 0.664492063661489
+P 0.6289490025606883 0.6326578264033803
+MPair 0.6456758405299126 0.6447226636540048
+PPair 0.6370285016728203 0.6402388858295749
+I 0.6416113276179165 0.644433563791078
+W 0.27932291572081813 0.36232202139333364
+U 0.5501668877974414 0.5507502235578562
+Whalf 0.476464013329841 0.5560852228651528
+FM 0.15462323454199084 0.16259695837535176
+FP 0.06733299864545426 0.07759994561179433
+LM 0.9619197580981299 0.9624774020283214
+LP 0.9604818135750465 0.9605889534197757
+FW -0.4755458121499259 -0.3392435347752793
+LW 0.9223590890929265 0.9266559692779823
+C0 0.3363228934129044 0.3384714705691464
+C2 0.6452817681807365 0.6913519708966392
+Cneg 0.25628667169983876 0.36232202139333364
+C50 0.32240336998985925 0.30761126704690855
+Clin 0.3363205461262539 0.3384714705691464
+Db 0.310971922668365 0.2999444172851379
+Da 0.9620532054829704 0.9625754096419398
+Ds 0.3352150398481977 0.31898175408933277
+Dt 0.3594696927239808 0.3546426263094384
+cut G cross-sign minimum and mean 16665.933275492036 34216.26757133452
+share from inputs, readout, recurrence [np.float64(0.4718517541549384), np.float64(0.5281482458450615), np.float64(0.0)]
+Exploratory. Frozen-cut initial oscillation excess v alone at +256.
+arm, observed mean v/pred−1, predicted initial oscillation, corr, MSE before/after
+D 0.007202814119713035 0.005276244564767816 0.5298020702742956 0.0002639813623878312 0.00015887362556837772
+FD 0.0014608560862838717 0.0012400017419497414 0.19386867268127256 0.00012915544960403794 0.00012244666635206848
+LD 0.38682184256973084 0.3030790495487513 0.9594528074403669 0.3442709530367465 0.02342145461724827
+N -0.00588922153875627 0.004295730744913194 0.13963730665581975 0.004858387422680631 0.004855615957984763
+F -0.009375803914410915 0.0009761801482599184 0.03509549423644651 0.0036105281994040727 0.003625886270129462
+L 0.27656597755114337 0.24962679200065782 0.8559535833362033 0.2714295787292677 0.055628426735177865
+P6 alternate 2262097, hold fixed the original forecast. Fraction width, matched MSE W and width
+archived [np.float64(0.9986781828294434), np.float64(0.010077552685395346), np.float64(0.017419309740034312)]
+substitution [np.float64(0.9986702165818195), np.float64(0.010082976845620076), np.float64(0.017427894983356867)]
+Descriptive P8 controlled effects. 00,02,20,22 then scalar geometric-mean matches on 0 and 2.
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+LD slope fraction via v                 0.7317150127 0.7085753044 0.7544210939 (-inf,inf) -
+LD slope via v at zero m dose           6.773138615 5.344646754 8.298929104 (-inf,inf) -
+LD slope via v at double m dose         5.922392998 4.754318444 7.16470915 (-inf,inf) -
+LD S other state effect                 2.327422889 1.786825098 2.925612609 (-inf,inf) -
+LD S full v minus scalar                -0.4626142685 -0.6873350032 -0.2480755414 (-inf,inf) -
+LD width other state effect             0.01496253344 0.009584799948 0.0205787698 (-inf,inf) -
+LD width full v minus scalar            0.0003384972669 -0.0001494737039 0.0008850087429 (-inf,inf) -
+LD error other state effect             -3.367752831e-07 -4.419252214e-07 -2.484731518e-07 (-inf,inf) -
+LD error full v minus scalar            6.562224143e-08 3.553902589e-08 9.787695254e-08 (-inf,inf) -
+L slope fraction via v                  0.4262004186 0.3120450991 0.5179413167 (-inf,inf) -
+L slope via v at zero m dose            1.484080201 0.8041604238 2.184037396 (-inf,inf) -
+L slope via v at double m dose          1.182408082 0.5267734335 1.873163353 (-inf,inf) -
+L S other state effect                  1.794965225 1.285764511 2.341095457 (-inf,inf) -
+L S full v minus scalar                 -0.2248441891 -0.4339945492 -0.006349270249 (-inf,inf) -
+L width other state effect              0.01503439718 0.008973095888 0.02209765345 (-inf,inf) -
+L width full v minus scalar             0.0004265489552 -0.001417208477 0.002799649689 (-inf,inf) -
+L error other state effect              5.776894422e-06 -1.003116109e-05 2.219397735e-05 (-inf,inf) -
+L error full v minus scalar             -3.456056296e-06 -1.477907463e-05 4.866307733e-06 (-inf,inf) -
+pointwise count  all 0 / 0
+P7 alternate 2264118 eligible False
+Exploratory beta contrasts in P7 with inherited m untouched, using sealed P7 forecasts.
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+LD−D W observed                         -0.001662755512 -0.002599993431 -0.0007203654337 (-inf,inf) -
+LD−D W original MSE                     1.395952255 1.323977293 1.517027839 (-inf,inf) -
+LD−D W preload MSE                      0.08840161714 0.06390089241 0.1290402678 (-inf,inf) -
+LD−D W drag MSE                         0.05701833876 0.03986713839 0.08137618712 (-inf,inf) -
+LD−D width observed                     -0.009396835719 -0.01132567368 -0.007556765713 (-inf,inf) -
+LD−D width original MSE                 0.8058449193 0.6901455537 0.9354654867 (-inf,inf) -
+LD−D width preload MSE                  0.5721472787 0.5033459505 0.6594481739 (-inf,inf) -
+LD−D width drag MSE                     0.08265050535 0.03809224931 0.1248081065 (-inf,inf) -
+LD−D S observed                         -2.703735006 -3.351525094 -2.095895277 (-inf,inf) -
+LD−D S original MSE                     1.423924922 1.343670452 1.56031462 (-inf,inf) -
+LD−D S preload MSE                      0.07982047717 0.05480127212 0.1215473471 (-inf,inf) -
+LD−D S drag MSE                         0.05564204787 0.03813467106 0.08163912759 (-inf,inf) -
+L−N W observed                          0.002240749401 0.0006815412448 0.003844025303 (-inf,inf) -
+L−N W original MSE                      0.8790229539 0.7844442871 0.99097588 (-inf,inf) -
+L−N W preload MSE                       0.7938622411 0.7353258765 0.8612962949 (-inf,inf) -
+L−N W drag MSE                          0.7809030336 0.7230809342 0.8422826928 (-inf,inf) -
+L−N width observed                      0.01081318841 0.006584237533 0.01583510757 (-inf,inf) -
+L−N width original MSE                  0.8197693486 0.7611984943 0.8686162157 (-inf,inf) -
+L−N width preload MSE                   0.8515333277 0.7858313405 0.933359939 (-inf,inf) -
+L−N width drag MSE                      0.8184876553 0.7407026859 0.8675113433 (-inf,inf) -
+L−N S observed                          1.426379389 0.6327477318 2.205105949 (-inf,inf) -
+L−N S original MSE                      0.8864935485 0.7811744937 1.010485417 (-inf,inf) -
+L−N S preload MSE                       0.7806356154 0.7152794549 0.8544882254 (-inf,inf) -
+L−N S drag MSE                          0.7747367148 0.7113689654 0.8417852913 (-inf,inf) -
+pointwise count  all 0 / 0
+P3 fixed cut. Reuse first 128 paired batches per eligible learner without updating.
+Trace covariance of raw gradients, each sign averaged over 512 samples. Projection uses L at cut.
+Positive half shared exactly. Negative P/M variance ratio refers to the negative sign only.
+Whole-start percentile paired bootstrap 20000 PCG64 2261000 strict 95% pointwise
+test estimate lower upper thresholds result
+positive trace variance                 0.01080636368 0.01003707574 0.01163442274 (-inf,inf) -
+negative M trace variance               0.01071781795 0.009950969007 0.01154214085 (-inf,inf) -
+negative P/M trace variance             1.027530481 0.9941591745 1.061468187 (-inf,inf) -
+sign trace covariance M                 -0.0003667439194 -0.0003849248716 -0.0003498457484 (-inf,inf) -
+sign trace covariance P                 0.0004310056738 0.0004080382667 0.0004553216953 (-inf,inf) -
+joint m-input trace variance M          0.005197673447 0.004930146697 0.00548678833 (-inf,inf) -
+joint m-input trace variance P/M        1.090933275 1.072803863 1.108806908 (-inf,inf) -
+negative projected variance P/M         1.027482934 0.9958486332 1.060380397 (-inf,inf) -
+projected sign correlation M            -0.7669523679 -0.7926346699 -0.7402358645 (-inf,inf) -
+projected sign correlation P            0.8382743506 0.8175872407 0.8578749813 (-inf,inf) -
+pointwise count  all 0 / 0
+
+Metered commands, label user_s system_s wall_s max_RSS_KiB exit
+tools 1.02 0.21 1.25 662360 0
+train-build 0.47 0.05 0.53 91556 0
+train-build 0.47 0.04 0.53 91716 0
+Command exited with non-zero status 1
+smoke-pre 0.99 0.24 1.23 672296 1
+smoke-pre 1.84 0.21 1.70 689464 0
+smoke-post 2.62 0.04 1.82 80608 0
+dev-table 0.04 0.02 0.07 31308 0
+smoke-check 3.14 0.42 3.59 843800 0
+dev-pre 13.06 0.23 7.32 698160 0
+dev-post 40.41 0.06 20.69 76116 0
+dev-view 0.07 0.01 0.08 33832 0
+build-mom 0.49 0.06 0.56 91612 0
+moment-test 0.21 0.04 0.26 106388 0
+forecast-smoke 2.64 0.04 2.70 106712 0
+dev-forecast 14.23 0.03 14.37 108380 0
+dev-score 0.20 0.04 0.24 62676 0
+dev-contrasts 0.25 0.05 0.30 35332 0
+build-bursts-train 0.45 0.06 0.51 91868 0
+dev-future-extended 41.22 0.06 21.48 83828 0
+build-sim 0.56 0.08 0.66 128392 0
+burst-smoke 0.77 0.03 0.64 105924 0
+burst-dev 34.26 0.06 17.85 106356 0
+train-c-build 0.34 0.05 0.40 95624 0
+Command exited with non-zero status 1
+check-c 2.74 0.42 3.20 844452 1
+audit-delta 1.17 0.26 1.42 728508 0
+train-c-build2 0.42 0.07 0.51 95436 0
+check-c2 5.10 0.39 5.53 845288 0
+buildbursts2 0.58 0.09 0.68 129612 0
+devpost29 75.70 0.10 38.90 77800 0
+dev-forecast29 17.19 0.05 17.53 108668 0
+dev-c 0.21 0.04 0.26 63512 0
+smokesim-c 1.04 0.04 0.72 106376 0
+fixed-point 2.86 0.04 3.01 106576 0
+fixed-point-ratio 0.17 0.03 0.21 32100 0
+offsetdev 0.11 0.02 0.14 33856 0
+bias-build 0.55 0.06 0.62 96376 0
+bias-fc-smoke 2.05 0.04 2.13 106668 0
+bias-check 5.49 0.43 6.06 845676 0
+dev33pred 20.13 0.06 21.53 108128 0
+dev33post 80.73 0.09 42.10 82340 0
+dev33check 5.93 0.40 6.40 846072 0
+dev33score 0.23 0.04 0.27 63932 0
+check-law-dev 4.91 0.14 5.29 126988 0
+devburst33 37.10 0.06 19.54 106136 0
+held-prefix 105.49 0.34 57.53 699532 0
+prefix-shape 0.06 0.01 0.08 31268 0
+devscore 0.34 0.07 0.44 166344 0
+held-forecast 117.18 0.12 118.85 117620 0
+Command exited with non-zero status 1
+replay-smoke 0.30 0.05 0.36 64504 1
+replay-smoke2 0.39 0.06 0.46 64224 0
+held-finite 0.24 0.02 0.27 42248 0
+Command exited with non-zero status 1
+held-poisson 1309.97 0.38 660.35 153632 1
+burst-locate 0.05 0.01 0.07 32516 0
+wedge-build 0.56 0.06 0.63 95708 0
+poisson-wrapper-check 0.92 0.04 0.67 106624 0
+wedge-dev-pre 2.58 0.22 2.16 710704 0
+wedge-dev-test 1.04 0.21 1.27 726396 0
+wedge-dev-post 3.92 0.04 2.29 104336 0
+wedge-dev-score 0.16 0.03 0.21 77176 0
+held-poisson-replay 1320.33 0.57 671.42 172292 0
+burst-integrity 0.05 0.02 0.07 32744 0
+wedge-held-pre 48.84 0.26 26.07 757924 0
+precision-dev-smoke 1.02 0.03 1.06 62340 0
+wedge-verify-cut 1.03 0.25 1.31 726424 0
+held-main-post 463.92 0.23 234.15 162964 0
+wedge-held-post 132.19 0.08 66.68 113988 0
+secondary-held-post 240.94 0.14 121.32 78592 0
+Command exited with non-zero status 1
+verify 11.84 1.57 13.54 841360 1
+compare-six 2.38 0.27 2.68 668260 0
+dev-replay-extended 5.36 0.05 5.45 64196 0
+prefix-trace-smoke 3.03 0.26 2.98 729164 0
+checking-sensitive 0.06 0.01 0.08 31136 0
+Command exited with non-zero status 1
+verification 207.98 2.79 136.14 847552 1
+timed-diagnostics 2.25 0.28 2.57 706928 0
+audit-recheck 28.09 0.47 24.28 741336 0
+mem-smoke-pre 3.54 0.22 3.00 740336 0
+mem-smoke-post 2.70 0.05 1.56 87976 0
+mem-smoke-score 0.62 0.05 0.68 78204 0
+memory-held-pre 41.06 0.31 25.53 760436 0
+memory-held-post 44.49 0.11 24.96 88872 0
+memory-held-score 0.72 0.08 0.81 115692 0
+swap-smoke-pre 2.19 0.36 2.17 709656 0
+swap-smoke-post 1.25 0.17 1.00 84536 0
+swap-smoke-score 1.05 0.08 1.14 81412 0
+transfer-score-check 0.96 0.05 1.02 81784 0
+transfer-held-pre 21.06 0.26 11.89 756876 0
+transfer-held-post 24.42 0.08 12.67 88372 0
+transfer-held-score 1.05 0.06 1.13 103920 0
+preflight-memory-check 1.46 0.27 1.77 726644 0
+preflight-prefix 4.69 0.29 4.22 729180 0
+transfer-uncertainty 0.29 0.07 0.37 100208 0
+chart 0.28 0.31 0.60 251216 0
+verify-final 302.88 7.37 206.66 846516 0
+audit-with-crosschecks 2.22 0.31 2.56 733300 0
+sign-noise-smoke 0.29 0.09 0.38 76628 0
+sign-noise-final 10.43 0.55 11.11 776880 0
+score-clean 0.01 0.00 0.01 13704 0
+fast-verify 3.05 0.41 3.50 321928 0
+fast-verify-fresh 3.41 0.42 3.86 321660 0
+manifest 0.40 0.04 0.45 57952 0
+Measured CPU 4937.14 s. Sum of per-process elapsed 2753.32 s. Peak 847552 KiB.

@@ -1,0 +1,172 @@
+What changes the slope split in M2,2?
+
+Sort by the sign of the input weight. Write the inputs (a,−b), readout
+contrasts (−p,q) and recurrence R, where a,b,p,q>0. Let
+
+    A=ap, B=bq, S=A+B, x=log(a/b), y=log(p/q), z=x+y, f=A/S=sigmoid(z).
+
+For first input of magnitude u with sign j, put U=(a,b), I=(1,0),
+c_j=U_j(q R_−j − p R_+j)/S, λ_j=U_j p R_+j + A c_j. With second input v,
+the two contributions to minus the output contrast are
+
+    [A(v−c_j u)+λ_j u]_+ − [B(c_j u−v)+λ_j u]_+ .
+
+With positive overlaps λ, every decision depends only on c. The gain within
+overlap is S. Moving x or y at fixed S,c,λ changes the one-gate tails.
+R is determined by U,p,q,S,c,λ via U_j(p R_+j,q R_−j)=(λ_j−A c_j,λ_j+B c_j).
+Holding x+y fixed too is a hidden-unit rescaling that leaves margins unchanged.
+
+Projection
+
+Let D be the positive diagonal Adam mobility in the eight coordinates, with
+factor 2 for each readout contrast since the two readout rows move oppositely.
+Write T=∂(x,y), N=∂c=H T+J_R, J_R supported only on recurrence. Then
+
+    H_j = ( c_j(I_j−f), −λ_j/S )
+    L = T D Tᵀ,   K = J_R D J_Rᵀ,   G = L⁻¹ + Hᵀ K⁻¹ H.
+
+At fixed c project unconstrained velocity u₀ in the D⁻¹ metric. For proposed
+log velocity h the two displacements cost squared lengths
+||h−T u₀||²_{L⁻¹} and ||−H h−J_R u₀||²_{K⁻¹}. Hence the exact projection is
+
+    G h = L⁻¹ T u₀ − Hᵀ K⁻¹ J_R u₀ .
+
+Predicting actual training by this projection assumes rapid center relaxation.
+For the common slope force g dS, its right hand side is g S(f−α,f−ρ), with
+
+    α = (D_b/b²)/(D_a/a²+D_b/b²),   ρ analogously for p,q.
+
+This follows by lifting dx to (d log a,d log b)=(1−α,−α)dx and similarly
+for y. For the λ_j force use the same lift plus the cheapest recurrent
+adjustment keeping c fixed. With ψ_j=p²D_R+j/(p²D_R+j+q²D_R−j), this gives
+
+    dλ_j/dx = λ_j(I_j−α) + S c_j [f(1−I_j)+ψ_j(I_j−f)]
+    dλ_j/dy = λ_j(1−ρ−ψ_j).
+
+The last two identities also hold for unequal moments. explain.py checks each
+block against the full projection. Its accounting of each term along the
+frozen sym8192 predictions is exploratory. Terms can change one another's
+trajectories, so those integrals are descriptive only.
+
+Instability
+
+When center-normal gradients dominate, an idealized RMS is σ||N_:i||. This
+models similar, uncorrelated noise at the two boundaries. It makes D_a:D_b=a:b,
+D_p:D_q=p:q and D_Rij proportional to 1/(U_j times readout magnitude i).
+Now α=sigmoid(x), ρ=ψ_j=sigmoid(y). Close to symmetry the common slope force
+gives g S(y,x)/4. Each advantage increases the other. G is positive definite
+so this force alone has one growing and one shrinking direction. Setting
+D_a:D_b=(a/b)^k and likewise for p,q changes (y,x) to ((k−1)x+y,(k−1)y+x).
+The aligned direction becomes neutral at k=0 for this term alone.
+
+At c=(1,−1), the steep-margin approximation to cross-entropy is
+
+    ℓ ≈ β/S + C(2 cosh z−1)/S ∑_j 1/λ_j,
+    β=π^(3/2)/12, C=3 ζ(3)/(8π).
+
+The first term integrates log(1+exp(−S|v−ju|)) with the Gaussian density
+at the decision line. For t=v−ju>0 outside overlap, 0<u<Bt/λ_j, integrate
+the excess log(1+exp(−At−λ_j u))−log(1+exp(−St)) with density 1/(2π).
+It gives C B²/(A S² λ_j). Add the reverse side and both signs. The tail
+approximation needs both slopes and overlaps large enough to localize the
+integral near zero. It gives a restoring force against large |z|. The
+marginal gain from steepening the two-gate region persists as λ grows.
+
+For equal λ, ideal moments, without decay, center jitter or lag, let d multiply
+only ∂ℓ/∂z at fixed S,c,λ. Use g=−∂ℓ/∂S, P_j=−∂ℓ/∂λ_j. To first order,
+the two sums of lifted λ derivatives are −(λ/2+S/4)x and −λy. Combining
+g dS + ∑ P_j dλ_j − d (∂ℓ/∂z) dz gives this matrix times (x,y) on the right
+
+    C/(Sλ) [ −4d−1/2−S/(4λ)      βλ/(4C)+1/2−4d ]
+           [  βλ/(4C)+1/2−4d     −4d−1          ] .
+
+The growing mode starts when the off-diagonal reaches the geometric mean of
+the two diagonal magnitudes. The synthetic λ sweep tests this cold criterion.
+A finite-duration log-odds gain need not cross at exactly this eigenvalue
+threshold. On actual trajectories the optimizer's inherited moments can
+delay growth, and large initial splits can attenuate it.
+
+Prediction
+
+Before formation, integrate the population gradient and expected minibatch
+gradient square at the current weights by polar quadrature (polar.h from
+549a93b). Use AdamW each step through 4096. Unformed forecasts hold their
+last weights. For subsequent drift use the projected force above, both Adam
+moments, decoupled decay, and the discrete stationary center covariance and
+curvature from az.centers. predict.py diagonalizes the two-center AR(2)
+transition, uses leading boundary innovation variance and updates v in blocks.
+The exact finite-margin force bridges intervention starts earlier than 4096.
+Matched-length forecasts omit the step multiplier. The one-gradient V0
+baseline uses only inverse products of the input and readout RMS from W0.
+No forecasts sample the held batch streams. The ordinary az.centers control
+retains the finite-margin force and covariance. No change to that library.
+
+Interpretation of interventions
+
+A weight transfer D± adds ±.10 to each of x,y. X and Y put the entire ±.20
+in one coordinate. G,C are opposing or common unit rescalings matched to
+each D edit's Euclidean weight distance. Gain is the signed + versus −
+contrast in z divided by .40. A gain below one means attenuation. V,J
+change the two log inverse RMS ratios together or oppositely by ±.10.
+U refers to input and readout channels together. R refers to recurrence.
+Power policies replace only ratios of effective mobilities, preserving
+geometric means and raw Adam updates. A length control at each state rescales
+one direction to the other's full step norm, including decay.
+
+The gradient interventions remove or double (∂ℓ/∂z)∇z in m only. This
+derivative at fixed S,c,λ vanishes on each two-active row. The sham reverses
+just its readout part with the same absolute edit per weight at the same
+state. Sign and unit-permutation checks and PyTorch gradients audit
+the actual steps. Pulse and swap interventions change optimizer state once,
+then return to ordinary AdamW. For two second moments a₀,b₀, choose δ so
+.5 log[(b₀+δ)(a₀+δ)/((b₀−δ)(a₀−δ))]=.4. Give an input and both readout
+pairs this signed redistribution. The two coherent arms have a log product
+mobility contrast .8, the cancelling pair zero (ignoring ε, positive v).
+Each pair sum and every absolute coordinate edit match. These early
+interventions use physical unit order, even before the signs settle.
+
+Where the asymmetry is stored
+
+Reverse the actual log imbalances x,y by swapping a,b and p,q and rebuilding
+R at fixed S,c,λ. Independently exchange input and readout v. These four
+arms separate the effect of the two reversals at unchanged decisions. They
+preserve m and R v. Their sizes measure dependence on the actual inherited
+imbalances. The Euclidean edit sizes differ.
+
+A short forecast uses only four sign-sensitive quantities from the real
+state. Set m_x=.5 log(v_b/v_a), m_y=.5 log(v_q/v_p). On a symmetric copy
+of each start, use the projected log-odds response to X+,Y+,V+,J+ divided
+by .20 as coefficients (g_X,g_Y,g_V,g_J). Then
+
+  predicted z = g_X x + g_Y y + g_V (m_x+m_y) + g_J (m_x−m_y).
+
+Change the signs of the first or last two terms under the corresponding
+reversals and apply sigmoid to predict f. The coefficients still require
+the symmetric reference and its forecast. The mean-linear control shares
+them across roots at each age. The full model forecasts each real arm.
+The crossover is the first sampled age at which the absolute marginal
+effect of reversing W reaches that of reversing v, with interpolation and
+censoring. It differs from the onset of amplification on a symmetric pair.
+
+Why recurrent scaling matters
+
+Let e=c−(1,−1), Q=D Nᵀ(N D Nᵀ)⁻¹ and b=w−Qe. Locally b is the point
+with corrected centers reached by the shortest step in the Adam metric.
+The center part of the loss gradient at w is N(w)ᵀg_c, where in native order
+
+    g_c,j = −∑_i w_input,i g_Rij / |w_input,j| .
+
+This is the derivative at fixed A,B,λ. With g_c ≈ h e + innovation,
+h=S/(8√π), E=Cov(e), the average descent term from motion of the center
+Jacobian is approximately −h ∑_j (Hessian c_j) Q E_:j. This is the warp
+term in az.centers. Recurrent mobility enters Q and E. The effect can
+therefore appear in the input and readout gradient, even when only the
+recurrent step scales are changed.
+
+The intervention adds (N(b)−N(w))ᵀg_c to the gradient entering m, with
+raw v unchanged. To leading order this removes warp. Reverse all signs to
+double it. Flip only the recurrent part of the correction to erase warp
+in input and readout while doubling it in recurrence, or vice versa. At
+any shared state every edit has identical absolute coordinate changes.
+The forecast changes only the corresponding warp components. Away from
+small center errors this first-order interpretation need not hold.

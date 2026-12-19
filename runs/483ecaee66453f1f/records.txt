@@ -1,0 +1,115 @@
+Repeat-crossing   483ecaee66453f1f
+
+Run from the checkout root with the science environment in swarm/README.md.
+bash runs/483ecaee66453f1f/verify.sh replays selected full learners, checks
+the formulas, and scores the saved draws. Exact numerical replay uses the
+same compiler and CPU. The observed ledger is not needed for verification.
+
+To regenerate every array in a disposable copy, export the variables at
+the top of verify.sh and use the following. The files in this directory
+are written by these commands. The ledger freeze hashes use study.digest,
+over sorted keys, array shapes, dtypes and C-order buffers.
+
+    F=runs/483ecaee66453f1f
+    mkdir -p "$TMPDIR" "$F/work"
+    export MALLOC_ARENA_MAX=2
+    "$SCIENCE" "$F/study.py" screen --lo 2040000 --end 2056384 --blind 1536 --n 384
+    "$SCIENCE" "$F/study.py" forecast
+    "$SCIENCE" "$F/study.py" blindpred
+    "$SCIENCE" "$F/memory.py" memorypred 0 96
+    cp "$F/work/memorypred0.npz" "$F/memorypred.npz"
+    "$SCIENCE" "$F/clock_grid.py" clockpred 192
+    "$SCIENCE" "$F/study.py" trial --late 192
+    "$SCIENCE" "$F/study.py" blind
+    "$SCIENCE" "$F/memory.py" memory 0 96
+    cp "$F/work/memory0.npz" "$F/memory.npz"
+    "$SCIENCE" "$F/clock_grid.py" clock 192
+    "$SCIENCE" "$F/budget.py" 270
+    "$SCIENCE" "$F/episodes.py" 0 270
+    "$SCIENCE" "$F/episodes.py" pack 0
+    "$SCIENCE" "$F/fork.py" predict
+    "$SCIENCE" "$F/fork.py" 0 270
+    "$SCIENCE" "$F/fork.py" pack 0
+    bash "$F/verify.sh"
+
+The original acquisition split contiguous indices across processes to
+meter them. Splitting does not change a stream. SeedSequence([seed,stage])
+initializes PCG64. Each sequence is drawn in two coordinate rows of 1024
+FP64 standard normals. Torch CPU starts are the original ARC zoo with
+d=n=2, no bias. The weak and strong coordinates are fixed at update 1536.
+The orientation of later iid batches is canonical, X,Y, not physical x,y.
+Each outstanding intervention uses the originally scheduled AdamW update.
+No clipping or rewarming. The learning rate at update zero is zero.
+
+Streams
+0           untouched prefix through 1536
+3           preassigned order of reinforcing and opposing windows
+4           separate ordinary qualification continuation
+5           blind U learner from 1536
+1,2         independent S continuations from each trigger
+6,7         paired relative-time forks, common post-kick data
+8,9         respective independent continuations from 16384 through 32768
+10..33      synthetic Gaussian paths for the selected cohort
+40..51      matched intervention innovations in the synthetic paths
+54..59      synthetic blind cohort forecasts
+70..73      four independent full-batch prior simulations
+81,82       control signs
+101..124    independent numerical checks
+130..135    memory test forecasts
+150,151     exploratory first-entry replays, PCG64 [seed,stage,original stream]
+2056999     standalone PCG64 for resampling (no stage)
+
+Array index
+screen      Ordered prefixed seeds. start is the full 10-vector, base is
+            oriented state after 1536. stop>0 is the trigger clock, 0 means
+            unaligned, negative an earlier A crossing or −15849 timeout.
+            z is stopped state, info is the frozen schedule. take selects S,
+            blind selects U. They may overlap and use different suffixes.
+forecast    S predictions from z. samples[start,model,rep,metric] has the
+            21 clocks in record.EVENTS followed by exact support. Only the
+            first predict.DRAWS[model] entries are used. onset stores both
+            prospective pre-pulse states. prediction stores the nine
+            projection features then trial.arm_record for each swap.
+blindpred   U pilots from 1536 on independent synthetic gradients
+blind       U actual stage 5 endpoints, clocks and first twelve excursions
+trial       Axes begin start,stream. ne/nw are NATURAL event clocks and
+            endpoint weights. tw and te are TIMED weights and pulse records.
+            Weights are cut+512 and W for N and the first five calendar
+            arms. The shorter calendar controls repeat their cut+512 row.
+            F and Fmask use N when ineligible, with an explicit Fvalid bit.
+            pair stores arm_record over R,O and PAIR arms, pw final weights
+            only for POS. pe contains exposures, tape first 16 coefficients.
+            bal is the energy identity to T1. late is present for first 192,
+            then zero padding. Orders are defined once in trial.py.
+memorypred  Six pre-cut forecasts on the first five return treatments
+memory      Two original continuations per seed. Readout corrections only
+            at returns strictly before A<0<D, then restore ordinary learning.
+            NAMES from memory.py. Trail columns from carry.cpp are number
+            of prior exits, first A, first D, first joint, first favorable
+            pending contrast, cumulative pending and realized contrast,
+            absolute m edits available, D before and after that pending move.
+clockpred   S fixed-clock controls using the first 24 predicted updates
+clock       Actual 0..24 waits. truth stores uninterrupted 64, then Y,
+            acc0, acc1, strict correct and tie mass at cut+512.
+budget      Paired single-site edits. w and record use NAMES in budget.py.
+            sizes holds the L2 norm over 128 steps of the two proposed
+            and delivered changes, raw gradient then actual A displacement.
+            zero counts absent directions, cross counts sign discordance.
+episodes    Exploratory real N and lagL entry states. meta has index,
+            stream, arm, ordinal, update, length, right censor, available
+            64 states, first joint lag in episode, ends by first joint.
+            keep is uninterrupted count capped at 64. Comparisons apply
+            only to ordinary N with a full 63 updates remaining.
+forkpred    Matched N,lagL first entries. State after exchange and analytic
+            signed next A estimate using Q and H. Original ages retained.
+fork        Two fresh 512-update continuations from each paired row.
+            summary columns A after one, first exit, through64, entries,
+            joint lag, A after 63. No further lag correction.
+
+Compressed states are [weight,m,v] × [A,B,C,K,L,J,D,E]. Endpoints use
+weights only. In record.EVENTS times are lags, n+1 if absent. Episodes are
+[lag,length,right-censored,C,D,L], zero padding after the last available.
+First 12 only for ordinal panels. Event counts and aggregate summaries use
+the full path. The separate return study uses absolute times, absent=32769.
+The paired correct class is the input with smaller value. Index zero wins
+ties by default, index one is the reported alternative.

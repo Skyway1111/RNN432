@@ -1,0 +1,1467 @@
+Noise moments and selection in M2,2   |   mixed
+Run 3d230e508594a54f   |   held acquisitions sealed at c897859
+
+The same gradient mean and covariance can lead to different learned
+comparisons through Adam's second moment. The clean positive result
+uses an amplified intervention at initialization. On ordinary-size
+near-label redraws the previous exploratory −6.63 point effect did
+not replicate. No estimate here applies to 432 weights or a full run.
+
+The primary outcome is the fraction with both classes winning strictly
+on sets of positive Gaussian mass. Differences in success rates are percentage
+points, with pointwise 95% intervals paired by initialization. "Signed"
+means multiplying by the direction predicted separately for each start.
+A zero forecast is excluded only from the designated signed endpoints.
+
+P1   Late redraw at fixed gradient covariance
+
+Coin redraws all near-label rows or none for the dominant recurrent
+self-gradient K. Event chooses independently per row. Both redraw with
+probability 1/2. Zero and Full are intermediate mixtures with identical
+rate mean and variance. The raw gradient covariance matches across all
+four at each fixed state. We used 384 selected starts and two independent
+future data streams per start. All four primary pooled intervals fit the
+±6 point band, with estimates inside ±5. Individual streams are noisier.
+
+    outcome contrast                         16384                 32768
+    Coin−Event                       −1.82 [−5.47,1.82]     −0.52 [−4.04,2.99]
+    Coin−mean(Zero,Full)             +0.91 [−2.41,4.17]     −1.11 [−4.36,2.02]
+    Zero−Full                        −1.30 [−4.95,2.21]     −0.13 [−3.52,3.13]
+
+Coin−Event was +1.04 and −2.08 late in the separate streams. At 32768
+the primary stream had 278 Coin and 274 Event successes vs 326 Native.
+Both redraws break some ordinary covariance with the other weights.
+Changing the variance of the redraw rate at fixed mean has little
+additional effect at these endpoints. The late fitted slope over the
+full variance range was +1.09 [−4.00,6.01]. Quarter−Event was −5.47
+[−10.68,−0.26] at 16384, +1.56 late. There is no clear monotone trend.
+Cluster matched the exact dose, cutting the rate switch fraction from
+.500 to .042. Late Cluster−Coin was +1.04 [−4.17,6.25]. Late m-only
+Coin−Event was −1.56 [−6.25,3.13], v-only +0.52 [−2.86,3.91]. The
+v-only outcomes stayed near Native. Rate timing and v-only targets pass.
+
+A first sign reversal is a poor proxy for a comparison. By 16384 in
+Coin, 377/384 had crossed A<0, 349 returned at least once, 320 entered
+repeatedly, 178 had both strict winners. A and the weak readout contrast
+D are oriented by the dominant input sign. C is the weak-to-strong
+recurrent weight. At first entry D was negative in 376/377.
+When C<0, 229/231 returned, vs 120/146 when C>0. These are descriptive
+after crossing. By 32768 all 384 had crossed but only 278
+had both. The sign test A<0<D matched all 120960 correlated snapshots
+over both streams, while A<0 alone missed 680. Every warm bilateral
+model retained both at 32768. Both hidden units had positive activation
+mass even in the sole-winner cases. At 32768 in the main stream, 9.37%
+of hard decisions differed between Coin and Event, but only 0.046% of
+all inputs saw opposite strict decisions. The rest of the changes
+involved a tie. The independent stream gave 6.68% and 0.048%.
+
+Local calculation at the 384 cuts, keeping weak denominators
+
+For any other coordinate X, let Σ=Cov_wedge(g_K,g_X)/(64 b) on single
+rows, b=1024. Coin−Event changes Cov(G_K²,G_X²) by .5(1−1/b)Σ².
+The only changing block in the joint covariance of Adam's m,v is v,v.
+The derivation and pulse calculation are in derivation.txt.
+Averages over 4096 independent batches per cut and exact sign contrasts
+gave MC / polar ratios .999 [.973,1.025] for A and 1.005 [.976,1.038]
+for C. Zero and Full also match the v,v block. An exploratory independent
+test of their first allowed difference, Cov(G_K³,G_X³), gave sign-aligned
+ratios .995 and .991 with MC SE .020 and .015.
+
+The leading inverse-denominator covariance approximation overstated the
+change. Observed / forecast was .923 and .917, within the registered
+range but 12 and 16 MC SE below unity. Actual one-step displacement
+correlations changed by just 1.71e−6 and 3.40e−6. The frozen residual
+fourth-moment formula gave ratios .999 and 1.003. Its excess in units
+of squared raw power fell from 3.01 to .56 to .053 over 1,8,64 steps
+for A, nearly identically for C. This is a local calculation.
+
+A moving-network +64 extrapolation failed. The two actual streams gave
+A fourth gap / frozen prediction −19.43 [−41.97,−1.19]. The exploratory
+48-episode rerun gave +7.10 [1.75,15.20]. Even the matched frozen sample
+gave +13.08 [4.10,21.44] with true mean 1. Correcting by this paired
+control gives −4.97 [−14.92,6.51]. Its raw frozen second gap, exactly
+zero in expectation, was 3.43 SE high (sign randomization p=.0011).
+The independent Philox test gave −.021 SE and an RMS ratio of .993 to
+the exact variance calculation. All trajectories retained. Mark the
+moving fourth gap unresolved, with an unusual sampling fluctuation.
+
+P2   One deliberately amplified pulse at learning rate zero
+
+At t=0 add a signed impulse of norm s to an input gradient and a
+centered output column gradient. Same targets one cell with both
+impulses. Cross targets different cells. The assignments are fair and
+the impulse signs independent. Both policies have identical gradient moments up
+to order three, identical per-matrix marginal laws and identical added
+energy, conditional on the incoming native gradient. This comparison
+averages over signs as well as assignments. For either output row,
+the input/output squared-gradient covariance contrast is +s⁴/4 on
+matched cells and −s⁴/4 off them. At s=24 the v contrast magnitude is
+.082944. The added norm was 232 times the native gradient norm at
+the median. Neither policy has the native covariance.
+
+Forecasts were sealed before training using only initial weights, the
+two assigned impulse signs and deterministic population Adam evolution.
+Mean Same−Cross across all 1024 initializations changed sign as forecast.
+
+    update                        1024       2048       8192      16384
+    predicted                    −6.69      +0.68      +3.42     +10.74
+    observed                     −6.49      +0.73      +2.88     +15.87
+
+At warmup end, Same had 1741/2048 assignments with both winners vs
+1416/2048 Cross. The paired effect +15.87 [14.11,17.68] exceeded the
++7 threshold. Ordinary training had 722/1024. Relative to ordinary,
+Same gained 14.50 [12.30,16.70], Cross −1.37 [−3.37,0.68]. On the
+first 256 starts with new future data, Same−Cross was +16.41 [12.70,
+20.31] at 16384 and +30.08 [25.39,34.77] at 32768. Late counts were
+508/512 Same, 354/512 Cross, 181/256 ordinary. No warm bilateral losses.
+
+On 242 forecast switches, signed effect +50.21 [46.49,53.72] vs >20
+predicted. Of these, 205 followed the sign, 36 had zero effect and
+one went the opposite way. Signed magnitude was .874 [.827,.918] of
+forecast. Signed effects replicated at +54.84 [47.58,62.10] on the 62
+marked alternate starts at 16384. Exact signed winner-set accuracy was
+96.02% overall and 94.73% marked. The fixed-sign forecast, made without
+observing pulse signs, achieved 91.87% overall with +39.10 [35.36,42.83]
+in its own 321 marked starts. Each pulse-sign pair favored Same.
+
+On marked starts the first difference had median update 640 observed
+and predicted. Censored MAE 268 [161,401] vs <512 predicted, beating
+the best constant by 2215 updates. Sustained direction was harder,
+MAE 1652 [1165,2194] but still 3870 better than constant. Of 242 marked,
+12 never differed and 37 missed sustained direction. Through 4096 the
+input and readout first-crossing MAEs were 4.15 and 3.72 updates per
+coordinate with censoring, vs <55 predicted. Restricted to observed
+crossings these errors were 14.23 and 8.70. Even a well-timed first
+crossing need not persist.
+
+Mechanism and controls
+
+The pulse leaves weights identical on update zero. Its direct momentum
+contribution to any marked coordinate is bounded by 8.58e−5 through
+warmup along the full trajectory. In contrast, at update 2048 the pulse
+still supplies median 92.8% and 93.6% of the affected v entries. The
+input and readout can change sign in either order. Descriptively, of
+997 initial cell conflicts, the readout flipped first in 842 when
+only that cell's input was slowed, vs 336 when only its output was
+slowed. Cross preferentially gives the cells opposite advantages.
+
+First 160 marked starts, signed effects on both strict winners at 16384
+
+    full gradient                 +50.63 [46.25,55.00]
+    v only                        +50.63 [46.25,55.00]
+    exact squares added to v      +49.69 [45.00,54.38]
+    m only                          0.00 [−1.56,1.88]
+    output pulse common to rows   +51.25 [46.88,55.63]
+    matched global distance        +0.63 [ 0.00,1.56]
+    matched per-matrix distances   +3.13 [ 0.00,6.25]
+    pulse delayed to 1536          +2.19 [ 0.63,3.75]
+
+The square-only edit holds the entire gradient into m fixed and adds
+exactly .576 to v in each matrix, changing only how the two binary site
+assignments are coupled. With their marginals fixed, the covariance
+determines the joint assignment law. This edit reproduced 98.15%
+[94.12,101.97] of the full signed effect. It gained 30.26 [27.39,33.16]
+points of correct strict mass and 49.69 of Useful, with zero change in
+the fraction where both units activate. All registered control margins
+passed. Full assigned trajectories and v-only can nevertheless differ
+substantially in weight space. Smaller s=.005,1,6,12 gave signed effects
+−0.31,+2.19,+22.81,+37.81 on the same high-dose forecast subset.
+
+Moving only the remaining initial contribution to output v to the
+opposite column after 512,2048,8192 updates gave signed effects −3.13,
++37.19,+45.00. Frozen forecasts −0.31,+37.81,+47.81. The last minus
+first difference was +48.13 [40.31,56.25] vs >20 predicted. Exact
+support prediction 97.40%, contrast MSE .0229, MSE gains .2281 vs
+fixed assignment, .9156 vs instantaneous reassignment, .0726 vs a
+simple decay-weighted mix. Earlier history survives a denominator edit.
+
+Behavior and failed predictions
+
+At 16384 both cells were active on some inputs in every model. Every
+model with both strict winners also had >.10 correct strict mass for
+each class. Among 4096 pulsed assignments, 51 had same-sign inputs
+and still both strict winners, while 12 had opposite input signs and
+one strict winner. The Same−Cross effect in same-sign bilateral cases
+was just +0.05 [−0.54,0.63]. Correct strict Gaussian mass grew by
+9.87 [8.77,11.00], wrong strict mass by 0.18, and ties fell by 10.05.
+Accuracy rose by 4.72 [4.10,5.37] with first-index ties and 4.97
+[4.34,5.62] with second-index ties. Holding the input site fixed, 8.22%
+of answers changed and 2.06% [1.20,3.12] of changes were strict vs
+strict. Most gains came from turning ties into learned comparisons.
+
+The mean gain was underpredicted by 5.13 points [3.91,6.40]. The 782
+forecast zeros favored Same by 6.65 [5.31,8.06]. Selecting a coupling
+from the forecast and mixing at zeros lost 2.00 [1.37,2.64] points vs
+always Same. Of 308 nonzero actual effects the forecast signed 66.6%
+correctly. At warmup the aligned double-conflict subgroup favored Same
+by 3.48 points, despite favoring Cross by 32.17 at 1024. The opposing
+subgroup favored Same by 48.45 at warmup. The predicted ordering passed
+by 44.97 [37.50,52.36], the intuitive opposite signs did not last.
+At 32768 even the five predicted Cross wins in the alternate panel
+averaged +30 for Same, reversing their −30 at 16384.
+
+Contrast MSE .0432 beat zero .1111, independent sign races .2661,
+a 4096-step forecast .0745, LOO sign groups .0624 and the best tested
+LOO continuous quadratic baseline .0573. But the empirical timing of
+the late transition remains poorly explained. On the first 128 starts,
+exploratory refresh every 1,4,8 updates predicted +5.86,+10.94,+12.11
+vs +16.02 observed. Finer refresh made the gap worse. Propagating mean
+gradients and expected squares misses stochastic paths through late
+gates. Do not interpret the four-step approximation as converged.
+
+Per-input hard and three-way agreement reached 98.08% and 96.61%.
+Changed-answer F1 .786 [.753,.816] exceeded .70. Accuracy effect error
+−1.56 points passed the ±2.5 target. Correct strict mass error −3.26
+[−4.05,−2.49] missed it. A simple template using predicted support
+alone did better on hard agreement (98.36%) and changed F1 (.801).
+Only 93.62% hard agreement using the actual unforced endpoint.
+
+Scope and next test
+
+The first-step pulse isolates a sufficient Adam pathway. Higher mixed
+moments can also change in the full gradient interventions. The square
+control identifies the effect of coupling a specific binary pair, with
+no general sufficiency claim for a fourth moment. Later gradients can
+diverge after the first update. The large single pulse, selected P1
+starts and two-cell model limit transfer to ordinary training.
+
+Spread a square-only dose across H=1,64,512,2048 updates. Give each
+matrix s² β₂^(−t)/H square energy at t<H, preserving the original
+exogenous v contribution at step H when sites stay fixed. Compare
+holding sites vs resampling the pair each step, and Same vs Cross
+within each schedule. Match energy, add independent signs for the
+full-gradient version, and forecast from the local dynamics before
+opening fresh starts. This separates slow cell-specific conditioning
+from per-step covariance and locates the smallest effective dose.
+
+Replays
+
+Training blocks replayed bitwise, including all control modes. Ordinary
+arms matched stock. PyTorch errors were at most 3.56e−15 on 22 redraw
+checks and 1.23e−15 on five pulse trajectories through 128 updates.
+Conditional moment enumeration matched the joint covariance law to
+2.92e−11 absolute on an entry of 82944. Exact rational sectors agreed
+with dyadic support. Independent Gaussian draws gave maximum aggregate
+joint-cell errors .00036 and .00012 for the two main panels.
+
+Registered design and scope
+
+RNN432 noise-moments, run 3d230e508594a54f, slot 4. Initial HEAD
+63c6477ffa98abd5f6cbf094d8e019238ec181fb. All artifacts in this run.
+Ledger history noise-moments plan #1203, supplements #1224,#1226,#1245,
+#1255,#1258,#1287,#1290. Self-covariance 7466fa8, self-noise 4143f32 and
+tiny-reciprocal 5bc9a8f are development, along with prior tiny experiments
+and 1959800..1959999. The two new panels have disjoint initializations.
+The equations, Adam paths and angular definitions are in derivation.txt.
+All comparisons are pointwise. No familywise inference.
+
+CPU FP64 ARC M2,2, biasless two-step ReLU, CE target the smaller of two
+iid Gaussian inputs. Torch CPU zoo initialization, 10 stored weights.
+Batch 1024, AdamW .9/.999 epsilon 1e−8 weight decay .001. Update t
+has η=.04/√2 min(t/16384,1) max(.01,.01^(2t/1048576)), starting at zero.
+The experiments end at 16384 or 32768, well before one million updates.
+Both compare noise laws at common incoming states. Later states and
+gradients can diverge. All reported cases and denominators retained.
+
+P1, higher moments near the label boundary
+
+Of 18000 starts 1940000..1957999, 2193 had differing predictions of the
+input-sign proxy from the two 24-block forecasts of tiny_feedback.
+Detach only the two first-use routes of the input gradient for updates
+t<1536, then restore. At 8192, 387 still had one strict winner with
+.06<|weaker input|<.55, 272 smaller, 779 larger, 755 already bilateral
+and zero all-tie. Select the first 384 eligible in ascending order.
+These conditional results do not estimate frequency under ordinary
+initialization and training. Every paired arm starts from identical W,m,v.
+
+From t=8192 through t=16383 only, each native batch row satisfying
+|x−y|<tan(π/64) p(x+y) is exchangeable with a fresh conditional wedge
+draw, same count, where p is the sign of the larger absolute input
+weight. Replace that row in the dominant recurrent self-gradient K with
+probability L independently given the step's rate. Never change other
+sites. The normal arms use the new K gradient and its square in Adam.
+Rates are iid between steps except for Cluster.
+
+    arm        L values with equal probabilities       Var L
+    Event      .5                                      0
+    Quarter    .25,.75                                 1/16
+    Zero       0,.75,.75                               1/8
+    Full       .25,.25,1                               1/8
+    Coin       0,1                                     1/4
+
+Cluster puts Coin's actual binary marks into randomly ranked 256-step
+blocks with jitter, stratifying by the wedge count of the minibatch.
+It matches total swaps and redrawn rows exactly, but can be correlated
+with the attained state. The m and v prefixes in the tables apply the
+indicated redraw to just one moment. The other sees native gradients at
+that arm's current weights. Native uses neither edit. After 16384 all
+arms use ordinary training with optimizer state intact.
+
+Independent PCG64 generators use SeedSequence([initialization,stage]).
+For P1, 0 prefix, 1 native intervention minibatches, 2 conditional draws,
+3 assignment masks, 4 restoration. Repeat Coin, Event, Zero and Full
+on these same 384 starts with stages 11..14. For local validation use
+4096 batches per start from stages 71 (native), 72 (fresh) and 73
+(partitions). Direct input verification uses stage 74. Polar forecasts
+and local noise draws precede intervention training.
+
+P2, matched pulse on ordinary unselected starts
+
+1024 consecutive starts 1958000..1959023, independent signs from stage
+40, common data from stage 41. All use the ordinary schedule without
+detachment. At update zero only, add independent random signed impulses
+of norm 24 each to input i and centered output column j. This is an
+amplified stress test. The stochastic gradient has the same mean and
+covariance across coupled policies. The added variance is substantial
+relative to ordinary training. Same averages assignments 00 and 11.
+Cross averages 01 and 10, always pairing the four branches. Initial
+gradient covariance matches by averaging the random signs too. One
+sign pair is sampled per start for all four branches. The forecast uses
+preassigned signs and W alone. The additional blind forecast uses
+fixed positive placeholder signs. Preregistered pulse effects are
+averages within assignment pairs. Every start has four branches.
+
+Main forecasts frozen at 2ee2899 before any pulse trajectories.
+Mark a start by nonzero forecast Same−Cross at 16384. Controls include
+the first 160 marked and first 32 unmarked starts in seed order. The signed
+directional endpoint multiplies each contrast by sign(forecast). A
+fixed-sign control and the choice forecasts were registered before
+opening scores but after acquisition began. For the alternate future,
+stage 42 resamples even the minibatch at t=0 and keeps assignments and
+pulse signs. Direct input verification uses stage 48.
+
+Controls use full perturbation, v-only, m-only, exact square increments
+only, global and per-matrix distances matched to the full trajectories
+through update 2048, a pulse delayed until t=1536, and a common-mode
+output pulse. Move switches just the remaining t=0 output v contribution
+to the other column after 512, 2048 or 8192 updates. Its forecast is
+frozen at 37e0549. Compare to the original forecast, negating it (instant
+reassignment), and weighting the two by 1−β₂^(T−1) and β₂^(T−1). Four
+other doses s=.005,1,6,12 retain the paired signs. Starting alignment
+compares the two input signs. A double conflict means both sign(a_i)
+equal sign(d_i) within the respective cell at initialization.
+
+Angular evaluation and intervals
+
+Signed labels +1 and −1 mean sole strict winner 0 or 1 respectively.
+0 means both, 2 means all-tie. Useful requires >.10 correct strict
+Gaussian mass for each label. Exact support counts use dyadic integer
+knots, independently checked at the endpoints by rational sectors.
+Integration converts angles to FP64. Accuracy assigns ties to index 0
+unless labeled acc1. All coactivations refer to simultaneous positive
+hidden states. Early sign crossings use all updates. Pulse support
+onsets use a 64-update grid. Sustained onset is the first grid point
+from which the predicted sign of the contrast persists to warmup end.
+Use an additional grid step for censoring. Active trainer arrays store
+all specified arms even on errors and recrossings.
+
+Pointwise 95% paired percentile intervals use 20000 bootstrap samples of
+independent starts, PCG64 [1940000,90]. Keep assignments, branches and
+replications of a start together. Ratios use paired sums. Degenerate
+bootstrap intervals on a constant sample give no population guarantee.
+Local MC errors use 16 disjoint simulation blocks. Conditional analyses
+using achieved crossings or signs are descriptive. No multiplicity
+adjustment. Actual branches on identical data may separate due to FP64
+roundoff, so paired disagreements alone do not show a systematic effect.
+
+The last sealed supplement #1290 adds exact directional behavior for
+the m/v/square controls, and empirical leave-one-out rivals. Canonicalize
+the stronger initial input to be positive in position zero using model
+symmetries. Standardize the eight effective coordinates, with or without
+the two pulse signs. Euclidean nearest-neighbor means use k=1,8,32,64.
+Ridge adds sign indicators and quadratic terms, with fixed penalties
+1 and 100. Features use all starts but each forecast excludes its own
+label. These loss comparisons are descriptive with shared training sets.
+
+Exploratory after #1291, only in the last three verification scripts
+and the supplement in derivation.txt. Short repeats the first 64 updates
+of P1 for 48 fresh runs per prefix, using PCG64 stages 101,102,103 for
+native, conditional and marks, including complementary masks for both
+arms. Keep the original momentum and use a constant decay displacement
+at the cut for the frozen linear reference. Fixed unit coefficient on
+the frozen control, whose exact expectation is available. Stage 104
+uses [1940000,104] to randomize the signs of episode differences 10000
+times. Stability repeats the P2 forecast for the first 128 starts with
+the same pulse signs at two other refresh intervals. Null uses Philox
+[init,105] to generate 128 episodes per prefix. Store Q for A and C
+and the two interaction coefficients before multiplying by ρ_X^k.
+The original two Q columns replayed bitwise after adding the interaction
+check. See notes #1296,#1297,#1298,#1307,#1311.
+
+Acquisition and reproduction
+
+Run from the repository root with the protocol SCIENCE interpreter.
+
+    bash runs/3d230e508594a54f/verify.sh
+
+Replays selected starts from initialization and all modes, then
+recomputes the tables from the committed arrays. Full acquisition in a
+clean isolated checkout uses the environment in verify.sh.
+
+    d=runs/3d230e508594a54f
+    "$SCIENCE" "$d/common.py" 18000
+    "$SCIENCE" "$d/law.py" 384 4096
+    "$SCIENCE" "$d/redraw.py" 0 384
+    "$SCIENCE" "$d/redraw.py" 1 384
+    "$SCIENCE" "$d/experiment.py" forecast 1024
+    "$SCIENCE" "$d/experiment.py" move 160 32
+    "$SCIENCE" "$d/experiment.py" main 1024
+    "$SCIENCE" "$d/blind.py"
+    "$SCIENCE" "$d/experiment.py" controls 160 32
+    "$SCIENCE" "$d/experiment.py" alt 256
+    "$SCIENCE" "$d/short.py" 384 48
+    "$SCIENCE" "$d/stability.py" 128
+    "$SCIENCE" "$d/null.py" 384
+
+Bitwise replays assume the original CPU arithmetic, compiler, native SIMD
+and libraries. NumPy 2.5.5, SciPy 1.18.1, PyTorch 2.11.0+cu128 CPU only,
+CUDA hidden, OMP_NUM_THREADS=2, OPENBLAS_NUM_THREADS=1, PyTorch threads
+and interop 1 each, at most two concurrent computation threads. The
+compiler uses g++ C++17 -O3 -march=native -ffast-math -fopenmp-simd.
+Resource ceiling 3900 aggregate CPU s with 4 GiB host RAM. SHA256 codes
+are digests of raw contiguous array buffers in insertion order. The
+compressed training files store seeds, exact states or weights at all
+recorded times, forecast inputs, and crossing summaries.
+
+Reproducibility notes. The single-start development printout emitted
+empty-stratum warnings. One development save tried a doubled cache
+path, corrected and rerun. A scoring fixture where no choice changed
+triggered an empty quantile. Undefined ratios are now explicit and the
+entire dry run passed on synthetic and development cases. During review
+of development controls, the t=1536 delayed pulse had bypassed distance
+matching on that one update in the same block. Fixed before any held
+control acquisition. All costs include these checks.
+
+Archive, starts and SHA256 of uncompressed arrays
+alternate.npz 256 0f867ba579f27453bf2549c576d82f9477f6b50f32a0bdf2461761959df5466a
+blind.npz 1024 553f43d7e8d3f5071e7091764a4daaa25579e6590d8958a355675d926ab9c39c
+controls.npz 192 951377c68bcbbdca3230b19ac2db91aa1ac832c88410a64c0c65967ceaaa3138
+forecast.npz 1024 5cd4c19c98ba841299ff513176b7ecbb6d760007f0fe3100353462ea5d4a4b80
+move.npz 192 5d913177e4356630aefb9f7b00a298fd3590f568a3b257a08b6a60a676b23dcc
+noise.npz 384 0ea1b17d3afbfe3ed00ae8f4d4de7a99208eaf6f05c9fe3f90760fbfca2f922f
+null.npz 384 4e9f3452079406c155f3f571c2ce67b66cce4c8f4845e95a380794609967aefc
+polar.npz 384 3f231515cb8c877d652f349b0f575e28cd03cbd383d1689a3e55755457d24784
+prefix.npz 2193 36b16050d99645b0320a3896fb16899d06aba59bae9c8b4b1750128f22614629
+pulse.npz 1024 edefd6bf3fb8445230fb276ac568d37e1a7ffa8e733ff6ce8e245d121ea4a339
+short.npz 384 2312fab51f37e8e81488dd78a1f2e888895a94c39c03191d785ad4533a9799b9
+stability.npz 128 67f7b2f8fe4b00395c418bd1c9b0df606b31caf672f9a49bcb786533a4a0d8cb
+wedge0.npz 384 9c49f38fd2cab7b5216bf58490840924b59d0f69ea7908cadec461c329469680
+wedge1.npz 384 a722aab888fc12cdcc8e25fb5475eba8f6e0dec8f7af133a9453b64ec4e70b5f
+
+Resources
+
+Measured wall time across compute commands 2134.24 s, aggregate CPU
+3828.77 s including pilots, failures, checks and supplemental analyses.
+Peak process RSS 919744 KiB. CPU-only, at most two computing threads.
+An additional 60 CPU seconds are budgeted for unmetered shell, file,
+ledger and Git operations. Charge 3888.77 s including this allowance.
+The raw time entries give user s, system s, elapsed s, maximum KiB,
+exit status and phase, in command order.
+0.62 0.15 0.78 663612 0 info
+0.04 0.01 0.06 33016 0 arch
+1.48 0.21 1.72 680256 0 prefixDev
+328.87 0.37 173.90 700560 0 screen
+2.85 0.35 3.24 701788 0 forecastDev
+4.08 0.35 4.46 700932 0 pulse1
+139.00 0.72 74.40 707972 0 pulse64
+Command exited with non-zero status 1
+4.08 0.32 3.13 691820 1 devSmall
+5.18 0.36 4.00 701636 0 devSmallFix
+84.56 0.88 47.96 698400 0 dev96
+1.38 0.26 1.66 690272 0 diagnoseDev
+4.54 0.32 4.90 692968 0 lateDev
+6.48 0.67 7.19 720500 0 redrawDev
+1.80 0.43 2.20 732512 0 lawDev
+2.34 0.48 2.34 727796 0 lawDev2
+45.87 3.91 27.68 740268 0 law
+886.35 6.25 485.54 843352 0 redraw0
+5.38 0.32 5.74 702228 0 newPilot
+21.55 0.33 19.09 713264 0 newPilot96
+6.41 0.35 6.80 829484 0 checksDev
+82.50 0.34 46.06 705012 0 fc
+30.80 0.26 17.39 693284 0 fcmove
+616.13 6.38 331.70 711844 0 core
+1.82 0.41 2.26 691912 1 dryReport
+5.03 0.68 5.76 835068 0 dryReport2
+31.80 0.32 18.20 697548 0 hidden
+402.62 3.99 221.66 838556 0 redraw1
+632.33 1.46 333.39 692556 0 cases
+9.36 0.31 5.94 688756 0 alt8
+260.98 1.21 143.03 708636 0 alt
+59.06 1.56 60.93 919744 0 verify
+1.71 0.35 1.95 735312 0 shortTiming
+43.59 3.01 25.78 741744 0 short
+0.07 0.04 0.16 44628 0 inspectShort
+2.47 0.24 2.73 689072 0 stability8
+26.81 0.24 14.94 690416 0 stability
+4.20 0.61 4.85 798416 0 post
+0.79 0.23 0.97 688376 0 nullTrial
+5.05 2.28 4.47 691944 0 null
+0.75 0.20 0.96 693524 0 nullCheck
+0.77 0.22 0.94 690668 0 nullTrial2
+6.24 1.23 4.85 715392 0 null2
+0.83 0.20 1.06 693220 0 nullCheck2
+6.14 0.95 7.16 798108 0 finalSupplement
+0.28 0.02 0.31 58372 0 manifest
+
+Raw replay and scoring output
+
+screen counts and hash 18000 2193 [  0 387 272 779 755] 36b16050d99645b0320a3896fb16899d06aba59bae9c8b4b1750128f22614629
+bitwise repeat [1940031 1949122 1957898]
+bitwise repeat [1940031 1949122 1957898]
+bitwise repeat [1940031 1949122 1957898]
+frozen fourth moment convolution max error over 3 starts at 1,8,64 [[7.573064690e-29 2.776790386e-28]
+ [2.895132144e-24 6.410649747e-24]
+ [1.048203272e-20 3.515186731e-20]]
+bitwise repeat [1940031 1949133 1957898]
+exact step-level timing dose max discrepancy 0.0
+torch redraw first and before last block 1940050 22 [3.552713679e-15 5.759281940e-16 1.387778781e-17]
+bitwise repeat [1940050]
+iid direct vs analytic, n×8192, max abs joint cell 384 0.00035548539666425586
+unaltered redraw arm matches stock bitwise at all checkpoints
+bitwise repeat [1940031 1949133 1957898]
+exact step-level timing dose max discrepancy 0.0
+ordinary initialization, assignment signs, and per-start forecasts verified 1024 [   0    3    4  512 1023]
+law exact enumeration mean, cov, third, joint discrepancy maxima [2.185751580e-16 3.552713679e-15 9.703349235e-13 2.910383046e-11]
+torch first both and m/v identity W,m,v [0.000000000e+00 1.332267630e-15 4.440892099e-16]
+bitwise repeat [1958000 1958512 1959023]
+ordinary training exact pulse
+autograd 5×128 W errors at 32,64,128 [np.float64(6.661338147750939e-16), np.float64(1.1102230246251565e-15), np.float64(1.2212453270876722e-15)]
+iid direct vs analytic, n×8192, max abs joint cell 1024 0.00011172652853806009
+bitwise repeat [1958000 1958128 1958255]
+ordinary training exact alternate
+control replay, subtraction error W,m,v 1958003 [0.000000000e+00 0.000000000e+00 4.039737295e-16]
+control replay, subtraction error W,m,v 1958381 [0.00000000e+00 0.00000000e+00 6.22332047e-16]
+control replay, subtraction error W,m,v 1958046 [0.000000000e+00 0.000000000e+00 4.163336342e-16]
+control forecast & trajectories verified
+P1 polar & conditional panels 384 3f231515cb8c877d652f349b0f575e28cd03cbd383d1689a3e55755457d24784 0ea1b17d3afbfe3ed00ae8f4d4de7a99208eaf6f05c9fe3f90760fbfca2f922f
+positive vK,vA,vC minima [4.29489800e-03 6.74996128e-07 5.79005519e-07] weak active on positive wedge 0
+order-doubling relative L1 errors [7.28080182e-11 5.23230404e-11 7.34600967e-11]
+proportional-law max error [5.42101086e-18 4.55364912e-18]
+max independent discrepancy direct fourth vs interaction, residual fourth, residual second, linear
+[[5.35324823e-19 1.55271727e-19]
+ [7.95807864e-13 1.36424205e-12]
+ [8.43769499e-15 1.15463195e-14]
+ [1.92592994e-34 9.62964972e-35]]
+A,C estimates (rows: square covariance, inverse scale covariance, displacement covariance, correlation change, raw tangent fourth, Event power, Event fourth)
+mean
+ [[4.98151145e-08 1.86886727e-08]
+ [4.11572195e-08 7.32777347e-08]
+ [4.12498452e-12 9.53253265e-12]
+ [1.71196072e-06 3.39787507e-06]
+ [3.94357479e-01 1.03226437e+00]
+ [2.23745904e-01 4.11605543e-01]
+ [7.03768056e-01 1.84336087e+00]]
+conditional MC SE
+ [[7.05494635e-10 2.53153511e-10]
+ [2.86057046e-10 4.18849179e-10]
+ [9.41412852e-14 1.95815376e-13]
+ [2.92515241e-08 4.72424145e-08]
+ [3.89706738e-03 7.67480232e-03]
+ [3.73267063e-04 5.21768527e-04]
+ [4.91404934e-03 1.05830608e-02]]
+A square mean forecast and MC, MC z 4.985439809092769e-08 4.981511453449445e-08 -0.05568228940457494
+MC / forecast A square                          0.999212 [0.973126, 1.024822] n=384
+ forecast-vs-zero per-start MSE ratio 0.006487959239467081
+A inv denom mean forecast and MC, MC z 4.4602957918314795e-08 4.115721946292281e-08 -12.045633919458083
+MC / forecast A inv denom                       0.922746 [0.900241, 0.946326] n=384
+ forecast-vs-zero per-start MSE ratio 0.027812707657985374
+A frozen residual fourth mean forecast and MC, MC z 0.39489892565339196 0.39435747904502866 -0.13893693787369588
+MC / forecast A frozen residual fourth          0.998629 [0.977316, 1.022452] n=384
+ forecast-vs-zero per-start MSE ratio 0.006794476092343442
+A change in normalized step covariance          0.0000017120 [0.0000012745, 0.0000022105] n=384
+per-start change in correlation quantiles [-9.10132811e-06 -2.45195120e-09  2.15174544e-07  4.55206601e-06
+  4.38855400e-05]
+T frozen residual raw fourth gain, standardized by squared one-step raw power & time, sum b²,b4
+1 1.1829055597712486e-12 3.012269798424484 1.7319286467201305e-06 2.9995768373298224e-12
+8 3.2750821178060558e-09 0.5578282420419849 0.00021176917303360624 8.30485610603089e-09
+64 5.371159354973662e-07 0.05328234527274793 0.008774941814890753 1.3620026601195434e-06
+C square mean forecast and MC, MC z 1.8596894674269762e-08 1.8688672695607247e-08 0.3625390023122376
+MC / forecast C square                          1.004935 [0.976028, 1.037674] n=384
+ forecast-vs-zero per-start MSE ratio 0.008633923208021421
+C inv denom mean forecast and MC, MC z 7.992997711596983e-08 7.3277734735797e-08 -15.882190328601668
+MC / forecast C inv denom                       0.916774 [0.894724, 0.939124] n=384
+ forecast-vs-zero per-start MSE ratio 0.032820117581866225
+C frozen residual fourth mean forecast and MC, MC z 1.0294965995647234 1.0322643657110857 0.360630284955727
+MC / forecast C frozen residual fourth          1.002688 [0.982367, 1.026360] n=384
+ forecast-vs-zero per-start MSE ratio 0.007432348870223346
+C change in normalized step covariance          0.0000033979 [0.0000027051, 0.0000041993] n=384
+per-start change in correlation quantiles [1.96065801e-08 1.13193091e-07 5.97140990e-07 8.77840880e-06
+ 7.94066879e-05]
+T frozen residual raw fourth gain, standardized by squared one-step raw power & time, sum b²,b4
+1 3.096356281387933e-12 3.0180074517345483 1.7319286467201305e-06 2.9995768373298224e-12
+8 8.572807020613812e-09 0.558890771388152 0.00021176917303360624 8.30485610603089e-09
+64 1.4059468120451116e-06 0.053383835393215236 0.008774941814890753 1.3620026601195434e-06
+P1 stream 0 n, seeds 384 [1940031 1957898] 9c49f38fd2cab7b5216bf58490840924b59d0f69ea7908cadec461c329469680
+rate mean, second, realized event frequency, switch fraction
+Coin 0.4999249776204427 0.4999249776204427 0.4999373838418677 0.5001739078460102
+Event 0.5 0.25 0.49986748089825594 0.0
+Zero 0.4998588562011719 0.3748941421508789 0.499864493214315 0.44449128616774486
+Full 0.49970173835754395 0.37462717294692993 0.4996459877482067 0.44428145220363796
+Quarter 0.4999624888102214 0.3124624888102214 0.4999313903578079 0.5001739078460102
+Cluster 0.4999249776204427 0.4999249776204427 0.4999373838418677 0.042228449416025805
+mean number of near-label rows per batch 16.000826199849445
+at cut plus/minus [np.int64(190), np.int64(194)] opposed 0
+both strict winners by update ['Coin', 'Event', 'Zero', 'Full', 'Quarter', 'Cluster', 'mCoin', 'mEvent', 'vCoin', 'vEvent', 'Native']
+8193 0 0 0 0 0 0 0 0 0 0 0
+8194 0 0 0 0 0 0 0 0 0 0 0
+8196 0 0 0 0 0 0 0 0 0 0 0
+8200 0 0 0 0 0 0 0 0 0 0 0
+8208 0 0 0 0 0 0 0 0 0 0 0
+8224 0 0 0 0 0 0 0 0 0 0 0
+8256 0 0 0 0 0 0 0 0 0 0 0
+8320 0 1 1 0 1 0 0 1 0 0 0
+8448 2 6 4 4 9 3 4 5 0 0 0
+8704 11 18 11 11 18 6 14 17 0 0 0
+9216 22 22 21 22 25 17 21 23 0 0 0
+10240 30 30 30 30 33 29 27 34 1 2 2
+12288 77 81 79 69 69 70 64 76 43 43 42
+14336 123 123 129 131 114 121 128 135 120 119 117
+16384 178 189 175 185 168 174 186 175 186 190 177
+17408 192 199 193 202 186 186 197 191 201 217 207
+18432 210 213 210 212 203 197 220 206 226 238 232
+20480 234 233 244 249 232 225 242 235 266 272 263
+24576 258 258 273 266 265 256 270 270 313 312 304
+28672 274 268 280 281 277 272 278 282 324 324 319
+32768 278 274 286 288 280 282 281 287 330 328 326
+16384 Coin−Event                                -0.028646 [-0.080729, 0.020833] n=384
+  +/− 45 56 point |d|<.05 True CI inside .06 False
+16384 Coin−mean(Zero,Full)                      -0.005208 [-0.050781, 0.039063] n=384
+  +/− 73 73 point |d|<.05 True CI inside .06 True
+16384 Zero−Full                                 -0.026042 [-0.075521, 0.023438] n=384
+  +/− 41 51 point |d|<.05 True CI inside .06 False
+16384 Coin−Zero                                 0.007812 [-0.044271, 0.057292] n=384
+  +/− 51 48 point |d|<.05 True CI inside .06 True
+16384 Coin−Full                                 -0.018229 [-0.070312, 0.033854] n=384
+  +/− 47 54 point |d|<.05 True CI inside .06 False
+16384 mean(Zero,Full)−Event                     -0.023438 [-0.066406, 0.019531] n=384
+  +/− 64 75 point |d|<.05 True CI inside .06 False
+16384 Quarter−Event                             -0.054688 [-0.106771, -0.002604] n=384
+  +/− 43 64
+16384 Cluster−Coin                              -0.010417 [-0.059896, 0.041667] n=384
+  +/− 48 52
+16384 mCoin−mEvent                              0.028646 [-0.018229, 0.078125] n=384
+  +/− 50 39
+16384 vCoin−vEvent                              -0.010417 [-0.054688, 0.033854] n=384
+  +/− 36 40
+16384 vCoin−Native                              0.023438 [-0.018229, 0.065104] n=384
+  +/− 40 31
+16384 vEvent−Native                             0.033854 [-0.010417, 0.078125] n=384
+  +/− 46 33
+16384 Event−Native                              0.031250 [-0.018229, 0.080729] n=384
+  +/− 51 39
+16384 Coin−Native                               0.002604 [-0.049479, 0.052083] n=384
+  +/− 51 50
+16384 outcome slope on scaled redraw variance   -0.013021 [-0.061316, 0.034328] n=384
+16384 exact
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+Coin 384 97 109 178 0 0 9 178 384 0.3258895 0.3397784 0.0034744 0.3308577 0.8368907 0.8253028 0.2565104 0.3569833
+Event 384 99 96 189 0 0 7 189 384 0.3418475 0.3402424 0.0029185 0.3149915 0.8382900 0.8408815 0.2447917 0.3595699
+Zero 384 99 110 175 0 0 8 175 384 0.3238425 0.3343525 0.0034607 0.3383443 0.8327783 0.8219560 0.2617188 0.3566010
+Full 384 96 103 185 0 0 9 185 384 0.3350885 0.3420044 0.0035147 0.3193924 0.8400784 0.8334998 0.2473958 0.3612905
+Quarter 384 106 110 168 0 0 7 168 384 0.3223088 0.3260644 0.0028170 0.3488098 0.8248331 0.8207230 0.2721354 0.3487271
+Cluster 384 106 104 174 0 0 5 174 384 0.3301286 0.3274241 0.0021595 0.3402879 0.8268085 0.8285847 0.2669271 0.3575195
+mCoin 384 89 109 186 0 0 5 186 384 0.3281410 0.3469647 0.0022654 0.3226289 0.8459463 0.8268940 0.2513021 0.3627220
+mEvent 384 99 110 175 0 0 7 175 384 0.3241098 0.3359417 0.0028323 0.3371163 0.8340280 0.8231912 0.2630208 0.3588933
+vCoin 384 95 103 186 0 0 3 186 384 0.3342949 0.3410522 0.0015702 0.3230828 0.8401170 0.8336599 0.2539062 0.3569554
+vEvent 384 90 104 190 0 0 10 190 384 0.3355194 0.3498505 0.0038330 0.3107971 0.8476312 0.8339056 0.2395833 0.3587852
+Native 384 102 105 177 0 0 7 177 384 0.3299668 0.3332551 0.0028338 0.3339443 0.8316718 0.8287164 0.2604167 0.3540449
+16384 Coin−Event acc                            -0.001399 [-0.019286, 0.016075] n=384
+16384 Coin−Event acc1                           -0.015579 [-0.034944, 0.003226] n=384
+16384 Coin−Event strict                         -0.016422 [-0.048148, 0.014542] n=384
+16384 Coin−Event tie                            0.015866 [-0.014962, 0.047550] n=384
+16384 Coin−Event useful                         -0.028646 [-0.080729, 0.020833] n=384
+16384 Coin−Event overlap2                       -0.002587 [-0.014399, 0.009145] n=384
+16384 Coin vs Event first arm by second, strict0/tie/strict1
+ [[0.29021006 0.03511631 0.00114989]
+ [0.05142454 0.23919382 0.04023931]
+ [0.00117896 0.04068138 0.30080572]]
+different hard answers                          0.083250 [0.067545, 0.100021] n=384
+opposite strict answers                         0.002328842 [0.000989828, 0.003971793] n=384
+strict share of changed answers                 0.027974 [0.011173, 0.049493] n=384
+accuracy gain from strictly opposite / first tied / second tied -0.00064622 -0.03867406 0.03792101
+32768 Coin−Event                                0.010417 [-0.044271, 0.065104] n=384
+  +/− 59 55 point |d|<.05 True CI inside .06 False
+32768 Coin−mean(Zero,Full)                      -0.023438 [-0.070312, 0.022135] n=384
+  +/− 79 72 point |d|<.05 True CI inside .06 False
+32768 Zero−Full                                 -0.005208 [-0.054688, 0.044271] n=384
+  +/− 46 48 point |d|<.05 True CI inside .06 True
+32768 Coin−Zero                                 -0.020833 [-0.072917, 0.031250] n=384
+  +/− 47 55 point |d|<.05 True CI inside .06 False
+32768 Coin−Full                                 -0.026042 [-0.078125, 0.026042] n=384
+  +/− 48 58 point |d|<.05 True CI inside .06 False
+32768 mean(Zero,Full)−Event                     0.033854 [-0.009115, 0.076823] n=384
+  +/− 72 71 point |d|<.05 True CI inside .06 False
+32768 Quarter−Event                             0.015625 [-0.039062, 0.070312] n=384
+  +/− 62 56
+32768 Cluster−Coin                              0.010417 [-0.041667, 0.062500] n=384
+  +/− 55 51
+32768 mCoin−mEvent                              -0.015625 [-0.062500, 0.031250] n=384
+  +/− 41 47
+32768 vCoin−vEvent                              0.005208 [-0.028646, 0.039063] n=384
+  +/− 24 22
+32768 vCoin−Native                              0.010417 [-0.020833, 0.041667] n=384
+  +/− 21 17
+32768 vEvent−Native                             0.005208 [-0.028646, 0.039062] n=384
+  +/− 24 22
+32768 Event−Native                              -0.135417 [-0.179688, -0.091146] n=384
+  +/− 15 67
+32768 Coin−Native                               -0.125000 [-0.169271, -0.080729] n=384
+  +/− 17 65
+32768 outcome slope on scaled redraw variance   0.010890 [-0.040009, 0.060133] n=384
+32768 exact
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+Coin 384 52 54 278 0 0 0 278 384 0.4120407 0.4139396 0.0007536 0.1732661 0.9135476 0.9116790 0.1380208 0.4013488
+Event 384 57 53 274 0 0 1 274 384 0.4119742 0.4077524 0.0010419 0.1792315 0.9073651 0.9113196 0.1419271 0.3993653
+Zero 384 43 55 286 0 0 0 286 384 0.4136418 0.4252853 0.0007486 0.1603242 0.9248843 0.9132943 0.1276042 0.4088079
+Full 384 48 48 288 0 0 0 288 384 0.4211431 0.4211611 0.0007904 0.1569054 0.9207260 0.9207879 0.1250000 0.4074153
+Quarter 384 53 51 280 0 0 0 280 384 0.4154119 0.4136636 0.0007496 0.1701750 0.9132525 0.9150734 0.1354167 0.4019747
+Cluster 384 48 54 282 0 0 0 282 384 0.4132632 0.4191459 0.0007579 0.1668329 0.9187116 0.9129396 0.1328125 0.4055053
+mCoin 384 50 53 281 0 0 0 281 384 0.4139524 0.4169310 0.0007637 0.1683528 0.9165178 0.9136019 0.1341146 0.4096743
+mEvent 384 53 44 287 0 0 2 287 384 0.4249637 0.4162503 0.0014226 0.1573634 0.9155103 0.9242811 0.1236979 0.4093759
+vCoin 384 27 27 330 0 0 1 330 384 0.4556536 0.4555083 0.0012234 0.0876148 0.9550191 0.9549194 0.0690104 0.4335697
+vEvent 384 22 34 328 0 0 0 328 384 0.4478859 0.4595979 0.0008756 0.0916406 0.9591283 0.9474798 0.0729167 0.4274263
+Native 384 25 33 326 0 0 1 326 384 0.4485521 0.4560937 0.0011869 0.0941673 0.9556302 0.9478287 0.0742188 0.4298610
+32768 Coin−Event acc                            0.006183 [-0.014055, 0.025969] n=384
+32768 Coin−Event acc1                           0.000359 [-0.019574, 0.020121] n=384
+32768 Coin−Event strict                         0.006254 [-0.027975, 0.040026] n=384
+32768 Coin−Event tie                            -0.005965 [-0.039500, 0.028310] n=384
+32768 Coin−Event useful                         0.010417 [-0.044271, 0.065104] n=384
+32768 Coin−Event overlap2                       0.001984 [-0.009232, 0.013197] n=384
+32768 Coin vs Event first arm by second, strict0/tie/strict1
+ [[3.65809984e-01 4.65231760e-02 6.91738860e-05]
+ [4.64321438e-02 8.31432267e-02 4.36907641e-02]
+ [3.86610252e-04 4.95651292e-02 3.64379792e-01]]
+different hard answers                          0.093712 [0.076685, 0.111760] n=384
+opposite strict answers                         0.000455784 [0.000112734, 0.001123112] n=384
+strict share of changed answers                 0.004864 [0.001127, 0.012970] n=384
+accuracy gain from strictly opposite / first tied / second tied 0.00031902 -0.04352486 0.04938841
+warm lost, new by 32768 [0 0 0 0 0 0 0 0 0 0 0] [100  85 111 103 112 108  95 112 144 138 149]
+16384 name, first A<0, return count (>0), repeated entrances, both among first, no first but both, ever A<0<D, then sole; mean censored first A<0 and first A<0<D
+Coin 377 349 320 178 0 188 10 2451.2265625 6402.536458333333
+Event 371 347 329 189 0 195 6 2450.2135416666665 6389.731770833333
+Zero 367 337 332 175 0 187 12 2515.4947916666665 6394.322916666667
+Full 370 345 329 185 0 192 7 2624.4661458333335 6389.3671875
+Quarter 365 335 321 168 0 177 9 2526.4348958333335 6479.171875
+Cluster 368 342 320 174 0 179 5 2555.6015625 6520.393229166667
+mCoin 371 344 325 186 0 191 5 2511.0755208333335 6472.90625
+mEvent 376 339 318 175 0 183 8 2491.4635416666665 6393.645833333333
+vCoin 383 374 373 186 0 206 20 3309.1979166666665 6711.859375
+vEvent 384 372 369 190 0 200 10 3332.1015625 6779.3828125
+Native 382 371 371 177 0 196 19 3284.8619791666665 6765.015625
+descriptive Coin D 1 events/returned/repeat/both 1 0 0 1
+descriptive Coin D -1 events/returned/repeat/both 376 349 320 177
+descriptive Coin C 1 events/returned/repeat/both 146 120 113 88
+descriptive Coin C -1 events/returned/repeat/both 231 229 207 90
+descriptive Event D 1 events/returned/repeat/both 0 0 0 0
+descriptive Event D -1 events/returned/repeat/both 371 347 329 189
+descriptive Event C 1 events/returned/repeat/both 143 122 118 93
+descriptive Event C -1 events/returned/repeat/both 228 225 211 96
+Coin−Event censored first A<0                   1.013021 [-183.000260, 184.522721] n=384
+Coin−Event repeated A<0                         -0.023438 [-0.067708, 0.020833] n=384
+32768 name, first A<0, return count (>0), repeated entrances, both among first, no first but both, ever A<0<D, then sole; mean censored first A<0 and first A<0<D
+Coin 384 356 349 278 0 281 3 2591.8125 11808.098958333334
+Event 383 359 356 274 0 274 0 2709.5364583333335 11945.674479166666
+Zero 384 354 349 286 0 286 0 2795.2786458333335 11536.203125
+Full 384 359 356 288 0 290 2 2836.6484375 11424.072916666666
+Quarter 382 352 347 280 0 281 1 2831.6666666666665 11961.984375
+Cluster 382 356 350 282 0 282 0 2821.3567708333335 12138.932291666666
+mCoin 383 356 352 281 0 283 2 2789.9244791666665 11702.1640625
+mEvent 384 347 345 287 0 290 3 2604.7135416666665 11601.731770833334
+vCoin 384 375 375 330 0 332 2 3309.7135416666665 10090.033854166666
+vEvent 384 372 372 328 0 332 4 3332.1015625 10126.799479166666
+Native 384 373 373 326 0 328 2 3286.7526041666665 10310.666666666666
+descriptive Coin D 1 events/returned/repeat/both 1 0 0 1
+descriptive Coin D -1 events/returned/repeat/both 383 356 349 277
+descriptive Coin C 1 events/returned/repeat/both 146 120 119 114
+descriptive Coin C -1 events/returned/repeat/both 238 236 230 164
+descriptive Event D 1 events/returned/repeat/both 0 0 0 0
+descriptive Event D -1 events/returned/repeat/both 383 359 356 274
+descriptive Event C 1 events/returned/repeat/both 144 123 122 117
+descriptive Event C -1 events/returned/repeat/both 239 236 234 157
+Coin−Event censored first A<0                   -117.723958 [-437.635677, 201.589323] n=384
+Coin−Event repeated A<0                         -0.018229 [-0.046875, 0.010417] n=384
+sign-rule errors over correlated snapshots out of 88704 A<0 511 A<0<D 0 B<=0 0 E>=0 0
+P1 stream 1 n, seeds 384 [1940031 1957898] a722aab888fc12cdcc8e25fb5475eba8f6e0dec8f7af133a9453b64ec4e70b5f
+rate mean, second, realized event frequency, switch fraction
+Coin 0.5001576741536459 0.5001576741536459 0.5001524831229938 0.5001233569364754
+Event 0.5 0.25 0.5000364496992317 0.0
+Zero 0.500131368637085 0.3750985264778137 0.5001341171247609 0.4440684389370449
+Full 0.5002126693725586 0.37526583671569824 0.5002650577688038 0.4442471157367847
+Quarter 0.5000788370768229 0.31257883707682294 0.5001451202567785 0.5001233569364754
+Cluster 0.5001576741536459 0.5001576741536459 0.5001524831229938 0.04152296219427837
+mean number of near-label rows per batch 16.0024627049764
+at cut plus/minus [np.int64(190), np.int64(194)] opposed 0
+both strict winners by update ['Coin', 'Event', 'Zero', 'Full']
+8193 0 0 0 0
+8194 0 0 0 0
+8196 0 0 0 0
+8200 0 0 0 0
+8208 0 0 0 0
+8224 0 0 0 0
+8256 0 0 0 0
+8320 0 0 0 0
+8448 6 7 3 4
+8704 16 17 11 11
+9216 24 22 21 18
+10240 29 33 28 32
+12288 70 67 69 71
+14336 120 123 122 122
+16384 187 190 178 178
+17408 203 206 199 192
+18432 217 223 210 211
+20480 244 241 240 241
+24576 267 273 271 269
+28672 281 290 280 279
+32768 286 294 286 285
+16384 Coin−Event                                -0.007812 [-0.057292, 0.041667] n=384
+  +/− 46 49 point |d|<.05 True CI inside .06 True
+16384 Coin−mean(Zero,Full)                      0.023438 [-0.019531, 0.067708] n=384
+  +/− 85 65 point |d|<.05 True CI inside .06 False
+16384 Zero−Full                                 0.000000 [-0.052083, 0.052083] n=384
+  +/− 51 51 point |d|<.05 True CI inside .06 True
+16384 Coin−Zero                                 0.023438 [-0.026042, 0.072917] n=384
+  +/− 52 43 point |d|<.05 True CI inside .06 False
+16384 Coin−Full                                 0.023438 [-0.028646, 0.075521] n=384
+  +/− 56 47 point |d|<.05 True CI inside .06 False
+16384 mean(Zero,Full)−Event                     -0.031250 [-0.072917, 0.010417] n=384
+  +/− 62 83 point |d|<.05 True CI inside .06 False
+16384 exact
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+Coin 384 96 101 187 0 0 10 187 384 0.3382341 0.3413732 0.0038932 0.3164995 0.8397656 0.8359484 0.2434896 0.3626897
+Event 384 95 99 190 0 0 7 189 384 0.3394128 0.3427519 0.0028792 0.3149561 0.8414659 0.8378196 0.2434896 0.3597582
+Zero 384 105 101 178 0 0 8 178 384 0.3342111 0.3307652 0.0032246 0.3317991 0.8291499 0.8326017 0.2578125 0.3585427
+Full 384 103 103 178 0 0 6 178 384 0.3309021 0.3316009 0.0027620 0.3347350 0.8297733 0.8299677 0.2604167 0.3577656
+16384 Coin−Event acc                            -0.001700 [-0.018310, 0.014944] n=384
+16384 Coin−Event acc1                           -0.001871 [-0.020746, 0.016960] n=384
+16384 Coin−Event strict                         -0.002557 [-0.033055, 0.027645] n=384
+16384 Coin−Event tie                            0.001543 [-0.028607, 0.032077] n=384
+16384 Coin−Event useful                         -0.005208 [-0.054688, 0.044271] n=384
+16384 Coin−Event overlap2                       0.002932 [-0.008383, 0.014448] n=384
+16384 Coin vs Event first arm by second, strict0/tie/strict1
+ [[0.29652428 0.04346228 0.00053326]
+ [0.04299243 0.2368206  0.0366865 ]
+ [0.0014893  0.03467325 0.3068181 ]]
+different hard answers                          0.073382 [0.059036, 0.089127] n=384
+opposite strict answers                         0.002022566 [0.000724241, 0.003640988] n=384
+strict share of changed answers                 0.027562 [0.010326, 0.048710] n=384
+accuracy gain from strictly opposite / first tied / second tied -0.0003646 -0.03456516 0.03322954
+32768 Coin−Event                                -0.020833 [-0.067708, 0.026042] n=384
+  +/− 39 47 point |d|<.05 True CI inside .06 False
+32768 Coin−mean(Zero,Full)                      0.001302 [-0.040365, 0.041667] n=384
+  +/− 77 61 point |d|<.05 True CI inside .06 True
+32768 Zero−Full                                 0.002604 [-0.046875, 0.052083] n=384
+  +/− 48 47 point |d|<.05 True CI inside .06 True
+32768 Coin−Zero                                 0.000000 [-0.046875, 0.046875] n=384
+  +/− 44 44 point |d|<.05 True CI inside .06 True
+32768 Coin−Full                                 0.002604 [-0.046875, 0.052083] n=384
+  +/− 47 46 point |d|<.05 True CI inside .06 True
+32768 mean(Zero,Full)−Event                     -0.022135 [-0.063802, 0.019531] n=384
+  +/− 54 82 point |d|<.05 True CI inside .06 False
+32768 exact
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+Coin 384 45 53 286 0 0 0 286 384 0.4157192 0.4233691 0.0007737 0.1601380 0.9229776 0.9153371 0.1276042 0.4099935
+Event 384 44 46 294 0 0 1 294 384 0.4253689 0.4270235 0.0010650 0.1465426 0.9266461 0.9246813 0.1158854 0.4113923
+Zero 384 53 45 286 0 0 0 286 384 0.4233123 0.4157330 0.0007378 0.1602169 0.9153644 0.9229431 0.1276042 0.4080538
+Full 384 48 51 285 0 0 1 285 384 0.4175835 0.4201983 0.0010847 0.1611335 0.9198134 0.9168837 0.1276042 0.4096116
+32768 Coin−Event acc                            -0.003669 [-0.020281, 0.012761] n=384
+32768 Coin−Event acc1                           -0.009344 [-0.027522, 0.008491] n=384
+32768 Coin−Event strict                         -0.013304 [-0.043005, 0.016284] n=384
+32768 Coin−Event tie                            0.013595 [-0.016118, 0.043665] n=384
+32768 Coin−Event useful                         -0.020833 [-0.067708, 0.026042] n=384
+32768 Coin−Event overlap2                       -0.001399 [-0.012416, 0.009461] n=384
+32768 Coin vs Event first arm by second, strict0/tie/strict1
+ [[3.83809436e-01 3.22127874e-02 7.90775736e-05]
+ [4.18487119e-02 8.31345594e-02 3.51546980e-02]
+ [3.98337009e-04 3.11952645e-02 3.92167128e-01]]
+different hard answers                          0.066827 [0.052200, 0.082698] n=384
+opposite strict answers                         0.000477415 [0.000134629, 0.001141476] n=384
+strict share of changed answers                 0.007144 [0.001863, 0.018428] n=384
+accuracy gain from strictly opposite / first tied / second tied 0.00032331 -0.0350679 0.03107599
+warm lost, new by 32768 [0 0 0 0] [ 99 104 108 107]
+16384 name, first A<0, return count (>0), repeated entrances, both among first, no first but both, ever A<0<D, then sole; mean censored first A<0 and first A<0<D
+Coin 371 345 335 187 0 193 6 2443.0963541666665 6464.841145833333
+Event 370 338 318 190 0 200 10 2557.2890625 6431.700520833333
+Zero 375 346 328 178 0 185 7 2493.7786458333335 6511.302083333333
+Full 370 345 324 178 0 186 8 2670.265625 6498.143229166667
+descriptive Coin D 1 events/returned/repeat/both 1 0 0 1
+descriptive Coin D -1 events/returned/repeat/both 370 345 335 186
+descriptive Coin C 1 events/returned/repeat/both 138 116 114 80
+descriptive Coin C -1 events/returned/repeat/both 233 229 221 107
+descriptive Event D 1 events/returned/repeat/both 1 0 0 1
+descriptive Event D -1 events/returned/repeat/both 369 338 318 189
+descriptive Event C 1 events/returned/repeat/both 145 117 112 89
+descriptive Event C -1 events/returned/repeat/both 225 221 206 101
+Coin−Event censored first A<0                   -114.192708 [-305.658268, 77.025716] n=384
+Coin−Event repeated A<0                         0.044271 [0.002604, 0.085938] n=384
+32768 name, first A<0, return count (>0), repeated entrances, both among first, no first but both, ever A<0<D, then sole; mean censored first A<0 and first A<0<D
+Coin 383 357 357 286 0 287 1 2615.0442708333335 11511.0234375
+Event 384 353 351 294 0 295 1 2740.1927083333335 11331.84375
+Zero 384 355 354 286 0 287 1 2591.1510416666665 11680.010416666666
+Full 384 359 359 285 0 287 2 2827.90625 11668.6796875
+descriptive Coin D 1 events/returned/repeat/both 1 0 0 1
+descriptive Coin D -1 events/returned/repeat/both 382 357 357 285
+descriptive Coin C 1 events/returned/repeat/both 139 117 117 108
+descriptive Coin C -1 events/returned/repeat/both 244 240 240 178
+descriptive Event D 1 events/returned/repeat/both 1 0 0 1
+descriptive Event D -1 events/returned/repeat/both 383 353 351 293
+descriptive Event C 1 events/returned/repeat/both 147 119 118 126
+descriptive Event C -1 events/returned/repeat/both 237 234 233 168
+Coin−Event censored first A<0                   -125.148438 [-440.944727, 190.380664] n=384
+Coin−Event repeated A<0                         0.015625 [-0.007813, 0.041667] n=384
+sign-rule errors over correlated snapshots out of 32256 A<0 169 A<0<D 0 B<=0 0 E>=0 0
+moving-state raw powers 1 A Event second/fourth, frozen forecast fourth change 4.3006916881207647e-07 2.3820643403058872e-12 1.1845296704763461e-12
+actual Coin−Event second / mean Event second    0.019239 [-0.242399, 0.316539] n=384
+actual Coin−Event fourth / frozen contrast      1.060478 [-1.180601, 3.317512] n=384
+moving-state raw powers 1 C Event second/fourth, frozen forecast fourth change 7.59316145137271e-07 5.058231213486132e-12 3.0880541541641596e-12
+actual Coin−Event second / mean Event second    0.016480 [-0.200791, 0.257308] n=384
+actual Coin−Event fourth / frozen contrast      0.911675 [-0.654006, 2.518393] n=384
+moving-state raw powers 8 A Event second/fourth, frozen forecast fourth change 5.485034387641474e-05 2.292881336661945e-08 3.2795787539776113e-09
+actual Coin−Event second / mean Event second    -0.129193 [-0.298768, 0.075817] n=384
+actual Coin−Event fourth / frozen contrast      -1.115854 [-5.226012, 3.145633] n=384
+moving-state raw powers 8 C Event second/fourth, frozen forecast fourth change 9.651117551772328e-05 5.6194580734698815e-08 8.549821121033131e-09
+actual Coin−Event second / mean Event second    -0.119265 [-0.272027, 0.065407] n=384
+actual Coin−Event fourth / frozen contrast      -1.535619 [-5.513979, 2.303687] n=384
+moving-state raw powers 64 A Event second/fourth, frozen forecast fourth change 0.0022753974363535403 2.60457820124478e-05 5.378533872182698e-07
+actual Coin−Event second / mean Event second    -0.154802 [-0.291145, 0.010293] n=384
+actual Coin−Event fourth / frozen contrast      -19.433330 [-41.969507, -1.190671] n=384
+moving-state raw powers 64 C Event second/fourth, frozen forecast fourth change 0.00393968433862172 5.2191841740402784e-05 1.4021771071911776e-06
+actual Coin−Event second / mean Event second    -0.083940 [-0.207897, 0.061370] n=384
+actual Coin−Event fourth / frozen contrast      -8.288754 [-21.108333, 3.199640] n=384
+same starts, mean within-start before resampling 2 streams 384 starts
+16384 means [0.47526042 0.49348958 0.45963542 0.47265625]
+16384 pooled Coin−Event                         -0.018229 [-0.054688, 0.018229] n=384
+  +/− 64 77 point |d|<.05 True CI inside .06 True
+16384 pooled Coin−mean(Zero,Full)               0.009115 [-0.024089, 0.041667] n=384
+  +/− 108 93 point |d|<.05 True CI inside .06 True
+16384 pooled Zero−Full                          -0.013021 [-0.049479, 0.022135] n=384
+  +/− 74 82 point |d|<.05 True CI inside .06 True
+16384 pooled Coin−Zero                          0.015625 [-0.019531, 0.050781] n=384
+  +/− 79 60 point |d|<.05 True CI inside .06 True
+16384 pooled Coin−Full                          0.002604 [-0.037760, 0.041667] n=384
+  +/− 78 76 point |d|<.05 True CI inside .06 True
+16384 pooled mean(Zero,Full)−Event              -0.027344 [-0.056641, 0.001953] n=384
+  +/− 90 110 point |d|<.05 True CI inside .06 True
+16384 difference of Coin−Event effects across streams -0.020833 [-0.091146, 0.046875] n=384
+independent-future same-arm changes [91 99 95 93]
+32768 means [0.734375   0.73958333 0.74479167 0.74609375]
+32768 pooled Coin−Event                         -0.005208 [-0.040365, 0.029948] n=384
+  +/− 72 75 point |d|<.05 True CI inside .06 True
+32768 pooled Coin−mean(Zero,Full)               -0.011068 [-0.043620, 0.020182] n=384
+  +/− 100 87 point |d|<.05 True CI inside .06 True
+32768 pooled Zero−Full                          -0.001302 [-0.035156, 0.031250] n=384
+  +/− 62 61 point |d|<.05 True CI inside .06 True
+32768 pooled Coin−Zero                          -0.010417 [-0.046875, 0.026042] n=384
+  +/− 64 75 point |d|<.05 True CI inside .06 True
+32768 pooled Coin−Full                          -0.011719 [-0.048177, 0.023438] n=384
+  +/− 70 76 point |d|<.05 True CI inside .06 True
+32768 pooled mean(Zero,Full)−Event              0.005859 [-0.024740, 0.036458] n=384
+  +/− 85 98 point |d|<.05 True CI inside .06 True
+32768 difference of Coin−Event effects across streams 0.031250 [-0.044271, 0.104167] n=384
+independent-future same-arm changes [102 102  90  95]
+P2 ordinary held starts n, endpoints 1024 [1958000 1959023] 5cd4c19c98ba841299ff513176b7ecbb6d760007f0fe3100353462ea5d4a4b80 edefd6bf3fb8445230fb276ac568d37e1a7ffa8e733ff6ce8e245d121ea4a339
+contrast signed Same−Cross. Arms ['00', '01', '10', '11'] input i, output j
+native first gradient norm and ratio pulse/native, quantiles 0,.1,.5,.9,1
+[0.02001262 0.0843693  0.14607105 0.25974555 0.50450805] [  67.275687    130.67067267  232.36040269  402.29457572 1695.98624803]
+direct v contribution fraction .05, median, .95 on marked sites, all assignments
+512 [0 0 1 1] [0.96988136 0.9963604  0.99983948]
+512 [8 9 8 9] [0.97440015 0.99551968 0.99986642]
+2048 [0 0 1 1] [0.7987666  0.92832613 0.99824927]
+2048 [8 9 8 9] [0.83090934 0.93649181 0.99818538]
+pathwise direct m displacement bound [0 0 1 1] 8.462538641280957e-05 8.573173900533187e-05
+pathwise direct m displacement bound [8 9 8 9] 8.462538641280957e-05 8.567047235966237e-05
+Fixed-sign forecast n, signed counts, overlap, incidence by sampled sign pair
+1024 (array([-0.5,  0. ,  0.5,  1. ]), array([ 29, 703, 241,  51])) 0.8154296875
+(array([[-1, -1],
+       [-1,  1],
+       [ 1, -1],
+       [ 1,  1]]), array([237, 267, 270, 250]))
+subset 242 [55 76 59 52]
+subset 321 [69 86 84 82]
+fixed-sign forecast signed support              0.918701 [0.909424, 0.927734] n=1024
+fixed-sign marked directional gain              0.390966 [0.353583, 0.428349] n=321
+fixed-sign forecast MSE gain vs zero            0.038086 [0.022705, 0.053955] n=1024
+prestate-only policy vs always Same             -0.018066 [-0.023926, -0.012207] n=1024
+prestate-only policy vs always Cross            0.140625 [0.124756, 0.156982] n=1024
+fixed-sign forecast group -1                    -0.051724 [-0.155172, 0.051724] n=29
+fixed-sign forecast group 0                     0.056899 [0.043385, 0.071124] n=703
+fixed-sign forecast group 1                     0.424658 [0.386986, 0.462329] n=292
+Same−Cross by observed pulse signs (1, 1)       0.144000 [0.108000, 0.182000] n=250
+Same−Cross by observed pulse signs (1, -1)      0.164815 [0.131481, 0.200000] n=270
+Same−Cross by observed pulse signs (-1, 1)      0.155431 [0.121723, 0.189139] n=267
+Same−Cross by observed pulse signs (-1, -1)     0.170886 [0.135021, 0.208861] n=237
+time, mean predicted gap, actual, aligned/opp double-conflict gaps, exact signed agreement, opposite-readout-only accuracy, input-sign-only accuracy, same-input bilateral, opposite-input sole
+64 0.0 0.0 0.0 0.0 1.0 0.88574 0.44092 536 1042
+128 0.00146 0.00293 0.00435 0.00388 0.99878 0.88159 0.44653 538 1039
+256 -0.00391 -0.00293 -0.00435 -0.00775 0.99902 0.8855 0.46411 545 1036
+384 -0.0083 -0.00781 -0.04783 0.00388 0.9978 0.88745 0.49658 539 1003
+512 -0.00586 -0.00537 0.0 0.06977 0.99731 0.91821 0.52783 620 982
+640 -0.02979 -0.02295 -0.13478 0.0969 0.99463 0.93701 0.57202 628 920
+768 -0.0376 -0.03564 -0.23913 0.17829 0.99561 0.95312 0.61792 591 886
+896 -0.05127 -0.05322 -0.30435 0.16667 0.99609 0.96191 0.66504 550 788
+1024 -0.06689 -0.06494 -0.32174 0.16667 0.99609 0.96436 0.70068 488 717
+1280 -0.06104 -0.06055 -0.27826 0.14729 0.99609 0.96826 0.74683 434 599
+1536 -0.0542 -0.05469 -0.23913 0.15891 0.99512 0.96899 0.78442 402 479
+1792 -0.02881 -0.02588 -0.18696 0.18992 0.99512 0.96899 0.82642 384 326
+2048 0.00684 0.00732 -0.13478 0.32558 0.99585 0.97021 0.86255 367 195
+2560 0.03369 0.03418 -0.1 0.40698 0.99634 0.9707 0.90283 334 64
+3072 0.04199 0.0415 -0.08261 0.4186 0.99536 0.97192 0.92065 310 15
+4096 0.04004 0.03369 -0.0913 0.43023 0.99487 0.97632 0.92554 305 0
+6144 0.0293 0.02734 -0.11739 0.43023 0.99561 0.98022 0.93311 274 0
+8192 0.03418 0.02881 -0.1 0.42636 0.99585 0.9834 0.94702 217 0
+12288 0.06982 0.05859 -0.04783 0.44574 0.99097 0.99512 0.97485 100 3
+16384 0.10742 0.15869 0.03478 0.4845 0.96021 0.99854 0.98462 51 12
+first differing censored observed and predicted 12 0 medians 640.0 640.0
+MAE first differing                             268.165289 [160.793388, 401.461157] n=242
+MAE gain vs best fixed time                     2214.876033 [1635.166942, 2830.829752] n=242
+MAE gain vs cycled time                         3793.983471 [3083.365289, 4523.133884] n=242
+within 128 first differing                      0.818182 [0.768595, 0.863636] n=242
+sustained forecast direction censored observed and predicted 37 0 medians 2208.0 1984.0
+MAE sustained forecast direction                1652.363636 [1165.216529, 2193.996694] n=242
+MAE gain vs best fixed time                     3869.884298 [3244.423140, 4502.221488] n=242
+MAE gain vs cycled time                         5169.190083 [4411.484298, 5941.163636] n=242
+within 128 sustained forecast direction         0.561983 [0.500000, 0.623967] n=242
+early first crossings by cell and repeated a0,a1,d0,d1
+[ 759  740 1236 1197] [219 181   5   8]
+input MAE on observed events and median 14.234823215476984 1.0 missed, false alarms 6 5
+input censored MAE early                        4.147339 [2.037585, 6.686526] n=1024
+input MAE gain vs isolated race                 371.101318 [347.293774, 395.229263] n=1024
+readout MAE on observed events and median 8.695026715988492 1.0 missed, false alarms 4 4
+readout censored MAE early                      3.722534 [1.966046, 5.908734] n=1024
+readout MAE gain vs isolated race               376.358643 [353.818686, 399.308795] n=1024
+warm first crossings by cell and repeated a0,a1,d0,d1
+[1051 1049 1315 1308] [486 468  83 117]
+input MAE on observed events and median 246.09571428571428 3.0 missed, false alarms 5 76
+input censored MAE warm                         79.171387 [67.107950, 93.286929] n=1024
+readout MAE on observed events and median 100.50934044986657 1.0 missed, false alarms 46 47
+readout censored MAE warm                       44.439819 [32.867786, 57.920670] n=1024
+16384 predicted vs observed effect, counts by signed half-units /2
+[[  0   0   0   0   0]
+ [  0  12  16   1   0]
+ [  0   4 680  88  10]
+ [  0   0  20 153   4]
+ [  0   0   0   1  35]]
+n predicted switch and observed 242 308
+exact signed support, per assignment            0.960205 [0.953857, 0.966309] n=1024
+marked exact signed support                     0.947314 [0.932851, 0.960744] n=242
+all four assignments correct                    0.855469 [0.833008, 0.876953] n=1024
+marked signs of effects correct                 0.847107 [0.801653, 0.892562] n=242
+signed magnitude observed / predicted           0.874101 [0.827206, 0.918149] n=242
+pooled magnitude bias all                       -0.051270 [-0.063965, -0.039062] n=1024
+MSE                                             0.043213 [0.035645, 0.051758] n=1024
+predicted and observed means, MAE, hit on observed effects 0.107421875 0.15869140625 0.07568359375 0.6655844155844156
+independent race signed accuracy, marked signed accuracy, MSE 0.7041015625 0.6714876033057852 0.26611328125
+MSE gain over independent race                  0.222900 [0.202881, 0.243164] n=1024
+forecast ordinary signed accuracy, marked signed accuracy, MSE 0.800537109375 0.6291322314049587 0.111083984375
+MSE gain over forecast ordinary                 0.067871 [0.055420, 0.081055] n=1024
+actual ordinary signed accuracy, marked signed accuracy, MSE 0.80419921875 0.6363636363636364 0.111083984375
+MSE gain over actual ordinary                   0.067871 [0.055420, 0.081055] n=1024
+quarter horizon signed accuracy, marked signed accuracy, MSE 0.924560546875 0.8863636363636364 0.074462890625
+MSE gain over quarter horizon                   0.031250 [0.023926, 0.039062] n=1024
+half horizon signed accuracy, marked signed accuracy, MSE 0.935791015625 0.8977272727272727 0.076904296875
+MSE gain over half horizon                      0.033691 [0.025879, 0.041992] n=1024
+input signs at 2048 signed accuracy, marked signed accuracy, MSE 0.8349609375 0.8140495867768595 0.13916015625
+MSE gain over input signs at 2048               0.095947 [0.082031, 0.110596] n=1024
+MSE gain over LOO constant                      0.042856 [0.033232, 0.052897] n=1024
+MSE gain over LOO input/contrast signs          0.019217 [0.010529, 0.027889] n=1024
+MSE gain vs zero on marked starts               0.287190 [0.242769, 0.332645] n=242
+policy gain vs always Same                      -0.020020 [-0.026367, -0.013672] n=1024
+policy gain vs always Cross                     0.138672 [0.123535, 0.154541] n=1024
+pulse distribution at 16384
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+00 1024 85 84 855 0 10 6 855 1024 0.4463287 0.4459712 0.0027407 0.1049594 0.9447581 0.9448010 0.0844727 0.4685195
+01 1024 160 166 698 0 13 0 698 1024 0.3970697 0.3992280 0.0009119 0.2027905 0.8988018 0.8965840 0.1655273 0.4013289
+10 1024 156 150 718 0 12 0 718 1024 0.4052748 0.4029890 0.0014233 0.1903129 0.9022927 0.9045478 0.1552734 0.4048914
+11 1024 76 62 886 0 16 6 886 1024 0.4572924 0.4524341 0.0031375 0.0871360 0.9508184 0.9557707 0.0722656 0.4704011
+ordinary 1024 157 145 722 0 0 1 722 1024 0.4088794 0.4049304 0.0010874 0.1851028 0.9043735 0.9083489 0.1469727 0.2929842
+Same−Cross both                                 0.158691 [0.141113, 0.176758] n=1024
+  positive zero negative 292 716 16
+Same−Cross acc                                  0.047241 [0.040952, 0.053727] n=1024
+Same−Cross acc1                                 0.049720 [0.043424, 0.056227] n=1024
+Same−Cross strict                               0.098732 [0.087744, 0.110042] n=1024
+Same−Cross wrongstrict                          0.001772 [0.000975, 0.002648] n=1024
+Same−Cross tie                                  -0.100504 [-0.111883, -0.089424] n=1024
+Same−Cross useful                               0.158691 [0.141113, 0.176758] n=1024
+Same−Cross same_both                            0.000488 [-0.005371, 0.006348] n=1024
+Same−Cross overlap2                             0.066350 [0.061596, 0.070963] n=1024
+signed effect where forecast nonzero            0.502066 [0.464876, 0.537190] n=242
+  positive zero negative 205 36 1
+marked, signed gain in strict correct           0.305260 [0.282434, 0.327815] n=242
+marked, signed first-index accuracy gain        0.145136 [0.129354, 0.161021] n=242
+ Same−Cross nonconflict                         0.123077 [0.105769, 0.141026] n=780
+ Same−Cross all conflicts                       0.272541 [0.225410, 0.321721] n=244
+ Same−Cross aligned conflicts                   0.034783 [0.004348, 0.069565] n=115
+ Same−Cross opposing conflicts                  0.484496 [0.418605, 0.550388] n=129
+ Same−Cross expected Same wins                  0.544601 [0.509390, 0.579812] n=213
+ Same−Cross expected Cross wins                 -0.189655 [-0.293103, -0.086207] n=29
+ Same−Cross no predicted difference             0.066496 [0.053069, 0.080563] n=782
+aligned−opposed gain for Cross 0.44971351533535553 [0.37499909 0.52362592]
+Same both by assignments, Cross, untouched [0.83496094 0.68164062 0.70117188 0.86523438 0.70507812]
+Same vs Cross held input unit first arm by second, strict0/tie/strict1
+ [[0.38760138 0.06491871 0.0008152 ]
+ [0.01329965 0.06692478 0.0158233 ]
+ [0.0008776  0.06470819 0.38503118]]
+different hard answers                          0.082224 [0.073903, 0.090780] n=1024
+opposite strict answers                         0.001692804 [0.000989628, 0.002562150] n=1024
+strict share of changed answers                 0.020588 [0.011996, 0.031214] n=1024
+accuracy gain from strictly opposite / first tied / second tied -0.00062838 -0.01575484 0.06362419
+Same vs Cross held readout unit first arm by second, strict0/tie/strict1
+ [[0.39092564 0.0614203  0.00098935]
+ [0.01022971 0.07444893 0.01136909]
+ [0.00062327 0.06068245 0.38931125]]
+different hard answers                          0.073664 [0.066135, 0.081384] n=1024
+opposite strict answers                         0.001612617 [0.001173019, 0.002128488] n=1024
+strict share of changed answers                 0.021891 [0.015990, 0.028810] n=1024
+accuracy gain from strictly opposite / first tied / second tied -0.00056997 -0.01132429 0.05913523
+controls and moved forecasts 951377c68bcbbdca3230b19ac2db91aa1ac832c88410a64c0c65967ceaaa3138 5d913177e4356630aefb9f7b00a298fd3590f568a3b257a08b6a60a676b23dcc
+matched distances max absolute discrepancy 6.938893903907228e-18
+square-only v covariance contrast maximum error, versus entry magnitude 0.0 0.08294399999999999
+target values (array([-0.5,  0. ,  0.5,  1. ]), array([ 21,  32, 114,  25]))
+signed both s=24.0                              0.506250 [0.462500, 0.550000] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 1.0 0.6421875 0.50625 0.109375
+signed v s=24.0                                 0.506250 [0.462500, 0.550000] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.98125 0.6421875 0.5125 0.078125
+full minus v s=24.0                             0.000000 [-0.021875, 0.021875] n=160
+fraction of full v s=24.0                       1.000000 [0.958620, 1.043750] n=160
+signed m s=24.0                                 0.000000 [-0.015625, 0.018750] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.628125 0.95 0.025 0.015625
+full minus m s=24.0                             0.506250 [0.459375, 0.556250] n=160
+fraction of full m s=24.0                       0.000000 [-0.033113, 0.034488] n=160
+signed square s=24.0                            0.496875 [0.450000, 0.543750] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.9828125 0.6375 0.503125 0.046875
+full minus square s=24.0                        0.009375 [-0.009375, 0.031250] n=160
+fraction of full square s=24.0                  0.981481 [0.941176, 1.019740] n=160
+signed length s=24.0                            0.006250 [0.000000, 0.015625] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.64375 0.9875 0.00625 0.0
+full minus length s=24.0                        0.500000 [0.456250, 0.543750] n=160
+signed layer s=24.0                             0.031250 [0.000000, 0.062500] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.675 0.915625 0.075 -0.015625
+full minus layer s=24.0                         0.475000 [0.421875, 0.528125] n=160
+signed late s=24.0                              0.021875 [0.006250, 0.037500] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.65 0.9796875 0.021875 0.0
+full minus late s=24.0                          0.484375 [0.440625, 0.528125] n=160
+signed common s=24.0                            0.512500 [0.468750, 0.556250] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.975 0.6390625 0.5125 0.125
+full minus common s=24.0                        -0.006250 [-0.031250, 0.018750] n=160
+fraction of full common s=24.0                  1.012346 [0.964706, 1.063694] n=160
+signed move512 s=24.0                           -0.031250 [-0.090625, 0.025000] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.69375 0.7328125 0.24375 -0.09375
+full minus move512 s=24.0                       0.537500 [0.459375, 0.618750] n=160
+signed move2048 s=24.0                          0.371875 [0.318750, 0.425000] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.9015625 0.65625 0.390625 -0.015625
+full minus move2048 s=24.0                      0.134375 [0.087500, 0.181250] n=160
+signed move8192 s=24.0                          0.450000 [0.403125, 0.496875] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.95 0.6546875 0.45 0.015625
+full minus move8192 s=24.0                      0.056250 [0.021875, 0.093750] n=160
+signed both s=0.005                             -0.003125 [-0.009375, 0.000000] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.640625 0.9953125 0.003125 0.0
+full minus both s=0.005                         0.509375 [0.465625, 0.556250] n=160
+signed both s=1.0                               0.021875 [-0.009375, 0.056250] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.6859375 0.9140625 0.084375 -0.03125
+full minus both s=1.0                           0.484375 [0.431250, 0.537500] n=160
+signed both s=6.0                               0.228125 [0.175000, 0.281250] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.8171875 0.7421875 0.290625 0.015625
+full minus both s=6.0                           0.278125 [0.218750, 0.337500] n=160
+signed both s=12.0                              0.378125 [0.328125, 0.428125] n=160
+  support agreement with full, native, absolute Delta, raw Delta for forecast zeros 0.9140625 0.6859375 0.403125 0.078125
+full minus both s=12.0                          0.128125 [0.084375, 0.171875] n=160
+history update time by marked prediction, truth, count exact
+512 -0.003125 -0.03125 0.9578125
+2048 0.378125 0.371875 0.99375
+8192 0.478125 0.45 0.9703125
+move 8192 minus 512, marked                     0.481250 [0.403125, 0.562500] n=160
+moved forecast all assignments                  0.973958 [0.965625, 0.981771] n=160
+moved forecast MSE                              0.022917 [0.016146, 0.030208] n=160
+MSE gain vs initial                             0.228125 [0.186458, 0.273958] n=160
+MSE gain vs replacement                         0.915625 [0.788542, 1.047930] n=160
+MSE gain vs residual mix                        0.072595 [0.058612, 0.087292] n=160
+MSE gain vs zero                                0.204687 [0.170313, 0.241667] n=160
+Linf W gap full vs v, m, square at 32 median and max [[6.84259881e-05 2.90712295e-02 6.83738308e-05]
+ [6.88508714e-05 2.14292172e+00 6.85077614e-05]]
+Linf W gap full vs v, m, square at 64 median and max [[8.36046391e-05 3.25413502e-02 8.33789981e-05]
+ [8.43743384e-05 2.37871016e+00 8.34263030e-05]]
+Linf W gap full vs v, m, square at 512 median and max [[1.16298174e-04 3.36606657e-01 1.41737647e-04]
+ [9.22820784e-03 2.83018610e+00 7.73905935e-03]]
+Linf W gap full vs v, m, square at 2048 median and max [[1.28813825e-03 4.18251067e+00 3.83398832e-03]
+ [2.20050701e+00 6.89392708e+00 1.19048160e+00]]
+Linf W gap full vs v, m, square at 16384 median and max [[ 1.02994347 26.70761556  1.05370169]
+ [20.3080957  69.08223667 12.19094453]]
+P2 independent future same pulse signs and assignments 256 0f867ba579f27453bf2549c576d82f9477f6b50f32a0bdf2461761959df5466a
+pulse distribution at 16384
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+00 256 22 23 211 0 2 0 211 256 0.4420896 0.4436178 0.0020286 0.1122640 0.9426096 0.9410692 0.0917969 0.4640415
+01 256 41 44 171 0 3 0 171 256 0.3917977 0.3960879 0.0009369 0.2111776 0.8956325 0.8913162 0.1718750 0.4062834
+10 256 39 37 180 0 0 0 180 256 0.4074281 0.4044194 0.0020320 0.1861205 0.9034392 0.9063763 0.1484375 0.4031186
+11 256 19 13 224 0 5 2 224 256 0.4620793 0.4540639 0.0020869 0.0817698 0.9525168 0.9615395 0.0683594 0.4771134
+ordinary 256 40 35 181 0 0 0 181 256 0.4112950 0.4040232 0.0009213 0.1837605 0.9035772 0.9108198 0.1464844 0.2972374
+Same−Cross both                                 0.164062 [0.126953, 0.203125] n=256
+  positive zero negative 74 176 6
+Same−Cross acc                                  0.048027 [0.035126, 0.061327] n=256
+Same−Cross acc1                                 0.052458 [0.038598, 0.066795] n=256
+Same−Cross strict                               0.101059 [0.077556, 0.125387] n=256
+Same−Cross wrongstrict                          0.000573 [0.000051, 0.001326] n=256
+Same−Cross tie                                  -0.101632 [-0.125919, -0.078118] n=256
+Same−Cross useful                               0.164062 [0.126953, 0.203125] n=256
+Same−Cross same_both                            0.007812 [-0.001953, 0.019531] n=256
+Same−Cross overlap2                             0.065876 [0.056142, 0.075687] n=256
+signed effect where forecast nonzero            0.548387 [0.475806, 0.620968] n=62
+  positive zero negative 55 7 0
+marked, signed gain in strict correct           0.336489 [0.292107, 0.381712] n=62
+marked, signed first-index accuracy gain        0.161707 [0.132629, 0.190956] n=62
+ Same−Cross nonconflict                         0.113514 [0.075676, 0.151351] n=185
+ Same−Cross all conflicts                       0.295775 [0.204225, 0.387324] n=71
+ Same−Cross aligned conflicts                   0.000000 [-0.048387, 0.048387] n=31
+ Same−Cross opposing conflicts                  0.525000 [0.412500, 0.637500] n=40
+ Same−Cross expected Same wins                  0.570175 [0.500000, 0.640351] n=57
+ Same−Cross expected Cross wins                 -0.300000 [-0.500000, -0.100000] n=5
+ Same−Cross no predicted difference             0.056701 [0.028351, 0.085052] n=194
+aligned−opposed gain for Cross 0.525 [0.4        0.65018546]
+Same both by assignments, Cross, untouched [0.82421875 0.66796875 0.703125   0.875      0.70703125]
+pulse distribution at 32768
+name n sole0 sole1 both alltie common-input-both opposite-input-sole useful both-hidden-active strict0 strict1 wrongstrict tie acc0 acc1 coactive-first coactive-last
+00 256 0 0 256 0 0 0 256 256 0.4990167 0.4989950 0.0019817 0.0000066 0.9980151 0.9980149 0.0000000 0.4320999
+01 256 40 43 173 0 0 0 173 256 0.3956246 0.3997950 0.0007409 0.2038394 0.8994406 0.8952381 0.1621094 0.2748568
+10 256 39 36 181 0 0 0 181 256 0.4094259 0.4049625 0.0017965 0.1838151 0.9040779 0.9085139 0.1464844 0.2681324
+11 256 2 2 252 0 0 1 252 256 0.4945987 0.4950776 0.0015165 0.0088072 0.9940810 0.9940788 0.0058594 0.4402487
+ordinary 256 40 35 181 0 0 0 181 256 0.4112433 0.4039785 0.0007670 0.1840112 0.9036251 0.9108297 0.1464844 0.2013470
+Same−Cross both                                 0.300781 [0.253906, 0.347656] n=256
+  positive zero negative 111 144 1
+Same−Cross acc                                  0.094289 [0.076752, 0.112379] n=256
+Same−Cross acc1                                 0.094171 [0.076643, 0.112133] n=256
+Same−Cross strict                               0.188940 [0.159519, 0.218323] n=256
+Same−Cross wrongstrict                          0.000480 [0.000185, 0.001013] n=256
+Same−Cross tie                                  -0.189420 [-0.218840, -0.159966] n=256
+Same−Cross useful                               0.300781 [0.253906, 0.347656] n=256
+Same−Cross same_both                            0.000000 [0.000000, 0.000000] n=256
+Same−Cross overlap2                             0.164680 [0.157895, 0.171436] n=256
+signed effect where forecast nonzero            0.612903 [0.516129, 0.709677] n=62
+  positive zero negative 55 4 3
+marked, signed gain in strict correct           0.384409 [0.323309, 0.444781] n=62
+marked, signed first-index accuracy gain        0.186090 [0.143002, 0.228466] n=62
+ Same−Cross nonconflict                         0.297297 [0.243243, 0.354054] n=185
+ Same−Cross all conflicts                       0.309859 [0.225352, 0.401408] n=71
+ Same−Cross aligned conflicts                   0.016129 [0.000000, 0.048387] n=31
+ Same−Cross opposing conflicts                  0.537500 [0.425000, 0.650000] n=40
+ Same−Cross expected Same wins                  0.692982 [0.622807, 0.763158] n=57
+ Same−Cross expected Cross wins                 0.300000 [0.100000, 0.500000] n=5
+ Same−Cross no predicted difference             0.185567 [0.139175, 0.234536] n=194
+aligned−opposed gain for Cross 0.5213709677419355 [0.39689527 0.64242424]
+Same both by assignments, Cross, untouched [1.         0.67578125 0.70703125 0.984375   0.70703125]
+Same vs Cross held input unit first arm by second, strict0/tie/strict1
+ [[0.40028519 0.09660148 0.00068186]
+ [0.00195766 0.00122043 0.0012288 ]
+ [0.00093161 0.09600535 0.40108762]]
+different hard answers                          0.098848 [0.081069, 0.117107] n=256
+opposite strict answers                         0.001613469 [0.000369318, 0.003849311] n=256
+strict share of changed answers                 0.016323 [0.003548, 0.040876] n=256
+accuracy gain from strictly opposite / first tied / second tied -0.00020958 -0.00122322 0.09572165
+Same vs Cross held readout unit first arm by second, strict0/tie/strict1
+ [[4.01954059e-01 9.53842788e-02 2.30187514e-04]
+ [9.84068037e-04 3.17793889e-03 2.44888207e-04]
+ [2.36331972e-04 9.52650468e-02 4.02523200e-01]]
+different hard answers                          0.095976 [0.078425, 0.114074] n=256
+opposite strict answers                         0.000466519 [0.000412567, 0.000523571] n=256
+strict share of changed answers                 0.004861 [0.003803, 0.006334] n=256
+accuracy gain from strictly opposite / first tied / second tied 4.831e-05 -0.00024486 0.09448539
+same support across independent futures 0.9814453125 32768 lost/gained 0 76
+polar true and estimated accuracy/strict gains, hard and three-way agreement, flips, flagged, overlap, correct-direction overlap [0.04724097 0.09873243 0.03162128 0.0661408  0.98081204 0.96606542
+ 0.0822243  0.07964421 0.06362483 0.06321042]
+polar hard agreement                            0.980812 [0.978361, 0.983087] n=1024
+polar exact signed agreement                    0.966065 [0.961941, 0.969952] n=1024
+polar accuracy gain bias                        -0.015620 [-0.020357, -0.011058] n=1024
+polar strict gain bias                          -0.032592 [-0.040469, -0.024853] n=1024
+polar changed F1                                0.786130 [0.753014, 0.815622] n=1024
+polar changed recall                            0.773796 [0.729380, 0.816332] n=1024
+polar changed precision                         0.798863 [0.765121, 0.829155] n=1024
+predicted support template true and estimated accuracy/strict gains, hard and three-way agreement, flips, flagged, overlap, correct-direction overlap [0.04724097 0.09873243 0.03265381 0.06713867 0.9836256  0.96923158
+ 0.0822243  0.07281494 0.06211728 0.06186429]
+predicted support template hard agreement       0.983626 [0.981096, 0.985987] n=1024
+predicted support template exact signed agreement 0.969232 [0.965046, 0.973179] n=1024
+predicted support template accuracy gain bias   -0.014587 [-0.019446, -0.009926] n=1024
+predicted support template strict gain bias     -0.031594 [-0.039551, -0.023808] n=1024
+predicted support template changed F1           0.801310 [0.767424, 0.832051] n=1024
+predicted support template changed recall       0.755461 [0.710062, 0.798904] n=1024
+predicted support template changed precision    0.853084 [0.817561, 0.885533] n=1024
+actual unforced true and estimated accuracy/strict gains, hard and three-way agreement, flips, flagged, overlap, correct-direction overlap [0.04724097 0.09873243 0.         0.         0.93621382 0.87497588
+ 0.0822243  0.         0.         0.        ]
+actual unforced hard agreement                  0.936214 [0.930087, 0.942269] n=1024
+actual unforced exact signed agreement          0.874976 [0.864930, 0.884793] n=1024
+actual unforced accuracy gain bias              -0.047241 [-0.053727, -0.040952] n=1024
+actual unforced strict gain bias                -0.098732 [-0.110042, -0.087744] n=1024
+polar vs template hard agreement                -0.002814 [-0.003250, -0.002314] n=1024
+polar vs template signed agreement              -0.003166 [-0.003649, -0.002626] n=1024
+polar vs unforced hard agreement                0.044598 [0.038924, 0.050425] n=1024
+P2 marked controls, signed comparisons n 160
+both signed both                                0.506250 [0.462500, 0.550000] n=160
+both signed useful                              0.506250 [0.462500, 0.550000] n=160
+both signed same_both                           0.025000 [0.009375, 0.043750] n=160
+both signed both_active                         0.000000 [0.000000, 0.000000] n=160
+both signed strict                              0.306817 [0.278856, 0.335020] n=160
+both signed wrongstrict                         0.005604 [0.002343, 0.009595] n=160
+both signed tie                                 -0.312421 [-0.340990, -0.284156] n=160
+both signed acc                                 0.150691 [0.131551, 0.170171] n=160
+both signed acc1                                0.150522 [0.132023, 0.168991] n=160
+both held input, raw (no sign) first arm by second, strict0/tie/strict1
+ [[0.29712765 0.14858197 0.00138813]
+ [0.01465233 0.07593195 0.01456954]
+ [0.0021801  0.15468862 0.29087973]]
+different hard answers                          0.172826 [0.152546, 0.193150] n=160
+opposite strict answers                         0.003568227 [0.001141190, 0.006767508] n=160
+strict share of changed answers                 0.020646 [0.006487, 0.038653] n=160
+accuracy gain from strictly opposite / first tied / second tied -0.00312706 -0.01450876 0.15268154
+m signed both                                   0.000000 [-0.015625, 0.018750] n=160
+m signed useful                                 0.000000 [-0.015625, 0.018750] n=160
+m signed same_both                              0.000000 [0.000000, 0.000000] n=160
+m signed both_active                            0.000000 [0.000000, 0.000000] n=160
+m signed strict                                 -0.000019 [-0.010124, 0.011397] n=160
+m signed wrongstrict                            -0.000014 [-0.000048, 0.000020] n=160
+m signed tie                                    0.000033 [-0.011370, 0.010161] n=160
+m signed acc                                    0.000062 [-0.006157, 0.006396] n=160
+m signed acc1                                   -0.000066 [-0.006369, 0.006221] n=160
+m held input, raw (no sign) first arm by second, strict0/tie/strict1
+ [[3.78582960e-01 1.08030998e-02 1.83145978e-05]
+ [1.16793688e-02 2.07299516e-01 1.05245331e-02]
+ [1.51596279e-05 7.41669741e-03 3.73660350e-01]]
+different hard answers                          0.017975 [0.008173, 0.029846] n=160
+opposite strict answers                         0.000033474 [0.000013809, 0.000060870] n=160
+strict share of changed answers                 0.001862 [0.000847, 0.003652] n=160
+accuracy gain from strictly opposite / first tied / second tied 3.75e-06 -0.01045407 0.00735784
+v signed both                                   0.506250 [0.462500, 0.550000] n=160
+v signed useful                                 0.506250 [0.462500, 0.550000] n=160
+v signed same_both                              0.015625 [0.000000, 0.031250] n=160
+v signed both_active                            0.000000 [0.000000, 0.000000] n=160
+v signed strict                                 0.306227 [0.278013, 0.334792] n=160
+v signed wrongstrict                            0.004738 [0.001436, 0.008671] n=160
+v signed tie                                    -0.310966 [-0.339785, -0.282603] n=160
+v signed acc                                    0.151098 [0.131984, 0.170422] n=160
+v signed acc1                                   0.150391 [0.131744, 0.169298] n=160
+v held input, raw (no sign) first arm by second, strict0/tie/strict1
+ [[0.29640199 0.14713301 0.00179747]
+ [0.01545287 0.07808001 0.01806126]
+ [0.00280919 0.15343754 0.28682666]]
+different hard answers                          0.176105 [0.156477, 0.195695] n=160
+opposite strict answers                         0.004606664 [0.001845878, 0.007993610] n=160
+strict share of changed answers                 0.026159 [0.010583, 0.045129] n=160
+accuracy gain from strictly opposite / first tied / second tied -0.0033874 -0.0179883 0.15296743
+square signed both                              0.496875 [0.450000, 0.543750] n=160
+square signed useful                            0.496875 [0.450000, 0.543750] n=160
+square signed same_both                         0.018750 [0.003125, 0.037500] n=160
+square signed both_active                       0.000000 [0.000000, 0.000000] n=160
+square signed strict                            0.302602 [0.273944, 0.331574] n=160
+square signed wrongstrict                       0.004819 [0.001245, 0.008888] n=160
+square signed tie                               -0.307422 [-0.336655, -0.278418] n=160
+square signed acc                               0.147141 [0.127738, 0.166811] n=160
+square signed acc1                              0.150642 [0.131608, 0.169766] n=160
+square held input, raw (no sign) first arm by second, strict0/tie/strict1
+ [[0.29622445 0.14977597 0.00297164]
+ [0.01580931 0.07790935 0.0157817 ]
+ [0.00222413 0.15074283 0.28856061]]
+different hard answers                          0.171720 [0.151720, 0.192007] n=160
+opposite strict answers                         0.005195776 [0.002361464, 0.008766413] n=160
+strict share of changed answers                 0.030257 [0.013521, 0.049518] n=160
+accuracy gain from strictly opposite / first tied / second tied -0.00472568 -0.0157043 0.1503077
+empirical LOO, supplied pulse signs False polar MSE 0.043212890625
+1-NN MSE 0.1181640625
+paired MSE gain polar vs 1-NN                   0.074951 [0.059082, 0.091309] n=1024
+8-NN MSE 0.06830596923828125
+paired MSE gain polar vs 8-NN                   0.025093 [0.015476, 0.034821] n=1024
+32-NN MSE 0.0675356388092041
+paired MSE gain polar vs 32-NN                  0.024323 [0.015487, 0.033269] n=1024
+64-NN MSE 0.07102811336517334
+paired MSE gain polar vs 64-NN                  0.027815 [0.018976, 0.036956] n=1024
+quadratic ridge 1.0 MSE 0.05824421724810081
+paired MSE gain polar vs quadratic ridge 1.0    0.015031 [0.006054, 0.024046] n=1024
+quadratic ridge 100.0 MSE 0.05729106929816677
+paired MSE gain polar vs quadratic ridge 100.0  0.014078 [0.005249, 0.022995] n=1024
+empirical LOO, supplied pulse signs True polar MSE 0.043212890625
+1-NN MSE 0.1162109375
+paired MSE gain polar vs 1-NN                   0.072998 [0.059082, 0.087646] n=1024
+8-NN MSE 0.07449722290039062
+paired MSE gain polar vs 8-NN                   0.031284 [0.021809, 0.040985] n=1024
+32-NN MSE 0.07181024551391602
+paired MSE gain polar vs 32-NN                  0.028597 [0.019359, 0.038040] n=1024
+64-NN MSE 0.07346475124359131
+paired MSE gain polar vs 64-NN                  0.030252 [0.021144, 0.039498] n=1024
+quadratic ridge 1.0 MSE 0.05961667013718138
+paired MSE gain polar vs quadratic ridge 1.0    0.016404 [0.007385, 0.025458] n=1024
+quadratic ridge 100.0 MSE 0.058218141856338806
+paired MSE gain polar vs quadratic ridge 100.0  0.015005 [0.006141, 0.024007] n=1024
+
+Post-score diagnostics
+
+independent frozen trajectory discrepancy 1940031 4.996003610813204e-16
+independent frozen trajectory discrepancy 1949281 3.885780586188048e-16
+independent frozen trajectory discrepancy 1957898 4.440892098500626e-16
+exploratory short trajectories repeat exactly
+exploratory short replay 384 (384, 2, 48, 4, 2) 2312fab51f37e8e81488dd78a1f2e888895a94c39c03191d785ad4533a9799b9
+frozen complements maximum midpoint error 8.326672684688674e-16
+frozen second, episode randomization two-sided p, 10000 draws [0.00109989 0.00689931]
+A 2 moving and frozen gap, frozen target, moving Event power, MC SE across replicas [5.17792604e-05 8.05841465e-05] 0 0.001952853184379517 [2.11124762e-05 2.42539256e-05]
+moving gap / moving Event power                 0.026515 [0.003652, 0.050770] n=384
+A 4 moving and frozen gap, frozen target, moving Event power, MC SE across replicas [3.82110902e-06 7.03350541e-06] 5.378533872182698e-07 1.8169829249213444e-05 [1.77192610e-06 2.08217798e-06]
+moving gap / moving Event power                 0.210300 [0.052356, 0.420558] n=384
+moving gap / frozen law                         7.104369 [1.750221, 15.198487] n=384
+matched frozen gap / law                        13.076994 [4.103030, 21.439603] n=384
+moving gap with frozen control / law            -4.972625 [-14.923951, 6.507601] n=384
+C 2 moving and frozen gap, frozen target, moving Event power, MC SE across replicas [4.08851878e-05 1.04333506e-04] 0 0.0037153926230972267 [3.47360268e-05 3.90973771e-05]
+moving gap / moving Event power                 0.011004 [-0.007089, 0.029621] n=384
+C 4 moving and frozen gap, frozen target, moving Event power, MC SE across replicas [3.83618696e-06 1.46106065e-05] 1.4021771071911776e-06 4.6156711074453323e-05 [3.26124457e-06 4.52666825e-06]
+moving gap / moving Event power                 0.083112 [-0.020897, 0.236311] n=384
+moving gap / frozen law                         2.735879 [-0.708811, 7.940044] n=384
+matched frozen gap / law                        10.419944 [3.311208, 16.955084] n=384
+moving gap with frozen control / law            -6.684065 [-14.097445, 1.688208] n=384
+numerical step replay exact
+exploratory resolution n, hash and observed Delta 128 67f7b2f8fe4b00395c418bd1c9b0df606b31caf672f9a49bcb786533a4a0d8cb 0.16015625
+every step mean forecast, per-assignment accuracy, MSE 0.05859375 0.9375 0.0625
+forecast bias every step                        -0.101562 [-0.144531, -0.062500] n=128
+MSE gain vs every 4 every step                  -0.017578 [-0.033203, -0.003906] n=128
+every 4 mean forecast, per-assignment accuracy, MSE 0.109375 0.955078125 0.044921875
+forecast bias every 4                           -0.050781 [-0.089844, -0.015625] n=128
+MSE gain vs every 4 every 4                     0.000000 [0.000000, 0.000000] n=128
+every 8 mean forecast, per-assignment accuracy, MSE 0.12109375 0.9140625 0.06640625
+forecast bias every 8                           -0.039062 [-0.085938, 0.003906] n=128
+MSE gain vs every 4 every 8                     -0.021484 [-0.046875, 0.001953] n=128
+every 8 placeholder signs mean forecast, per-assignment accuracy, MSE 0.13671875 0.91796875 0.0625
+forecast bias every 8 placeholder signs         -0.023438 [-0.066406, 0.019531] n=128
+MSE gain vs every 4 every 8 placeholder signs   -0.017578 [-0.042969, 0.005859] n=128
+change of signs, same block 8                   0.015625 [-0.015625, 0.046875] n=128
+change of block 4 to 8, same signs              0.011719 [-0.027344, 0.050781] n=128
+change of block 4 to 1, same signs              -0.050781 [-0.082031, -0.023438] n=128
+initial conflicts all cells, starts 997 753
+input only input first, output first, simultaneous, neither by 4096 153 842 0 2
+output only input first, output first, simultaneous, neither by 4096 658 336 0 3
+both input first, output first, simultaneous, neither by 4096 292 561 0 144
+neither input first, output first, simultaneous, neither by 4096 336 652 0 9
+pulse strict both by assignment and ordinary 1024 [494. 556. 569. 498. 649.]
+1024 Same vs ordinary                           -0.149414 [-0.173340, -0.125488] n=1024
+1024 Cross vs ordinary                          -0.084473 [-0.107910, -0.060547] n=1024
+pulse strict both by assignment and ordinary 2048 [665. 660. 658. 668. 701.]
+2048 Same vs ordinary                           -0.033691 [-0.054199, -0.013184] n=1024
+2048 Cross vs ordinary                          -0.041016 [-0.062012, -0.019531] n=1024
+pulse strict both by assignment and ordinary 8192 [739. 698. 718. 736. 710.]
+8192 Same vs ordinary                           0.026855 [0.007324, 0.046387] n=1024
+8192 Cross vs ordinary                          -0.001953 [-0.021973, 0.019043] n=1024
+pulse strict both by assignment and ordinary 16384 [855. 698. 718. 886. 722.]
+16384 Same vs ordinary                          0.145020 [0.123047, 0.166992] n=1024
+16384 Cross vs ordinary                         -0.013672 [-0.033691, 0.006836] n=1024
+alternate strict both by assignment and ordinary 1024 [128. 138. 145. 124. 166.]
+1024 Same vs ordinary                           -0.156250 [-0.205078, -0.109375] n=256
+1024 Cross vs ordinary                          -0.095703 [-0.148438, -0.042969] n=256
+alternate strict both by assignment and ordinary 2048 [175. 162. 167. 175. 177.]
+2048 Same vs ordinary                           -0.007812 [-0.046875, 0.031250] n=256
+2048 Cross vs ordinary                          -0.048828 [-0.097656, 0.000000] n=256
+alternate strict both by assignment and ordinary 8192 [187. 171. 180. 190. 177.]
+8192 Same vs ordinary                           0.044922 [0.007764, 0.083984] n=256
+8192 Cross vs ordinary                          -0.005859 [-0.050781, 0.041016] n=256
+alternate strict both by assignment and ordinary 16384 [211. 171. 180. 224. 181.]
+16384 Same vs ordinary                          0.142578 [0.097656, 0.189453] n=256
+16384 Cross vs ordinary                         -0.021484 [-0.066406, 0.023438] n=256
+alternate strict both by assignment and ordinary 32768 [256. 173. 181. 252. 181.]
+32768 Same vs ordinary                          0.285156 [0.230469, 0.341797] n=256
+32768 Cross vs ordinary                         -0.015625 [-0.058594, 0.027344] n=256
+frozen second exact zero null and sampling variance 4e9f3452079406c155f3f571c2ce67b66cce4c8f4845e95a380794609967aefc
+paired full batches n, mean, exact SE, z, empirical RMS / exact, standardized RMS (384, 48) [8.05841465e-05 1.04333506e-04] [2.34611596e-05 3.78808704e-05] [3.43478958 2.75425312] [1.01762275 1.01247477] [1.00540928 1.00540928]
+conditional Philox n, mean, exact SE, z, empirical RMS / exact, standardized RMS (384, 128) [-3.01780276e-07 -9.60412043e-08] [1.43669675e-05 2.31972009e-05] [-0.02100515 -0.00414021] [0.99283834 0.99672284] [1.00232572 1.00232572]
+three-row exhaustive masked interaction discrepancies [2.08166817e-17 2.53703308e-17 0.00000000e+00]
+Philox order 2 signed prediction and MC, sign-aligned ratio and MC SE by site [4.98543981e-08 1.85968947e-08] [4.96997858e-08 1.85215449e-08] [0.99689872 0.99594826] [0.00541445 0.0044859 ]
+Philox order 3 signed prediction and MC, sign-aligned ratio and MC SE by site [1.48213181e-11 7.77314457e-12] [1.52023270e-11 7.70091575e-12] [0.99478066 0.9907079 ] [0.01978952 0.01522931]

@@ -1,0 +1,1145 @@
+self-noise   dbe7d62fcfa24d5b   slot 4   mixed
+Base 2b1ed754fc651c57024c02f4c664cde9bcb7525c. Ledger plan #642 and follow-up specifications in history self-noise.
+Development only cb52511, e74303c and all prior results. See derivation.txt for the update rule and exact identities.
+
+Changing self-edge noise shifts when a second answer becomes possible
+
+In 384 sensitive starts the low, ordinary-variance resampled and high-noise
+numerators L/R/H allowed both classes to win strictly in 87/170/253 cases
+at update 16384. H−L +43.23 points, paired 95% interval [37.76,48.44].
+Of 182 differences, 174 were open on H only, 8 on L only. Accuracy with
+first-index ties rose 14.35 points, tie mass fell 26.76. First of four
+consecutive bilateral checks came 2204 updates earlier on average
+[1937,2472], counting misses as 16385. The average includes all starts, with
+unobserved openings censored.
+
+Each autonomous update uses its own weights, optimizer and fresh samples.
+On K, the dominant input unit's recurrent self-edge, vary only the amplitude
+of a centered fluctuation inside a fixed 1/64 angular band around the task
+boundary. L, R, H and F have the same expected gradient and the same expected
+Adam step at every common state, even conditional on the native batch.
+They feed the original g² into v. At update 8192 the resampled part accounted
+for 95.9% of the gradient variance and 93.5% of the fixed-gate curvature
+variance, averaged over starts. Varying only the v source (VH−VL) shifted
+bilateral support by 2.34 points [−2.08,6.77]. Varying both moments (BH−BL)
+gave 40.36 [34.90,45.83]. No particular retained trajectory is required.
+
+Variance is insufficient to describe the noise law. Reflecting R around L
+to obtain F preserves the first two conditional moments. F raised bilateral
+support by 11.46 points [5.99,16.93] while reducing sensitivity to tiny edits.
+R resamples the original K gradient with its exact marginal distribution at
+a fixed state but changes its dependence on other batch quantities. Native
+training N opened on 195 vs R's 170. The deterministic population mean M
+gave 77 vs 197 with matched-variance Gaussian noise G, close to N in
+aggregate. A matching aggregate is not an individual forecast.
+
+Controls and failures
+
+Applying L's rule to the opposite self-edge J gave 195 bilateral outcomes.
+Only 2/384 ever received a nonzero J correction. Stronger controls were
+± equal adaptive corrections on J (182/210), matched global step length
+(181) and the adjacent edge C (170). In 383 same-sign starts C received a
+proportional gradient sample by sample, yet its median local gate movement
+was only 1.32% of K's. Smoothing the weaker input gradient A gave 256,
+a large shift in the opposite direction. This does not isolate K as the
+unique timing lever. Halving the global rate gave 90, close to L, despite
+a different time course. The native rate and expected step are identical
+across L/R/H.
+
+W means that a +2^-48 edit on the weaker input at 8192 grew past 10^-9 in
+at least one weight. By 14080 counts were N 316, L 7, R 283, H 291. R−L
++71.88 points [67.19,76.56]. All 294 R hits through warmup occurred before
+a detected gate mismatch. H−R missed the registered >4-point threshold
+at 14080, giving +2.08 [−2.08,6.25], even though H had 274 hits to R's zero
+by 11264. Both ended at 294. Other P1 thresholds and P2 passed.
+
+A state-dependent rotation of the iid inputs preserves the marginal law of
+training in real arithmetic. Half alignment reduced W from 316 to 32 at
+14080, full alignment increased it to 378, contrary to the latter forecast.
+Bilateral counts were 195,199,197. Full alignment also induced W in every
+one of 96 already bilateral controls vs zero native, without losing either
+class. The half rotation and L gave similarly low early W, yet 199 vs 87
+bilateral. Amplification in a specified common-randomness coupling cannot
+by itself explain the distribution of ordinary opening times.
+
+Prospective forecasts
+
+At 8192 let j be the weaker input and Z=Rjj−2|a_j|−.10. Predict bilateral
+for Z>0, else keep the incumbent strict class. Native signed hits 325/384
+[80.99%,88.02%], vs always bilateral 195, input alone 264, Rjj alone 302.
+H and L diverged at 16384 in 88/129 with |Z|≤.30 vs 94/255 away, excess
+31.35 points [21.22,41.25]. The variance-scaled W clock cut mean absolute
+timing error to 1243 vs 2466 for 12711 and 2474 without scaling. Much of
+this comes from correctly predicting no L event by warmup. On R alone
+its error was 1248 vs 1247 for the constant. P3 passed its pooled and
+signed targets. The clock is a weak individual model.
+
+An exploratory clock ignoring the weights and just scaling 12711 by q^(-1/5)
+does better by 30 steps [17,43]. The timing gain is due to knowing the rule.
+
+After restoring ordinary training
+
+At 32768 the H−L difference shrank to 16.15 points [10.42,22.14].
+99/182 warmup differences retained both outcomes, 83 were now both
+bilateral and 47 new differences appeared. On the first 96 at 65536,
+H/L were bilateral in 74/58, 21/47 initial differences remained and 13
+new ones appeared. This is a finite-horizon persistence result.
+
+The comparison with native training reversed. At 16384 H led N by
+15.10 points. At 32768 N was bilateral in 328/384 vs H in 277/384,
+H−N −13.28 points [−18.23,−8.33]. All 253 H openings remained, with
+24 more vs 133 more on N. H−N at 65536 on the first 96 was −12.50
+points [−21.88,−3.13]. R also lagged N by 19.79 points at 32768. L
+and half rate were close at warmup, far apart at 32768 (215 vs 313).
+A and H went from 256 vs 253 to 341 vs 277. These extra contrasts are
+exploratory. Of 100 still closed on both H,N at warmup (postselected),
+50 opened only on N by 32768 and six only on H. Shared gradient noise
+and covariance with the squared-gradient source may matter. An early increase in opening does
+not guarantee a long-run benefit.
+
+Replication and nonnegative resampling
+
+On the first 112 sensitive starts, independent future batches gave
+L/R/H 27/52/76, a 43.75-point H−L difference [33.93,53.57]. The
+frozen signed prediction hit 92/112 vs always both 57. Native outcomes
+differed across streams for 30/112. The H,L disagreement enrichment
+near Z was 15.83 points [−3.42,35.03]. F−R was +9.82 [−.89,20.54].
+The same starting states isolate variability across future batches.
+
+H includes signed coefficients. Before this replication I specified a
+follow-up P+ with nonnegative coefficients matched to H's
+conditional first two moments. P+ opened on 69/112, exceeding R by
+15.18 points [4.46,25.89] and beating the exploratory 10-point target.
+P+−H −6.25 [−16.07,3.57]. See derivation.txt for the thinning rule.
+The secondary group size was fixed by measured CPU throughput.
+
+Next discriminator
+
+At q=1 the resampled K gradient R has the exact marginal law but R trails
+N by 76/384 at 32768. Feed that same draw to both K moments, then couple
+the draw separately to Rkj and a_j, comparing independent draws and all
+sites resampled together. Whole-batch conditional resampling at all sites
+preserves the native law. Test whether correlations with other sites or
+with K's own denominator restore the late openings on fresh starts.
+
+Scope and reproduction
+
+This is the two-input minimum task with ARC's bias-free M2,2. Fresh CPU
+Torch initializations 1410000..1442767, B=1024, FP64 az.tiny training,
+iid Gaussian PCG64(seed+3100000), AdamW β=.9,.999 ε=1e−8 decay=.001 and
+the 2^20 schedule. All main arms use common training batches per seed.
+A 24 by 64 step initialization forecast disagreed about ordinary vs
+detached support on 3981 of 32768 starts. In seed order trained the first
+2112 flagged starts to 8192 (1410008..1427758). D detaches the first
+input-weight use through 1536, then restores ordinary updates with all
+weights and moments intact. Sensitivity selection uses D at 8192 only.
+
+Strict winner sets are defined over all real inputs, signed when only
+one class can win. Integer comparisons and independent rational sectors
+agree on every warmup endpoint. Main D one-sided weak input .06<A<.55
+gave 394 starts. As registered use first 384. Controls first 96 each
+of 285 D lower, 745 higher and 688 D bilateral. U ordinary counterparts
+repeat the first 96 sensitive seeds without detachment. No exclusion
+for failed training, no all-tie prefixes. These conditional samples do
+not estimate prevalence under ordinary training.
+
+Auxiliary pool PCG64(seed+5100000). Separate future batches for replication
+from 8192 PCG64(seed+4100000), independent auxiliary +6100000, P+ thinning
++7100000. Primary reporting resamples starts, all edits and subsampled
+observations kept together. No multiple-testing adjustment. A zero-width
+bootstrap interval on a constant sample does not imply a population bound.
+A gap before a mask change means the first observed max weight difference
+over 1e−9 came strictly before any mismatched active training gate or label.
+Pre-gap comparisons include native data and contributing wedge draws
+(all 16 in L,H and the selected member in R). Timing is specific to this
+arithmetic and coupling. No claim of a permanent basin, full-horizon
+result, generalization to larger models or implementation invariance.
+
+The wedge rule computes about 256 extra scalar example contributions
+per 1024 inputs per step plus re-evaluating about 16 original contributions.
+It does not match the native computational cost. The clocks, labels and
+number of native examples are matched. Rotations preserve the single-run
+law under ideal iid Gaussians. The population controls use numerical
+quadrature. J's simulated correction was zero on 382/384 sensitive starts.
+The A control is a different site and a different gradient. Only the two
+transfer shams match the magnitude of the local adaptive change exactly.
+
+Run from project root with PYTHONPATH=. CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2
+OPENBLAS_NUM_THREADS=1 and the common science interpreter. Use
+"$SCIENCE" runs/dbe7d62fcfa24d5b/run.py for the tables, --replay for paired
+and isolated replays, --pilot for archived checks, --full for independent
+reconstruction including the full training. Pilot and full need the local
+pinned object e74303c. Full reproduction can be split with study.py and
+follow.py. Per-block SHA256 is of arrays in insertion order, native bytes.
+Array fields and order are defined in experiment.py, pack.py and follow.py.
+
+Checks and exceptions
+
+The first replay checker seeded Torch inside the pool and failed its first
+forecast assertion. The primary design initializes all starts serially
+before entering the pool. Applied the same order to replay. A separate
+serial regeneration matched all 768 starts and initial forecast pairs
+exactly. This changed no training outcomes. A report-only comprehension
+syntax error was caught by compilation before scoring. Empty groups on
+development data initially generated mean/percentile warnings. Reports
+now skip the undefined comparison. M,G bypass explicit wedge sums, so
+their outside-wedge diagnostics are shown as missing. No outcome-based
+exclusion in the primary, replication or long series. Additional replay
+indices selected for observed differences are verification only.
+
+The CPU charge includes compiled kernels, pilots, failed replay, all fresh
+prefixes, updates, verification and scoring. CPU seconds count both worker
+threads. GNU time captures each command and its children. Reserve an
+additional allowance for shell, Git and ledger overhead. No CUDA, maximum
+two numerical workers. Process memory is below 4 GiB. Some tools also
+report elapsed time, which includes competition with other slots.
+
+Metered CPU 3883.50 s, summed command wall 2056.44 s, peak 787588 KiB.
+Charged with 15 s allowance 3898.50 CPU s (64.98 CPU min).
+GNU time. User CPU, system CPU, elapsed seconds, peak KiB, exit, operation
+0.09 0.01 0.11 43300 0 dev-inspect
+0.16 0.04 0.20 77276 0 predictor-dev
+0.04 0.01 0.06 31688 0 dev-r
+0.13 0.04 0.18 77460 0 C-check
+3.36 0.31 3.70 698152 0 first-smoke
+9.34 0.35 6.01 746788 0 validation
+50.07 0.45 26.56 763180 0 pilot
+16.89 0.25 11.30 709964 0 prefix-first
+18.13 0.33 10.50 746656 0 bend-check
+414.91 0.50 210.68 703816 0 screen
+1.11 0.23 1.37 691116 0 panel
+41.07 0.51 22.61 694268 0 main-first
+823.55 2.84 423.56 694940 0 main-sensitive
+35.11 0.48 30.54 760316 0 pipeline
+776.66 2.57 400.85 694652 0 main-controls
+2.10 0.35 2.31 706808 0 local-check
+15.11 0.34 15.51 696704 0 pack-main
+1.68 0.21 1.91 740912 0 score-primary
+84.00 0.29 43.95 704644 0 recovery-first
+494.21 0.52 254.90 738120 0 recovery-128
+0.04 0.01 0.05 31912 0 interim-long
+617.65 0.48 321.63 737788 0 recovery-rest
+3.87 0.23 4.12 689188 0 pack-restore
+2.47 0.24 2.73 744064 0 score-restore
+7.94 0.52 6.14 730380 0 plus-first
+238.07 0.94 124.89 694408 0 alt96
+43.90 0.52 23.83 694576 0 alt112
+31.27 0.85 18.69 750492 0 plus112
+2.73 0.22 2.97 688864 0 pack-alt
+2.92 0.27 3.21 749252 0 report-final
+Command exited with non-zero status 1
+2.00 0.37 2.40 700076 1 replay
+0.91 0.20 1.13 691616 0 serial-seed
+94.20 0.48 50.63 787588 0 replay-fixed
+2.69 0.26 2.97 746136 0 entry
+25.28 0.36 20.95 781116 0 pilot-final
+0.06 0.01 0.07 32204 0 chart
+2.92 0.27 3.22 746252 0 recount
+Python 3.12.16
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+model name	: AMD Ryzen 7 7800X3D 8-Core Processor
+CPU FP64 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES empty
+Development checks on pinned e74303c (final pilot)
+Development signed hits, Z 3A D+r A r D 193 [166 167 166 135 153 140]
+Development native vs four twins, near and away 39 56 19 137
+Archived development [980018 980061 980168 980173] torch gradient err 7.979727989493313e-17 max per-field error vs independent calculation [w,m,v]
+all except M,G [1.77635684e-15 1.45716772e-16 8.67361738e-19] M,G [[3.19700932e-11 1.59494965e-10 0.00000000e+00]
+ [3.06928927e-11 1.68464361e-10 0.00000000e+00]]
+CPU per suffix including checks so far 2.217594177
+Exact archived N endpoints 4 norm error, unmatched [1.19079332e-14 0.00000000e+00]
+Development count by variant W<=14080, W<=16384, bilateral, W precedes any mask/label mismatch up to W
+N 3 3 2 3
+L 0 0 1 0
+R 3 3 1 3
+H 2 2 3 2
+F 1 2 3 -
+M 0 1 1 -
+G 4 4 1 -
+J 3 3 2 -
+C 4 4 2 -
+A 2 2 2 -
+plus 3 3 2 -
+minus 2 2 2 -
+norm 1 2 2 -
+half 0 4 1 -
+VL 4 4 2 -
+BL 0 0 2 -
+VH 1 2 2 -
+BH 2 2 2 -
+turn 4 4 2 4
+bend 1 3 2 3
+Quadrature 168 reference low vs high abs max [1.20872219e-09 1.42961198e-09] table vs high abs and /(1+abs true) max [1.59494965e-09 4.82714171e-07 1.58798373e-09 3.22089692e-08]
+Tested dyadics vs independent sectors (4, 20)
+Smoke replay digest eaa94d433410e441b86bc103fba60dc0d22854e41e516749a1d0eb48ad3468c4
+Exact support matches all rational-sector unperturbed endpoints 80
+Exact support matches all rational-sector twin endpoints 80
+N covariance diagnostics. Max fraction error vs 18,52 on first 4 starts [5.34607318e-08 4.44722478e-08 3.44765597e-08 4.55848143e-08
+ 2.96018876e-10 1.54727531e-09 1.10925861e-07 3.21885307e-09]
+Max first two vs denser [3.80594160e-07 4.22214085e-08]
+Native and twin endpoint dyadics 160 probe checks 480 norm max, unmatched [1.19079332e-14 0.00000000e+00] exact perturbations 4 zero 0 dose min,max 3.552713678800501e-15 3.552713678800501e-15
+Development pipeline including stock through 65536 and report functions 696 lines
+SHA256 of full dev suffix df1c869989f7b8caa4f1be4fce193b8e79a767e49358a8b8e9951715e3eb54ad
+Frozen prefixes
+prefix range [1410008 1427758] counts (tie,sens,lo,hi,bi) [  0 394 285 745 688]
+sensitive 384 expect both by Z,3A,D+r,A,r,D [188 163 224 239 243 223] near 129 median predicted W L,R,H [16385.         12585.72300158  9538.19442751]
+low 96 expect both by Z,3A,D+r,A,r,D [64 65 70 96 56 96] near 22 median predicted W L,R,H [16385.         12461.07056459  9443.7255456 ]
+high 96 expect both by Z,3A,D+r,A,r,D [ 0  0  0  0 10  1] near 0 median predicted W L,R,H [16385.         13071.96932882  9906.70023431]
+bilateral 96 expect both by Z,3A,D+r,A,r,D [96 96 96 96 96 96] near 0 median predicted W L,R,H [16385.         15235.8632378  11546.62515731]
+ordinary 96 expect both by Z,3A,D+r,A,r,D [93 93 93 94 93 94] near 0 median predicted W L,R,H [16385.         14921.78051946 11308.59496759]
+panel.npz 768 5b5d4d760a9b63d247f1a63d3e65f89aea899fc1b622b513c8eb25a491445391
+Trained 48 blocks. SHA256 newline-delimited main array digests
+d473195436aba691f1a2d035fd0241103ba953597fe20cafa17ffc43e54e852b
+Packing validation
+Exact support matches all rational-sector unperturbed endpoints 15360
+Exact support matches all rational-sector twin endpoints 15360
+N covariance diagnostics. Max fraction error vs 18,52 on first 8 starts [5.38653991e-08 4.66513894e-08 3.51547287e-08 4.64656228e-08
+ 3.00527381e-10 1.95160854e-09 1.10613643e-07 3.21908711e-09]
+Max first two vs denser [3.88690099e-07 4.33259247e-08]
+evidence.npz array SHA256 ada02373e64526e21097482aae49aec6701fb24b26886a2b1d4a7acae895ba28 file SHA256 f0d8fb113d112b1ce5db916c59bd2e93f93f729d3fc3ff5378ac8858fe92bdad
+Exact support matches all rational-sector unperturbed endpoints 2240
+Exact support matches all rational-sector twin endpoints 2240
+alternate.npz array SHA256 821aecf0719902c31aa4334303621a420a7388854c6c83bae5086570871678a4 file SHA256 b2e5cd33222401275abe063856e964455e331680fb9ed45aebc8cdd8c0b65ca9
+Restored exact support vs rational sectors at end 7680
+Restored exact support vs rational sectors at more 1152
+restored.npz array SHA256 c9c6543b06faa39cc63cfa45ac9d2963cd3be632f0ba317805ee6c1e692be55c file SHA256 fce62664fcbbe58b00816424a0a7d01a803cb81e2c8c04d9af064f470e7b8741
+Nonnegative follow-up
+P+ first update vs independent NumPy max discrepancy on eight states 1.7763568394002505e-15
+positive-0000.npz 16 6a8caaeb214084fc2fc2edf46c203c4d37b652983cab8a021892504bdaf579eb CPU 4.74
+P+ first two paths replayed exactly.
+P+ first update vs independent NumPy max discrepancy on eight states 1.7763568394002505e-15
+positive-0016.npz 16 ff6ce77bbaffa29dc5da2e0b15a03a19494d37770055163b688b214308277e5b CPU 4.83
+positive-0032.npz 16 ed31cd4d9b17948b4b15e72a9eda51b487feb4c7ff5783fac507380d726e0e6d CPU 4.77
+positive-0048.npz 16 b92b9ec45af988c76fe65e4d05783d9dadbfa737014d8eb437aff926d394ea06 CPU 4.59
+positive-0064.npz 16 ae88cecb65ec5a86ba6ac3ef764c5648273c8d3336ead7a4b4cc969af1b665f7 CPU 4.55
+positive-0080.npz 16 ac5b6729b87fd0f9e56a07cf5f9dc2e83392e7414ae24a1881843107948da826 CPU 4.66
+positive-0096.npz 16 b51ac9f039dd4b31a55dacd81468f0cba874ecc5deecb07faea45392193d0917 CPU 4.76
+P+ first two paths replayed exactly.
+After serial initialization fix
+Regenerated all 768 starts and forecast pairs independently, exact.
+Fixed indices [0, 1, 17, 35, 129, 191, 320, 383, 384, 480, 576, 672] supplement outcome-selected [5, 7, 9]
+Serial initialization exact forecast disagreements 15
+bitwise primary replay index/seed, stock to, independent suffix 0 1410071 65536 True
+bitwise primary replay index/seed, stock to, independent suffix 1 1410207 65536 True
+bitwise primary replay index/seed, stock to, independent suffix 5 1410406 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 7 1410518 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 9 1410546 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 17 1410842 32768 True
+bitwise primary replay index/seed, stock to, independent suffix 35 1411760 32768 True
+bitwise primary replay index/seed, stock to, independent suffix 129 1416862 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 191 1419394 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 320 1424819 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 384 1410084 16384 False
+bitwise primary replay index/seed, stock to, independent suffix 383 1427380 32768 False
+bitwise primary replay index/seed, stock to, independent suffix 480 1410008 16384 False
+bitwise primary replay index/seed, stock to, independent suffix 576 1410009 16384 False
+bitwise primary replay index/seed, stock to, independent suffix 672 1410071 16384 False
+Independent single-rule execution exact L/R/H/bend 1410071
+Independent single-rule execution exact L/R/H/bend 1410207
+All replay fields exact across 15 starts
+Training source and array file hashes
+0a6486243cb8e5bd6028a1d0b839f32b3c70e02a3bf7363f1b9a6b8a57c46f0d  noise.cpp
+b85eadefec33830954f1b116defd4325c0f88b112f959a639840b7c38f9920e0  edge.hpp
+84ea5c961aacee8cec9a1b3f7d7e8bb757d88f97bc5c5162ae2f0b4693a9939f  experiment.py
+6b0e75b3926114ecc41819845a6785cc8eb9807c45e456771e8850794ea8ccd9  study.py
+88bc27b23dcaa8545a9ef6df82089f934a9614ff0be72630d6ffb8f79d54b2d5  positive.cpp
+7000b55114fbe4d2738d65cbed0aefdf037fbc979d0f1f100b4aec87b1eab125  positive.py
+b2e5cd33222401275abe063856e964455e331680fb9ed45aebc8cdd8c0b65ca9  alternate.npz
+f0d8fb113d112b1ce5db916c59bd2e93f93f729d3fc3ff5378ac8858fe92bdad  evidence.npz
+aa852fe36e10369b5208b025f54fbe68dc121f07b23a52bb387db58ef2c7a68b  positive.npz
+fce62664fcbbe58b00816424a0a7d01a803cb81e2c8c04d9af064f470e7b8741  restored.npz
+
+self-noise. Recount from saved arrays, exact dyadic labels, paired starts.
+W = first maximum absolute weight gap >1e−9 for +2^−48 weak input at 8192.
+All W times without hit are 16385. Mask and label scans N,L,R,H,turn,bend through W only.
+Intervals pointwise paired 95% percentile, 10000 bootstrap draws of starts PCG64 1450000.
+No multiplicity adjustment. Initial selection uses different 24-block forecasts. Seed strata overlap for ordinary.
+support convention +1 class 0 only, −1 class 1 only, 0 both, 2 all tie. Accuracy gives ties to class 0.
+Native and twin endpoint dyadics 30720 probe checks 92160 norm max, unmatched [2.01682792e-14 0.00000000e+00] exact perturbations 768 zero 0 dose min,max 3.552713678800501e-15 3.552713678800501e-15
+Frozen forecasts SHA256 5b5d4d760a9b63d247f1a63d3e65f89aea899fc1b622b513c8eb25a491445391
+8192 signed support sensitive [194, 190, 0, 0]
+
+ sensitive N 384 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 36 316 318 12963 315 279 269 318 99 90 195 0 52 0 325 0.3308 16385 0.30813 0.83933
+    L 0 0 7 50 16385 43 7 0 50 155 142 87 0 0 126 273 0.1809 16385 0.48107 0.75161
+    R 0 48 283 294 13042 292 276 197 294 110 104 170 0 48 97 290 0.3355 16385 0.34600 0.82166
+    H 274 289 291 294 10602 286 266 237 294 62 69 253 0 63 120 265 0.5623 13120 0.21345 0.89515
+    F 0 11 207 265 13920 259 224 152 - 85 85 214 0 30 111 284 0.4109 15488 0.27457 0.85841
+    M 0 1 52 179 16385 169 77 1 - 157 150 77 0 0 132 265 0.1646 16385 0.49671 0.74658
+    G 285 316 331 334 10753 334 310 260 - 103 84 197 0 74 106 275 0.3912 16385 0.30160 0.83706
+    J 0 36 316 318 12961 315 279 269 - 99 90 195 0 52 0 325 0.3308 16385 0.30813 0.83933
+    C 0 31 332 334 12889 333 308 286 - 114 100 170 0 52 85 322 0.2755 16385 0.34806 0.81542
+    A 0 43 276 276 13004 273 236 223 - 72 56 256 0 34 91 302 0.4740 14720 0.20523 0.88573
+ plus 0 32 318 319 12917 316 283 275 - 102 100 182 0 45 77 326 0.3115 16385 0.32932 0.83256
+minus 0 35 319 320 12895 317 281 270 - 94 80 210 0 44 73 322 0.3467 16192 0.28127 0.84909
+ norm 0 11 316 320 13219 318 281 267 - 109 94 181 0 50 74 321 0.3059 16385 0.33314 0.82482
+ half 0 0 2 315 15485 313 177 61 - 154 140 90 0 0 115 278 0.1138 16385 0.47484 0.75325
+   VL 9 240 348 348 12143 347 317 309 - 105 83 196 0 68 73 322 0.3278 16385 0.30515 0.83465
+   BL 0 0 6 166 16385 160 20 3 - 143 132 109 0 1 110 289 0.2003 16385 0.44644 0.77009
+   VH 0 0 208 292 14008 288 249 233 - 98 81 205 0 37 78 319 0.3349 16385 0.29462 0.84303
+   BH 166 251 271 272 11423 268 243 205 - 62 58 264 0 65 121 266 0.5601 13440 0.19315 0.89881
+ turn 49 286 378 384 11794 384 249 42 384 100 87 197 0 6 78 315 0.3339 16385 0.30270 0.83783
+ bend 0 0 32 270 15185 262 164 79 270 104 81 199 0 10 70 321 0.3263 16385 0.29599 0.83698
+8192 signed support low [51, 45, 0, 0]
+
+ low N 96 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 15 52 52 13180 51 37 37 52 3 4 89 0 7 0 67 0.7393 12544 0.04575 0.97806
+    L 0 0 9 26 16385 26 9 0 26 21 25 50 0 0 39 58 0.4233 15680 0.29187 0.85760
+    R 1 19 47 48 15416 47 39 26 48 9 7 80 0 5 15 66 0.6960 11648 0.10842 0.94242
+    H 46 46 47 48 15879 45 28 25 48 6 6 84 0 10 13 68 0.8415 9664 0.07882 0.95929
+    M 0 1 21 51 16264 44 20 0 - 31 31 34 0 0 55 50 0.3179 16385 0.40106 0.79796
+    G 60 62 66 68 10693 65 53 40 - 13 12 71 0 10 24 67 0.6594 11520 0.16334 0.91563
+ half 0 0 1 57 15789 56 30 22 - 18 26 52 0 4 39 72 0.3431 16385 0.29204 0.86920
+   BL 0 0 7 35 16385 32 6 0 - 20 28 48 0 0 41 52 0.4097 16385 0.31417 0.85497
+   BH 32 39 42 42 16385 38 29 26 - 6 8 82 0 5 11 70 0.8106 9728 0.08906 0.95691
+ turn 29 73 95 96 11625 96 86 4 96 6 7 83 0 1 10 65 0.6985 12800 0.08193 0.95733
+ bend 0 2 26 49 15354 47 24 9 49 3 7 86 0 1 11 70 0.7109 12992 0.06562 0.97407
+H−L bilateral                                0.35417  [   0.25000,    0.46875]
+R−L W through 14080                          0.39583  [   0.28125,    0.51042]
+H,L support disagreement                     0.41667  [   0.32292,    0.52083]
+8192 signed support high [50, 46, 0, 0]
+
+ high N 96 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 15 80 95 13109 94 92 25 95 50 46 0 0 1 0 96 0.0000 16385 0.62761 0.67827
+    L 0 0 3 24 16385 23 10 0 24 49 46 1 0 0 1 95 0.0009 16385 0.61894 0.68451
+    R 0 3 59 94 13698 93 86 18 94 49 46 1 0 1 1 95 0.0028 16385 0.62085 0.68355
+    H 58 73 86 93 11096 93 89 41 93 49 46 1 0 1 1 95 0.0104 16385 0.62387 0.68286
+    M 0 1 30 82 14955 82 54 0 - 50 46 0 0 0 0 96 0.0000 16385 0.62547 0.67935
+    G 15 30 80 94 13058 94 90 22 - 50 46 0 0 2 0 96 0.0000 16385 0.62657 0.67883
+ half 0 0 0 42 16385 34 12 2 - 50 46 0 0 0 0 96 0.0000 16385 0.62597 0.67916
+   BL 0 1 2 28 16385 27 9 0 - 50 46 0 0 0 0 96 0.0000 16385 0.62578 0.67899
+   BH 11 46 87 95 12380 95 90 26 - 49 46 1 0 0 1 95 0.0104 16385 0.61853 0.68329
+ turn 72 91 96 96 10852 96 78 6 96 50 46 0 0 0 0 96 0.0000 16385 0.62777 0.67848
+ bend 0 0 3 57 16076 49 18 4 57 49 46 1 0 0 1 95 0.0013 16385 0.62135 0.68321
+H−L bilateral                                0.00000  [   0.00000,    0.00000]
+R−L W through 14080                          0.58333  [   0.47917,    0.67708]
+H,L support disagreement                     0.00000  [   0.00000,    0.00000]
+No disagreements. Exact one-sided 95% binomial upper bound 0.03072367683353283
+8192 signed support bilateral [0, 0, 96, 0]
+
+ bilateral N 96 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 0 0 0 16385 0 0 0 0 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99882
+    L 0 0 0 0 16385 0 0 0 0 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99907
+    R 0 0 0 0 16385 0 0 0 0 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99895
+    H 0 0 0 0 16385 0 0 0 0 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99863
+    M 0 0 0 0 16385 0 0 0 - 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99912
+    G 0 0 0 0 16385 0 0 0 - 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99891
+ half 0 0 0 0 16385 0 0 0 - 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99920
+   BL 0 0 0 0 16385 0 0 0 - 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99906
+   BH 0 0 0 0 16385 0 0 0 - 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99880
+ turn 96 96 96 96 8248 96 96 0 96 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99886
+ bend 1 1 1 1 16385 1 0 0 1 0 0 96 0 0 0 96 1.0000 8320 0.00000 0.99877
+H−L bilateral                                0.00000  [   0.00000,    0.00000]
+R−L W through 14080                          0.00000  [   0.00000,    0.00000]
+H,L support disagreement                     0.00000  [   0.00000,    0.00000]
+No disagreements. Exact one-sided 95% binomial upper bound 0.03072367683353283
+8192 signed support ordinary [0, 3, 93, 0]
+
+ ordinary N 96 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 1 3 3 16385 3 3 3 3 0 2 94 0 1 0 95 0.9725 8320 0.01308 0.99615
+    L 0 0 0 0 16385 0 0 0 0 0 3 93 0 0 1 96 0.9688 8320 0.01954 0.99525
+    R 0 0 3 3 16385 3 3 3 3 0 2 94 0 1 0 95 0.9719 8320 0.01319 0.99620
+    H 3 3 3 3 16385 3 3 3 3 0 2 94 0 1 2 95 0.9691 8320 0.01309 0.99599
+    M 0 0 0 2 16385 2 1 0 - 0 3 93 0 0 1 96 0.9688 8320 0.01954 0.99527
+    G 2 3 3 3 16385 3 3 2 - 0 2 94 0 1 2 95 0.9706 8320 0.01304 0.99629
+ half 0 0 0 3 16385 3 1 0 - 0 3 93 0 0 1 96 0.9688 8320 0.01953 0.99529
+   BL 0 0 0 1 16385 1 0 0 - 0 3 93 0 0 1 96 0.9688 8320 0.01954 0.99522
+   BH 3 3 3 3 16385 3 3 2 - 0 2 94 0 1 0 95 0.9757 8320 0.01307 0.99614
+ turn 93 93 96 96 8251 96 93 0 96 0 2 94 0 0 0 95 0.9691 8320 0.01409 0.99513
+ bend 0 0 0 3 16385 3 3 2 3 0 3 93 0 0 1 96 0.9688 8320 0.01975 0.99481
+H−L bilateral                                0.01042  [   0.00000,    0.03125]
+R−L W through 14080                          0.03125  [   0.00000,    0.07292]
+H,L support disagreement                     0.01042  [   0.00000,    0.03125]
+
+P1  W by 14080, probability differences
+R minus L                                    0.71875  [   0.67187,    0.76562]
+N minus L                                    0.80469  [   0.76302,    0.84375]
+H minus R                                    0.02083  [  -0.02083,    0.06250]
+J minus L                                    0.80469  [   0.76302,    0.84375]
+norm minus L                                 0.80469  [   0.76302,    0.84375]
+C minus L                                    0.84635  [   0.80729,    0.88281]
+A minus L                                    0.70052  [   0.65104,    0.74740]
+M minus L                                    0.11719  [   0.08073,    0.15365]
+G minus M                                    0.72656  [   0.67969,    0.77083]
+N minus M                                    0.68750  [   0.63802,    0.73698]
+N minus R                                    0.08594  [   0.04427,    0.12760]
+N minus norm                                 0.00000  [  -0.03646,    0.03906]
+N minus half                                 0.81771  [   0.77865,    0.85677]
+N minus turn                                -0.16146  [  -0.20312,   -0.12240]
+N minus bend                                 0.73958  [   0.69271,    0.78385]
+F minus R                                   -0.19792  [  -0.25000,   -0.14583]
+BL minus L                                  -0.00260  [  -0.02083,    0.01562]
+BH minus H                                  -0.05208  [  -0.09115,   -0.01302]
+VH minus VL                                 -0.36458  [  -0.41406,   -0.31510]
+BH minus BL                                  0.69010  [   0.64323,    0.73698]
+mean ± minus L                               0.81120  [   0.77344,    0.84635]
+N before masks/labels among W                1.00000  [   1.00000,    1.00000]
+at or before W through warmup, gate / aux / label N [0 0 0]
+L before masks/labels among W                1.00000  [   1.00000,    1.00000] valid 9994
+at or before W through warmup, gate / aux / label L [0 0 0]
+R before masks/labels among W                1.00000  [   1.00000,    1.00000]
+at or before W through warmup, gate / aux / label R [0 0 0]
+H before masks/labels among W                1.00000  [   1.00000,    1.00000]
+at or before W through warmup, gate / aux / label H [0 0 0]
+turn before masks/labels among W             1.00000  [   1.00000,    1.00000]
+at or before W through warmup, gate / aux / label turn [0 0 0]
+bend before masks/labels among W             1.00000  [   1.00000,    1.00000]
+at or before W through warmup, gate / aux / label bend [0 0 0]
+Perturbation effects and unperturbed openings
+N twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 52 266 0 110 181
+L twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 0 50 0 14 85
+R twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 48 246 0 72 163
+H twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 63 231 0 151 248
+F twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 30 235 0 77 201
+M twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 0 179 0 11 75
+G twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 74 260 0 140 190
+J twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 52 266 0 110 181
+half twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 0 315 0 24 84
+BL twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 1 165 0 20 106
+BH twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 65 207 0 143 256
+turn twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 6 378 0 173 183
+bend twin differs, W by warmup and no twin change, no W and twin change, W before first 4 of actual openers 10 260 0 57 178
+Restricted W delay in updates, truncated at 14080
+H−R W through 11264                          0.71354  [   0.66667,    0.75781]
+H−R W through 12288                          0.62760  [   0.57812,    0.67708]
+H−R W through 16384                          0.00000  [  -0.04167,    0.03906]
+L minus R                                  935.07031  [ 861.43848, 1010.43711]
+L minus N                                 1038.00260  [ 974.62708, 1100.13568]
+R minus H                                 1840.62760  [1696.23353, 1981.15443]
+R minus F                                 -504.28385  [-584.42721, -424.92930]
+half minus N                              1046.31250  [ 983.89128, 1108.50332]
+norm minus N                               229.03646  [ 165.70286,  293.91478]
+turn minus N                              -1118.45573  [-1227.98457, -1010.21790]
+bend minus N                              1009.56510  [ 946.31458, 1073.02585]
+
+P2  Unperturbed 16384 bilateral fractional differences
+H minus L                                    0.43229  [   0.37760,    0.48438]
+H minus R                                    0.21615  [   0.15625,    0.27344]
+R minus L                                    0.21615  [   0.16667,    0.26562]
+N minus L                                    0.28125  [   0.23177,    0.33073]
+H minus N                                    0.15104  [   0.09896,    0.20573]
+N minus M                                    0.30729  [   0.25781,    0.35677]
+G minus M                                    0.31250  [   0.26042,    0.36458]
+L minus M                                    0.02604  [  -0.01302,    0.06771]
+N minus R                                    0.06510  [   0.01562,    0.11458]
+R minus G                                   -0.07031  [  -0.12500,   -0.01562]
+F minus R                                    0.11458  [   0.05990,    0.16927]
+J minus L                                    0.28125  [   0.23177,    0.33073]
+C minus L                                    0.21615  [   0.16667,    0.26302]
+A minus L                                    0.44010  [   0.38802,    0.48958]
+norm minus L                                 0.24479  [   0.19531,    0.29167]
+plus minus L                                 0.24740  [   0.19792,    0.29427]
+minus minus L                                0.32031  [   0.26823,    0.36979]
+N minus half                                 0.27344  [   0.22656,    0.32031]
+half minus L                                 0.00781  [  -0.03385,    0.04948]
+VL minus L                                   0.28385  [   0.23177,    0.33333]
+VH minus H                                  -0.12500  [  -0.18229,   -0.07031]
+VH minus VL                                  0.02344  [  -0.02083,    0.06771]
+BH minus BL                                  0.40365  [   0.34896,    0.45833]
+BH minus H                                   0.02865  [  -0.02865,    0.08594]
+BL minus L                                   0.05729  [   0.01823,    0.09635]
+turn minus N                                 0.00521  [  -0.03906,    0.05208]
+bend minus N                                 0.01042  [  -0.03385,    0.05208]
+(H−L) minus (BH−BL)                          0.02865  [  -0.04167,    0.09635]
+(H−L) minus (VH−VL)                          0.40885  [   0.33854,    0.47917]
+Controls, bilateral time fractions (12288..16384) and first of 4 (censor 16385)
+H minus L fraction                           0.38139  [   0.33357,    0.42866]
+H minus L first 4 time                    -2204.09115  [-2471.80007, -1937.38789]
+H minus R fraction                           0.22680  [   0.17771,    0.27462]
+H minus R first 4 time                    -1420.55469  [-1688.98294, -1157.50241]
+R minus L fraction                           0.15459  [   0.11663,    0.19255]
+R minus L first 4 time                    -783.53646  [-990.59642, -578.82181]
+N minus L fraction                           0.14994  [   0.11340,    0.18703]
+N minus L first 4 time                    -398.91667  [-597.93281, -198.20039]
+F minus R fraction                           0.07544  [   0.03141,    0.11829]
+F minus R first 4 time                    -340.76562  [-581.78451,  -96.40228]
+R minus N fraction                           0.00466  [  -0.03022,    0.04025]
+R minus N first 4 time                    -384.61979  [-583.66191, -190.89121]
+M minus N fraction                          -0.16619  [  -0.20297,   -0.12910]
+M minus N first 4 time                     467.94271  [ 263.26816,  675.31022]
+norm minus L fraction                        0.12500  [   0.09233,    0.15791]
+norm minus L first 4 time                 -286.21094  [-462.23984, -107.48958]
+half minus L fraction                       -0.06708  [  -0.09746,   -0.03685]
+half minus L first 4 time                  585.00260  [ 393.64316,  779.70840]
+VH minus VL fraction                         0.00710  [  -0.01902,    0.03299]
+VH minus VL first 4 time                   -24.66146  [-140.67305,   92.03392]
+BH minus BL fraction                         0.35977  [   0.31794,    0.40183]
+BH minus BL first 4 time                  -2041.72396  [-2275.44909, -1806.66973]
+turn minus N fraction                        0.00308  [  -0.02431,    0.03070]
+turn minus N first 4 time                  -16.00521  [-140.36719,  110.35710]
+bend minus N fraction                       -0.00450  [  -0.03062,    0.02217]
+bend minus N first 4 time                   56.00781  [ -62.98971,  173.71406]
+Counts at checkpoints
+t N L R H F M G J C A plus minus norm half VL BL VH BH turn bend
+10240 8 34 41 91 48 34 46 8 5 56 6 8 8 1 8 35 7 82 8 7
+11264 21 41 68 130 69 42 68 21 11 67 16 26 17 2 22 41 23 125 20 13
+12288 49 51 85 169 104 46 93 49 38 98 49 50 44 10 44 46 53 160 47 40
+12800 69 56 95 185 114 52 107 69 54 117 68 68 62 14 69 54 74 176 69 70
+13312 94 58 107 197 127 56 123 94 75 141 90 92 85 20 88 60 92 187 92 87
+14080 122 66 125 214 146 65 149 122 99 176 120 125 114 35 117 72 121 209 124 116
+14336 127 69 131 217 157 67 157 127 103 179 125 137 124 40 124 77 128 215 132 122
+14848 145 74 140 226 176 67 167 145 126 199 135 158 141 51 146 84 148 230 150 147
+15360 163 81 150 234 189 71 175 163 140 228 153 176 150 65 168 94 167 244 170 167
+15872 181 85 161 245 200 73 188 181 153 242 161 189 163 80 183 103 179 254 181 177
+16384 195 87 170 253 214 77 197 195 170 256 182 210 181 90 196 109 205 264 197 199
+Off-diagonal support differences at 16384
+H L open only left/right, both, neither 174 8 79 123
+H R open only left/right, both, neither 115 32 138 99
+R L open only left/right, both, neither 98 15 72 199
+N L open only left/right, both, neither 117 9 78 180
+N R open only left/right, both, neither 61 36 134 153
+F R open only left/right, both, neither 85 41 129 129
+M L open only left/right, both, neither 25 35 52 272
+N half open only left/right, both, neither 110 5 85 184
+N bend open only left/right, both, neither 33 37 162 152
+N turn open only left/right, both, neither 38 40 157 149
+H−L accuracy                                 0.14353  [   0.12236,    0.16502]
+H−L tie mass                                -0.26762  [  -0.30059,   -0.23433]
+H−L support discrepancy                      0.47396  [   0.42448,    0.52344]
+
+P3a  Absolute W timing error through 16384, 16385 means no W
+L R H mean absolute error and prior-rule MAE, median signed time residual forecast−actual
+[ 151.93229167 1248.03582548 2327.64469656] [3522.06770833 1246.671875   2628.80989583] [3667.94822555 1248.03582548 2506.99057248] [    0.          -458.98673304 -1056.16376853]
+forecast MAE                              1242.53760  [1123.09817, 1363.61854]
+constant minus forecast MAE               1223.31222  [1143.74667, 1300.12648]
+unscaled P minus forecast MAE             1231.78727  [1154.70334, 1306.56481]
+H unscaled P minus forecast MAE            179.34588  [ -27.51067,  380.82444]
+L conditional MAE                         1166.84000  [ 927.77685, 1428.03990]
+R conditional MAE                          485.76026  [ 435.00155,  537.29844]
+H conditional MAE                          961.12351  [ 886.75286, 1046.04078]
+Exploratory stronger clock control. Vary q only about the same 12711 step heuristic
+q only predictions, MAE [16385.         12711.          9633.13663846] [ 151.93229167 1246.671875   2238.36007721]
+q only minus fitted P pooled MAE           -30.21619  [ -42.92713,  -17.16356]
+q only minus fitted P on R                  -1.36395  [ -29.08043,   26.61829]
+q only minus fitted P on H                 -89.28462  [-109.42355,  -68.28515]
+
+P3b  Signed opening forecast at 8192
+N baseline 99 90 195 0 correct among 384 {'Z': 325, '3A': 316, 'D+r': 321, 'A': 264, 'r': 302, 'D': 260, 'always both': 195, 'keep': 189}
+Z native accuracy                            0.84635  [   0.80990,    0.88021]
+Z accuracy minus 3A                          0.02344  [  -0.00000,    0.04948]
+Z accuracy minus D+r                         0.01042  [  -0.02083,    0.04167]
+Z accuracy minus A                           0.15885  [   0.10938,    0.20833]
+Z accuracy minus r                           0.05990  [   0.02083,    0.09896]
+Z accuracy minus D                           0.16927  [   0.11719,    0.21875]
+Z accuracy minus always both                 0.33854  [   0.27604,    0.40104]
+Z accuracy minus keep                        0.35417  [   0.29427,    0.41146]
+near Z and away group sizes 129 255
+H,L different near and away 88 94
+H,L near minus away discrepancy              0.31354  [   0.21224,    0.41250]
+H,L near minus away net bilateral            0.32959  [   0.22099,    0.43572]
+R,L different near and away 60 53
+R,L near minus away discrepancy              0.25727  [   0.15752,    0.35855]
+R,L near minus away net bilateral            0.21149  [   0.09798,    0.32484]
+N,R different near and away 52 45
+N,R near minus away discrepancy              0.22663  [   0.12977,    0.32642]
+N,R near minus away net bilateral            0.08874  [  -0.02923,    0.20609]
+F,R different near and away 58 68
+F,R near minus away discrepancy              0.18295  [   0.08164,    0.28523]
+F,R near minus away net bilateral            0.03757  [  -0.09440,    0.16798]
+N,L different near and away 68 58
+N,L near minus away discrepancy              0.29968  [   0.19922,    0.40016]
+N,L near minus away net bilateral            0.30023  [   0.19156,    0.40782]
+H,N different near and away 52 68
+H,N near minus away discrepancy              0.13643  [   0.03440,    0.23662]
+H,N near minus away net bilateral            0.02937  [  -0.09304,    0.15121]
+N,bend different near and away 42 28
+N,bend near minus away discrepancy           0.21578  [   0.12672,    0.30584]
+N,bend near minus away net bilateral         0.03903  [  -0.06923,    0.14591]
+native vs twin near minus away               0.15796  [   0.07726,    0.24167]
+Z<−.30, near, Z>.30 counts bilateral W, signed support changes, correct
+n 151
+N 16 148 0 135
+L 4 1 16 147
+R 18 146 26 133
+H 58 146 52 93
+F 42 117 38 109
+M 1 20 15 150
+G 39 147 29 112
+half 4 0 12 147
+norm 17 146 17 134
+n 129
+N 81 122 0 92
+L 19 3 68 62
+R 65 111 52 70
+H 103 110 52 80
+F 83 71 54 86
+M 16 19 75 55
+G 73 123 58 78
+half 11 2 76 56
+norm 66 124 45 89
+n 104
+N 98 46 0 98
+L 64 3 42 64
+R 87 26 19 87
+H 92 35 16 92
+F 89 19 19 89
+M 60 13 42 60
+G 85 61 19 85
+half 75 0 27 75
+norm 98 46 12 98
+First-update max errors F+R−2L, H−L−sqrt(4.2)(R−L) in [w,m], and C adaptive projection [2.22044605e-16 1.38777878e-17 4.06792655e-16 1.64798730e-17
+ 1.20129601e-16]
+First-update RMS R−L and H−L weight change [0.00109552 0.00224515]
+Same-sign active site control at 8192 383 max sample proportionality error 1.7763568394002505e-15
+Percentiles 10,50,90. rho, predicted adaptive and gate dose ratios C over L, actual adaptive and gate on first step
+[[0.00847028 0.48949591 0.00441853 0.48951023 0.00441369]
+ [0.01933467 0.67758761 0.01312613 0.67759096 0.01319673]
+ [0.04549899 0.81347542 0.03724288 0.81348541 0.03716785]]
+
+Native wedge coverage, independent population integration
+t, median wedge raw second share, resampled share of total variance, raw shares |z|≤1 and ≤4, for gradient then fixed-mask derivative
+8192 0.99982 0.97674 0.77212 0.99924 0.99999 0.93445 0.64691 0.99816
+10240 0.99994 0.94894 0.77147 0.99917 1.00000 0.96366 0.64553 0.99813
+12288 0.99998 0.96698 0.77110 0.99916 1.00000 0.97820 0.64484 0.99811
+13312 0.99999 0.97302 0.77099 0.99916 1.00000 0.98234 0.64462 0.99810
+14080 0.99999 0.97640 0.77093 0.99916 1.00000 0.98460 0.64451 0.99810
+15360 0.99999 0.98011 0.77085 0.99916 1.00000 0.98681 0.64438 0.99810
+16384 0.99999 0.98197 0.77081 0.99916 1.00000 0.95788 0.64383 0.99808
+gradient resampled share 8192                0.95908  [   0.95503,    0.96300]
+percentiles 1,10,90,99 [0.89048708 0.89800649 0.99867176 0.9998484 ]
+gradient resampled share 12288               0.94878  [   0.93389,    0.96137]
+percentiles 1,10,90,99 [0.         0.96090289 0.98935116 0.9999266 ]
+gradient resampled share 16384               0.92641  [   0.90449,    0.94601]
+percentiles 1,10,90,99 [0.         0.92638946 0.99078488 0.99989064]
+fixed derivative resampled share 8192        0.93487  [   0.93439,    0.93533]
+percentiles 1,10,90,99 [0.92359958 0.93005742 0.9403874  0.94962486]
+fixed derivative resampled share 12288       0.95194  [   0.93697,    0.96473]
+percentiles 1,10,90,99 [0.         0.93801685 0.98001661 0.98242858]
+fixed derivative resampled share 16384       0.92021  [   0.89864,    0.93980]
+percentiles 1,10,90,99 [0.         0.9308924  0.98953064 0.99018193]
+Realized K/site diagnostics, unperturbed arms at own weights, late window 12288..16384
+arm, RMS native gradient, RMS outside, RMS candidate m gradient, RMS replacement, sqrt(mean v), mean abs native site step incl decay, mean count
+N 0.258971 0.0170613 0.183935 0.193958 0.232592 0.00322542 16.0019
+L 0.180891 0.000947172 0.0848193 0.170022 0.161556 0.00183626 16.0019
+R 0.219867 0.0155336 0.220308 0.234058 0.201509 0.00309888 16.0019
+H 0.242932 0.0234811 0.347492 0.322442 0.230428 0.00378781 16.0019
+F 0.221576 0.0137174 0.221464 0.226929 0.204288 0.00289267 16.0019
+M 0.151437 - 0.0378549 0.146597 0.136333 0.00142281 16.0019
+G 0.222927 - 0.222571 0.236927 0.204495 0.00296371 16.0019
+J 0.00490243 0.00490243 0.00490243 0 0.00408499 0.00215692 16.0019
+C 0.0328613 0.0327996 0.032826 0.00162784 0.0274839 0.00342815 16.0019
+A 0.0645243 0.0643668 0.0644962 0.0018697 0.0555351 0.00272651 16.0019
+plus 0.256836 0.0175289 0.182216 0.193399 0.230998 0.00322983 16.0019
+minus 0.262228 0.0175353 0.187821 0.195489 0.234439 0.00322644 16.0019
+norm 0.259045 0.0178801 0.181866 0.196355 0.231992 0.00327981 16.0019
+VL 0.265405 0.0253632 0.196693 0.18912 0.17555 0.00438731 16.0019
+BL 0.192845 0.00216074 0.100793 0.174657 0.0903905 0.00328353 16.0019
+VH 0.250242 0.00780654 0.417181 0.431824 0.37204 0.00201299 16.0019
+BH 0.235591 0.0183419 0.353574 0.339389 0.332123 0.00269073 16.0019
+For N, norm, ± and second-only arms the candidate is hypothetical. Outside means g−wedge.
+M,G use the full gradient. Their wedge sums were not computed.
+J starts with nonzero correction per window and overall [1 1 0 0 0 0 0 0] 2
+Native near observations per batch late 16.001920700073242 additional conditional observations 256.0307312011719
+Native and twin endpoint dyadics 4480 probe checks 13440 norm max, unmatched [1.78637289e-14 0.00000000e+00] exact perturbations 112 zero 0 dose min,max 3.552713678800501e-15 3.552713678800501e-15
+
+ Independent PCG64 future suffix on first sensitive starts N 112 W by 11264/12288/14080/16384, med W censored, input, >.01, sign, W before any mask or label split, strict +/−/both/tie, twin differs, differs vs N, hits at 16384, mean late bilateral, median first 4, tie mass, acc
+    N 0 7 91 91 12943 90 82 80 91 29 26 57 0 21 0 92 0.3249 16385 0.30524 0.83944
+    L 0 0 0 9 16385 8 1 0 9 46 39 27 0 0 36 78 0.1821 16385 0.47222 0.75083
+    R 0 6 80 85 13141 85 83 57 85 31 29 52 0 16 35 79 0.3263 16385 0.32955 0.82810
+    H 85 87 87 87 10640 87 78 68 87 21 15 76 0 30 45 75 0.5611 13888 0.20279 0.88765
+    F 0 3 57 71 13996 70 61 37 - 29 20 63 0 9 34 82 0.4497 14976 0.27006 0.84733
+    M 0 0 8 54 16385 52 22 0 - 44 46 22 0 0 37 79 0.1634 16385 0.50228 0.75203
+    G 82 90 93 95 10821 93 88 73 - 27 25 60 0 24 37 79 0.3939 15872 0.28688 0.85033
+    J 0 7 91 91 12943 90 82 80 - 29 26 57 0 21 0 92 0.3249 16385 0.30526 0.83944
+    C 0 8 92 92 12921 92 88 79 - 32 31 49 0 8 26 98 0.2773 16385 0.34769 0.81776
+    A 0 8 77 77 13022 77 70 69 - 17 17 78 0 14 29 89 0.4624 14784 0.18188 0.90384
+ plus 0 6 85 87 13126 85 78 77 - 32 23 57 0 17 24 94 0.3423 16385 0.30654 0.83009
+minus 0 8 95 95 12887 94 84 81 - 35 27 50 0 17 27 95 0.2995 16385 0.33816 0.81254
+ norm 0 0 90 94 13303 92 84 80 - 31 26 55 0 13 28 98 0.3014 16385 0.31761 0.83108
+ half 0 0 1 91 15519 89 50 25 - 45 43 24 0 0 35 81 0.0890 16385 0.48833 0.75003
+   VL 1 66 100 100 12166 99 94 93 - 28 28 56 0 16 27 95 0.3003 16385 0.31219 0.84209
+   BL 0 0 2 45 16385 41 7 1 - 38 42 32 0 0 31 83 0.1945 16385 0.44570 0.78252
+   VH 0 0 59 91 14010 87 75 68 - 30 30 52 0 8 31 85 0.2925 16385 0.33255 0.83048
+   BH 49 71 77 79 11533 76 65 51 - 16 13 83 0 14 34 80 0.6334 12672 0.16133 0.91268
+ turn 7 83 110 112 11865 112 77 21 112 29 29 54 0 4 27 91 0.2873 16385 0.31955 0.83593
+ bend 0 0 2 83 15218 80 45 24 83 29 29 54 0 1 29 95 0.2795 16385 0.32299 0.83690
+Native differences across suffixes, and paired effect on replication
+Near vs away H,L replication counts 23 40 30 72
+native fresh disagreement                    0.26786  [   0.18750,    0.34821]
+Z signed hit                                 0.82143  [   0.75000,    0.89286]
+Z signed hit minus always both               0.31250  [   0.18750,    0.42857]
+H−L W by 14080                               0.77679  [   0.69643,    0.84821]
+H−L bilateral                                0.43750  [   0.33929,    0.53571]
+H−L difference to original                  -0.04464  [  -0.17857,    0.08929]
+N−L W by 14080                               0.81250  [   0.74107,    0.88393]
+N−L bilateral                                0.26786  [   0.17857,    0.36607]
+N−L difference to original                  -0.04464  [  -0.17857,    0.08929]
+R−L W by 14080                               0.71429  [   0.62500,    0.79464]
+R−L bilateral                                0.22321  [   0.13393,    0.31250]
+R−L difference to original                   0.01786  [  -0.09821,    0.13393]
+H−R W by 14080                               0.06250  [  -0.01786,    0.14286]
+H−R bilateral                                0.21429  [   0.11607,    0.32143]
+H−R difference to original                  -0.06250  [  -0.21429,    0.08929]
+F−R W by 14080                              -0.20536  [  -0.30357,   -0.11607]
+F−R bilateral                                0.09821  [  -0.00893,    0.20536]
+F−R difference to original                  -0.07143  [  -0.23214,    0.08036]
+bend−N W by 14080                           -0.79464  [  -0.86607,   -0.71429]
+bend−N bilateral                            -0.02679  [  -0.12500,    0.07143]
+bend−N difference to original                0.00000  [  -0.13393,    0.12500]
+turn−N W by 14080                            0.16964  [   0.09821,    0.25000]
+turn−N bilateral                            -0.02679  [  -0.11607,    0.06250]
+turn−N difference to original               -0.05357  [  -0.18750,    0.08036]
+VH−VL W by 14080                            -0.36607  [  -0.46429,   -0.26786]
+VH−VL bilateral                             -0.03571  [  -0.12500,    0.05357]
+VH−VL difference to original                -0.10714  [  -0.21429,    0.00000]
+BH−BL W by 14080                             0.66964  [   0.57143,    0.75893]
+BH−BL bilateral                              0.45536  [   0.35714,    0.55357]
+BH−BL difference to original                 0.03571  [  -0.08929,    0.16071]
+N−R W by 14080                               0.09821  [   0.02679,    0.17857]
+N−R bilateral                                0.04464  [  -0.06250,    0.15179]
+N−R difference to original                  -0.06250  [  -0.22321,    0.09821]
+half−L W by 14080                            0.00893  [   0.00000,    0.02679]
+half−L bilateral                            -0.02679  [  -0.10714,    0.05357]
+half−L difference to original               -0.01786  [  -0.13393,    0.08929]
+H,L discrepancy near minus away              0.15833  [  -0.03424,    0.35028]
+
+Stock restoration unperturbed arms, 128-grid training edits stop at 16384
+time, bilateral counts N L R H F M G J C A plus minus norm half VL BL VH BH turn bend
+16384 195 87 170 253 214 77 197 195 170 256 182 210 181 90 196 109 205 264 197 199
+17408 220 99 182 257 227 104 207 220 204 274 209 237 207 159 230 127 222 269 224 230
+18432 248 116 196 259 233 120 211 248 229 294 233 257 226 195 251 135 252 272 246 249
+20480 281 143 214 265 255 151 232 281 262 314 269 280 266 249 275 153 291 275 279 290
+24576 315 182 235 276 270 194 248 315 297 334 309 311 299 289 304 191 323 280 312 318
+28672 321 201 244 276 277 209 257 321 311 338 324 324 314 306 314 216 335 285 325 323
+32768 328 215 252 277 280 217 263 328 318 341 327 329 324 313 317 223 338 285 331 327
+Pair, time, n, discrepant, originally different with both exact outcomes preserved, originally different now both bilateral, new disagreements
+H L 16384 384 182 182 0 0
+H L 17408 384 178 172 10 6
+H L 18432 384 173 161 21 12
+H L 20480 384 166 144 38 22
+H L 24576 384 166 122 60 44
+H L 28672 384 151 107 75 44
+H L 32768 384 146 99 83 47
+R L 16384 384 113 113 0 0
+R L 17408 384 111 100 13 11
+R L 18432 384 122 91 22 31
+R L 20480 384 143 85 28 58
+R L 24576 384 147 67 46 80
+R L 28672 384 145 61 52 84
+R L 32768 384 135 52 61 83
+N L 16384 384 126 126 0 0
+N L 17408 384 139 116 10 23
+N L 18432 384 156 106 20 50
+N L 20480 384 170 93 33 77
+N L 24576 384 155 76 50 79
+N L 28672 384 144 65 61 79
+N L 32768 384 133 57 69 76
+N R 16384 384 97 97 0 0
+N R 17408 384 100 82 15 18
+N R 18432 384 110 70 27 40
+N R 20480 384 113 57 40 56
+N R 24576 384 114 40 57 74
+N R 28672 384 107 37 60 70
+N R 32768 384 100 33 64 67
+H N 16384 384 120 120 0 0
+H N 17408 384 121 106 14 15
+H N 18432 384 111 87 33 24
+H N 20480 384 110 69 51 41
+H N 24576 384 101 48 72 53
+H N 28672 384 103 47 73 56
+H N 32768 384 99 43 77 56
+N M 16384 384 132 132 0 0
+N M 17408 384 136 109 23 27
+N M 18432 384 146 96 36 50
+N M 20480 384 156 75 57 81
+N M 24576 384 147 61 71 86
+N M 28672 384 138 51 81 87
+N M 32768 384 131 43 89 88
+N G 16384 384 106 106 0 0
+N G 17408 384 101 86 20 15
+N G 18432 384 103 72 34 31
+N G 20480 384 105 55 51 50
+N G 24576 384 101 41 65 60
+N G 28672 384 94 35 71 59
+N G 32768 384 89 31 75 58
+N norm 16384 384 74 74 0 0
+N norm 17408 384 77 53 21 24
+N norm 18432 384 80 38 36 42
+N norm 20480 384 73 24 50 49
+N norm 24576 384 64 13 61 51
+N norm 28672 384 51 6 68 45
+N norm 32768 384 44 4 70 40
+N half 16384 384 115 115 0 0
+N half 17408 384 107 67 48 40
+N half 18432 384 101 49 66 52
+N half 20480 384 92 27 88 65
+N half 24576 384 60 12 103 48
+N half 28672 384 53 5 110 48
+N half 32768 384 41 3 112 38
+BH BL 16384 384 175 175 0 0
+BH BL 17408 384 164 158 17 6
+BH BL 18432 384 165 153 22 12
+BH BL 20480 384 158 139 36 19
+BH BL 24576 384 143 113 62 30
+BH BL 28672 384 139 96 79 43
+BH BL 32768 384 138 92 83 46
+N turn 16384 384 78 78 0 0
+N turn 17408 384 82 55 23 27
+N turn 18432 384 78 37 41 41
+N turn 20480 384 66 18 60 48
+N turn 24576 384 43 8 70 35
+N turn 28672 384 34 6 72 28
+N turn 32768 384 27 2 76 25
+N bend 16384 384 70 70 0 0
+N bend 17408 384 76 48 22 28
+N bend 18432 384 71 34 36 37
+N bend 20480 384 67 21 49 46
+N bend 24576 384 49 7 63 42
+N bend 28672 384 44 5 65 39
+N bend 32768 384 35 2 68 33
+16384 H−L bilateral                          0.43229  [   0.37760,    0.48438]
+16384 H,L disagreement                       0.47396  [   0.42448,    0.52344]
+17408 H−L bilateral                          0.41146  [   0.35677,    0.46354]
+17408 H,L disagreement                       0.46354  [   0.41406,    0.51302]
+18432 H−L bilateral                          0.37240  [   0.31771,    0.42708]
+18432 H,L disagreement                       0.45052  [   0.40104,    0.50000]
+20480 H−L bilateral                          0.31771  [   0.26042,    0.37500]
+20480 H,L disagreement                       0.43229  [   0.38281,    0.48177]
+24576 H−L bilateral                          0.24479  [   0.18490,    0.30475]
+24576 H,L disagreement                       0.43229  [   0.38281,    0.48177]
+28672 H−L bilateral                          0.19531  [   0.13542,    0.25521]
+28672 H,L disagreement                       0.39323  [   0.34375,    0.44271]
+32768 H−L bilateral                          0.16146  [   0.10417,    0.22135]
+32768 H,L disagreement                       0.38021  [   0.33333,    0.42969]
+reduction in net H−L vs warmup               0.27083  [   0.21875,    0.32292]
+Exploratory reversal relative to stock N and exact terminal quality
+N new bilateral / lost by terminal 133 0
+H new bilateral / lost by terminal 24 0
+L new bilateral / lost by terminal 128 0
+Postselected both closed at warmup H N 100 at horizon open only left / only right / both / neither 6 50 12 32
+Postselected both closed at warmup H L 123 at horizon open only left / only right / both / neither 11 36 11 65
+Tie mass and first-index accuracy by arm ['N', 'L', 'R', 'H', 'F', 'M', 'G', 'J', 'C', 'A', 'plus', 'minus', 'norm', 'half', 'VL', 'BL', 'VH', 'BH', 'turn', 'bend']
+[[0.0915572  0.27566165 0.21590618 0.17490751 0.17002045 0.27416295
+  0.1985125  0.09156771 0.10796572 0.07031292 0.09261339 0.08916009
+  0.09809284 0.11542127 0.10903971 0.26329557 0.07517008 0.16183977
+  0.0866952  0.09321311]
+ [0.95049779 0.86276384 0.8914532  0.91522937 0.91427305 0.85825316
+  0.8985867  0.95048793 0.94328001 0.96645427 0.9482333  0.94988699
+  0.94720125 0.93874349 0.9419819  0.86431101 0.96158953 0.91780967
+  0.95533045 0.95008626]]
+32768 L−N bilateral                         -0.29427  [  -0.34635,   -0.24479]
+L−N change since warmup                     -0.01302  [  -0.07292,    0.04688]
+32768 L−N accuracy                          -0.08773  [  -0.10718,   -0.06950]
+L newly both, lost both since 16384 128 0
+32768 R−N bilateral                         -0.19792  [  -0.24479,   -0.15104]
+R−N change since warmup                     -0.13281  [  -0.19010,   -0.07552]
+32768 R−N accuracy                          -0.05904  [  -0.07749,   -0.04179]
+R newly both, lost both since 16384 82 0
+32768 H−N bilateral                         -0.13281  [  -0.18229,   -0.08333]
+H−N change since warmup                     -0.28385  [  -0.33333,   -0.23177]
+32768 H−N accuracy                          -0.03527  [  -0.05453,   -0.01635]
+H newly both, lost both since 16384 24 0
+32768 M−N bilateral                         -0.28906  [  -0.33854,   -0.23958]
+M−N change since warmup                      0.01823  [  -0.04948,    0.08594]
+32768 M−N accuracy                          -0.09224  [  -0.11266,   -0.07239]
+M newly both, lost both since 16384 140 0
+32768 G−N bilateral                         -0.16927  [  -0.21354,   -0.12500]
+G−N change since warmup                     -0.17448  [  -0.23177,   -0.11719]
+32768 G−N accuracy                          -0.05191  [  -0.06995,   -0.03484]
+G newly both, lost both since 16384 66 0
+32768 F−N bilateral                         -0.12500  [  -0.16667,   -0.08333]
+F−N change since warmup                     -0.17448  [  -0.23177,   -0.11979]
+32768 F−N accuracy                          -0.03622  [  -0.05189,   -0.02109]
+F newly both, lost both since 16384 66 0
+32768 C−N bilateral                         -0.02604  [  -0.05990,    0.00521]
+C−N change since warmup                      0.03906  [  -0.01562,    0.09375]
+32768 C−N accuracy                          -0.00722  [  -0.02093,    0.00639]
+C newly both, lost both since 16384 148 0
+32768 A−N bilateral                          0.03385  [   0.00781,    0.05990]
+A−N change since warmup                     -0.12500  [  -0.17708,   -0.07552]
+32768 A−N accuracy                           0.01596  [   0.00426,    0.02802]
+A newly both, lost both since 16384 85 0
+32768 half−N bilateral                      -0.03906  [  -0.07292,   -0.00781]
+half−N change since warmup                   0.23438  [   0.17708,    0.29427]
+32768 half−N accuracy                       -0.01175  [  -0.02472,    0.00117]
+half newly both, lost both since 16384 223 0
+32768 BL−N bilateral                        -0.27344  [  -0.32292,   -0.22656]
+BL−N change since warmup                    -0.04948  [  -0.11198,    0.01302]
+32768 BL−N accuracy                         -0.08619  [  -0.10547,   -0.06774]
+BL newly both, lost both since 16384 114 0
+32768 BH−N bilateral                        -0.11198  [  -0.15885,   -0.06771]
+BH−N change since warmup                    -0.29167  [  -0.34375,   -0.23958]
+32768 BH−N accuracy                         -0.03269  [  -0.05003,   -0.01570]
+BH newly both, lost both since 16384 21 0
+32768 turn−N bilateral                       0.00781  [  -0.01823,    0.03385]
+turn−N change since warmup                   0.00260  [  -0.04948,    0.05208]
+32768 turn−N accuracy                        0.00483  [  -0.00594,    0.01586]
+turn newly both, lost both since 16384 134 0
+32768 bend−N bilateral                      -0.00260  [  -0.03385,    0.02865]
+bend−N change since warmup                  -0.01302  [  -0.06510,    0.03906]
+32768 bend−N accuracy                       -0.00041  [  -0.01245,    0.01123]
+bend newly both, lost both since 16384 128 0
+A−H 16384 both                               0.00781  [  -0.04427,    0.05990]
+A−H 32768 both                               0.16667  [   0.12240,    0.21094]
+A−H 32768 accuracy                           0.05122  [   0.03530,    0.06781]
+half−L 16384 both                            0.00781  [  -0.03385,    0.04948]
+half−L 32768 both                            0.25521  [   0.20312,    0.30729]
+half−L 32768 accuracy                        0.07598  [   0.05711,    0.09610]
+F−R 16384 both                               0.11458  [   0.05990,    0.16927]
+F−R 32768 both                               0.07292  [   0.01823,    0.12760]
+F−R 32768 accuracy                           0.02282  [   0.00357,    0.04263]
+H−R 16384 both                               0.21615  [   0.15625,    0.27344]
+H−R 32768 both                               0.06510  [   0.00514,    0.12500]
+H−R 32768 accuracy                           0.02378  [   0.00093,    0.04677]
+BH−BL 16384 both                             0.40365  [   0.34896,    0.45833]
+BH−BL 32768 both                             0.16146  [   0.10417,    0.21875]
+BH−BL 32768 accuracy                         0.05350  [   0.03194,    0.07532]
+VH−VL 16384 both                             0.02344  [  -0.02083,    0.06771]
+VH−VL 32768 both                             0.05469  [   0.02604,    0.08333]
+VH−VL 32768 accuracy                         0.01961  [   0.00892,    0.03124]
+32768 H−L accuracy                           0.05247  [   0.02940,    0.07612]
+32768 H−L tie mass                          -0.10075  [  -0.13874,   -0.06403]
+of initial H,L switches still different      0.54396  [   0.47126,    0.61622]
+Longer horizon fixed initial subset 96 N L R H M G norm half BL BH turn bend
+16384 55 22 43 69 17 47 48 23 27 65 58 53
+32768 84 53 65 73 59 68 86 81 59 69 87 86
+40960 85 57 66 74 59 70 88 83 60 70 87 86
+49152 85 57 66 74 60 70 88 83 61 70 87 86
+65536 86 58 66 74 61 71 88 83 61 70 87 86
+Pair, time, n, discrepant, originally different with both exact outcomes preserved, originally different now both bilateral, new disagreements
+H L 16384 96 47 47 0 0
+H L 32768 96 36 25 22 11
+H L 40960 96 35 22 25 13
+H L 49152 96 35 22 25 13
+H L 65536 96 34 21 26 13
+R L 16384 96 29 29 0 0
+R L 32768 96 34 14 15 20
+R L 40960 96 31 14 15 17
+R L 49152 96 31 14 15 17
+R L 65536 96 30 13 16 17
+N L 16384 96 41 41 0 0
+N L 32768 96 33 18 23 15
+N L 40960 96 32 16 25 16
+N L 49152 96 32 16 25 16
+N L 65536 96 30 15 26 15
+N R 16384 96 30 30 0 0
+N R 32768 96 23 10 20 13
+N R 40960 96 23 9 21 14
+N R 49152 96 23 9 21 14
+N R 65536 96 22 9 21 13
+H N 16384 96 28 28 0 0
+H N 32768 96 27 12 16 15
+H N 40960 96 25 10 18 15
+H N 49152 96 25 10 18 15
+H N 65536 96 24 9 19 15
+N M 16384 96 40 40 0 0
+N M 32768 96 29 12 28 17
+N M 40960 96 30 12 28 18
+N M 49152 96 31 12 28 19
+N M 65536 96 29 12 28 17
+N G 16384 96 32 32 0 0
+N G 32768 96 22 8 24 14
+N G 40960 96 21 8 24 13
+N G 49152 96 21 8 24 13
+N G 65536 96 19 6 26 13
+N norm 16384 96 27 27 0 0
+N norm 32768 96 12 3 24 9
+N norm 40960 96 9 3 24 6
+N norm 49152 96 9 3 24 6
+N norm 65536 96 8 3 24 5
+N half 16384 96 36 36 0 0
+N half 32768 96 9 2 34 7
+N half 40960 96 8 2 34 6
+N half 49152 96 8 2 34 6
+N half 65536 96 7 2 34 5
+BH BL 16384 96 44 44 0 0
+BH BL 32768 96 36 22 22 14
+BH BL 40960 96 34 22 22 12
+BH BL 49152 96 33 21 23 12
+BH BL 65536 96 33 21 23 12
+N turn 16384 96 25 25 0 0
+N turn 32768 96 7 1 24 6
+N turn 40960 96 6 1 24 5
+N turn 49152 96 6 1 24 5
+N turn 65536 96 5 0 25 5
+N bend 16384 96 20 20 0 0
+N bend 32768 96 6 0 20 6
+N bend 40960 96 5 0 20 5
+N bend 49152 96 5 0 20 5
+N bend 65536 96 4 0 20 4
+16384 H−L bilateral                          0.48958  [   0.38542,    0.59375]
+16384 H,L disagreement                       0.48958  [   0.38542,    0.59375]
+32768 H−L bilateral                          0.20833  [   0.09375,    0.32292]
+32768 H,L disagreement                       0.37500  [   0.28125,    0.46875]
+40960 H−L bilateral                          0.17708  [   0.06250,    0.29167]
+40960 H,L disagreement                       0.36458  [   0.27083,    0.45833]
+49152 H−L bilateral                          0.17708  [   0.06250,    0.29167]
+49152 H,L disagreement                       0.36458  [   0.27083,    0.45833]
+65536 H−L bilateral                          0.16667  [   0.05208,    0.28125]
+65536 H,L disagreement                       0.35417  [   0.26042,    0.44792]
+reduction in net H−L vs warmup               0.32292  [   0.20833,    0.42734]
+Exploratory reversal relative to stock N and exact terminal quality
+N new bilateral / lost by terminal 31 0
+H new bilateral / lost by terminal 5 0
+L new bilateral / lost by terminal 36 0
+Postselected both closed at warmup H N 20 at horizon open only left / only right / both / neither 2 13 1 4
+Postselected both closed at warmup H L 27 at horizon open only left / only right / both / neither 4 9 1 13
+Tie mass and first-index accuracy by arm ['N', 'L', 'R', 'H', 'M', 'G', 'norm', 'half', 'BL', 'BH', 'turn', 'bend']
+[[0.06547385 0.24842278 0.1961236  0.14368189 0.22867893 0.16336713
+  0.05232271 0.08495259 0.22877051 0.17009297 0.05874142 0.0653258 ]
+ [0.96650158 0.871313   0.90146216 0.92352394 0.87916998 0.92735486
+  0.97303157 0.95863686 0.88695804 0.91036966 0.97173094 0.95873248]]
+65536 L−N bilateral                         -0.29167  [  -0.38542,   -0.19792]
+L−N change since warmup                      0.05208  [  -0.07318,    0.17708]
+65536 L−N accuracy                          -0.09519  [  -0.13161,   -0.06115]
+L newly both, lost both since 16384 36 0
+65536 R−N bilateral                         -0.20833  [  -0.30208,   -0.12500]
+R−N change since warmup                     -0.08333  [  -0.19792,    0.03125]
+65536 R−N accuracy                          -0.06504  [  -0.10015,   -0.03250]
+R newly both, lost both since 16384 23 0
+65536 H−N bilateral                         -0.12500  [  -0.21875,   -0.03125]
+H−N change since warmup                     -0.27083  [  -0.37500,   -0.16667]
+65536 H−N accuracy                          -0.04298  [  -0.07949,   -0.00665]
+H newly both, lost both since 16384 5 0
+65536 M−N bilateral                         -0.26042  [  -0.35417,   -0.16667]
+M−N change since warmup                      0.13542  [  -0.00000,    0.27083]
+65536 M−N accuracy                          -0.08733  [  -0.12611,   -0.04966]
+M newly both, lost both since 16384 44 0
+65536 G−N bilateral                         -0.15625  [  -0.23958,   -0.07292]
+G−N change since warmup                     -0.07292  [  -0.19792,    0.05208]
+65536 G−N accuracy                          -0.03915  [  -0.07031,   -0.00922]
+G newly both, lost both since 16384 24 0
+65536 half−N bilateral                      -0.03125  [  -0.08333,    0.02083]
+half−N change since warmup                   0.30208  [   0.18750,    0.41667]
+65536 half−N accuracy                       -0.00786  [  -0.02724,    0.01025]
+half newly both, lost both since 16384 60 0
+65536 BL−N bilateral                        -0.26042  [  -0.35417,   -0.16667]
+BL−N change since warmup                     0.03125  [  -0.10417,    0.15625]
+65536 BL−N accuracy                         -0.07954  [  -0.11722,   -0.04454]
+BL newly both, lost both since 16384 34 0
+65536 BH−N bilateral                        -0.16667  [  -0.25000,   -0.08333]
+BH−N change since warmup                    -0.27083  [  -0.37500,   -0.16667]
+65536 BH−N accuracy                         -0.05613  [  -0.09026,   -0.02494]
+BH newly both, lost both since 16384 5 0
+65536 turn−N bilateral                       0.01042  [  -0.03125,    0.05208]
+turn−N change since warmup                  -0.02083  [  -0.13542,    0.09375]
+65536 turn−N accuracy                        0.00523  [  -0.01167,    0.02346]
+turn newly both, lost both since 16384 29 0
+65536 bend−N bilateral                       0.00000  [  -0.04167,    0.04167]
+bend−N change since warmup                   0.02083  [  -0.08333,    0.12500]
+65536 bend−N accuracy                       -0.00777  [  -0.02468,    0.00400]
+bend newly both, lost both since 16384 33 0
+half−L 16384 both                            0.01042  [  -0.06250,    0.09375]
+half−L 65536 both                            0.26042  [   0.15625,    0.36458]
+half−L 65536 accuracy                        0.08732  [   0.04726,    0.12762]
+H−R 16384 both                               0.27083  [   0.15625,    0.38542]
+H−R 65536 both                               0.08333  [  -0.03125,    0.19792]
+H−R 65536 accuracy                           0.02206  [  -0.02478,    0.06885]
+BH−BL 16384 both                             0.39583  [   0.28125,    0.50000]
+BH−BL 65536 both                             0.09375  [  -0.02083,    0.20833]
+BH−BL 65536 accuracy                         0.02341  [  -0.02206,    0.06919]
+65536 H−L accuracy                           0.05221  [   0.00677,    0.09757]
+65536 H−L tie mass                          -0.10474  [  -0.17640,   -0.03293]
+of initial H,L switches still different      0.44681  [   0.30231,    0.59091]
+
+Post-primary positive coefficient check, alternate suffix, N 112 P+ bilateral 69
+Selected fraction, conditional second-moment identity max normalized error 0.3357684404720079 1.818444310601169e-15
+P+ minus N bilateral                         0.10714  [   0.00000,    0.21429]
+P+ minus N first of four                  -1792.13393  [-2220.75982, -1354.30335]
+P+ minus L bilateral                         0.37500  [   0.28571,    0.46429]
+P+ minus L first of four                  -2171.81250  [-2643.88437, -1702.04375]
+P+ minus R bilateral                         0.15179  [   0.04464,    0.25893]
+P+ minus R first of four                  -1441.30357  [-1909.92969, -973.83795]
+P+ minus H bilateral                        -0.06250  [  -0.16071,    0.03571]
+P+ minus H first of four                   -14.79464  [-510.86808,  480.09018]
+P+ minus F bilateral                         0.05357  [  -0.04464,    0.15179]
+P+ minus F first of four                  -715.47321  [-1170.43839, -270.88281]

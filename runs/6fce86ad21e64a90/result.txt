@@ -1,0 +1,758 @@
+tiny-sensitivity  6fce86ad21e64a90  slot 4  |  first-stage growth before ReLU disagreements
+Base 8edbb3e2511ab94f8981055104cc2fee9cad9b1f. Prior work including 943000..945047 and cb52511 is development only.
+Ledger plan 488 and pre-outcome specifications in history tiny-sensitivity. No changes to those primary tests.
+
+Findings
+
+The initial perturbation grew while matched runs still activated the same
+ReLUs on every batch. Fluctuating curvature on the dominant recurrent
+self-edge accounted for most of the early separation in the tested one-sided
+classifiers. The observed changes in winner sets were mostly temporary.
+
+1. Prediction and timing
+
+On 1024 fresh starts where early forecasts disagreed about the effect of
+detaching feedback, ±2^-48 edits to either input weight at update 1536
+changed the strict winner set at 16384 on 78 detached starts and 4 ordinary
+starts, a paired difference of 7.23 percentage points [5.58,8.96].
+Among 256 forecast agreements, the counts were 0 and 1. This is an absolute
+dose, typically 16 local FP64 spacings in the flagged group.
+
+By 8192 the detached (D) classifiers had only one possible strict winner in
+698/1024 cases vs 142 ordinary (U). These 698 contained all 597 detached starts
+that later reached a 1e-9 weight gap W. At that prefix, the predeclared
+weaker-input band .06<|a_j|<.55 on one-sided detached models gave 58/193
+changes Y. The same count of lowest |a_j| gave 26/193 and highest P gave
+29/193. The band covered only nine ordinary models. All 78 D changes came
+from the 675 starts one-sided in D but bilateral in U at 8192. The strata depend
+on the training intervention. W is insufficient for Y.
+354/357 in the higher |a_j| stratum reached W but only three changed support.
+
+On all 151 individual detached paths changing support, W and the corresponding
+input-only gap came before either training mask disagreed. Median
+times were W 12744, input gap 12745, second mask 13538, .01 input gap 13584,
+input sign 13848. Thus differing masks cannot initiate this measured growth.
+On 147/151, a different second mask preceded the .01 input gap. All 2367 detached paths reaching W did so before a mask split.
+
+The fixed-mask Adam differential on the unedited trajectory predicted W on
+all 151, median absolute timing error 261 steps [182,329.5]. It underpredicts
+early amplitudes and uses future reference batches. Among 597 D starts with W,
+the separate prefix-only timing heuristic erred by median 335 steps vs 442
+for constant 12711 and 206 for the conditional tangent.
+
+2. Tests of cause
+
+K is the recurrent self-edge of the larger input at 8192. As its effective
+slope C=|a_k d_k| increases, the second raw moment of per-example self
+curvature grows approximately as C³, compared with C for its mean. On the
+193 predicted high-risk D starts, median C rose from 143 to 427, comparing
+the 512-step windows ending at 8704 and 12800. Mean counts of examples
+active on K with |z|<1 fell from 1.01 to .34 per batch (medians over starts).
+Median variance relative to the scalar second-moment boundary went from
+.44 to 2.64. Projected growth went from −.045 to +.0018 per step, while
+smoothing this curvature at the identical reference rates gave −.055 at
+12800. This scalar diagnostic does not resolve all trajectories.
+
+The controlled stratum contained 439 flagged one-sided D starts. Keeping
+the reference intact and matching only K adaptive displacement cut W from
+383 to 69, versus 370 for the other self-edge, 384 in each equal-dose sham
+and 368 matching adaptive length. The drops vs these shams were .686, .718
+and .681. All paired lower limits exceeded .63. Y counts were 47 native, 0 K,
+44 other, 49 and 41 shams, 26 length. The registered endpoint tests passed.
+
+Changing only the K self-curvature response to its 128-step mean reduced W
+from 383 to 195, a .428 drop [.381,.476], and Y from 47 to 3. It retains
+the anchor's batch gradients, both moments and learning rates. It acts on
+the perturbed branch only until W. On all 698 one-sided D starts the
+analogous tangent W counts were 579 native, 282 mean, 582 smoothing the
+other self-edge, 576 ignoring the differential through the denominator.
+Halving the actual learning rate delayed W strongly (7/439 by 14080), but
+273/439 reached W by warmup and 6 changed support. Rate matters as well.
+
+A 63-step circular shift of the same 128 curvatures preserved their mean and
+variance, but increased W to 439/439 (48 Y). It also induced W in 163/201
+bilateral D controls with no native W. Breaking covariance with other entries
+can create artificial instabilities. The negative transferred-step sham likewise
+induced W in 38/201. Treat both as stress tests. Native vs mean and K vs the
+other self-edge are cleaner comparisons. These interventions
+measure sensitivity around a particular unedited path. They require the
+anchor trajectory. Free-running stabilization remains open.
+
+3. Matched suffix checks (secondary)
+
+At 8192, use the first 96 flagged, high-risk D starts and 96 unused off-band
+D controls, matched on S polarity and nearest P (median distance .000344).
+Re-inject ±2^-48 separately into either input. Y rates were 26/96 vs 2/96 on
+the original suffix, and 24/96 vs 3/96 on fresh PCG64(seed+4100000) batches.
+The paired gaps were .250 [.156,.344] and .219 [.125,.313]. All 192 original
+unedited continuations were bitwise exact. Independent data changed 20/96
+risk baselines and 3/96 control baselines, so individual outcomes are noisy.
+
+Here the H_KK replacement used C/(16√π) from the current reference weights
+alone in place of a measured block average. The correction still needs the
+reference curvature on the current batch. Across both groups W by 14080
+dropped .375 [.266,.474] original and .354 [.250,.458] independent. Y counts
+fell from 28 to 0 and from 27 to 2. W remained common by warmup (116 and
+114 of 192 under the correction). This intervention chiefly delays or
+redirects growth. It does not guarantee identical paths.
+
+The scalar operator can amplify differences even when every individual
+step is stable. Of 159 original starts reaching W by 14080, 147 did so
+before any individually unstable scalar step, 158 after a 128-step product
+with spectral radius >1 despite all factors stable, and 146 satisfied both.
+For the corresponding 155 independent starts, counts were 149,153,148.
+
+Adding the same 2^-48 translation to both output rows at k does not alter
+the mathematical classifier at 8192. Both signs were exactly represented
+and the computed readout difference was unchanged. Later rounding sufficed
+to change the winner set on 11/384 individual edits on the original suffix
+and 7/384 on the independent suffix.
+
+4. Precision and persistence
+
+The first 32 predicted risk anchors were replayed independently in serial
+long double (64 significand bits, FP64 inputs lifted exactly). ±2^-60 on
+the weaker input was exactly represented there, invisible when converted
+back to binary64. At least one sign reached W on 24/32, compared with
+25/32 at ±2^-48. The smaller dose reached W later on 22/24 joint hits.
+All threshold crossings preceded a training-mask disagreement. The +2^-48
+analytical correction cut W by 14080 from 25 to 11. The unperturbed support
+itself differed on 5/32 across implementations. This tests a longer mantissa
+and a new reduction order. Hardware independence remains untested.
+
+For follow-up, select all 78 flagged D starts with a support change at warmup
+and the first 32 predicted high-risk starts without a change. On the 151
+changed paths W always preceded first observed support divergence (median
+step 15744 on the 128-step grid). Of these paths 94 still differed at 17408,
+41 at 20480, 18 at 24576 and only 1 at 32768. At that last checkpoint 3/78
+starts had any different edit outcome, compared with 9/32 of the comparison
+starts. Differences can both appear and vanish. Selection prevents a
+population estimate at 32768. The observed differences at warmup are
+consistent with a shift in the time at which both classes can win.
+
+At 32768 both branches allowed both classes to win in 150 of 151 pairs.
+Among the 78 selected unperturbed baselines, all weaker input weights and
+no dominant ones changed sign between 8192 and 16384. Joint Gaussian sector
+integration at warmup gave 31.78% mean disagreement with first-index ties
+on 151 Y paths vs .202% on 2216 W paths without Y. The mean probability of
+strictly opposite winners was 1.10% on Y. Much of the effect involved ties.
+
+5. Do the later gate disagreements matter? (post hoc)
+
+Both W and the input-only gap preceded every Y path's first mask split by
+at least 227 updates. The mask split can still hasten larger effects. On the
+first 96 flagged, predicted-risk D starts, lock only the final ReLU derivatives
+on disagreements until a .01 input gap or sign split, keeping the twin's own
+forward pass. W timing remained bitwise unchanged. Of 281 edit paths where
+a disagreement came first with 128 updates left, 252 reached that larger
+event within the next 128 updates, versus 189 locked, 232 locked just on
+the first batch, 254 under the opposite local correction. Median lag was
+18,77,45,8 updates respectively. The reductions of .224 [.157,.298] vs native
+and .231 [.163,.306] vs opposite missed the exploratory .25 threshold.
+By warmup, 261 locked and 265 native paths reached the event. These derivative
+jumps accelerated later separation. The initial growth preceded them.
+
+Scope
+
+The main predictions for timing, risk and self-edge interventions passed.
+The gate follow-up missed its effect-size forecasts. The timing heuristic
+was calibrated on earlier starts. This finite-step, finite-precision study
+uses a tiny two-weight input vector, a chosen schedule and Gaussian batches.
+It establishes neither a general mechanism for larger networks nor permanent
+instability. Selection on S or Y does not estimate a population effect.
+
+Recipe and fields
+
+Recount    PYTHONPATH=. CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 "$SCIENCE" runs/6fce86ad21e64a90/run.py
+Rebuild    same with --full. Development smoke with --pilot. See derivation.txt for formulas.
+Machine    Linux x86-64 AMD Ryzen 7 7800X3D, g++ 16.2.1, -O3 -march=native -ffast-math -fopenmp-simd, two single-thread workers.
+           Extended precision uses independent serial scalar arithmetic compiled without fast math, -ffp-contract=off.
+Model      ARC two ReLU steps, 2 units, length 2, no biases. Torch CPU initialization promoted to FP64. Input order x,y.
+           Target is the index of the minimum. Support +1 strict class 0 only, -1 strict class 1 only, 0 both, 2 all tie.
+           Gaussian integration breaks choice ties in favor of the first index unless noted.
+Training   Stock az.tiny AdamW, weight decay .001, β=.9,.999 eps 1e-8, LR=.04/√2 min(t/16384,1) max(.01^(2t/2^20),.01)
+           t starts at zero. B1024 iid Gaussian PCG64(seed+3100000). Paired identical data throughout.
+           U ordinary. D drop only the derivative through the first use of Wi for the first 1536 updates, restoring with acquired moments.
+Fresh      Torch seeds in order starting 980000. G first 1024 with different 24x64 weak-logit teacher support forecasts for U vs D.
+           Other first 256 agreements. No outcome exclusions. Each panel is conditional, their average is not population prevalence.
+           Design arrays (seed, weights, weak, radial) SHA256 0fc177da1552962a260a8e4fd7e0815cb9f071b611bcbfc89673b7161a9f4269.
+           Step 8192 forecasts frozen before training suffixes. S is exact one-sided support of the unedited reference there.
+           k larger absolute input, j other, A=|a_j| in subgroup forecasts. Risk S and .06<A<.55. Read band S and .55<|d_j|<2.5.
+           W timing extrapolation uses P in derivation.txt. Analytic tangent uses future reference updates and is diagnostic.
+Primary    At 1536 copy each state and add +,- 2^-48 to input 0,1 separately. Four perturbations per U,D. Warmup endpoint 16384.
+           W means max absolute weight gap >1e-9. Event A means max input gap >1e-9. Large means max input gap >.01.
+           Y means signed strict winner set differs from its paired reference. Any of four edits unless stated otherwise.
+           Gate mismatch at t compares preactivations after t updates on batch t. Input sign difference implies first-state gate mismatch.
+           Absent times coded 16385. Perturbations start at identical optimizer state. All fresh tangent paths use shared future batches.
+Controls   First 640 G and 64 other, both U,D, from step 8192. K,J synchronize one self-edge displacement to reference.
+           Plus/minus transfer local K correction to J, length matches local K-edited displacement norm with common direction.
+           Mean replaces only H_KK with its 128-step block mean, shift reorders it by 63 steps. On real paths edit gradient until W.
+           Half halves both training rates. Each Y compares against that condition's own unperturbed reference.
+           Tangent versions operate on all starts. Mean-j smooths only H_JJ, fixed-den omits δv, half multiplies adaptive response by .5.
+Intervals  Paired 10,000 start resamples PCG64 997000 conditional on design, selectors fixed. Pointwise only. Sparse and all-zero groups
+           can have degenerate intervals. No correction for multiple endpoints. Challenge resamples matched pairs.
+Archives   evidence.npz stores starts, cut states, 8192 anchors, forecasts, scalar diagnostics, event times, warm weights, labels
+           and all native tie/accuracy scores. Index by seed, then U,D. Trials native,K,J,+,−,length,mean,shift,half.
+           Within trial +0,−0,+1,−1. Final weights have indices 0 unedited, 1..32 first eight trials, 33 half unedited, 34..37 half edits.
+           Unrun trials have zero final weights and label −9. Mask mismatch times measured on native paths only. Event columns
+           W, A, large, input sign, final mask mismatch, first W largest-gap coordinate. Tangent columns W,A.
+           stats contains 512-step aggregates, with k chosen at the start of either segment (1536 or 8192). Column definitions
+           in paired.cpp. H/predicted and raw2/predicted use the single-edge asymptotes. Near = active twice and |z|<1.
+           challenge.npz pairs risk/control, original and independent suffixes, late ± doses 2^-48,−40,−32 ordered j then k,
+           common readout shifts ±2^-48 and analytical curvature response ±2^-48. Scalar operator entries, determinant, first
+           individually unstable step, and max c per 128-step block. wide.npz stores round-trippable extended decimal weights.
+           followup.npz stores transition grid and final weights.
+           gates.npz is post hoc, original D edits at 1536 on the first 96 flagged risk starts. At each disagreement from 8192 until
+           T=min(large,sign), the lock arm keeps its own true forward pass, substitutes the anchor's final ReLU derivative only,
+           and runs Adam with these corrected gradients. First uses this correction on the first disagreement alone.
+           Opposite subtracts that correction at its own weights and can create negative or doubled derivatives.
+
+Cost and checks
+
+Budget 3900 CPU seconds including pilots, compilation, failed checks and analysis. CUDA hidden, OMP_NUM_THREADS=2,
+OPENBLAS_NUM_THREADS=1, two single-thread training workers. GNU time measured 3092.79 user+system seconds on completed
+commands including failed pilots. A shell was terminated (143) after 38 saved prefix blocks. Process timers
+recorded 735.52 CPU s for those blocks. Charge 760 s for this process from elapsed wall time and the two-worker limit.
+Only the last unwritten 32 starts were resumed. Total charged 3852.79 CPU s plus 20 s allowance for shell, ledger and Git
+overhead, 3872.79 CPU s (64.55 CPU-min). Peak individual process RSS 1667636 KiB. Training was CPU only.
+
+The first pilot passed a NumPy integer to the Torch seed API and failed before training. Casting to Python int fixed it.
+A zero-edit development test found 40 unequal endpoint fields, all in the length control: sqrt(target/total)−1 could
+introduce a tiny error at equality. Rationalizing the scale change and short-circuiting exact equality passed the
+zero-edit check before any fresh training. The frozen implementation is the one measured. No nonfinite runs or exclusions.
+Fresh replays comprise 11 unique starts chosen by prefix plus four outcome-selected G D changes. Each repeated every
+reported training field and checked stock U,D at 1536,8192,16384. First two rows of every supplementary experiment also
+retrained. Endpoints are specific to a toolchain and arithmetic order. Exact replay assertions may fail on other machines.
+
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+torch max error, four arms 128 steps 943000 1.2212453270876722e-15
+torch max error, four arms 128 steps 943001 1.1102230246251565e-15
+torch max error, four arms 128 steps 943002 1.4432899320127035e-15
+zero edit: no weight, sign or gate divergence; every endpoint identical to matched reference
+128-step D replay 943075 max discrepancy central/tangent, NumPy/tangent, controls 2.0190964578059578e-07 6.661338147750939e-16 3.7192471324942744e-14
+development stock exact unedited U,D cut, prefix and full, controlled vs plain bitwise 8
+max discrepancy vs torch autograd gradient, Hessian [7.10542736e-15 8.49098569e-13]
+mean CPU s per seed prefix, controlled and plain suffix [0.556419   2.5387835  0.71700211]
+seed, ordinary and detached unedited 8192 states + predictions ebba81b316b41226ea316289a87ce42ace016ea71cc326c59a2f4b6614971549
+N 1024 1-sided weak, radial, measured S, Y risk, readout U,D [214 811] [175 730] [142 698] [  9 193] [ 14 240]
+N 256 1-sided weak, radial, measured S, Y risk, readout U,D [109 109] [103  99] [96 96] [6 3] [5 4]
+N, controlled 1280 704 U,D error maxima [[0.00000000e+00 1.01134379e-14 0.00000000e+00 0.00000000e+00]
+ [0.00000000e+00 5.57193180e-15 0.00000000e+00 0.00000000e+00]]
+FP64 near rounding-bound final gate sums, prefix and suffix [0. 0.] [0. 0.]
+dyadic integer and Fraction checks: 8192 both, 16384 all unedited + all input edits exact 15360
+evidence arrays SHA256 26daadc1fa486fcf1c199d137872ec1f8b637883969e2d940b86cf7bf2abcda2
+extended precision first step vs independent NumPy, max absolute 8.470329472543003391e-22
+Dev 943075 [[16385 16385 16385 16385 16385]
+ [13280 13280 13852 13967 13839]
+ [13550 13550 13943 14318 13921]
+ [13281 13281 13852 14699 13839]
+ [13284 13284 13844 14479 13833]
+ [15725 16385 16385 16385 16385]] [0 1 1 1 1 0]
+Bitwise full replay, all fields, plus stock U,D at cut, prefix and endpoint [980018, 980026, 980030, 980037, 980061, 980168, 980173, 980000, 980001, 980002, 980003]
+Bitwise full replay, all fields, plus stock U,D at cut, prefix and endpoint [980190, 980304, 980433, 980553]
+gate-only correction vs explicit VJP 4.440892098500626e-16
+Versions: 3.12.16 numpy 2.5.5 torch 2.11.0+cu128
+challenge first two rows (pairs for challenge), all fields bitwise ['indices', 'final', 'event', 'initial', 'contrast', 'scalar']
+wide first two rows (pairs for challenge), all fields bitwise ['index', 'event', 'final']
+gates first two rows (pairs for challenge), all fields bitwise ['index', 'event', 'counts', 'final']
+followup first two rows (pairs for challenge), all fields bitwise ['index', 'grid', 'side', 'end', 'flips']
+
+Recount on committed arrays
+
+recount exact 59264 labels, all predictions and native sector scores
+evidence arrays SHA256 26daadc1fa486fcf1c199d137872ec1f8b637883969e2d940b86cf7bf2abcda2
+Independent paired starts 1280 seed range 980000 988714
+Pointwise paired 95% percentile bootstrap PCG64 997000 10000 whole panel; valid excludes empty bootstrap groups.
+Y = changed exact signed strict support. W first any |dw|>1e-9, A first any |da|>1e-9, large any |da|>.01. Per-seed events over four edits unless noted.
+
+ G 1024 natural pairs U,D W [142 597] Y [ 4 78] both W 17 both Y 0
+Unperturbed U,D only0 / both / only1 / all ties [ 58 228] [898 561] [ 68 235] [0 0]
+Mean native tie mass, first-index Gaussian accuracy by arm [[0.07723021 0.96215477]
+ [0.28318442 0.85874632]]
+Initial 2^-48 displacement in local spacings p10/50/90 8/16/256
+Initial represented shifts / dose p10/50/90 1/1/1
+Teacher vs warm signed correct U,D [912 672] U-D support differs 560
+G W U                                           0.138672 [ 0.117705, 0.159961] valid=10000
+G W D                                           0.583008 [ 0.552783, 0.613090] valid=10000
+G W D minus U                                   0.444336 [ 0.400949, 0.486932] valid=10000
+G Y U                                           0.003906 [ 0.000961, 0.007952] valid=10000
+G Y D                                           0.076172 [ 0.060370, 0.093113] valid=10000
+G Y D minus U                                   0.072266 [ 0.055773, 0.089567] valid=10000
+Individual arm-edit counts W, A, large, sign, Y
+[[ 551  542  509  124]
+ [2367 2333 2124 1198]] [  6 151]
+Y paths |Δtie|, |Δaccuracy| p10/50/90 U 0.624813/0.627614/0.638182 0.312703/0.499009/0.499453
+Y paths |Δtie|, |Δaccuracy| p10/50/90 D 0.498082/0.625946/0.632452 0.124028/0.494919/0.499408
+
+ other 256 natural pairs U,D W [96 96] Y [1 0] both W 91 both Y 0
+Unperturbed U,D only0 / both / only1 / all ties [45 45] [164 162] [47 49] [0 0]
+Mean native tie mass, first-index Gaussian accuracy by arm [[0.22556965 0.88787485]
+ [0.23049284 0.88682303]]
+Initial 2^-48 displacement in local spacings p10/50/90 8/16/16
+Initial represented shifts / dose p10/50/90 1/1/1
+Teacher vs warm signed correct U,D [237 239] U-D support differs 6
+other W U                                       0.375000 [ 0.315968, 0.435294] valid=10000
+other W D                                       0.375000 [ 0.316000, 0.434615] valid=10000
+other W D minus U                               0.000000 [-0.024691, 0.024492] valid=10000
+other Y U                                       0.003906 [ 0.000000, 0.012448] valid=10000
+other Y D                                       0.000000 [ 0.000000, 0.000000] valid=10000
+other Y D minus U                              -0.003906 [-0.012448, 0.000000] valid=10000
+Individual arm-edit counts W, A, large, sign, Y
+[[379 377 360  34]
+ [384 384 380  60]] [4 0]
+Y paths |Δtie|, |Δaccuracy| p10/50/90 U 0.624465/0.628746/0.631665 0.122721/0.127001/0.12992
+Y paths |Δtie|, |Δaccuracy| p10/50/90 D - -
+D G minus other Y                               0.076172 [ 0.060370, 0.093113] valid=10000
+D G Y seeds [980190, 980304, 980433, 980553, 980750, 980933, 981023, 981044, 981119, 981178, 981216, 981284, 981493, 981519, 981526, 981555, 981665, 981778, 981864, 981950, 982519, 982564, 982603, 982655, 982746, 983019, 983042, 983143, 983557, 983772, 983860, 983962, 984027, 984075, 984218, 984427, 984566, 984677, 984780, 984820, 984906, 984927, 984997, 985211, 985384, 985417, 985463, 985733, 985853, 985950, 986334, 986344, 986420, 986456, 986473, 986507, 986578, 986645, 986834, 987069, 987109, 987306, 987797, 987846, 987890, 987942, 987954, 987967, 987997, 988110, 988116, 988139, 988273, 988446, 988467, 988601, 988614, 988703]
+U G Y seeds [980640, 982847, 986563, 986623]
+Any W before 8192 U,D [11  0]
+Real half-rate unperturbed supports differ vs native U,D [ 6 75]
+
+ U G groups: N, W, Y, Y rate, W rate
+teacher one         214 127 2 0.00935 0.59346
+teacher both        810 15 2 0.00247 0.01852
+radial one          175 130 4 0.02286 0.74286
+radial both         849 12 0 0.00000 0.01413
+S                   142 133 4 0.02817 0.93662
+not S               882 9 0 0.00000 0.01020
+S low A             16 7 2 0.12500 0.43750
+S mid A             9 9 1 0.11111 1.00000
+S high A            117 117 1 0.00855 1.00000
+read band           14 14 3 0.21429 1.00000
+lowest A on S       9 4 0 0.00000 0.44444
+highest P on S      9 9 0 0.00000 1.00000
+C>=100              166 117 4 0.02410 0.70482
+P>.25               135 112 4 0.02963 0.82963
+
+ D G groups: N, W, Y, Y rate, W rate
+teacher one         811 595 78 0.09618 0.73366
+teacher both        213 2 0 0.00000 0.00939
+radial one          730 593 78 0.10685 0.81233
+radial both         294 4 0 0.00000 0.01361
+S                   698 597 78 0.11175 0.85530
+not S               326 0 0 0.00000 0.00000
+S low A             148 77 17 0.11486 0.52027
+S mid A             193 166 58 0.30052 0.86010
+S high A            357 354 3 0.00840 0.99160
+read band           240 196 67 0.27917 0.81667
+lowest A on S       193 104 26 0.13472 0.53886
+highest P on S      193 151 29 0.15026 0.78238
+C>=100              659 535 78 0.11836 0.81184
+P>.25               637 525 78 0.12245 0.82418
+teacher one minus both Y                        0.096178 [ 0.076345, 0.116996] valid=10000
+radial one minus both Y                         0.106849 [ 0.084881, 0.130014] valid=10000
+S predicting W precision                        0.855301 [ 0.829201, 0.881402] valid=10000
+S predicting W sensitivity                      1.000000 [ 1.000000, 1.000000] valid=10000
+mid A on S Y                                    0.300518 [ 0.237569, 0.366337] valid=10000
+mid A Y minus teacher-one mean                  0.204341 [ 0.155147, 0.256473] valid=10000
+mid A Y minus lowest A                          0.165803 [ 0.095320, 0.237580] valid=10000
+mid A Y minus highest P                         0.150259 [ 0.086939, 0.213679] valid=10000
+mid A on S Y recall                             0.743590 [ 0.642857, 0.839506] valid=10000
+Descriptive stratification on post-treatment state. No causal mediation claim.
+U,D by S and intermediate A, N / W / Y
+bilateral or tie [882 326] [9 0] [0 0]
+S outside band [133 505] [124 431] [ 3 20]
+S mid A [  9 193] [  9 166] [ 1 58]
+Both U and D S, only D S, only U S, neither. N and W/U,D then Y/U,D
+23 [20 17] [2 0]
+675 [  0 580] [ 0 78]
+119 [113   0] [2 0]
+207 [9 0] [0 0]
+
+G D individual edit paths. Events W A large sign final-mask, W or A strictly before any mask
+all 4096 2367 2333 2124 1198 2165 2367 2333
+  timed conditional p10/50/90 W A large sign gate 12198/12937/13930.4 12254/13011/14037.2 13026/13733/14775.5 13281/14187.5/15706.2 13008.2/13698/14784
+  first W coordinate Wi0 Wi1 R00 R01 R10 R11 O00 O01 O10 O11 [284 286 205  26  41 174 348 351 322 330]
+  tangent vs physical W, both reach, only tangent, only real, neither 2284 2 83 1727
+W 2367 2367 2333 2124 1198 2165 2367 2333
+  timed conditional p10/50/90 W A large sign gate 12198/12937/13930.4 12254/13011/14037.2 13026/13733/14775.5 13281/14187.5/15706.2 13008.2/13698/14784
+  first W coordinate Wi0 Wi1 R00 R01 R10 R11 O00 O01 O10 O11 [284 286 205  26  41 174 348 351 322 330]
+  tangent vs physical W, both reach, only tangent, only real, neither 2284 0 83 0
+Y 151 151 151 151 151 151 151 151
+  timed conditional p10/50/90 W A large sign gate 12254/12744/13356 12254/12745/13383 13049/13584/14034 13304/13848/14774 13037/13538/13952
+  first W coordinate Wi0 Wi1 R00 R01 R10 R11 O00 O01 O10 O11 [26 30 14  3  4 23 14 15  6 16]
+  tangent vs physical W, both reach, only tangent, only real, neither 151 0 0 0
+W without Y 2216 2216 2182 1973 1047 2014 2216 2182
+  timed conditional p10/50/90 W A large sign gate 12193.5/12947.5/13961 12253.2/13023.5/14099.8 13025/13750/14842.8 13274.2/14296/15767 13005.3/13714.5/14836
+  first W coordinate Wi0 Wi1 R00 R01 R10 R11 O00 O01 O10 O11 [258 256 191  23  37 151 334 336 316 314]
+  tangent vs physical W, both reach, only tangent, only real, neither 2133 0 83 0
+Y W strictly before batch mismatch              1.000000 [ 1.000000, 1.000000] valid=10000
+Y A strictly before batch mismatch              1.000000 [ 1.000000, 1.000000] valid=10000
+Y W already reached on first mismatch state     1.000000 [ 1.000000, 1.000000] valid=10000
+Y W before first different input sign           1.000000 [ 1.000000, 1.000000] valid=10000
+Y tangent reaches W                             1.000000 [ 1.000000, 1.000000] valid=10000
+Y gate before large                             0.973510 [ 0.944444, 0.994350] valid=10000
+Y tangent W median abs time error               261.000000 [ 182.000000, 329.500000] valid=10000
+Y minimum lead over first mask difference W,A 227 227
+Y count by +0,−0,+1,−1 [41 38 33 39] changed with both signs per coordinate [19 16]
+Y support transitions, reference→perturbed (array([[-1,  0],
+       [ 0, -1],
+       [ 0,  1],
+       [ 1,  0]], dtype=int8), array([37, 36, 53, 25]))
+Pre-suffix timing among G D S reaching W 597
+P extrapolation median W abs timing error       335.205758 [ 313.946065, 358.158149] valid=10000
+  signed predicted minus observed p10/50/90 -723.252/-90.8879/649.477
+constant median W abs timing error              442.000000 [ 399.000000, 476.000000] valid=10000
+  signed predicted minus observed p10/50/90 -1130.6/-154/591.4
+conditional tangent median W abs timing error   206.000000 [ 181.000000, 228.000000] valid=10000
+  signed predicted minus observed p10/50/90 44/206/711
+Median peak log10 |Δw| over 512-step windows, actual vs tangent on Y-changing paths
+8704 151 -14.189 -14.473
+9216 151 -14.148 -14.592
+9728 151 -14.051 -14.568
+10240 151 -13.972 -14.552
+10752 151 -13.750 -14.432
+11264 151 -13.428 -14.355
+11776 151 -12.837 -14.210
+12288 149 -11.215 -13.359
+12800 141 -8.937 -11.320
+13312 114 -6.892 -8.993
+13824 34 -4.186 -6.343
+14336 3 -4.801 -7.783
+14848 1 -2.709 -4.694
+
+ D G S paired real controls N 439
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     62 286 354 377 383 380 341 197 47 12141.8/13007/16385
+sync-k     3 19 31 54 69 59 15 0 0 14935.2/16385/16385
+sync-j     53 273 345 365 370 368 333 192 44 12233/13071/16385
+plus       64 287 354 378 384 382 341 198 49 12157/13031/16385
+minus      60 286 354 377 384 381 340 195 41 12157/13029/16385
+length     17 139 285 359 368 366 319 164 26 12708/13683/16385
+mean       36 100 143 179 195 186 134 8 3 12492/16385/16385
+shift      276 431 437 439 439 394 356 203 48 9648.8/11777/12886.4
+half       0 0 7 137 273 256 137 55 6 14775.8/15895/16385
+W under sync K                                  0.157175 [ 0.124138, 0.192130] valid=10000
+W native minus sync K                           0.715262 [ 0.672811, 0.756264] valid=10000
+W sync J minus sync K                           0.685649 [ 0.638051, 0.732028] valid=10000
+W ± sham mean minus sync K                      0.717540 [ 0.675437, 0.758140] valid=10000
+W length minus sync K                           0.681093 [ 0.635974, 0.724772] valid=10000
+W native minus mean                             0.428246 [ 0.380950, 0.476090] valid=10000
+W shift minus mean                              0.555809 [ 0.509799, 0.602248] valid=10000
+W native minus actual half-rate                 0.250569 [ 0.203233, 0.299271] valid=10000
+Y native minus sync-k                           0.107062 [ 0.078603, 0.136792] valid=10000
+W by 14080 native minus sync-k                  0.735763 [ 0.693976, 0.776524] valid=10000
+Y native minus sync-j                           0.006834 [-0.014253, 0.028104] valid=10000
+W by 14080 native minus sync-j                  0.020501 [ 0.006742, 0.035865] valid=10000
+Y native minus length                           0.047836 [ 0.023913, 0.073115] valid=10000
+W by 14080 native minus length                  0.157175 [ 0.124424, 0.190698] valid=10000
+Y native minus mean                             0.100228 [ 0.071101, 0.129841] valid=10000
+W by 14080 native minus mean                    0.480638 [ 0.427917, 0.534340] valid=10000
+Y native minus shift                           -0.002278 [-0.025522, 0.020737] valid=10000
+W by 14080 native minus shift                  -0.189066 [-0.226459,-0.151784] valid=10000
+Y native minus half                             0.093394 [ 0.063063, 0.125000] valid=10000
+W by 14080 native minus half                    0.790433 [ 0.751026, 0.830144] valid=10000
+Native W removed vs induced; native Y removed vs induced
+native 0 0 0 0
+sync-k 314 0 47 0
+sync-j 14 1 13 10
+plus 0 1 11 13
+minus 0 1 13 7
+length 16 1 26 5
+mean 192 4 46 2
+shift 0 56 13 14
+half 128 18 46 5
+Real edits Y counts by arm, matched trajectories with W then Y, Y without W
+native 90 90 0
+sync-k 0 0 0
+sync-j 91 91 0
+plus 89 89 0
+minus 94 94 0
+length 47 47 0
+mean 6 6 0
+shift 89 89 0
+half 15 15 0
+
+ D G other paired real controls N 201
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     0 0 0 0 0 0 0 0 0 16385/16385/16385
+sync-k     0 0 0 0 0 0 0 0 0 16385/16385/16385
+sync-j     0 0 0 0 0 0 0 0 0 16385/16385/16385
+plus       0 0 0 0 0 0 0 0 0 16385/16385/16385
+minus      6 12 22 32 38 38 17 0 0 13916/16385/16385
+length     0 0 0 0 0 0 0 0 0 16385/16385/16385
+mean       0 0 0 0 0 0 0 0 0 16385/16385/16385
+shift      16 40 74 135 163 57 0 0 0 12373/14535/16385
+half       0 0 0 0 0 0 0 0 0 16385/16385/16385
+
+ D non-G paired real controls N 64
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     1 8 18 27 27 27 27 2 0 13101/16385/16385
+sync-k     0 0 2 4 4 4 3 0 0 16385/16385/16385
+sync-j     1 8 16 24 24 24 24 2 0 13101/16385/16385
+plus       1 8 18 27 27 27 27 2 0 13093.2/16385/16385
+minus      6 18 30 43 45 45 38 2 0 12419.3/14147.5/16385
+length     0 6 14 26 27 27 24 2 0 13406.3/16385/16385
+mean       3 9 19 24 25 25 24 0 0 12911.7/16385/16385
+shift      27 32 38 46 54 45 27 2 1 9699.5/13217.5/16385
+half       0 0 0 2 8 7 2 0 0 16313.1/16385/16385
+All D G S tangent W by 12288 13312 14080 15360 16384, A, W-time p10/50/90 N 698
+native     47 333 519 565 579 574 12451.4/13358.5/16385
+mean       31 111 178 254 282 269 12858/16385/16385
+shift      386 650 693 698 698 698 9866.4/12071/13209.8
+mean-j     71 359 542 579 582 582 12268/13276/16385
+fixed-den  30 297 501 558 576 566 12565.8/13455/16385
+half       3 9 14 108 294 280 15037.8/16385/16385
+W tangent native minus mean                     0.425501 [ 0.388321, 0.463485] valid=10000
+W tangent shift minus mean                      0.595989 [ 0.559249, 0.632504] valid=10000
+W tangent mean-j minus mean                     0.429799 [ 0.392592, 0.467697] valid=10000
+W tangent fixed-den minus mean                  0.421203 [ 0.382102, 0.460625] valid=10000
+W tangent half minus mean                       0.017192 [-0.039675, 0.073855] valid=10000
+
+ U G S paired real controls N 82
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     17 49 67 74 76 75 71 20 2 11923/13103.5/14866.3
+sync-k     2 2 3 6 7 6 1 0 0 16385/16385/16385
+sync-j     17 48 67 74 76 75 71 20 1 11825/13105/15015.9
+plus       17 48 67 74 76 75 72 20 3 11838.4/13127.5/15016.6
+minus      17 49 67 74 76 75 71 20 4 11870.5/13111.5/14864.5
+length     8 28 54 69 75 74 66 18 3 12516.3/13574/15782
+mean       11 38 48 56 57 57 51 1 1 11979/13437.5/16385
+shift      75 82 82 82 82 76 74 20 5 9143.5/10295.5/12137.1
+half       2 4 5 21 41 35 15 4 1 14814.8/16374/16385
+
+ U G other paired real controls N 558
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     6 6 6 6 6 3 2 2 0 16385/16385/16385
+sync-k     6 6 6 6 6 3 2 2 0 16385/16385/16385
+sync-j     6 6 6 6 6 3 1 2 0 16385/16385/16385
+plus       6 6 6 6 6 3 2 2 0 16385/16385/16385
+minus      26 42 55 77 102 99 50 2 0 14106.7/16385/16385
+length     6 6 6 6 6 3 2 2 0 16385/16385/16385
+mean       6 6 6 6 6 3 2 2 0 16385/16385/16385
+shift      42 110 191 342 445 136 2 2 0 12642.2/14791/16385
+half       6 6 6 6 6 3 0 0 0 16385/16385/16385
+
+ U non-G paired real controls N 64
+arm W by 12288 13312 14080 15360 16384 A large sign Y; W times p10/50/90 with misses 16385
+native     1 9 20 26 26 26 26 2 0 13076.4/16385/16385
+sync-k     0 0 0 1 1 1 0 0 0 16385/16385/16385
+sync-j     1 9 19 26 26 26 26 2 0 13076.4/16385/16385
+plus       1 9 20 26 26 26 26 3 0 13074.2/16385/16385
+minus      4 16 25 34 34 34 33 3 0 12544.7/14641.5/16385
+length     0 6 13 25 26 26 24 1 0 13413.9/16385/16385
+mean       2 10 17 23 24 24 23 0 0 13005.1/16385/16385
+shift      27 34 38 53 60 47 26 1 0 9727.6/12959.5/15754.8
+half       0 0 0 1 7 6 1 1 0 16376.6/16385/16385
+All U G S tangent W by 12288 13312 14080 15360 16384, A, W-time p10/50/90 N 142
+native     23 70 111 130 132 132 12041.9/13314.5/14922.1
+mean       14 43 67 89 92 92 12464.7/14218/16385
+shift      126 138 142 142 142 142 9288.4/10503.5/12416.6
+mean-j     34 81 119 134 135 135 11474.8/13125/14324.4
+fixed-den  19 66 105 127 131 131 12112.2/13398/15493.4
+half       3 3 6 19 57 53 15035.8/16385/16385
+
+Scalar response D S 698 until t=16384
+window-end; medians for C mean(H) H/predicted raw2/predicted active-near empty fraction-h-near mean(c) Var(c) ratio P growth growth-smoothed; counts growth>0 W
+8704 141.57 4.9447 0.9835 0.97471 1.0146 0.36523 0.46577 0.082566 0.0067772 0.41909 0.41226 -0.044928 -0.05613 0 0
+9216 164.45 5.7044 0.98433 0.96549 0.875 0.41602 0.46592 0.090796 0.0094356 0.52812 0.53186 -0.042318 -0.055757 0 0
+9728 189.66 6.6018 0.98606 0.99031 0.76172 0.46875 0.46588 0.10006 0.013207 0.67234 0.66802 -0.038599 -0.055901 1 0
+10240 218.09 7.5831 0.98597 0.98069 0.66406 0.51758 0.46534 0.10974 0.018071 0.84322 0.84527 -0.034371 -0.055798 1 0
+10752 249.26 8.6542 0.98423 0.97061 0.58203 0.55664 0.4636 0.1205 0.02434 1.0466 1.0605 -0.030151 -0.055681 3 0
+11264 282.16 9.9028 0.9878 0.98129 0.51562 0.5957 0.46561 0.13089 0.033067 1.3011 1.3087 -0.023978 -0.055679 13 6
+11776 318.75 11.205 0.9832 0.96642 0.45605 0.63086 0.46332 0.14268 0.042574 1.5728 1.5972 -0.019015 -0.055459 39 28
+12288 352.33 12.451 0.978 0.96239 0.41406 0.66211 0.46242 0.15092 0.050565 1.7839 1.8847 -0.014679 -0.05541 126 93
+12800 384.62 13.949 0.9842 0.98498 0.375 0.68555 0.46175 0.16232 0.063176 2.0914 2.1837 -0.0086859 -0.055312 237 271
+13312 416.67 15.54 0.99168 0.98349 0.35156 0.70508 0.46347 0.16942 0.074899 2.3779 2.5094 -0.0032056 -0.055142 300 450
+13824 433.52 16.979 0.9962 0.99377 0.32812 0.7207 0.46206 0.1756 0.087308 2.6427 2.6918 0.001923 -0.0552 361 534
+14336 443.48 18.23 0.99051 0.98846 0.31055 0.7334 0.46222 0.17836 0.089635 2.7813 2.971 0.006877 -0.055135 387 561
+14848 467.68 19.472 0.99267 0.99348 0.30469 0.74023 0.45811 0.18448 0.10348 3.0363 3.1036 0.0092485 -0.055011 401 577
+15360 480.5 20.146 1.0056 1.0375 0.29102 0.74512 0.46155 0.18947 0.11514 3.2383 3.3083 0.011594 -0.054873 410 587
+15872 494.29 20.761 0.99607 1.0173 0.27148 0.76172 0.45935 0.19439 0.1251 3.4754 3.6123 0.016159 -0.054965 424 593
+16384 510.84 21.265 1.0082 1.0295 0.27539 0.75781 0.45904 0.19918 0.14306 3.7572 3.8427 0.021246 -0.054968 432 597
+G D S first crossings, miss=16385, p10/50/90, hit count, median lead among mutual hits
+growth>0 12288/13312/16385 564 557 -1589/-125/519.2
+ratio>1 10240/10752/12800 670 595 969/1915/2621.8
+ratio>2 11776/12800/16385 601 580 -1107.8/165.5/1035.3
+P>2 12288/12800/16385 597 579 -1270.4/167/895.4
+mean-c>3.8 16385/16385/16385 0 0 -
+Window mean-c above 3.8 count and max 0 0.3479089355802876
+8704 growth                                    -0.044428 [-0.044904,-0.043951] valid=10000
+8704 minus smooth                               0.011466 [ 0.011020, 0.011904] valid=10000
+12800 growth                                   -0.009389 [-0.010787,-0.007984] valid=10000
+12800 minus smooth                              0.045103 [ 0.043658, 0.046574] valid=10000
+13312 growth                                   -0.005001 [-0.006538,-0.003410] valid=10000
+13312 minus smooth                              0.049182 [ 0.047573, 0.050842] valid=10000
+13824 growth                                    0.000316 [-0.001595, 0.002208] valid=10000
+13824 minus smooth                              0.054538 [ 0.052606, 0.056517] valid=10000
+
+Scalar response D risk 193 until t=16384
+window-end; medians for C mean(H) H/predicted raw2/predicted active-near empty fraction-h-near mean(c) Var(c) ratio P growth growth-smoothed; counts growth>0 W
+8704 143.09 5.018 0.98835 0.99888 1.0117 0.36523 0.4673 0.085572 0.0073159 0.43567 0.42767 -0.044867 -0.056135 0 0
+9216 166.52 5.812 0.99022 0.9784 0.85938 0.42578 0.46503 0.094929 0.01041 0.56747 0.5555 -0.040927 -0.055846 0 0
+9728 193.02 6.7696 0.98988 0.99758 0.74414 0.47461 0.46751 0.10442 0.014882 0.72042 0.71375 -0.03707 -0.055985 0 0
+10240 222.93 7.8809 0.99099 0.98269 0.64062 0.52539 0.46523 0.1148 0.02071 0.92623 0.89929 -0.030369 -0.055607 0 0
+10752 256.84 8.9251 0.98487 0.97325 0.55664 0.57422 0.46371 0.1247 0.027574 1.1382 1.14 -0.027274 -0.055586 1 0
+11264 293.28 10.293 0.99059 0.98568 0.49219 0.61328 0.46573 0.13748 0.038183 1.4482 1.4235 -0.018366 -0.055679 4 0
+11776 334.07 11.672 0.98384 0.96531 0.43164 0.64844 0.4686 0.14818 0.051041 1.7823 1.7674 -0.014218 -0.055212 19 3
+12288 379.3 13.132 0.96654 0.91765 0.37695 0.68359 0.45948 0.16021 0.064914 2.165 2.1828 -0.006536 -0.05533 55 22
+12800 426.86 14.931 0.97406 0.96177 0.33984 0.71484 0.46101 0.17101 0.084565 2.6409 2.6263 0.0018271 -0.055244 104 88
+13312 473.19 16.703 0.98162 0.95638 0.30273 0.74023 0.46239 0.18148 0.10436 2.9952 3.087 0.0080823 -0.055287 127 153
+13824 523.67 18.85 1.0099 1.0174 0.2793 0.75781 0.46217 0.19285 0.13282 3.6471 3.6845 0.01641 -0.055125 143 164
+14336 572.37 20.203 1.0137 1.0034 0.25586 0.77539 0.46361 0.19995 0.15439 4.0843 4.2332 0.020786 -0.055158 133 166
+14848 619.47 21.146 1.0069 1.0136 0.23633 0.78906 0.45641 0.20594 0.1761 4.5305 4.8165 0.027187 -0.054973 133 166
+15360 660.07 22.418 1.0173 1.0771 0.22266 0.79883 0.46105 0.21535 0.20284 4.9197 5.306 0.031561 -0.054745 122 166
+15872 702.33 24.113 1.0492 1.1971 0.21484 0.80664 0.46448 0.22247 0.22953 5.5574 5.8631 0.038022 -0.054829 115 166
+16384 713.98 24.727 1.11 1.2061 0.22461 0.79688 0.46176 0.22297 0.24717 5.8106 5.8698 0.037805 -0.054892 112 166
+
+Scalar response D other 326 until t=16384
+window-end; medians for C mean(H) H/predicted raw2/predicted active-near empty fraction-h-near mean(c) Var(c) ratio P growth growth-smoothed; counts growth>0 W
+8704 72.931 3.1139 1.2337 1.2274 2.4395 0.089844 0.46185 0.078589 0.0025112 0.16314 0.16018 -0.051593 -0.056001 0 0
+9216 76.834 3.2889 1.2265 1.2381 2.2949 0.099609 0.45985 0.081541 0.0028952 0.18033 0.17756 -0.050965 -0.055915 0 0
+9728 80.669 3.5213 1.2431 1.2489 2.2119 0.10938 0.46374 0.085802 0.003261 0.19592 0.19151 -0.050361 -0.055777 0 0
+10240 83.895 3.6909 1.2398 1.267 2.1055 0.11914 0.46174 0.087352 0.0036133 0.20993 0.20556 -0.049892 -0.055891 0 0
+10752 87.047 3.8146 1.24 1.2385 2.0361 0.13086 0.46033 0.090115 0.0039465 0.2236 0.22161 -0.049679 -0.055807 0 0
+11264 90.178 3.9224 1.2332 1.2377 1.9775 0.13672 0.46209 0.091522 0.0042059 0.23591 0.23251 -0.048966 -0.055839 0 0
+11776 92.846 4.0793 1.2411 1.2431 1.917 0.14648 0.46165 0.094942 0.0046022 0.25093 0.2482 -0.048481 -0.055883 0 0
+12288 95.439 4.2531 1.2605 1.2663 1.875 0.15234 0.46187 0.097722 0.0051494 0.26794 0.25937 -0.048893 -0.05564 0 0
+12800 97.927 4.3035 1.2567 1.2645 1.8311 0.1582 0.46047 0.099441 0.0053373 0.27487 0.27064 -0.048118 -0.055761 0 0
+13312 99.798 4.5285 1.2633 1.2676 1.8027 0.16602 0.46022 0.10178 0.0056408 0.28699 0.28059 -0.048171 -0.055711 0 0
+13824 101.8 4.5086 1.2645 1.2714 1.7676 0.16992 0.46121 0.10367 0.0059971 0.29748 0.29053 -0.047686 -0.05583 0 0
+14336 103.47 4.734 1.27 1.277 1.7383 0.17676 0.46308 0.10545 0.0062178 0.30611 0.29736 -0.047267 -0.05562 0 0
+14848 105.38 4.8224 1.2891 1.2982 1.7188 0.17773 0.46207 0.10821 0.0066301 0.32063 0.31096 -0.047088 -0.055699 0 0
+15360 107.22 4.7883 1.2728 1.2602 1.6953 0.17969 0.46145 0.11031 0.0069048 0.32747 0.32215 -0.04635 -0.0557 0 0
+15872 108.61 4.8776 1.2738 1.2644 1.6807 0.18555 0.4618 0.11316 0.0073659 0.3422 0.33498 -0.046134 -0.05556 0 0
+16384 109.35 4.9831 1.2944 1.2846 1.668 0.18945 0.46018 0.1158 0.0077647 0.349 0.34052 -0.045589 -0.055689 0 0
+
+Scalar response U S 142 until t=16384
+window-end; medians for C mean(H) H/predicted raw2/predicted active-near empty fraction-h-near mean(c) Var(c) ratio P growth growth-smoothed; counts growth>0 W
+8704 141.79 4.9032 0.97951 0.97725 1.0146 0.36328 0.46289 0.079696 0.0065366 0.4118 0.40173 -0.044359 -0.056475 0 1
+9216 159.98 5.5796 0.98355 0.98423 0.87793 0.41602 0.46681 0.085996 0.0086684 0.50503 0.49711 -0.041443 -0.056117 0 1
+9728 184.74 6.5102 0.97706 0.95217 0.76758 0.46289 0.46218 0.095104 0.011575 0.61185 0.61474 -0.039198 -0.055729 0 1
+10240 206.56 7.28 0.99063 1.0025 0.70312 0.49316 0.46452 0.10546 0.015229 0.75222 0.7481 -0.035606 -0.055805 1 1
+10752 231.39 8.2527 0.98996 0.99391 0.6123 0.54102 0.4636 0.11223 0.020111 0.89505 0.90255 -0.031895 -0.055384 0 2
+11264 256.68 9.0823 0.99335 1.0005 0.54785 0.57422 0.46731 0.12067 0.025347 1.1085 1.0619 -0.026534 -0.055508 5 7
+11776 283.53 10.156 0.97307 0.94333 0.50293 0.60352 0.46529 0.12821 0.032368 1.3256 1.2964 -0.023842 -0.055457 8 13
+12288 311.02 11.025 0.97589 0.95958 0.45801 0.62988 0.46609 0.13945 0.04139 1.522 1.5214 -0.0179 -0.055659 19 29
+12800 341.36 11.818 0.96661 0.95672 0.41211 0.66504 0.46534 0.14422 0.048981 1.7656 1.7677 -0.013692 -0.055685 36 60
+13312 377.56 13.221 0.98189 0.96452 0.37891 0.68555 0.46537 0.15403 0.058917 2.0598 2.0587 -0.0070843 -0.05546 48 92
+13824 408.95 14.047 0.96966 0.98034 0.34863 0.70801 0.46016 0.16477 0.074359 2.3594 2.3913 -0.00042774 -0.055228 68 113
+14336 433.63 14.96 0.97479 0.9502 0.33203 0.71582 0.46425 0.17181 0.088799 2.685 2.7273 0.003619 -0.055263 79 123
+14848 461.66 15.669 0.9506 0.92931 0.31543 0.72852 0.46161 0.17721 0.10157 2.9936 2.9915 0.0073333 -0.055068 92 129
+15360 494.25 16.855 0.9619 0.93144 0.29492 0.74805 0.46852 0.18419 0.12097 3.3486 3.3768 0.0151 -0.055019 92 130
+15872 515.77 17.535 0.96461 0.94642 0.26758 0.76562 0.46278 0.19392 0.13162 3.5975 3.6261 0.016243 -0.054992 103 131
+16384 526.48 18.541 0.95912 0.92852 0.2666 0.76758 0.45885 0.20209 0.1487 3.8536 4.0515 0.017286 -0.055 109 133
+
+Supplement D late perturbations. Pairs 96 nominal ULP-scale 2^-48 3.552713678800501e-15
+Same S sign off-band closest P. Median |P difference| 0.00034434914305384035
+Baseline bitwise unchanged 192 initial max |actual shifts| / ideal by condition p10/50/90
+0 4 1/1/1 not exactly one 0
+4 8 1/1/1 not exactly one 0
+8 12 1/1/1 not exactly one 0
+12 14 1/1/1 not exactly one 0
+Common readout shifts, initial d changed 0 / 384
+Baseline support changed across suffixes, risk and off-band [20  3]
+Suffix original group any W by 14080/end, A, large, sign, Y and first W p10/50/90 (miss=16385)
+Per seed W by 14080, before any unstable factor, expanding stable block before W, both 159 147 158 146
+Before W, fraction among individual W paths of same start
+W path before any unstable factor               0.920000 [ 0.878535, 0.958188] valid=10000
+W path after stable expansion                   0.993600 [ 0.979967, 1.000000] valid=10000
+Per 128-step block, count stable expanding, all expanding, p10/50/90 and max radius among stable expanding
+3404 3959 1.76552/21.2611/3497.9 462328286.07261324
+-48 risk 84 84 83 70 65 26 12235/12845/16385
+-48 off-band 75 75 74 68 40 2 12185/12952/16385
+Y by +j,-j,+k,-k [16 16 14 17] opposite perturbations disagree j,k [12 11]
+-40 risk 85 85 84 70 65 24 12195/12799.5/16385
+-40 off-band 78 78 77 69 43 6 11831.5/12896/16385
+-32 risk 92 92 92 73 72 31 11531.5/12129.5/12938
+-32 off-band 86 86 82 71 43 5 11029/12207/14864
+common risk 37 45 44 39 38 9 12637.5/16385/16385
+common off-band 35 46 46 43 23 1 12864.5/16385/16385
+common edits with initial d unchanged: # edits, W, Y 384 124 11
+analytic risk 32 55 30 3 0 0 12561/15832.5/16385
+analytic off-band 55 61 39 26 1 0 11017.5/13512/16385
+-48 Y risk minus matched                        0.250000 [ 0.156250, 0.343750] valid=10000
+-40 Y risk minus matched                        0.187500 [ 0.083333, 0.291667] valid=10000
+-32 Y risk minus matched                        0.270833 [ 0.166667, 0.385417] valid=10000
+common Y risk minus matched                     0.083333 [ 0.020833, 0.145833] valid=10000
+analytic Y risk minus matched                   0.000000 [ 0.000000, 0.000000] valid=10000
+14080 W native minus analytic                   0.375000 [ 0.265625, 0.473958] valid=10000
+16384 W native minus analytic                   0.223958 [ 0.119792, 0.322917] valid=10000
+Suffix independent group any W by 14080/end, A, large, sign, Y and first W p10/50/90 (miss=16385)
+Per seed W by 14080, before any unstable factor, expanding stable block before W, both 155 149 153 148
+Before W, fraction among individual W paths of same start
+W path before any unstable factor               0.944895 [ 0.911110, 0.974958] valid=10000
+W path after stable expansion                   0.988655 [ 0.970813, 1.000000] valid=10000
+Per 128-step block, count stable expanding, all expanding, p10/50/90 and max radius among stable expanding
+3397 3947 1.64703/21.6285/3665.89 48743075.82432429
+-48 risk 79 79 78 67 66 24 12348.5/12872.5/16385
+-48 off-band 76 76 76 67 38 3 12265.5/13080/16385
+Y by +j,-j,+k,-k [14 17 17 14] opposite perturbations disagree j,k [ 9 15]
+-40 risk 79 79 79 67 66 22 12308/12833.5/16385
+-40 off-band 77 77 76 67 40 3 12162.5/12973/16385
+-32 risk 93 93 92 71 67 26 11534/12232.5/12853.5
+-32 off-band 91 91 84 71 41 4 10896/12020.5/12968.5
+common risk 38 46 45 37 36 7 12750/16385/16385
+common off-band 36 46 46 41 18 0 12715/16385/16385
+common edits with initial d unchanged: # edits, W, Y 384 114 7
+analytic risk 32 56 27 9 3 2 12032.5/15431.5/16385
+analytic off-band 55 58 37 24 0 0 10940.5/13326/16385
+-48 Y risk minus matched                        0.218750 [ 0.125000, 0.312500] valid=10000
+-40 Y risk minus matched                        0.197917 [ 0.104167, 0.291667] valid=10000
+-32 Y risk minus matched                        0.229167 [ 0.125000, 0.333333] valid=10000
+common Y risk minus matched                     0.072917 [ 0.020833, 0.125000] valid=10000
+analytic Y risk minus matched                   0.020833 [ 0.000000, 0.052083] valid=10000
+14080 W native minus analytic                   0.354167 [ 0.250000, 0.458333] valid=10000
+16384 W native minus analytic                   0.213542 [ 0.109375, 0.317708] valid=10000
+Challenge SHA256 48def1b77fbaf0d8f63d297f8a172400622183f0fa2bfbb519ab2aeecfa3e9ce
+
+Extended precision, significand bits 64 N 32 same anchor unperturbed support differs vs FP64 5
+Fully represented in extended precision, both ±2^-60 round back to original in FP64 checked.
+Per arm, W by 14080 and end, A, large, sign, W strictly before gate, Y, first W p10/50/90 (miss 16385)
++48 25 25 24 21 19 25 3 12819.9/13339.5/16385
+-48 25 25 24 21 19 25 0 12819.7/13344/16385
++60 24 24 24 20 19 24 4 12915.7/13449.5/16385
+-60 24 24 24 20 19 24 3 12860.8/13438.5/16385
++48 analytic 11 19 11 0 0 19 0 12781.3/15646/16385
+Seeds reaching W for ±2^-48 and ±2^-60, smaller reaches later among those reaching both
+25 24 22 24 1/46.5/349.3
+First W time difference ±2^-48 extended vs FP64 3.1/186/1717.1
+Extended SHA256 c140aab61db4fe80d1d2d9a3ee58c85757afa174eb2137d9a89d16166d257ac8
+
+Post hoc gate VJP control, N 96 native outputs bitwise, W unchanged on all edits
+T=.01 input gap or sign discrepancy. First mismatch before T, with 128 updates left: 281
+arm, T by +128 among eligible, lag p10/50/90 (miss=16385), T by end, Y edits, starts any Y, all Y starts unconditional
+natural 252 6/18/131 265 55 28 28
+natural minus lock fraction T by +128           0.224199 [ 0.157339, 0.297794] valid=10000
+lock 189 14/77/443 261 43 21 22
+first 232 10/45/234 266 51 24 25
+first minus lock fraction T by +128             0.153025 [ 0.095745, 0.217688] valid=10000
+opposite 254 4/8/122 266 53 27 27
+opposite minus lock fraction T by +128          0.231317 [ 0.163461, 0.305842] valid=10000
+Changed samples until T, lock, first, opposite p10/50/90 1/6/20 1/1/1 2/8/21
+Gate intervention SHA256 1ca1d8f10a947302f51514e91dec6b99ba42d4e09f6ea9ca001cb224e72f190f
+G D Y n edits 151 classification disagreement mean p10/50/90 >.1 >.25
+first index 0.3178002 0.125587/0.494919/0.501322 149 78
+last index 0.3017722 0.125201/0.140935/0.500611 151 72
+different strict winners 0.01103934 0/0/0.00208168 12 1
+including tie↔strict 0.6085331 0.508512/0.626291/0.632452 151 151
+G D W only n edits 2216 classification disagreement mean p10/50/90 >.1 >.25
+first index 0.002020759 0/1.81789e-05/0.00468264 6 5
+last index 0.003156654 0/3.25303e-06/0.00452614 16 15
+different strict winners 5.641039e-05 0/0/2.92652e-05 0 0
+including tie↔strict 0.005121002 1.25724e-06/0.00156682/0.00708909 22 20
+All joint angular marginals agree with standalone tie/accuracy 2367
+
+Postselected G D warm-sensitive starts 78 and off-outcome risk controls 32
+Unedited 8192→16384 input sign transitions j,k p10/50/90 selected vs control 7/15/27.3 0/0/0 3.1/10/15 0/0/0
+Selected with any j,k sign change [78  0]
+First observed support discrepancy on 128-step grid, Y paths 14464/15744/16384
+W earlier / simultaneous / later 151 0 0
+step; selected seeds with any discrepancy, same edited paths still differing, exact ordered pair retained, control seeds with any discrepancy
+11776 0 0 0 0
+12288 0 0 0 0
+12800 1 1 1 0
+13312 1 1 1 0
+13824 4 4 4 0
+14336 14 12 12 1
+14848 31 39 39 1
+15360 48 66 66 0
+15872 65 91 91 0
+16384 78 151 151 0
+17408 61 94 93 4
+18432 49 63 63 6
+20480 40 41 41 9
+24576 16 18 18 10
+32768 3 1 1 9
+Among Y paths both members bilateral by last checkpoint 150 of 151
+Follow-up SHA256 8c2247045d03bd0641679e64d66d69b22469d6401dc2447d4215d652aeae03b6

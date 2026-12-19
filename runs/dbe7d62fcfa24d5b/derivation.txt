@@ -1,0 +1,148 @@
+Autonomous self-edge resampling
+
+Write a=Wi, R=Whh, d=Wo[1]−Wo[0]. The logit difference of the biasless
+two-step ReLU network and its CE derivative at the self-edge K=Rkk are
+
+    z = dᵀ [R[ax]₊ + ay]₊
+    f = d_k [a_k x]₊ I{second gate k open} (σ(z)−I{y<x}).
+
+The label is the minimum position. On fixed gates ∂f/∂K equals
+σ'(z)(d_k a_k x)² I{k active twice}. In one-sided solutions with one
+dominant path, the second gate approaches the label line y=x from near
+it. As |a_k d_k| grows, confidence and its derivative vary on a narrow
+angular band here. Moving a gate across a sample is a separate source
+of variation. The derivative of the population mean includes boundary
+terms. It is not the expectation of just the fixed-gate derivative.
+
+Let k index the larger |a| after 8192 updates, j the other unit and
+p=sign(a_k) at that time. Neither choice changes on the suffix. Let
+Q be the wedge within π/64 of (p,p), checked by
+
+    |x−y| < tan(π/64) p(x+y).
+
+Its Gaussian mass is 1/64, so the iid batch of size B=1024 contains 16
+such observations on average. The wedge is a fixed geometric definition
+of nearness to the label and expected active gate, not a condition on
+the current logit. Record how much actual squared gradient it captures.
+
+Holding fixed the incoming state and native batch, draw 16 fresh points
+per Q observation, independently uniform in wedge angle with independent
+Rayleigh radii. For one such group let b be the average f and u the first.
+Use the original observations outside Q and substitute inside Q
+
+    f* = b + c (u−b),      c=0,1,√(63/15),−1 in L,R,H,F.
+
+If μ and s² are the conditional mean and variance of f in Q then
+
+    E[b]=E[u]=μ,   Cov(b,u)=Var(b)=s²/16,
+    Var(f*)=(1+15 c²) s²/16 = q s²,     q=1/16,1,4,1.
+
+For a native count m, the new batch gradient h therefore has conditional
+mean g_outside + m μ/B and variance m q s²/B². Conditional on all draws
+except those inside the wedge, the original g has this mean and q=1
+variance too. R reproduces its full marginal law at that state. R and F
+match the first two moments even conditional on the entire native batch.
+They need not match skew or outlier direction. The unconditional variance
+change vs native equals (q−1) s²/(64 B). The multiplier applies to the
+resampled component only.
+
+In these four arms all ten squared-gradient inputs, including K's, are
+the originals g² calculated at each arm's own current state. Only the
+K numerator receives h. Given the state and native batch, the new K
+weight has conditional variance
+
+    [η (1−β1)/((1−β1^(t+1))(sqrt(v'_K/(1−β2^(t+1)))+ε))]² m q s²/B².
+
+Thus L,R,H,F also match the conditional expected Adam displacement, and
+its covariance with any native-batch variable. They do not share moments
+or gradients along different realized paths. N and R need not have the same
+cross-covariance with other gradients or with v'. L uses a positive average,
+H and F contain signed weights. No arm looks at its paired trajectory.
+
+Controls
+
+J, C and A apply the L rule to Rjj, Rkj or a_j respectively. The A derivative
+includes both input uses. Plus and minus transfer the would-be L minus
+native adaptive displacement at K onto Rjj with either sign, retaining
+native moments. Norm scales the native adaptive vector to its would-be L
+length, retaining decoupled decay. All use the control's own pre-step state.
+Half halves the full learning rate including decay. VL and VH edit only
+the second-moment input to h². BL and BH edit both inputs to h,h².
+M uses the whole K population gradient, G that mean plus independent
+Gaussian noise of the whole batch variance. Both retain native v'. For M,G
+integrate over the half-plane with the first k gate active, splitting at
+label, second gates and near logit zeros. Eight angular Gauss-Legendre
+nodes per panel, interpolated Rayleigh first and second moments of
+r σ(br) with radial quadrature and grid b/(1+|b|). Check directly against
+higher order quadrature with different sign handling and panel boundaries.
+A Gaussian approximation to the gradient need not have the same derivative
+or joint law as actual minibatches.
+
+Changing the coupling without changing the distribution of any single run
+
+Let τ=−Rkk−Rkj max(a_j/a_k,0) at the current step. On a_k x>0, the final
+k gate boundary is y=τx. Rotate every incoming pair by angle arctan(τ)−π/4
+(turn) or half that angle (bend), recompute labels, and do an ordinary
+update. Identity if a_k=0. These maps are orthogonal given the state and
+past. Conditional on that past the draws are still independent Gaussians,
+so every finite single-run training law equals N in exact arithmetic.
+With a common random source the joint law of two nearby starts can change.
+In particular, turn carries the diagonal directly to the active gate
+boundary. On the active half-plane the k preactivation becomes
+a_k sqrt((1+τ²)/2) (y−x) in original draw coordinates. Differentiating
+with respect to Rkk now changes only this scale within a cell. Near the
+diagonal this can remove both stochastic curvature and restoring curvature.
+Bend cancels the angular derivative only partway. Label and other gates
+are free to differ. These are tests of coupling, not training proposals.
+
+For the pre-suffix onset forecast use the empirical law in e74303c, with
+qP replacing P. Here P=η |a_k d_k|²/(8 B (sqrt(vhat_K)+ε)) and
+T=8192 (3.25/(qP))^(1/5), clipped to [8192,16385]. This extrapolates the
+scaling of the fluctuating component to a coupled nonlinear system. The
+forecast could fail through changes of gates, rates, covariance or occupancy.
+At 8192, score Z=Rjj−2 |a_j|−.10 predicts subsequent opening when positive.
+A smaller distance to an input sign switch and a less opposing self-edge
+after that switch both favor opening. The coefficients and uncertainty
+band are empirical fits to previously published starts.
+
+Why Rkj is a strong site control
+
+At common input signs ρ=a_j/a_k>0 and [a_j x]₊=ρ[a_k x]₊ for all x.
+Hence g_Rkj=ρg_K sample by sample for both native and resampled draws.
+The low-noise correction on Rkj carries exactly the same information as
+that on K. The ratio of the adaptive weight corrections is
+
+    ρ (sqrt(vhat'_K)+ε)/(sqrt(vhat'_Rkj)+ε).
+
+At fixed pre-step inputs the ratio of their effects on τ is smaller by a
+further factor ρ. The realized ratio of changes in the next threshold
+uses the common post-step ρ' (zero if the signs cease to agree). These
+are identities for two local counterfactuals at the same state. The L
+and C trajectories after the first update need not coincide.
+
+A sharper way to match the interventions
+
+Conditional on the unordered pool of 16 samples per wedge observation,
+the first member is uniformly selected by exchangeability. At any common
+state and with all pools fixed, L is deterministic. If Δ is the R minus L
+batch gradient, then F−L=−Δ, H−L=√(63/15)Δ and E[Δ|pools,batch]=0. The
+same identities hold for the Adam numerator and adaptive displacement
+since v' is common. This compares different amplitudes of the very same
+centered noise. Given only the native batch, b still fluctuates, hence the
+H-to-R conditional variance ratio of 4 rather than 4.2. F reverses residual
+direction at exactly matched magnitude. For iid draws with finite third
+moment the single contribution's third cumulant relative to R is
+[(1+15c)³+15(1−c)³]/16³. In particular F has ratio −41/64. Distinct
+F,R outcomes would not identify skew separately from higher moments.
+
+Nonnegative check P+ (proposed after seeing the primary sample)
+
+For the same unordered pool let m2 be the mean square of the contributions
+and let a=1+3.2 (1−b²/m2), taking a=1 if m2=0. Independently for each
+wedge observation use a u with probability 1/a and zero otherwise. All
+sample weights are nonnegative and ≤4.2, though their total is random.
+By exchangeability the conditional mean is b and the conditional variance
+is a m2−b² = 4.2(m2−b²). These agree with H even conditional on the
+current state, native data and all unordered pools. The native g² rule for
+v stays in place. Only the distribution beyond the first two moments is
+different at a common state. Check on the independent suffix.

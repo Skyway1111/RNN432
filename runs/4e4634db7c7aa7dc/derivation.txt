@@ -1,0 +1,71 @@
+For inputs (x,y), target 1[y<x], untie the first input vector b from a.
+Let h=[b x]+, z=dᵀ[R h + a y]+, d=Wo[1]-Wo[0]. With t=sign(y-x),
+CE = log 2 + tz/2 + log cosh(z/2). For ordinary training b=a and the
+Wi derivative is ∂a+∂b. A backward-only stop uses ∂a evaluated at b=a.
+It keeps h in both the forward pass and the derivative for R.
+
+Write x=s ρ cos θ, y=ρ sin θ on each half-plane, θ in (-π/2,π/2).
+The Rayleigh mean √(π/2), angle density 1/(2π) and slope 1/2 multiply
+to 1/(4√(2π)). Set c=R[s b]+. Each unit's weak CE integral, before this
+factor and d, is the integral of sign(θ-sπ/4) [a sin θ+c cos θ]+.
+A primitive on the active interval before signing is c sin θ-a cos θ.
+At the gate root it is -sign(a)√(a²+c²), at the label root (sc-a)/√2,
+and at ±π/2 it is ±c. With r=√(a²+c²), H=1[c+s a>0], this gives
+
+    I = sign(a)(c+(1-2H)r) + √2 H(a-sc)
+    ∂a I = sign(a)(1-2H)a/r + √2 H
+    ∂c I = sign(a)(1-2H)c/r + sign(a) - √2 s H.
+
+Moving-boundary terms vanish because the gate value is zero there.
+At a=0,c≠0 integrate the fixed gate. At a=c=0 use ReLU'(0)=0.
+Per s, with v=d ⊙ ∂c I, the contributions before the common factor are
+
+    ∂a = d ⊙ ∂a I       ∂b = s 1[s b>0] ⊙ (Rᵀ v)
+    ∂R = v [s b]+ᵀ      ∂d = I.
+
+predict.angular splits all intervals at their actual angles and integrates
+sin and cos independently. The central differences fix b only for detach.
+The weak field omits the confidence gradient, minibatch noise and motion
+within 64-step blocks. A sign forecast is an empirical hypothesis.
+
+For the full minibatch CE, let u_i be the derivative at the last preactivation.
+Then f_j=∂b_j L=E_batch[x 1[b_j x>0] Σ_i R_ij u_i]. Since ∂R_ij L is
+E_batch[u_i [b_j x]+], b_j f_j=Σ_i R_ij ∂R_ij L. Thus a fused forward pass
+suffices. Use f_j=0 at b_j=0. Torch verification unties the vectors directly.
+
+P and J add f and ±(-f1,f0) to ordinary Wi gradients. For the Adam mirror,
+track full and detached moments separately along each arm's own path.
+Write u,v for their adaptive Wi steps excluding common decay. Reflection
+v'=2u(uᵀv)/(uᵀu)-v fixes u, so ||v'||=||v|| and ||v'-u||=||v-u||.
+Use v if u=0. N instead uses u ||v||/||u||. Both retain ordinary moments.
+Matching is local at a common state. Cumulative distances between arms
+can diverge. The moment forks swap or erase all first and second moments
+without changing weights or the bias clock. These forks test memory at
+restoration only, since moments already shaped the earlier weight path.
+
+For log cosh(z/2), write β=z/ρ. Its gradient at an angle is ∂β times
+E[ρ tanh(ρβ/2)]/2. The approximation β/(2√(1+2β²/π)) matches the slope
+and saturation limits. Use four Gauss-Legendre nodes per gate sector.
+The radial check instead integrates ρ on [0,10] with 32 nodes. The omitted
+tail is below 10⁻²⁰ in slope units. The scalar control rescales each entire
+weak gradient to the corrected norm before updating Adam moments.
+
+Independent support check. Scale every dyadic weight by a common integer
+S to get A,B,D for a,R,d. On half-plane s use u=S y/|x|. Up to a positive
+factor the logit contrast is Dᵀ[A u+B[s A]+]+. Only the gate roots can
+change the slope. A finite linear piece has a strict sign only if at least
+one endpoint has it. An unbounded piece also has the sign of its outward
+slope unless flat. Evaluate gate roots by clearing denominators and include
+u=0 for the constant case. Continuity makes every strict sign hold on an
+open set. All support checks in report.py compare this integer rule to the
+rational sector calculation. Run recount.py for the saved decisions alone.
+
+Extended certificate (exploratory). With a common sign q for both input
+weights, sort by r_i=-(R|a|)ᵢ/|aᵢ|. Put b_i=−q d_i |a_i| and u=[qx]+.
+Then −q z = b₁[qy−r₁u]+ + b₂[qy−r₂u]+. If b₁>0 and b₁+b₂>0, the
+contrast is strictly positive for qy>r₁u, even when b₂<0. It is zero
+elsewhere. This includes the usual qd<0 case. Put r=r₁. Ties have
+mass T=1/2+atan(r)/(2π). With ties to class 0, class-0-only accuracy
+is always 1/2. Class-1-only errors occupy the half of the positive
+quadrant y<x, plus the sector between y=x and y=r x in the negative
+quadrant. Hence accuracy is 7/8−|T−5/8|. Escape gains differ by side.

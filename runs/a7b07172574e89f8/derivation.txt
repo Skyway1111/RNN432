@@ -1,0 +1,257 @@
+Self-weight and readout competition in M2,2
+
+State and loss
+
+For i.i.d. standard Gaussian inputs x,y the target is argmin. In the state
+after 1536 updates choose k with larger |input| and p its sign. Unit j is
+the other one. Orient X=px, Y=py, A=p a_j, B=p a_k, D=p(O1j−O0j),
+E=p(O1k−O0k). L=Rjj, C=Rkj, J=Rjk, K=Rkk. Write
+
+    r=[A X]+, s=[B X]+, u=[L r+J s+A Y]+, v=[C r+K s+B Y]+
+    z=D u+E v, ℓ=softplus(sign(Y−X) z), e=σ(z)−1[Y<X].
+
+The real second-minus-first logit is pz. The two readout rows have opposite
+gradients and matching Adam squares. Store row one's oriented moments. Apply
+twice its adaptive displacement to D or E, and decay each contrast once.
+
+What drives an excursion
+
+Let A=−a<0<B and V=−BE>0. On X=−U<0 define q=−Y/U, θ=Ca/B, α=aD. Then
+
+    u=aU[q+L]+, v=BU[θ−q]+, e=σ(U(α[q+L]+−V[θ−q]+))−1[q>1].
+    gL/(aD)=U e 1[q>−L], gD/a=U e [q+L]+.
+
+The first expression is zero on X>0. The latter has an additional X>0
+term since J B X−aY can be positive. For J<0 that sector shrinks with a.
+The weak contribution to gA is −D U e [q+L]+ on X<0. The remaining route
+into gA is C h with h=E e X 1[X<0,v>0]. Also gC=A h. When θ≤1, h≥0.
+For weak a then high V its mean is log(2)/(2πB), from changing variables
+to V(Y+θU) and integrating σ(−t) on t>0.
+
+Take a→0 then V→∞ at fixed L,D and fixed J<0. Only q>0
+survives for the weak terms, with e=sign(1−q)/2. The Jacobian U times
+the factor U in the gradient and a Gaussian radial integral give
+
+    Z=4√(2π), r₀=√2−1, h₀=√(1+L²)
+    Z Q(L) = ∫_{max(0,−L)}^∞ sign(1−q)(q+L)(1+q²)^(−3/2) dq
+           = −1/(h₀−L)                   L≤−1
+             h₀−√2+r₀ L                 −1<L<0
+             r₀ (L−1)                    L≥0.
+    Z Q′(L)= −1/(h₀(h₀−L)), L/h₀+r₀, r₀ on the same intervals.
+
+Use (Lq−1)/√(1+q²) as primitive. No moving-boundary term survives in Q′.
+Thus gA≈−DQ+C log(2)/(2πB), gD≈a Q, gL≈aD Q′. For D<0 the population
+gradient pushes L away from L*=−r₀/√(1−r₀²). For D>0 it pushes inward.
+The sign of Q changes only at 1. Below 1 a negative D tends to move up
+but to reject the negative input. Above 1 a negative D can sustain negative
+A yet still exclude one strict winner, since both readouts are negative.
+
+Finite scale and the extra root
+
+Let φ,Φ denote the standard normal density and CDF. For −1≤L and C=0
+put T(t)=∫_{−∞}^t φ(y) σ(α(t−y)−V[y]+)dy. Exactly
+
+    F(L)=E[gL]/(aD)=∫₀^∞ U φ(U) T(LU)dU − (1−1/√2)/(2√(2π)).
+
+The subtraction integrates U φ(U) Φ(−U) by parts. For L≤−1 the gate
+admits only q>1, so F<0. When −1<L≤0 and θ≤−L the same formula holds
+irrespective of C. Change variables to s=t−y. For t<0 the integral of
+φ(t−s)σ(αs) over s>0 increases strictly in t for all finite α. Expanding
+σ at zero gives
+
+    F(L)=Q′(L)+α[1+L(π/2+atan L)]/(8π)+O(α³).
+
+The derivative of the root with respect to α at zero is −.25370109.
+The negative root disappears at F(0)=0, α_c≈−1.25307824. In the V→∞,
+θ=0 limit, for L>0 the effective region is y<0 and F decreases strictly
+when α<0. If α_c<α<0 there is a positive attracting root in addition to
+the negative repeller. Its location can be very large when |α| is tiny.
+
+At finite V the peak moves to L>0. The following uniqueness argument
+applies at C=0, V≥2. For −2≤α<0 and t>0 write b=−Vt and
+h=αs−V[t−s]+. The derivative T′ divided by φ(t)σ(b) is
+
+    1+α∫₀^∞ exp(ts−s²/2) σ′(h)/σ(b) ds.
+
+The integrand increases in t. Its log derivative is s+V(1−σ(b)) at t<s
+and s+V(2σ(h)−σ(b)) at t>s, positive since h≥b there. The ratio starts
+positive at t=0 and becomes negative, so T′ changes sign once. Also
+
+    L³ F′(L)=∫₀^∞ t² φ(t/L) T′(t) dt.
+
+Increasing L reweights this last integral by a strictly increasing function
+of t. Once nonpositive it stays negative. Since F tends to a negative
+limit and starts increasing, its maximum occurs at a single positive L.
+For α≤−2 the upper bound T≤φ(0) log(2)/|α| already makes F negative.
+For α=α_c there is positive F immediately to the right of zero. F grows
+strictly with α, so a unique fold lies below α_c. Between the fold and
+α_c both roots are positive. Computed folds use bounded maximization and
+Brent solves, with independent polar integration and empirical checks.
+This is a frozen population-gradient result. Neither root alone determines
+the direction of an Adam update given arbitrary history.
+
+From a gradient to a clock
+
+On the weak negative sector let ξ=(U,−Y) e 1[X<0,q>max(0,−L)].
+In the limit its mean is (Q′,Q−LQ′) and its raw second moment is
+
+    1/(4π) ∫_{atan max(0,−L)}^{π/2}
+       [[cos² t, cos t sin t],[cos t sin t, sin² t]] dt.
+
+The sign disappears on squaring. The Gaussian radius has second moment
+2. Use a Cholesky draw with this covariance after centering and dividing
+by batch size 1024. With q̃=L ξ₁+ξ₂ use aD ξ₁, a q̃ and −D q̃ for the three
+gradients. This preserves their within-step dependence. It ignores the
+residual covariance with other sectors, including h. The zero-root rival
+changes only the sign of the mean ξ₁ for L between L* and zero, keeping
+the q̃ law and centered fluctuations unchanged.
+
+The full forecast uses the pinned repeat-crossing polar gradient moments.
+Split each sign of X at label and gate rays. In a fixed sector the entire
+gradient is a linear map of (|X|,Y)e. Integrate the Rayleigh first and
+second moments with the actual logit, then draw sector averages jointly,
+including the multinomial count covariance. Pass the result through both
+moments of AdamW. The primary Q forecast substitutes the above ξ shock in
+the registered weak region and uses the full field elsewhere. Other clocks
+are controls. The forecast continues for every update, even when the
+deterministic mean stays positive. Gaussian gradients can have forbidden
+signs in low-probability sectors. Only actual training uses iid batches.
+
+A single weak shock gives m⁺=.9m+.1g, v⁺=.999v+.001g². The projected
+landmark advances 63 more steps with zero gradient, preserving the clock,
+bias corrections, both decays and ε. For a site with output multiplier
+r (2 on D/E, otherwise 1), a change Δm at onset gives projected change
+
+    −r Δm Σᵢ ηᵢ .9ⁱ⁺¹ Πₕ₍ₕ>ᵢ₎ γₕ /
+      [(1−.9ᵗ⁺ⁱ⁺¹)(√(.999ⁱ⁺¹ v/(1−.999ᵗ⁺ⁱ⁺¹))+ε)],  i=0..63,
+
+where γ=1−.001η. Invert this for a .1 signed weight shift attenuated by
+Πγ. A .1 shift in physical readout norm means a √2×.1 change of contrast
+at fixed row mean. The no-data projection is exact. Actual post-edit data
+can alter both denominators and the ordering. A simpler rival ignores these
+changes. With continuous gradient descent, constant denominators d_D,d_L
+and L≥0, d(D²)/dL=4(d_L/d_D)(L−1). The sign of D²−2(d_L/d_D)(1−L)²
+then predicts who arrives first, assuming adequate exposure. It does not
+foresee skipped negative visits or momentum after rejection.
+
+A second predicted threshold during self-first escape
+
+At D=0, L>1, J,K<0, 0≤θ<1 and high V, the X<0 integral for gD/a
+starts at q=θ instead of zero. Put δ=JB/a. On X>0 the weak gate opens
+only at Y/X<δ<0, with e=−1/2. Its normalized contribution is the
+negative of ∫_{−∞}^δ (δ−s)/(1+s²)^(3/2) ds. Together they give
+
+    Z E[gD(0)]/a ≈ r₀ L−√2+(1−Lθ)/√(1+θ²)−δ−√(1+δ²).
+
+The θ derivative is −(L+θ)/(1+θ²)^(3/2). As L grows and the cap stays
+bounded the zero tends to +.45508986, the reflection of the weak-side
+repeller. At current fixed hidden weights the population derivative in D
+is increasing by convexity, so the sign at zero says which side contains
+the readout optimum. Inertia and noise can cross zero before this change.
+The diagnostic crossing clock uses evolving real states. The separate
+prospective simulation starts when A completes its first 64 negatives.
+
+In the readout intervention compute ΔgD=mean[u(σ(Du+E v₀)−σ(Du+E v))],
+where v₀ omits C r. Change only the readout derivative for j. All other
+gradients still use the actual network. The E tape applies the same signed
+change to another readout, L and C tapes apply √2 times it to one parameter.
+These match raw Euclidean gradient norm at each step. The reversed tape
+preserves total and norm; the constant tape preserves the signed sum.
+Neither is presumed to have the same Adam effect. All are followed by
+ordinary updates. The 8-step own masks at earlier entrances act on gA
+only, leaving the weak unit's other gradients intact. The delayed tape
+matches the original signed correction shifted by one step; the delayed
+mask instead recomputes it at its new state.
+
+Reading the eventual algorithm
+
+With A=−a<0<B and D>0>E each class wins strictly near X=0 for some Y.
+If L+θ>0, the negative-X gates overlap and the exact boundary in q is
+
+    q*=(Vθ−αL)/(V+α);    z>0 iff q>q*.
+
+The positive-X boundary in Y/X is (αδ−VK)/(V+α) when δ+K>0. A gap
+between gates gives a tie interval. On the negative branch set L to zero
+and change C by DL/E. The negative boundary is unchanged while both
+overlaps are positive, and X>0 cannot use L or C since r=0. This preserves
+decisions, not necessarily logits. If L alone changes while overlap persists
+the exact strict reversal mass is |atan q*−atan q*new|/(2π).
+
+For every score, including failures and edits with no overlap, split each
+ray X=±1 at the label, final gate and contrast roots using rational arithmetic
+on dyadic FP64 weights. An open interval with a strict sign counts regardless
+of mass. Integrate its Gaussian angle by arctangent. Intersect two partitions
+to distinguish a reversal of strict opinion from the creation or resolution
+of a tie under either fixed index convention. Independent support checks
+look only at scores on gate knots and asymptotic slopes.
+
+Why a positive readout can be brief
+
+At the first post-hold D>0 keep the hidden parameters and E fixed to
+compute G(D)=E[e u]. Solve G(D*)=0 on [−8,8]. Its derivative at the
+solution is H=E[u²σ′(z)] (measured by a centered ±1e−5 polar difference).
+Write r=2η/(√(vD/(1−.999ᵗ))+ε). Holding the current denominator fixed and
+linearizing in (D,mD), with β the first-moment decay and γ weight decay,
+
+    m⁺=βm+(1−β)H(D−D*),    D⁺=γD−r m⁺.
+
+The trace is γ+β−(1−β)rH and the determinant γβ. For conjugate eigenvalues
+the angle is arccos(trace/(2√(γβ))). Predict the peak spacing by 2π/angle,
+clipping cosine to [−1,1] and period to [2,33]. This local approximation
+ignores drift of all the other weights and changes in vD. Alternatives
+evaluate curvature at the observed D, at D=0, or use E[u²]/4 as an upper
+bound. Two one-coordinate simulations use G at each new D. The adaptive
+one also uses the corresponding expected batch-gradient square at that D.
+
+Change only β on D (or E,L shams) to .8 or .95 for 64 steps. The matched
+arms scale r by .5 or 2 to preserve (1−β)r, with common weight decay.
+Doubling or halving just r is another control. Multiplying initial vD by
+.25 or 4 changes that initial gain approximately as much, but vD can
+rebuild under later gradients. Erase mD once in one arm. Another holds
+all non-D weights and moments fixed through 64 updates. In all cases
+resume standard AdamW from the state reached. The first moment bias
+correction rounds to 1 at these ages. Record the distance between the
+first two local D maxima through lag 31, using positive incoming and
+negative outgoing differences and allowing the initial peak. Use 33
+for fewer than two. This period is a local optimizer property, distinct
+from the later time at which both strict answers persist.
+
+A discriminating pressure intervention
+
+At each native clock crossing freeze every coordinate except D. With
+h=√(1+θ²), the normalized readout gradient at D=0 is approximately
+
+    (r₀−θ/h)L − (√2−1/h+δ+√(1+δ²)).
+
+For fixed θ=.37 the coefficient of L is positive. Solve for the zero and
+compare L three units below and above it. This predicts positive and
+negative optimal D respectively at exactly the same θ. Alternatively hold
+L fixed, solve for the pressure zero in θ, and vary C to move θ by ±.04.
+Now the increasing edit favors D>0. As long as K+δ<0, the X>0 weak
+sector and strong sector cannot overlap. K is unused on X<0. Thus a
+matched change to K leaves the D derivative exactly unchanged. This
+condition is checked directly for every row. It also permits a positive K.
+
+All arms retain the original D and its moments. During the freeze, these
+are sufficient to compute the D trajectory for each incoming batch.
+The shams share a recentered state and the magnitude of the focal edit.
+For the L test adjust θ first and use L at its calculated zero for the
+sham. For the C test use C at its calculated zero for the sham. At +256
+restore ordinary updates from the reached state. A second set trains all
+coordinates immediately on the same batches. Even exact agreement of
+the frozen pressure sign need not persist as the features change.
+
+Size of the strict reversal at a readout crossing
+
+For the observed transient and sustained D crossings, before and after,
+A<0<B, E,J,K<0, and L+θ>0. Before, D<0, so the entire X<0 half has
+negative score. After, D>0 and the positive region has q>q*new. On X>0
+only Y/X<δnew can have positive score. The pre-existing negative score
+covers Y/X<δold in that cap. The other unit cannot be active there.
+Consequently the total Gaussian mass reversing strict opinion is
+
+    [π/2−atan(q*new) + π/2+atan(min(δold,δnew))] / (2π).
+
+All premises are checked on the measured transitions. Using θold in
+place of q*new and dropping the narrow cap is a one-state approximation.
+These diagnostics were added after opening the results.

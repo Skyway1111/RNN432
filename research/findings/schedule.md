@@ -95,3 +95,44 @@ the forecasts and train every branch. Seeds 3,330,000–3,330,095 use independen
 PCG64 streams. A separate sector calculation agreed at all 3,536 stored checkpoints. Replaying two
 full trajectories and checking 104 final updates across branches with PyTorch gave a maximum
 absolute error below $4·10^{-15}$ in the weights and optimizer moments.
+
+## Transferring the history before the destination is known
+
+[Intervention and replay](../../experiments/schedule_memory.py) ·
+[Results](../../results/experiments/schedule_memory.txt) · [States](../../results/experiments/schedule_memory.npz)
+
+Repeat the schedule reversal on seeds 3340000–3340159. Enroll the 112 with
+both boundaries inside the overlap at 8,192. At 262,144 take the **ordinary**
+learner and change its two input gains and the fraction $f$ of comparison slope
+carried by the positive unit. Rebuild the weights to keep the two cutoffs, the
+total slope and both overlap heights fixed. This preserves all current decisions.
+Outside the overlap it can change the margins.
+
+Choose the three coordinates by copying them from the reversed learner, by
+minimizing the distance to its current weights or by minimizing the **forecast**
+distance at 1,048,576. The last two use local Gauss–Newton steps in log gains
+and log slope odds. Neither sees the remaining batches. Train all branches on
+those same batches. Compare pooled final squared distance to the reversed learner
+as a fraction of the ordinary-to-reversed distance.
+
+| Transfer at 262,144 | Fraction left | Pointwise 95% interval |
+|---|---:|---:|
+| Input gains only, with moment rescaling | .72235 | [.45831, .89488] |
+| Slope fraction only | .52921 | [.41375, .70570] |
+| Both, with moment rescaling | .03306 | [.02566, .04396] |
+| Both, keeping ordinary moments | .03378 | [.02624, .04493] |
+| All four readout weights | .08811 | [.07724, .10350] |
+| Choose only gains by forecast | .07025 | [.04293, .08845] |
+| Choose all three for current proximity | .006098 | [.004582, .008226] |
+| Choose all three for final proximity | .000477 | [.000377, .000625] |
+
+The last edit starts **8.98 times farther away** in squared distance than optimizing
+for current proximity. It ends at .078 [.069, .092] times that alternative. Even
+the worst individual residual is .00147 or less of its original squared distance.
+The effect concerns weights within a stable comparison. The two unedited schedules
+already have very similar final error.
+
+Run `python -m experiments.schedule_memory` for the paired analysis or add
+`--replay 0` to regenerate the first eligible trajectory from initialization,
+rebuild the interventions and forecasts, then replay all twelve continuations.
+Ledger #1958 records the tests and baselines.

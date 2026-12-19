@@ -45,8 +45,12 @@ def solve(b, rep, n, smoke=False):
     ne = int(early.sum())
     k = k[order]
     idx, x, angle, q, coef, imp = (v[order] for v in (idx, x, angle, q, coef, imp))
-    spec, trial = trials(x,idx,q,rng(root+1,b,rep,n),P[k-2],.65,"edge")
-    pts = int(spec[:ne,0].sum())
+    early_spec, early_trial = trials(x[:ne],idx[:ne],q[:ne],rng(root+1,b,rep,n),P[k[:ne]-2],.65,"edge")
+    pts = len(early_trial)
+    # Only the counterfactual point rule uses these separate late offsets.
+    late_spec, late_trial = trials(x[ne:],idx[ne:],q[ne:],rng(root+3,b,rep,n),P[k[ne:]-2],.65,"edge")
+    spec = np.concatenate([early_spec, late_spec])
+    trial = np.concatenate([early_trial, late_trial])
     px = SETUP + ne*LINE + pts*NODE
     gx = SETUP + (len(k)-ne)*LINE
     if n <= 4:
@@ -58,7 +62,7 @@ def solve(b, rep, n, smoke=False):
     result = []
     for w in pair:
         # Real capped calls. Counterfactual full arrays below do not enter the forecast.
-        p = points(w,x[:ne],spec[:ne],trial[:pts],cap_p-px)
+        p = points(w,x[:ne],early_spec,early_trial,cap_p-px)
         g = integrate(w,x[ne:],idx[ne:],cap_g-gx)
         pstat = record(p,cap_p,px,coef[:ne],imp[:ne],pts)
         gstat = record(g,cap_g,gx,coef[ne:],imp[ne:])

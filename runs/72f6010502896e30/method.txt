@@ -228,3 +228,21 @@ beating line and stagger at the same k and both SDs. No cap violations.
 P3 at k=8 sweep conditional line MSE relative to stagger <.65 and
 relative to three <1 at both SDs, joint upper bounds.
 P4 first vs lead lost mass lower bound >1.15 at .002. Report .004 too.
+
+Exploratory sensitivity after the first pooled point estimates
+influence.tsv uses Clopper-Pearson intervals, each tail .025/3008, to
+bound the true accuracy for every fixed W. Resolve a k=8 win only when
+the squared-error difference stays negative everywhere in its interval.
+Against iid subtract p(1-p)/draws. This is convex in unknown p, so use
+both endpoints and the clipped minimum. Between fixed forecasts the
+difference is linear. Show losses and all unresolved comparisons.
+Drop-one and drop-base ranges recompute ratios of sums. They are not CIs.
+gauge.tsv uses [2418100+g,i] for independent hidden permutations and
+positive scalings d=2^j, j from -4 to 4. In the permuted order replace
+Wi by d Wi, Wh by d Wh d^-1 and Wo by Wo d^-1. Check logits and classes
+on 4096 [2418200+g] inputs on first W/group. Separate the matched common
+prefix effect from any changed stops. Reuse original references since
+the real-valued network function is invariant. No seeds reselected.
+
+checkpoint.py optionally memoizes observe.truth by W hash, N, seed and
+rerating flag. The direct full replay does not need this recovery wrapper.

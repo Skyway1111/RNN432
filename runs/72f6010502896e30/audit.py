@@ -43,9 +43,9 @@ def warning_check(w):
     post=np.abs(np.exp(-projected)-np.exp(-d['target'][take]))
     return np.array([len(s),good.sum(),err.max(initial=0),post[good].max(initial=0)])
 
-def transform(w,i):
+def transform(w,i,root=2400510):
     a,r,o=unpack(w)
-    rr=rng(2400510,i)
+    rr=rng(root,i)
     j=rr.permutation(16)
     d=np.exp2(rr.integers(-4,5,16))
     return np.r_[a[j]*d,(r[j][:,j]*d[:,None]/d[None,:]).ravel(),(o[:,j]/d).ravel()]

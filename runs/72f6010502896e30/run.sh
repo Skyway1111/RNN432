@@ -30,6 +30,7 @@ case "$mode" in
         run rate real repeat {0..16}
         run conditional_test real {0..16}
         run direct_check real {0..16}
+        run gauge real {0..16}
         ;;
     dev)
         run acquire 2 0 12 15
@@ -41,17 +42,22 @@ case "$mode" in
         run rate dev repeat 0 12 15
         run conditional_test dev 0 12 15
         run direct_check dev 0 12 15
+        run gauge dev 0 12 15
         ;;
     *) echo 'Expected quick, full or dev' >&2; exit 2 ;;
 esac
 run report "$mode"
 run challenge summary "$mode"
 run direct_check summary "$mode"
+if [[ $mode != dev ]]; then
+    run influence
+    run gauge summary
+fi
 run verify "$mode"
 run decision | tee "$RUN_OUT/decision.txt"
 if [[ $mode == quick ]]; then
     cmp "$d/decision.txt" "$RUN_OUT/decision.txt"
-    for f in risk joint broader clock challenge direct; do
+    for f in risk joint broader clock challenge direct influence gauge; do
         cmp "$d/$f.tsv" "$RUN_OUT/$f.tsv"
     done
 fi

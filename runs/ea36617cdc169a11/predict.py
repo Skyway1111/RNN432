@@ -126,7 +126,8 @@ def integrate(start, age, stops, policy, scheme="law", block=128):
         while age+count < target:
             k = min(target-age-count, block, max(4, count//2) if count<2*block else block)
             eta = lr[count:count+k].mean()
-            u, vn, _, _ = field(t, v, eta, policy, scheme)
+            kind = "exact" if scheme == "bridge" and age+count < 4096 else scheme
+            u, vn, _, _ = field(t, v, eta, policy, kind)
             t = t + k*eta*u
             f = .999**k * (1-.999**(age+count))/(1-.999**(age+count+k))
             if scheme != "frozen":

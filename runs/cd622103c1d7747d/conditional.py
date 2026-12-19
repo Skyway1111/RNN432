@@ -108,7 +108,7 @@ def summarize(w,k,parent,expected,prefix,count):
         # A stopped loss can still recover. Subtract the sampled successes on that tail.
         rescues=-a[:,4]@(weight*~win)
         tie=a[:,2:4]@(weight*win)
-        residual=agg[-1 if old else 0]-u-losses-rescues
+        residual=est[-1 if old else 0]-u-losses-rescues
         result[f'parts{old}']=np.column_stack([residual,safe,losses-safe,rescues])
         result[f'outer{old}']=u
         result[f'winners{old}']=np.column_stack([losses,tie])

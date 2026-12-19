@@ -129,10 +129,6 @@ def test_field():
         summarize(z,p)
 
 
-if __name__ == '__main__':
-    test_field()
-
-
 @cache
 def match():
     return kernel(HERE/'scale.cpp','match',(ct.c_void_p,INT,INT,INT,F64,I32,F64,F64,F64,F64,INT),
@@ -262,3 +258,7 @@ def sample(meta,modes,scales,name,limit=WARM,stage=41,n=8,dense=False):
     np.testing.assert_array_equal(meta['seed'],z['seed'])
     save(name,z)
     return z
+
+
+if __name__ == '__main__':
+    test_field()

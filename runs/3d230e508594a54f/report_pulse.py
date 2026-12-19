@@ -177,19 +177,36 @@ def controls(f,core,z,moves):
     np.testing.assert_array_equal(z['snaps'][:,:,:4],core['snaps'][where,:,:4])
     np.testing.assert_array_equal(z['snaps'][:,:,-1],core['snaps'][where,:,-1])
     print('matched distances max absolute discrepancy',z['norm_error'].max())
+    cut = z['cut'][:,:-1].reshape(len(where),len(MODES),4,3,10)
+    base = z['cut'][:,-1:]
+    for h in (MODES.index('v'),MODES.index('square')):
+        np.testing.assert_array_equal(cut[:,h,:,:2], np.broadcast_to(base[:,:,:2],cut[:,h,:,:2].shape))
+    np.testing.assert_array_equal(cut[:,0,:,2],cut[:,MODES.index('v'),:,2])
+    v = cut[:,MODES.index('square'),:,2]-base[:,:,2]
+    for sl in [slice(0,2),slice(6,10)]:
+        np.testing.assert_allclose(v[:,:,sl].sum(2),.001*SIZE**2,atol=1e-14,rtol=0)
+    x = (v[:,:,:2]-v[:,:,:2].mean(1,keepdims=True))
+    o = (v[:,:,6:]-v[:,:,6:].mean(1,keepdims=True))
+    gram = np.einsum('nki,nkj,k->nij',x,o,CONTRAST)
+    theory = (.001**2*SIZE**4/4)*np.array([[1,-1,1,-1],[-1,1,-1,1]])
+    print('square-only v covariance contrast maximum error, versus entry magnitude',abs(gram-theory).max(),
+          abs(theory).max())
+    assert abs(gram-theory).max()<1.e-12
     target = f['delta'][where]
     sel = target!=0
     print('target values',np.unique(target,return_counts=True))
     w = z['snaps'][:,-1,:-1].reshape(len(where),-1,4,10)
     y = supports(w)
+    ordinary = supports(z['snaps'][:,-1,-1])
     obs = delta(y)
     s = np.sign(target[sel])
     signed = s[:,None]*obs[sel]
     for h,(mode,scale) in enumerate(zip(MODES,SCALES)):
         tag = f'{mode} s={scale}'
         stat('signed '+tag,signed[:,h])
-        print('  individual names reproduced, raw Delta for forecast zeros',
-              (y[sel,h]==y[sel,0]).mean(),obs[~sel,h].mean() if (~sel).any() else 'n/a')
+        print('  support agreement with full, native, absolute Delta, raw Delta for forecast zeros',
+              (y[sel,h]==y[sel,0]).mean(),(y[sel,h]==ordinary[sel,None]).mean(),
+              abs(obs[sel,h]).mean(),obs[~sel,h].mean() if (~sel).any() else 'n/a')
         if h:
             stat('full minus '+tag,signed[:,0]-signed[:,h])
         if mode in ('m','v','square','common'):

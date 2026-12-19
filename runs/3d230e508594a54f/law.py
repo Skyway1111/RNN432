@@ -174,11 +174,6 @@ def gather(n, count, dev=False):
               np.stack([pred[x].mean(0) for x in ('delta','inv','fourth')]))
 
 
-if __name__=='__main__':
-    import sys
-    gather(int(sys.argv[1]),int(sys.argv[2]),'--dev' in sys.argv)
-
-
 def dynamic_check(row):
     """Independent frozen convolution. Conditional moments are multiplied one step at a time."""
     import math
@@ -206,3 +201,8 @@ def dynamic_check(row):
         np.testing.assert_allclose(delta[4],expected,atol=1e-16,rtol=1e-10)
         displacement.append(np.abs(delta[4]-expected))
     return np.array(displacement)
+
+
+if __name__=='__main__':
+    import sys
+    gather(int(sys.argv[1]),int(sys.argv[2]),'--dev' in sys.argv)

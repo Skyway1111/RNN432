@@ -91,10 +91,6 @@ def redraw_dev():
     print('four-arm CPU',time.process_time()-tick)
 
 
-if __name__=='__main__':
-    redraw_dev()
-
-
 def pulse_law(w,x,scale):
     """Enumerate the exact conditional two-sign experiment on the incoming minibatch."""
     from pulse import impulse
@@ -219,3 +215,7 @@ def torch_path(row, raw, scale):
             err.append(np.max(abs(raw['snaps'][index]-w.detach().numpy())))
     print('autograd 5×128 W errors at 32,64,128',err)
     assert max(err)<1e-10
+
+
+if __name__=='__main__':
+    redraw_dev()

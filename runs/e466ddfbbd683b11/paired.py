@@ -129,11 +129,16 @@ def branch(state,y,h,norm,k,sign):
     return z[0],stats
 
 
-def scenario(fork,d,mask=None,stream=None):
+def scenario(fork,d,mask=None,stream=None,*,repeat=None):
     forecast=stream is None
-    data=angular(1783010,FORK,4) if forecast else stream[:FORK]
+    if repeat is None:
+        data=angular(1783010,FORK,4) if forecast else stream[:FORK]
+    else:
+        assert forecast and mask is not None
+        data=repeat
     unedited,log=evolve(fork,FORK,data,[END])
-    if forecast:
+    if mask is None:
+        assert forecast
         c=Cube(panel(1785100,2048),'P')
         t,_,_=c.lin(unedited[0,0])
         mask=np.argsort(-t,kind='stable')[:d//4]

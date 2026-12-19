@@ -32,6 +32,12 @@ def rank(tag,x,b):
     for k,name in enumerate(('S','S16','acc','negative CE','T')):
         choice=idx[:,k]
         print(name,'selections',np.bincount(choice,minlength=len(ARMS)).tolist())
+        if k<2:
+            same=util[:,1:,k]==util[:,1:,k].max(1,keepdims=True)
+            print('ties for maximum forecast, all tied, all zero',
+                  (same.sum(1)>1).sum(),same.all(1).sum(),(util[:,1:,k]==0).all(1).sum())
+            more=(same*observed[:,1:,(s,j)[k]]).sum(1)/same.sum(1)
+            b.report(name+' uniform tiebreak minus plain',more-observed[:,0,(s,j)[k]])
         test=pick(observed,choice)
         raw(tag+' '+name+' observed means',test.mean(0))
         raw(tag+' '+name+' predicted means',pick(forecast,choice).mean(0))

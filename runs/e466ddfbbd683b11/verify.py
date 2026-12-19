@@ -78,6 +78,18 @@ def contrast(d,pre,main):
 
 def certificates(main,extra):
     # First eligible start in each width, first group in order, holes reported.
+    c=Cube(np.vstack([panel(s,2048) for s in (1790000,1790001)]),'P')
+    for i,w in enumerate(extra['P4_base'][:,1]):
+        ok=c.measure(c.forward(w)[0])[2]
+        if ok.any():
+            v=np.rint(c.x[ok][0]*10**8).astype(np.int64)
+            x=SIGNS*v
+            z,divisor=integer_logits(W(*split(w)),x)
+            y=truth(x,'P')
+            margin=min(r[k]-max(r[j] for j in range(3) if j!=k) for r,k in zip(z,y))
+            assert margin>0
+            print('Rare width 4 P strict8 at 8192, seed',SEED+i,'hits',int(ok.sum()),
+                  'base /1e8',v.tolist(),'min numerator',margin,'denominator',divisor*10**8)
     for d in (4,6,8,10,12,16):
         wgt=main[key(d)+'base'][:,4] if d in CORE else extra[key(d)+'base'][:,0]
         found=False

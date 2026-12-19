@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import sys
 from time import process_time
+import memory
 import numpy as np
 from model import AGE, HERE, RNG, advance, batches, choose, initial, transplant
 
@@ -60,6 +61,7 @@ def trajectory(i,pilot=False):
     seed=identifiers(i,pilot)
     native=initial(seed[0])
     living={}
+    clock=[]
     cohorts={}
     states={}
     record={}
@@ -89,6 +91,8 @@ def trajectory(i,pilot=False):
                         u,n=group['U'],native
                         first,last=(u,n) if arm[0]=='U' else (n,u)
                         group[arm]=transplant(first,last,arm[1:],choices[age])
+            if age==AGE and r in memory.T:
+                clock.append(memory.sample(native,group,*states[age][1:],r))
             for name,w in [('N',native),*group.items()]:
                 taps=sched[age][name]
                 if r in taps:
@@ -125,6 +129,7 @@ def trajectory(i,pilot=False):
         output[a]=dict(j=choices[a],before=np.stack(states[a]),w=np.stack(list(record[a].values())),
                        names=np.array(list(record[a])),d=dose_stats(cohorts[a],logs[a]))
         assert np.isfinite(output[a]['w']).all()
+    np.save(memory.path(i,pilot),np.stack(clock))
     return output
 
 
@@ -151,8 +156,19 @@ def collect(cases):
 def train(lo,hi,pilot=False):
     tic=process_time()
     z=[]
+    def one(i):
+        path=HERE/'.cache'/f'start{int(pilot)}_{i}.npz'
+        if path.exists():
+            with np.load(path) as a:
+                return {age:{k.split('_',1)[1]:a[k] for k in a if k.startswith(str(age)+'_')}
+                        for age in AGES}
+        case=trajectory(i,pilot)
+        tmp=path.with_suffix('.part.npz')
+        np.savez(tmp,**{f'{age}_{k}':v for age in AGES for k,v in case[age].items()})
+        tmp.replace(path)
+        return case
     with ThreadPoolExecutor(2) as pool:
-        for i,v in enumerate(pool.map(lambda i:trajectory(i,pilot),range(lo,hi)),lo):
+        for i,v in enumerate(pool.map(one,range(lo,hi)),lo):
             z.append(v)
             if i%4==3 or i+1==hi:
                 print('trained',i+1,round(process_time()-tic,2),flush=True)

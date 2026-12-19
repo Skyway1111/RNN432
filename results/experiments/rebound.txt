@@ -1,0 +1,39 @@
+Paired changes in accuracy, percentage points. Pointwise 95% intervals and positive changes.
+U withholds the final upper comparison for 1024 steps. N trains normally. Times from release.
+Onset 4096
+U - N at 0                -1.688 [ -2.189,  -1.227]   47/160
+U - N at 256              -0.490 [ -0.810,  -0.193]   65/160
+U - N at 1024             +0.836 [ +0.525,  +1.170]   99/160
+U - N at 2048             +1.684 [ +1.131,  +2.285]  100/160
+U - N at 4096             +2.136 [ +1.453,  +2.889]  112/160
+U - N at 8192             +2.009 [ +1.275,  +2.791]   93/160
+Onset 8192
+U - N at 0                -5.418 [ -6.333,  -4.527]   26/160
+U - N at 256              -3.294 [ -4.136,  -2.487]   45/160
+U - N at 1024             +0.177 [ -0.340,  +0.687]   83/160
+U - N at 2048             +1.686 [ +1.126,  +2.269]  107/160
+U - N at 4096             +2.528 [ +1.835,  +3.243]  113/160
+U - N at 8192             +2.170 [ +1.490,  +2.854]  111/160
+U - N at 16384            +1.977 [ +1.359,  +2.616]  106/160
+At +2048, undo part of U's optimizer state at release
+Squared gradients         +0.758 [ +0.600,  +0.926]  124/160
+Momentum                  +0.036 [ -0.030,  +0.108]   90/160
+Global scale              +0.840 [ +0.670,  +1.017]  128/160
+At +2048, simpler interventions relative to N
+Step lengths              -0.014 [ -0.090,  +0.058]   78/160
+Signed mean               +1.631 [ +1.089,  +2.201]  111/160
+Threshold                 +1.851 [ +1.353,  +2.376]  113/160
+Onset 16384
+U - N at 0               -10.475 [-11.606,  -9.387]    3/160
+U - N at 256              -7.545 [ -8.627,  -6.510]   11/160
+U - N at 1024             -3.580 [ -4.374,  -2.821]   32/160
+U - N at 2048             -1.167 [ -1.750,  -0.589]   64/160
+U - N at 4096             +0.987 [ +0.463,  +1.515]   99/160
+U - N at 8192             +1.619 [ +1.109,  +2.133]  109/160
+Fresh recovery at +2048 window
+early_cost                +0.496 [ +0.328,  +0.687]   71/96
+late_cost                 +0.183 [ +0.079,  +0.290]   55/96
+difference                +0.313 [ +0.160,  +0.491]   68/96
+Fresh recovery at +2048 speed
+ordinary_recovery         +1.752 [ +0.848,  +2.693]   40/64
+matched_lengths           +1.632 [ +0.789,  +2.517]   41/64

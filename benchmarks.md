@@ -1,10 +1,10 @@
 # Benchmarks
 
 ## Accuracy
+Ratios below 1 beat independent sampling on mean squared error. Match arithmetic unless a row specifies time. The standard suite uses 32 Gaussian perturbations (σ = 0.002) of six networks and 2²⁴ float64 reference inputs per copy.
 
-Ratios below 1 beat random sampling on mean squared error at equal mean arithmetic cost.
-Each of six networks gets 32 Gaussian perturbations (σ = 0.002), with 2²⁴ float64 reference inputs per copy.
-
+- [Sharing prefixes across weighted points](research/angles/strata.md) gave [ratios of .256–.345](results/experiments/strata.txt) at equal warm CPU time against fresh float32 iid and .313–.421 at equal dense arithmetic. Exploratory, 9,984 copies across three groups, precomputed grids.
+- [Sweeping the last arrival among the leaders](research/angles/integration.md#a-faster-sweep-over-all-nine-rivals) beat warm float32 sampling at seven of nine budgets on an expanded panel. [Timing and transfer](results/experiments/rival_sweep.txt) use 192 directions per base and two noise levels.
 - [Following straight gaps](research/angles/lines.md) gives [standard ratios](results/bench/line_sigma0.002.json) from .220 to .503 over nine budgets. At 230.4M the ratio is .287.
 - [Checking a lead as the smaller rank gap opens](research/angles/integration.md) gives [standard ratios](results/bench/flow_sigma0.002.json) .365, .343, .287 and .196 at 0.9–7.2M. Like the [earlier gap rule](research/angles/gap.md), it loses at high budgets.
 - [Refining every rank](research/angles/integration.md) beats sampling at nine budgets on the [standard suite](results/bench/refine_sigma0.002.json) and two weight noise scales. At 230.4M, the [original rank rule](research/angles/rank.md) loses on every base.

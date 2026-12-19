@@ -1,12 +1,13 @@
 """Load a local C++ kernel once, without leaving build products in the checkout."""
 import ctypes
-from functools import cache
-from pathlib import Path
 import subprocess
 import tempfile
+from functools import cache
+from pathlib import Path
 
 import numpy as np
 
+F32 = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
 F64 = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
 I32 = np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")
 INT = ctypes.c_int

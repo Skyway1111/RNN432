@@ -66,12 +66,12 @@ def write(db, a):
         return db.execute("SELECT * FROM current WHERE topic=?", (topic,)).fetchone()
 
     if a.action == "init":
-        seeds = json.loads((ROOT / "swarm/seed.json").read_text())
-        sha = git("rev-parse", "HEAD")
-        for kind, entries in seeds.items():
-            for topic, body in entries.items():
-                if not current(topic):
-                    append(topic, kind, body, sha=sha)
+        # Preserve event numbers referenced in the findings. Never mix independent ledgers.
+        if not db.execute("SELECT 1 FROM events LIMIT 1").fetchone():
+            with (ROOT / "swarm/seed.jsonl").open(encoding="utf-8") as f:
+                db.executemany("""INSERT INTO events(id,at,topic,kind,body,run,slot,until,sha,command,cost)
+                                  VALUES (:id,:at,:topic,:kind,:body,:run,:slot,:until,:sha,:command,:cost)""",
+                               map(json.loads, f))
         return
     if a.action == "idea":
         require(re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", a.topic), "use a short lowercase slug")
@@ -120,7 +120,33 @@ def stamp(t):
     return datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d %H:%MZ")
 
 
+def result(db, topic, raw):
+    row = db.execute("SELECT * FROM events WHERE topic=? AND kind='finish'", (topic,)).fetchone()
+    require(row, f"No finished run for {topic}. See history {topic} for other evidence.")
+    path = f"{row['sha']}:runs/{row['run']}/result.txt"
+    if raw:
+        subprocess.run(["git", "cat-file", "blob", path], cwd=ROOT, check=True)
+        return
+    plan = db.execute("SELECT id FROM events WHERE run=? AND kind='plan'", (row["run"],)).fetchone()
+    print(f"{topic}   plan #{plan[0]}   result #{row['id']}")
+    print(row["body"])
+    print(f"\n{path}\n{row['command']}\n{row['cost']}")
+    reviews = db.execute("SELECT id,body FROM events WHERE topic=? AND kind='review' ORDER BY id", (topic,)).fetchall()
+    if reviews:
+        print("\nReviews", " ".join(f"#{r['id']}" for r in reviews))
+        for r in (reviews if len(reviews) < 3 else [reviews[0], reviews[-1]]):
+            print(f"#{r['id']} {r['body']}")
+
+
 def show(db, a):
+    if a.action == "result":
+        return result(db, a.topic, a.raw)
+    if a.action == "event":
+        for number in a.ids:
+            r = db.execute("SELECT * FROM events WHERE id=?", (number,)).fetchone()
+            require(r, f"No event #{number} in this ledger")
+            print(f"#{number} {stamp(r['at'])} {r['topic']} {r['kind']}\n{r['body']}")
+        return
     if a.action == "board":
         now = time.time()
         rows = db.execute("""SELECT c.*, p.body AS prediction FROM current c
@@ -159,12 +185,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.set_defaults(command=None, cost=None)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("path", "init", "board", "history", "search", "idea", "claim", "plan",
+    for action in ("path", "init", "board", "history", "event", "result", "search", "idea", "claim", "plan",
                    "note", "release", "finish", "review", "backup"):
         p = commands.add_parser(action)
         if action == "board":
             p.add_argument("--all", action="store_true", help="include reviewed results")
-        if action in ("history", "idea", "claim", "review"):
+        if action == "event":
+            p.add_argument("ids", nargs="+", type=int)
+        if action == "result":
+            p.add_argument("--raw", action="store_true", help="write the original result.txt from Git")
+        if action in ("history", "idea", "claim", "review", "result"):
             p.add_argument("topic")
         if action == "claim":
             p.add_argument("slot", type=int, choices=range(1, 6))
@@ -186,7 +216,8 @@ def main():
         print(path)
         return
     mode = "rwc" if a.action == "init" else "rw"
-    if a.action in ("history", "search", "board", "backup"):
+    reads = ("history", "search", "board", "result", "event")
+    if a.action in (*reads, "backup"):
         mode = "ro"
     require(mode == "rwc" or path.is_file(), f"No ledger at {path}. Check RNN432_DB or run init as conductor.")
     with closing(sqlite3.connect(f"{path.as_uri()}?mode={mode}", uri=True, timeout=30)) as db:
@@ -197,7 +228,7 @@ def main():
             a.destination.touch(exist_ok=False)
             with closing(sqlite3.connect(a.destination)) as dst:
                 db.backup(dst)
-        elif a.action in ("board", "history", "search"):
+        elif a.action in reads:
             show(db, a)
         else:
             with db:

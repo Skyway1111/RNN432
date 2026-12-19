@@ -12,7 +12,7 @@ from pathlib import Path
 def check(root):
     path = root / "live.db"
     repo = root / "trial"
-    for name in ("az/swarm.py", "swarm/seed.json"):
+    for name in ("az/swarm.py", "swarm/seed.jsonl"):
         (repo / name).parent.mkdir(parents=True)
         shutil.copyfile(name, repo / name)
     env = dict(os.environ, RNN432_DB=str(path), PYTHONPATH=str(repo))
@@ -38,11 +38,16 @@ def check(root):
 
     with ThreadPoolExecutor(5) as pool:
         assert set(pool.map(lambda _: call("init"), range(5))) == {str(path)}
-        runs = list(pool.map(lambda i: race("claim", "tiny-basins", str(i)), range(1, 6)))
+        assert "#1 " in call("event", "1")
+        assert "tiny-basins" in call("result", "tiny-basins")
+        topics = [f"test-slot-{j}" for j in range(5)]
+        for topic in topics:
+            call("idea", topic, "trial")
+        call("init")
+        runs = list(pool.map(lambda i: race("claim", topics[0], str(i)), range(1, 6)))
         assert sum(map(bool, runs)) == 1
         old = next(filter(bool, runs))
         call("release", old, "retry")
-        topics = ["tiny-basins", "portable-state", "causal-rescue", "training-forecast", "gap-control"]
         runs = list(pool.map(lambda topic: race("claim", topic, "1"), topics))
         assert sum(map(bool, runs)) == 1
         call("release", next(filter(bool, runs)), "retry")
@@ -89,6 +94,10 @@ def check(root):
     call(*finish, ok=False)
     call("review", topics[0], "independent check")
     call("claim", topics[0], "1", ok=False)
+    result = call("result", topics[0])
+    assert "negative" in result and "independent check" in result
+    assert call("result", topics[0], "--raw") == "raw evidence"
+    call("result", topics[1], ok=False)
     assert "negative" in call("history", topics[0])
     assert "independent check" in call("search", "independent")
     assert new in subprocess.check_output([*git, "show-ref"], text=True)

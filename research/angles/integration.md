@@ -1,6 +1,6 @@
 # Which parts of the runner-up decision are worth integrating?
 
-> Tracking all ten scores beats sampling at nine arithmetic budgets. A faster approximation also wins four warm CPU comparisons on six models.
+> Integrating the runner-up’s winning intervals beats warm float32 sampling at seven budgets on six familiar networks. One transfers.
 
 **Status:** active
 
@@ -106,3 +106,41 @@ Run `python -m experiments.leader_integrals` for the table and intervals. Add `-
 recompute one complete record per method, base and noise scale, or `--verify-all` for all records.
 These checks reuse the archived time measurements. The native timers exclude process startup
 and compilation. The standard benchmark includes compilation in the first duration.
+
+## A faster sweep over all nine rivals
+
+[Estimator](../../az/estimators/rivals.py) · [Grid](../../az/estimators/rivals_grid.cpp) ·
+[Gate crossings](../../az/estimators/rivals.cpp) · [Replay](../../experiments/rival_sweep.py) ·
+[All budgets](../../results/experiments/rival_sweep.txt) · [Study and controls](../evidence.md#estimating-accuracy-from-the-weights)
+
+Hold nine inputs fixed. Move the latest of the top three from the fourth-largest value
+up to 4.5. The true runner-up changes twice. At a ReLU crossing with incoming slope $s$,
+the slope of its output jumps by $|s|$. Propagate that jump through the outgoing weights.
+Between crossings each rival margin is affine. Intersect all nine inequalities and add
+the Gaussian mass of every interval where the right answer wins. Truncating the ten inputs
+above 4.5 removes less than 0.000034 probability. Float32 propagation can move crossings.
+
+Use 110 lines per 0.9M operations. Stratify positions and magnitudes, giving extra weight
+to rare placements. Choose each grid by agreement on unscored development networks.
+Charge 8,192 for setup and 650 per planned line, then charge each completed operation.
+When the cap binds, normalize by the mass completed. This can introduce bias.
+
+**Which wins transfer?** For each of six familiar bases, use 192 fresh noise directions
+at standard deviations .002 and .004. Estimate reference accuracy with $2^{22}$ fresh
+examples per copy. The sweep beat dense iid at all nine arithmetic caps. At seven it also
+beat fresh float32 iid including random number generation, measuring warm native time
+on one core. Rebuilding the grid reduced the seven to one. On the example alone at .002,
+five passed both comparisons. The 95% joint bands cover 108 primary comparisons.
+
+At 115.2M operations the MSE ratios against warm float32 iid were .453 and .539.
+Against points on the same grid they were .725 and .838. The latter comparison at .004
+lost significance over the broader 1,662 comparisons. On 192 new learners this was the
+only cap passing both sampling tests at both noise scales (.540 and .636 against timed iid).
+On the known failure 2160041 none passed. A cached lattice with twice the arithmetic ran
+faster at 115.2M and gave lower error at .004 on the six bases. Placement matters.
+
+See [shared prefixes](strata.md) for a faster alternative at 0.9–7.2M.
+In a full clone, run `python -m experiments.rival_sweep` to score the frozen evidence.
+Add `--verify-all` to recompute 27,072 estimates and charges. This checks the portable
+implementation against the archived AVX-512 program. Timings and joint bands come from
+that program. See `python -m az.swarm result closing-rivals` for the full replay.

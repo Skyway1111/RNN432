@@ -111,3 +111,40 @@ difference was .000003, about $10^{-10}$ relative in norm, with the same winner.
 Run `python -m experiments.feedback` to score. Add `--replay 95 8192` to reproduce
 the six principal feedback conditions on both future streams, then all four
 body/readout continuations to +1,024. Use `--replay 0 1024` for a shorter check.
+
+## Can withholding a comparison improve later accuracy?
+
+[Recount](../../experiments/rebound.py) · [Paired effects](../../results/experiments/rebound.txt) ·
+[Original studies](../evidence.md#record-detection-and-comparison)
+
+The output-credit experiment found a delayed benefit from changing the gradient on
+one recurrent row. Feedback-rebound repeated it on 160 new starts. Choose the unit
+of either input sign whose threshold best tracks the previous nonnegative maximum.
+Starting at update 8,192, for 1,024 updates suppress one part of the label gradient
+through this row’s **final use**. Leave the forward pass and other gradients intact.
+
+If the last value beats the previous runner-up, either it wins second place or it
+promotes the old maximum to second. Replace that choice in this gradient by its
+conditional probabilities given the prefix. Then return to ordinary training.
+Against untreated learners with the same batches and step counts, accuracy changed by
+
+| Steps after restoration | Difference in percentage points | Pointwise 95% interval |
+|---:|---:|---:|
+| 0 | −5.42 | [−6.33, −4.53] |
+| 2,048 | +1.69 | [+1.13, +2.27] |
+| 16,384 | +1.98 | [+1.36, +2.62] |
+
+Restoring untreated Adam squared-gradient history at release cost 0.76 points by
++2,048. Matching its sum by a scalar cost 0.84. Restoring momentum cost 0.04. Matching
+only step lengths during exposure changed accuracy by −0.01. Matching step lengths
+during recovery on 64 fresh continuations still left a 1.63-point advantage.
+
+A simpler update based on the live threshold and the mean readout contrast gained
+1.85 points. It uses no ranks in the extra term. Transferring the full recurrent
+matrix helped only negative-input detectors, and splicing it caused immediate
+damage. The role of individual connections in the gain remains unresolved.
+
+At onset 16,384 the effect at +2,048 was still negative. The predicted washout
+after the earlier intervention failed. The primary tests passed 38/42 pointwise,
+33/42 with joint bands. Terminal accuracy remains unknown. Run
+`python -m experiments.rebound --verify` in a full clone to regrade the saved weights.

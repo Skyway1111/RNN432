@@ -6,7 +6,7 @@ from functools import cache
 import numpy as np
 
 from az.estimators import flow
-from az.native import F64, I32, INT, kernel
+from az.native import F32, F64, I32, INT, kernel
 
 MULT = (2, 4, 8, 16, 24, 48, 72, 144, 288)
 CAPS = 900_000 << np.arange(len(MULT))
@@ -25,7 +25,6 @@ COUNTERS = (
     "active",
     "follow",
 )
-F32 = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
 
 
 @cache

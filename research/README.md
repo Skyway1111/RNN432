@@ -1,27 +1,25 @@
 # Research map
 
-> Start here: the question, and an index of every finding and estimator idea. See the [scores](../benchmarks.md).
-> Each linked file opens with its own summary; read past it only when you need the evidence.
+> Start with the [TLDR](TLDR.md), then use the [experiment index](evidence.md) to find the test behind a claim.
 
-**Question.** What does each neuron and weight of ARC's M_{16,10} do, deduced from the weights; how does it decide; where do its rare, confident failures form; and can the weights predict overall accuracy or help find rare failures faster than generic search ([prior-work.md](prior-work.md), terms in [notation.md](notation.md), criteria in [benchmarks.md](../benchmarks.md))?
+How does training build a runner-up detector? Which calculations in the learned weights
+determine its choices, failures and accuracy? See [notation](notation.md), [prior work](prior-work.md)
+and [benchmarks](../benchmarks.md).
 
-## How this tree works
-- `findings/`: one topic per file. Measured facts, each row linking its raw output in `results/experiments/`.
-- `angles/`: one estimator idea per file, with a status of active, proposed, parked, or dead, and the reason.
-- Work outside the focus sits whole in `../parked/research/`, indexed in [parked/README.md](../parked/README.md).
-- Every file opens `# Title`, a blank line, then a `>` summary whose first line is its index entry below.
-- Add a fact as a row in the topic's findings file, or start a new file when no topic fits. Add an idea by copying an angle file's header.
-- Then run `python -m az.check --fix` to rebuild the index and check links, summaries, and size caps.
+- Put measurements in `findings/` and estimator ideas with a status in `angles/`. Link raw outputs.
+- Start each page with a title, a blank line and a quoted summary. Its first line becomes the index entry.
+- Run `python -m az.check --fix` to rebuild this index and check links and size caps. [Parked work](../parked/README.md)
 
 <!-- index:start -->
 ### Angles
 | Doc | Status | Summary |
 |---|---|---|
 | [gap](angles/gap.md) | active | Following gate changes as two ranks separate beats sampling on six networks at four budgets. At 100M operations the approximation loses. |
-| [integration](angles/integration.md) | active | Tracking all ten scores beats sampling at nine arithmetic budgets. A faster approximation also wins four warm CPU comparisons on six models. |
+| [integration](angles/integration.md) | active | Integrating the runner-up’s winning intervals beats warm float32 sampling at seven budgets on six familiar networks. One transfers. |
 | [lines](angles/lines.md) | active | Following all nine rivals as the top two inputs separate beats random sampling at nine budgets on 192 trained networks. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
 | [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |
+| [strata](angles/strata.md) | active | With cached grids, sharing prefixes gave 26–35% of warm float32 sampling’s MSE. Equal-mass cuts were competitive. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |
 | [tie](angles/tie.md) | parked | Exact ReLU intervals with lattice-based outer integration. The family lattice wins all eleven comparisons. |
 
@@ -50,6 +48,7 @@
 | [orders](findings/orders.md) | Pairwise signals align negatively at four inputs and positively at five. Three-input signals still oppose each other at ten. |
 | [overlap](findings/overlap.md) | Two boundaries and their fluctuations predicted the next 4,096 updates of all ten weights after the comparison formed. |
 | [paths](findings/paths.md) | Changing the recurrent matrix’s teacher reversed the 32-weight model’s preference in 82.4% of paired trials at update 1,024. |
+| [position](findings/position.md) | Training on three position groupings set the dominant frequency in 192/192 cases. Rotating a recurrent mode changed the grouping. |
 | [pulse](findings/pulse.md) | After one batch changed, a forecast got 90.8% of recurrent weight directions right over the next 15 updates in the 432-weight model. |
 | [readout](findings/readout.md) | A swap of two output columns creates a gradient that penalizes differences between the units. This explains much of their next 64 updates. |
 | [records](findings/records.md) | In every 432-weight model the first new record promotes the old leader. A second high input adds little to its lead over the old runner-up. |
@@ -73,6 +72,8 @@
 ### Notes
 | Doc | Summary |
 |---|---|
+| [TLDR](TLDR.md) | We can predict how a comparison grows once it forms. Predicting the whole 432-weight circuit from initialization remains open. |
+| [evidence](evidence.md) | Find a result, its registered predictions, review and raw evidence by question. Start with the [TLDR](TLDR.md). |
 | [notation](notation.md) | Symbols and terms every research file uses without redefining them. |
 | [prior-work](prior-work.md) | ARC reports progress on the 432-weight model and identifies the missing causal account of the correlations. |
 <!-- index:end -->

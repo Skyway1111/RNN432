@@ -1,5 +1,8 @@
 # RNN432
 
+Start with the [research TLDR](research/TLDR.md). Use the [experiment index](research/evidence.md)
+to find one registration, result and review before opening raw logs.
+
 For a swarm run, read the [conductor skill](.agents/skills/rnn432-conductor/SKILL.md).
 For one delegated hypothesis, read the [researcher skill](.agents/skills/rnn432-researcher/SKILL.md).
 Start in the RNN432 checkout. The [research protocol](swarm/README.md) defines the shared evidence standard.

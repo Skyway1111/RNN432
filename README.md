@@ -8,24 +8,29 @@ explains the findings to a first-year student with figures computed live from th
 
 **The site:** https://skyway1111.github.io/RNN432/
 
+**[Read the research TLDR](research/TLDR.md)** · [Find a study](research/evidence.md) · [Browse the findings](research/README.md)
+
 ## Where it stands
+
+A 10-weight network gives our strongest account of learning. Once two gates compare
+both signs, [their boundaries and fluctuations](research/findings/schedule.md)
+predict the next million updates. With 432 weights we can [redirect which unit
+detects a record](research/findings/assignment.md) and [reverse a chosen connection’s
+response](research/findings/connections.md). Predicting the entire circuit from
+initialization remains open.
+
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-[Integrating the winning regions](research/angles/integration.md) gives two candidates.
-The refined rank calculation beats independent sampling in aggregate at nine arithmetic budgets
-on six networks with two levels of Gaussian weight noise. The faster gap calculation wins four
-comparisons against warm float64 sampling on each network. Rebuilding its grid or using
-float32 sampling can reverse that result. The [benchmarks](benchmarks.md) cover costs and controls.
-
-To explain how these comparisons form, start with the [smallest learner](research/findings/basins.md).
-After two gates learn opposing signs, their [thresholds and fluctuations](research/findings/overlap.md)
-predict the growth of all ten weights. Removing one source of noise from both Adam moments
-can trigger an [oscillation](research/findings/stability.md) thousands of updates later.
+[Reusing input histories](research/angles/strata.md) cut mean squared error to
+26–35% of fresh float32 sampling at equal warm CPU time across four budgets and
+three groups of learners. This exploratory result assumes precomputed grids.
+[Integrating the winning intervals](research/angles/strata.md#what-transferred)
+was more accurate at equal arithmetic. [Simpler subdivisions](benchmarks.md) stayed competitive.
 
 ## Run the research swarm
 
 [Start or resume five investigations](swarm/README.md) with one conductor.
-Run `python -m az.swarm init`, then `python -m az.swarm board --all` for the local evidence and queue.
+Run `python -m az.swarm init` once, then `python -m az.swarm result centerline-transfer` to inspect a reviewed study.
 The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 32 and 432 weights.
 
 ## What is here
@@ -39,8 +44,7 @@ The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 3
   runs its gate.
 - `experiments/` holds one script per measurement, each opening with the question it answers; `results/` holds their
   committed outputs, which every number on the site is read from.
-- `data/` holds the example model and training checkpoints for five seeds at each of three sizes, as ARC released
-  them.
+- `data/` holds ARC’s example and checkpoints, a panel of trained networks and grids for estimating accuracy.
 
 ## Credits
 The network and its siblings are ARC's. Earlier analyses found the record keeper, the jump and three of the

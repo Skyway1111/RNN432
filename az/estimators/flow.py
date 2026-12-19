@@ -94,6 +94,8 @@ def geometry(m):
 
 
 def weights(w):
+    if isinstance(w, np.ndarray) and w.shape == (432,):
+        return np.ascontiguousarray(w, dtype=np.float64)
     if len(w) != 3 or [np.shape(a) for a in w] != [(16,), (16, 16), (10, 16)]:
         raise ValueError("expected the 432 weights of M16,10")
     return np.concatenate([np.ravel(a) for a in w], dtype=np.float64)

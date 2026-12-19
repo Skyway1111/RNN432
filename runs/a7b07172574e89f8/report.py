@@ -26,6 +26,8 @@ def first_test(dat):
     bound('P1 gain over L*',hit-np.mean(positive==(l>STAR)),'>',.10)
     bound('P1 gain over zero',hit-np.mean(positive==(l>0)),'>',.25)
     fold=load(ROOT/'fold.npz')
+    print('Independent 32768-batch fold check, group, α, root, L, prediction, observation, 1.96 SE')
+    print(np.column_stack([fold['points'],fold['cart'],fold['avg'],1.96*fold['se']]))
     signs=(fold['avg']>0)==np.tile([False,True,False],2)
     bound('P1 finite two-positive-root signatures',signs.sum(),'>',5)
 

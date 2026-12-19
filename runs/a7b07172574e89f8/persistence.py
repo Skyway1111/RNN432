@@ -22,7 +22,7 @@ def longer(base,z,pred,actual):
         print(arm,abs(w[:,k,0,L]-w[:,0,0,L]).mean(),sg[:,k].mean(),
               (w[:,k,-1,L]>STAR).mean(),Lwin[:,k].mean(),Dwin[:,k].mean(),(c[:,k,3]<=H).mean(),y[:,k].mean(0))
     qs=pred['q']
-    print('Q forecasts 4 FOCUS arms in order',tuple(ARMS[k] for k in FOCUS),'rows L-first, D-first, Y, sustained')
+    print('Q forecasts, 4 draws, arms in order',tuple(ARMS[k] for k in FOCUS),'rows L-first, D-first, Y, sustained')
     print(np.stack([(qs[:,:,:,0]==1).mean((0,1)),(qs[:,:,:,0]==2).mean((0,1)),
                     qs[:,:,:,7].mean((0,1)),(qs[:,:,:,3]<=H).mean((0,1))]))
     gap={}

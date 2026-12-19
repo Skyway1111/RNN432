@@ -246,6 +246,8 @@ def report(x,y,poles):
         fixed=abs(actual[:,:,k]-x['fixed'][:,k,None])
         panel.value('fixed minus adaptive scalar MAE '+ARMS[k],fixed-adapt)
     p=np.repeat(poles[np.searchsorted(poles[:,0],x['key'][:,0]),1].astype(int),2)
-    w=y['w'].reshape(2*n,5,len(ARMS),8)
-    for h in (0,1,2,3,4):
-        edits_table('fast to slow β at step '+str([1,8,32,64,192][h]),panel,w[:,h,1],w[:,h,2],p)
+    np.testing.assert_array_equal(y['w'][...,:4,D],y['d'][...,[1,8,32,64]])
+    np.testing.assert_array_equal(support(y['w'][...,3:,:]),f[...,8:10])
+    w=y['w'].reshape(2*n,len(ARMS),5,8)
+    for h,lag in enumerate((1,8,32,64,192)):
+        edits_table('fast to slow β at step '+str(lag),panel,w[:,1,h],w[:,2,h],p)

@@ -106,7 +106,10 @@ def scores(reg):
                      a[:,0,2]+a[:,1,0],a[:,0,0],a[:,1,2],support,a[:,:,0].sum(1),a[:,:,2].sum(1)],1)
 
 def decisions(w,p):
-    return scores(regions(w,p)).reshape(*w.shape[:-1],len(SCORE))
+    from paths import support
+    result=scores(regions(w,p)).reshape(*w.shape[:-1],len(SCORE))
+    np.testing.assert_array_equal(result[...,0],support(w))
+    return result
 
 def compare(w,v,p):
     return np.array([geometry.changes(x,y) for x,y in zip(regions(w,p),regions(v,p))]).reshape(*w.shape[:-1],len(CHANGE))

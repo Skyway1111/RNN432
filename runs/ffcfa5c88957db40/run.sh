@@ -13,6 +13,7 @@ case "${1:-verify}" in
         for split in primary late; do "$SCIENCE" run.py "$split" observe; done
         "$SCIENCE" couple.py primary
         "$SCIENCE" challenge.py primary
+        "$SCIENCE" conditional.py primary
         for split in primary late; do
             "$SCIENCE" report.py "$split"
             "$SCIENCE" sites.py "$split"

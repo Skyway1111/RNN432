@@ -1,4 +1,4 @@
-"""Two-step ReLU training and an analytic approximation using the label term of the gradient."""
+"""Two-step ReLU training and an analytic approximation to the population gradient."""
 import ctypes
 import subprocess
 import tempfile
@@ -54,37 +54,87 @@ def train(starts, seed, steps=WARMUP):
     return path
 
 
-def teacher(w, feedback=True):
-    """Exact population gradient of the linear term in binary cross-entropy, batched over models."""
+def _geometry(w):
     a = w[:, :2]
     d = w[:, 8:] - w[:, 6:8]
     R = w[:, 2:6].reshape(-1, 2, 2)
     s = np.array([[-1], [1]])
-    active = a[:, None] * s > 0
     prev = np.maximum(a[:, None] * s, 0)
     c = prev @ R.transpose(0, 2, 1)
-    r = np.hypot(a[:, None], c)
-    h = (c + s*a[:, None] > 0).astype(float)
-    f = np.sign(a[:, None]) * (1-2*h) / np.where(r > 0, r, 1)
-    da = f * a[:, None] + np.sqrt(2)*h
-    dc = np.sign(a[:, None]) + f*c - np.sqrt(2)*s*h
+    return a, d, R, s, prev, c
+
+
+def _pullback(planes, da, dc, feedback):
+    a, d, R, s, prev, c = planes
     gd = (da*a[:, None] + dc*c).sum(1)
     upstream = d[:, None] * dc
     gR = upstream.transpose(0, 2, 1) @ prev
     ga = d * da.sum(1)
     if feedback:
-        ga += ((upstream @ R) * active * s).sum(1)
-    return np.column_stack([ga, gR.reshape(-1, 4), -gd, gd]) / (4*np.sqrt(2*np.pi))
+        ga += ((upstream @ R) * (prev > 0) * s).sum(1)
+    return np.column_stack([ga, gR.reshape(-1, 4), -gd, gd])
 
 
-def forecast(w, steps=1536, block=64, feedback=True, freeze=False):
-    """Freeze the analytic gradient within each block, update moments, then move once."""
+def teacher(w, feedback=True):
+    """Exact population gradient of the linear term in binary cross-entropy, batched over models."""
+    planes = _geometry(w)
+    a, _, _, s, _, c = planes
+    r = np.hypot(a[:, None], c)
+    h = (c + s*a[:, None] > 0).astype(float)
+    f = np.sign(a[:, None]) * (1-2*h) / np.where(r > 0, r, 1)
+    da = f * a[:, None] + np.sqrt(2)*h
+    dc = np.sign(a[:, None]) + f*c - np.sqrt(2)*s*h
+    return _pullback(planes, da, dc, feedback) / (4*np.sqrt(2*np.pi))
+
+
+@cache
+def _quadrature():
+    return np.polynomial.legendre.leggauss(4)
+
+
+def confidence(w, mode="radial", feedback=True):
+    """Approximate the gradient of E log cosh(z/2) on each constant-gate sector."""
+    planes = _geometry(w)
+    a, d, _, _, _, c = planes
+    # x = s r cos(t), y = r sin(t). Split each half-plane where c cos(t) + a sin(t) vanishes.
+    roots = np.arctan2(-c, abs(a[:, None])) * np.where(a[:, None] < 0, -1, 1)
+    lo, hi = np.moveaxis(np.sort(roots, axis=-1), 2, 0)
+    half = np.full_like(lo, np.pi/2)
+    knots = np.stack([-half, lo, hi, half], 2)
+    mid = (knots[:, :, 1:] + knots[:, :, :-1]) / 2
+    radius = np.diff(knots, axis=2) / 2
+    active = np.sin(mid)[..., None]*a[:, None, None] + np.cos(mid)[..., None]*c[:, :, None] > 0
+    coeff = active*d[:, None, None]
+    A = (coeff*a[:, None, None]).sum(-1)
+    C = (coeff*c[:, :, None]).sum(-1)
+    g, weights = _quadrature()
+    t = mid[..., None] + radius[..., None]*g
+    x, y = np.cos(t), np.sin(t)
+    b = A[..., None]*y + C[..., None]*x
+    if mode == "radial":
+        f = b/np.sqrt(1 + 2/np.pi*b*b)
+    elif mode == "sector":
+        f = b/np.sqrt(1 + 2/np.pi*(A**2+C**2)[..., None])
+    elif mode == "quadratic":
+        f = b
+    else:
+        raise ValueError(mode)
+    u = f*(weights*radius[..., None]/(4*np.pi))
+    da = (active*(u*y).sum(-1)[..., None]).sum(2)
+    dc = (active*(u*x).sum(-1)[..., None]).sum(2)
+    return _pullback(planes, da, dc, feedback)
+
+
+def forecast(w, steps=1536, block=64, feedback=True, freeze=False, correction=None):
+    """Freeze the estimated population gradient within each block, update moments, then move once."""
     t = np.arange(steps)
     lr = .04/np.sqrt(2) * np.minimum(t/WARMUP, 1) * np.maximum(.01**(2*t/2**20), .01)
     m = v = 0
     for start in range(0, steps, block):
         end = min(start+block, steps)
         g = teacher(w, feedback)
+        if correction:
+            g += confidence(w, correction, feedback)
         if freeze:
             g[:, 2:6] = 0
         b, c = .9**(end-start), .999**(end-start)

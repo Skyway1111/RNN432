@@ -92,6 +92,8 @@ The forecast gets 309/312 one-sided outcomes right, including the side. In 64 of
 remove paths from the forecast only. They cannot by themselves establish what would
 happen if training lost those paths.
 
+[Rescaling a hidden unit](scaling.md) tests the forecast under edits that preserve all initial logits.
+
 ## Scope
 
 CPU float64 replay with Gaussian batches of 1,024, the full [ARC learning rate schedule](sizes.md)

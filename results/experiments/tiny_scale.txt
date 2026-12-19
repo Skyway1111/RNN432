@@ -1,0 +1,111 @@
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+CPU FP64 seeds range(864000, 865024), PCG64 +1900000, first 64 feasible repeat +2900000
+B=1024, 16384 updates, log2 scales −1 to 1 by .25. 24 forecast blocks of 64 steps.
+1024 angles per scale, identical gates, max absolute logit difference 2.220446049250313e-16
+SHA256 forecasts 2461b76703aab213ce91898656256cf2220ca8f8eadc2e41e1c9892d70aa531e
+Feasible starts 574 repeats 64 different winners 4 / 576
+Counts of only 0, both, only 1, all-tie by scale
+[[ 83  72  72  65  54  64  77  89  95]
+ [412 437 440 449 464 450 427 409 392]
+ [ 79  65  62  60  56  60  70  76  87]
+ [  0   0   0   0   0   0   0   0   0]]
+N=574 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+B actual both               0.968641 [ 0.952962,  0.982578]
+S actual both               0.432056 [ 0.391986,  0.472125]
+B-S actual both             0.536585 [ 0.494774,  0.578397]
+B-S predicted both          0.567944 [ 0.526132,  0.609756]
+B-S actual tie             -0.336201 [-0.362646, -0.309960]
+B-S actual accuracy         0.175578 [ 0.158058,  0.193348]
+support change              0.564460 [ 0.524390,  0.606272]
+Observed oriented clean switches 313 predicted 320
+Interior support agreement
+N=574 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+label                       0.924589 [ 0.914634,  0.934545]
+radial                      0.952215 [ 0.943255,  0.960677]
+quadratic                   0.931558 [ 0.920110,  0.942509]
+sector                      0.957193 [ 0.949477,  0.964659]
+detached                    0.819064 [ 0.800896,  0.836984]
+fixed                       0.730463 [ 0.708064,  0.752115]
+q                           0.706570 [ 0.687656,  0.724988]
+both                        0.765555 [ 0.741663,  0.789199]
+unedited                    0.854903 [ 0.840468,  0.869089]
+radial minus label          0.027626 [ 0.019662,  0.035590]
+radial minus quadratic      0.020657 [ 0.014435,  0.027128]
+radial minus sector        -0.004978 [-0.009209, -0.000747]
+radial minus detached       0.133151 [ 0.113240,  0.153310]
+radial minus fixed          0.221752 [ 0.201095,  0.242907]
+radial minus q              0.245645 [ 0.226232,  0.266053]
+radial minus both           0.186660 [ 0.161523,  0.212046]
+radial minus unedited       0.097312 [ 0.081633,  0.113240]
+All nine exact, all starts
+N=574 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+label                       0.571429 [ 0.531359,  0.611498]
+radial                      0.745645 [ 0.709059,  0.780488]
+quadratic                   0.670732 [ 0.632404,  0.709059]
+sector                      0.747387 [ 0.710801,  0.782230]
+detached                    0.421603 [ 0.381533,  0.461672]
+fixed                       0.264808 [ 0.228223,  0.301394]
+q                           0.134146 [ 0.106272,  0.162021]
+both                        0.395470 [ 0.355401,  0.433798]
+unedited                    0.409408 [ 0.369338,  0.449477]
+radial minus label          0.174216 [ 0.135889,  0.210801]
+radial minus quadratic      0.074913 [ 0.045296,  0.106272]
+radial minus sector        -0.001742 [-0.024390,  0.020906]
+radial minus detached       0.324042 [ 0.273519,  0.374564]
+radial minus fixed          0.480836 [ 0.433798,  0.527875]
+radial minus q              0.611498 [ 0.566202,  0.656794]
+radial minus both           0.350174 [ 0.303136,  0.397213]
+radial minus unedited       0.336237 [ 0.289199,  0.383275]
+All nine exact on observed clean switches
+N=313 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+label                       0.453674 [ 0.399361,  0.511182]
+radial                      0.667732 [ 0.616613,  0.718850]
+quadratic                   0.549521 [ 0.495208,  0.603834]
+sector                      0.645367 [ 0.594249,  0.696486]
+detached                    0.472843 [ 0.418530,  0.527157]
+fixed                       0.127796 [ 0.092652,  0.166134]
+q                           0.246006 [ 0.201278,  0.293930]
+both                        0.000000 [ 0.000000,  0.000000]
+unedited                    0.000000 [ 0.000000,  0.000000]
+radial minus label          0.214058 [ 0.159744,  0.271565]
+radial minus quadratic      0.118211 [ 0.070288,  0.169329]
+radial minus sector         0.022364 [-0.012780,  0.057508]
+radial minus detached       0.194888 [ 0.124601,  0.265176]
+radial minus fixed          0.539936 [ 0.479233,  0.600639]
+radial minus q              0.421725 [ 0.354633,  0.488818]
+radial minus both           0.667732 [ 0.616613,  0.718850]
+radial minus unedited       0.667732 [ 0.616613,  0.718850]
+Paired adjacent interventions, q unchanged. Target index counts, sham index counts
+[33 33 32 47 30 39 13 17] [24 56 54 26 44 18 20  2]
+N=244 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+correct directed switch     0.639344 [ 0.577869,  0.700820]
+change on target            0.639344 [ 0.577869,  0.700820]
+change on sham              0.102459 [ 0.065574,  0.143443]
+target minus sham           0.536885 [ 0.450820,  0.618955]
+1024 direction agreement, zeros half
+a
+N=574 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+label                       0.941541 [ 0.935250,  0.947542]
+radial                      0.985772 [ 0.982772,  0.988482]
+quadratic                   0.967286 [ 0.962931,  0.971351]
+sector                      0.984030 [ 0.981030,  0.986837]
+detached                    0.900019 [ 0.889470,  0.910281]
+fixed                       0.879307 [ 0.868370,  0.889857]
+radial minus label          0.044232 [ 0.038231,  0.050523]
+radial minus quadratic      0.018486 [ 0.015002,  0.022164]
+radial minus sector         0.001742 [-0.000194,  0.003678]
+radial minus detached       0.085753 [ 0.075687,  0.095819]
+radial minus fixed          0.106465 [ 0.096303,  0.117112]
+R
+N=574 mean, paired 95% percentile intervals (PCG64 seed 865100, 10000 resamples)
+label                       0.845577 [ 0.834930,  0.855886]
+radial                      0.943089 [ 0.937573,  0.948316]
+quadratic                   0.920877 [ 0.914247,  0.927120]
+sector                      0.922038 [ 0.914731,  0.929007]
+detached                    0.880226 [ 0.870790,  0.889421]
+fixed                       0.498645 [ 0.484611,  0.512292]
+radial minus label          0.097513 [ 0.087689,  0.107385]
+radial minus quadratic      0.022213 [ 0.017325,  0.027342]
+radial minus sector         0.021051 [ 0.016163,  0.026132]
+radial minus detached       0.062863 [ 0.054491,  0.071283]
+radial minus fixed          0.444444 [ 0.430459,  0.459156]

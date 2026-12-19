@@ -35,6 +35,7 @@
 | [orderings](findings/orderings.md) | At typical magnitudes the example model is exactly right on 3,627,397 of 3,628,800 orderings; nearly all its error comes from magnitudes. |
 | [rescue](findings/rescue.md) | Restoring four comparators moves the margin in the predicted direction on 99.98% of record swaps and overshoots on 82%. |
 | [reversal](findings/reversal.md) | After seven inputs, adding separate prefix and suffix scores for earlier positions caps accuracy at 90.71%. ARC’s example gets 95.33%. |
+| [scaling](findings/scaling.md) | A forecast picked small rescalings that switched the comparison in 156 of 244 tiny models. Equally sized nearby rescalings switched 25. |
 | [sizes](findings/sizes.md) | Two tiny seeds stay at chance. The best 32-weight run changes its answer on 0.98% of reflected inputs, the best 432-weight run on 4.73%. |
 | [tail](findings/tail.md) | The tail sits at ties: where inputs tie, the logits are fixed but the label is not, so one forward pass gives every label's margin. |
 | [teaching](findings/teaching.md) | Revising the two earlier leaders accounts for 40.17 points of the 90-point gain from chance to perfect sorting at length ten. |

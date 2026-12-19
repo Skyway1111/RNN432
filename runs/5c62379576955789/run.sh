@@ -18,10 +18,10 @@ case "${1:-all}" in
     all) science_stage audit
          science_stage train
          science_stage lesson | tee "$XDG_CACHE_HOME/lesson.log"
-         for stage in cubes transfer choice parity feasible lift overlap signs after; do science_stage "$stage"; done
+         for stage in cubes transfer choice parity feasible lift overlap signs after forecast; do science_stage "$stage"; done
          science_stage tilt "$XDG_CACHE_HOME/lesson.log"
          science_stage audit held ;;
     check) science_stage audit ;;
-    train|lesson|cubes|transfer|choice|parity|audit|tilt|feasible|lift|overlap|signs|after) science_stage "$@" ;;
+    train|lesson|cubes|transfer|choice|parity|audit|tilt|feasible|lift|overlap|signs|after|forecast) science_stage "$@" ;;
     *) exit 2 ;;
 esac

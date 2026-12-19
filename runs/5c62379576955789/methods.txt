@@ -253,3 +253,15 @@ a new T or a new W as a single independent addition on rows 1931400.
 CTold adds the original P-residual T unmodified. Match scales on
 1931401, test on 1931402. Record both net wrong-to-wrong and matched
 false alarm controls as in H1.
+
+Fresh assignment test
+
+Follow-up #1289 uses 128 fresh steps with V9 doubled and removed
+from N4096, common Torch stream 1931500+i. Score initial strength
+on panel 1931600, take the two preconditioned gradient directions
+above on 1931601. Before the continuations, compute the finite
+difference of logits at +/- .001 in each unit direction in weight
+space on 1931602. On cases where the resulting two networks disagree,
+score whether the difference favors the actual V+ answer over the
+V- answer, ties worth half. This tests assignment given the two
+candidates. It cannot tell whether the networks will disagree.

@@ -236,7 +236,7 @@ def moments(rep,data):
             rep.trial(arm+' first vs both '+key,sign*(lm-y[arm]))
     print('Realized signed Adam decomposition, inherited m, raw, edited, dA, dH, Hce, Sce, decay.')
     print('Hce Sce use the base teacher here. other tracks runner-up, Hce and label terms omitted for it.')
-    for a,row in zip(REPEAT+('Um','Uv','Vm','Vv','CEhm','CEhv'),data['credit'].mean(0)):
+    for a,row in zip(REPEAT+('Um','Uv','Vm','Vv','CEhm','CEhv','Upeer','Vpeer'),data['credit'].mean(0),strict=True):
         if a=='other':
             row[3:7] = np.nan
         print(a,show(row))

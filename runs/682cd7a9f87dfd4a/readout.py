@@ -201,7 +201,7 @@ def summarize():
             a,d = CROSS.index(l),CROSS.index(r)
             for q,t in enumerate(SPAN):
                 diff = b[:,a,q]-b[:,d,q]
-                required = .0 if q==0 and l in ('sL','rL') else None
+                required = .0 if q==0 and (l,r) in (('sL','sE'),('rL','rE')) else None
                 line(f'b {l}-{r} +{t}',diff.mean(),boot.means(diff),required,l=='rL')
             for field in ('accH','openH','accS','joint','acc','e'):
                 diff = (obs[:,a]-obs[:,d])[:,FID.index(field)]

@@ -15,11 +15,13 @@ report() {
     cpu robust
     cpu secondary all
     cpu readout report
+    cpu output report
     cpu history saved
     cpu split saved 512
 }
 audit() {
     cpu check cpu
+    cpu output smoke
     cpu resample
     cpu audit
     cpu cut_audit saved
@@ -33,15 +35,17 @@ audit() {
 # Full training requires the single GPU allocation. Rebuild in a private directory.
 gpu_job() { bash "$d/job.sh" gpu "$@"; }
 regenerate() {
-    local original=$d replica late_count young_count
+    local original=$d replica late_count young_count output_count
     late_count=$(count repeat)
     young_count=$(count early)
+    output_count=$(count output)
     replica=$(mktemp -d "$d/.cache/replica.XXXXXXXX")
     cp "$d"/*.py "$d"/*.cu "$d/job.sh" "$replica"
     d=$replica
     export RUN=${replica#runs/} XDG_CACHE_HOME="$PWD/$d/.cache"
     mkdir -p "$XDG_CACHE_HOME"
     cpu check cpu
+    cpu output smoke
     gpu_job pilot check pilot
     gpu_job development acquire pilot
     cpu score
@@ -74,6 +78,9 @@ regenerate() {
         cpu blocks repeat "$i" 32
     done
     cpu blocks package 512 "$late_count"
+    gpu_job outputdev output gpu 0 0
+    gpu_job output output gpu 0 "$output_count"
+    cpu output pack "$output_count"
     cpu intervals 512
     for ((i=0; i<512; i+=64)); do cpu strata "$i,64"; done
     cpu strata pack 64

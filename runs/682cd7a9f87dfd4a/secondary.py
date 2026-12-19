@@ -33,12 +33,12 @@ def young():
             print(name,show(raw[:,k].mean(0)),neg.sum(),(after[:,k,1]>.75).sum(),
                   (neg&~negative).sum(),(~neg&negative).sum())
         diff = raw[:,0]-raw[:,EARMS.index('U')]
-        line('early minus d_A',-d.mean(),boot.means(-d),0. if q==0 else None,True)
-        line('early b(U)−b(N) at +64',-diff[:,0].mean(),boot.means(-diff[:,0]),0. if q==0 else None,True)
+        line('early minus d_A',-d.mean(),boot.means(-d),0. if q==0 else None)
+        line('early b(U)−b(N) at +64',-diff[:,0].mean(),boot.means(-diff[:,0]),0. if q==0 else None)
         live = d!=0
         hit = (diff[:,0]*d>0)
         line('sign accuracy given nonzero d_A',hit.sum()/live.sum(),boot.means(hit.astype(float))/boot.means(live.astype(float)),
-             .7 if q==0 else None,True)
+             .7 if q==0 else None)
         for t in (0,1):
             print('age/horizon',age,[64,age][t])
             for a,b in [('N','U'),('V','A'),('CEs','CEh'),('sign','U'),('other','U')]:

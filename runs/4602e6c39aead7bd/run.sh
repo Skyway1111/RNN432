@@ -27,5 +27,6 @@ for b in 0 2 4; do
     "$SCIENCE" "$R/observe.py" "$((b+1))"
     wait "$worker"
 done
+"$SCIENCE" "$R/precision.py"
 "$SCIENCE" "$R/audit.py"
 "$SCIENCE" "$R/score.py"

@@ -23,6 +23,7 @@ report() {
     cpu archive
     cpu report
     cpu readout
+    cpu release report
     cpu split report
 }
 acquire() {
@@ -38,6 +39,9 @@ acquire() {
     done
     gpu train replay replay 828000 1
     cpu archive 80
+    cpu release pilot
+    cpu release 828016 64 | tee "$d/.cache/extension-all.log"
+    cpu release pack
     cpu readout build
     gpu split splitpilot pilot
     gpu split splitall train 828000 80

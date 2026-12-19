@@ -151,3 +151,20 @@ that interval, independently per unit. Clipping each resulting activation
 at zero instead need not preserve any lower coefficients. The raw power
 ratio uses output-centered logit energy. The signed response ratio uses
 Delta Y_S. The exact changed-answer retention counts all eight corners.
+
+From hard choices back to teaching
+
+Each unordered triple in the fitted T has six monomials. For example,
+the coefficient of a_i b_j b_k is the sum of the ordered (i,j) and (i,k)
+coefficient vectors. Across sites the centered second moments factor,
+giving a six-by-six Gram matrix. Across triples the covariances vanish.
+For any monomial f_i g_j h_k the inner product with coordinate i of
+Y_{ijk} is the one-dimensional Gaussian integral of
+
+  f(x) (7-9u)u^6 E[g(X)1{X>x}] E[h(X)1{X>x}],   u = Phi(x).
+
+The mean H term vanishes by centering f. Rotate and sum over outputs as
+above. Tilt is (I9-I10) divided by RMS centered T alone, computed by
+quadrature. Its correlations use the native responses and the difference
+between the two slot-specific teaching effects, with fixed-panel paired
+resampling. A student fitted to a native learner is required at each age.

@@ -16,9 +16,12 @@ science_stage() {
 }
 case "${1:-all}" in
     all) science_stage audit
-         for stage in train lesson cubes transfer choice parity; do science_stage "$stage"; done
+         science_stage train
+         science_stage lesson | tee "$XDG_CACHE_HOME/lesson.log"
+         for stage in cubes transfer choice parity feasible; do science_stage "$stage"; done
+         science_stage tilt "$XDG_CACHE_HOME/lesson.log"
          science_stage audit held ;;
     check) science_stage audit ;;
-    train|lesson|cubes|transfer|choice|parity|audit) science_stage "$@" ;;
+    train|lesson|cubes|transfer|choice|parity|audit|tilt|feasible) science_stage "$@" ;;
     *) exit 2 ;;
 esac

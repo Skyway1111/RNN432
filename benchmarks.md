@@ -2,10 +2,10 @@
 
 ## Accuracy
 
-Mean squared error divided by random sampling’s MSE at equal mean arithmetic cost. Below 1 wins.
-The benchmark uses 32 independent copies of each of six networks, adding Gaussian noise of σ = 0.002
-to every weight. Each standard reference uses 2²⁴ float64 inputs.
+Ratios below 1 beat random sampling on mean squared error at equal mean arithmetic cost.
+Each of six networks gets 32 Gaussian perturbations (σ = 0.002), with 2²⁴ float64 reference inputs per copy.
 
+- [Following straight gaps](research/angles/lines.md) gives [standard ratios](results/bench/line_sigma0.002.json) from .220 to .503 over nine budgets. At 230.4M the ratio is .287.
 - [Checking a lead as the smaller rank gap opens](research/angles/integration.md) gives [standard ratios](results/bench/flow_sigma0.002.json) .365, .343, .287 and .196 at 0.9–7.2M. Like the [earlier gap rule](research/angles/gap.md), it loses at high budgets.
 - [Refining every rank](research/angles/integration.md) beats sampling at nine budgets on the [standard suite](results/bench/refine_sigma0.002.json) and two weight noise scales. At 230.4M, the [original rank rule](research/angles/rank.md) loses on every base.
 

@@ -6,8 +6,15 @@ from time import perf_counter
 import numpy as np
 
 from az.field import pack
-from az.model import NAMES, SAMPLE_OPS
+from az.model import DATA, NAMES, SAMPLE_OPS
 from az.native import F64, I32, INT, kernel
+
+
+def terminals():
+    """All 192 ordinary 432-weight learners after 2^20 updates, in initialization order."""
+    with np.load(DATA / "terminals.npz") as z:
+        np.testing.assert_array_equal(z["init"], 2160000 + np.arange(192))
+        return z["W"].astype(float)
 
 
 def choices(weights, x):

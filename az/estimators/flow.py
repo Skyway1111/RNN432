@@ -3,12 +3,15 @@
 import ctypes as ct
 from functools import cache
 from pathlib import Path
+from platform import machine
 
 import numpy as np
 
 from az.native import kernel
 
-FLAGS = ("-march=native", "-mprefer-vector-width=512", "-ffp-contract=fast", "-fno-math-errno")
+FLAGS = ("-march=native", "-ffp-contract=fast", "-fno-math-errno")
+if machine() == "x86_64":
+    FLAGS += ("-mprefer-vector-width=512",)
 ptr, I = ct.c_void_p, ct.c_int
 STRAIGHT, EXP, LAST, NEXT, FIXED, SKIP_WATCH, _, END, STREAM = (1 << j for j in range(9))
 STANDARD = ((0.06, 0.22, 0.70), (0.03, 0.16, 0.70))
@@ -23,10 +26,8 @@ def engine():
 
 
 @cache
-def constructor():
-    return kernel(
-        Path(__file__).with_name("placement.cpp"), "place", (I, ct.c_uint, ptr, ptr, I, ptr, ptr), *FLAGS
-    )
+def placement(symbol, args):
+    return kernel(Path(__file__).with_name("placement.cpp"), symbol, args, *FLAGS)
 
 
 @cache
@@ -42,7 +43,7 @@ def layout(m, seed=SEED, kt=STANDARD, watch=0.02, pro=1, details=False):
     f = np.empty((n, 24), np.float32)
     u = np.empty((n, 9)) if details else None
     pos = np.empty((n, 10), np.int32) if details else None
-    constructor()(
+    placement("place", (I, ct.c_uint, ptr, ptr, I, ptr, ptr))(
         m,
         seed,
         r.ctypes.data,
@@ -92,11 +93,14 @@ def geometry(m):
     return layout(m)
 
 
-def estimate(w, budget):
-    """Return probability and charged scalar work. Host arrays in az.model order."""
+def weights(w):
     if len(w) != 3 or [np.shape(a) for a in w] != [(16,), (16, 16), (10, 16)]:
         raise ValueError("expected the 432 weights of M16,10")
-    weights = np.concatenate([np.ravel(a) for a in w], dtype=np.float64)
+    return np.concatenate([np.ravel(a) for a in w], dtype=np.float64)
+
+
+def estimate(w, budget):
+    """Return probability and charged scalar work. Host arrays in az.model order."""
     B = int(budget)
-    y, c, _ = eval_set(weights, *geometry(multiplicity(B)), B)
+    y, c, _ = eval_set(weights(w), *geometry(multiplicity(B)), B)
     return float(y), int(c[0])

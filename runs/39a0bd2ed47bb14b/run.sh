@@ -14,6 +14,7 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/report.py"
     "$SCIENCE" "$d/landmark.py" report
     "$SCIENCE" "$d/reopen.py" report
+    "$SCIENCE" "$d/challenge.py"
     "$SCIENCE" "$d/early.py" report
     "$SCIENCE" "$d/graft.py" report
     for path in "$d"/ie*.npz; do

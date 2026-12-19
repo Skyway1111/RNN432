@@ -1,4 +1,4 @@
-"""Independent checks of the first eight directions per base. No fitted quantities."""
+"""Independent Torch checks of all first layouts and the first eight Gaussian directions per base."""
 from itertools import combinations
 import resource
 import sys
@@ -11,7 +11,8 @@ import torch
 
 from az.model import correct, logits
 from events import FIELDS, GROUPS
-from trial import (BUDGETS, CHECK, COPIES, GAP, HERE, LAYOUT, METHODS, N, NAMES, NOISE, RANDOM, REPS,
+from report import show
+from trial import (BOOT, BUDGETS, CHECK, COPIES, GAP, HERE, LAYOUT, METHODS, N, NAMES, NOISE, RANDOM, REPS,
                    SIGMAS, TRUTH, digest, load, noisy)
 
 
@@ -159,12 +160,29 @@ def replay(w, i, s, z, j):
         margins = result[:,row,q[u]]-result[:,row,k]
         for field, a in (("oldPair",margins[0]>0), ("swapDelta",margins[1]-margins[2])):
             np.testing.assert_allclose(mass[old] @ a, g["W0"][FIELDS.index(field)], atol=1e-11)
-    rng = np.random.default_rng([TRUTH,i,s])
-    counts = []
-    for _ in range(N//8192):
-        data = torch.from_numpy(rng.standard_normal((1,8192,10)))
-        counts.append(correct([w],data).sum().item())
-    np.testing.assert_array_equal(np.array(counts).reshape(2,-1).sum(1), z["hits"][j])
+    if j < 2*CHECK:
+        rng = np.random.default_rng([TRUTH,i,s])
+        counts = []
+        for _ in range(N//8192):
+            data = torch.from_numpy(rng.standard_normal((1,8192,10)))
+            counts.append(correct([w],data).sum().item())
+        np.testing.assert_array_equal(np.array(counts).reshape(2,-1).sum(1), z["hits"][j])
+
+    # Integrate over all matched subsets. Variances add across independent work strata.
+    choice = np.zeros(len(q))
+    variance = 0.
+    strata = np.minimum(p,q) + 9*(n >= 720)
+    for g in range(18):
+        rows = (strata == g) & won
+        size = rows.sum()
+        take = (size+4)//8
+        if take:
+            choice[rows] = take/size
+            delta = (answers[-1,rows]-answers[0,rows])*wt[rows]
+            variance += take*(1-take/size)*delta.var(ddof=1)
+    conditional = wt @ (loss[0]+choice*(loss[-1]-loss[0]))
+    expected = wt @ (answers[0]+choice*(answers[-1]-answers[0]))
+    return conditional, expected, variance
 
 
 def validate(rows):
@@ -190,6 +208,31 @@ def validate(rows):
             print("Pooled Gaussian",sigma,label,"4.32M W/S,R,M,O,A",risk[1]/risk[[0,2,3,4,5]])
 
 
+def integrate_random(raw, random):
+    print("Analytic random recheck, first n8 layout. Same extra knot work in each stratum. "
+          "For k of n rows weight each change by k/n. Aggregate variance adds "
+          "k*(1-k/n)*sample_variance(weighted changes) per stratum. This prices one draw.")
+    print("Random | sigma base conditional MSE W/analytic R, empirical R/analytic R, "
+          "gain ratio (S-W)/(S-analytic R), aggregate n8 W/analytic R, empirical R/analytic R")
+    draws = np.random.default_rng(BOOT).multinomial(COPIES,np.full(COPIES,1/COPIES),size=(10000,len(NAMES)))
+    weights = np.concatenate([np.ones_like(draws[:1]),draws]).astype(float)
+    for s,sigma in enumerate(SIGMAS):
+        for b,name in enumerate((*NAMES,"all")):
+            sl = slice(None) if name == "all" else slice(b,b+1)
+            w = weights[:,sl].reshape(len(weights),-1)
+            def read(k):
+                return np.concatenate([d[k][s::2] for d in raw[sl]])
+            exact,ex,vr = random[sl,s].reshape(-1,3).T
+            sec,target,rnd = (w @ read("stats")[:,0,[FIELDS.index("mse"+k) for k in ("S","W","R")]]).T
+            p = read("hits").sum(1)/N
+            v = p*(1-p)/(N-1)
+            full = w @ ((ex-p)**2+vr-v)
+            wt,rt = (w @ ((read("n8")[:,1:3]-p[:,None])**2-v[:,None])).T
+            expected = w @ exact
+            print("Random",sigma,name,show(target/expected,rnd/expected,(sec-target)/(sec-expected),
+                                          wt/full,rt/full))
+
+
 def main():
     start = time.perf_counter()
     if "--check" in sys.argv:
@@ -197,22 +240,27 @@ def main():
         w = noisy(load("s1"),.004,1,900733)[0]
         sample = evaluate(w,989818,0,smoke=True)
         replay(w,989818,0,{k:np.array([a]) for k,a in sample.items()},0)
-        print("PASS independent development replay")
+        values = np.array([.1,.8,-.4,.02,1.3,.05,0])
+        pairs = np.array([sum(v) for v in combinations(values,2)])
+        np.testing.assert_allclose(pairs.var(),2*(1-2/7)*values.var(ddof=1))
+        print("PASS independent development replay and finite population variance")
     else:
         raw = []
+        random = np.empty((len(NAMES),2,COPIES,3))
         for b, name in enumerate(NAMES):
             with np.load(HERE/(name+".npz")) as z:
                 assert z["digest"] == digest()
                 data = {k:z[k] for k in ("avg","var","cost","n8","hits","stats","anchor")}
             for s,sigma in enumerate(SIGMAS):
-                for j,w in enumerate(noisy(load(name),sigma,CHECK,NOISE+b)):
-                    replay(w,b*COPIES+j,s,data,2*j+s)
+                for j,w in enumerate(noisy(load(name),sigma,COPIES,NOISE+b)):
+                    random[b,s,j] = replay(w,b*COPIES+j,s,data,2*j+s)
             raw.append(data)
-            print("Verified",name,2*CHECK,"models, CPU s",time.process_time(),flush=True)
+            print("Verified",name,2*COPIES,"models, CPU s",time.process_time(),flush=True)
         validate(raw)
-        print("PASS first 8 directions per base/sigma: independent positions, knots, selectors and n8 estimates, "
+        integrate_random(raw,random)
+        print("PASS all directions per base/sigma: independent positions, knots, selectors and n8 estimates, "
               "Torch gap references and corrected losses, warned challenger, old-pair response, "
-              "rank invariance and swap effects, both halves of",2*len(NAMES)*CHECK*N,"Gaussian inputs. "
+              "rank invariance and swap effects. First 8 directions/base and sigma, both halves of",2*len(NAMES)*CHECK*N,"Gaussian inputs. "
               "All shards finite, disjoint partitions and matched work checked.")
     print("Verification CPU_s wall_s peak_KiB",time.process_time(),time.perf_counter()-start,
           resource.getrusage(0).ru_maxrss)

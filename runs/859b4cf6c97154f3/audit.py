@@ -9,8 +9,9 @@ from design import acquire, forecasts
 from score import GROUPS, IDX
 from model import NAMES
 
-torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
+if __name__=="__main__":
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
 TARGETS=("positive","any","Q","abs","accuracy","H","C","L","lastH","meanR")
 
 

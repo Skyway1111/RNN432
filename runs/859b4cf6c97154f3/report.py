@@ -122,6 +122,9 @@ class Result:
         for k,threshold in [("YD",.60),("HD",.35),("GD",None)]:
             t("P5 Q recovery "+k+" at 64",g("FD",k),hi(threshold),den=g("FD","D"))
         t("P5 Q GD-RD at 64",g("GD","RD"),below=hi(-.06))
+        t("Q GU-RU at matched dose at 64",g("GU","RU"))
+        for arm in ("GU","GD","HU","HD"):
+            t("Q "+arm+"-N at matched dose at 64",g(arm,"N"))
         t("P5 C native-D at 64",g("N","D",64,"C"),hi(.10))
         t("P5 C FD-D at 64",g("FD","D",64,"C"),hi(.04))
         t("P5 H native-U at 64",g("N","U",64,"H"),hi(0))
@@ -147,6 +150,17 @@ class Result:
               den=m(a,1024,"positive"))
             t(f"{a} replacement with error below .10 at 1024",
               m(a,1024,"positive")&(self.get(a,1024,"winner_abs")<.1),den=m(a,1024,"positive"))
+        valid=self.get("N",0,"abs")<.10
+        for condition,site in (("<.10",valid),(">=.10",~valid)):
+            print("Cut target error",condition,int(site.sum()))
+            if site.any():
+                for arm in TAG:
+                    x=self.get(arm,1024,"abs")
+                    print(arm,"target gate error",round(x[site].mean(),6),
+                          "role changes vs N",int(m(arm)[site].sum()),
+                          "replacements with error below .10",
+                          int((m(arm,1024,"positive")&
+                               (self.get(arm,1024,"winner_abs")<.1))[site].sum()))
 
     def predict(self,boot):
         primary=self.group=="main" and not self.second
@@ -185,6 +199,7 @@ class Result:
             calibrate=np.divide((u*truth).sum()-u*truth,denom,out=np.zeros_like(u),where=denom!=0)
             t(label+" sign at 64",signs(u))
             t(label+" LOO MSE/zero at 64",mse(calibrate*u),den=truth**2)
+            t(label+" LOO MSE minus field at 64",mse(calibrate*u)-mse(exact))
             if label in ("J norm field","empirical field","binary feedback","frozen pressure"):
                 t(label+" raw MSE/zero at 64",mse(u),den=truth**2)
         t("P3 MSE field/zero at 1024",
@@ -203,6 +218,13 @@ class Result:
             t(name+" role agreement at 1024",(truthrole==h).mean(1))
         for k in range(3):
             t("role agreement field "+TAG[k]+" at 1024",truthrole[:,k]==rivals["field"][:,k])
+        for method,offset in (("field",1),("J",3),("empirical",5)):
+            if offset>=f.shape[1]:
+                continue
+            for col,k in [("H",1),("C",2)]:
+                delta=self.gap(TAG[k],"N",64,col)
+                guess=f[:,offset+k-1,0,IDX[col]]-f[:,0,0,IDX[col]]
+                t(method+" "+col+" accuracy MSE/zero at 64",(delta-guess)**2,den=delta**2)
 
     def table(self):
         get=self.get
@@ -278,6 +300,10 @@ def header():
     print("Intervals pair across initializations, percentile 95%, 20000 resamples PCG64 2378000..5. Pointwise only.")
     print("Unmarked lines descriptive. Role means positive increment fit except group neg, where it is all-sign threshold fit.")
     print("Q is signed threshold CDF error. excess and missing are false records and missed records, integrated conditional on prefix.")
+    print("For old runner S, old leader M and gate T let q,h,u be Gaussian survival probabilities at S,M,T.")
+    print("Upper expected descent equals sign(input) times O_leader minus O_last times h9 times min(h*(q-u)+,(q-h)*u)/q.")
+    print("Lower replaces the readout by O_last minus O_runner and the factor by min((1-q)*(u-h)+,(q-h)*(1-u))/(1-h).")
+    print("Here a plus following parentheses denotes positive part. Censoring adds the indicated descent to the loss gradient.")
     print("N native. U upper, D lower label-only correction removed. V old mean rescue. B normalized V. A active mean. S self.")
     print("F native final mask in correction. Y frozen mask with donor norm. G active-state direction with donor norm. R reverse G.")
     print("H uses donor sign on active-state direction. I integrated. Z restore integrated. J generic direction with live integrated norm.")

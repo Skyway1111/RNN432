@@ -11,7 +11,7 @@ from report import interval
 
 LABELS = {'H':'Hard labels','E':'Even labels','K':'Hard coin','M':'Entropy match',
           'L':'Linear removed','A':'Teacher only','B':'Model + contrast',
-          'X':'Contrast only','O':'Shared odd cue','V':'Odd, no linear','U':'Random sign'}
+          'X':'Contrast only','O':'Shared odd cue','V':'Odd, no linear','J':'Odd, same RMS','U':'Random sign'}
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -80,15 +80,20 @@ if __name__ == '__main__':
     data = dict(np.load(Path(sys.argv[1])))
     count = data['4_3_H'].shape[-1]
     v_count = data['4_3_V'].shape[-1]
+    j_count = data['4_3_J'].shape[-1] if '4_3_J' in data else 0
     rows = {}
     for d in (None,4,16):
         block = []
         for n in (3,10):
-            for p in ('HOVUABX' if n==3 else 'HEKMLABXOU'):
+            for p in ('HOVJUABX' if n==3 else 'HEKMLABXOU'):
+                if p=='J' and not j_count:
+                    continue
                 a = np.mean([data[f'{width}_{n}_{p}'] for width in ((4,16) if d is None else (d,))],0)
                 v = [interval(a[COLUMNS.index(k)].mean(0)) for k in ('sall','c','f')]
                 block.append(dict(n=n,label=LABELS[p],v=v))
         rows[str(d or 'both')] = block
     note = '' if count==v_count else f' That row uses {v_count} starts.'
+    if j_count:
+        note += f' Odd, same RMS matches its angular strength on {j_count} starts.'
     page = PAGE.replace('NSTART',str(count)).replace('VCOUNT',note)
     Path(sys.argv[2]).write_text(page.replace('DATA',json.dumps(rows,separators=(',',':'))))

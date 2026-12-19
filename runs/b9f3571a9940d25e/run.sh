@@ -12,6 +12,7 @@ mkdir -p "$cache"
 count=40
 orbits=4320
 odd_count=40
+radial_count=40
 
 run_group() {
     local start=$1 stop=$2 offset item tag
@@ -59,7 +60,7 @@ case "${1:-audit}" in
         for ((i=947000;i<947000+count;i+=4)); do run_group "$i" "$((i+4))"; done
         "$SCIENCE" "$work/core.py" replay 947000
         "$SCIENCE" "$work/core.py" pack "$count" "$cache"
-        "$SCIENCE" "$work/odd.py" train "$odd_count" "$cache/odd.npz"
+        "$SCIENCE" "$work/odd.py" train "$odd_count" "$radial_count" "$cache/odd.npz"
         "$SCIENCE" "$work/audit.py" "$cache" "$work/decisions.npz"
         score_checkpoints "$cache"
         ;;

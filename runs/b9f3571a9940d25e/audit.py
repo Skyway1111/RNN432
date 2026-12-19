@@ -38,19 +38,21 @@ def recount(root, ref):
             print('force',d,n,int(f['count']),f['g'].shape,sha256(f['g'].tobytes()+f['w0'].tobytes()).hexdigest())
             np.testing.assert_array_equal(w[:,0],f['w0'][:len(w)])
         ix = keys(n)
-        extra = None
-        if n==3 and f'{d}_3_V' in tests:
-            extra = th.from_numpy(np.load(root/'odd.npz')[f'w{d}']).double()
-            assert len(extra)==tests[f'{d}_3_V'].shape[2]
+        extra = {}
+        for p,label in (('V','w'),('J','j')):
+            if n==3 and f'{d}_3_{p}' in tests:
+                extra[p] = th.from_numpy(np.load(root/'odd.npz')[label+str(d)]).double()
+                assert len(extra[p])==tests[f'{d}_3_{p}'].shape[2]
         for j,seed in enumerate(PANELS):
             x = th.from_numpy(np.random.default_rng(seed+n).normal(size=(SIZES[512],n)))
             y,z,yr,_,_ = base(x)
             for i,row in enumerate(w):
                 assignments = scoring_pairs(n,512)
                 states = {k:row[ix.index((k,512))] for k in arms(n,512)}
-                if extra is not None and i<len(extra):
-                    assignments['V'] = 'VY','VZ'
-                    states['VY'],states['VZ'] = extra[i]
+                for p,col in extra.items():
+                    if i<len(col):
+                        assignments[p] = p+'Y',p+'Z'
+                        states[p+'Y'],states[p+'Z'] = col[i]
                 net = initialize(i+FIRST,(d,n)).double()
                 assert th.equal(th.nn.utils.parameters_to_vector(net.parameters()),row[0])
                 pairs = {}

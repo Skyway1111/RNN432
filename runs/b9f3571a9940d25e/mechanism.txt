@@ -155,6 +155,22 @@ by oddness and zero linear projection, hence G_V vanishes wherever the
 derivative and expectation commute. G_O uses only O's linear projection.
 Ordinary recurrence can violate this restriction even at initialization.
 
+Angular strength control J (exploratory, distinct from the Jacobian).
+Use O with a sign positive below a threshold on Euclidean radius R alone,
+negative above. The population common force at any weights is then the O
+force times a constant λ=2 F_chi4(threshold)−1. Set λ to the RMS of
+a(q)=2 F_chi4(m/q)−1, the angular multiplier for V, q=max |ω_i|.
+This holds the squared norm of the radius-integrated shared source fixed,
+and keeps .0063543 linear power out of O's .097739. Raw row geometry
+and the paired marginal label distribution match V. Subset powers and
+gradient noise need not match.
+
+On the unit sphere |ω_1| is uniform. Given |ω_1|=q the other two lie
+on a uniform circle of radius sqrt(1−q²). Thus q as the maximum has
+density 3 on [1/sqrt(2),1] and 3(4 asin(q/sqrt(1−q²))/π−1) down to
+1/sqrt(3), by the fraction of that circle in the square [−q,q]².
+Quadrature gives λ=.2549772486 and the radial threshold 2.0629230956.
+
 At n=10 the same exact control does not apply. For H the centered
 single-slot posterior is p(u)−1/n, p(u)=(n−1)(1−u) u^(n−2). The
 additive power is n²/(n−1) times its variance. Even and odd parts use

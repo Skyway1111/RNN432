@@ -1,5 +1,5 @@
 """Odd shared signal with the same label geometry and subset powers but zero linear term."""
-from math import atan, exp, pi, sqrt
+from math import asin, atan, exp, pi, sqrt
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -36,25 +36,52 @@ def cutoff():
     return m
 
 
-def source(x,m):
+def radial(m):
+    lo,knot = 1/sqrt(3),1/sqrt(2)
+    def density(q):
+        if q>=knot:
+            return 3.
+        return 3*(4*asin(q/sqrt(1-q*q))/pi-1)
+    def gain(radius):
+        a = .5*radius**2
+        return 1-2*exp(-a)*(1+a)
+    def integrate_q(f):
+        return quad(lambda q:density(q)*f(q),lo,1,points=[knot],epsabs=1e-12,epsrel=1e-12)[0]
+    assert abs(integrate_q(lambda q:1)-1)<1e-12
+    strength = sqrt(integrate_q(lambda q:gain(m/q)**2))
+    radius = brentq(lambda r:gain(r)-strength,0,6)
+    # Independent tilt check using the unnormalized radial density r^3 exp(-r²/2).
+    mass = quad(lambda r:r**3*exp(-.5*r*r),0,radius)[0]
+    assert abs(mass-1-strength)<1e-12
+    print('J rms-matched angular gain, radius, linear power', strength,radius,
+          strength**2*(12*atan(1/sqrt(2))/pi**1.5)**2/18)
+    return radius,strength
+
+
+def source(x,m,r):
     y,z,_,_,idx = base(x)
     u = th.eye(3)
     d,t = (u[y]+u[z])/2-1/3,(u[y]-u[z])/2
     o = th.where(z==idx[:,-1],1.,-1.)[:,None]*d
     highest = x.abs().amax(1).double()
     v = th.where(highest[:,None]<m,o,-o)
-    return dict(OY=v+t,OZ=v-t),int((highest<m).sum()),int((highest==m).sum())
+    goals = dict(OY=v+t,OZ=v-t)
+    if r:
+        j = th.where((x.double().square().sum(1)<r*r)[:,None],o,-o)
+        goals.update(OJY=j+t,OJZ=j-t)
+    return goals,int((highest<m).sum()),int((highest==m).sum())
 
 
-def train(seed,m,check=False):
+def train(seed,m,r,check=False):
     rng = generator(seed+1_000_000)
-    group = [Group(['OY','OZ'],d,3,seed) for d in (4,16)]
+    arms = ['OY','OZ']+(['OJY','OJZ'] if r else [])
+    group = [Group(arms,d,3,seed) for d in (4,16)]
     if check:
         ref = [state(d,3,seed) for d in (4,16)]
     counts = np.zeros(2,dtype=np.int64)
     for j in range(64 if check else 512):
         x = th.randn(BATCH,3,generator=rng)
-        goals,npos,tied = source(x,m)
+        goals,npos,tied = source(x,m,r)
         counts += npos,tied
         for d,pair in zip((4,16),group):
             pair.step(rate(d,j),x,None,goals)
@@ -68,24 +95,32 @@ def train(seed,m,check=False):
             v = .5*(e[a]-1/3)*orient[:,None]*th.where(x.abs().amax(1).double()<m,1.,-1.)[:,None]
             th.testing.assert_close(goals['OY'],v+delta,atol=1e-7,rtol=0)
             th.testing.assert_close(goals['OZ'],v-delta,atol=1e-7,rtol=0)
+            if r:
+                extra = .5*(e[a]-1/3)*orient[:,None]*th.where(x.double().norm(dim=1)<r,1.,-1.)[:,None]
+                th.testing.assert_close(goals['OJY'],extra+delta,atol=1e-7,rtol=0)
+                th.testing.assert_close(goals['OJZ'],extra-delta,atol=1e-7,rtol=0)
             for d,pair,stock in zip((4,16),group,ref):
                 update(stock,rate(d,j),x,'OY',goals['OY'])
                 np.testing.assert_array_equal(flat(pair.nets['OY']),flat(stock[0]))
     return [np.stack([flat(net) for net in pair.nets.values()]).astype('f') for pair in group],counts
 
 
-def run(count,dest):
+def run(count,j_count,dest):
     m = cutoff()
+    r,_ = radial(m)
+    assert 0<=j_count<=count
     start = time.process_time()
     results = []
     for i in range(count):
-        results.append(train(FIRST+i,m))
+        results.append(train(FIRST+i,m,r if i<j_count else None))
         if (i+1)%4==0:
             print('V progress',i+1,'cpu_s',round(time.process_time()-start,3),flush=True)
-    a = {f'w{d}':np.stack([r[0][idx] for r in results]) for idx,d in enumerate((4,16))}
+    a = {f'w{d}':np.stack([b[0][idx][:2] for b in results]) for idx,d in enumerate((4,16))}
+    if j_count:
+        a.update({f'j{d}':np.stack([b[0][idx][2:] for b in results[:j_count]]) for idx,d in enumerate((4,16))})
     counts = np.stack([r[1] for r in results])
     np.savez_compressed(dest,**a,counts=counts)
-    print('V training',len(counts),'batches per start 512, same sign as O and ties',counts.sum(0))
+    print('V, J training',len(counts),j_count,'batches per start 512, V same sign as O and ties',counts.sum(0))
 
 
 def forecast(root,dest):
@@ -140,42 +175,45 @@ def angular(root,trained,count):
 
 
 def evaluate(root,file,observations_path,raw_path):
-    cutoff()
+    radial(cutoff())
     data,v = load(observations_path),np.load(file)
     count = len(v['counts'])
     print('Odd sham V paired n',count,'from',FIRST,'same sign, ties',v['counts'].sum(0))
     angular(root,v,count)
     metrics = COLUMNS+('move','Yscale','Ycey','Zcez')
     scores,raw = {},{}
+    arms = 'VJ' if 'j4' in v else 'V'
     for d in (4,16):
-        w = v[f'w{d}'].astype(float)
         base0 = np.load(root/f'weights{d}_3.npz')['w'][:count,0].astype(float)
-        results = []
-        for test in PANELS:
-            x,y,z,yr = [arr[:SIZES[512]] for arr in panel(3,test)]
-            measures = []
-            for init,(a,b) in zip(base0,w):
-                h = logits(unpack(init,d,3),x).argmax(1)
-                cell = observations(3,y,yr,h,*[output(unpack(u,d,3),x,y,z) for u in (a,b)])
-                cell.update({'s'+name:sign((a-init)[sl],(b-init)[sl]) for name,sl in split(d,3).items()})
-                measures.append([cell[k] for k in metrics])
-            results.append(measures)
-        raw[f'{d}_3_V'] = np.array(results)[:,:,:len(COLUMNS)].transpose(2,0,1)
-        scores[d,'V'] = np.mean(results,0)
-        for p in 'HOU':
+        for p in arms:
+            w = v[('w' if p=='V' else 'j')+str(d)].astype(float)
+            results = []
+            for test in PANELS:
+                x,y,z,yr = [arr[:SIZES[512]] for arr in panel(3,test)]
+                measures = []
+                for init,(a,b) in zip(base0,w):
+                    h = logits(unpack(init,d,3),x).argmax(1)
+                    cell = observations(3,y,yr,h,*[output(unpack(u,d,3),x,y,z) for u in (a,b)])
+                    cell.update({'s'+name:sign((a-init)[sl],(b-init)[sl]) for name,sl in split(d,3).items()})
+                    measures.append([cell[k] for k in metrics])
+                results.append(measures)
+            raw[f'{d}_3_{p}'] = np.array(results)[:,:,:len(COLUMNS)].transpose(2,0,1)
+            scores[d,p] = np.mean(results,0)
+        for p in 'HOUB':
             scores[d,p] = np.stack([data[d,3,512,p][k][:,:count].mean(0) for k in metrics],1)
     np.savez_compressed(raw_path,**raw)
     print('V columns',' '.join(metrics))
     for d in (4,16):
-        for p in 'HOUV':
-            print(d,p,' '.join(f'{v:.5f}' for v in scores[d,p].mean(0)))
-    for a,b in ('OV','VH','VU'):
-        diff = np.mean([scores[d,a]-scores[d,b] for d in (4,16)],0)
+        for p in 'HOUB'+arms:
+            print(d,p,len(scores[d,p]),' '.join(f'{v:.5f}' for v in scores[d,p].mean(0)))
+    for a,b in ('OV','VH','VU','VB')+(('JV','OJ') if 'J' in arms else ()):
+        size = min(len(scores[4,a]),len(scores[4,b]))
+        diff = np.mean([scores[d,a][:size]-scores[d,b][:size] for d in (4,16)],0)
         for k,values in zip(metrics,diff.T):
             point,l,h = interval(values)
             note = ''
-            if a=='O' and k in ('sall','c'):
-                threshold = .05 if k=='sall' else .04
+            if a in 'OJ' and b=='V' and k in ('sall','c'):
+                threshold = {'O':(.05,.04),'J':(.02,.015)}[a][k=='c']
                 note = f' >{threshold} '+('PASS' if point>threshold else 'MISS')
             print(f'{a}-{b} {k} {point:.6f} [{l:.6f},{h:.6f}]'+note)
 
@@ -184,13 +222,14 @@ if __name__ == '__main__':
     setup()
     if sys.argv[1]=='pilot':
         m = cutoff()
-        train(0,m,True)
-        print('V from Gaussian median and excluded slot verified, stock optimizer exact 64 Y steps')
+        r,_ = radial(m)
+        train(0,m,r,True)
+        print('V and J from Gaussian median and excluded slot verified, stock optimizer exact 64 V-Y steps')
         start = time.process_time()
-        train(1,m)
-        print('V pilot cpu_s',round(time.process_time()-start,3))
+        train(1,m,r)
+        print('V/J pilot cpu_s',round(time.process_time()-start,3))
     elif sys.argv[1]=='train':
-        run(int(sys.argv[2]),Path(sys.argv[3]))
+        run(int(sys.argv[2]),int(sys.argv[3]),Path(sys.argv[4]))
     elif sys.argv[1]=='forecast':
         forecast(*map(Path,sys.argv[2:]))
     else:

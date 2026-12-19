@@ -16,6 +16,7 @@ from report import PANEL, bootstrap, row
 
 TIMES = (4, 64, 256)
 NAMES = ('F', 'S', 'tinyF', 'tinyS')
+PAIRED = ('tinyF', 'tinyS', 'ulp32')
 DOSE = 4096
 
 
@@ -52,24 +53,32 @@ def update(arm, x, y, ref, fixed, check):
     return h
 
 
-def trial(i, bank, check=False):
+def trial(i, bank, check=False, paired=False):
     _, m, v = bank['state']
     s = response.scale(v, AGE)
     edits = {a: bank['moments'][ARMS.index('cut'+a)] for a in 'FS'}
     edits.update({'tiny'+a: m+(edits[a]-m)/DOSE for a in 'FS'})
-    edits.update({'G'+a: edits[a] for a in NAMES})
     edits['ulp32'] = np.nextafter(m.astype('f'), np.float32(0)).astype(float)
     edits['ulp64'] = np.nextafter(m, 0.)
-    natural = start(i, bank, m)
-    arms = {a: start(i, bank, e) for a, e in edits.items()}
+    names = PAIRED if paired else NAMES
+    if paired:
+        edits = {a: edits[a] for a in names}
+    edits.update({'G'+a: edits[a] for a in names})
+
+    def initial(e):
+        return restore(i, bank['state'], e) if paired else start(i, bank, e)
+
+    natural = initial(m)
+    arms = {a: initial(e) for a, e in edits.items()}
     rng = torch.Generator().manual_seed(1819007 if i < 0 else 1806000+i)
     first = dict.fromkeys(arms, 257)
     out = {}
     if check:
-        stock = start(i, bank, m)
+        stock = initial(m)
     for t in range(1, 257):
         x, y = draw(rng)
-        x = x.double()
+        if not paired:
+            x = x.double()
         ref = update(natural, x, y, None, False, False)
         if check:
             zoo.update(stock, x, y)
@@ -78,7 +87,7 @@ def trial(i, bank, check=False):
             h = update(arm, x, y, ref, a.startswith('G'), check and t in TIMES)
             if first[a] == 257 and not torch.equal(h > 0, ref > 0):
                 first[a] = t
-        for a in NAMES:
+        for a in names:
             if first[a] == t:
                 assert first['G'+a] == t
                 base = zoo.flat(natural[0])
@@ -93,7 +102,7 @@ def trial(i, bank, check=False):
                 d = (base-w)/s
                 pred = choice(w)
                 out[f'{t} {a}'] = np.array([d @ d, (pred != n).sum(), (pred == y_test).sum()-(n == y_test).sum()])
-    for a in NAMES:
+    for a in names:
         out.setdefault('jump '+a, np.zeros(2))
     for a, t in first.items():
         out['first '+a] = np.array([t, t <= 4, t <= 64, t <= 256], dtype=float)
@@ -134,33 +143,58 @@ def report(n):
                 DOSE*np.sqrt(cut[0]/rows['G'+a][0]))
 
 
+def paired_report(n):
+    rows = [fetch('paired', i) for i in range(n)]
+    double = [fetch('sensitivity', i) for i in range(n)]
+    data = {k: np.stack([r[k] for r in rows]) for k in rows[0]}
+    print('Same-stream FP32 control after seeing FP64. SHA256', digest(data))
+    print(n, 'starts. +6000 draws as in doubles. FP32, FP64 fractions with a forward-mask '
+          'mismatch through t, FP32 disagreement rate, FP64 rate, paired rate difference, '
+          'FP32 rate when backward masks come from N, raw changes in that last arm.')
+    w = bootstrap(n)
+    for j, t in enumerate(TIMES, 1):
+        for a in PAIRED:
+            key = f'{t} {a}'
+            h = 'first '+a
+            gate = data[f'{t} G'+a][:, 1]
+            mask = data[h][:, j]
+            other = np.array([r[h][j] for r in double])
+            f32 = w @ data[key][:, 1]/PANEL
+            f64 = w @ np.array([r[key][1] for r in double])/PANEL
+            row(key+' (G count '+str(int(gate.sum()))+')', w @ mask, w @ other,
+                f32, f64, f32-f64, w @ gate/PANEL)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('step', choices=('check', 'collect', 'report', 'all'))
     parser.add_argument('lo', nargs='?', type=int, default=0)
     parser.add_argument('hi', nargs='?', type=int, default=COUNT)
+    parser.add_argument('--paired', action='store_true', help='same streams in FP32')
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
+    table = 'paired' if args.paired else 'sensitivity'
+    dtype = 'FP32' if args.paired else 'FP64'
     if args.step in ('check', 'all'):
         b = predict(-1, zoo.snapshot(prefix(-1)))
         start = time.process_time()
-        digest(trial(-1, b, True))
-        print('FP64 dev transfer, untouched stock replay, autograd and first gate checks pass. CPU s',
+        digest(trial(-1, b, True, args.paired))
+        print(dtype, 'dev transfer, untouched stock replay, autograd and first gate checks pass. CPU s',
               time.process_time()-start, flush=True)
     if args.step in ('collect', 'all'):
         start = time.process_time()
         for i in range(args.lo, args.hi):
-            result = trial(i, fetch('freeze', i), check=i in (0, COUNT//2, COUNT-1))
+            result = trial(i, fetch('freeze', i), check=i in (0, COUNT//2, COUNT-1), paired=args.paired)
             digest(result)
-            np.savez(CACHE/f'sensitivity-{i}.npz', **result)
+            np.savez(CACHE/f'{table}-{i}.npz', **result)
             if (i+1) % 16 == 0:
-                print('FP64', i+1, 'block CPU s', time.process_time()-start, flush=True)
+                print(dtype, i+1, 'block CPU s', time.process_time()-start, flush=True)
     if args.step in ('report', 'all'):
-        report(args.hi)
+        (paired_report if args.paired else report)(args.hi)
         for i in (0, args.hi-1):
-            assert digest(trial(i, fetch('freeze', i), True)) == digest(fetch('sensitivity', i))
-            print('Exact FP64 replay', 1800000+i, flush=True)
+            assert digest(trial(i, fetch('freeze', i), True, args.paired)) == digest(fetch(table, i))
+            print('Exact', dtype, 'replay', 1800000+i, flush=True)
     print('CPU seconds, peak KiB', time.process_time(), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 

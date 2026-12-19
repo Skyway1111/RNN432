@@ -17,6 +17,7 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/challenge.py"
     "$SCIENCE" "$d/overlap.py"
     "$SCIENCE" "$d/formation.py"
+    "$SCIENCE" "$d/lineage.py" report
     "$SCIENCE" "$d/aperture.py" report
     "$SCIENCE" "$d/cap.py" report
     "$SCIENCE" "$d/reset.py" report
@@ -49,6 +50,8 @@ cpu freeze freeze freeze
 cpu near near freeze
 cpu prefix_scores score 1700000 1280 prefix
 cpu prefix_pack pack prefix
+cpu lineage_check lineage check
+cpu lineage_freeze lineage freeze
 for i in 1700000 1700320 1700640 1700960; do
     gpu "training_$i" acquire "active,$i,320"
 done

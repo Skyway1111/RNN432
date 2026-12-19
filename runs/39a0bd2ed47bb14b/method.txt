@@ -49,7 +49,10 @@ the two old leaders. "HL", "LL", "LH" and "HH" are means over both orders.
 "acc" uses ordinary iid inputs and strict top rank. Paired switch counts use
 first-index argmax. Ties are reported. V counts HL gates opened by replacing
 the high ninth-token sender with the low donor only at the three final edges,
-weighted by d_i²/sum d². J and L, the old-order boost quantities from 0131793,
+weighted by d_i²/sum d². allV tests removal of increased activation on all
+negative edges, otherV omits the three selected edges from that operation.
+V uses the actual donor even for positive weights or decreases in activation.
+J and L, the old-order boost quantities from 0131793,
 are unnormalized in the stored data. Pooled ratios divide sums by sum D.
 At zero A, adaptive sender identity can have arbitrary ties. Counts of
 "same" alone have limited meaning there.
@@ -123,14 +126,6 @@ Additional challenges after the primary analysis
                      retaining pairs and renormalizing prefix weights on each
                      of 20000 draws (PCG64 1712002).
 
-The P control in the original 962048 cuDNN fork reconstructs the full gradient
-only on the selected entries. It measures divergence from numerical changes
-without intentional credit deletion. These paired old-case histories are
-illustrative and have no independent seed uncertainty.
-
-The reset tests regrowth in a previously learned network. It cannot identify
-the original symmetry-breaking event.
-
   regrow.npz         Forecast first negative signs after erasing three edges
                      and optimizer moments. With no residual weight, decay
                      or inertia, the sign opposes that of the batch gradient.
@@ -143,3 +138,17 @@ the original symmetry-breaking event.
                      targets use strict negativity, with zero counted as a
                      miss for a negative forecast. Later horizons reuse the
                      first-step predictions without fitting.
+  lineage.npz        Track all 240 off-diagonal R signs at initialization
+                     and steps 4096 and 8192. Compare positive senders by
+                     cosine on all nine uses with increment, binary record,
+                     positive token and running maximum, or by raw input
+                     weight, off-diagonal Q norm and uniform averaging.
+                     PCG64 1711090 n=1024. Raw input depends on unit scale.
+
+The P control in the original 962048 cuDNN fork reconstructs the full gradient
+only on the selected entries. It measures divergence from numerical changes
+without intentional credit deletion. These paired old-case histories are
+illustrative and have no independent seed uncertainty.
+
+The reset tests regrowth in a previously learned network. It cannot identify
+the original symmetry-breaking event.

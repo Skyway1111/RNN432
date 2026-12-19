@@ -12,6 +12,7 @@ import projection
 import transplant
 import symmetry
 import policy
+import sensitivity
 
 
 def checks():
@@ -38,6 +39,7 @@ def verify(parts):
         if name=='check': checks()
         elif name=='transplant': transplant.all_groups()
         elif name=='policy': policy.policy()
+        elif name=='sensitivity': sensitivity.report()
         elif name=='project': projection.project()
         elif name=='effects': effects.summarize()
         elif name=='replay':
@@ -49,5 +51,5 @@ def verify(parts):
 
 if __name__=='__main__':
     verify(sys.argv[1:] or ['check','replay',*['train'+g for g in STAGE],
-                           'project','effects','transplant','policy',*['rep'+g for g in STAGE],
+                           'project','effects','transplant','policy','sensitivity',*['rep'+g for g in STAGE],
                            *['stock'+g for g in STAGE]])

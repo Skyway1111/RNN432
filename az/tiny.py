@@ -1,13 +1,10 @@
 """Two-step ReLU training and an analytic approximation to the population gradient."""
-import ctypes
-import subprocess
-import tempfile
 from functools import cache
-from pathlib import Path
 
 import numpy as np
 
 from az.model import W
+from az.native import F64, I32, INT, kernel
 from az.zoo import flat, initialize
 
 WARMUP = 2**14
@@ -22,17 +19,9 @@ def unpack(w):
     return W(w[:2], w[2:6].reshape(2, 2), w[6:].reshape(2, 2))
 
 
-@cache
 def _kernel():
-    with tempfile.TemporaryDirectory() as tmp:
-        lib = Path(tmp) / "tiny.so"
-        subprocess.run(["g++", "-O3", "-march=native", "-ffast-math", "-fopenmp-simd", "-fPIC", "-shared",
-                        Path(__file__).with_suffix(".cpp"), "-o", lib], check=True)
-        fn = ctypes.CDLL(str(lib)).train
-        array = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
-        fn.argtypes = [ctypes.c_int]*3 + [array]*3 + [np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")]
-        fn.restype = None
-        return fn
+    return kernel(__file__, "train", (INT, INT, INT, F64, F64, F64, I32),
+                  "-march=native", "-ffast-math", "-fopenmp-simd")
 
 
 def train(starts, seed, steps=WARMUP, release=None):

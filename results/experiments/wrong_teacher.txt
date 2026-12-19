@@ -1,0 +1,192 @@
+CPU ARC AdamW FP32 batch 1024 seeds range(929000, 929032) data +1000000
+Forecast Sobol seed 929500+block. PCG64 929100+n iid, 929200+n quartets, repeat +20.
+16384 iid and 4096 quartets per panel. Bootstrap PCG64 929400, 20000 resamples.
+N runner-up, Z calibrated extreme, C remaining extreme, U Z to N, B Z to C, f forecast.
+n 3 forecast SHA256 12dfa269abd69be47b720ef78540a6cbd669ebe7fd45f5ae1ffdb496bb92567d
+Gaussian Z preference > .10 twice. First checkpoint. Censored at 9216.
+times [0, 128, 256, 512, 768, 1024, 1536, 2048, 3072, 4096, 4224, 4608, 5120, 6144, 7168, 8192]
+observed hits 32 MAE 0.0 missing 0 at start 1
+forecast hits 29 MAE 32.0 missing 0 at start 1
+line hits 3 MAE 7720.0 missing 29 at start 1
+constant 768 hits 15 MAE 196.0 missing 0 at start 0
+other median hits 15 MAE 196.0 missing 0 at start 0
+Preference MAE 0.0 0.001101 0.002799 0.009455 0.017392 0.014699 0.01251 0.021022 0.033972 0.034008 0.120557 0.04613 0.087982 0.106962 0.116944 0.099088
+Paired start bootstrap, pointwise 95% conditional on both evaluation panels
+size (4, 3) time 512
+NZ displacement sign                  0.560547 [ 0.532227, 0.592773]
+NC displacement sign                  0.349609 [ 0.320312, 0.378906]
+NZ minus NC displacement sign         0.210938 [ 0.179688, 0.245117]
+sameZ                                 0.652542 [ 0.597682, 0.703244]
+sameC                                 0.350880 [ 0.285148, 0.420292]
+errorZ                                0.693524 [ 0.642394, 0.741122]
+errorC                                0.396491 [ 0.321203, 0.475425]
+sameZ minus sameC                     0.301662 [ 0.222700, 0.379621]
+pair signs field                      0.936685 [ 0.916770, 0.954377]
+pair signs swapped                    0.722697 [ 0.690015, 0.756016]
+pair signs others                     0.614402 [ 0.575831, 0.651801]
+Z-N displacement sign field           0.958008 [ 0.944336, 0.970703]
+Z-N displacement sign line            0.751465 [ 0.719727, 0.781738]
+Z-N displacement sign others          0.495117 [ 0.469727, 0.520508]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.403843 0.322899 0.273258 0.091298 0.029644 3.1e-05
+Z 0.307304 0.406027 0.286669 -0.091473 -0.034771 0.002701
+C 0.250007 0.280012 0.469981 -0.012213 0.001559 0.000206
+fN 0.39792 0.320477 0.281603 0.086416 0.027846 5e-05
+fZ 0.30792 0.404287 0.287793 -0.091951 -0.032716 0.002911
+Z own minus native                    0.098722 [ 0.076250, 0.122827]
+C minus Z on Z                       -0.126015 [-0.151547,-0.100838]
+N q                                   0.091298 [ 0.064090, 0.119715]
+Z q                                  -0.091473 [-0.116081,-0.065993]
+C q                                  -0.012213 [-0.031907, 0.006601]
+panel sameZ sameC Z.N Z.Z Z.q 0.652575 0.350878 0.30768 0.40505 -0.09086
+panel sameZ sameC Z.N Z.Z Z.q 0.65251 0.350882 0.306929 0.407003 -0.092085
+size (4, 3) time 4096
+NZ displacement sign                  0.576172 [ 0.540039, 0.612305]
+NC displacement sign                  0.527344 [ 0.495117, 0.558594]
+NZ minus NC displacement sign         0.048828 [-0.000977, 0.098633]
+sameZ                                 0.229362 [ 0.207479, 0.251647]
+sameC                                 0.108322 [ 0.079869, 0.137938]
+errorZ                                0.444414 [ 0.397116, 0.490261]
+errorC                                0.433261 [ 0.382250, 0.481950]
+sameZ minus sameC                     0.121039 [ 0.091181, 0.148344]
+pair signs field                      0.878709 [ 0.863242, 0.893983]
+pair signs swapped                    0.300559 [ 0.281461, 0.319523]
+pair signs others                     0.812462 [ 0.795839, 0.828736]
+Z-N displacement sign field           0.915039 [ 0.877930, 0.946289]
+Z-N displacement sign line            0.569824 [ 0.534668, 0.604492]
+Z-N displacement sign others          0.449219 [ 0.419922, 0.478516]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.785748 0.10944 0.104813 0.725795 6.924137 0.0
+Z 0.17259 0.6675 0.15991 -0.53535 -2.302801 0.155201
+C 0.01475 0.019586 0.965664 -0.005214 -0.001144 0.0
+fN 0.778371 0.115356 0.106273 0.708895 5.547387 0.0
+fZ 0.185562 0.653639 0.160799 -0.510877 -1.915815 0.13242
+Z own minus native                    0.494909 [ 0.464635, 0.524613]
+C minus Z on Z                       -0.647914 [-0.677069,-0.615330]
+N q                                   0.725795 [ 0.670701, 0.779506]
+Z q                                  -0.535350 [-0.559557,-0.509258]
+C q                                  -0.005214 [-0.014829, 0.000937]
+panel sameZ sameC Z.N Z.Z Z.q 0.23033 0.108612 0.174133 0.666208 -0.535376
+panel sameZ sameC Z.N Z.Z Z.q 0.228394 0.108032 0.171047 0.668791 -0.535324
+size (4, 3) time 8192
+NZ displacement sign                  0.565430 [ 0.531250, 0.599609]
+NC displacement sign                  0.539062 [ 0.507812, 0.570312]
+NZ minus NC displacement sign         0.026367 [-0.019531, 0.072266]
+sameZ                                 0.225743 [ 0.205272, 0.246563]
+sameC                                 0.104778 [ 0.074649, 0.137715]
+errorZ                                0.445680 [ 0.391408, 0.497583]
+errorC                                0.472513 [ 0.416669, 0.527410]
+sameZ minus sameC                     0.120965 [ 0.091077, 0.148566]
+pair signs field                      0.797974 [ 0.784506, 0.811195]
+pair signs swapped                    0.309818 [ 0.293702, 0.324955]
+pair signs others                     0.823246 [ 0.808498, 0.837564]
+Z-N displacement sign field           0.825195 [ 0.789062, 0.857422]
+Z-N displacement sign line            0.563965 [ 0.526367, 0.600586]
+Z-N displacement sign others          0.448242 [ 0.416992, 0.480469]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.810127 0.093986 0.095887 0.760021 11.711117 1.1e-05
+Z 0.169506 0.672528 0.157966 -0.545519 -2.957599 0.158009
+C 0.008753 0.014958 0.976289 -0.003233 0.001706 0.0
+U 0.797097 0.109999 0.092904 0.731096 8.506465 0.0
+B 0.069003 0.114345 0.816652 -0.020402 0.123265 3.4e-05
+fN 0.726387 0.14316 0.130453 0.623322 3.91725 0.0
+fZ 0.199718 0.61293 0.187351 -0.454165 -1.502804 0.093697
+Z own minus native                    0.503022 [ 0.470636, 0.535094]
+C minus Z on Z                       -0.657570 [-0.686911,-0.624454]
+N q                                   0.760021 [ 0.712155, 0.808113]
+Z q                                  -0.545519 [-0.573324,-0.516005]
+C q                                  -0.003233 [-0.010912, 0.001062]
+switch N minus stay Z on N            0.627591 [ 0.597057, 0.658857]
+switch N minus switch C on N          0.728094 [ 0.691779, 0.764005]
+panel sameZ sameC Z.N Z.Z Z.q 0.226645 0.105059 0.171295 0.671158 -0.545614
+panel sameZ sameC Z.N Z.Z Z.q 0.224842 0.104498 0.167717 0.673899 -0.545424
+n 10 forecast SHA256 1fb35dbc242570188b282ed6dc6d04e8b2c7197052b43552e2fb2d506a87dae5
+Paired start bootstrap, pointwise 95% conditional on both evaluation panels
+size (16, 10) time 512
+NZ displacement sign                  0.979745 [ 0.976780, 0.982567]
+NC displacement sign                  0.929398 [ 0.922164, 0.936270]
+NZ minus NC displacement sign         0.050347 [ 0.043403, 0.057798]
+sameZ                                 0.907743 [ 0.891610, 0.922674]
+sameC                                 0.792401 [ 0.764809, 0.818679]
+errorZ                                0.901505 [ 0.883454, 0.917807]
+errorC                                0.787186 [ 0.758835, 0.814079]
+sameZ minus sameC                     0.115341 [ 0.095675, 0.136030]
+pair signs field                      0.855556 [ 0.837508, 0.873483]
+pair signs swapped                    0.856419 [ 0.838758, 0.874013]
+pair signs others                     0.709273 [ 0.693870, 0.724153]
+Z-N displacement sign field           0.560258 [ 0.539786, 0.580367]
+Z-N displacement sign line            0.498879 [ 0.484520, 0.513129]
+Z-N displacement sign others          0.521195 [ 0.513817, 0.528646]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.226144 0.22604 0.23138 0.002506 0.001778 4e-06
+Z 0.224311 0.225183 0.231324 0.000912 0.00127 0.0
+C 0.214262 0.222365 0.235529 -0.004459 0.000501 0.0
+fN 0.211445 0.209661 0.212503 0.001688 0.001372 0.0
+fZ 0.211076 0.207968 0.205867 0.001329 0.001039 0.0
+Z own minus native                    0.000873 [-0.002299, 0.004080]
+C minus Z on Z                       -0.002818 [-0.006125, 0.000666]
+N q                                   0.002506 [ 0.000771, 0.004486]
+Z q                                   0.000912 [-0.001070, 0.003023]
+C q                                  -0.004459 [-0.007950,-0.001387]
+panel sameZ sameC Z.N Z.Z Z.q 0.908318 0.79273 0.223501 0.224661 0.001148
+panel sameZ sameC Z.N Z.Z Z.q 0.907167 0.792072 0.225121 0.225706 0.000675
+size (16, 10) time 4096
+NZ displacement sign                  0.775608 [ 0.759187, 0.792028]
+NC displacement sign                  0.718750 [ 0.705657, 0.732133]
+NZ minus NC displacement sign         0.056858 [ 0.042969, 0.070891]
+sameZ                                 0.425879 [ 0.409589, 0.441317]
+sameC                                 0.297896 [ 0.276151, 0.319444]
+errorZ                                0.461103 [ 0.440387, 0.481281]
+errorC                                0.486027 [ 0.459062, 0.512120]
+sameZ minus sameC                     0.127983 [ 0.110199, 0.146741]
+pair signs field                      0.631448 [ 0.622167, 0.640910]
+pair signs swapped                    0.593003 [ 0.585120, 0.600653]
+pair signs others                     0.754240 [ 0.746405, 0.761668]
+Z-N displacement sign field           0.574436 [ 0.558811, 0.589410]
+Z-N displacement sign line            0.500109 [ 0.492622, 0.507559]
+Z-N displacement sign others          0.496455 [ 0.487486, 0.506004]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.485766 0.267442 0.194963 0.269646 0.59914 4e-06
+Z 0.287095 0.346905 0.329847 0.027254 0.066102 8e-06
+C 0.09379 0.435663 0.467882 -0.015059 0.022523 0.0
+fN 0.414732 0.293317 0.226076 0.156673 0.377445 8e-06
+fZ 0.293873 0.320972 0.302139 0.020658 0.051757 8e-06
+Z own minus native                    0.059810 [ 0.048226, 0.071088]
+C minus Z on Z                        0.088758 [ 0.085684, 0.091749]
+N q                                   0.269646 [ 0.241745, 0.300126]
+Z q                                   0.027254 [ 0.022045, 0.033285]
+C q                                  -0.015059 [-0.016815,-0.013344]
+panel sameZ sameC Z.N Z.Z Z.q 0.425871 0.297934 0.28722 0.343882 0.027283
+panel sameZ sameC Z.N Z.Z Z.q 0.425888 0.297859 0.28697 0.349928 0.027225
+size (16, 10) time 12288
+NZ displacement sign                  0.632378 [ 0.620877, 0.644097]
+NC displacement sign                  0.617115 [ 0.606771, 0.627894]
+NZ minus NC displacement sign         0.015263 [ 0.000217, 0.030020]
+sameZ                                 0.367320 [ 0.357931, 0.376843]
+sameC                                 0.154846 [ 0.145520, 0.165300]
+errorZ                                0.320459 [ 0.307261, 0.333901]
+errorC                                0.264411 [ 0.246145, 0.283073]
+sameZ minus sameC                     0.212474 [ 0.198457, 0.226124]
+pair signs field                      0.548378 [ 0.539908, 0.556822]
+pair signs swapped                    0.551257 [ 0.542387, 0.559789]
+pair signs others                     0.759666 [ 0.750275, 0.768964]
+Z-N displacement sign field           0.506800 [ 0.497758, 0.515842]
+Z-N displacement sign line            0.505896 [ 0.496021, 0.515914]
+Z-N displacement sign others          0.499711 [ 0.491609, 0.507885]
+model choiceN choiceZ choiceC q alpha strictZ
+N 0.696893 0.155922 0.108693 0.614195 2.484774 0.0
+Z 0.349568 0.354999 0.241247 0.046513 0.075664 0.000263
+C 0.117909 0.385475 0.474484 -0.040405 0.001231 3.8e-05
+U 0.665038 0.178659 0.119061 0.552874 2.019546 4e-06
+B 0.113645 0.385756 0.477835 -0.045269 -0.007038 2.3e-05
+fN 0.258961 0.256244 0.249936 0.018432 0.070762 8e-05
+fZ 0.231795 0.231795 0.230206 0.004965 0.013312 2.7e-05
+Z own minus native                    0.005430 [-0.002131, 0.012625]
+C minus Z on Z                        0.030477 [ 0.022504, 0.038075]
+N q                                   0.614195 [ 0.581116, 0.645655]
+Z q                                   0.046513 [ 0.040617, 0.052416]
+C q                                  -0.040405 [-0.048960,-0.031553]
+switch N minus stay Z on N            0.315470 [ 0.294526, 0.336412]
+switch N minus switch C on N          0.551394 [ 0.529259, 0.573059]
+panel sameZ sameC Z.N Z.Z Z.q 0.366329 0.155375 0.349033 0.354147 0.045971
+panel sameZ sameC Z.N Z.Z Z.q 0.368311 0.154318 0.350103 0.35585 0.047054

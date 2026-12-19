@@ -66,28 +66,40 @@ def grid(n, seed):
     return x, signals(x), np.tile(uniform, (2, 1))
 
 
+def states(w, x):
+    wi, wh, wo = w
+    h = np.zeros((len(wo)+1, len(x), len(wi)))
+    for j, token in enumerate(x.T):
+        h[j+1] = np.maximum(h[j] @ wh.T + token[:, None]*wi, 0)
+    return h, softmax(h[-1] @ wo.T, axis=-1)
+
+
+def backward(w, h, adj):
+    """Propagate logit derivatives through the shared recurrent states."""
+    wi, wh, wo = w
+    back = adj @ wo
+    grads = np.empty((*back.shape[:-1], len(wo), len(wi)))
+    for j in reversed(range(len(wo))):
+        grads[..., j, :] = back * (h[j+1] > 0)
+        if j:
+            back = grads[..., j, :] @ wh
+    return grads
+
+
 def direction(w, design, part):
     """Mean descent and its square, optionally adding per-example noise from a reference target."""
     x, targets, reference = design
-    wi, wh, wo = w
-    h = [np.zeros((len(x), len(wi)))]
-    for token in x.T:
-        h.append(np.maximum(h[-1] @ wh.T + token[:, None]*wi, 0))
-    p = softmax(h[-1] @ wo.T, axis=-1)
+    h, p = states(w, x)
     target = targets[part] - (p - 1/x.shape[1])
     if reference is None:
-        back = target[None] @ wo
+        grads = backward(w, h, target[None])
     else:
         noise = reference-p
-        back = np.stack([target, noise]) @ wo
-    grads = np.empty((len(back), len(x), len(wo), len(wi)))
-    for j in reversed(range(len(wo))):
-        grads[:, :, j] = back * (h[j+1] > 0)
-        if j:
-            back = grads[:, :, j] @ wh
+        grads = backward(w, h, np.stack([target, noise]))
     gt = grads.swapaxes(2, 3)
-    prev = np.stack(h[:-1], 1)
+    prev = np.ascontiguousarray(h[:-1].swapaxes(0, 1))
     ga = (gt[0] @ x[..., None])[..., 0].mean(0)
+    wi = w.Wi
     gr = grads[0, :, 1:].reshape(-1, len(wi)).T @ prev[:, 1:].reshape(-1, len(wi))/len(x)
     go = target.T @ h[-1]/len(x)
     g = pack(W(ga, gr, go))
@@ -100,6 +112,16 @@ def direction(w, design, part):
     return g, g*g + proxy/1024
 
 
+def minibatch(w, x, h, adj, batch=1024):
+    """Mean and expected square of a batch average under an empirical example distribution."""
+    d = backward(w, h, adj)
+    ga = np.einsum("mti,mt->mi", d, x)
+    gr = d.swapaxes(1, 2) @ h[:-1].swapaxes(0, 1)
+    g = pack(W(ga.mean(0), gr.mean(0), adj.T @ h[-1]/len(x)))
+    v = pack(W((ga*ga).mean(0), (gr*gr).mean(0), (adj*adj).T @ (h[-1]**2)/len(x)))
+    return g, g*g+(v-g*g)/batch
+
+
 def forecast(w, part, stops, seed=768990, block=8, design=grid):
     """Each block takes one direction from a new design and uses the sum of the scheduled rates."""
     d, n = len(w.Wi), len(w.Wo)
@@ -107,17 +129,26 @@ def forecast(w, part, stops, seed=768990, block=8, design=grid):
         raise ValueError("stops must be increasing positive multiples of block")
     t = np.arange(stops[-1])
     rates = .04/np.sqrt(d)*np.minimum(t/16384, 1)*np.maximum(.01**(2*t/2**20), .01)
+    schedule = ((block, rates[i:i+block].sum()) for i in range(0, stops[-1], block))
+    return evolve(w, stops, schedule, lambda model, j: direction(model, design(n, seed+j), part))
+
+
+def evolve(w, stops, schedule, moments):
+    """Advance the AdamW moments over blocks of (updates, total learning rate)."""
+    d, n = len(w.Wi), len(w.Wo)
     p = pack(w)
-    mean = var = 0
-    b, c = .9**block, .999**block
+    mean = var = t = 0
     rows = []
-    for i in range(0, stops[-1], block):
-        g, v = direction(unpack(p, d, n), design(n, seed+i//block), part)
+    for j, (block, rate) in enumerate(schedule):
+        g, v = moments(unpack(p, d, n), j)
+        b, c = .9**block, .999**block
         mean = b*mean + (1-b)*g
         var = c*var + (1-c)*v
-        step = (mean/(1-.9**(i+block))) / (np.sqrt(var/(1-.999**(i+block))) + 1e-8)
-        rate = rates[i:i+block].sum()
+        t += block
+        step = (mean/(1-.9**t)) / (np.sqrt(var/(1-.999**t)) + 1e-8)
         p = p*(1-.001*rate) + rate*step
-        if i+block in stops:
+        if t in stops:
             rows.append(p)
+    if len(rows) != len(stops):
+        raise ValueError("schedule must visit every stop")
     return np.stack(rows)

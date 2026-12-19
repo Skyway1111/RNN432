@@ -44,6 +44,7 @@
 | [scaling](findings/scaling.md) | A forecast picked small rescalings that switched the comparison in 156 of 244 tiny models. Equally sized nearby rescalings switched 25. |
 | [sizes](findings/sizes.md) | Two tiny seeds stay at chance. The best 32-weight run changes its answer on 0.98% of reflected inputs, the best 432-weight run on 4.73%. |
 | [tail](findings/tail.md) | The tail sits at ties: where inputs tie, the logits are fixed but the label is not, so one forward pass gives every label's margin. |
+| [teachers](findings/teachers.md) | With disjoint labels, 432-weight runs agreed on 97.97% of weight directions at update 512. The 32-weight runs agreed on 56.05%. |
 | [teaching](findings/teaching.md) | Revising the two earlier leaders accounts for 40.17 points of the 90-point gain from chance to perfect sorting at length ten. |
 | [training](findings/training.md) | Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer. |
 | [utility](findings/utility.md) | After 512 updates, preserving each input's label probabilities preserved 94.5% of weight directions at length ten and 72.9% at length three. |

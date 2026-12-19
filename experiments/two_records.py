@@ -2,7 +2,6 @@
 
 Finding: research/findings/records.md
 """
-from fractions import Fraction
 from itertools import product
 from typing import NamedTuple
 
@@ -10,7 +9,7 @@ import numpy as np
 from scipy.special import ndtr, ndtri
 
 from az.field import center
-from az.model import NAMES, load
+from az.model import NAMES, integer_logits, load
 from az.zoo import SEEDS, SEQS, checkpoint
 from experiments.reversal import advance
 
@@ -58,23 +57,13 @@ def forward(w, q):
 
 
 def witness(w):
-    """Evaluate one eight-sequence contrast exactly. At step t scale the hidden state by base**t."""
-    base = max(float(v).as_integer_ratio()[1] for p in w for v in p.flat)
-    wi, wh, wo = [(p*base).astype(np.int64).astype(object) for p in w]
-    for p, q in zip((wi, wh, wo), w):
-        np.testing.assert_array_equal(np.array(p, dtype=float)/base, q)
-
-    def margin(m, s, u, v):
-        h = np.zeros(len(wi), dtype=object)
-        for t, x in enumerate((m, -3, 2, -2, 0, s, -4, 1, u, v)):
-            h = np.maximum(wh @ h + wi*(x*base**t), 0)
-        return (wo[0]-wo[5]) @ h
-
-    f = [Fraction(margin(5, 4, i, j)-margin(4, 5, i, j), 2*base**11)
-         for i, j in product([-1, 6], [3, 7])]
-    bend = f[0]-f[1]-f[2]+f[3]
+    x = np.array([[m, -3, 2, -2, 0, s, -4, 1, u, v]
+                  for (m, s), u, v in product([(5, 4), (4, 5)], [-1, 6], [3, 7])])
+    z, den = integer_logits(w, x)
+    a, b = (z[:, 0]-z[:, 5]).reshape(2, 4)
+    bend = SIGN.astype(int) @ (a-b)
     assert bend < 0
-    return float(bend)
+    return bend/(2*den)
 
 
 def check():

@@ -28,6 +28,20 @@ def load(name: str) -> W:
         return W(z[f"{name}.Wi"], z[f"{name}.Wh"], z[f"{name}.Wo"])
 
 
+def integer_logits(w: W, x: np.ndarray):
+    """Exact numerators and common denominator for integer inputs and stored dyadic weights."""
+    if not np.issubdtype(x.dtype, np.integer) or x.ndim != 2 or x.shape[1] != len(w.Wo):
+        raise ValueError("expected rows of integer inputs of the model's length")
+    base = max(float(v).as_integer_ratio()[1] for p in w for v in p.flat)
+    wi, wh, wo = [(p*base).astype(np.int64).astype(object) for p in w]
+    for p, q in zip((wi, wh, wo), w):
+        np.testing.assert_array_equal(np.array(p, dtype=float)/base, q)
+    h = np.zeros((len(x), len(wi)), dtype=object)
+    for t, v in enumerate(x.astype(object).T):
+        h = np.maximum(h @ wh.T + v[:, None]*base**t*wi, 0)
+    return h @ wo.T, base**(x.shape[1]+1)
+
+
 def noisy(w: W, sigma: float, k: int, seed: int) -> list[W]:
     """k copies of w with i.i.d. N(0, sigma^2) added to every weight (ARC's MSE protocol)."""
     rng = np.random.default_rng(seed)

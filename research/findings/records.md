@@ -58,6 +58,7 @@ prediction that s2 would be below −.50 failed. At initialization the denominat
 can be tiny or negative. In the example the four final means are −5.85, 18.62,
 20.58 and 19.93. With both suffix values high, neither old candidate wins the
 true task. This diagnostic measures the relative treatment of two losing positions.
+A separate [test of the actual choices](choices.md) also rules out all pairwise scores.
 
 The raw output also bounds the population squared distance to any pairwise logits.
 Let B be the output-centered vector difference across orientations, summed over

@@ -17,8 +17,8 @@
 ### Angles
 | Doc | Status | Summary |
 |---|---|---|
-| [tie](angles/tie.md) | active | A weight-dependent cubature rule and exact ReLU intervals beat sampling on the noisy accuracy suite. Clean results vary by budget. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |
+| [tie](angles/tie.md) | parked | Exact ReLU intervals with lattice-based outer integration. The family lattice wins all eleven comparisons. |
 
 ### Findings
 | Doc | Summary |

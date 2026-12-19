@@ -1,6 +1,6 @@
 # Parked
 
-Work outside the current focus (`plan.md`), kept whole so it can come back. Each file sits at its old path under
+Work outside the [current focus](../research/README.md), kept whole so it can come back. Each file sits at its old path under
 `parked/`: `parked/az/estimators/adf.py` was `az/estimators/adf.py`. Everything here last ran in the Interpretability
 repository, before the RNN track split from it, at its commit `f734363`. Markdown links resolve where the files sit now;
 code, run commands and `Finding:` lines still name the old paths.

@@ -11,10 +11,10 @@ tells it to a first-year student with figures computed live from those weights.
 ## Where it stands
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-[**Tie projection**](research/angles/tie.md) is a candidate. It uses the weights to measure sensitivity to a near tie
-and integrates every change of decision as the runner-up moves between its neighbors.
-On 192 noisy models it beats sampling at all nine budgets tested. Results on the six clean models are mixed.
-The remaining question is whether the approximate integration over the other inputs qualifies as mechanistic.
+The challenge remains open. [Tie projection](research/angles/tie.md) integrates the runner-up’s value exactly
+and uses a lattice-based approximation for the remaining inputs. It beats random sampling over a range of budgets,
+but the simpler family lattice wins all eleven direct comparisons. Giving every model the same reference
+sensitivities works about as well as using its own.
 
 The [benchmarks](benchmarks.md) include fresh perturbations and controls. The separate rare-event challenge remains open.
 

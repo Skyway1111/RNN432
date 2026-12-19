@@ -35,6 +35,8 @@ def sensitivities(w):
 @lru_cache(maxsize=1)
 def rule(n):
     """Cubic rule per panel pooled over the eight choices of r. Build seven orthogonal contrasts per (p,q)."""
+    if n < 2:
+        raise ValueError("Tie projection needs at least two panels per axis for nonzero variance")
     f, i, j = np.indices((720, n, n)).reshape(3, -1)
     k = (f + P[f] + Q[f] + i + j) % 8
     nodes = 0.5 + np.arange(-7, 8, 2) / (2 * np.sqrt(63))
@@ -152,8 +154,8 @@ RULE = 1100
 PROJECT = 350
 
 
-def solve(w, n, *, orient=True):
-    *data, weight = lines(w, n, orient=orient)
+def solve(w, n, *, orient=True, reference=None):
+    *data, weight = lines(w if reference is None else reference, n, orient=orient)
     ops = len(weight) * (RULE + (PROJECT if orient else PROJECT - 100)) + (SETUP if orient else 0)
     result = 0.0
     for start in range(0, len(weight), 32768):

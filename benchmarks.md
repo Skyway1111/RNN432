@@ -2,6 +2,12 @@
 
 ## Accuracy
 
+**The mechanistic challenge remains open.** In the [extended comparison](results/experiments/tie_controls.txt)
+the family lattice achieves a lower MSE ratio at all eleven budgets, each time spending fewer operations.
+At n = 7, tie projection’s strongest result, the lattice scores 0.323 at 518 million ops.
+Tie projection beats sampling at n = 3–12, 14 and 16. It loses at 2, 13, 15, 17–20 and 24.
+The table below covers the original nine budgets.
+
 [**Tie projection**](research/angles/tie.md) estimates accuracy from the weights. The score is mean squared error
 divided by random sampling’s MSE at the same mean operation count. Below 1 wins. Each of six models has 32 copies
 with independent Gaussian noise of σ = 0.002 on every weight. Reference accuracies use 2²⁴ float64 inputs per copy.
@@ -19,14 +25,14 @@ with independent Gaussian noise of σ = 0.002 on every weight. Reference accurac
 | 16 | 2865 | 0.000328 | 0.000343 | 0.916 | 0.74–1.10 |
 
 [Full results by base](results/bench/tie_sigma0.002.json). Each interval uses 10,000 bootstrap resamples of copies
-within the six fixed bases. They are pointwise intervals and do not cover variation from retraining. Every base
+within the six fixed bases. They are pointwise intervals conditional on the chosen rule and six bases. Every base
 beats sampling separately at n = 4 through 8. At n = 16 the interval includes parity. These are arithmetic costs.
 On one warm RTX 5080 run at n = 7 the suite took 6.25 s, against 1.09 s for 191,755 float64 samples per
 copy in batches of 16 models. The sampling implementation parallelizes across models. The estimator runs them serially.
 
 [Independent checks](results/experiments/tie_check.txt) use eight fresh noise draws per base and 2²⁴ inputs per
-copy, or 2²⁶ inputs per clean model. Over all nine budgets the six clean models win on average at six, and ARC’s
-original model wins individually at eight. Noise directions are shared across σ. At σ = 0.002, replacing exact
+copy, or 2²⁶ inputs per clean model. Individual clean-model errors are single observations.
+Noise directions are shared across σ. At σ = 0.002, replacing exact
 integration with five Gauss points at similar cost loses at every grid. Removing the gradient alone has mixed effects.
 
 | MSE ratio | n = 4 | n = 6 | n = 8 | n = 12 |
@@ -43,6 +49,7 @@ Reproduce with NumPy, SciPy and PyTorch. The first run builds the reference cach
 ```sh
 python -m az.bench tie --budgets 110e6,190e6,290e6,410e6,560e6,730e6,1130e6,1620e6,2870e6
 python -m experiments.tie_check
+python -m experiments.tie_controls
 ```
 
 [Other accuracy estimators](parked/benchmarks.md) · [Protocol](parked/README.md)

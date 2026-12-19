@@ -1,8 +1,8 @@
 # Tie projection
 
-> A weight-dependent cubature rule and exact ReLU intervals beat sampling on the noisy accuracy suite. Clean results vary by budget.
+> Exact ReLU intervals with lattice-based outer integration. The family lattice wins all eleven comparisons.
 
-**Status:** active
+**Status:** parked
 
 [Estimator](../../az/estimators/tie.py) · [Scores and reproduction](../../benchmarks.md) · [Notation](../notation.md)
 
@@ -43,10 +43,17 @@ coordinates from z contributes the same derivative to all seven coefficients.
    still bias the answer. Higher moments and dependencies between coordinates are uncontrolled.
 
 The choice of cosine modes and panel grading is heuristic, selected using other noise draws (seeds 5000–5005).
-There is no fitted accuracy, lattice sequence or random input in the estimator. The case for a mechanistic
-estimate rests on the exact gate calculation and the moment identities. [ARC excludes quasi-Monte Carlo](https://www.alignment.org/blog/on-cumulative-squared-error-for-mechanistic-estimators/).
-Whether the outer cubature is sufficiently deductive remains a judgment call. The experiments establish a finite
-range of useful budgets, with no convergence guarantee or surprise-accounting claim.
+The raw cosine columns are a transformed rank-one lattice. For the tent map τ(u) = 1 − |2u − 1|,
+cos(πfx) = cos(π τ(frac(fx/2))). Orthogonalization, rotation and ranking modify those points. Ranking each
+rotated column separately does not guarantee independent normal coordinates. In particular, the seven
+frequencies become 1 + n times fixed integers from n = 18, so increasing the resolution can repeat similar
+configurations. [ARC excludes quasi-Monte Carlo](https://www.alignment.org/blog/on-cumulative-squared-error-for-mechanistic-estimators/).
+
+[Controls](../../experiments/tie_controls.py) · [Output](../../results/experiments/tie_controls.txt).
+Giving every model the example network’s g keeps the target weights in the exact S integral. This tests
+whether the target’s own g improves the outer rule. Across n = 3, 5, 7, 8 the mean MSE ratios are 0.468
+with fixed g and 0.511 with the target’s g. The target wins only at n = 7. The scores provide no consistent
+evidence that model-specific sensitivities explain the gain over sampling.
 
 ## Checks and cost
 
@@ -54,10 +61,12 @@ range of useful budgets, with no convergence guarantee or surprise-accounting cl
 The knot integrator agrees with the independent affine-coefficient implementation to 1e−8 on 69,120 lines.
 The no-gradient control keeps the same rule and exact intervals, omitting the rotation and directional rescaling.
 The Gauss control keeps the projection and uses five Gauss–Legendre evaluations in the conditional CDF of S.
+Its extreme nodes miss the outer 4.7% at each end, precisely where mistakes concentrate. This comparison alone
+cannot establish an efficiency gain from exact integration.
 
 Costs use the repo’s multiply-add convention. Each knot costs 256 for recurrence, 16 for input and 170 at readout.
 Each segment adds 32 for roots and 64 for sorting per step, 35 per new knot and 70 at readout. Normalization costs
 22 per line. Setup allowances are 9,000 per family for forward and backward passes and the shared eigensystem,
 1,100 per line for the square rule, inverse CDFs and QR even when cached, and 350 for rotation, sorting, normal
 scores and moment correction. These are operation estimates, excluding memory traffic. The budget selects a
-grid by typical cost, with a minimum of n = 3. Scoring uses the measured knot counts and mean cost across models.
+grid by typical cost, with a minimum of n = 3. Small requests can therefore overrun substantially. Scoring uses the measured knot counts and mean cost across models.

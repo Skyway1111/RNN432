@@ -1,0 +1,67 @@
+Q and signed share with paired 95% half-widths. RMS and roles on 432401, controls on 432402.
+example seed=432403 blocked=False n=16384 clipped=0.00000
+ matched    Q=-4.91657±0.22338 sign=0.99976 overshoot=0.82098 restore=0.87686 wrong=86/322
+ best4      Q=0.82855±0.00677 sign=0.88782 overshoot=0.16022 restore=0.72236 wrong=53/322
+ same_norm  Q=0.50751±0.00520 sign=0.99384 overshoot=0.02606 restore=0.24317 wrong=50/322
+ pooled     Q=-1.17159±0.08837 sign=0.99963 overshoot=0.77045 restore=0.92552 wrong=3/322
+ reflected random Q=-3.33674±0.11180
+ projected share=2.81512±0.03446 per unit [-0.185   0.3761 -0.0372  0.0064 -0.     -0.6393  1.4424  0.6672  0.3294
+  0.2153 -0.2619 -0.3884 -0.2713 -0.0042 -0.2073 -0.0423]
+example seed=432403 blocked=True n=16384 clipped=0.00000
+ matched    Q=0.15067±0.01242 sign=0.61047 overshoot=0.00781 restore=0.05264 wrong=27/56
+ best4      Q=0.12376±0.01035 sign=0.64294 overshoot=0.01483 restore=0.05627 wrong=38/56
+ same_norm  Q=0.12913±0.00121 sign=0.98975 overshoot=0.00061 restore=0.00269 wrong=6/56
+ pooled     Q=-0.53987±0.00812 sign=0.00000 overshoot=0.00732 restore=0.00219 wrong=34/56
+ reflected random Q=-0.08500±0.00538
+ projected share=0.12112±0.00774 per unit [-4.460e-02  3.120e-02 -1.120e-02  7.130e-02  0.000e+00  8.296e-01
+ -6.780e-02  1.400e-01  1.770e-02  2.000e-04 -8.000e-04  2.930e-02
+  3.940e-02  1.200e-03 -3.440e-02 -1.100e-03]
+example seed=607306 blocked=False n=16384 clipped=0.00000
+ matched    Q=-5.14344±0.23083 sign=0.99939 overshoot=0.81848 restore=0.88057 wrong=90/321
+ best4      Q=0.82923±0.00663 sign=0.89185 overshoot=0.16241 restore=0.73122 wrong=49/321
+ same_norm  Q=0.50955±0.00526 sign=0.99243 overshoot=0.02789 restore=0.23520 wrong=45/321
+ pooled     Q=-1.23025±0.08797 sign=0.99982 overshoot=0.76825 restore=0.92197 wrong=0/321
+ reflected random Q=-3.48617±0.11406
+ projected share=2.84827±0.03483 per unit [-0.1858  0.3705 -0.0367  0.0061 -0.     -0.6564  1.4837  0.6633  0.3308
+  0.22   -0.2639 -0.3893 -0.2843 -0.0054 -0.2102 -0.0423]
+example seed=607306 blocked=True n=16384 clipped=0.00000
+ matched    Q=0.15139±0.01287 sign=0.61816 overshoot=0.00708 restore=0.05705 wrong=48/65
+ best4      Q=0.11700±0.01001 sign=0.63708 overshoot=0.01575 restore=0.05117 wrong=39/65
+ same_norm  Q=0.12900±0.00112 sign=0.99042 overshoot=0.00055 restore=0.00213 wrong=6/65
+ pooled     Q=-0.54399±0.00778 sign=0.00006 overshoot=0.00726 restore=0.00169 wrong=25/65
+ reflected random Q=-0.08869±0.00559
+ projected share=0.12250±0.00796 per unit [-5.150e-02  3.150e-02 -1.100e-02  7.190e-02  0.000e+00  8.292e-01
+ -6.900e-02  1.421e-01  1.790e-02  2.000e-04 -1.100e-03  3.170e-02
+  4.170e-02  7.000e-04 -3.380e-02 -5.000e-04]
+s1 seed=432403 blocked=False n=16384 clipped=1.00000
+ matched    Q=-4.10460±0.22830 sign=0.38934 overshoot=0.15912 restore=0.15039 wrong=178/550
+ best4      Q=0.57834±0.01720 sign=0.90918 overshoot=0.40479 restore=0.48060 wrong=248/550
+ same_norm  Q=0.46793±0.01333 sign=0.72565 overshoot=0.05469 restore=0.37337 wrong=74/550
+ unclipped  Q=-3.69992±0.21883 sign=0.40112 overshoot=0.14880 restore=0.15469 wrong=181/550
+ reflected random Q=-23.97139±1.23789
+ projected share=0.43478±0.02223 per unit [-0.5381  0.2265  1.2504  0.0643 -1.3078  0.5628  0.0363 -0.0995  0.017
+  0.3095 -0.      1.597  -0.0102 -1.1281  0.0137  0.0062]
+s1 seed=432403 blocked=True n=16384 clipped=0.97028
+ matched    Q=0.05435±0.00306 sign=0.67566 overshoot=0.02136 restore=0.01860 wrong=128/722
+ best4      Q=0.07119±0.01393 sign=0.66687 overshoot=0.01520 restore=0.04214 wrong=319/722
+ same_norm  Q=0.16887±0.00284 sign=0.96759 overshoot=0.00330 restore=0.01886 wrong=106/722
+ unclipped  Q=0.05431±0.00306 sign=0.67548 overshoot=0.02155 restore=0.01866 wrong=129/722
+ reflected random Q=0.01196±0.00212
+ projected share=0.01298±0.00202 per unit [ 0.2681  0.1222 -0.0318 -0.0177  0.0678 -0.0051  0.049   0.0755  0.052
+  0.026   0.      0.0394  0.043   0.2191 -0.0006  0.0932]
+s1 seed=607306 blocked=False n=16384 clipped=1.00000
+ matched    Q=-3.95264±0.22702 sign=0.39355 overshoot=0.16388 restore=0.15322 wrong=175/581
+ best4      Q=0.57003±0.01729 sign=0.90845 overshoot=0.40582 restore=0.47684 wrong=251/581
+ same_norm  Q=0.47212±0.01242 sign=0.72845 overshoot=0.05304 restore=0.37328 wrong=83/581
+ unclipped  Q=-3.56106±0.21820 sign=0.40637 overshoot=0.15356 restore=0.15969 wrong=183/581
+ reflected random Q=-23.93674±1.18753
+ projected share=0.46223±0.02186 per unit [-0.5577  0.2318  1.2591  0.067  -1.3571  0.5675  0.0365 -0.0937  0.0144
+  0.329   0.      1.6256 -0.0113 -1.1376  0.0158  0.0108]
+s1 seed=607306 blocked=True n=16384 clipped=0.97015
+ matched    Q=0.05571±0.00301 sign=0.68262 overshoot=0.02094 restore=0.02038 wrong=153/720
+ best4      Q=0.08532±0.01383 sign=0.66541 overshoot=0.01508 restore=0.04010 wrong=300/720
+ same_norm  Q=0.16593±0.00267 sign=0.96747 overshoot=0.00330 restore=0.01814 wrong=116/720
+ unclipped  Q=0.05565±0.00301 sign=0.68213 overshoot=0.02087 restore=0.02038 wrong=154/720
+ reflected random Q=0.01301±0.00208
+ projected share=0.01297±0.00199 per unit [ 0.27    0.1166 -0.0308 -0.0185  0.0722 -0.0072  0.0447  0.0741  0.053
+  0.0277 -0.      0.0382  0.0488  0.2135 -0.0006  0.0982]

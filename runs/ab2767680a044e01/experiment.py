@@ -64,7 +64,7 @@ def copy_step(arm, x, target):
     schedule.step()
 
 
-def train(i, bank, audit=None, short=False):
+def train(i, bank, audit=None):
     state, m = bank['state'], bank['moments']
     teacher = restore(i, state, state[1])[0]
     saved = {}
@@ -78,7 +78,7 @@ def train(i, bank, audit=None, short=False):
                 np.testing.assert_array_equal(old[[0, 2]], state[[0, 2]])
                 np.testing.assert_array_equal(old[1], m[ARMS.index(a)].astype(np.float32))
         path = []
-        for t in range(1, 1+(4 if short else (256 if key == 'actual' else 64))):
+        for t in range(1, 257 if key == 'actual' else 65):
             x, y = draw(rng)
             if key == 'actual' and t <= 64:
                 with torch.no_grad():
@@ -98,7 +98,7 @@ def train(i, bank, audit=None, short=False):
             if t == 64 and key == 'actual':
                 arms = {a: arms[a] for a in EXTEND}
         saved[key] = np.stack(path)
-        if key == 'actual' and not short:
+        if key == 'actual':
             saved['late'] = np.stack([zoo.flat(arm[0]) for arm in arms.values()])
     return saved
 
@@ -174,17 +174,29 @@ def fingerprint(phase):
 
 
 def replay():
+    import audit
+    import gates
     for i in (0, COUNT//2, COUNT-1):
         root = prefix(i)
         bank = predict(i, zoo.snapshot(root), check=True)
         assert digest(bank) == digest(fetch('freeze', i))
-        assert digest(train(i, bank, audit=root)) == digest(fetch('train', i))
-        print('Replayed prefix, forecast and all arms exactly, seed', 1800000+i, flush=True)
+        trial = train(i, bank, audit=root)
+        assert digest(trial) == digest(fetch('train', i))
+        path = gates.paths(i, bank, trial['actual'], check=True)
+        assert digest(gates.evaluate(trial['actual'], path)) == digest(fetch('gates', i))
+        split = audit.split(bank)
+        assert digest(split) == digest(fetch('audit0', i))
+        aux = audit.controls(i, bank, split, trial)
+        aux['counts'] = np.stack([audit.recount(bank, trial, x) for x in audit.shared()])
+        assert digest(aux) == digest(fetch('audit', i))
+        print('Replayed prefix, forecasts, 19 arms, repeat, gate and robustness checks exactly, seed',
+              1800000+i, flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('check', 'freeze', 'train', 'gates', 'score', 'replay', 'all'))
+    parser.add_argument('phase', choices=('check', 'freeze', 'audit0', 'train', 'gates', 'audit',
+                                          'score', 'replay', 'all'))
     parser.add_argument('lo', type=int, default=0, nargs='?')
     parser.add_argument('hi', type=int, default=COUNT, nargs='?')
     args = parser.parse_args()
@@ -203,21 +215,35 @@ def main():
         print('Checked backward substitutions vs autograd, denominator and matched steps. CPU s',
               time.process_time()-start, flush=True)
         start = time.process_time()
-        digest(scores(bank, bank, trial))
+        stats = scores(bank, bank, trial)
+        digest(stats)
         print('Development scoring CPU s', time.process_time()-start, flush=True)
-    for stage in ('freeze', 'train'):
+        import audit
+        start = time.process_time()
+        alt = audit.split(bank)
+        digest(audit.controls(-1, bank, alt, trial))
+        np.testing.assert_array_equal(audit.recount(bank, trial, audit.shared()[0]), audit.reference(stats))
+        print('Development independent curvature, controls and NumPy recount CPU s',
+              time.process_time()-start, flush=True)
+    for stage in ('freeze', 'audit0', 'train', 'gates', 'audit'):
         if args.phase in ('all', stage):
-            acquire(stage, args.lo, args.hi)
-            if args.hi == COUNT:
+            if stage in ('audit0', 'audit'):
+                import audit
+                audit.collect(stage, args.lo, args.hi)
+            elif stage == 'gates':
+                import gates
+                gates.collect(args.lo, args.hi)
+            else:
+                acquire(stage, args.lo, args.hi)
+            if args.hi == COUNT and stage in ('freeze', 'audit0', 'train'):
                 fingerprint(stage)
-    if args.phase in ('all', 'gates'):
-        from gates import collect
-        collect(args.lo, args.hi)
     if args.phase in ('all', 'score'):
-        from gates import report
+        import audit
+        import gates
         from measure import run
         run()
-        report()
+        gates.report()
+        audit.report()
     if args.phase in ('all', 'replay'):
         replay()
     print('CPU seconds, peak KiB', time.process_time(), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

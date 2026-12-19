@@ -149,7 +149,7 @@ def report():
     print('\nSecondary path substitutions. SHA256', digest(data))
     print('Contrast vs N. G uses unedited masks only in backward, P uses full unedited J, V uses '
           'unedited denominator. early/late use G only steps 1..8/9..64. All require actual N.')
-    print('R sign, cosine, relSSE, rmsRatio; actual and substituted rates N to cut, exact recall, '
+    print('R sign, cosine, relSSE, rmsRatio, actual and substituted rates N to cut, exact recall, '
           'precision, F1, recall on new cut errors, fixes and damage.')
     b = bootstrap(COUNT)
     stats = {}

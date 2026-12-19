@@ -7,7 +7,7 @@ import torch
 
 from az.response import scale
 from experiment import CACHE, COUNT, EXTEND, REPEAT, digest, fetch
-from modes import AGE, ARMS, BLIND, DIM, METHODS, NORM, RATES, TIMES
+from modes import AGE, ARMS, BLIND, DIM, METHODS, NORM, RATES, TIMES, random_split
 
 REC = slice(16, 272)
 CHOICE = (1, 4, 16, 64, 256)
@@ -73,6 +73,13 @@ def record(bank, other, trial, out):
     zn = z-zf
     out['geometry'] = [len(F)/DIM, fast @ fast, u @ u, -slow @ zn, slow @ slow, zn @ zn,
                        -fast @ zf, zf @ zf, z @ z, bank['lam'][-1]*RATES.max()]
+    arm = dict(zip(ARMS, trial['actual'][-1]))
+    distilled = arm['D']-arm['C']
+    delta = arm['N']-arm['Z']
+    out['copy effect'] = vector(distilled, delta)
+    for name, value in [('D-C', distilled), ('N-Z', delta)]:
+        a = value/s
+        out['copy share '+name] = [NORM(F @ a)**2, a @ a]
     raw = {a: -s*s*bank['moments'][ARMS.index(a)] for a in
            ('cutF', 'cutS', 'N', 'haarF', 'condF', 'uniformF', 'diagF', 'scrambleF')}
     raw['other'] = -scale(other['state'][2], AGE)**2*other['moments'][ARMS.index('cutF')]
@@ -118,7 +125,22 @@ def movement(tag, arm, bank, other, out):
             out[f'effect {tag} {cut} {a}'] = vector(delta, target)
 
 
-def decisions(t, arm, bank, other, repeat, out):
+def projected(t, arm, bank, picked, base, rng, out):
+    """Diagnose the realized displacement, using both actual endpoints."""
+    s, F = scale(bank['state'][2], AGE), bank['F']
+    for key in ('fork', 'Z', 'cutF', 'cutS'):
+        origin = bank['state'][0] if key == 'fork' else arm[key]
+        old = base if key == 'fork' else picked[key]
+        z = (arm['N']-origin)/s
+        fast = (F @ z) @ F
+        share = fast @ fast/(z @ z)
+        _, sham = random_split(z, len(F), share, rng)
+        out[f'point {t} {key}'] = (fast @ fast, z @ z)
+        for name, d in (('F', fast), ('S', z-fast), ('shamF', sham), ('shamS', z-sham)):
+            out[f'project {t} {key} {name}'] = changes(old, picked['N'], choice(origin+s*d))
+
+
+def decisions(t, arm, bank, other, repeat, rng, out):
     _, y = panel()
     base = choice(bank['state'][0])
     score = {a: logits(v).log_softmax(1) for a, v in arm.items()}
@@ -134,6 +156,8 @@ def decisions(t, arm, bank, other, repeat, out):
         out[f'natural {t} {a}'] = changes(base, n, picked[a])
     for a in ('cutF', 'cutS', 'revF', 'revS'):
         out[f'reset {t} {a}'] = changes(picked['Z'], n, picked[a])
+    if t in (4, 64, 256):
+        projected(t, arm, bank, picked, base, rng, out)
     if t == 256:
         return
     j = TIMES.index(t)
@@ -148,6 +172,7 @@ def decisions(t, arm, bank, other, repeat, out):
     for a, guess in pred.items():
         out[f'natural {t} {a}'] = changes(base, n, guess)
     out[f'natural {t} D'] = changes(base, n, picked['D'])
+    out[f'reset {t} D-C'] = changes(picked['Z'], n, choice(arm['Z']+(arm['D']-arm['C'])))
     distance = min(NORM(arm['N']-arm[a]) for a in ('cutF', 'cutS'))
     for k, a in enumerate(('cutF', 'cutS')):
         d = arm['N']-arm[a]
@@ -168,8 +193,9 @@ def decisions(t, arm, bank, other, repeat, out):
         out[f'joint {t} {a} repeat'] = changes(target, n, r['N'], r[a])
 
 
-def scores(bank, other, trial):
+def scores(bank, other, trial, i=-1):
     out = {}
+    rng = np.random.default_rng(1819006 if i == -1 else 1805300+i)
     record(bank, other, trial, out)
     for t, actual, second in zip(TIMES, trial['actual'], trial['repeat']):
         arm, repeat = dict(zip(ARMS, actual)), dict(zip(REPEAT, second))
@@ -178,10 +204,10 @@ def scores(bank, other, trial):
         if t in CHOICE:
             if t == 1:
                 arm = {a: arm[a] for a in EXTEND}
-            decisions(t, arm, bank, other, repeat, out)
+            decisions(t, arm, bank, other, repeat, rng, out)
     late = dict(zip(EXTEND, trial['late']))
     movement('256', late, bank, other, out)
-    decisions(256, late, bank, other, None, out)
+    decisions(256, late, bank, other, None, rng, out)
     return {k: np.asarray(v, dtype=float) for k, v in out.items()}
 
 
@@ -191,7 +217,7 @@ def run():
     a = fetch('freeze', 0)
     for i in range(COUNT):
         b = fetch('freeze', (i+1) % COUNT)
-        rows.append(scores(a, b, fetch('train', i)))
+        rows.append(scores(a, b, fetch('train', i), i))
         a = b
         if (i+1) % 16 == 0:
             print('scored', i+1, 'CPU s', round(time.process_time()-start, 2), flush=True)

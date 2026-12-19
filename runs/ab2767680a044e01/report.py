@@ -15,6 +15,8 @@ def bootstrap(n):
 
 
 def interval(v):
+    if not np.isfinite(v).all():
+        return f'{v[0]:.6g}[undefined draws {(~np.isfinite(v[1:])).sum()}]'
     lo, hi = np.quantile(v[1:], [.025, .975])
     return f'{v[0]:.6g}[{lo:.6g},{hi:.6g}]'
 
@@ -23,12 +25,14 @@ def row(label, *columns):
     print(label, *map(interval, columns))
 
 
+@np.errstate(divide='ignore', invalid='ignore')
 def transition(v):
     did, called, hit, wrong, errhit, fixed, repair, lost, damage, keep, agree, errors, matched = v
     return (did/PANEL, called/PANEL, hit/did, hit/called, 2*hit/(did+called),
             errhit/wrong, repair/fixed, damage/lost, keep/(PANEL-did), matched/errors)
 
 
+@np.errstate(divide='ignore', invalid='ignore')
 def alignment(v):
     sign, a, b, c, err = v
     return sign, c/np.sqrt(a*b), err/b, np.sqrt(a/b)
@@ -36,7 +40,7 @@ def alignment(v):
 
 def report(data):
     print('ARC Gaussian second-largest, d16 n10, FP32 AdamW, 432 parameters. '
-          '128 starts 1800000..1800127; Torch B1024 prefix +1000, suffix +2000, independent repeat +3000.')
+          '128 starts 1800000..1800127. Torch B1024 prefix +1000, suffix +2000, independent repeat +3000.')
     print('Step 4096. AdamW .9/.999 eps 1e-8 decay .001, lr=.01 min(1,t/16384) max(.01,.01^(2t/2^20)).')
     print('s=(sqrt(vhat)+1e-8)^(-1/2), u=s*m, z=(W_N-W0)/s. H=E J^T(diag p-pp^T)J. '
           'F projects on λ sum(next 64 rates)>=1 in sHs. S=I-F. dX=(N-cutX)/s.')
@@ -44,7 +48,7 @@ def report(data):
           'distillation with inherited/zero m. Only D arms and C use copy targets.')
     print('haar equal rank, cond equal rank+removed and retained u norms, stepF matches ||s*Su||, '
           'energyF matches ||Su||. uniform K trace matched in s coordinates, diagonal, sign scrambled, top rank k.')
-    print('Forecast uses initial state only. Sobol 8192 seed 1805000; mean also uses labels '
+    print('Forecast uses initial state only. Sobol 8192 seed 1805000. mean also uses labels '
           'on 32768 Sobol 1805200. Controls PCG64 1804000+i. Choices FP64 iid 2x8192 PCG64 1805100/1.')
     print('Pointwise 95% percentile intervals, bootstrap 20000 paired starts PCG64 1805900. '
           'Fixed panels, other-start controls cyclically paired. Pooled ratios, ties half on 256 R signs.')
@@ -111,13 +115,17 @@ def report(data):
 
     print('\nGeometry at +64. Fraction of dimensions, fast u², fast z², cos(-Fu,Fz), cos(-Su,Sz), λmax ηmax')
     row('H', k, uF/u2, zf/z2, df/np.sqrt(uF*zf), ds/np.sqrt(uS*zs), high)
+    for name in ('D-C', 'N-Z'):
+        part, whole = mean('copy share '+name)
+        row('Fast fraction of squared scaled displacement '+name, part/whole)
+    row('D-C vs N-Z R sign cosine relSSE rmsRatio', *alignment(mean('copy effect')))
     print('Largest λmax ηmax over starts', data['geometry'][:, -1].max())
     print('Actual ||N-stepF||/||N-cutS|| at +1 vs frozen target 1, post hoc matched disagreement rates +64')
     row('lengths', np.sqrt(drift('1','stepF')[3]/drift('1','cutS')[3]),
         mean('shrunk 64 cutF')[0]/PANEL, mean('shrunk 64 cutS')[0]/PANEL)
     print('\nRecord at +64. Raw directions -s times retained u, N=all, cutF=slow, cutS=fast. '
-          'R sign physical cosine relSSE rmsRatio. copy=frozen H + decay; slow=-s*Su sum(η); '
-          'signal=copy + constant Su forcing; mean=copy + labeled forcing. D and repeatN are actual runs.')
+          'R sign physical cosine relSSE rmsRatio. copy=frozen H + decay, slow=-s*Su sum(η), '
+          'signal=copy + constant Su forcing, mean=copy + labeled forcing. D and repeatN are actual runs.')
     for key in data:
         if key.startswith('record '):
             row(key, *alignment(mean(key)))
@@ -151,13 +159,22 @@ def report(data):
 
     print('\nExact transitions. Columns actualRate calledRate recall precision F1 wrongNewRecall '
           'fixRecall damageRecall unchangedPreserved targetErrorsMatched.')
-    print('natural=fork to N, reset=Z to N, repeat=Z to N on second stream. '
+    print('natural=fork to N, reset=Z to N (D-C added to actual Z), repeat=Z to N on second stream. '
           'given=actual cut plus predicted effect, Length rescales to actual norm. '
-          'joint=neither endpoint supplied, must match ordered pair; D and repeat measured.')
+          'joint=neither endpoint supplied, must match ordered pair. D and repeat measured.')
     for key in data:
         cols = key.split()
         if cols[0] in ('natural', 'reset', 'repeat', 'given', 'joint') and cols[1] in ('4','64','256'):
             row(key, *transition(mean(key)))
+    print('\nUsing actual endpoints, project (N-base)/s on F or S at fork, then add to base. '
+          'Sham uses same rank, fraction of squared length and angle. PCG64 1805300+i.')
+    print('Fast energy fraction, exact new N answer F1 for F S shamF shamS.')
+    for t in (4, 64, 256):
+        for base in ('fork', 'Z', 'cutF', 'cutS'):
+            tag = f'{t} {base}'
+            part, whole = mean('point '+tag)
+            row(tag, part/whole, *(transition(mean('project '+tag+' '+key))[4]
+                                   for key in ('F', 'S', 'shamF', 'shamS')))
     print('\nPer-start denominators and heterogeneity')
     for t in ('4','64','256'):
         f = data[f'task {t} cutF'][:, 3]
@@ -166,7 +183,7 @@ def report(data):
         S = data[f'move {t} cutS'][:, 0]
         print(t, 'S larger weight energy, F more choices, both, counts F/S, zero-change starts F/S',
               (S>F).sum(), (f>s).sum(), ((S>F)&(f>s)).sum(), int(f.sum()), int(s.sum()), (f==0).sum(), (s==0).sum())
-    columns = {'geometry':'rankF uF2 u2 sDot uS2 zS2 fDot zF2 z2 etaLambdaMax'}
+    columns = {'geometry': 'rankFractionF uF2 u2 sDot uS2 zS2 fDot zF2 z2 etaLambdaMax'}
     for a in ('cutF','cutS','N','haarF','other'):
         columns['record N '+a] = 'sign'
     columns['record Z cutF'] = 'sign'

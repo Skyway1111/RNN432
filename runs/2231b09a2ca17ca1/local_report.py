@@ -77,3 +77,74 @@ def rho(t,f):
 
 
 if __name__=='__main__' and sys.argv[1]=='pilot':pilot()
+
+
+def local_forecasts():
+    parts=[load(ROOT/f'local_pred{i}.npz') for i in (0,64)]
+    return {k:np.concatenate([q[k] for q in parts]) for k in ('rho','diag','full','cheap','check','stiff')}
+
+
+def predictions(t,f,z):
+    err = np.linalg.norm(f['full'][:, :, 0]-z['var'][:,:,0],axis=-1)
+    norm = np.linalg.norm(z['var'][:,:,0],axis=-1)
+    print('median first power relative errors',np.median(err/(norm+1.e-30),axis=(0,1)).round(6))
+    print('stiff max, unstable per age, +1 theoretical identity max abs relative',
+          f['stiff'].max(),(f['stiff']>=38).sum(0),f['check'].max())
+    print('Gaussian probes count, mean, sd, min/single-age sd',z['draw'].size,z['draw'].mean(),z['draw'].std(),z['draw'].std(axis=-1).min())
+    for name,mat in [('R',R),('O',O)]:
+        out=compare(f,z,mat)
+        print(name,'+16 age x contrast: pred mean, obs mean, full MSE, ratios oracle/no-feedback/no-cross, sign')
+        for label,r in out.items():
+            for j,age in enumerate(AGES):
+                y=r['y'][:,j,2]
+                pred=r['full'][:,j,2]
+                mse=lambda k:np.mean((r[k][:,j,2]-y)**2)
+                print(label,age,np.round([pred.mean(),y.mean(),mse('full'),
+                      *[mse('full')/mse(k) for k in ['oracle','diag','mode']],signs(pred,y).mean()],6))
+        col=lambda k:np.stack([v[k] for v in out.values()],axis=3)
+        y,p=col('y'),col('full')
+        for h,k in enumerate(HORIZONS):
+            for alt in ('oracle','diag','mode'):
+                upper=np.inf
+                if k==16:
+                    if name=='R': upper=dict(oracle=.9,diag=.65,mode=1.)[alt]
+                    elif alt=='oracle':upper=.6
+                t.ratio(f'{name} +{k} shape MSE vs {alt}',(p[:,:,h]-y[:,:,h])**2,
+                        (col(alt)[:,:,h]-y[:,:,h])**2,upper=upper)
+            t.add(f'{name} +{k} signed agreement',signs(p[:,:,h],y[:,:,h]),.7 if name=='R' and k==16 else -np.inf)
+        t.add(f'{name} +16 P-Q signed agreement',signs(p[:,:,2,2],y[:,:,2,2]),.63 if name=='R' else .92)
+        a=y[:,:,2,0]
+        t.add(name+' +16 A-B fraction positive 4096−1024',
+              np.mean(a[:,1]>0,axis=-1)-np.mean(a[:,0]>0,axis=-1),0)
+        obs=a[:,1:]
+        pred=p[:,1:,2,0]
+        majority=np.sign(np.sign(obs).sum(-1,keepdims=True))
+        base=signs(majority,obs)
+        t.add(name+' +16 A-B late signs vs oracle majority',signs(pred,obs)-base,0 if name=='R' else -np.inf)
+        t.ratio(name+' +16 A-B exceptions precision',(obs*majority<0)&(pred*majority<0),pred*majority<0)
+        t.ratio(name+' +16 A-B exceptions recall',(obs*majority<0)&(pred*majority<0),obs*majority<0)
+        # Absolute powers preserve the common scale and include unstable forecasts.
+        a=f['full'][...,mat].astype(float).sum(-1)
+        b=z['var'][...,mat].astype(float).sum(-1)
+        for j,age in enumerate(AGES):
+            t.ratio(f'{name} {age} +16 mean total variance pred/obs',a[:,j,2],b[:,j,2])
+            good=f['stiff'][:,j]<38
+            t.ratio(f'{name} {age} +16 stable only pred/obs',a[:,j,2]*good[:,None],b[:,j,2]*good[:,None])
+        t.report()
+
+
+def main(repeat=False):
+    n=32 if repeat else 128
+    t=Table(n,BOOT+2)
+    print('P2 new normal and dispersion tests n',n,'repeat',repeat)
+    ties(t,repeat)
+    f={k:v[:n] for k,v in local_forecasts().items()}
+    if not repeat:rho(t,f)
+    z=load(ROOT/('local_repeat.npz' if repeat else 'local_obs.npz'))
+    np.testing.assert_array_equal(z['arms'],BRANCH)
+    predictions(t,f,z)
+
+
+if __name__=='__main__' and sys.argv[1]=='report':
+    main()
+    main(True)

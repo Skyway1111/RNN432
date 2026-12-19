@@ -121,6 +121,18 @@ def fork(state):
     return clone
 
 
+def save_state(path, state, rng):
+    th.save((state[0].state_dict(), state[1].state_dict(), rng.get_state()), path)
+
+
+def resume(path):
+    net, opt = model(10, 0)
+    weights, moments, stream = th.load(path, weights_only=True)
+    net.load_state_dict(weights)
+    opt.load_state_dict(moments)
+    return (net, opt), th.Generator().set_state(stream)
+
+
 def train(n, seed, stop=None):
     rng, repeat = [draw(seed+j*1000000) for j in (1, 2)]
     states = {'N': model(n, seed)}
@@ -150,15 +162,17 @@ def train(n, seed, stop=None):
     assert list(snaps) == [key for key in keys(n) if key[1] <= (stop or LAST[n])]
     w = np.stack(list(snaps.values())).astype(np.float32)
     assert np.isfinite(w).all()
+    if n == 10 and seed >= FIRST+10 and stop is None:
+        save_state(C/f'z{seed}.pt', states['Z'], rng)
     return w, counts
 
 
 def run(stage, seed):
-    for n in WIDTH:
+    for n in ((10,) if stage == "length10" else WIDTH):
         start = time.process_time()
         w, counts = train(n, seed, 1024 if stage == 'pilot' else None)
         path = C/f'w{n}_{seed}.npz'
-        if stage == 'train':
+        if stage in ("train", "length10"):
             np.savez(path, w=w, counts=counts)
         elif stage == 'replay':
             with np.load(path) as old:

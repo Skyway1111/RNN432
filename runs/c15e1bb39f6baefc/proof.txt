@@ -56,6 +56,12 @@ for an additive scorer. The two strict tests also require full choices when
 marked as such. The reflections, unlike naively replacing a Gaussian by a
 new record, preserve the conditional law on these tests.
 
+Exactly the same mixed difference applies to any logit derivative at fixed
+weights. In particular, subtracting the two CE gradients cancels the current
+softmax. The remaining gradient vanishes for additive derivatives. Equality
+of single-input label distributions alone cannot guarantee equal gradients,
+equal minibatch moments, or equal Adam trajectories in a nonlinear model.
+
 Pair posteriors. On candidate quantile u, z(u)=−3u−2 sum_j (U_j−u)_+
 has slope 2k−3 with k observations above u. Its unique maximum is S,
 with gaps M−S and S−T to its neighbors. For any simplex Q,
@@ -71,3 +77,44 @@ This is a nonzero pair witness despite identical one-input information.
 For any one-input calibrated always-wrong target the average over ordered
 pairs is at least half that much since E min(M−S,S−T)=1/[2(n+1)] by
 integrating (1−2t)^n on [0,1/2].
+
+For partial disagreement α=E[1−Q_N] one can also integrate
+ max(0, α−1+(1−2t)^n)
+over the same interval. This lower bounds E[(N−Q)·z] by
+ [α − n/(n+1) (1−(1−α)^((n+1)/n))]/2.
+Indeed no more disagreement mass than P(min gap <= t) can fall at gaps
+<= t. Switching to the nearest neighbor on the α fraction of smallest gaps
+attains this lower bound when only α is constrained.
+
+Simpler competitors and the radial limitation (exploratory)
+
+With all ranks but no values, Z and H accuracy is at most 1/2. Add the top
+quantile M, or the top three quantiles. Write W=M or T respectively and
+d=n−1 or n−3. Provided the compared spacing is below W, its conditional
+distribution divided by W is Beta(1,d). Thus for r=(1−M)/W, the chance of
+choosing first is p=1−(1−r)_+^d. Choose first when r>t=1−2^(−1/d).
+In both cases P(r>s)=(1+s)^−(d+1) from the Dirichlet spacings. Integrate
+max(p,1−p) by splitting at t. For the term with (1−r)^d substitute
+u=(1−r)/(1+r). The optimum is 1/2 + 1/[2(1+t)^d]. When n=3 the top three
+already reveal everything and d=0 does not apply. These rules are given
+the rank permutation and can access scale, unlike a biasless RNN.
+
+A positively homogeneous logit vector fixes the decision along each ray.
+For n>=5 let m be the maximum component of a unit direction and l<h<m
+the endpoints of the Gaussian-coordinate gap below it (T,V for Z or V,R
+for H, here ordered low to high). Along radius r>0 the teacher picks first
+iff the Gaussian mass above rm exceeds the mass between rl and rh.
+If m+h<=0 the reflected gap lies in [m,infinity), so first always wins.
+Otherwise m>0. Divide the mass difference by r and fold onto s>=0. Its
+integrand is φ(rs) times
+  1{s>=m} − 1{l<s<h} − 1{l<−s<h}.
+The bracket is nonpositive below m and nonnegative above m, with a strictly
+negative part below m and a positive tail. Dividing by φ(rm) gives a
+strictly decreasing integral in r. At small radii first wins, at large
+radii third wins. Consequently the Bayes classifier given direction alone
+is the teacher evaluated at the median chi_n radius. It is attainable among
+measurable homogeneous scores. The best homogeneous accuracy and the lower
+bound E[H(label | direction)] on cross-entropy are estimated by integrating
+over radii. The latter allows probabilities that vary freely by direction,
+so it need not be sharp for homogeneous logits. These calculations bound
+the decision class, not trainability or realizability by this particular RNN.

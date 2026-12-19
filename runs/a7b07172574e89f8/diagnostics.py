@@ -10,6 +10,9 @@ def incidence(base,blind,obs):
     for mask in (u,~u,np.ones(len(u),bool)):
         print(mask.sum(),base['aligned'][mask].sum(),base['stop'][mask].sum(),v[mask].sum(),
               base['previous'][mask&v].sum(0))
+    excluded=(base['stop']>0)&~v
+    print('aligned negative entries failing initial eligibility, seeds and oriented weights',
+          base['seed'][excluded],base['z'][excluded,0])
     np.testing.assert_array_equal(base['seed'][u],blind['seed'])
     np.testing.assert_array_equal(base['seed'][v],obs['seed'])
     z=u&v
@@ -32,7 +35,7 @@ def incidence(base,blind,obs):
     for group,mask in [('any U',True),('U aligned',aligned)]:
         for origin in ('seen','interval'):
             data=blind[origin]
-            print(group,origin,'counts',data.sum(0))
+            print(group,origin,'counts',data[np.broadcast_to(mask,len(data))].sum(0))
             for k,name in enumerate(('adverse','weak','near L*','near L* weak','between L* and 0 weak')):
                 panel.value(group+' '+origin+' '+name,data[:,k],mask)
     score=decisions(blind['w'],base['p'][u])

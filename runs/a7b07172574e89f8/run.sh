@@ -26,11 +26,14 @@ if [[ ${1:-verify} == generate ]]; then
     done
     "$SCIENCE" ring.py forecast
     "$SCIENCE" ring.py run
+    "$SCIENCE" force.py forecast
+    "$SCIENCE" force.py run
     for task in late complement unaligned; do
         "$SCIENCE" late.py "$task" 0 9999
         "$SCIENCE" late.py "$task" join 0
     done
 fi
 "$SCIENCE" ring.py verify
+"$SCIENCE" force.py verify
 "$SCIENCE" replay.py
 "$SCIENCE" report.py

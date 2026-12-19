@@ -150,6 +150,15 @@ def persistence(base,z,blind,long,control):
     pop.value('U aligned no W entry, Y later',score[:,0],no)
     pop.value('Y later among these new entries',score[:,0],no&new)
     pop.value('Y later still no new entry',score[:,0],no&~new)
+    print('Aligned nonentrants at W after later entry, D>0, L>1, sustained A<0, sustained D>0',
+          (control['sign'][no&new,0]<=LAST).sum(0))
+    print('Any bilateral change after W',control['anyChange'].sum())
+    from scipy.stats import binomtest
+    count=(no&new).sum()
+    if count:
+        print('95% exact later Y interval given late entry',
+              binomtest(int(score[no&new,0].sum()),count).proportion_ci())
+        quantiles('late D for late entrants',control['w'][no&new,0,D])
     mask=base['u'][base['take']][i]
     m=np.flatnonzero(np.isin(base['seed'],long['seed'][mask]))
     uu=np.concatenate([u.reshape(-1,2,8)[mask,0],control['w'][:,0]])

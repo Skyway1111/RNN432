@@ -71,9 +71,16 @@ def fitted(base,obs):
                         return value,grad.ravel()
                     fit=minimize(loss,np.zeros(mat.shape[1]*r.shape[1]),jac=True,method='L-BFGS-B',
                                  options={'maxiter':300})
+                    fp[j][v]=softmax(X[v]@fit.x.reshape(mat.shape[1],-1),axis=1)
                     if not fit.success:
                         print(name,j,h,'fit diagnostic',fit.message)
-                    fp[j][v]=softmax(X[v]@fit.x.reshape(mat.shape[1],-1),axis=1)
+                        # Numerical sensitivity only. Keep the locked prediction above.
+                        retry=minimize(loss,fit.x,jac=True,method='L-BFGS-B',
+                                       options={'maxiter':2500,'ftol':1e-11})
+                        alt=softmax(X[v]@retry.x.reshape(mat.shape[1],-1),axis=1)
+                        print('convergence check, success, iterations, max probability change, fold Brier shift',
+                              retry.success,retry.nit,abs(alt-fp[j][v]).max(),
+                              (brier(alt,r[v])-brier(fp[j][v],r[v])).mean())
                 beta=np.linalg.solve(mat.T@mat+penalty,mat.T@lag[~v].mean(1))
                 time[v]=np.clip(X[v]@beta,0,H+1)
         yield name,fp,time

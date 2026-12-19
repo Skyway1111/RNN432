@@ -13,6 +13,7 @@ import pressure
 import endpoint
 import persistence
 import ring
+import force
 from metrics import CHECKS,SCORE,CHANGE,bound,NB
 
 def first_test(dat):
@@ -41,7 +42,7 @@ def work(data):
     budget=WARM-START
     tocut=s['t'][active]-START
     overrun=np.minimum(budget,512*((tocut+511)//512))
-    u=s['u']&s['stop']
+    u=s['u']&(s['stop']>0)
     t=s['t'][s['take']]
     count=lambda name:len(data[name]['i'])
     real=dict(finite=57*4096+6*32768,prefix=len(s['seed'])*START+overrun.sum(),
@@ -53,6 +54,7 @@ def work(data):
               readout=2*len(data['ring']['key'])*192*len(ring.ARMS),
               late=2*(LAST-t-H).sum(),control=(LAST-WARM)*sum(
                   len(data[k]['seed']) for k in ('complement','unaligned') if k in data))
+    real['force']=len(data['force']['key'])*force.M*(256+2*2*384)
     polar=dict(paired=len(t)*H*sum(DRAWS),signed=count('predict')*20*64*20,
                pressure=count('pressure')*24*1024,brackets=count('bracketpred')*4*6*H)
     print('Batch gradient evaluations excluding pilots and checks, reused minibatches count per arm')
@@ -93,6 +95,7 @@ def report():
         ring.report(data['ringpred'],data['ring'],np.column_stack([s['seed'],s['p']]))
     if 'bracket' in data:
         persistence.longer(s,v,data['bracketpred'],data['bracket'])
+    force.report(data['forcepred'],data['force'])
     print('\nRegistered numerical checks repeated for audit. Nested cutoffs are not independent tests.')
     for name,state in CHECKS:
         print(state,name)

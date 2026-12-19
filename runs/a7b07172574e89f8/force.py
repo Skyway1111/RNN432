@@ -109,7 +109,7 @@ def verify(pred,obs):
     print('P9 repeated predictions, sampled replays, autograd all arms across release, max error',err)
 
 def report(x,y):
-    from metrics import Panel,bound,decisions,compare,quantiles
+    from metrics import Panel,bound,decisions,compare
     print('\nP9 supplemental pressure at fixed geometry. New draws after P4 unblinding.')
     np.testing.assert_array_equal(x['key'],y['key'])
     n=len(x['key'])

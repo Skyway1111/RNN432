@@ -10,7 +10,8 @@ def numpy_gradient(w, xy):
     d = w[8:]-w[6:8]
     h = np.maximum(0,x[:,None]*a)
     u = np.maximum(0,h@R.T+y[:,None]*a)
-    dl = expit(u@d)-(y<x).astype(float)
+    t = np.where(y<x,-1.,1.)
+    dl = t*expit(t*(u@d))
     delta = dl[:,None]*(u>0)*d
     ga = delta*y[:,None]+x[:,None]*(h>0)*(delta@R)
     gr = (delta[:,:,None]*h[:,None,:]).reshape(len(x),4)

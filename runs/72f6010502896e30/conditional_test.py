@@ -54,11 +54,11 @@ def gap(w,a,i,seed,levels):
     g=line.geometry(k)[:c[1]]
     z=z[:2*len(g)]
     h,p,q,t=policy.axes(g)
-    idx=np.arange(len(q))
     alpha=(2*g[h,p].astype(float)+g[h,q])/np.sqrt(5)
     j=np.where(z[:,1]>0,z[:,1]-1,rules[12]).astype(int)
     up=g[h,13].astype(int)
-    d=np.where(j>0,rules[6*up+j],0.)
+    d=np.where(j>0,rules[6*up+j-1],0.)
+    assert np.array_equal(d>0,j>0)
     cut=ndtr(-alpha-np.sqrt(5)*g[h,26]*d)/ndtr(-alpha)
     true=strata(w,g,False,cut,seed,levels).astype(float)/levels
     wt=g[h,27].astype(float);wt/=wt.sum()

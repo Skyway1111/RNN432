@@ -40,6 +40,9 @@ def stage(name, i):
     if name=="anchor":
         import tangent
         return tangent.anchor(i)
+    if name=="count":
+        from recount import tally
+        return tally(i)
     raise ValueError(name)
 
 

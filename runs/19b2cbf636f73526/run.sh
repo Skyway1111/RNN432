@@ -25,9 +25,11 @@ paired train.py trial
 paired train.py repeat
 paired velocity.py trial
 paired dose.py trial
-"$job" archive.py dose
+paired echo.py trial
+"$job" archive.py echo
 paired velocity.py score
 paired dose.py score
+paired echo.py score
 paired score.py
 "$job" archive.py score
 "$job" audit.py live

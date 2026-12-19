@@ -454,6 +454,37 @@ def individual(d):
                d.x["vel_l"][i,0,lag],d.vel("P","L")[i])
 
 
+
+def echo_test(d):
+    from echo import DELAYS, NAMES, KEYS
+    r = Report(d.n,1856050)
+    s = d.x["echo_result"]
+    print("Delayed graft t, +4 on stock trajectory", *KEYS)
+    for i,t in enumerate(DELAYS):
+        for j,name in enumerate(("M","V")):
+            for k,arm in enumerate(NAMES):
+                values(f"{t} {name} {arm}",*s[:,i,j,k].mean(0))
+    c = s[:,:,:,:,0]
+    r.line("M/V changes at zero",c[:,0,0,1],c[:,0,1,1], f=ratio,gt=3.)
+    r.line("V echo at 256",c[:,-1,1,1],gt=.00010)
+    r.line("M echo at 256",c[:,-1,0,1],lt=.00005)
+    r.line("V echo 256 / 0",c[:,-1,1,1],c[:,0,1,1],f=ratio,gt=.20)
+    r.line("M 64 ongoing−inherited",c[:,-2,0,0]-c[:,-2,0,1],gt=.001)
+    r.summary()
+    for i,t in enumerate(DELAYS):
+        for j,b in enumerate(("M","V")):
+            raw = d.x["echo_decomposition"][:,i,j]
+            r.line(f"age {t} {b} moment² / initial",raw[:,1],raw[:,0],f=ratio)
+            r.line(f"age {t} {b} inherited² / initial",raw[:,2],raw[:,0],f=ratio)
+            r.line(f"age {t} {b} cos actual inherited",raw[:,3],raw[:,1],raw[:,2],f=cosine)
+            for k in (1,3,4):
+                g = lambda key:s[:,i,j,k,KEYS.index(key)]
+                label = f"age {t} {b} {NAMES[k]}"
+                r.line(label+" changed",g("change"))
+                r.line(label+" recall of ongoing",g("same"),g("true"),f=ratio)
+                r.line(label+" precision",g("same"),g("change"),f=ratio)
+                r.line(label+" cosine displacement",g("dot"),g("weight2"),g("ongoing2"),f=cosine)
+
 def report(raw):
     d = Data(raw)
     print("Dataset fingerprint",digest(raw))
@@ -468,6 +499,7 @@ def report(raw):
     dynamics(d,r)
     exchange(d,v)
     dose_test(d)
+    echo_test(d)
     individual(d)
 
 

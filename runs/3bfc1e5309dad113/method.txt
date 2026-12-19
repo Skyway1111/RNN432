@@ -55,3 +55,54 @@ is nonnegative for every coordinate. At later t cross-coordinate curvature
 can change its sign. We choose the bottom and top 16 entries at +32 and
 intervene during training. Both choices use the whole tied gradient at each
 selected weight. Forecasts use no realized future displacement or gradient.
+
+Design
+Torch CPU 973000..973047. The stock AdamW learning rate at zero-based
+time t is .01 min(t/16384,1) max(.01,.01^(2t/2^20)). Weight decay .001,
+betas .9,.999, epsilon 1e−8. Native Gaussian FP32 B=1024, seed+1000000
+to the fork and seed+2000000 on all arms, +3000000 on repeats.
+Initial weights, weights at 8192, 16128, 16352 and 16384, Adam moments
+and the treatment endpoints are in snapshots.npz. Each row is w, R, O
+flattened in row-major order. No history beyond update 18432 was studied.
+The masks and signed predictions are recalculated from the fork.
+
+F uses 512 Sobol points per ordered high pair among the first nine,
+scramble 973100, reversing the values for the other orientation.
+Ordered Gaussian quantiles m=U^(1/9), s=m V^(1/8), others uniform below s.
+Independent 36864-row unconditioned direct gradients 973101 and 8192-row
+G 973102, second balanced 973103, random set 973104. N and T gradients
+in the control table are ordinary CE descent at the fork. The H rule
+uses H_t on a source, Adam uses c_t P, raw rules compare directions.
+Only motion forecasts have meaningful magnitudes. The readout-only
+source predicts changes on R by off-diagonal coupling. The static
+shortcut uses the sign from the R=0 formula. Independent repeats use
+the same optimizer and a different input stream on both arms.
+
+Each of the eight B,L,O assignments gives N to the uses in its name
+and T to the others, then adds the gradients on the actual tied weights.
+T=none, N=all. The context and softmax are shared within an update.
+This is gradient surgery. Mixed fields need not be gradients of a single
+ordinary classification objective. The three matched controls start with
+N and switch partway to T only on one path at each step. The fraction
+is the minimum P-scaled gradient edit norm over B,L,O at the current
+state divided by that path's norm. The same convention applies to pairs
+of low/high masks. P is fixed at the fork. Equal length at a common
+state does not imply equal Adam displacement on different trajectories.
+
+Masks retain N except on 16 shared R coordinates. Between bottom and
+top by the adjoint, compare largest instantaneous F_j² P_j, largest
+|R|, largest |w_i| sd(O_old,i) |R_ij| / ||R_i||, fixed random, and
+shortened bottom/top at the smaller gradient norm. For high-record
+choices replace F in the response by grad E[p_a | v>M] on independently
+sampled quartets (16384, 973130), temperature .5, also 1 as a baseline.
+The intervention still edits the label gradient, never the examples.
+
+Reciprocal mean swap uses current f=E_v[J^T(Y−T)|prefix] in each batch.
+A adds f to projected descent, C subtracts it from native descent. The
+correction differentiates the ReLU integral with g,j held fixed. The
+moving-bound terms cancel at zero preactivation. A has N expected descent
+and C has T at any fixed state in exact arithmetic. These corrections
+alter noise and can change Adam's second moments. A separate intervention
+splits (Y−T)·z into two dot products with partial outputs O[:,S]h_10[S]
+for the positive- and negative-input final units selected at the fork,
+keeping both earlier and final gradient paths to each partial output.

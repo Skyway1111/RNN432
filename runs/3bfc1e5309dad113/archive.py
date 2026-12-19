@@ -50,18 +50,29 @@ def freeze():
     print('No fresh suffix file present.')
 
 
+def signfreeze():
+    assert not any((CACHE/f'pol{s}.npz').exists() for s in SEEDS)
+    rows=gather('ppred')
+    validate('ppred',rows)
+    for key,value in rows.items():
+        (CACHE/f'ppred.{key}.digest').write_text(digest(value))
+    print('No polarity treatment files present.')
+
+
 def pack():
     z={'seeds':SEEDS}
-    for stage in ('fork','pred','hpred','out','hout','swap'):
+    for stage in ('fork','pred','hpred','ppred','out','hout','swap','pol','dose'):
         rows=gather(stage)
         validate(stage,rows)
         for key,value in rows.items():
-            if stage in ('fork','pred','hpred'):
+            if stage in ('fork','pred','hpred','ppred'):
                 assert digest(value)==(CACHE/f'{stage}.{key}.digest').read_text()
             if not stage.endswith('pred'):
                 z[stage+'_'+key]=value
     np.testing.assert_array_equal(z['hout_probe'],z['out_probe'][:,:6,:6])
     np.testing.assert_array_equal(z['swap_probe'],z['out_probe'][:,:2,:z['swap_probe'].shape[2]])
+    np.testing.assert_array_equal(z['pol_probe'],z['out_probe'][:,:2,:z['pol_probe'].shape[2]])
+    np.testing.assert_array_equal(z['dose_probe'],z['out_probe'][:,:3,:z['dose_probe'].shape[2]])
     np.savez_compressed(ARCHIVE,**z)
     print('Archive bytes',ARCHIVE.stat().st_size)
 
@@ -70,7 +81,7 @@ def recover():
     with np.load(ARCHIVE) as f:
         z=dict(f)
     np.testing.assert_array_equal(z.pop('seeds'),SEEDS)
-    for stage,keys in [('fork',('row','init','prev')),('out',('w','dose','probe')),('hout',('w','dose','probe')),('swap',('w','probe'))]:
+    for stage,keys in [('fork',('row','init','prev')),('out',('w','dose','probe')),('hout',('w','dose','probe')),('swap',('w','probe')),('pol',('w','probe')),('dose',('w','probe','dose'))]:
         values={k:z.pop(stage+'_'+k) for k in keys}
         validate(stage,values)
         for i,s in enumerate(SEEDS):
@@ -79,5 +90,5 @@ def recover():
 
 
 if __name__=='__main__':
-    {'freeze':freeze,'pack':pack,'recover':recover,
-     'pred':lambda:[validate(k,gather(k)) for k in ('pred','hpred')]}[sys.argv[1]]()
+    {'freeze':freeze,'sign':signfreeze,'pack':pack,'recover':recover,
+     'pred':lambda:[validate(k,gather(k)) for k in ('pred','hpred','ppred')]}[sys.argv[1]]()

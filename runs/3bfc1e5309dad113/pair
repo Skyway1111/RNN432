@@ -14,6 +14,8 @@ run_group() {
     shift
     local program=train.py
     if [[ "$stage" == swap ]]; then program=conditional.py; fi
+    if [[ "$stage" == pol ]]; then program=polarity.py; fi
+    if [[ "$stage" == dose ]]; then program=dose.py; fi
     bash "$d/job" "$tag" "$program" "$stage" "$first" "$half" "$@" > "$c/$tag.log"
     cat "$c/$tag.log" "$c/$tag.cost"
 }

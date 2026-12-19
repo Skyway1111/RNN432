@@ -164,7 +164,8 @@ def run_legacy(stage):
         t = int(stage)
         data = trial(t,65536-t,RUNS)
         print('full legacy trajectory exact, paired digests',digest(*data.values()))
-        np.savez_compressed(HERE/f'ie{t}.npz',**data)
+        from pack import write
+        write(f'ie{t}',data,True)
     resources()
 
 

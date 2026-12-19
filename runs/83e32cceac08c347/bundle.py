@@ -1,5 +1,6 @@
 """Store every terminal model and enough per-start measurements to reconstruct all bounds."""
 from contextlib import contextmanager
+from io import BytesIO
 from tempfile import TemporaryDirectory
 import study
 from primary import *
@@ -90,6 +91,17 @@ def stage(dev,inputs,freq):
             study.WORK = saved
 
 
+def verify_seal(name,values):
+    # File hashes on the pinned machine, logged in the ledger before late continuation.
+    expected = dict(frozen='199622ed505ada8c04712904ffef63af2be96da149570b9deb5694e1a7703e1f',
+                    risk='ce8a6e1485c3c746339b019c2fdad086d2c20d69764b6c7d93ff1c92cd8f75dc')
+    buffer = BytesIO()
+    np.savez(buffer,**values)
+    digest = sha256(buffer.getbuffer()).hexdigest()
+    print('sealed archive',name,digest)
+    assert expected[name]==digest
+
+
 def restore(dev,n,folder,verify=False):
     raw,behavior,evidence,predictors = [read_archive(folder,k) for k in ('trajectory','behavior','evidence','predictors')]
     cut,mid,late = [subset(raw,k) for k in ('cut','mid','late')]
@@ -99,6 +111,8 @@ def restore(dev,n,folder,verify=False):
         risk = forecast_risk(dev,n,pred)
     for key,vals in [('frozen',pred),('risk',risk)]:
         print('rebuilt',key,sha(vals))
+        if not dev:
+            verify_seal(key,vals)
         if verify:
             if dev:
                 before = freeze(True,n)

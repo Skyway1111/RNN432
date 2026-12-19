@@ -88,6 +88,7 @@ def transfer(screen,blind,bp,a,v,score,y):
     eligible=(s[:,A]>0)&(s[:,D]<0)&(s[:,E]<0)
     entered=screen['take'][i]
     print('n, eligible at 1536, qualified',len(u),eligible.sum(),entered.sum())
+    print('U A<0 already at 1536 (counted as episode at lag zero)',(s[:,A]<0).sum())
     for name,mask in [('all',np.ones(len(u),bool)),('aligned',eligible),('trigger elsewhere',entered)]:
         obs=terminal[:,0]
         repeat=blind['clock'][:,10]>=2
@@ -102,11 +103,20 @@ def transfer(screen,blind,bp,a,v,score,y):
         if mask.any():
             print('predicted Y, repeat and observed T1, T2, Y n',name,prob[mask].mean(),pr[mask].mean(),
                   (blind['clock'][mask,0]<=WARM-T0).sum(),repeat[mask].sum(),obs[mask].sum(),mask.sum())
+            hit=mask & (blind['clock'][:,0]<=WARM-T0)
+            cond(name+' repeat | reached A<0',repeat,hit)
+            cond(name+' sole | reached A<0',1-obs,hit)
+            cond(name+' Y Brier gain vs constant',(obs-obs[mask].mean())**2-(prob-obs)**2,mask)
+            cond(name+' repeat Brier gain vs constant',
+                 (repeat-repeat[mask].mean())**2-(pr-repeat)**2,mask)
     # U policy = screen using the independent stage 4 branch, common stage 1/2 futures,
     # and no action outside the trigger. Its contrast is identically zero for those starts.
     subset=np.flatnonzero(np.isin(a['seed'],u))
     assert np.array_equal(u[entered],a['seed'][subset])
     row('U qualification',entered)
+    spent=np.where(screen['stop'][i]==0,T0,np.minimum(abs(screen['stop'][i]),15848))
+    print('U screening updates total, mean, per trigger',spent.sum(),spent.mean(),
+          spent.sum()/entered.sum() if entered.any() else None)
     print('Absolute changes across U if no-op elsewhere. Distinct from unedited stage 5 path.')
     for name,ref,q in [('N at +512',score[:,:,0,0],0),('O at +512',y[:,:,1,0],0),
                        ('N at W',score[:,:,0,1],1),('O at W',y[:,:,1,1],1),('F at W',y[:,:,2,1],1)]:

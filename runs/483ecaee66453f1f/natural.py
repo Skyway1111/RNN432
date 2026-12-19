@@ -53,6 +53,13 @@ def forecasts(a,pred,v,f):
     row('P1 T1 MAE',err,'<350')
     row('P1 T2 MAE',abs(t2-p2[:,None]),'<650')
     row('P1 relative T1 MAE gain vs pooled median',const-err,'>.10',const)
+    cond('T1 MAE among actual first arrivals',err,hit)
+    cond('T2 MAE among actual second arrivals',abs(t2-p2[:,None]),repeat)
+    cond('C>0 at actual first arrival',clocks[:,:,16]>0,hit)
+    cond('C stays nonpositive from T1 through W',clocks[:,:,15]>=horizon,hit)
+    cond('T1 to second entrance, observed',t2-t1,repeat)
+    row('Paths with invalid negative-side sign premise',clocks[:,:,19]>0)
+    row('A<0 steps with invalid sign premise',clocks[:,:,19],den=clocks[:,:,20])
     print('pooled constants repeat,Y,medianT1,medianT2',repeat.mean(),obs.mean(),np.median(t1),np.median(t2))
     print('forecast mean lag1,lag2, repeat,Y | Briers T1,T2,Y | lag1,lag2 MAE by method')
     for j,(name,n) in enumerate(zip(MODELS,DRAWS)):
@@ -67,6 +74,15 @@ def forecasts(a,pred,v,f):
             row(name+'−field MAE T1',abs(p[:,0,None]-t1)-err)
             row(name+'−field Brier Y',brier(y,obs)-brier(risk_y,obs))
             row(name+'−field Brier repeat',brier(z,repeat)-brier(risk_r,repeat))
+    print('Equal draw comparison, first four field draws vs four iid-batch simulations')
+    n=DRAWS[MODELS.index('MC')]
+    mc=pred['samples'][:,MODELS.index('MC'),:n]
+    for label,y,metric in [('Y',obs,lambda a:a[:,:,-1]==3),
+                           ('repeat',repeat,lambda a:a[:,:,1]<horizon)]:
+        row('MC−field4 Brier '+label,brier(metric(mc).mean(1),y)-
+            brier(metric(draws[:,:n]).mean(1),y))
+    row('MC−field4 T1 MAE',abs(np.median(mc[:,:,0],1)[:,None]-t1)-
+        abs(np.median(draws[:,:n,0],1)[:,None]-t1))
     print('Field clocks risk mean, observed, Brier, pooled constant, median lag MAE, mean-lag bias')
     for i in list(range(10))+[15]:
         x=draws[:,:,i]
@@ -216,6 +232,9 @@ def causes(a,pred,v,score):
     decisions(NATURAL,score[:,:,:,1])
     row('P2 N−offPos first',(clocks[:,:,0,0]<=h).astype(int)-(clocks[:,:,2,0]<=h),'>.70')
     row('P2 offNeg−N repeat',(clocks[:,:,1,1]<=h).astype(int)-(clocks[:,:,0,1]<=h),'abs<.10')
+    row('offNeg vs N repeat discordance',(clocks[:,:,1,1]<=h)!=(clocks[:,:,0,1]<=h))
+    row('offNeg vs N Y discordance',score[:,:,1,1,0]!=score[:,:,0,1,0])
+    row('offNeg vs N absolute T2 shift',abs(clocks[:,:,1,1]-clocks[:,:,0,1]))
     assert np.array_equal(clocks[:,:,0,0],clocks[:,:,1,0])
     for k,name in enumerate(NATURAL):
         if k:
@@ -224,7 +243,9 @@ def causes(a,pred,v,score):
             continue
         rule=dict(lead8='>600 lo>350',N='>400',phase='',average='abs<350').get(name,'>350')
         row('P2 lag8−'+name+' mean T1',clocks[:,:,3,0]-clocks[:,:,k,0],rule)
-    for j,i in [(1,2),(2,3),(3,5),(6,3),(7,4)]:
+    for model,arm in [('noNeg','offNeg'),('noPos','offPos'),('lag8','lag8'),('lead8','lead8')]:
+        j=MODELS.index(model)
+        i=NATURAL.index(arm)
         m=pred['samples'][:,j,:DRAWS[j]]
         k=pred['samples'][:,0,:DRAWS[0]]
         for t in (0,1):

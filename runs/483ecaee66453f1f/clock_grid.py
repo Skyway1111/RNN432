@@ -61,6 +61,10 @@ def report(root):
     x=z['truth']
     pick=lambda data,index:data[np.arange(n),:,index]
     for j,idx in enumerate([r,o]):
+        locked=load(root/'forecast.npz')['onset'][:n,:,j]
+        threshold=boundary(locked,info[:,None,0]+idx[:,None])
+        expect=(info[:,None,3]>np.maximum(threshold[...,0],locked[:,:,0,A])).mean(1)
+        np.testing.assert_array_equal(pr['risk'][np.arange(n),idx,0],expect)
         y=pick(x,idx)
         np.testing.assert_array_equal(y[:,:,0],v['te'][:n,:,j,2])
         ref=np.array([[summary(regions(w,int(p)))[0] for w in arms] for p,arms in zip(s["p"][s["take"]][:n],v["tw"][:n,:,j,0])])

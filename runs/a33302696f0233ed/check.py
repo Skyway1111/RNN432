@@ -49,8 +49,7 @@ def timings():
     H, K = field.curvature(w, field.sobol(1724002, 14))
     log('gram', np.trace(H), np.trace(K))
     for name in 'NZ':
-        path = field.evolve(b['fork'], name)
-        log('population', name, digest(path))
+        log('population', name, digest(field.evolve(b['fork'], name)))
     st, rng = restore(PILOT, b)
     np.testing.assert_array_equal(pack(st), b['fork'])
     raw, g = prefix(PILOT)

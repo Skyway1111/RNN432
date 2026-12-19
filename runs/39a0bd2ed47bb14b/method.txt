@@ -1,0 +1,89 @@
+Run 39a0bd2ed47bb14b · inhibition-formation
+
+From the RNN432 root with the pinned science environment
+  bash runs/39a0bd2ed47bb14b/run.sh audit
+Recompute every model forecast feature by adding "full". Both commands use CPU only.
+A fresh checkout with the three referenced archives in Git, RNN432_DB set to
+an absolute filename, GPU permission, a free lock, and an empty run cache can
+also run "regenerate" in place of "audit". Regeneration compares each packed
+array exactly. It depends on the recorded CUDA stack and can take hours.
+
+Read plan.txt and design.txt for hypotheses, masks and controls. The ledger
+orders later registrations and amendments. result.txt contains raw outputs.
+The only calibration starts are 813000..63. Prior cases, including 962048 IE
+and s2, are development cases. Nothing is fit on the fresh cohort.
+
+Parameter order is input a, recurrence R[receiver,sender], readout O[10,16].
+h_t=ReLU(a x_t+R h_(t−1)), h_0=0. Loss is CE(O h_10, index of second
+largest input). FP32 Torch initialization, iid Gaussian training, batch 1024,
+zero-based AdamW schedule and nonzero inherited moments as in the parent.
+Natural and intervention paths share examples and exact optimizer clocks.
+FP32 batched reductions need not reproduce cuDNN trajectories. The archived
+cuDNN replay and interventions are separate from the batched experiment.
+
+The record mask selects x_t>max(0,x_1,...,x_(t−1)), t=1..9. Only parameter
+credit h_t[j] dCE/dpre_(t+1)[i] at three coordinates changes. All outputs,
+labels, upstream derivatives and gradients elsewhere are unchanged at equal
+weights. Every branch develops its own weights and Adam moments. B removes
+new direct gradients. Inertia and decay remain. N is untreated. Except W,
+each edited parameter step is scaled to N's full L2 length. Signs G and H
+use the magnitude of the unmasked gradient at the branch's own state.
+
+Use lowercase s_i=sd(O[:8,i]), d_i=|a_i|s_i. Define path weights
+Q_ij=s_i max(−R_ij,0) max(a_j,0)/||d||. Report "all"=||Q||_F and
+"q"=||Q[I,j]||_2 at the frozen three sites. "A" maximizes over positive
+senders using only the three largest d_i and replacing ||d|| by ||d[I]||.
+"F" is the same ratio with sites fixed at the cut. Y, fixed and qlog use
+log(1+.) on A, F and q. A can jump when receiver rank changes. All four
+strengths are unchanged under compensated positive unit rescaling. Raw R,
+Adam dynamics, transplantation across distinct features, and changes in the
+coordinate system chosen for decomposition require separate interpretation.
+
+Panels use float64. Reorder the top two entries of eight iid prefix tokens.
+Each suffix slot is independently sampled below the old runner-up L or above
+the old maximum H for both orders. Weights use the square of the smaller of
+the two Gaussian tail probabilities, normalized within panel. LL should pick
+the runner-up, LH and HL the original leader, HH the smaller suffix high.
+"six" requires strict top rank in LL,LH,HL on both orders. "pair" checks just
+the two old leaders. "HL", "LL", "LH" and "HH" are means over both orders.
+"acc" uses ordinary iid inputs and strict top rank. Paired switch counts use
+first-index argmax. Ties are reported. V counts HL gates opened by replacing
+the high ninth-token sender with the low donor only at the three final edges,
+weighted by d_i²/sum d². J and L, the old-order boost quantities from 0131793,
+are unnormalized in the stored data. Pooled ratios divide sums by sum D.
+At zero A, adaptive sender identity can have arbitrary ties. Counts of
+"same" alone have limited meaning there.
+
+Artifacts
+  calibration.npz    64 archive cut states and resampled 16-arm endpoints,
+                     actual natural targets, LOO fits, and three IE replays
+  pred.npz           cut sites, matched pairs, regressions, opportunities
+  prefix.npz         t4096 weights, t8192 weights, moments and endpoint scores
+  active.npz         16 arms at t32768 plus traces since t8192
+  landmark.npz       second set of natural forecasts from t32768
+  reopen.npz         frozen t32768 moments and forecasts on the selected edges
+  release.npz        7 restored arms and independent N stream X at t65536
+  graft.npz          t32768 acute S↔R normalized last-step message experiments
+  earlycut.npz       separate, earlier cohort with sites chosen at t4096
+  early.npz          earlier intervention weights and scores through t12288
+  ie*.npz            paired continuation of archived 962048 IE
+
+Arrays are in ascending seed order. Arm orders and trace times are in
+score.py and early.py. The prefix and main endpoints retain all final weights
+and per-panel scores. Short checkpoints retain growth, actual selected edge
+values and diagnostic summaries. Independent X starts from the same t8192
+state. Paired bootstrap intervals resample complete starts (20000 draws,
+PCG64 1712000), condition on the panels and frozen groups, and are pointwise.
+The 64-start block analysis checks sensitivity to grouped data generation.
+Mean matched differences do not imply complete covariate balance.
+
+The acute message experiment transports R_ij h_9[j] for each matched history
+at the last step only, multiplying by the recipient/donor ratio of
+hypot(a_i,RMS h_i). The weight version maps R_ij to these same units and
+uses the recipient's own sender. Direct contribution is half the sum of
+recipient-S loss and recipient-R gain. The rest is total minus direct.
+All four suffix cells are edited. Normalize with PCG64 1711030 n=1024.
+This intentionally challenges the assumed correspondence between models.
+The release model freezes the CE gradient distribution and extrapolates the
+Adam ratio of expected moments over 1024 steps, including current-value
+decay. It ignores subsequent state changes and Jensen effects.

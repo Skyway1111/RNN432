@@ -125,4 +125,3 @@ def report():
 
 if __name__=='__main__':
     dict(check=check,collect=collect,report=report)[sys.argv[1]]()
-

@@ -11,7 +11,7 @@ def trace(w,j=None,I=None):
     u = np.linalg.norm(o[:8].std(0)*e)/np.linalg.norm(q)
     return (f'j={j} a={a[j]:.2f} R={r[I,j].round(2)} ai={a[I].round(2)}'
             f' s={q[I].round(2)} A={g:.2f} all={u:.2f} fixed={select(w,j,I).gain:.2f}')
-    
+
 def main():
     with archive('memory') as z:
         prev = z['src'][:,5]
@@ -36,6 +36,6 @@ def main():
             if idx>=0 and t not in [0,1,2,3,4,5,6,7,9,15,16]:
                 continue
             print(t,trace(w,j,I))
-            
+
 if __name__=='__main__':
     main()

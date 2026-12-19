@@ -139,4 +139,3 @@ if __name__=='__main__':
     else:
         assert arg=='check'
         check()
-

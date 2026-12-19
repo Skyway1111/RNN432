@@ -7,7 +7,7 @@ H=(1,2,4,8,16,32,64)
 TAGS=['mean8','wide','one','drift','velocity','mean2','mean4']
 MEASURES=['actual','condL','condJump','meanL','meanJump',*TAGS]
 
-def predict(g,i,step):
+def predict(g,i,step,return_bank=False):
     d,n=sz(g)
     seed=raw(g)[0][i]
     one=[seed.copy() for _ in range(8)]
@@ -18,10 +18,13 @@ def predict(g,i,step):
         age=AGES[g]+t-1
         for j,x in enumerate(xb):
             one[j]=adam(one[j],grad(one[j][0],d,x),d,age)
-        wide=adam(wide,grad(wide[0],d,xb.reshape(-1,n)),d,age)
-        coast=adam(coast,np.zeros_like(coast[0]),d,age)
+        if not return_bank: wide=adam(wide,grad(wide[0],d,xb.reshape(-1,n)),d,age)
+        if not return_bank: coast=adam(coast,np.zeros_like(coast[0]),d,age)
         if t in H:
             diffs=np.array([q[0].astype(float)-seed[0] for q in one])
+            if return_bank:
+                trace.append(diffs)
+                continue
             trace.append(np.stack([diffs.mean(0),wide[0].astype(float)-seed[0],diffs[0],coast[0].astype(float)-seed[0],
                                    step*t,diffs[:2].mean(0),diffs[:4].mean(0)]))
     return np.stack(trace)

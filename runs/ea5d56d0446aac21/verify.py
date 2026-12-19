@@ -21,7 +21,7 @@ def direct(w,x,d,step=None):
         o=o+do
     return a,b.T,o
 
-def choose(a,b,o,x):
+def choose(a,b,o,x,pair=False):
     # Intersect affine inequalities for old best/two, last slot.
     n=len(o)
     aa,bb=x.argsort(axis=1)[:,-1:-3:-1].T
@@ -41,6 +41,11 @@ def choose(a,b,o,x):
     for target,q in [(aa,1),(bb,-1),(np.full(len(x),n-1),0)]:
         e=u[ix,:,target,None]-u
         f=v[ix,:,target,None]-v
+        if pair:
+            if q==0: continue
+            mask=((aa[:,None]==np.arange(n)) | (bb[:,None]==np.arange(n)))[:,None]
+            e=np.where(mask,e,1.)
+            f=np.where(mask,f,0.)
         bad=(f==0)&((e<0)|((e==0)&(target[:,None,None]>np.arange(n))))
         root=np.divide(-e,f,out=np.zeros_like(e),where=f!=0)
         l=np.maximum(lo,np.max(root,axis=2,initial=-10.,where=f>0))

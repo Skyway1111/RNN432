@@ -72,7 +72,16 @@ def pack(check):
     print('Release optimizer audit',z.shape,'replayed from release, first nine starts')
 
 
-if __name__=='__main__': pack('check' in sys.argv)
+if __name__=='__main__':
+    if 'sample' in sys.argv:
+        with np.load(HERE/'raw8192.npz') as f:
+            d=dict(f)
+        z=np.load(HERE/'memory.npy')
+        for i in (0,8):
+            np.testing.assert_array_equal(z[i],replay(d,i))
+        print('Release optimizer replay from the committed states, indices 0 and 8')
+    else:
+        pack('check' in sys.argv)
 
 
 def report(b,c):

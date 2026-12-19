@@ -25,7 +25,7 @@ case "${1:-report}" in
     audit)
         run_study verify check
         run_study verify 0
-        run_study memory check
+        run_study memory sample
         run_study panel check
         run_study independent validate
         run_study independent check

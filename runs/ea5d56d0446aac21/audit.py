@@ -16,7 +16,7 @@ def boundaries(params,r,d):
     m,b=(gates*a)@o,(gates*r)@o
     den=m[:,i]-m[:,j]
     with np.errstate(invalid='ignore',divide='ignore'): root=(b[:,j]-b[:,i])/den
-    interior=(root>left[:,None]) & (root<right[:,None])
+    interior=(gates.sum(1)[:,None]>=2) & (root>left[:,None]) & (root<right[:,None])
     return np.unique(np.r_[cuts,root[interior]])
 
 def deduce(x,w,d,dw=None):

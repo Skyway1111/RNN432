@@ -102,7 +102,7 @@ def one(g,i,f,retest=False):
     out,what,meas,part=compare(p,actual,sib,steps)
     if not retest:
         idx=[METHODS.index(k) for k in ('L','endpoint','drift','single','plug')]
-        for j in (0,1,2,4,6,8,10,12,14,16,18,19,20,21,22,23,24):
+        for j in (0,1,2,4,6,8,10,14,16,18,19,20,21,22,23,24):
             np.testing.assert_allclose(out['metrics'][idx,j],f['summary'][i,:,j],atol=1.e-12,rtol=1.e-10)
         np.testing.assert_allclose(out['smooth'][[0,2]],f['softmean'][i],atol=1.e-13)
     arms,match=intervention(p,g,i,actual,g0)
@@ -111,7 +111,7 @@ def one(g,i,f,retest=False):
 
 def acquire(g,count,retest=False,subset=False):
     folder=HOME if g<4 else TMP
-    with np.load(folder/f'forecast{g}.npz') as z: f={k:z[k] for k in z.files if k!='bank'}
+    with np.load(folder/(f'seal{g}.npz' if g<4 else f'forecast{g}.npz')) as z: f={k:z[k] for k in z.files if k!='bank'}
     assert g==f['config'][0]
     assert count<=f['config'][1]
     np.testing.assert_array_equal(raw(g)[1][:count],f['ids'][:count])

@@ -40,8 +40,16 @@ struct Row {
 struct Lines {
     double r[N], a[N];
     int n;
+    const double* only;
     template<class F>
     void winners(double l,double h,int omit,F add) const {
+        // With one active unit the ranking is constant, including arbitrarily near its knot.
+        if(only) {
+            int best=omit==0 ? 1 : 0;
+            for(int j=0;j<n;j++) if(j!=omit && only[j]>only[best]) best=j;
+            add(l,h,best);
+            return;
+        }
         int cur=-1;
         double b=-std::numeric_limits<double>::infinity();
         for(int j=0;j<n;j++) if(j!=omit) {
@@ -79,9 +87,11 @@ void gates(Curve w, Curve src, bool tangent, F process) {
     for(int g=0;g<k;g++) {
         double h=knots[g], x=.5*(l+h);
         if(h<=l) continue;
-        Lines z{{},{},w.n};
+        Lines z{{},{},w.n,nullptr};
+        int active=0;
         for(int i=0;i<w.d;i++) if(src.r[i]+src.a[i]*x>0) {
             const double *o=w.o+i*w.n, *p=src.o+i*w.n;
+            if(!tangent) z.only=++active==1 ? o : nullptr;
             if(!tangent) for(int j=0;j<w.n;j++) {
                 z.r[j]+=w.r[i]*o[j]; z.a[j]+=w.a[i]*o[j];
             }
@@ -103,7 +113,8 @@ void sweep(Env& e, Curve w, Curve old, int mode, Env* top=nullptr, const Env* re
                 int i=restrict2->id[p]/N, j=restrict2->id[p]%N;
                 double r=min(h,restrict2->edge[p]);
                 double b=z.r[i]-z.r[j], a=z.a[i]-z.a[j];
-                if(a==0) e.put(r,b==0 ? min(i,j) : b>0 ? i : j);
+                if(z.only) e.put(r,z.only[i]==z.only[j] ? min(i,j) : z.only[i]>z.only[j] ? i : j);
+                else if(a==0) e.put(r,b==0 ? min(i,j) : b>0 ? i : j);
                 else {
                     double c=clamp(-b/a,l,r);
                     e.put(c,a>0 ? j : i);
@@ -129,7 +140,9 @@ void cap(Env& e, const Env& base, Curve old, Curve w, const double* pre, const R
         double c=base.edge[t-1], s=0, u[4]={};
         for(int k=0;k<w.d;k++) {
             double h=old.r[k]+c*old.a[k];
-            if(h<=0) continue;
+            // At the edge of a dead interval take the slope from its active side.
+            if(old.a[k]!=0 && c==-old.r[k]/old.a[k]) h=0;
+            else if(h<=0) continue;
             double a=old.o[k*w.n+i]-old.o[k*w.n+j];
             double b=w.o[k*w.n+i]-w.o[k*w.n+j];
             s-=a*old.a[k];

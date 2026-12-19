@@ -28,6 +28,7 @@ report() {
     cpu split report
     cpu rates report
     cpu replicate report
+    cpu orders report
 }
 acquire() {
     check
@@ -42,6 +43,8 @@ acquire() {
     done
     gpu train replay replay 828000 1
     cpu archive 80
+    cpu orders 828000 80
+    cpu orders pack
     cpu release pilot
     cpu release 828016 64 | tee "$d/.cache/extension-all.log"
     cpu release pack

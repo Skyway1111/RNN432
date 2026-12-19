@@ -115,8 +115,14 @@ def real_path(s,t,p,seed,stage):
     cut=path[v.clip(max=H)].copy()
     cut[v>H]=0.
     hs=np.zeros(20)
+    inside=np.zeros((3,3,3,8))
     if v[6]<=H:
         hs=long_signs(path[v[6]:v[6]+1025])
+        for k,lag in enumerate(hs[:3].astype(int)):
+            if 0<lag<1024:
+                j=v[6]+lag
+                inside[k]=path[j-1:j+2]
     indices=[0,1,63,512,2048,8192,H,min(WARM-t,H),min(st,H),min(st+63,H),min(st+512,H)]
     return dict(clock=q,land=v,cut=cut,w=path[indices,0].copy(),long=hs,
+                window=inside,terminal=path[-1].copy(),
                 seen=critical(path[:WARM-t+1,0]),seenH=critical(path[:,0])),order

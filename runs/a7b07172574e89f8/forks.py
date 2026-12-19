@@ -31,7 +31,8 @@ def swap(job):
     rows=[]
     for j in FRESH:
         path,dose=raw(arms,t,np.random.default_rng([seed,j,stage]))
-        rows.append(dict(w=path[:,[0,1,8,64,512],0].copy(),c=np.stack([fork_info(h) for h in path]),dose=dose))
+        rows.append(dict(g1=(path[:,1,1]-.9*path[:,0,1])/.1,
+                         w=path[:,[0,1,8,64,512],0].copy(),c=np.stack([fork_info(h) for h in path]),dose=dose))
     return dict(i=i,**stack(rows))
 
 def predict(job):
@@ -52,7 +53,8 @@ def timing(job):
     rows=[]
     for j in FRESH:
         path,dose=raw(s[None],t,np.random.default_rng([seed,j,stage]))
-        rows.append(dict(w=path[:,[0,1,8,64,512],0].copy(),c=np.stack([fork_info(h) for h in path]),dose=dose))
+        rows.append(dict(g1=(path[:,1,1]-.9*path[:,0,1])/.1,
+                         w=path[:,[0,1,8,64,512],0].copy(),c=np.stack([fork_info(h) for h in path]),dose=dose))
     return dict(i=i,**stack(rows))
 
 def pressure(job):

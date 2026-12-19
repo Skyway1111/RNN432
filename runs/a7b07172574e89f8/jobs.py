@@ -46,7 +46,7 @@ def blind(job):
     u,v=episodes(path[:,0,A]<0)
     u=u[u!=0]
     info=np.array([len(u),hit,first(path[:,0,L]>1),first(path[:,0,D]>0),sustained(path[:,0,A]<0)[0]])
-    return dict(seed=seed,w=path[-1,0],cuts=info,seen=critical(path[:,0]),
+    return dict(seed=seed,w=path[-1,0].copy(),terminal=path[-1].copy(),cuts=info,seen=critical(path[:,0]),
                 at=path[min(hit,len(a)-1),0].copy(),interval=critical(path[u,0]))
 
 def inputs(base,action):

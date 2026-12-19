@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 var(--font-sans,system-ui);color:var(--foreground,#202124)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--border,#ccc);margin:0 0 12px}
+button{cursor:pointer;color:inherit;font:inherit;min-width:0;padding:7px 11px;background:none;border:none;border-bottom:2px solid transparent}
+button[aria-pressed=true]{font-weight:650;border-color:var(--primary,currentColor)}button:focus-visible{outline:2px solid var(--ring,currentColor)}
+#age{font-variant-numeric:tabular-nums;font-size:15px;font-weight:650}#axis{display:flex;gap:14px;align-items:center;justify-content:space-between}
+input{min-width:50px;flex:1;max-width:46%;accent-color:var(--primary,#4164a8)}
+svg{width:100%;height:220px;display:block;touch-action:pan-y}svg text{font:11px var(--font-sans,system-ui);fill:currentColor}
+.legend{display:grid;align-items:baseline;grid-template-columns:9px 1fr auto auto;gap:2px 8px;font-variant-numeric:tabular-nums}
+.legend span{width:9px;height:9px;border-radius:50%}.legend b{text-align:right}.muted,small{color:var(--muted-foreground,#686b73);font-size:12px}p{margin:10px 0 3px}
+@media(max-width:465px){button{font-size:12px;padding:7px 5px}.legend{font-size:12px;gap:2px 5px}small{font-size:11px}#age{font-size:14px}}
+</style></head><body>
+<nav aria-label="Assay"><button type="button">Specialization</button><button type="button">After release</button><button type="button">Gate substitutions</button></nav>
+<div id="axis"><div id="age"></div><input id="pick" type="range" min="0" aria-label="Checkpoint or substitution"></div>
+<svg role="img" aria-label="Comparison of paired fractions over the selected checkpoints"></svg>
+<div class="legend" aria-live="polite"></div><p id="note"></p><div class="muted">192 independent starts · brackets show pointwise 95% paired bootstrap intervals</div>
+<script>
+const data=[{"xs":[4096,8192,16384,32768,65536,131072,262144,524288,1048576],"ys":[[[0.7604167,0.6979167,0.8177083],[0.8802083,0.8333333,0.9270833],[0.9635417,0.9375,0.9895833],[0.9739583,0.9479167,0.9947917],[0.9791667,0.9583333,0.9947917],[0.984375,0.9635417,1.0],[0.9947917,0.984375,1.0],[0.9947917,0.984375,1.0],[0.9947917,0.984375,1.0]],[[0.0833333,0.046875,0.125],[0.2291667,0.171875,0.2864583],[0.4010417,0.3333333,0.46875],[0.5052083,0.4375,0.578125],[0.65625,0.5885417,0.7239583],[0.828125,0.7708333,0.8802083],[0.9479167,0.9166667,0.9739583],[0.9427083,0.90625,0.9739583],[0.96875,0.9427083,0.9895833]],[[0.0677083,0.0364583,0.1041667],[0.0572917,0.0260417,0.09375],[0.0989583,0.0572917,0.140625],[0.1197917,0.078125,0.1666667],[0.1458333,0.0989583,0.1979167],[0.1770833,0.125,0.234375],[0.1875,0.1354167,0.2447917],[0.2135417,0.15625,0.2708333],[0.2083333,0.1510417,0.265625]]],"labels":["Positive receiver","Sender into known receiver","Largest incoming weight"],"note":"The receiver is the unit whose activity best matches the positive record increment at the final checkpoint. The sender is the connection most sensitive to changing the largest prefix value. All three curves predict final identities from weights at the selected age."},{"xs":[65536,65600,66048,67584,73728,81920,98304,131072,196608,262144,393216,524288,786432,1048576],"ys":[[[0.5,0.4270833,0.5729167],[0.4895833,0.421875,0.5625],[0.4791667,0.40625,0.5520833],[0.46875,0.3958333,0.5416667],[0.4583333,0.3854167,0.53125],[0.4583333,0.3854167,0.53125],[0.4479167,0.3802083,0.5208333],[0.4739583,0.4010417,0.546875],[0.4739583,0.4010417,0.546875],[0.4895833,0.4166667,0.5625],[0.4895833,0.421875,0.5625],[0.4895833,0.421875,0.5625],[0.5104167,0.4375,0.5833333],[0.5,0.4322917,0.5729167]],[[0.09375,0.0520833,0.1354167],[0.0989583,0.0572917,0.140625],[0.0885417,0.0520833,0.1302083],[0.09375,0.0572917,0.1354167],[0.0885417,0.0520833,0.1302083],[0.0729167,0.0364583,0.109375],[0.0572917,0.0260417,0.09375],[0.0677083,0.0364583,0.1041667],[0.09375,0.0520833,0.1354167],[0.1145833,0.0729167,0.1614583],[0.1197917,0.078125,0.1666667],[0.1302083,0.0833333,0.1770833],[0.125,0.078125,0.171875],[0.1197917,0.078125,0.1666667]],[[0.1045113,0.0971501,0.1121063],[0.1034215,0.0958924,0.1110434],[0.1048253,0.0974031,0.1125463],[0.104154,0.0966631,0.1119398],[0.101251,0.0939369,0.108766],[0.0981369,0.0910275,0.105456],[0.0959714,0.0890575,0.1030273],[0.0883624,0.0816217,0.095323],[0.0783285,0.0719948,0.0849025],[0.0719185,0.0660476,0.0780208],[0.0647265,0.0591545,0.0705122],[0.0617371,0.0562846,0.0673982],[0.0607796,0.0554134,0.0663491],[0.0604769,0.0551821,0.0659842]]],"labels":["Different sender after withholding","Different sender after random signs","Different answers after withholding"],"note":"Each pair differs in which of two incoming weights was treated. The treatment ended at 65,536 updates. All later inputs were shared within each pair. Random signs match the size of each withheld update."},{"xs":["Maximum","Parity","One pulse","Equal pair","Midpoint","Fitted","Two leaders"],"ys":[[[0.7332818,0.6922855,0.7721746],[0.7875284,0.7505632,0.8225243],[0.8878333,0.8677835,0.9065341],[0.8901784,0.8709443,0.9084003],[0.927199,0.9149708,0.9390208],[0.9329936,0.9210752,0.9439187],[0.9386565,0.9279883,0.948823]],[[0.5842893,0.5509286,0.6185338],[0.6376276,0.6036818,0.671697],[0.7123602,0.6845077,0.7398933],[0.733119,0.7083129,0.7579651],[0.7597314,0.7357017,0.7835197],[0.7303122,0.7026463,0.7575353],[0.7729618,0.7483264,0.7972016]]],"labels":["All answers","Identical wrong answer given an error"],"note":"At each of ten steps, replace one gate\u2019s threshold and let all other units run. The fitted rule uses separate Gaussian inputs. Exact two-leader replay keeps the strongest two positive prefix values at their original positions."}], S=document.querySelector("svg"), slider=document.querySelector("#pick"), legend=document.querySelector(".legend"), tabs=[...document.querySelectorAll("button")];
+const color=['var(--chart-1,#09699F)','var(--chart-2,#B44127)','var(--chart-4,#548459)'];
+let mode=0,points=[];
+const pct=x=>(100*x).toFixed(1)+'%';
+function draw(){
+ const d=data[mode], k=+slider.value,w=Math.max(280,S.getBoundingClientRect().width), left=41,end=w-21,top=16,bottom=194;
+ const q=mode===2, max=mode===1 ? 0.6 : 1, axis=q?d.xs.map((_,i)=>i):d.xs.map(x=>Math.log2(x)),first=axis[0],last=axis.at(-1);
+ const px=x=>left+(end-left)*(x-first)/(last-first),py=y=>bottom-(bottom-top)*y/max;
+ points=axis.map(px);
+ const line=(x,y,u,v,c,width=1)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+width+'" fill="none"/>';
+ const text=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+ let plot='';
+ for(let n=0;n<=Math.round(max*5);n++){let y=py(n*.2);plot+=line(left,y,end,y,'var(--border,#ddd)')+text(left-7,y+4,n*20+'%','end')}
+ if(q){
+   const titles=['Max','Parity','Pulse','Pair','Mid','Fit','Two'];
+   axis.forEach((_,i)=>plot+=text(points[i],212,titles[i]));
+ }else{
+   const interval=w<450&&mode===0?2:1;
+   for(let u=first;u<=last;u+=interval)plot+=text(px(u),212,(u===20?'1M':(2**u/1024)+'k'));
+ }
+ plot+=line(points[k],top,points[k],bottom,'var(--muted-foreground,#888)');
+ d.ys.forEach((series,i)=>{
+   const c=color[i],loc=t=>points[t]+(q?(i-.5)*12:0);
+   if(!q)plot+='<polyline points="'+series.map((a,t)=>loc(t)+','+py(a[0])).join(' ')+'" stroke="'+c+'" stroke-width="2.2" stroke-linejoin="round" fill="none"/>';
+   series.forEach(([p,lo,hi],t)=>{
+     const x=loc(t); if(q)plot+=line(x,py(0),x,py(p),c,8);
+     if(k===t||q)plot+=line(x,py(lo),x,py(hi),c,2)+line(x-4,py(lo),x+4,py(lo),c)+line(x-4,py(hi),x+4,py(hi),c);
+     if(!q)plot+='<circle cx="'+x+'" cy="'+py(p)+'" r="'+(k===t?4:2.3)+'" fill="'+c+'"/>';
+   });
+ });
+ S.innerHTML=plot;
+ document.querySelector('#age').textContent=q?d.xs[k]:d.xs[k].toLocaleString('en-US')+' updates';
+ slider.setAttribute('aria-valuetext',document.querySelector('#age').textContent);
+ legend.innerHTML=d.labels.map((label,i)=>{const [p,lo,hi]=d.ys[i][k];return '<span style="background:'+color[i]+'"></span><div>'+label+'</div><b>'+pct(p)+'</b><small>['+(lo*100).toFixed(1)+', '+(hi*100).toFixed(1)+']</small>'}).join('');
+ document.querySelector('#note').textContent=d.note;
+}
+function select(i){mode=i;tabs.forEach((b,t)=>b.setAttribute('aria-pressed',i===t));slider.max=data[i].xs.length-1;slider.value=i===0?3:slider.max;draw()}
+tabs.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+slider.oninput=draw;
+S.onpointerdown=e=>{const x=e.clientX-S.getBoundingClientRect().left;slider.value=points.reduce((a,v,i)=>Math.abs(v-x)<Math.abs(points[a]-x)?i:a,0);draw()};
+select(0);window.addEventListener("resize",draw);
+</script></body></html>

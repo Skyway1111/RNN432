@@ -119,4 +119,4 @@ def real_path(s,t,p,seed,stage):
         hs=long_signs(path[v[6]:v[6]+1025])
     indices=[0,1,63,512,2048,8192,H,min(WARM-t,H),min(st,H),min(st+63,H),min(st+512,H)]
     return dict(clock=q,land=v,cut=cut,w=path[indices,0].copy(),long=hs,
-                seen=critical(path[:WARM-t+1,0])),order
+                seen=critical(path[:WARM-t+1,0]),seenH=critical(path[:,0])),order

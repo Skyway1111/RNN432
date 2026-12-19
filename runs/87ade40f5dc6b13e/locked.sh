@@ -11,6 +11,6 @@ id=$1
 shift
 begin=$(date +%s%N)
 rc=0
-flock -n "$RNN432_DB.gpu" "$SCIENCE" -u "$d/train.py" "$@" 2>&1 | tee "$d/.cache/$id.log" || rc=$?
+flock -n "$RNN432_DB.gpu" "$SCIENCE" -u "$d/${DRIVER:-train}.py" "$@" 2>&1 | tee "$d/.cache/$id.log" || rc=$?
 printf '%s %s %s\n' "$id" "$((($(date +%s%N)-begin)/1000000))" "$rc" | tee -a "$d/.cache/locks.ms"
 exit "$rc"

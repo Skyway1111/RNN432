@@ -54,16 +54,16 @@ def checks():
     print("Gate expectation, face masses, simplex moments, change of basis and constant logits passed")
 
 
-def run(ws, n, mode="mean"):
-    return np.array([race.solve(w, n, mode) for w in ws])
+def run(ws, n, mode="mean", method=race):
+    return np.array([method.solve(w, n, mode) for w in ws])
 
 
-def report(ws, p, bases, controls=False):
+def report(ws, p, bases, controls=False, method=race):
     print(f"models {len(ws)}  mean {p.mean():.6f}  range {p.min():.5f}-{p.max():.5f}")
     print(" n   mean ops    rmse     bias   ratio   first base   centered R2" +
           ("   frozen   secant   lattice   lattice ops" if controls else ""))
     for n in range(1, 9):
-        out = run(ws, n)
+        out = run(ws, n, method=method)
         s = bench.score(p, out)
         d = len(p)//bases
         first = bench.score(p[:d], out[:d])["mse_ratio"]
@@ -72,26 +72,26 @@ def report(ws, p, bases, controls=False):
         row = f"{n:2d} {s['ops']:10.0f} {s['rmse']:.6f} {s['bias']:+.6f} {s['mse_ratio']:6.3f} {first:10.3f} {r2:13.3f}"
         if controls:
             for mode in ("frozen", "secant"):
-                row += f" {bench.score(p, run(ws, n, mode))['mse_ratio']:8.3f}"
+                row += f" {bench.score(p, run(ws, n, mode, method))['mse_ratio']:8.3f}"
             lat = bench.score(p, np.array([lattice.estimate(w, s["ops"]) for w in ws]))
             row += f" {lat['mse_ratio']:8.3f} {lat['ops']:12.0f}"
         print(row, flush=True)
 
 
-def allocation(ws, p):
+def allocation(ws, p, method=race):
     print("Reassign positions in the design only. 12 permutations, MSE ratios, mean and range")
     for n in (1, 2, 4, 8):
-        f = race.faces(n)
+        f = method.faces(n)
         scores = []
         for seed in range(12):
             order = np.random.default_rng(seed).permutation(10)
             alt = f._replace(x=f.x[:, np.argsort(order)], pair=order[f.pair], other=order[f.other])
-            out = [(a.mean(0) @ alt.mass, ops) for w in ws for a, ops in [race.predict(w, alt)]]
+            out = [(a.mean(0) @ alt.mass, ops) for w in ws for a, ops in [method.predict(w, alt)]]
             scores.append(bench.score(p, np.array(out))["mse_ratio"])
         print(n, np.round([np.mean(scores), min(scores), max(scores)], 3), flush=True)
 
 
-def interventions():
+def interventions(method=race):
     table = np.load(DATA.parent / "results/experiments/weight_whatif.npy")
     w = load("example")
     ws = []
@@ -104,19 +104,19 @@ def interventions():
     target = table[:, 2:4]
     drop = 0.9533 - target[16:272]
     for n in (1, 2, 4, 8):
-        out = run(ws, n)
+        out = run(ws, n, method=method)
         s = bench.score(target.ravel(), out)
-        pred = race.solve(w, n)[0] - out[:, 0].reshape(432, 2)[16:272]
+        pred = method.solve(w, n)[0] - out[:, 0].reshape(432, 2)[16:272]
         rank = spearmanr(drop.mean(1), pred.mean(1)).statistic
         top = [set(a.mean(1).argsort()[-30:]) for a in (pred, drop)]
         print(n, f"{s['rmse']:.5f} {s['mse_ratio']:.3f} {np.mean((drop-pred)**2)**.5:.5f} {rank:.3f}", len(top[0] & top[1]))
 
 
-def timing(ws):
+def timing(ws, estimator=race):
     print("Median wall time across three warm CPU runs, one model per call, ms per model")
     for n in (1, 8):
-        budget = run(ws, n)[:, 1].mean()
-        for method, cost in ((race, race.LEVEL_OPS * n), (sampling, budget)):
+        budget = run(ws, n, method=estimator)[:, 1].mean()
+        for method, cost in ((estimator, estimator.LEVEL_OPS * n), (sampling, budget)):
             method.estimate(ws[0], cost)
             times = []
             for _ in range(3):

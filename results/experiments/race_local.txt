@@ -1,0 +1,70 @@
+Conditional derivative, bounds, change of basis and constant logits passed
+models 192  mean 0.859001  range 0.65427-0.94491
+ n   mean ops    rmse     bias   ratio   first base   centered R2   frozen   secant   lattice   lattice ops
+ 1     849237 0.013480 +0.004814  0.457      0.386         0.801   16.819    0.417    0.597       810000
+ 2    1649408 0.010596 +0.000887  0.550      0.373         0.851   32.775    0.500    0.742      1620000
+ 3    2386876 0.009528 +0.004146  0.643      0.232         0.923   38.594    0.576    0.589      2160000
+ 4    3155736 0.007589 -0.000756  0.540      0.261         0.942   53.335    0.528    0.589      2160000
+ 5    3909312 0.006469 +0.000826  0.486      0.183         0.959   61.247    0.472    0.589      2160000
+ 6    4665316 0.006251 +0.000455  0.541      0.286         0.960   74.843    0.533    0.467      4320000
+ 7    5432054 0.005903 +0.000095  0.562      0.311         0.965   90.515    0.552    0.467      4320000
+ 8    6190891 0.005590 +0.000789  0.575      0.330         0.967  101.737    0.543    0.467      4320000
+Fresh 288, n, mean ops, RMSE, bias, ratio, pointwise 95% interval, per base ratios
+1 853772 0.015063 +0.005995 0.559 [0.452 0.676] [0.407 0.756 0.942 0.198 0.253 0.396]
+2 1658839 0.010830 +0.001645 0.561 [0.456 0.694] [0.404 0.653 0.905 0.434 0.208 0.495]
+3 2400350 0.010545 +0.004568 0.771 [0.62  0.939] [0.32  0.737 1.255 0.152 0.188 1.259]
+4 3173687 0.007183 -0.000416 0.473 [0.389 0.562] [0.308 0.415 0.803 0.366 0.163 0.551]
+5 3931608 0.006522 +0.000935 0.483 [0.4   0.574] [0.266 0.527 0.608 0.418 0.287 0.624]
+6 4693429 0.006279 +0.000192 0.534 [0.435 0.643] [0.5   0.359 0.755 0.453 0.446 0.647]
+7 5464467 0.005963 +0.000016 0.561 [0.46  0.668] [0.451 0.427 0.829 0.443 0.289 0.757]
+8 6229155 0.005408 +0.000831 0.526 [0.425 0.64 ] [0.356 0.518 0.575 0.404 0.243 0.871]
+Transfer 0 6 [0.179 0.087 0.284 0.585 0.532 0.636 0.977 0.478]
+Clean n=8 [0.95052021 0.91472342 0.87195866 0.94510607 0.93257125 0.89032831]
+Transfer 0.001 48 [0.282 0.323 0.52  0.416 0.396 0.412 0.603 0.366]
+Transfer 0.002 96 [0.489 0.524 0.981 0.681 0.6   0.542 0.755 0.932]
+Transfer 0.003 48 [0.877 0.954 1.096 0.623 0.573 0.596 0.748 0.79 ]
+Transfer 0.004 96 [1.035 0.882 1.566 1.005 1.064 1.015 1.302 1.577]
+Transfer early 120 [0.495 0.42  0.914 0.644 0.731 0.855 1.043 0.83 ]
+Transfer example 256 [0.501 0.461 0.392 0.359 0.307 0.447 0.44  0.365]
+n=1 max change on doubling resolution, first copy per base 0.000039
+mode       conditional RMSE  projection RMSE   context RMSE   total RMSE
+frozen           0.255092        0.082638        0.013240        0.081347
+secant           0.057240        0.004191        0.013240        0.013333
+mean             0.056968        0.004448        0.013240        0.013480
+signed biases by base example s0 s1 s2 s3 s4
+projection [-0.00041  0.00036  0.0039   0.00161 -0.00036  0.00231]
+context [ 0.00429  0.01032  0.00614 -0.00326  0.00888 -0.00489]
+total [ 0.00388  0.01069  0.01004 -0.00165  0.00851 -0.00258]
+n=8 max change on doubling resolution, first copy per base 0.000055
+mode       conditional RMSE  projection RMSE   context RMSE   total RMSE
+frozen           0.244216        0.073015        0.007008        0.074102
+secant           0.057818        0.004511        0.007008        0.005638
+mean             0.057884        0.004786        0.007008        0.005590
+signed biases by base example s0 s1 s2 s3 s4
+projection [ 0.00071 -0.00105  0.00899 -0.00174  0.00032  0.00171]
+context [-5.900e-04  6.700e-03 -1.119e-02 -1.050e-03  4.000e-05  1.880e-03]
+total [ 0.00012  0.00565 -0.0022  -0.00279  0.00036  0.00359]
+1 clean pair R2 for lower and upper tie [-15.801  -1.834]
+1 noisy pair R2 for lower and upper tie [-4.272  0.085]
+4 clean pair R2 for lower and upper tie [-2.534  0.219]
+4 noisy pair R2 for lower and upper tie [0.035 0.774]
+8 clean pair R2 for lower and upper tie [-0.462  0.669]
+8 noisy pair R2 for lower and upper tie [0.636 0.9  ]
+Every weight ±0.02, accuracy RMSE, MSE ratio, Wh change RMSE, Wh damage rank correlation, top 30 hits
+1 0.00583 0.176 0.00736 0.966 28
+2 0.00527 0.276 0.00544 0.968 27
+4 0.00431 0.346 0.00359 0.979 28
+8 0.00313 0.356 0.00279 0.990 30
+Reassign positions in the design only. 12 permutations, MSE ratios, mean and range
+1 [0.872 0.499 1.566]
+2 [1.048 0.532 1.857]
+4 [1.81  0.648 2.473]
+8 [2.944 1.771 4.174]
+Median wall time across three warm CPU runs, one model per call, ms per model
+1 az.estimators.race_local 0.879
+1 az.estimators.sampling 0.347
+8 az.estimators.race_local 2.469
+8 az.estimators.sampling 1.075
+Context rule, projection, MSE ratios by n
+original az.estimators.race_local [0.616 0.908 1.212 1.019 1.096 1.13  0.978 1.204]
+local az.estimators.race [0.473 0.966 0.75  1.786 1.709 2.093 2.4   2.267]

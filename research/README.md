@@ -17,7 +17,7 @@
 ### Angles
 | Doc | Status | Summary |
 |---|---|---|
-| [race](angles/race.md) | active | Propagating the response to opening a tie beats sampling at all eight budgets on ARC’s example and six on the suite. Bias limits refinement. |
+| [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |
 | [tie](angles/tie.md) | parked | Exact ReLU intervals with lattice-based outer integration. The family lattice wins all eleven comparisons. |
 

@@ -53,9 +53,9 @@ def populations(ws):
     return np.stack([acc[:, :, a, b], acc[:, :, b, a]], 1)
 
 
-def pairs(ws, observed, n):
-    f = race.faces(n)
-    prob = np.stack([race.predict(w, f)[0] for w in ws]).reshape(-1, 2, 2, 45, n)
+def pairs(ws, observed, n, method):
+    f = method.faces(n)
+    prob = np.stack([method.predict(w, f)[0] for w in ws]).reshape(-1, 2, 2, 45, n)
     weight = f.mass.reshape(2, 45, n)
     pred = (prob * weight).sum(-1) / weight.sum(-1)
     err = ((pred - observed)**2).mean((1, 3))
@@ -64,18 +64,18 @@ def pairs(ws, observed, n):
         print(n, name, "pair R2 for lower and upper tie", np.round(1 - err[group].mean(0)/var[group].mean(0), 3))
 
 
-if __name__ == "__main__":
+def diagnose(method):
     _, ws = bench.suite(0.002, 32)
     p = bench.truth(0.002, 32)
     for n in (1, 8):
-        f = race.faces(n)
+        f = method.faces(n)
         ref = reference(ws, f, 256)
         exact = ref.mean(1) @ f.mass
         check = reference(ws[::32], f, 512).mean(1) @ f.mass
         print(f"n={n} max change on doubling resolution, first copy per base {abs(check-exact[::32]).max():.6f}")
         print("mode       conditional RMSE  projection RMSE   context RMSE   total RMSE")
         for mode in ("frozen", "secant", "mean"):
-            pred = np.stack([race.predict(w, f, mode)[0] for w in ws])
+            pred = np.stack([method.predict(w, f, mode)[0] for w in ws])
             est = pred.mean(1) @ f.mass
             conditional = ((ref-pred)**2).mean((0, 1)) @ f.mass
             terms = np.stack([est-exact, exact-p, est-p])
@@ -87,4 +87,8 @@ if __name__ == "__main__":
     all_ws = [load(name) for name in NAMES] + ws
     observed = populations(all_ws)
     for n in (1, 4, 8):
-        pairs(all_ws, observed, n)
+        pairs(all_ws, observed, n, method)
+
+
+if __name__ == "__main__":
+    diagnose(race)

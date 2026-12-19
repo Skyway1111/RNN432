@@ -3,10 +3,11 @@
 See research/angles/race.md. No untied inputs are run through the network.
 """
 from functools import cache
+from itertools import pairwise
 from typing import NamedTuple
 
 import numpy as np
-from scipy.special import betaincinv, ndtri
+from scipy.special import betaincinv, ndtri, roots_legendre
 
 from az.model import SAMPLE_OPS
 from az.ops import FN
@@ -30,10 +31,13 @@ def twice(x):
 
 
 @cache
-def faces(n):
+def faces(n, local=False, *, local_response=None):
     if not 1 <= n <= 8:
         raise ValueError("Expected 1 to 8 contexts per pair")
     side, j, k = np.indices((2, 45, n)).reshape(3, -1)
+    if local:
+        # Pair both excess nodes first, then the two halves of the T rule.
+        k = np.array([0, 4, 2, 6, 1, 5, 3, 7])[k]
     a, b = np.triu_indices(10, 1)
     pair = np.array([a[j], b[j]])
     a, b = pair
@@ -46,10 +50,17 @@ def faces(n):
     code = twice(group) ^ k
     places = np.take_along_axis(free, slot[:, None] ^ np.arange(8), axis=1)
 
-    # Split T at zero. Above it match three moments in conditional probability coordinates.
-    f = 56 / 1024  # at most two positive inputs
-    u = np.r_[f / 2, f + (1 - f) * (0.5 + np.arange(-1, 2) / np.sqrt(8))]
-    mass = np.where(code % 4 == 0, f, (1 - f) / 3) * (2 - side)
+    if local:
+        r, weights = roots_legendre(4)
+        v = (1 + r) / 2
+        u = v**1.5
+        weights *= np.sqrt(v)
+    else:
+        # Split T at zero. Above it match three moments in conditional probability coordinates.
+        f = 56 / 1024  # at most two positive inputs
+        u = np.r_[f / 2, f + (1 - f) * (0.5 + np.arange(-1, 2) / np.sqrt(8))]
+        weights = np.r_[f, np.repeat((1 - f) / 3, 3)]
+    mass = weights[code % 4] * (2 - side)
     mass /= mass.sum()
     # 16 distinct (side, T, excess) combinations regardless of budget.
     upper, h = np.indices((2, 8)).reshape(2, -1)
@@ -68,12 +79,34 @@ def faces(n):
     x[row, places[:, 0]] = -ndtri(np.where(upper, tail, maximum))[idx]
     x[row[:, None], places[:, 1:]] = low[code % 4, corner]
 
-    # Four-point Gauss-Laguerre for E[X(D)-X(0)], D exponential. Only scalar inverse CDFs.
-    r, w = np.polynomial.laguerre.laggauss(4)
     p = np.stack([maximum, second], axis=1)
-    decay = np.exp(-np.outer([SHORT, LONG], [2, 1])[:, :, None] * r)
-    delta = ndtri(p)[:, None] - ndtri(p[:, None, :, None] * decay) @ w
+    if local_response is None:
+        local_response = local
+    if local_response:
+        delta = increments(p)
+    else:
+        # Four-point Gauss-Laguerre for E[X(D)-X(0)], D exponential. Only scalar inverse CDFs.
+        r, w = np.polynomial.laguerre.laggauss(4)
+        decay = np.exp(-np.outer([SHORT, LONG], [2, 1])[:, :, None] * r)
+        delta = ndtri(p)[:, None] - ndtri(p[:, None, :, None] * decay) @ w
     return Faces(x, pair, places[:, 0], side.astype(bool), mass, delta[idx])
+
+
+EDGES = (0., 0.04, 0.15, 0.5)
+
+
+def increments(p):
+    """Average each moving input's derivative under the gap density within each interval."""
+    r, w = roots_legendre(4)
+    delta = []
+    for a, b in pairwise(EDGES):
+        t = a + (b - a) * (1 + r) / 2
+        weight = w * np.exp(-3 * t)
+        speed = np.array([2., 1.])[:, None]
+        tail = p[:, :, None] * np.exp(-speed * t)
+        slope = speed * tail * np.sqrt(2 * np.pi) * np.exp(0.5 * ndtri(tail)**2)
+        delta.append((b - a) * (slope @ weight) / weight.sum())
+    return np.stack(delta, axis=1)
 
 
 def rectify(z, g, mode):
@@ -127,8 +160,7 @@ def interval(m, change, duration, limit, q):
     return mass
 
 
-def predict(w, f, mode="mean"):
-    """Return conditional correctness for each face and both labels, plus total work."""
+def anchor(w, f):
     pre = []
     h = np.zeros((len(f.x), 16))
     for v in f.x.T:
@@ -137,7 +169,13 @@ def predict(w, f, mode="mean"):
         h = np.maximum(0, z)
     pre = np.stack(pre)
     logits = h @ w.Wo.T
-    ops = 24000 + (SAMPLE_OPS + 160) * len(h)
+    return pre, logits
+
+
+def predict(w, f, mode="mean"):
+    """Return conditional correctness for each face and both labels, plus total work."""
+    pre, logits = anchor(w, f)
+    ops = 24000 + (SAMPLE_OPS + 160) * len(f.x)
     acc = np.ones_like(f.pair, dtype=float)
     # A label already winning as its gap opens is presumed safe from there on.
     s, ids = np.nonzero(f.pair != logits.argmax(1))

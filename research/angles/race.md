@@ -1,10 +1,10 @@
 # Competing gaps
 
-> Propagating the response to opening a tie beats sampling at all eight budgets on ARC’s example and six on the suite. Bias limits refinement.
+> Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost.
 
 **Status:** active
 
-[Estimator](../../az/estimators/race.py) · [Scores](../../benchmarks.md) · [Checks](../../experiments/race_check.py) · [Output](../../results/experiments/race_check.txt)
+[Local estimator](../../az/estimators/race_local.py) · [Shared code and two-scale estimator](../../az/estimators/race.py) · [Scores](../../benchmarks.md) · [Checks](../../experiments/race_check.py) · [Output](../../results/experiments/race_check.txt)
 
 ## What should an interpreter predict?
 
@@ -25,7 +25,43 @@ Write M, S, T for the top three original values and G, H for the transformed gap
 - At D = 0 the transformed offsets of M and S above T are (E,0) or (E,E). Opening either tie adds (2D,D).
   Both orientations share the same state at zero. Only two input slots move. Each orientation has probability 1/2.
 
-## Deducing the response
+## Local projection
+
+[Checks](../../experiments/race_local.py) · [Output](../../results/experiments/race_local.txt)
+
+The local version represents each moving signal by its initial value and the mean derivative over
+successive gap intervals with endpoints 0, 0.04, 0.15 and 0.5. Weight derivatives by the true density
+exp(−3D), normalized on each interval. For the two inputs, if the normal survival probability is
+p exp(−sD) with s = 1 or 2, the derivative is s times that probability divided by the normal density.
+Four-point Gauss–Legendre integration gives each interval’s average input derivative.
+
+For a gate with linear preactivation from z to y, crossing zero at fraction u of an interval of width L,
+the fraction of probability before the crossing is F = (1−exp(−3Lu))/(1−exp(−3L)). The active share is
+F for a closing gate or 1−F for an opening gate. Integrating the slope gives the projected endpoint
+ReLU(y) − |y−z|(F−u). With no crossing use ReLU(y). These are coefficients of an approximation,
+so a closing gate can have a negative projected endpoint. The next interval reanchors the gate at
+ReLU of its carried preactivation. At readout join consecutive projected margins and integrate their
+winning interval. Assume a winning label at a knot stays ahead, and a loser at 0.5 never recovers.
+
+Local contexts use four Gauss nodes v on [0,1], mapped to CDF(A) = v^(3/2) with weights proportional
+to √v times the Gauss weight. This resolves low T more finely. Visit the eight contexts in bit-reversed
+order, pairing the two excess magnitudes first. The intervals, map and ordering are heuristic, selected
+using the same development copies as the two-scale rule. The 288-copy replication uses new noise seeds
+127000–127005 after those choices were fixed.
+
+At n = 8 on the benchmark the projection and context RMSEs are 0.00479 and 0.00701. They still cancel
+on s1 (+0.00899 and −0.01119 bias). Swapping only the projection or only the context rule into the
+two-scale estimator gives MSE ratios 1.204 and 2.267, against 0.575 together. Reassigning positions
+12 ways gives 1.77–4.17. The secant control drops the gate correction, keeping the same input increments
+and interval probabilities. It has lower MSE ratios at every budget. Freezing the gate pattern at the tie
+instead loses by factors of 17–102. This supports the need to track gate switches. It leaves the benefit
+of integrating the local derivative at every gate unproven.
+
+Charge 36,000 setup ops and 3,040 per tie. Each active interval costs 410 for indexing, margins and
+readout plus 64 per active step, 256 per recurrent multiply after the first moving slot and 20 per crossing.
+Secant and frozen use 32 per step without crossing costs. Budget selects n at 900,000 ops per level.
+
+## Two-scale projection
 
 Compute each preactivation z at the tie. For an exponential D with mean τ write U = D/τ. Approximate
 each neuron's preactivation by z + gU, preserving its value at the tie and its projected mean.
@@ -44,11 +80,11 @@ extending that line to infinity. Intersect the nine half-lines where the correct
 and skip the remaining calculation. This assumption can fail on reversals. No ordinary inputs are classified
 to estimate a hit rate. The only full trajectories computed by the mean method are ties of probability zero.
 
-## Approximating the background
+## Shared background approximation
 
 Use all 45 unordered pairs on each tie type. Each receives n of eight contexts.
 
-- A = Φ(T) has law Beta(8,3). Split its CDF at T = 0, with mass 56/1024 below. Use the conditional median
+- A = Φ(T) has law Beta(8,3). The two-scale version splits its CDF at T = 0, with mass 56/1024 below. Use the conditional median
   below and three equally weighted nodes 1/2 and 1/2 ± 1/√8 in conditional probability above.
   Use two Gauss nodes for exp(−rate × E). This gives eight combinations.
 - Below T the seven conditional CDF values are uniform. Their eight ordered spacings are uniform on a simplex.
@@ -66,7 +102,7 @@ on 48 development copies (noise seeds 5000–5005), including comparisons to oth
 is a numerical approximation. [ARC excludes QMC](https://www.alignment.org/blog/on-cumulative-squared-error-for-mechanistic-estimators/).
 The mechanistic claim rests on deriving each conditional probability by projecting every recurrent gate.
 
-## Replication on the challenge model
+## Two-scale replication on the challenge model
 
 [Independent test](../../experiments/race_example.py) · [Output](../../results/experiments/race_example.txt)
 
@@ -74,7 +110,7 @@ After freezing the method, perturb ARC’s example 256 more times at σ = 0.002,
 per copy. The MSE ratio ranges from 0.339 to 0.488. Every pointwise 95% bootstrap interval is below 1.
 The secant control has lower ratios at three settings and the family lattice at two.
 
-## What the controls establish
+## Two-scale controls
 
 [Conditional tests](../../experiments/race_response.py) · [Output](../../results/experiments/race_response.txt)
 
@@ -93,7 +129,7 @@ The secant control has lower ratios at three settings and the family lattice at 
   n = 8 predicts accuracy with 0.00183 RMSE. Ranking the 256 recurrent links by mean damage over both signs
   gives Spearman 0.995 and all 30 top links. Each edit was evaluated from its own weights.
 
-## Accounting
+## Two-scale accounting
 
 Charge 24,000 setup ops even when cached, 2,880 per tie plus 160 for layout and reduction.
 Per projected response charge 70 for indexing, 256 per recurrent multiply after the first moving input,

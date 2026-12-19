@@ -11,15 +11,14 @@ tells it to a first-year student with figures computed live from those weights.
 ## Where it stands
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-[Competing gaps](research/angles/race.md) predicts how far apart two contenders must move before the
-circuit picks the right one. On noisy copies of ARC’s example it beats random sampling at all eight
-tested budgets, including a [256-copy replication](results/experiments/race_example.txt).
-Averaged across all six networks it wins at the first six. The first two also transfer to earlier
-checkpoints and twice the weight noise.
+[Competing gaps](research/angles/race.md) predicts how far apart two contenders must move before
+the circuit picks the right one. The local version beats random sampling at all eight tested budgets
+averaged over six networks, both on the 192-model benchmark and on 288 fresh perturbations.
+It also identifies the 30 most damaging recurrent weights on ARC’s example.
 
-This is a candidate for the low-compute regime. Some of the accuracy comes from cancellation between
-two approximation errors, and a simpler control predicts individual switches better. The
-[benchmarks](benchmarks.md) include the failures, controls and a separate rare-event challenge.
+This is a candidate for the low-compute regime. A simpler interpolation has a lower error ratio,
+the design depends on position assignments, and at twice the weight noise seven of eight settings lose.
+The [benchmarks](benchmarks.md) cover both versions, their controls and the separate rare-event challenge.
 
 ## What is here
 - `web/` is the site. It opens from disk with no build step: `web/index.html` is the story, `web/explorer/` a 3-D

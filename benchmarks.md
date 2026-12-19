@@ -6,7 +6,39 @@ Mean squared error divided by random sampling’s MSE at equal mean arithmetic c
 The benchmark uses 32 independent copies of each of six networks, adding Gaussian noise of σ = 0.002
 to every weight. Each reference accuracy uses 2²⁴ float64 inputs.
 
-### Competing gaps
+### Competing gaps with local projection
+
+[Derivation](research/angles/race.md) · [Benchmark](results/bench/race_local_sigma0.002.json) · [Replication and controls](results/experiments/race_local.txt)
+
+The local version estimates the average slope of each gate in three successive gap intervals.
+All eight mean ratios and their pointwise 95% bootstrap intervals fall below 1 on both suites.
+The replication has 48 fresh copies of each base, with 2²¹ reference inputs per copy.
+Each row uses the mean charged cost on its own suite. The secant column is the benchmark control
+with the gate correction removed. It still updates the active gates and integrates the winning interval.
+
+| n | Million ops | RMSE | Sampling RMSE | MSE ratio | Fresh ratio | Fresh 95% interval | Secant ratio |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.85 | 0.01348 | 0.01994 | 0.457 | 0.559 | 0.45–0.68 | 0.417 |
+| 2 | 1.65 | 0.01060 | 0.01429 | 0.550 | 0.561 | 0.46–0.69 | 0.500 |
+| 3 | 2.39 | 0.00953 | 0.01188 | 0.643 | 0.771 | 0.62–0.94 | 0.576 |
+| 4 | 3.16 | 0.00759 | 0.01033 | 0.540 | 0.473 | 0.39–0.56 | 0.528 |
+| 5 | 3.91 | 0.00647 | 0.00928 | 0.486 | 0.483 | 0.40–0.57 | 0.472 |
+| 6 | 4.67 | 0.00625 | 0.00850 | 0.541 | 0.534 | 0.44–0.64 | 0.533 |
+| 7 | 5.43 | 0.00590 | 0.00787 | 0.562 | 0.561 | 0.46–0.67 | 0.552 |
+| 8 | 6.19 | 0.00559 | 0.00737 | 0.575 | 0.526 | 0.43–0.64 | 0.543 |
+
+Individual networks can lose. On the replication s1 and s4 exceed 1 at n = 3. On earlier checkpoints
+the mean ratio exceeds 1 at n = 7. At σ = 0.004 only n = 2 wins. The family lattice beats the local
+ratio at n = 3 and 6–8. At n = 8 warm CPU time was 2.47 ms per model vs 1.08 ms for sampling.
+On the example's 864 single-weight edits at ±0.02 the accuracy RMSE is 0.00313 and the 30 recurrent
+links with the largest mean damage are all identified at n = 8.
+
+```sh
+python -m az.bench race_local --budgets 9e5,1.8e6,2.7e6,3.6e6,4.5e6,5.4e6,6.3e6,7.2e6
+python -m experiments.race_local
+```
+
+### Competing gaps with two scales
 
 [Estimator and assumptions](research/angles/race.md) · [Scores by base](results/bench/race_sigma0.002.json) · [Controls and transfer](results/experiments/race_check.txt)
 

@@ -42,7 +42,7 @@ lost by fixing the sign at X10=0. B can still mix inputs through |R h9|.
 
 Response forecasts
 
-Use D for half of plus minus minus, Z for normalized T alignment under the
+Let D=(value at + minus value at −)/2 and Z be T alignment under the
 Gaussian law. The anchored estimate subtracts the logits with X9 set to
 zero, a population-null control because T integrates out over that input.
 Raw, choice and accuracy summaries are separate. The frozen local gradient
@@ -92,3 +92,61 @@ hashes precede interventions. Paired start resampling includes independent
 evaluation panels and continuation randomness. Shared integration grids
 are conditioned on. Intervals are pointwise and descriptive across many
 contrasts. The two streams from a start are one resampling unit.
+
+Controls and interpretation
+
+S projects the auxiliary gradient onto the ordinary CE gradient using P
+at the fork. Q contains the complement. In a shared state the total
+gradient norms at Q+ and Q− are identical in this metric. Adam can still
+give different step lengths. In the stronger four-branch control P comes
+from ordinary training after the current update. The projection excludes
+the current CE gradient and momentum-plus-decay direction. Rescale each
+surviving edit to the smallest of the four lengths. Relative to that
+model's ordinary gradient and step with the same P, squared norms rise
+by q and (.1 eta/(1−.9^(age+1)))² q. These increments match even after
+histories diverge. Different states can have different unedited norms.
+
+For the feedback intervention use g_N plus a displacement term and the
+untreated model's current auxiliary gradient at either sign. All models
+receive the identical schedule of forces. Competing displacement terms
+are zero, H d, diag(H) d and S H S d for a diagonal matrix S of independent
+random signs. Both moments continue updating. This is a causal test in
+an imposed learning rule. The live CE experiments test its transfer.
+
+An ordered flip is the ordered pair (choice at +, choice at −) with two
+different elements. A true positive requires both identities. For the
+wrong subset both must differ from Y. F1 = 2 hits / (predicted + actual).
+Conditional assignment gives the two possible answers in advance and
+scores their orientation by signed logit contrast, half credit for zero.
+Unseen rows use W at the fork. Matched rows use the ordinary endpoint.
+Midpoint rows use the privileged true midpoint of treated logits.
+The ordinary-trajectory forecasts have no treated winners as inputs.
+
+Only response shifts are projected onto simpler score families. Fit by
+least squares to half the predicted change of the centered logits. One
+uses x+ and x−. Pair adds minima of the four sign combinations, clipped
+competition and half-value minima. For positive x_i define
+q_ij=clip(5(x_j+ / x_i − .9),0,1), otherwise zero. Cap adds
+x_i+ q_ij min(1,sum_{k!=i,j} q_ik). Counts are 20,380,470 per output.
+Every pair feature has zero third difference. Cap has no such constraint.
+All share the entire unchanged native score. These controls test simpler
+responses and give no bound on an optimal pair classifier.
+
+On a cube flip i,j,9 between independent Gaussian draws. Let P3 f be
+chi times the mean of chi f, chi the product of the three signs. Replacing
+Dlogit by (1−P3)Dlogit preserves every local lower term. Compare actual
+paired choices at the true midpoint. The new component is P3 of the
+response obtained by removing P3 in each terminal predrive before ReLU.
+Relay is the remainder. Negative reverses the sign. Forecast supplies
+P3 of the matched smooth prediction. P7 = (1−8P3) f holds out a corner:
+its signed sum uses only the other seven. Gate7 completes predrives before
+ReLU. Raw variants hold out both logits without the midpoint. This is a
+conditional reconstruction, distinct from either iid prediction or a
+global ANOVA. Baseline conflicts select rows where P7 already changes N.
+
+For two continuations from the same state, D1 and D2 are independent
+conditional on the fork, shared panel and, when used, the sign sequence.
+E[D1·D2] measures squared repeatable mean, including systematic effects
+that vary with the fork. Divide by mean squared response. For an indicator
+vector of ordered changes this is exactly F1 between continuations.
+Alignment, centered logits and ordered flips need not be equally stable.

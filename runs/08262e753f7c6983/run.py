@@ -65,13 +65,20 @@ def train_one(seed):
     return seed, digest(weights), process_time()-t, resource.getrusage(0).ru_maxrss
 
 
+def project_job(args):
+    from controls import project
+    return project(*args)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=("pilot", "predict", "train", "score", "check", "report", "all"),
+    parser.add_argument("phase", choices=("pilot", "predict", "controls", "train", "repeat", "score", "check", "report", "all"),
                         nargs="?", default="all")
     parser.add_argument("--count", type=int, default=44)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--stop", type=int)
+    parser.add_argument("--repeats", type=int, default=12)
+    parser.add_argument("--horizon", type=int, choices=(2048,4096), default=4096)
     args = parser.parse_args()
     phase = args.phase
     count = args.count
@@ -92,12 +99,23 @@ def main():
         pred = {k: v for rows in parallel(batch_forecast, jobs) for k, v in rows.items()}
         print("forecast", seeds, "Sobol", SOBOL, "sha256", digest(pred), flush=True)
         save(CACHE/"forecast.npz", pred)
+    if phase in ("controls", "all"):
+        jobs = [(4,seeds),(10,seeds),(3,seeds)]
+        rows = {k: v for z in parallel(project_job, jobs) for k,v in z.items()}
+        print("H/A projected controls", seeds, "sha256", digest(rows), flush=True)
+        save(CACHE/"controls.npz", rows)
     if phase in ("train", "all"):
         pred = load(CACHE/"forecast.npz")
         assert all(len(v) == count for v in pred.values())
         print("frozen", digest(pred), flush=True)
         for result in parallel(train_one, seeds[args.start:args.stop]):
             print("seed weight digest CPU_s peak_KiB", *result, flush=True)
+    if phase in ("repeat", "all"):
+        from controls import replay
+        jobs = [(s,args.horizon) for s in seeds[:args.repeats]]
+        repeats = stack(list(parallel(replay,jobs)))
+        print("Repeat batches", args.repeats, args.horizon, digest(repeats), flush=True)
+        save(CACHE/"repeat.npz", repeats)
     if phase in ("score", "all"):
         pred = load(CACHE/"forecast.npz")
         paths = stack([load(CACHE/f"{seed}.npz") for seed in seeds])
@@ -113,7 +131,13 @@ def main():
         audit(CACHE)
     if phase in ("report", "all"):
         from report import report
+        from controls import alternative, projected
         report(CACHE)
+        projected(CACHE)
+        alternative(CACHE)
+        from degree import degree
+        degree(CACHE)
+        degree(CACHE, MAIN+10)
 
 
 if __name__ == "__main__":

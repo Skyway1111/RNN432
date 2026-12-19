@@ -184,3 +184,34 @@ of mass. Integrate its Gaussian angle by arctangent. Intersect two partitions
 to distinguish a reversal of strict opinion from the creation or resolution
 of a tie under either fixed index convention. Independent support checks
 look only at scores on gate knots and asymptotic slopes.
+
+Why a positive readout can be brief
+
+At the first post-hold D>0 keep the hidden parameters and E fixed to
+compute G(D)=E[e u]. Solve G(D*)=0 on [−8,8]. Its derivative at the
+solution is H=E[u²σ′(z)] (measured by a centered ±1e−5 polar difference).
+Write r=2η/(√(vD/(1−.999ᵗ))+ε). Holding the current denominator fixed and
+linearizing in (D,mD), with β the first-moment decay and γ weight decay,
+
+    m⁺=βm+(1−β)H(D−D*),    D⁺=γD−r m⁺.
+
+The trace is γ+β−(1−β)rH and the determinant γβ. For conjugate eigenvalues
+the angle is arccos(trace/(2√(γβ))). Predict the peak spacing by 2π/angle,
+clipping cosine to [−1,1] and period to [2,33]. This local approximation
+ignores drift of all the other weights and changes in vD. Alternatives
+evaluate curvature at the observed D, at D=0, or use E[u²]/4 as an upper
+bound. Two one-coordinate simulations use G at each new D. The adaptive
+one also uses the corresponding expected batch-gradient square at that D.
+
+Change only β on D (or E,L shams) to .8 or .95 for 64 steps. The matched
+arms scale r by .5 or 2 to preserve (1−β)r, with common weight decay.
+Doubling or halving just r is another control. Multiplying initial vD by
+.25 or 4 changes that initial gain approximately as much, but vD can
+rebuild under later gradients. Erase mD once in one arm. Another holds
+all non-D weights and moments fixed through 64 updates. In all cases
+resume standard AdamW from the state reached. The first moment bias
+correction rounds to 1 at these ages. Record the distance between the
+first two local D maxima through lag 31, using positive incoming and
+negative outgoing differences and allowing the initial peak. Use 33
+for fewer than two. This period is a local optimizer property, distinct
+from the later time at which both strict answers persist.

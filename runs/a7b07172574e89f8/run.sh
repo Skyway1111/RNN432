@@ -24,10 +24,13 @@ if [[ ${1:-verify} == generate ]]; then
         "$SCIENCE" brackets.py "$task" 0 9999
         "$SCIENCE" brackets.py "$task" join 0
     done
+    "$SCIENCE" ring.py forecast
+    "$SCIENCE" ring.py run
     for task in late complement; do
         "$SCIENCE" late.py "$task" 0 9999
         "$SCIENCE" late.py "$task" join 0
     done
 fi
+"$SCIENCE" ring.py verify
 "$SCIENCE" replay.py
 "$SCIENCE" report.py

@@ -12,6 +12,7 @@ import intervention
 import pressure
 import endpoint
 import persistence
+import ring
 from metrics import CHECKS,SCORE,CHANGE,bound,NB
 
 def first_test(dat):
@@ -55,6 +56,8 @@ def report():
     pressure.pressure_report(s,v,data['pressure'],data['release'])
     endpoint.endpoints(s,v)
     endpoint.persistence(s,v,u,data['late'],data['complement'])
+    if 'ring' in data:
+        ring.report(data['ringpred'],data['ring'],np.column_stack([s['seed'],s['p']]))
     if 'bracket' in data:
         persistence.longer(s,v,data['bracketpred'],data['bracket'])
     print('\nRegistered numerical checks repeated for audit. Nested cutoffs are not independent tests.')

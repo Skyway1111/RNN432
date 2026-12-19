@@ -27,6 +27,7 @@ report() {
     cpu release report
     cpu split report
     cpu rates report
+    cpu replicate report
 }
 acquire() {
     check
@@ -45,6 +46,9 @@ acquire() {
     cpu release 828016 64 | tee "$d/.cache/extension-all.log"
     cpu release pack
     cpu readout build
+    cpu replicate pilot
+    cpu replicate 828016 16 | tee "$d/.cache/cpu-all.log"
+    cpu replicate pack
     gpu split splitpilot pilot
     gpu split splitall train 828000 80
     cpu split pack 80

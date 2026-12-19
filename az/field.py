@@ -74,13 +74,13 @@ def states(w, x):
     return h, softmax(h[-1] @ wo.T, axis=-1)
 
 
-def backward(w, h, adj):
+def backward(w, h, adj, mask=None):
     """Propagate logit derivatives through the shared recurrent states."""
     wi, wh, wo = w
     back = adj @ wo
     grads = np.empty((*back.shape[:-1], len(wo), len(wi)))
     for j in reversed(range(len(wo))):
-        grads[..., j, :] = back * (h[j+1] > 0)
+        grads[..., j, :] = back * ((h[j+1] > 0) if mask is None else mask[j])
         if j:
             back = grads[..., j, :] @ wh
     return grads

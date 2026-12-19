@@ -91,3 +91,15 @@ def gradients(w, x, adjoints, batch=2048):
     grad = (paths/m).sum(1)
     return np.concatenate([grad[..., 0], grad[..., 1:].reshape(nsignals, -1),
                            (outputs/m).reshape(nsignals, -1)], axis=1)
+
+
+def propagate(values, schedule, age, displacement=0., moment=0.):
+    """Linear response in the scaled eigenbasis after a disturbance at the given age."""
+    x = np.broadcast_to(displacement, values.shape)
+    m = np.broadcast_to(moment, values.shape)
+    trajectory = [x]
+    for j, rate in enumerate(schedule, 1):
+        m = .9*m+.1*values*x
+        x = (1-.001*rate)*x-rate*m/(1-.9**(age+j))
+        trajectory.append(x)
+    return np.stack(trajectory)

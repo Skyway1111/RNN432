@@ -33,6 +33,7 @@
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
 | [feedback](findings/feedback.md) | Removing an early gradient path changed the learned comparison in 142 of 258 predicted cases, versus 50 of 1,790 other starts. |
 | [formation](findings/formation.md) | Starting at initialization, a forecast got the direction of 90.2% of the 432 weight changes right at update 1,024 and 75.0% at 4,096. |
+| [jumps](findings/jumps.md) | In the 432-weight model, copying ten predicted ReLU derivatives cut the effect of a small batch change by 94% over updates 17–64. |
 | [linearity](findings/linearity.md) | Locally linear, not low-dimensional: patterns stay diverse with the input ordering fixed, and no natural coordinates linearize margins. |
 | [moments](findings/moments.md) | Changing only Adam's squared-gradient estimate reproduced 95.6% of the noisy network's choices at update 512. Changing momentum gave 75.5%. |
 | [momentum](findings/momentum.md) | Without labels, Adam’s state and output feedback predicted 75.5% of recurrent directions but only 1.3% of changed answers. |

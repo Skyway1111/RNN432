@@ -124,7 +124,7 @@ def report(data,check=False):
         print('replayed excursions, with full horizon, feasible sustained, censored short',
               np.sum(arm==aa),pick.sum(),(pick&win).sum(),((arm==aa)&~live).sum())
         for label,g in [('all',pick),('first',pick&first_event),('sustained',pick&win)]:
-            print(name,label,'N and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD')
+            print(name,label,'number and entry fractions C>0, D>0, L>1, D*(L-1)<0, favorable mD')
             if g.any():
                 print(g.sum(),np.mean(np.stack((c>0,d>0,l>1,d*(l-1)<0,m[D]<0))[:,g],1))
         rate(name+' L>1 on first entrance',l>1,pick&first_event)
@@ -136,7 +136,7 @@ def report(data,check=False):
         quantile(name+' L first',l[pick&first_event])
         quantile(name+' D at sustained entrance',d[pick&win])
         quantile(name+' ordinal at sustained entrance',order[pick&win])
-        rate(name+' no positive D yet | sustained',d<=0,pick&win)
+        rate(name+' nonpositive D at onset | sustained',d<=0,pick&win)
         print('joint within sustained episode, median offset and q90')
         q=first_d[pick&win&(first_d<length)]
         if q.size:
@@ -156,7 +156,7 @@ def report(data,check=False):
     actual=data['keep']
     assert np.array_equal(actual[pick,0]==64,win[pick])
     print('Native onset then matched 63 updates. No shift. Intervene at one episode only.')
-    print('arm, unchanged initial negatives eligible, through64, wins retained, losses promoted, first return after one')
+    print('arm, eligible initial negatives, through64, wins retained, losses promoted, first return after one')
     for i,name in enumerate(ARMS):
         survives=actual[:,i]==64
         print(name,pick.sum(),(pick&survives).sum(),(pick&win&survives).sum(),

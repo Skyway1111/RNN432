@@ -101,6 +101,7 @@ def report(root):
         print(name,round(q.mean(),5),round(pick(y,fore.argmax(1)).mean(),5))
         if j in (1,3,7,8):
             row('P7 '+name+' Brier−full A64',q-(truth-risk[:,None,:,0])**2)
+            row('R Y minus best forecast '+name+' wait',yr-pick(y,fore.argmax(1)))
     for target,label in [(truth,'A64'),(y,'Y')]:
         risk_simple=np.array([target[late==j].mean((0,1)) for j in (0,1)])
         base=risk_simple[late.astype(int)][:,None,:]

@@ -17,3 +17,5 @@ fi
 "$SCIENCE" "$F/budget.py" report
 "$SCIENCE" "$F/follow.py"
 "$SCIENCE" "$F/throughput.py"
+"$SCIENCE" "$F/episodes.py" report
+"$SCIENCE" "$F/fork.py" report

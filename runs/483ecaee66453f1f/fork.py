@@ -115,6 +115,8 @@ def report():
             stat(name+' weight−base acc'+str(k-1),scores[:,:,j,1,k]-scores[:,:,j,0,k])
         for k in (4,5,6):
             stat(name+' weight−'+NAMES[k]+' sustained',obs[:,:,j,1,2]-obs[:,:,j,k,2])
+        stat(name+' weight−sameC Y',scores[:,:,j,1,0]-scores[:,:,j,4,0])
+        stat(name+' weight−sameC repeat',(obs[:,:,j,1,3]>1).astype(float)-(obs[:,:,j,4,3]>1))
         stat(name+' high−low sustained',obs[:,:,j,8,2]-obs[:,:,j,7,2])
         stat(name+' high−low still negative next',
              (obs[:,:,j,8,0]<0).astype(float)-(obs[:,:,j,7,0]<0))

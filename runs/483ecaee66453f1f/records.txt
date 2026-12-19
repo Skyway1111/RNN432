@@ -25,6 +25,11 @@ over sorted keys, array shapes, dtypes and C-order buffers.
     cp "$F/work/memory0.npz" "$F/memory.npz"
     "$SCIENCE" "$F/clock_grid.py" clock 192
     "$SCIENCE" "$F/budget.py" 270
+    "$SCIENCE" "$F/episodes.py" 0 270
+    "$SCIENCE" "$F/episodes.py" pack 0
+    "$SCIENCE" "$F/fork.py" predict
+    "$SCIENCE" "$F/fork.py" 0 270
+    "$SCIENCE" "$F/fork.py" pack 0
     bash "$F/verify.sh"
 
 The original acquisition split contiguous indices across processes to
@@ -51,6 +56,7 @@ Streams
 81,82       control signs
 101..124    independent numerical checks
 130..135    memory test forecasts
+150,151     exploratory first-entry replays, PCG64 [seed,stage,original stream]
 2056999     standalone PCG64 for resampling (no stage)
 
 Array index
@@ -89,6 +95,16 @@ budget      Paired single-site edits. w and record use NAMES in budget.py.
             sizes holds the L2 norm over 128 steps of the two proposed
             and delivered changes, raw gradient then actual A displacement.
             zero counts absent directions, cross counts sign discordance.
+episodes    Exploratory real N and lagL entry states. meta has index,
+            stream, arm, ordinal, update, length, right censor, available
+            64 states, first joint lag in episode, ends by first joint.
+            keep is uninterrupted count capped at 64. Comparisons apply
+            only to ordinary N with a full 63 updates remaining.
+forkpred    Matched N,lagL first entries. State after exchange and analytic
+            signed next A estimate using Q and H. Original ages retained.
+fork        Two fresh 512-update continuations from each paired row.
+            summary columns A after one, first exit, through64, entries,
+            joint lag, A after 63. No further lag correction.
 
 Compressed states are [weight,m,v] × [A,B,C,K,L,J,D,E]. Endpoints use
 weights only. In record.EVENTS times are lags, n+1 if absent. Episodes are

@@ -221,3 +221,26 @@ s has zero third difference, so the discarded terms are just the
 two-site prefix interactions. At 9 the completed s is also a forecast.
 This test uses the other seven states and weights alone. New panel
 1931002 also repeats the gate forecasts via direct Torch recurrence.
+
+Perturbation sign
+
+From each native 3072 snapshot, resume all three AdamW arrays and
+the original schedule. Run 128 updates with new common batches
+1931100+i. V+ adds V9 teaching to ordinary training by subtracting
+its label term from CE, V- removes the same teaching. L+ and L-
+do the analogous operation on the linear part. C+ uses V9 with
+the multiplier drawn from a balanced permutation of 64 plus and
+64 minus signs (1931200+i), one sign per update. C- takes the
+opposite signs and C averages both outcomes. At a given batch
+and parameters, the V and C auxiliary parameter gradients are
+identical up to sign. Their contributions to the total Adam
+moments and the changed trajectories need not match.
+
+Use independent design 1931301 to predict dose sensitivity at the
+branch. Let D be the diagonal reciprocal of bias-corrected Adam
+gradient RMS plus epsilon in the denominator. For V and L measure
+grad Z9 dot D grad E[T9·O f(s)/2], f(s)=|s| or s. Here Z uses
+unanchored logits in both numerator and RMS. This is a local
+directional exposure, omitting optimizer dynamics. Test the measured
+change after 128 steps on rows 1931300 using the main Z definition.
+The registration is ledger #1271 following the original H2 results.

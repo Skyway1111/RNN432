@@ -40,10 +40,10 @@ def update(state, g, rate, t):
     return np.stack([w, m, v])
 
 
-def shock(state, size, seed):
+def shock(state, size, seed, age=AGE, doses=DOSES):
     """Two independent batches. Each displacement changes only this one update."""
     d, n = size
-    schedule = response.rates(d, AGE, 64)
+    schedule = response.rates(d, age, 64)
     w = field.unpack(state[0], d, n)
 
     def grad(offset):
@@ -51,8 +51,8 @@ def shock(state, size, seed):
         return jumps.gradient(w, x, *jumps.residuals(w, x, y))
 
     g, f = grad(3000000), grad(4000000)
-    a = update(state, g, schedule[0], AGE+1)
-    b = np.stack([update(state, g+u*(f-g), schedule[0], AGE+1) for u in DOSES])
+    a = update(state, g, schedule[0], age+1)
+    b = np.stack([update(state, g+u*(f-g), schedule[0], age+1) for u in doses])
     return a, b, schedule
 
 

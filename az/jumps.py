@@ -1,6 +1,6 @@
 """Gradient changes when a recurrent ReLU crosses zero."""
 import numpy as np
-from scipy.special import ndtr, softmax
+from scipy.special import ndtr, ndtri, softmax
 
 from az import field
 
@@ -69,23 +69,50 @@ def surface(w, x, directions, scale, block=128):
     return out
 
 
-def conditional_counts(w, v, x):
-    """Average probabilities of disagreement, integrating the current token at both endpoints."""
-    def opening(a, bias):
-        root = np.divide(bias, np.abs(a), out=np.zeros_like(bias), where=a != 0)
-        return np.where(a == 0, bias > 0, ndtr(root))
-
-    h = np.zeros((len(x), len(w.Wi)))
-    k = h.copy()
-    opposite = np.signbit(w.Wi) != np.signbit(v.Wi)
-    counts = []
+def opening(w, x):
+    """Conditional probability of each gate opening, integrating out just its current token."""
+    a, r, _ = w
+    h = np.zeros((len(x), len(a)))
+    result = []
     for col in x.T:
-        u, z = h @ w.Wh.T, k @ v.Wh.T
-        p, q = opening(w.Wi, u), opening(v.Wi, z)
-        counts.append(np.where(opposite, 1-abs(p+q-1), abs(p-q)).mean(0))
-        h = np.maximum(u+col[:, None]*w.Wi, 0)
-        k = np.maximum(z+col[:, None]*v.Wi, 0)
-    return np.stack(counts)
+        u = h @ r.T
+        root = np.divide(u, abs(a), where=a != 0, out=np.zeros_like(u))
+        result.append(np.where(a == 0, u > 0, ndtr(root)))
+        h = np.maximum(u+col[:, None]*a, 0)
+    return np.stack(result)
+
+
+def disagreements(w, v, p, q):
+    """Width of the symmetric difference of gate intervals in normal quantiles."""
+    opposite = np.signbit(w.Wi) != np.signbit(v.Wi)
+    return np.where(opposite, 1-abs(p+q-1), abs(p-q))
+
+
+def conditional_counts(w, v, x):
+    """Average crossing probabilities per position and unit at two finite endpoints."""
+    return disagreements(w, v, opening(w, x), opening(v, x)).mean(1)
+
+
+def crossing_rows(w, v, x, p, rng, draws):
+    """Sample rows proportional to the number of changed gates. Divide estimates by multiplicity."""
+    q = opening(v, x)
+    width = disagreements(w, v, p, q)
+    cdf = width.cumsum()
+    if not cdf[-1]:
+        return 0., None
+    idx = np.searchsorted(cdf, (np.arange(draws)+rng.uniform())*cdf[-1]/draws, side='right')
+    i, j, k = np.unravel_index(idx, p.shape)
+    u, z, mass = p[i, j, k], q[i, j, k], width[i, j, k]
+    # In coordinates where the first gate is open on [0, u], the other
+    # gate either opens on [0, z] or on [1-z, 1].
+    coin = rng.random(draws)*mass
+    flipped = np.signbit(w.Wi[k]) != np.signbit(v.Wi[k])
+    tails = np.where(coin < np.minimum(u, 1-z), coin, 1-(mass-coin))
+    quantile = np.where(flipped, tails, np.minimum(u, z)+coin)
+    sample = x[j].copy()
+    token = ndtri(quantile.clip(np.nextafter(0., 1.), np.nextafter(1., 0.)))
+    sample[np.arange(draws), i] = np.where(np.signbit(w.Wi[k]), 1., -1.)*token
+    return cdf[-1]/len(x), sample
 
 
 def residuals(w, x, y):

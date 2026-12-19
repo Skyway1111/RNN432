@@ -48,6 +48,12 @@ class Results:
         self.emit(name,values.mean(),self.counts@values,op,threshold,
                   f' +{(values>0).sum()}/{len(values)}')
 
+    def mse_ratio(self,name,y,pred,baseline):
+        a,b = (pred-y)**2,(baseline-y)**2
+        denom = self.counts@b
+        assert np.all(denom>0)
+        self.emit('MSE ratio '+name,a.sum()/b.sum(),(self.counts@a)/denom)
+
     def rank(self,name,x,y,op='',threshold=0):
         boot = rho(x[self.draws],y[self.draws])
         self.emit(name,rho(x,y),boot,op,threshold)
@@ -68,6 +74,10 @@ class Results:
         truth,pred,scalar = self.forecast('M',1)
         self.show('1 M forecast SE gain vs zero',truth**2-(truth-pred)**2,'>')
         self.show('1 M forecast SE gain vs length',(truth-scalar)**2-(truth-pred)**2,'>')
+        for t in HORIZONS:
+            y,p,s = self.forecast('M',t)
+            self.mse_ratio(f'+{t} M vs zero',y,p,0.)
+            self.mse_ratio(f'+{t} M vs measured length',y,p,s)
 
         print('P2 schedule, memory and comparison behavior')
         self.test('AC','AE',SHORT,'R10','>',.025)

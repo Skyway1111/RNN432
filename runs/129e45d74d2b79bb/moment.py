@@ -122,6 +122,9 @@ def report(data,rows,banks):
     for name,ref in controls.items():
         gain = .75*(ref-truth)**2-(total-truth)**2
         stats.show('0.75 MSE base - total '+name,gain,'>')
+        stats.mse_ratio('total vs '+name,truth,total,ref)
+    stats.mse_ratio('blind M-B vs zero',truth,blind,0.)
+    stats.mse_ratio('blind M-A vs zero',effect,no_lead.sum(1),0.)
     stats.show('blind sign positive',(blind>0).astype(float),'>',.8)
     stats.show('true sign positive',(truth>0).astype(float),'>',.8)
     stats.show('blind sign correct',(blind*truth>0).astype(float),'>',.8)

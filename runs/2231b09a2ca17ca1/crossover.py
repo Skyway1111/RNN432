@@ -84,13 +84,13 @@ def training(begin,end):
     resources()
 
 
-def assess(dev):
+def assess(dev,repeat=False):
     out=[]
-    for g in range(0,32 if dev else COUNT,GROUP):
+    for g in range(0,32 if dev else 128 if repeat else COUNT,GROUP):
         old=load(CACHE/'dev32_65536.npz' if dev else file('main',g))
         d=load(CACHE/'devcross.npz' if dev else file('window',g))
         for j,w in enumerate(d['w'][:,:,-1]):
-            p=np.random.default_rng([DEV+928 if dev else TEST+g+j,4]).normal(size=(4096,10))
+            p=np.random.default_rng([DEV+928 if dev else (2336000 if repeat else TEST)+g+j,4]).normal(size=(4096,10))
             arr=np.concatenate((w,old['w'][j,[list(old['arms']).index(k) for k in 'CD'],-1]),0)
             out.append([score(unpack(row),p) for row in arr])
         print('window end',g+len(d['w']),'CPU',round(process_time(),2))
@@ -98,10 +98,10 @@ def assess(dev):
     if dev:
         for name,q in zip(arms,np.mean(out,0)):
             print(name,np.round(q,3))
-    else:put(ROOT/'window_obs.npz',features=np.stack(out),arms=np.array(arms))
+    else:put(ROOT/('window_repeat.npz' if repeat else 'window_obs.npz'),features=np.stack(out),arms=np.array(arms))
 
 
 if __name__=='__main__':
     mode=sys.argv[1]
     dict(forecast=predict,pilot=pilot,dev=lambda:assess(True),held=training,
-         score=lambda:assess(False))[mode](*map(int,sys.argv[2:]))
+         score=lambda:assess(False),repeat=lambda:assess(False,True))[mode](*map(int,sys.argv[2:]))

@@ -3,9 +3,14 @@ from crossover import *
 from paired import Table,signs
 
 
-def assess_windows():
+def assess_windows(repeat=False):
     pred=load(ROOT/'window_pred.npz')
-    z=load(ROOT/'window_obs.npz')
+    z=load(ROOT/('window_repeat.npz' if repeat else 'window_obs.npz'))
+    print('independent assessment repeat',repeat)
+    if repeat:
+        raw=load(ROOT/'window_obs.npz')['features'][:128]
+        print('panel concordance E sign and identity',np.mean(raw[...,4]==z['features'][...,4]),
+              np.mean(raw[...,9]==z['features'][...,9]))
     names=list(z['arms'])
     n=len(z['features'])
     t=Table(n,BOOT+7)
@@ -46,4 +51,6 @@ def assess_windows():
     t.report()
 
 
-if __name__=='__main__':assess_windows()
+if __name__=='__main__':
+    assess_windows()
+    assess_windows(True)

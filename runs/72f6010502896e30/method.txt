@@ -255,4 +255,14 @@ to FP64 and 32 equivalent representations [2418600+g,j]. trace.cc
 uses the locked solver to reconstruct each layer on the overall worst
 row and compares it to the same SIMD arithmetic run forward directly
 on the queried inputs. Layers and slots use zero-based indexing,
-layer 10 denotes logits. This describes a failure, not its frequency.
+layer 10 denotes logits. This describes an individual failure.
+
+Additional timing check after seeing scores
+paired.tsv checks that the doubled lattice at k=0..7 gives the same
+prediction and debit as the ordinary lattice at k+1 for all W. Its
+archived timing ratio divides two medians across the original trials
+for that W, taken at separate times. For k=7, paired.npz also records
+new interleaved trials for sweep, stagger2 and lattice2 on the first
+16 W/group [2411060,g]. As in challenge.tsv, take the median of the
+three paired time ratios for each W, then summarize across W. Native
+clocks include model setup and use cached inputs. No scores changed.

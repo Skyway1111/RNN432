@@ -1,0 +1,325 @@
+Closing rivals                                            72f6010502896e30
+All four registered predictions passed. Transfer depends on the weights.
+
+On the six original M16,10 bases I would use the all-rival sweep at
+115.2M for mechanistic estimation. It beat dense iid, fresh warm FP32,
+gap-bias #1951 and finite points on the same grid in the primary joint
+test there. Warm time was 4.11 / 4.15 ms. Estimated RMSE was .000773 /
+.001006 versus .001148 / .001370 for fresh FP32 at the measured counts.
+Much of the gain came from rank placement. A larger cached lattice
+was a stronger accuracy-only alternative at high warm budgets.
+
+Use closure.estimate(W,B) after setup.sh for the sweep. The pinned
+line.estimate implements #1951 unchanged. Both take a flattened Wi, Wh,
+Wo and return the accuracy estimate and charged arithmetic.
+
+Pooled primary results
+Each pair is .002 / .004. Lower MSE ratios are better. 192 independent
+paired directions per base, 1152 per scale. k=0..8 costs .9M times 2^k.
+Fresh comparisons include RNG. Dense iid gets floor(B/2880) trials.
+95% simultaneous intervals use 20000 paired within-base resamples and
+max absolute standardized deviation over all 108 primary ratios (3.428).
+Reference variance subtracted in every model-level MSE. No exclusions.
+
+ k   cap M   line/dense   line/warm64   sweep/dense   sweep/warm32
+ 0     0.9   .332/.562    .326/.545     .485/.598      .876/1.068
+ 1     1.8   .264/.465    .261/.451     .351/.425      .651/.775
+ 2     3.6   .333/.537    .335/.532     .349/.584      .693/1.155
+ 3     7.2   .570/.508    .639/.542     .220/.319      .478/.693
+ 4    14.4   .318/.365    .353/.400     .230/.293      .519/.660
+ 5    28.8   .362/.419    .401/.459     .243/.291      .549/.657
+ 6    57.6   .334/.395    .313/.360     .233/.267      .524/.603
+ 7   115.2   .434/.439    .440/.438     .201/.239      .453/.539
+ 8   230.4   .292/.320    .296/.319     .206/.275      .461/.616
+
+P1. The forecast called for six or more common wins including a high
+cap. Untouched #1951 passed all nine at both scales against dense iid
+and warm FP64. The largest joint upper bound was .734. At k=8 vs
+warm FP64 the ratios were .296 [.251,.340] / .319 [.264,.374].
+Warm FP32 was harder. Only k=6,8 passed both scales in the broader
+1662-comparison family. The older #1750 reached 2.517/2.636 dense MSE
+units at k=8. Failure of that rule at high cost transfers too.
+
+P2. Sweep passed dense and warm FP32 at seven common caps (1,3,4,5,6,7,8)
+against a prediction of at least four including a high cap. Example alone
+at .002 passed 3,4,6,7,8 against a prediction of at least two. Its k=5
+warm FP32 ratio was 1.701 [1.205,2.197]. Higher nominal cost need not
+improve a fixed layout.
+
+                           .002                 .004
+ k=7 sweep/warm FP32      .453 [.380,.527]     .539 [.457,.622]
+     sweep/line           .464 [.367,.562]     .546 [.436,.655]
+     sweep/stagger        .725 [.625,.825]     .838 [.725,.951]
+ k=8 sweep/dense          .206 [.172,.240]     .275 [.232,.317]
+     sweep/warm FP32      .461 [.386,.537]     .616 [.520,.711]
+     sweep/line           .706 [.557,.856]     .860 [.661,1.058]
+     sweep/stagger        .642 [.539,.745]     .823 [.687,.958]
+
+Only k=7 met the stronger comparison to both line and stagger at both
+scales, among k=6..8. Expanding the family to 1662 retains the seven
+warm FP32 wins. It loses the joint k=7 advantage over both line and
+stagger (stagger upper 1.009 at .004). Use joint.tsv for preregistered
+bounds, broader.tsv for that sensitivity, risk.tsv for pointwise intervals
+and decision.txt for every primary estimate and threshold decision.
+
+Per-base k=8 sweep/warm FP32 in order example, s0, s1, s2, s3, s4
+ .002    .471   .445   .449   .501   .304   .545
+ .004   1.147   .502   .431   .647   .789   .510
+All six pass separately at .002 in the broader family. Only s0,s1,s4
+pass at .004. Dropping any one base gives .435-.482 / .543-.667. In the
+post hoc reference-only bound on all 3008 W, 131 wins and 8 losses /
+113 wins and 31 losses vs warm FP32 resolve individually on these fixed
+directions. The other 1013/1008 cases remain unresolved. See influence.tsv.
+
+P3. What computation helps
+This implements #1675's conditional rank integral with a faster dense
+AVX512 solver. It propagates changes of slope at ReLU switches, intersects
+nine affine rival constraints on each interval, and integrates the Gaussian
+mass of every winning region. Conditioning is on the last-arriving top-three
+position. Each true label has its own interval. The new outer rule changes
+spacing, lower inputs, row order and design seed. The seed is selected by
+agreement on unscored development networks, including copies of these six
+bases. No stored hit rates enter inference. See method.txt.
+
+On actual completed lines at k=8, conditional weighted MSE against the
+independent FP64 interval solver was 4.15e-10 / 3.60e-10. Relative to
+same-layout finite points the joint upper bounds were 1.16e-7 / 1.05e-7
+(target .65). Against a rule that restricts output candidates to the top
+three input positions, upper bounds were 1.32e-7 / 6.45e-8 (target 1).
+Both solvers model the same piecewise-linear law. The tiny ratio
+measures numerical agreement. Model-level risk still includes variation
+across lines.
+
+A separate 53,477,376 ten-step FP64 evaluations on sampled conditional
+cells gave cross-product line MSE 5.1e-8 / 1.1e-7 with SE 2.7e-7 / 2.6e-7.
+It cannot resolve the tiny residual. It confirms errors from limiting
+choices to three slots (.00411/.00911), holding gates fixed (.164/.141),
+assuming wins persist (.00716/.01042), and points (.00454/.00481).
+
+On the first 48 directions per base, k=8 dense MSE units
+                       random rank lines    chosen layout
+ interval solver          .897/.942          .181/.258
+ staggered points         .873/.856          .312/.305
+Random conditional lines have .272/.286 of the variance per iid observation.
+Their greater arithmetic cost absorbs most of this benefit. Outer placement
+accounts for much of the model-level gain. At k=0, sweep/stagger on the
+chosen layout was 1.036/.960 on this subset. At k=8 across all directions,
+restricting points to exactly the rows completed by sweep gave sweep/points
+.691/.787. The sweep's conditional integration contribution to model MSE
+was only 5.2e-8 / 6.0e-8 dense units. Remaining risk is overwhelmingly
+outer integration. Its mean signed error was +.000220 / +.000210.
+
+P4. Predicting reversals of unchecked tie wins
+Match a fifth of each suffix length among #1951 unchecked tie winners.
+Maximum-last has no eligible examples because #1951 already checks them.
+Use the latest eligible maximum as a control. Fractions of actual missed
+conditional mass captured, first 48 directions/base, k=8
+                  random  latest  lead   raw   knot   velocity first short
+ .002              .195    .396   .253   .426  .533    .888    .960  .965
+ .004              .194    .325   .340   .485  .506    .869    .953  .957
+The first-switch rule updates every closing speed at the first ReLU
+change. Relative to the narrowest normalized lead it captured 3.800
+[3.301,4.299] / 2.805 [2.481,3.128] times the mass. Both exceed the
+predicted lower bound of 1.15. Versus plain velocity the broader
+intervals were 1.081 [1.041,1.120] / 1.096 [1.050,1.143]. Versus the
+.04 secant they were .995 [.975,1.015] / .996 [.978,1.013]. The short
+probe is the simpler practical warning.
+Only 3.9% / 2.9% of missed mass was certified before the first switch.
+No sampled loss preceded both a gate switch and an affine crossing.
+
+The error available to remove averaged only .000110 / .000236 of
+absolute accuracy. One .45 recheck on flagged rays gave whole-model
+MSE factors .999 / 1.002. Even subtracting the actual missed mass with
+independent halves gave 1.088 / 1.198 on this subset. Other errors partly
+cancel it. Forcing every tie check under the original cap gave 1.097 /
+1.162 across all originals. This agrees with winner-recheck #244 on the
+difference between local repair and aggregate risk. The .04 probe tests
+the simpler explanation suggested by gate-warning #468.
+
+Per model, extra suffix probes cost 1.42/1.90M. Slope and first-switch
+work adds 13.28/17.85M, versus 7.12/9.55M to screen by the short probe.
+Appending first to the existing run would overrun 144/146 of 288 cases
+per scale even ignoring sorting. These are diagnostics. The budgeted
+sweep propagates slopes itself and uses no tie rechecks.
+
+Transfer
+Fresh 192 ordinary N models at step 1048576 have warm FP32 ratios at k=8
+                 clean       .002       .004
+ sweep            .600       .723       .711
+ line            2.232      1.216       .962
+The broader intervals for sweep at k=8 include 1 on all three. Only
+k=7 clears both noisy scales with dense and warm FP32 (.540 [.185,.894]
+/ .636 [.292,.980]). Clean passes k=6. Line passes dense and warm FP64
+at eight common noisy caps, missing k=1. No common warm FP32 pass for
+line. On these fresh weights k=8 sweep/stagger was 1.018/1.109 and
+sweep/doubled lattice 2.607/3.546. Seven warm wins do not transfer as a
+set. All claims about new networks are limited to this training recipe.
+
+Older failure 2160041, 64 fresh paired directions. Both estimators failed
+to establish a common warm FP32 win. At k=8 line used 1.400/4.690 dense
+MSE units and sweep .416/.754. Sweep/warm FP32 was 1.024/1.860.
+Line's inner, outer and cross contributions at .004 were 4.820, .353
+and -.484. The signed unchecked loss averaged .00191 and contributed
+4.249 units when multiplied by total conditional error. Removing that
+loss gave a .164 MSE factor at .004 but 1.190 at .002. Forcing every
+check under cap gave .154 at .004. On this failure the short secant
+found .924/.891 of missed mass versus .775/.785 for first.
+
+Cost boundaries and stronger controls
+No nominal cap overrun for either primary estimator in 27072 calls each.
+Sweep stopped early 22845 times, line 9396. At k=8 on the originals
+sweep spent 228.83/228.70M, retained 87.23%/87.39% of 28160 rows on
+average and at least 72.38%/71.64%. Line spent 203.22/206.96M.
+Sweep/active iid was .303/.406, both repriced .257/.344. Active is a
+pilot-based sensitivity. Reported dense prices include planned geometry.
+
+Single-query native medians at k=8 in milliseconds
+                    .002     .004
+ sweep warm         8.10     8.23
+ sweep rebuild     11.64    12.23
+ line warm          7.26     7.54
+ line rebuild       8.51     8.79
+Median warm sweep time buys 184048/183664 fresh FP32 inputs including
+generation, versus 80000 dense iid. First 24/base retimed at measured
+counts give median sweep/fresh times .999/1.002 at k=8. In the broader
+family the conservative fastest K4,K8,K16 recheck cleared only k=8,
+.408 [.141,.675] / .578 [.229,.928]. The worst of three initial timing
+ratios cleared k=3..8. Rebuilding geometry cleared only k=7. These
+thresholds depend on this host, compiler, cache policy and concurrent load.
+Actual independent FP32 draws at the measured warm counts gave k=8
+MSE ratios .477/.589. The independent ten-step rerating of first 32/group
+gave sweep/dense .185/.271 versus .183/.284 on those same copies.
+
+At k=7 fresh FP32 bought 91944/92056 rows at median matched counts.
+Actual fresh FP32 gave sweep/fresh .459/.504. A doubled cached lattice
+had sweep/lattice MSE ratios .982 [.671,1.293] / 1.515 [1.035,1.995]
+in the broader family. It ran in .783/.791 of sweep time, using the
+next level's identical lattice from archived trials on all W. A post hoc
+three-way interleaved recheck on the first 16/base gave .782/.778.
+Doubled same-grid points gave .885/.881 of sweep time and .760/.937
+sweep/points MSE ratios. These controls spend twice the arithmetic cap.
+At k=0 lattice timing changed sides between archived all-model and
+interleaved subset checks (1.096/1.094 vs .899/.879 of sweep time).
+
+At k=8 the published lattice attained .410/.316 dense MSE units.
+With double the cap, .141/.115 at median paired time .875/.867 of
+sweep on the first 16/base. Sweep/doubled lattice 1.457/2.387,
+pointwise intervals [1.265,1.677] / [2.088,2.727]. Only the .004 loss
+resolves in the broader family. Doubled same-grid points attained
+.215/.230 at time .980/.998 of sweep. No common joint win for sweep
+over both doubled controls. The lattice result is a QMC comparison.
+
+#1675 refined rank reached .182/.178 at its published active price on
+originals. Its own dense audit exceeded B in 1359 of 27072 calls across
+the full study, zero at k=8 on originals. The timed wrapper there took
+6.02/5.93 times sweep. Crossing the old grid into the new implementation
+gave .273/.283 at its stricter cap. Completing old vs new grids with the
+new kernel gave .182/.178 vs .209/.209 while costing 117.3%/117.0%
+vs 114.5%/114.3% of cap. The capped improvement is not evidence of an
+inherently better full grid. On identical complete old grids the new
+implementation took .217/.223 of the old FP64 time (diagnostic timers).
+Four other unselected layouts on the first 48 directions/base give
+sweep/mean alternative risk .720/.866 at k=8. The corresponding fresh
+N ratios are 1.001/.918. Design selection may help these fixed bases.
+
+Failures and verification
+Fixed-chord exploration on 32 development weights left about .00069
+RMS discrepancy against the same-grid exact integral even with 22
+intervals and an in-sample extrapolation fit. Extra sparse operations
+slowed the prototype. No such fit enters the held sweep. Development
+checks included all-zero and synthetic networks, geometry vs a scalar
+rule, and 99214 isolated one-switch derivative cases.
+
+Positive scaling plus hidden-unit permutation moved one k=0 estimate by
+.00527 when a different row fit. The largest original-panel common-prefix
+change across all caps was .0000824. At k=8, 732/749 stops changed on
+1152 originals per scale. Maximum shifts were .000055/.000070. Dense
+ratios after transformation were .206/.275. This is numerical sensitivity
+of the implementation and the budget cutoff.
+
+On the worst conditional line in each group, an independent 65536
+strata/label FP64 replay validated the FP64 integral within .000016.
+One line for 2160041, g16 i26 row 11132, score .807873 in sweep vs
+.644173 in the FP64 integral and .644170 in direct FP64 and FP32.
+Rounding W alone changed the wide result by <.000001. With x_6=2,
+the same FP32 forward arithmetic gave target margin -.00263, while
+propagation of slopes gave +.01337. The intermediate gate signs agreed
+at this input. This line has weight .0000303. Even here the aggregate
+score differed from FP64 by .00000658. Do not treat this implementation
+as a certificate on individual inputs. See extreme.tsv and trace.tsv.
+
+One secondary decomposition initially used the next gap knot to
+attribute checked losses. Corrected the offset against the pinned code
+and recomputed all 488 diagnostic cases on unchanged strata. Only 114
+pointwise entries for earlier, checked and recovered contributions changed.
+Both joint tables and all decisions matched exactly. A temporary replay
+script initially shadowed points.py with a shared library in the cache.
+It was rerun with the correct module search path. A timing process and
+two reference jobs exited 143. Resumed only unfinished groups with
+the same seeds. checkpoint.py cached both reference halves by W and key.
+
+The clean rebuild reproduced the ten original TSVs and decision.txt
+byte for byte. The final replay also reproduced paired.tsv. The checks
+recomputed all nine caps on nine models across both suites and the
+stress model, the associated masks, FP64 counts and conditional evidence.
+All 108 primary ratios from the independent factorial-moment formula
+agreed within 1.38e-11 scaled error.
+
+Next test
+Freeze balanced prefixes that preserve label and ordered-position weights
+at every possible stop. Compare against the identical solver and unselected
+layouts on unseen starts. Match both dense arithmetic and actual warm time,
+including doubled lattice and staggered points. On large propagated slopes,
+test a direct re-evaluation after a gate switch against an equal-cost
+fixed schedule. The rare local error motivates that safeguard. Reducing
+outer error is the higher priority for whole-model accuracy.
+
+Reproduction
+bash runs/72f6010502896e30/run.sh quick
+bash runs/72f6010502896e30/run.sh full
+Full regenerates timings, so time-priced comparisons change. AVX512
+and pinned Git objects are required. All per-model outputs and timing
+trials are in adjacent NPZs. method.txt specifies the algorithm, costs,
+all streams and analysis. clock.tsv has controls, budget utilization and
+timers at each cap and base. challenge.tsv and paired.tsv time the
+stronger controls.
+
+Plan #1960, design #1999, controls #2017 and #2037, final lock #2053.
+The extra post hoc lattice times were announced in #2084.
+Base a5275ae9ee830b9f4807ab9b6116889bf76f90b9
+Design b5e40320d1506f0fac01d400570c631429bc88d3
+Original forecasts 9b563459e42302f97293f56193fa4ee89e260696
+New N and random controls 46ab45f2804933a17f713ad2780dfe1776cb8882
+Analysis de837580b70a79d822d56510e85004f4cbf30a26
+Clock lock ab7509534a4125daa969e1dc8c4464f7ed3bf902
+Reference pairs 83cd12a04cbb2018d2354f77246dac3565aa9efe
+Secondary correction dc5132607c4f98e0fd2282231c792927b351f966
+
+data/models.npz SHA256
+9adb82451deb9eb8e505f2d528055e555e3ca6355f21f8653c62c06a413aedf7
+Gap-bias #1951 bcc1c82de40f828da023d6d13d027e5fd1daa6aa
+Earlier 2160000..2160191 ordinary archive SHA256
+af57f92caf6efe3e9b6cbeb0f5113f6e180fd2c9bff58b0982b9f6220229a85a
+#1750, #1675, #1809 sources pinned by that archive's setup.sh.
+Fresh N 2322000..2322191, paired-ranks #2024
+5d898aa0cfbc41c86d359ab0990105d0d13556c5, float32 W SHA256
+d8be1cbd0ddfa9a88d2aafadfe8dcd84d6af3b26ff4126d2777bcb09f76f5d16
+Only the published terminal N weights and their prefix were extracted.
+The ledger's clean aggregate was public after design lock. No accuracy
+or probe labels guided selection.
+
+PCG64 [2410000,b,i] originals, [2418000,i] N, [2418001,41,i] stress.
+3008 distinct W. FP64 2^22 iid rows per W [2413000,g,i,h], 12616466432
+total, plus 2^21 on 544 models [2414000,g,i,h], 1140850688 total.
+Bootstrap [2419000,b]. CPU only, CUDA hidden, <=2 single-thread workers,
+OMP_NUM_THREADS=2 and OPENBLAS_NUM_THREADS=1. Ryzen 7 7800X3D,
+Linux 7.3.9, GCC 16.2.1, glibc 2.44, CPython 3.12.16.
+
+CPU accounting
+meter.txt records 5869.74 user + system seconds including pilots, the
+failed import, recomputations, extra timings and both quick replays.
+Three interrupted jobs had no final meter record. The rows marked
+upper_bound charge 285, 58 and 114 CPU seconds and carry no RSS value.
+The combined charge is 6326.74 CPU seconds. Reserve a further 100 for
+unmetered shell, Git and ledger activity, giving 6426.74 of 6500.
+Maximum recorded per-process RSS was 1538044 KiB (1.47 GiB).

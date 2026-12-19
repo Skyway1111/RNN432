@@ -1,0 +1,153 @@
+Third-input supervision and the final gate
+
+Reproduce with bash runs/5c62379576955789/run.sh in this checkout. Use the
+science interpreter and Git store containing da64757. Raw records are in
+result.txt. The registered tests and seeds are in plan.txt and freeze.txt.
+Ages count AdamW updates of 1024 Gaussian rows. Time subscripts start at 1.
+Recorded slot IDs, unit IDs, certificate inputs and output labels start at 0.
+
+A pair score can solve the classification task. Write p_i = -3x_i -
+2 sum_j (x_j-x_i)+. As the candidate value increases, its slope is 2k-3
+with k competitors above it. It peaks at the runner-up. The same works
+after a common strictly increasing transform. Training uses cross-entropy.
+Its label term -Y·z reads every order present in the actual scores z.
+
+Pure three-input teaching
+
+Let u,v,w be uniform Gaussian quantiles of three specified sites i,j,k.
+For i to win, exactly one of the other nine must exceed u. Given two
+comparison bits for v,w, the conditional probabilities for 0,1,2 bits on
+are 7(1-u)u^6, u^7, 0. Thus their mixed effect is g(u) = (7-9u)u^6.
+It changes sign at 7/9. Center the two bits given u and subtract the
+remaining mean over u. The pure contribution for position i is
+
+  b_i = g(u)(u - 1[v<=u])(u - 1[w<=u]) - H(v,w)
+  H(v,w) = 1/360 + B(v) + B(w) - C(max(v,w))
+  B(x) = 7x^8/8 - x^9,   C(x) = x^7 - 9x^8/8.
+
+Integrating the product gives H. By independence each of the three
+one-coordinate integrals of b_i is zero. Rotate for j,k. Each unseen
+position gets -(b_i+b_j+b_k)/7 by symmetry. This is Y_{ijk}. Distinct
+triples are orthogonal. T9 and T10 each sum 28 triples using two sites
+in 1..8. Permuting 9,10 and their outputs interchanges them. Supervision
+subtraction preserves every conditional label mean given any two input
+values. This is a population identity. A signed edit may be negative
+and is used only as a finite training intervention.
+
+Let A_m be the mean squared norm of the posterior given m sites. With
+L=10-m unseen and observed leaders u>v, the only nonzero seen entries
+are L(1-u)u^(L-1), v^L (where available). Square these and add the
+squared remaining mass divided by L. Integrating their order statistics
+gives posterior_power. A3-3A2+3A1-A0 = 13/10260 for each triple. This
+gives an exact denominator for I = E[T·z]/E||T||². Subtracting scores at
+x_t=0 removes a zero-expectation control variate. Divide by RMS centered
+logit norm for Z. The one-hot counterpart uses the actual argmax and can
+be nonzero even for pair scores. Score, choice, and task accuracy answer
+different questions.
+
+Two training routes
+
+Write s=R h9+a x10 and z=O ReLU(s). Each T·z splits exactly into
+L=T·O s/2 and V=T·O |s|/2. Their contributions at each terminal unit
+have equal absolute activation and equal absolute derivative with
+respect to s away from zero. After summing across units or examples the
+gradients can differ. D arms add L+V to natural CE, L arms add L alone,
+V9 adds V. This removes the corresponding label force. All optimizer
+state keeps evolving. R repeats ordinary training on different batches.
+
+Every parameterization satisfies E[L10]=0. The term involving h9 misses
+input 10, and a x10 misses both early sites. Its population gradient
+vanishes as well. A nonzero L10 training effect is possible through
+minibatch fluctuations and adaptive moments. V9 includes absolute-value
+responses which can transmit earlier interactions even when no gate
+switches. A separate state replacement tests genuine final creation.
+
+Global hard choices
+
+P fixes da64757's Wide pair model. It uses the positive and negative
+input parts, signed pair minima, relative competitor and angular pair
+features, no task prior. P coefficients never change during the separate
+correction fits. Let a=x_+ - E x_+ and b=min(x_+,.8) - E min(x_+,.8).
+For T each output receives a free weight on every ordered feature
+a_i b_j sum_{k distinct} b_k and on the swapped feature b_i a_j sum a_k.
+Every summand integrates to zero over each of its own coordinates. T is
+therefore orthogonal to every square-integrable lower-order score, outside
+P's family as well. This argument concerns the scores before argmax.
+Matching an error frequency is a diagnostic on a separate panel.
+
+W instead uses (u_i-u_j-.5)+ and min(u_i,.75u_j) with u=x_+.
+C uses u_i q_ij min(1,sum_{k distinct} q_ik) where q_ij is
+clip(5(u_j/u_i-.9),0,1), zero for u_i=0. This cap can use many inputs.
+P has 4160 coefficients. T and W add 1800, C adds 900. Equal coefficient
+counts do not guarantee identical work. Flags of 1 in the optimizer
+logs indicate the iteration cap. No optimality is assumed.
+
+A is agreement with the network. R conditions exact agreement on a
+network error and Q on a predicted error. A gain over sorting equals
+the fraction of exact wrong matches minus false alarms. Changes labeled
+wrong2 require both original and refined guesses to be wrong while the
+network is wrong. They measure changes in which wrong output is chosen.
+
+Local interaction and activation edits
+
+On each cube choose two old slots and t. For each of those three sites
+use two independent values, giving eight corners with correct marginal
+laws. Keep the other seven inputs fixed. Let chi be the product of the
+three +/- signs (+ for using the main value) and Delta f=sum chi f.
+Every pair score has Delta f=0. For a missing +++ corner its forced
+logit completion is minus the signed sum on the seven other corners.
+The error of this completion is Delta z. These conditional predictions
+can see the other seven logits and states. They differ from global
+hard-label predictions on isolated rows.
+
+For t=10, recover just four terminal activations at the missing corner.
+The ninth state is available from the opposite last-input branch. Rank
+units by E[(Delta h10_j)^2] ||center(O_:j)||² on a separate panel. For
+t=9, make the same seven-corner completion at h9, then apply the final
+update. To test the effect of already present triple memory, subtract
+chi Delta h9/8 on all eight h9 states before applying the final update.
+Any remaining third difference must be created by the final nonlinearity.
+For t=10 the analogous diagnostic removes the earlier two-site mixed
+drive before presenting x10. The estimates called new and carry use
+all eight corners. Only forecast is blinded at the missing corner.
+
+For a fixed triple S, E[Delta Y_S · Delta z] = 8 E[Y_S·z]. All off-diagonal
+terms vanish since some site of Y_S is integrated out. Averaging over
+the 28 subsets gives another estimate of I. Only pure degree three
+enters this mean. Squared third differences, in contrast, also count
+interactions involving the remaining fixed coordinates.
+
+The actual terminal intervention subtracts chi Delta|s|/16 from h10.
+It changes one Walsh coefficient on the cube and preserves all averages
+over any one switch. This is a local counterfactual, not a global ANOVA
+projection. Forecast choices by subtracting 1/8 of the predicted missing
+corner error from the unedited logits. Vary the sign and rotate output
+indices at identical norm. Changed-answer F1 = twice the count of
+correctly predicted new classes on changed rows divided by predicted
+plus actual changes. In transfer the seven native logits stay fixed and
+the sole completion correction comes from a different trained network.
+Pairing correction lengths matches the centered output norm on each row.
+
+Adversarial conflicts
+
+For strict winners A,B alternating on a cube, summing the difference
+z_A-z_B on opposite parities with opposite signs gives a strict result.
+This is impossible under any pair scores, even with fixed tie priority.
+Continuity gives open boxes of positive Gaussian measure. Seven-corner
+pair completion necessarily misses every corner in this challenge since
+it predicts a gap with the opposite sign. This says nothing about the
+mass of these boxes or a best possible iid pair classifier. Integers,
+the input scale and the actual winners are recorded for reconstruction.
+Input-dependent witness selection uses the neural weights alone, never
+the student outcomes. Failed searches are not evidence of absence.
+
+Nonnegativity check
+
+For a fixed receiver, subtracting chi times c preserves every two-switch
+marginal. It is the only remaining degree of freedom. For nonnegative
+outputs we need -min_{chi=-1} h <= c <= min_{chi=1} h. If both minima
+are zero no nonzero edit is possible. Feasible clips the proposed c to
+that interval, independently per unit. Clipping each resulting activation
+at zero instead need not preserve any lower coefficients. The raw power
+ratio uses output-centered logit energy. The signed response ratio uses
+Delta Y_S. The exact changed-answer retention counts all eight corners.

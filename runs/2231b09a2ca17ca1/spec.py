@@ -15,7 +15,7 @@ TEST = 2329000
 SMALL = 2331000
 BOOT = 2333000
 END = 1 << 20
-MODES = ('N','D','A','B','C','H','F','L','R','U')
+MODES = ('N','D','A','B','C','H','F','L','R','U','P','Q','X','Y','G','Z','I')
 
 
 def rates():
@@ -79,7 +79,6 @@ def mate(x,mode,coin=None):
     elif mode=='F': i,j = 1,6+coin
     elif mode=='L': i,j = 8,9
     elif mode=='R': i,j = 1,np.where(coin<2,0,2)
-    elif mode=='U': i,j = 1,1
     else: raise ValueError(mode)
     k,l = order[rows,i],order[rows,j]
     out = x.copy()
@@ -87,3 +86,14 @@ def mate(x,mode,coin=None):
     bad = (y[:,1:]==y[:,:-1]).any(1)
     out[bad] = x[bad]
     return out
+
+
+
+def masks(seed,n):
+    # Independent balanced assignment to slots. One ten-bit mask per training start.
+    order = np.random.default_rng(seed).random((n,10)).argsort(axis=1)
+    return (1<<order[:,:5]).sum(1).astype(np.int32)
+
+
+def colors(mask):
+    return 2*((mask[...,None]>>np.arange(10))&1)-1

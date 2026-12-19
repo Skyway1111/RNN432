@@ -60,7 +60,8 @@ class Chain:
         rules = [policy(k) for k in arms]
         need = {k for m,v,_ in rules for k in [m,v]}
         assert raw in (2,4) and ('U' not in need or raw==4)
-        self.draws = ['D','N','u','U'][:raw]+[m for m in MODES[2:-1] if m in need]
+        self.draws = ['D','N','u','U'][:raw]+[m for m in MODES[2:] if m in need and m!='U']
+        self.mask = asint(masks(DEV+431,n))
         self.mode = asint([MODES.index(m) if m in MODES else -1 for m in self.draws])
         self.k = len(self.draws)
         self.x = th.empty(n,self.k,512,10,device='cuda')
@@ -108,7 +109,7 @@ class Chain:
         self.coin.uniform_()
         if self.k>self.raw:
             self.mates(grid=(32,self.n,1),block=(256,1,1),
-                       args=[self.x,self.coin,self.mode,self.k,self.raw])
+                       args=[self.x,self.coin,self.mode,self.k,self.raw,self.mask])
 
     def gradients(self):
         tmp = th.empty(self.n,self.s,32,27,16,device='cuda')
@@ -140,7 +141,9 @@ class Chain:
         self.w.copy_(new)
         self.t.add_(1)
 
-    def start(self,state,age,seed):
+    def start(self,state,age,seed,group=None):
+        if group is not None:
+            self.mask.copy_(asint(group))
         p = th.as_tensor(state,device='cuda')
         if p.ndim==3:
             p = p[:,None].expand(-1,self.a,-1,-1)

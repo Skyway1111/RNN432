@@ -5,7 +5,10 @@ from train import *
 ARMS = ('N','U','D','A','B','C','H','F','L','R','CD','DC','CN','NC','D/C','N/C','BA','AB')
 
 
-def reference(x,m,coin):
+def reference(x,m,coin,mask=None):
+    conditional = m
+    if m in "PQXYGZI":
+        m = dict(zip("PQXYGZI","CCAAFFC"))[m]
     if m=='D': return x.copy()
     y = th.tensor(x)
     val,ix = y.sort(dim=1,stable=True,descending=True)
@@ -18,6 +21,15 @@ def reference(x,m,coin):
     k,l = ix[:,left],ix[i,right]
     out = y.clone()
     out[i,k],out[i,l]=y[i,l],y[i,k]
+    if conditional in "PQXYGZI":
+        group = th.tensor(colors(np.array(mask)))
+        total = group[k]+group[l]
+        coin = th.tensor(coin)
+        heads = (coin*4)%1<.5
+        use = (total>0)|((total==0)&heads)
+        if conditional in "QYZ": use = ~use
+        if conditional=="I": use=heads
+        ties |= ~use
     out[ties]=y[ties]
     return out.numpy()
 
@@ -40,15 +52,15 @@ def pairs(ch):
     ch.x[0,0,:5] = th.arange(-2,3,device='cuda')[:,None]
     ch.x[0,0,5:8] = th.arange(10,device='cuda')
     ch.x[0,0,8:12,4] = ch.x[0,0,8:12,6]
-    ch.mates(grid=(32,ch.n,1),block=(256,1,1),args=[ch.x,ch.coin,ch.mode,ch.k,ch.raw])
+    ch.mates(grid=(32,ch.n,1),block=(256,1,1),args=[ch.x,ch.coin,ch.mode,ch.k,ch.raw,ch.mask])
     arr = ch.x.cpu().numpy()
     coin = ch.coin.cpu().numpy()
     for i,X in enumerate(arr):
         for j,m in enumerate(ch.draws):
             if j>=ch.raw:
-                q = reference(X[0],m,coin[i])
+                q = reference(X[0],m,coin[i],ch.mask[i].item())
                 np.testing.assert_array_equal(q,X[j])
-                np.testing.assert_array_equal(mate(X[j],m,(coin[i]*4).astype(int)),X[0])
+                np.testing.assert_array_equal(reference(X[j],m,coin[i],ch.mask[i].item()),X[0])
     print('CUDA pair generation and inversion exact vs CPU stable sort',ch.draws)
     return arr
 
@@ -127,6 +139,7 @@ def path():
 def marginal(ch):
     # Independent Gaussian rows, never count two siblings as independent.
     ch.start(init(DEV+200,ch.n),0,DEV+301)
+    mask = ch.mask.cpu().numpy()
     count = 0
     y = []
     for _ in range(128):
@@ -136,7 +149,7 @@ def marginal(ch):
         for j,mode in enumerate(ch.draws[ch.raw:],ch.raw):
             for i in range(ch.n):
                 x = y[-1][i,0]
-                np.testing.assert_array_equal(reference(x,mode,coin[i]),y[-1][i,j])
+                np.testing.assert_array_equal(reference(x,mode,coin[i],mask[i]),y[-1][i,j])
         count += coin.size
     print('per-mate iid count',count)
     for mode,X in zip(ch.draws,np.stack(y).transpose(2,0,1,3,4)):
@@ -166,7 +179,7 @@ def pilot(n,horizon):
 
 if __name__=='__main__':
     if sys.argv[1]=='gpu':
-        ch = Chain(2,ARMS)
+        ch = Chain(2,ARMS+tuple("PQXYGZI"))
         stock(ch)
         adam(ch)
         marginal(ch)

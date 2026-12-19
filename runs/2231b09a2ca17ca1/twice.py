@@ -8,7 +8,7 @@ from az.native import F64,I32,INT,kernel
 
 AGE = 8192
 TAPS = (64,256,1024,2048,4096)
-RULES = ('N','D','A','AN','NA','P','Q','PN','QN','NP','NQ')
+RULES = ('N','D','A','AN','NA','P','Q','PN','QN','NP','NQ','N-','N+','A-','A+','AN-','AN+')
 
 
 @cache
@@ -16,9 +16,20 @@ def step():
     return kernel(__file__,'pairs',(INT,INT,INT,F64,F64,I32,F64),*overlap.FLAGS)
 
 
+def recipe(arm):
+    k = arm.strip('+-')
+    scale = 1 if arm.endswith('-') else 3 if arm.endswith('+') else 2
+    return k[0],k[-1],scale
+
+
+def settings(arms):
+    mode = dict(N=(1,1),D=(2,2),A=(0,0),P=(0,2),Q=(2,0))
+    return np.array([[*mode[m],*mode[v],1024,0,r/2] for m,v,r in map(recipe,arms)],float)
+
+
 def fork(state,seed,horizon=4096,rules=RULES):
     cases = np.repeat(state[None],len(rules),axis=0)
-    policy = np.array([['NDAPQ'.index(name[i]) for i in (0,-1)] for name in rules],np.int32)
+    policy = np.array([['NDAPQ'.index(m),'NDAPQ'.index(v),r] for m,v,r in map(recipe,rules)],np.int32)
     rng = np.random.default_rng(seed)
     path = np.empty((horizon,len(cases),10))
     snaps = []

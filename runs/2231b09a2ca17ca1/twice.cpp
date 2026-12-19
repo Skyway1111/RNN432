@@ -2,7 +2,7 @@
 #include "../../az/tiny.cpp"
 
 struct Case { double w[10],m[10],v[10]; };
-struct Sources { int first, second; };
+struct Sources { int first, second, scale; };
 
 extern "C" void pairs(int age, int count, int arms, const double *data, Case *states,
                       const Sources *policies, double *out) {
@@ -26,14 +26,14 @@ extern "C" void pairs(int age, int count, int arms, const double *data, Case *st
         for(int j=0;j<arms;j++) {
             auto &s=states[j];
             const int a=policies[j].first, b=policies[j].second;
-            double gm[10],gv[10];
+            double mult=.5*policies[j].scale, gm[10],gv[10];
             gradient(s.w,inputs[a],gm,true,true);
             if (a!=b) gradient(s.w,inputs[b],gv,true,true);
             for(int k=0;k<10;k++){
                 double q=a==b ? gm[k] : gv[k];
                 s.m[k]=.9*s.m[k]+.1*gm[k];
                 s.v[k]=.999*s.v[k]+.001*q*q;
-                *out++=s.w[k]=(1.-.001*rate)*s.w[k]-lr*s.m[k]/(c2*std::sqrt(s.v[k])+1.e-8);
+                *out++=s.w[k]=(1.-.001*(mult*rate))*s.w[k]-(mult*lr)*s.m[k]/(c2*std::sqrt(s.v[k])+1.e-8);
             }
         }
     }

@@ -20,8 +20,9 @@ Notation: [notation.md](../notation.md). Example model unless noted.
 | Coefficient variance explained by (p,q,r) / by (p,q,r,4th), ranks 1–3 | ≤ 26% / ≤ 26% | [coef_by_config](../../results/experiments/coef_by_config.txt) |
 | Logits linear in order statistics per (p,q,r): best R²; accuracy | 0.64; 0.94 vs 0.953 | [order_stat_surrogate](../../results/experiments/order_stat_surrogate.txt) |
 | Logits linear in raw x per (p,q): R²; accuracy | 0.77; 0.984 | [positional_linearity](../../results/experiments/positional_linearity.txt) |
-| Keep top k, zero the rest: per-input agreement, k = 3 / 8 | 96.5% / 98.6% | [topk_truncation](../../results/experiments/topk_truncation.txt) |
-| Keep top k, push the rest 10 below: accuracy, k = 3 | 0.82 | same |
+| Keep top k and zero the rest, same class at k = 3 / 8 | 95.6% / 97.8% | [topk_truncation](../../results/experiments/topk_truncation.txt) |
+| Same class on original errors alone, k = 3 / 8 | 48.1% / 68.7% | same |
+| Subtract 10 from lower ranks, original-label accuracy at k = 3 | 0.82 | same |
 
 ## Notes
 - By homogeneity the margin equals Σ coefficient × value exactly (Euler check 2e-12), so "contribution by rank" is a decomposition, not a fit.

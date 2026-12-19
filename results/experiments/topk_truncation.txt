@@ -1,39 +1,38 @@
-example: accuracy 0.9531
-  top 2, rest zero: accuracy 0.9775  per-input agreement 0.9555
-  top 2, rest minus 10: accuracy 0.9577  per-input agreement 0.9291
-  top 3, rest zero: accuracy 0.9490  per-input agreement 0.9654
-  top 3, rest minus 10: accuracy 0.8233  per-input agreement 0.8353
-  top 4, rest zero: accuracy 0.9511  per-input agreement 0.9767
-  top 4, rest minus 10: accuracy 0.8159  per-input agreement 0.8329
-  top 5, rest zero: accuracy 0.9517  per-input agreement 0.9810
-  top 5, rest minus 10: accuracy 0.8211  per-input agreement 0.8402
-  top 6, rest zero: accuracy 0.9519  per-input agreement 0.9829
-  top 6, rest minus 10: accuracy 0.8310  per-input agreement 0.8517
-  top 8, rest zero: accuracy 0.9522  per-input agreement 0.9855
-  top 8, rest minus 10: accuracy 0.8622  per-input agreement 0.8868
-s0: accuracy 0.9099
-  top 2, rest zero: accuracy 0.8488  per-input agreement 0.8128
-  top 2, rest minus 10: accuracy 0.7137  per-input agreement 0.6922
-  top 3, rest zero: accuracy 0.8581  per-input agreement 0.8651
-  top 3, rest minus 10: accuracy 0.5863  per-input agreement 0.6102
-  top 4, rest zero: accuracy 0.8806  per-input agreement 0.8982
-  top 4, rest minus 10: accuracy 0.5684  per-input agreement 0.5980
-  top 5, rest zero: accuracy 0.8923  per-input agreement 0.9159
-  top 5, rest minus 10: accuracy 0.5590  per-input agreement 0.5908
-  top 6, rest zero: accuracy 0.9001  per-input agreement 0.9282
-  top 6, rest minus 10: accuracy 0.5497  per-input agreement 0.5829
-  top 8, rest zero: accuracy 0.9087  per-input agreement 0.9498
-  top 8, rest minus 10: accuracy 0.5315  per-input agreement 0.5691
-s2: accuracy 0.9483
-  top 2, rest zero: accuracy 0.9812  per-input agreement 0.9515
-  top 2, rest minus 10: accuracy 0.8958  per-input agreement 0.8727
-  top 3, rest zero: accuracy 0.9474  per-input agreement 0.9559
-  top 3, rest minus 10: accuracy 0.7912  per-input agreement 0.8052
-  top 4, rest zero: accuracy 0.9501  per-input agreement 0.9697
-  top 4, rest minus 10: accuracy 0.7811  per-input agreement 0.8007
-  top 5, rest zero: accuracy 0.9511  per-input agreement 0.9752
-  top 5, rest minus 10: accuracy 0.7821  per-input agreement 0.8050
-  top 6, rest zero: accuracy 0.9511  per-input agreement 0.9776
-  top 6, rest minus 10: accuracy 0.7898  per-input agreement 0.8147
-  top 8, rest zero: accuracy 0.9505  per-input agreement 0.9809
-  top 8, rest minus 10: accuracy 0.8277  per-input agreement 0.8559
+CPU torch seed=9, n=2097152, original labels throughout, forward=cpu
+model k mode original_acc edit_acc same_class same_correctness same_class_given_wrong
+example 2 zero 0.953238 0.977445 0.947040 0.955637 0.082964
+example 2 minus10 0.953238 0.957646 0.925296 0.929219 0.112148
+example 3 zero 0.953238 0.949199 0.956434 0.965484 0.480600
+example 3 minus10 0.953238 0.822787 0.827533 0.834687 0.474247
+example 4 zero 0.953238 0.951315 0.968097 0.976773 0.586670
+example 4 minus10 0.953238 0.815724 0.824956 0.832891 0.513873
+example 5 zero 0.953238 0.951807 0.972611 0.980971 0.633057
+example 5 minus10 0.953238 0.820916 0.832525 0.839994 0.544261
+example 6 zero 0.953238 0.952052 0.974640 0.982862 0.653625
+example 6 minus10 0.953238 0.830916 0.844606 0.851642 0.571140
+example 8 zero 0.953238 0.952353 0.977674 0.985537 0.686673
+example 8 minus10 0.953238 0.862556 0.880456 0.887056 0.620820
+s0 2 zero 0.910044 0.848292 0.797454 0.812496 0.133819
+s0 2 minus10 0.910044 0.713951 0.675075 0.692169 0.188904
+s0 3 zero 0.910044 0.858024 0.853447 0.865147 0.409529
+s0 3 minus10 0.910044 0.586524 0.591221 0.610053 0.421434
+s0 4 zero 0.910044 0.880519 0.887897 0.897977 0.484986
+s0 4 minus10 0.910044 0.568276 0.575171 0.597860 0.412206
+s0 5 zero 0.910044 0.892216 0.906509 0.915698 0.528372
+s0 5 minus10 0.910044 0.559125 0.566545 0.590690 0.407032
+s0 6 zero 0.910044 0.900181 0.919590 0.928147 0.560315
+s0 6 minus10 0.910044 0.549193 0.557385 0.582654 0.405087
+s0 8 zero 0.910044 0.908847 0.942779 0.949986 0.648547
+s0 8 minus10 0.910044 0.530929 0.540845 0.568608 0.400804
+s2 2 zero 0.948498 0.981184 0.942911 0.951418 0.045830
+s2 2 minus10 0.948498 0.895860 0.863770 0.872895 0.099873
+s2 3 zero 0.948498 0.947505 0.946657 0.955521 0.405724
+s2 3 minus10 0.948498 0.790907 0.794928 0.804718 0.443980
+s2 4 zero 0.948498 0.950334 0.960728 0.969365 0.517050
+s2 4 minus10 0.948498 0.781362 0.789649 0.800652 0.473636
+s2 5 zero 0.948498 0.951221 0.966691 0.975039 0.569130
+s2 5 minus10 0.948498 0.782537 0.793819 0.805095 0.500060
+s2 6 zero 0.948498 0.951247 0.969275 0.977475 0.595406
+s2 6 minus10 0.948498 0.790096 0.803548 0.814819 0.521179
+s2 8 zero 0.948498 0.950618 0.973339 0.980988 0.646328
+s2 8 minus10 0.948498 0.827528 0.845000 0.855478 0.567898

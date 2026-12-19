@@ -110,8 +110,23 @@ def direct(w, i):
     return x,p,q,r,wins[0],warn,candidate.argmax(1),answers,work
 
 
+def equivalent(w):
+    rng = np.random.default_rng(318220)
+    order = rng.permutation(16)
+    scale = np.exp2(rng.integers(-4, 5, 16))
+    # Hidden units permuted and positively rescaled. Common readout shift and output scale.
+    return type(w)(w.Wi[order]*scale, w.Wh[np.ix_(order, order)]*scale[:,None]/scale,
+                   (2*w.Wo[:,order]+rng.standard_normal(16))/scale)
+
+
 def replay(w, i, s, z, j):
-    x,p,q,r,won,warn,winner,answers,work = direct(w,i)
+    base = direct(w,i)
+    x,p,q,r,won,warn,winner,answers,work = base
+    if j < 2:
+        transformed = direct(equivalent(w),i)
+        for n in (4,5,6,8):
+            np.testing.assert_array_equal(transformed[n], base[n])
+        np.testing.assert_allclose(transformed[7],answers,atol=1e-9,rtol=0)
     stat = z["stats"][j]
     g = dict(zip(GROUPS, stat))
     wt = np.where(np.arange(len(q)) < 720, 2., 1.)/2160
@@ -258,6 +273,9 @@ def main():
             print("Verified",name,2*COPIES,"models, CPU s",time.process_time(),flush=True)
         validate(raw)
         integrate_random(raw,random)
+        print("PASS first layout, first direction/base/sigma, seed 318220: dyadic hidden rescaling, "
+              "permutation, shared readout shift, doubling output. W0, warnings, challengers and work identical, "
+              "all row estimates within 1e-9.")
         print("PASS all directions per base/sigma: independent positions, knots, selectors and n8 estimates, "
               "Torch gap references and corrected losses, warned challenger, old-pair response, "
               "rank invariance and swap effects. First 8 directions/base and sigma, both halves of",2*len(NAMES)*CHECK*N,"Gaussian inputs. "

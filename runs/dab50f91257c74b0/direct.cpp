@@ -6,6 +6,7 @@
 #include <immintrin.h>
 #include <type_traits>
 
+#ifdef __AVX512F__
 using U = __m512i;
 using D = __m512d;
 using F = __m512;
@@ -47,13 +48,43 @@ struct Generator {
         }
     }
 };
+#else
+using U = __m256i;
+using D = __m256d;
+using F = __m256;
+extern "C" D _ZGVdN4v_log(D), _ZGVdN4v_sin(D), _ZGVdN4v_cos(D);
+
+// Same stream in groups of four lanes for the AVX2 sensitivity.
+struct Generator {
+    U a,b,c,d;
+    template<int k> static inline U rol(U x) {
+        return _mm256_slli_epi64(x,k)|_mm256_srli_epi64(x,64-k);
+    }
+    inline D u52() {
+        U r=_mm256_add_epi64(rol<23>(_mm256_add_epi64(a,d)),a);
+        U t=_mm256_slli_epi64(b,17);
+        c^=a; d^=b; b^=c; a^=d;
+        c^=t; d=rol<45>(d);
+        D x=_mm256_castsi256_pd(_mm256_srli_epi64(r,12)|_mm256_set1_epi64x(0x3ff0000000000000LL));
+        return (x-1.)+0x1p-53;
+    }
+    void generate(double *x,int n) {
+        for (int i=0;i<10*n;i+=8) {
+            D r=_mm256_sqrt_pd(-2.*_ZGVdN4v_log(u52()));
+            D a=u52()*6.283185307179586;
+            _mm256_storeu_pd(x+i,r*_ZGVdN4v_cos(a));
+            _mm256_storeu_pd(x+i+4,r*_ZGVdN4v_sin(a));
+        }
+    }
+};
+#endif
 
 template<class T> using Vec = std::conditional_t<std::is_same_v<T,double>,D,F>;
-template<class T> constexpr int B = 64/sizeof(T);
+template<class T> constexpr int B = sizeof(D)/sizeof(T);
 
 template<class T> inline Vec<T> load(const T *p) {
     Vec<T> x;
-    std::memcpy(&x,p,64);
+    std::memcpy(&x,p,sizeof(x));
     return x;
 }
 
@@ -164,12 +195,16 @@ template<class T, int K> int bench(const T *w, const T *bank, int n, uint64_t *s
 
 extern "C" int speed(const void *w,const void *x,int n,uint64_t *s,int f,int k) {
 #define ONE(T,K) return bench<T,K>((const T*)w,(const T*)x,n,s)
+#ifdef __AVX512F__
     if(f) {
         if(k==1) ONE(float,1);
         if(k==4) ONE(float,4);
         if(k==8) ONE(float,8);
         ONE(float,16);
     }
+#else
+    if(f) return -1;
+#endif
     if(k==1) ONE(double,1);
     if(k==4) ONE(double,4);
     if(k==8) ONE(double,8);
@@ -185,6 +220,7 @@ extern "C" void gaussian(uint64_t *s,double *x,int n) {
     std::memcpy(s,&rng,sizeof rng);
 }
 
+#ifdef __AVX512F__
 // Same line, finite node control. Reuse the prefix before the incoming leader.
 template<bool Charge>
 static double points(const double *w, const double *data, int n, int k, int m, int *cost) {
@@ -226,3 +262,4 @@ static double points(const double *w, const double *data, int n, int k, int m, i
 extern "C" double finite_nodes(const double *w,const double *x,int n,int k,int m,int *cost) {
     return cost ? points<true>(w,x,n,k,m,cost) : points<false>(w,x,n,k,m,cost);
 }
+#endif

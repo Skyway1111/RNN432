@@ -9,14 +9,14 @@ from common import ROOT,CAPS,STREAM,read,weights,write,sha,dev
 from direct import classify
 from forecast import rays
 from high import forecast
-from scores import Panel,mean
+from scores import Panel,mean,ratio
 
 GROUPS=((1,7),(1,3),(4,3),(6,3),(8,3),(12,3))
 N=16
 PART=("safe M<last","safe M last","accepted then loses","recovered late","chord","budget","gap - plain","outer")
 
 
-def suffix(w,orient,g,b,i,test=False):
+def acceptance(w,orient,b):
     f,s,p,q,_=rays(int(CAPS[b]))
     n=len(q)
     flat=w.flat()
@@ -26,6 +26,7 @@ def suffix(w,orient,g,b,i,test=False):
     safe=start==2
     threshold=np.ones(n)
     won=safe.copy()
+    knot=np.zeros(n,dtype=int)
     # Replay each knot with dense direct inference. No marginal extrapolation.
     for j in range(3):
         x=a.copy()
@@ -37,10 +38,20 @@ def suffix(w,orient,g,b,i,test=False):
         active=~won
         if j==0:
             active&=start==0
+        knot[active]=j+1
         won|=active&(y[:n]==q)
         threshold[active]=s[f[:,13].astype(int).repeat(2)[active],5+j]
     assert np.all(orient[2,won]+1e-10>=threshold[won])
     assert np.all(orient[2,~won]<=1-threshold[~won]+1e-10)
+    return won,threshold,knot,a,p,q
+
+
+def suffix(w,orient,g,b,i,test=False):
+    won,threshold,_,a,p,q=acceptance(w,orient,b)
+    n=len(q)
+    row=np.arange(n)
+    flat=w.flat()
+    safe=orient[3]==2
     tails=np.stack([ndtr(-a[row,p]),ndtr(-a[row,q])],1)
     splits=[]
     for h in range(2):
@@ -117,6 +128,8 @@ def score():
             np.testing.assert_allclose(shares.sum(),panel.errors(b,m).mean()/panel.dense[:,b].mean(),atol=1e-11)
             print(m,"signed risk / iid",shares,"total",shares.sum())
             if (g,b)==(1,7):
+                print("cluster intervals",*(ratio(v,panel.dense[:,b]) for v in c.T))
+                print("checked minus both safe",ratio(c[:,2]-c[:,:2].sum(1),panel.dense[:,b]))
                 for i in (120,132):
                     print("seed",2160000+i,"accuracy",panel.r[i],"error",e[i],"parts",a[i])
         print("safe winner missed mass",mean(parts[:,:2].sum(1)),

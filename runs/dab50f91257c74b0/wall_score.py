@@ -100,13 +100,20 @@ def latency(p):
                 use=np.median(t["timing"][:,k,b,0])
                 if use<=np.median(raw[:,0]):
                     candidates.append((multiple,use))
-            row.update(lattice_factor=0,lattice_us=np.nan,lattice_ratio=np.nan)
+            row.update(lattice_factor=0,lattice_us=np.nan,lattice_ratio=np.nan,lattice_lo=np.nan,lattice_hi=np.nan,
+                       lattice_time=np.nan,lattice_time_lo=np.nan,lattice_time_hi=np.nan)
             if candidates:
                 factor,use=candidates[-1]
                 y=p.kept(b,"lattice") if factor==1 else p.d.wide[:,b,(2,4,8).index(factor),0]
                 assert np.isfinite(y).all()
                 l=(y-p.r)**2-p.se**2
-                row.update(lattice_factor=factor,lattice_us=use/1e3,lattice_ratio=loss.mean()/l.mean())
+                ll,lh=ci((w@loss)/(w@l))
+                name="lattice"+(str(factor) if factor>1 else "")
+                perf=t["timing"][:,TIME.index(name),b,0]/raw[:,0]
+                tl,th=ci(np.median(perf[resample(len(perf))],axis=1))
+                row.update(lattice_factor=factor,lattice_us=use/1e3,lattice_ratio=loss.mean()/l.mean(),
+                           lattice_lo=ll,lattice_hi=lh,lattice_time=np.median(perf),
+                           lattice_time_lo=tl,lattice_time_hi=th)
             rows.append(row)
         print("wins warm, cold",wins)
     print("Direct check cells outside bracket",out,"/64")
@@ -123,7 +130,7 @@ def latency(p):
 
 def table(path,rows):
     with path.open("w") as f:
-        writer=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter="\t")
+        writer=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter="\t",lineterminator="\n",restval="nan")
         writer.writeheader()
         for row in rows:
             writer.writerow({k:format(v,".9g") if isinstance(v,(float,np.floating)) else v for k,v in row.items()})

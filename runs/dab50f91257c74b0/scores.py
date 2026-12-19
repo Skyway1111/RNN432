@@ -37,9 +37,9 @@ def ratio(a,b):
     return report(np.mean(a)/np.mean(b),(w@a)/(w@b))
 
 
-def confidence(hits,n):
-    lo=betaincinv(hits,n-hits+1,.025)
-    hi=betaincinv(hits+1,n-hits,.975)
+def confidence(hits,n,alpha=.05):
+    lo=betaincinv(hits,n-hits+1,alpha/2)
+    hi=betaincinv(hits+1,n-hits,1-alpha/2)
     return np.where(hits>0,lo,0.),np.where(hits<n,hi,1.)
 
 
@@ -76,6 +76,7 @@ class Panel:
         self.pred,self.cost,self.alt=d["table"].transpose(3,0,1,2)
         self.valid=np.isfinite(self.pred[0])
         assert np.all(np.isfinite(self.pred)==self.valid)
+        assert not np.any(self.o.hist[...,24:])  # Unreachable repeated-slot code 999.
         hist=self.o.hist.sum(-1)
         n=hist[0,0,0]*2
         assert np.all(hist[:,:,0]==n//2)
@@ -126,13 +127,14 @@ class Panel:
         d=self.denom(b,name,metric)
         return ratio(a,d) if mask is None else ratio(a[mask],d[mask])
 
-    def wins(self,b,name):
+    def wins(self,b,name,bounds=None):
+        lo,hi=(self.cl,self.ch) if bounds is None else bounds
         f=self.kept(b,name)
         k=CAPS[b]//2880
         at=lambda p:(f-p)**2*k-p*(1-p)
-        z0,z1=at(self.cl),at(self.ch)
+        z0,z1=at(lo),at(hi)
         win=(z0<0)&(z1<0)
-        lose=(z0>0)&(z1>0)&((f<self.cl)|(f>self.ch))
+        lose=(z0>0)&(z1>0)&((f<lo)|(f>hi))
         return win,lose
 
 

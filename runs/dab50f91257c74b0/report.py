@@ -47,14 +47,14 @@ def primary(p):
         point=np.concatenate([v[0] for v in allu])
         samp=np.concatenate([v[1] for v in allu],1)
         print("Joint simultaneous upper for method × dense/sparse × caps",simultaneous(point,samp))
-    print("Nominal and exact active sparse-risk ratios of simple controls; over-budget counts.")
+    print("Dense risk ratios. Active against actual sparse work for point controls, then repriced diagnostics.")
     for name in CONTROLS+("three","frozen","terminal","raw","straight","secant","open","fixed"):
         j=INDEX[name]
         v=p.valid[:,j]
         e=p.loss[:,v,j].mean(0)
-        print(name,e/p.dense[:,v].mean(0),"active",e/p.other[:,v,j].mean(0),
+        print(name,e/p.dense[:,v].mean(0),"active" if name in CONTROLS else "alternative",e/p.other[:,v,j].mean(0),
               "over",np.sum(p.cost[:,v,j]>CAPS[v],axis=0))
-    print("Gap / plain: point ratio of mean small-cap paid efficiencies.")
+    print("Mean ratios versus dense iid at individually charged work, four small caps.")
     for method in ("plain","gap"):
         a=p.loss[:,:4,INDEX[method]]
         d=p.paid[:,:4,INDEX[method]]
@@ -114,6 +114,24 @@ def individual(p):
         d=p.dense[:64,b].mean()
         print("refined layout check",CAPS[b],"selected",p.errors(b,"refined")[:64].mean()/d,
               "alternates",e.mean(0)/d)
+        # Average over distinct pairs of layouts. Subtract the one shared reference variance.
+        a=z-p.r[:64,None]
+        k=z.shape[1]
+        common=(a.sum(1)**2-(a*a).sum(1))/(k*(k-1))-p.se[:64]**2
+        variation=z.var(1,ddof=1)
+        np.testing.assert_allclose(common+variation,e.mean(1),atol=1e-14)
+        print("post hoc cross-layout and layout-dependent risk / iid, conditional on eight layouts",
+              *(ratio(v,p.dense[:64,b]) for v in (common,variation)))
+
+    print("Refined versus the strongest observed point control by cap. Simultaneous upper across all 32 comparisons.")
+    a=p.loss[:,RANK,INDEX["refined"]]
+    controls=np.stack([p.loss[:,RANK,INDEX[name]] for name in CONTROLS],axis=1)
+    baseline=controls.mean(0)
+    r=a.mean(0)/baseline
+    samples=np.stack([(p.boot@a)/(p.boot@u) for u in controls.transpose(1,0,2)],axis=1)
+    ub=simultaneous(r.ravel(),samples.reshape(len(p.boot),-1)).reshape(r.shape)
+    for j,k in enumerate(baseline.argmin(0)):
+        print(CAPS[RANK[j]],CONTROLS[k],report(r[k,j],samples[:,k,j]),"largest joint upper",ub[:,j].max())
 
 
 def challenge(p):
@@ -168,7 +186,8 @@ def positions(p):
     section("Rank errors by last leader. Signed contribution / total corrected MSE.")
     for g in (0,1,2,4,6,8,10,12):
         a=p[g]
-        h=a.o.hist.sum(1)
+        assert not np.any(a.o.hist[...,24:])
+        h=a.o.hist[...,:24].sum(1)
         miss=(h[:,0]-h[:,1])/a.n
         outside=h[:,2].sum(1)/a.n
         print(g,"mean lower winner mass",outside.mean(),"share mistakes",outside.mean()/(1-a.r.mean()))
@@ -195,8 +214,8 @@ def mechanism(p):
         safe=flag==2
         outer=ref.mean(2)-a.halves
         print("group",g,"safe rate",safe.mean(),"safe missed mass",np.mean(safe*(1-target)),
-              "last M share of safe and missed",np.sum(safe&slot)/safe.sum(),
-              np.mean(safe*slot*(1-target))/np.mean(safe*(1-target)),
+              "last M share of safe and missed",ratio((safe&slot).sum(1),safe.sum(1)),
+              ratio((safe*slot*(1-target)).sum(1),(safe*(1-target)).sum(1)),
               "outer bias",outer.mean(),"outer loss / iid",np.mean(outer.prod(1))/a.dense[:,3].mean())
         for j,name in enumerate(("gap","plain","open")):
             z=v[:,j]
@@ -226,15 +245,15 @@ def high(p):
     a=z["truth"]-q.halves
     size=z["size"]
     print("prevalence",size.sum(0)/size.sum(),"outer bias",mean(a.mean(1)),
-          "outer / iid",mean(a.prod(1)/d))
+          "outer / iid",ratio(a.prod(1),q.dense[:,7]))
     for j,name in enumerate(("gap","plain","open")):
         inner=z["means"][:,j]
         delta=inner.sum(-1)
         np.testing.assert_allclose(delta+z["truth"],np.broadcast_to(frozen["values"][:,j,None],delta.shape),atol=1e-10)
         e=frozen["values"][:,j]-q.r
         print(name,"mean work",frozen["cost"][:,j].mean(),"inner bias",mean(delta.mean(1)),
-              "conditional loss",mean(z["second"][:,j].sum(1)),"inner / iid",mean(delta.prod(1)/d),
-              "total / iid",mean((e**2-q.se**2)/d))
+              "conditional loss",mean(z["second"][:,j].sum(1)),"inner / iid",ratio(delta.prod(1),q.dense[:,7]),
+              "total / iid",ratio(e**2-q.se**2,q.dense[:,7]))
         print("bias slices",inner.mean((0,1)),"risk contribution in iid units",(inner.mean(1)*e[:,None]).mean(0)/d)
     print("plain - open bias",mean(frozen["values"][:,1]-frozen["values"][:,2]))
 
@@ -247,6 +266,59 @@ def repeat(p,dry):
     for m in ARITH:
         print(m,*(q.risk(b,m) for b in (RANK if m in ARITH[:2] else GAP)))
     print("Repeated 230.4M refined / stagger",ratio(q.errors(8,"refined"),q.errors(8,"stagger")))
+
+
+def robustness(p):
+    section("Post hoc. Simultaneous seed-level reversals at .002. One CP interval per seed, Bonferroni over 192.")
+    q=p[1]
+    ci0=confidence(q.hits,q.n,.05/q.m)
+    for method in ARITH:
+        valid=RANK if method in ARITH[:2] else GAP
+        outcomes=np.array([q.wins(b,method,ci0) for b in valid])
+        flip=outcomes[:,0].any(0)&outcomes[:,1].any(0)
+        print(method,"resolved wins / losses",outcomes.sum(2).T,"both signs",flip.sum(),
+              "first 10",2160000+np.where(flip)[0][:10])
+        for i in np.where(flip)[0][:2]:
+            print(2160000+i,"p interval",ci0[0][i],ci0[1][i],
+                  "wins at",CAPS[list(valid)][outcomes[:,0,i]],"loses at",CAPS[list(valid)][outcomes[:,1,i]])
+    print("Post hoc. Residual correlation across paired weights, subtract known reference variance.")
+    for method in ARITH:
+        for b in [3,6,8 if method in ARITH[:2] else 7]:
+            pairs=[]
+            for g,h in ((0,1),(1,2),(0,2)):
+                a=p[g].kept(b,method)-p[g].r
+                c=p[h].kept(b,method)-p[h].r
+                def correlation(w):
+                    s=w@(a*c)-(w@a)*(w@c)
+                    u=w@(a*a)-(w@a)**2-(1-1/q.m)*(w@(p[g].se**2))
+                    v=w@(c*c)-(w@c)**2-(1-1/q.m)*(w@(p[h].se**2))
+                    return s/np.sqrt(u*v)
+                pairs.append(report(correlation(np.full(q.m,1/q.m)),correlation(q.boot)))
+            print(method,CAPS[b],"clean-.002, .002-.004, clean-.004",*pairs)
+    section("Terminal .002 early exits and repricing sensitivity.")
+    for j,m in enumerate(ARITH):
+        for b in (RANK if m in ARITH[:2] else GAP):
+            if j<2:
+                complete=q.d.counts[:,b,j*6]==q.d.counts[:,b,j*6+1]
+            else:
+                complete=q.d.charges[:,b,j-2,3:5].sum(1)==0
+            if not complete.all():
+                x=q.errors(b,m)
+                print(m,CAPS[b],"affected",sum(~complete),"share loss",x[~complete].sum()/x.sum(),
+                      "first 10",2160000+np.where(~complete)[0][:10])
+    for b in (3,6,8):
+        print("refined",CAPS[b],"vs realized dense and stopped active",q.risk(b,"refined","id_loss"),
+              q.risk(b,"refined","sp_loss"))
+    print("Relative efficiency under active charges. Refined vs point controls at their own actual active costs.")
+    for b in (0,3,6,8):
+        for control in CONTROLS:
+            e=q.errors(b,"refined")
+            f=q.errors(b,control)
+            a=q.denom(b,"refined","active")
+            z=q.denom(b,control,"other")
+            point=(e.mean()/a.mean())/(f.mean()/z.mean())
+            v=((q.boot@e)/(q.boot@a))/((q.boot@f)/(q.boot@z))
+            print(CAPS[b],control,report(point,v))
 
 
 def run(dry):
@@ -275,6 +347,15 @@ def run(dry):
         positions(p)
         mechanism(p)
         high(p)
+        import attribution, sensitivity, gates, effect, replicate, isa, reuse
+        attribution.score()
+        gates.score()
+        effect.score(p)
+        sensitivity.score(p[1])
+        replicate.score(p)
+        isa.score(p[1])
+        reuse.score(p[1])
+        robustness(p)
     repeat(p[1],dry)
     if (ROOT/"bracket.npz").exists():
         wall,simple=latency(p[1])

@@ -106,14 +106,19 @@ def rerate(flat,n,seed):
     return hits
 
 
-def repeat():
-    values=[]
-    for i in range(192):
-        w=weights(1,i)
-        values.append([rerate(w.flat(),2**22,[2248005,1,i,h]) for h in range(2)])
-        if i%16==15:
-            print("rerate",i+1,process_time(),flush=True)
-    write(ROOT/"repeat.npz",hist=np.array(values),n=2**23)
+def repeat(chunk=None):
+    steps=range(0,192,16) if chunk is None else range(chunk,chunk+48,16)
+    for start in steps:
+        assert 0<=start<192 and start%16==0
+        rows=[]
+        for i in range(start,start+16):
+            w=weights(1,i)
+            rows.append([rerate(w.flat(),2**22,[2248005,1,i,h]) for h in range(2)])
+        write(ROOT/".cache"/f"repeat{start}.npz",hist=np.array(rows))
+        print("rerate",start+16,process_time(),flush=True)
+    if chunk is None or chunk==144:
+        v=[read(ROOT/".cache"/f"repeat{j}.npz")["hist"] for j in range(0,192,16)]
+        write(ROOT/"repeat.npz",hist=np.concatenate(v),n=2**23)
 
 
 def check():
@@ -159,7 +164,7 @@ if __name__=="__main__":
     if sys.argv[1]=="dev":
         check()
     elif sys.argv[1]=="repeat":
-        repeat()
+        repeat(int(sys.argv[2]) if len(sys.argv)>2 else None)
     else:
         for g in map(int,sys.argv[1:]):
             run(g)

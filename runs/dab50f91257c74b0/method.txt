@@ -17,7 +17,9 @@ late0.npz w, arms and steps. Group indices g are specified by common.GROUPS.
 0/1/2 are terminal step 1048576 clean/.002/.004. Pairs 3–12 clean/.002 are
 ordinary at 4096,32768,65536,131072,524288. Pairs 13–20 clean/.002 use first 64
 matched starts at active J and K step 65536, late0 J and K step 1048576. Treatment
-names are archive keys. These tests concern estimator transfer, not training effects.
+names are archive keys. These tests measure estimator transfer.
+Verify row pairing by nearest weights from 8192 ordinary to first active and
+from 65536 active to first late0, separately for each arm.
 Noise is sigma times PCG64([2240000,i]).standard_normal(432), common within i.
 Every estimator receives only the weight tuple and cap. Labels classify reference
 and point-control nodes only. No estimator reads a reference, model name or seed.
@@ -35,7 +37,7 @@ three (restrict possible wins to top-three slots), frozen (one gate configuratio
 and terminal (chords except at the last slot) share the refined grid. The latter
 three use the rank kernel's extension beyond H. They are diagnostics even when
 over budget. H discards probability <=1/cap in refined. Calibrations balance known
-label and pair masses; no truth fit. Stagger uses the frozen #1675 rule for 2
+label and pair masses analytically. Stagger uses the frozen #1675 rule for 2
 nodes per true-label interval before the last two slots, 5 otherwise. Reuse the
 prefix in native code. Only the line integration is credited as deduction.
 
@@ -61,7 +63,7 @@ margin clipping and Gaussian masses. Original rank uses 360 per line. Gap pays
 recomputes the refined piece costs independently. Gap counters are retallied,
 with archived dense replay and no-cutoff dense vs sparse comparisons. The primary
 dense iid charge is 2880, also price 272 fixed plus 2368 per row after h1
-collapse; active price per row is 160+16 sum_{t=2..9} nnz(h_t)+10 nnz(h_10)
+collapse. Active price per row is 160+16 sum_{t=2..9} nnz(h_t)+10 nnz(h_10)
 in one-based time. Give iid free generation, sorting and mask tests. Its measured
 sample mean on an independent 32768-row pilot sets n=floor((budget-272)/mean).
 Also report a realized stopping rule accepting whole rows until the next exceeds
@@ -69,7 +71,7 @@ cap. Active point control charges include 120 per Gaussian lattice/Sobol node
 and actual nonzero columns. Stagger charges the shared prefix only once and
 30 scalar operations per node. Control diagnostics never supply corrections.
 
-Metrics.tsv reports the ratio of average corrected squared error to average iid
+metrics.tsv reports the ratio of average corrected squared error to average iid
 MSE, by cap. Dense, collapsed and sparse give iid the full cap. Paid and active
 use the estimator's charge per model vs 2880 and vs active iid respectively.
 The alternative charge reprices rank projections and gap anchors/powers dense,
@@ -87,14 +89,14 @@ One-off clears that method's model-independent grids, including lattice CDF.
 Both charge weight-dependent work every call. Library compilation and process
 startup separate. Direct SIMD iid receives packed weights, a live vector of eight
 PCG-seeded xoshiro256++ states and generates Box-Muller normals using libmvec.
-Cached f64 bank grants free inputs. Fresh f32 is an optimistic precision stress,
-not the reference. All analytic timing ratios presume negligible finite precision
+Cached f64 bank grants free inputs. Fresh f32 tests reduced precision.
+All analytic timing ratios presume negligible finite precision
 effects. Timing seeds 2246000..2246010. 16 randomized bank blocks, 16 new
 0.8/1/1.2 checks. Then each terminal .002 model gets two interleaved trials per
 cap. Warm matched n is the initial bank count times median paired elapsed ratio.
 16 further blocks directly check .55/1/1.6 times corrected counts and interpolate
 the one-off comparison. Warm uncertainty jointly resamples times and errors by
-start. Cold uncertainty also resamples the 16 timing blocks independently. Wall.tsv
+start. Cold uncertainty also resamples the 16 timing blocks independently. wall.tsv
 lists separate direct check, bank, empirical and per-model-price sensitivities.
 Its lattice comparison uses the largest tested multiple (1,2,4,8) no slower in
 warm median, chosen by time alone. Results concern these implementations.
@@ -120,7 +122,8 @@ wider lattice, alternative layout and oriented-ray predictions. obsGG.npz stores
 hist[model,half,(all,hits,wins outside top three),role], active work, empirical
 sample [model,rep,(dense hits,active hits,active n,work),budget], pilot and
 conditional hits. Role = 3*(k-2)+j, k zero-based latest leader slot, j=0,1,2
-for third, second, first by value. Signed MSE contribution of each role uses
+for third, second, first by value. The reference histogram has one extra zero
+column from unreachable code 999. Only the first 24 roles are used. Signed MSE contribution of each role uses
 its empirical failure mass minus forecast mass times full residual, subtracting
 empirical role failure mass times r/(N-1). Contributions can be negative.
 For conditional checks draw D using independent randomized uniform strata of
@@ -129,4 +132,59 @@ ray at 100M after verifying high.npz hashes. Inner error is forecast minus true
 mean on the frozen contexts. Outer is that conditional mean minus overall truth.
 Multiply half-errors across the two panels to estimate squared terms. An
 anchor winner marked safe is never rechecked. These diagnostics use references
-after every forecast has been locked.
+after every forecast has been locked. M is the time of the largest input,
+T the time of the third largest. Last means time 10.
+
+Further falsification, after opening primary outcomes
+attribution.py replays each continuation through its first accepted win, or
+through knot 3 if it never wins. Independent strata [2248010,g,b,i,h] split
+plain's conditional error into missed losses after accepting a winner, missed
+rescues after a final loss, and residual error inside the interpolated chords.
+Add original plain minus unlimited plain for spending pressure, gap minus plain
+for the schedule and split, then outer error. Conditional samples diagnose
+signed contributions. All forecasts remain fixed.
+
+gates.py holds fixed the ReLU masks at the first accepted winner of the plain
+no-cutoff schedule. Move both leaders on 8+8 fresh strata in the remaining tail
+([2248020,g,b,i,h]), weighted by its exact remaining mass. Earlier masks held
+fixed give an affine last preactivation via its two exact input derivatives.
+Cross this choice with holding the final mask fixed. Fixed means multiplication
+by the old binary mask, allowing negative outputs. This is an off-manifold
+intervention. Record the 16 joint patterns of native,
+all-fixed, last-only-live and earlier-only-live misses in that bit order.
+A native loss vanishes if the all-fixed rule still selects the target. Report
+which of those vanished losses reappear when only final or earlier gates move.
+False losses measure the cost of assuming fixed gates on cases that stayed right.
+
+effect.py prices iid differences using common inputs for each arm pair.
+PCG64 [2248030,trio,i,h], two halves of 2^18. For paired correctness difference
+D in {-1,0,1}, use sample variance of D divided by the draw count, charging both
+networks. The numerator uses the original independent references, repeated with
+these new common-input targets. The common inputs only affect the control.
+sensitivity.py compares native calls without Python reduction to normal wrappers,
+and NumPy PCG64 plus the same classifier to the vector generator on six old
+development networks. It does not change the observed timing endpoints.
+
+replicate.py checks the warm results under a new load. Two randomized trials
+per start on CPU 5 use the corrected sample counts and fresh generator states
+[2248040,g,i], permutation 2248041 and job order [2248042,i]. Include cached
+stagger and lattice in all groups and both 4x and 8x budget lattice on g=1.
+replicate.tsv gives solver MSE / iid at the matched time, empirical iid risk /
+analytic at fixed n, and point method time and MSE divided by the solver's.
+The 4x and 8x rules are clock competitors only. All point scores use frozen data.
+For eight alternative layouts the mean of distinct pairs' residual products
+subtracts shared reference variance. It can be negative. Bootstrap intervals
+condition on these layouts. No reported ratio uses a combined forecast.
+
+isa.py compiles both solvers and the same double precision sampler for
+x86-64-v3, on the original CPU. This is an instruction-set stress, with
+the host Python, libraries and microarchitecture unchanged. Unroll selected
+on six old dev models, PCG64 2258050. Run order 2248050, fresh sampler
+[2248051,i]. Test 0.45, 1, 1.8 times the prior count on every g=1 model.
+The AVX-512 sampler binary is unchanged. reuse.py times the cached and
+reconstructed 8x lattice against the fresh AVX-512 sampler. Warm centers from
+replicate, one-off pilots on three old models (2258060), same bracketing
+factors on 16 additional blocks [2248060,i]. For warm and one-off ratios W,C,
+averaging the construction time over K models gives W+(C-W)/K. This assumes
+linear fresh iid time, independent reference risk, and a reusable fixed grid.
+Intervals here resample timing blocks separately from training starts.

@@ -1,8 +1,9 @@
 """Reproduce one complete record per suite type; recompute the decisive arithmetic score."""
 
 import numpy as np
+from scipy.spatial.distance import cdist
 from audit import compare,check,dual
-from common import CAPS,GROUPS,NS,ROOT,sha,read,weights
+from common import CACHE,CAPS,GROUPS,NS,ROOT,sha,read,weights
 from forecast import predict,INDEX
 from reference import observe,PANEL,rerate
 from scores import Panel
@@ -17,7 +18,40 @@ def matches(row,data,i):
             np.testing.assert_array_equal(value,saved)
 
 
+def pairing():
+    """Verify intervention row correspondence from the first weight snapshot in each archive."""
+    with np.load(CACHE/"ordinary.npz") as z:
+        base=z["earlier"][:,np.flatnonzero(z["steps"]==8192)[0]]
+    old={a:base for a in ("J","K")}
+    for path in ("active","late0"):
+        with np.load(CACHE/(path+".npz")) as z:
+            w=z["w"]
+            for a in old:
+                j,=np.flatnonzero(z["arms"]==a)
+                dist=cdist(w[:,j,0],old[a])
+                np.testing.assert_array_equal(dist.argmin(1),np.arange(192))
+                print(path,a,"max paired and min next distance",dist.diagonal().max(),np.partition(dist,1,1)[:,1].min())
+                old[a]=w[:,j,-1]
+
+
+def diagnostics():
+    import attribution, effect, gates, high
+    w=weights(1,120)
+    v,_=high.forecast(w)
+    digest=read(ROOT/"high.npz")["hashes"][120]
+    out=high.summarize(w,[2244010,120],digest)
+    matches(dict(zip(("size","means","second","truth"),out)),read(ROOT/"rays.npz"),120)
+    got=attribution.suffix(w,v,1,7,120)
+    np.testing.assert_allclose(got,read(ROOT/"attribution.npz")["values"][0,120],atol=1e-12,rtol=0)
+    joint,rival=gates.inspect(w,v,1,7,120)
+    matches(dict(joint=joint,rival=rival),read(ROOT/"gates017.npz"),120)
+    shared=effect.common([weights(g,63) for g in effect.TRIOS[4]],[2248030,4,63,0])
+    np.testing.assert_array_equal(shared,read(ROOT/"common.npz")["group4"][63,0])
+    print("Replayed high-cap rays, decomposition and gate changes on 2160120, shared inputs on 2160063")
+
+
 def main():
+    pairing()
     for g in range(len(GROUPS)):
         pred=read(ROOT/f"pred{g:02}.npz")
         obs=read(ROOT/f"obs{g:02}.npz")
@@ -41,6 +75,7 @@ def main():
         hits=rerate(weights(1,0).flat(),2**22,[2248005,1,0,h])
         assert hits==extra["hist"][0,h]
     print("Replayed independent full-network rerating for seed 2160000")
+    diagnostics()
     print("Primary refined risk versus dense, active and cross-half residual")
     for b in (0,1,2,3,4,5,6,8):
         avg=0.

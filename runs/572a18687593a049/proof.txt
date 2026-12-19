@@ -1,0 +1,390 @@
+Additive logits on the iid runner-up task
+Run 572a18687593a049. Numerical output and protocol deviations are in result.txt.
+The relevant loss is population cross-entropy (CE) in nats. Accuracy uses the
+lowest index at ties. Inputs are iid continuous for sections 1, 2 and 4, with
+u their population CDF values. Sections 3 and 6 use iid standard normals.
+
+1. Audit of research/findings/additive.md and az/additive.py
+
+No defect found in the finite-pool lower bound. Sorting m iid draws and sampling
+a uniform ordered n-subset gives the iid marginal. Revealing that pool can only
+decrease the infimum. Conditional on the pool, simultaneous permutation of inputs
+and outputs preserves risk. Averaging logits therefore helps by convexity. The
+averaged additive matrix has common diagonal and common off-diagonal functions.
+Subtract the sum of the latter over all inputs, leaving one shared scalar score.
+
+Possible targets j occur in exactly (m-j) choose(j-1,n-2) subsets, where the
+notation means the product of m-j and the binomial coefficient. Zero counts
+can be omitted from the denominator since every subset has a possible target.
+For active ranks the risk gradient is the difference of two probability vectors
+P-b. Lower bounds L on P give ||P-b||_1/2 <= sum (b-L)_+. A tangent displacement
+therefore costs at most this sum times its range. In the comparator, shrinking
+a sorted adjacent gap to 48 helps low targets and adds at most n exp(-48) to
+high-target CE, by comparison to the target term. There are at most m-1 gaps,
+exp(-48)<2^-64, and the integer candidate's log range is below its maximum bit
+length. This proves the tangent and clipping terms even for unattained infima.
+
+The documented contour shift is valid since exp(x-exp x) decays uniformly on
+the horizontal ends for imaginary parts in [-1,1]. The independent real-product
+bound in section 2 also suffices for the 10^-18 correction. All sums use positive
+nodes, so finite truncation is safe for the lower bounds, including log T by
+integration from 1 to T>=1. For the gradient the subtraction e_k-w e'_(k-1)
+is exact polynomial division on the same lower vector, so it returns the
+nonnegative excluded coefficient. No subtraction of uncertain bounds occurs.
+The divisors choose(m,n) 2^(160(n-1)) leave one fixed-point unit of scale.
+The denominator exponential uses upper coefficients rounded up before
+subtraction. The target log penalty uses upper logs.
+
+At x<128, Horner at x/256 contracts by at least a factor two each step.
+Roundoff costs <2 units of 2^-160, the degree-40 remainder costs <1 unit,
+and the floored argument adds <1/256 unit there. Eight squarings on [0,1]
+give total error below 256(3+1/256)+255 = 1024 units. At x>=128 one unit
+suffices. For atanh, the ratio argument is in [0,1/3] and the omitted series
+is bounded by its first term times 1/(1-a^2). Candidate fitting and floating
+exclusion can fail to optimize without invalidating certify. audit.py checks
+against subsets, exact iid products, Decimal arithmetic and the m=512 replay.
+
+2. Independent population certificate (dual.py)
+
+The same permutation argument works directly on the population. A common
+input-dependent logit offset disappears. For a finite-risk shared scalar
+clip to [-L,L] and use dominated convergence. Every originally positive
+competitor margin shrinks, and originally nonpositive margins stay nonpositive,
+so clipped loss is bounded by original loss plus log n. Infinite risk is moot.
+It suffices to lower-bound all bounded scores. The log denominator depends only
+on the scalar's marginal law. The subtracted target term is the integral of the
+score times h(u)=n(n-1)(1-u)u^(n-2). Layer cake puts each superlevel set on the
+largest h of equal mass. Thus we may take the score increasing (weakly) in the
+uniform quantile V of h(U).
+
+Write d=n-2, F(x)=n x^(n-1)-(n-1)x^n. Equal-density endpoints are
+  a=t b, b=(1-t^d)/(1-t^(d+1)),  0<=t<=1,  b(1)=d/(d+1).
+Then v=1+a-b, H(v)=F(a)+1-F(b) is the target's V CDF. H'=h(b) is increasing.
+The endpoints trace both branches monotonically since h is strictly unimodal.
+
+For any conditional distribution q over the n slots, write C for the V CDF of
+its selected item. If C<=H, every increasing score has expected q-selected
+value at least its target expectation. The log-sum-exp variational inequality
+therefore bounds risk below by E entropy(q). This needs no finite-pool
+approximation, clipped-range penalty, numerical optimality or limiting optimizer.
+
+Set utility zero in [0,v0], a positive integer g_i on each subsequent cell i of
+width w_i. Draw q proportional to utilities. When T=sum g is zero choose largest
+V instead. There C(v)=v^n for v<=v0, which is <=H(v) since all n could lie
+below v. On positive cells C is affine by exchangeability within a cell.
+For each such cell use one rational supporting tangent to H (the last at 1).
+Check both endpoints of C below this line, using C(v0)=v0^n, C(1)=1 and
+1 minus lower bounds on selected masses to the right at inner knots. design
+takes the smaller adjacent cap. Every inequality uses exact integers or Fractions.
+
+The entropy lower bound uses E log max(1,T) minus an upper bound on the
+selected log utility over T>0. Charge remaining mass at the largest upper log.
+For a feasible scalar *upper* bound use log g_i and replace the zero utility by
+one. The expected log denominator rises by at most n/min g_i + v0^n log n.
+The selected-log term uses the exact H increments. The floating search merely
+proposes integers. The fitted utility need not be monotone for either proof.
+
+Quadrature and rounding. Put h0=log(9/8), v_k=(9/8)^k. Poisson summation
+applies to the Schwartz function exp(x-exp x). After y=exp x its Fourier
+transform is the integral of y^(-i omega) exp(-y) on the positive half-line.
+Replace exp(-y) by (1-y/m)^m on [0,m] and zero beyond, dominated by exp(-y).
+Integration by parts gives transform modulus in the limit of
+  m/(m+1) product_{j=1..m+1} j/|j-i omega|.
+The first 50 factors bound this by 50!/|omega|^50. Since 2 pi/h0>50, all
+nonzero harmonics together cost at most E=4*50!/50^50 < 10^-18. Shifting by
+log T leaves the modulus unchanged. Thus the full positive sum of v exp(-vT)
+times h0/(1+E) or h0/(1-E) brackets 1/T from below or above. Alternating
+log series through degrees 30 and 31 bracket h0. Integrate from 1 to T>=1.
+
+With M(v)=v0+sum w_i exp(-v g_i), the two sums before applying these constants
+have terms
+  n w_i (v g_i) exp(-v g_i) M(v)^(n-1)                         for q_i,
+  (1-v0^n) exp(-v) + v0^n - M(v)^n                            for log.
+For log only, the first retained v has n max(g) v <= 2^-78, and the geometric
+left tail costs <=9*2^-78. From v>=128 onward the right tail is at most
+exp(-128)/(1-exp(-16)) < 2^-127. Lower sums may discard both tails.
+
+Use U=2^128. The shared node and product floors underestimate v g by <2/U.
+At argument >=96, exp(-x)<1/U. Else divide by 2^22, floor, and evaluate the
+degree-five alternating polynomial below 2^-15. Its remainder is <2^-99,
+the input and Horner errors together <4/U. Squaring 22 times with flooring
+gives error <2^-75. In log_bounds, each floor square root is contractive by
+1/2 on [1,infinity), so after 67 roots the true root is within 2/U above the
+lower approximation. Apply (y-1)/y <= log y <= y-1, then multiply by 2^67.
+All M, q and log denominators round outwards, with exact integer powers.
+The printed final brackets round outwards. Witness diagnostics use nearest float.
+
+3. Homogeneous additive scores (homogeneous.py)
+
+The bias-free network is positively 1-homogeneous. If additive logit differences
+are also homogeneous, after symmetrization the shared score f satisfies
+f(tx)-f(0)=t(f(x)-f(0)), t>0. Write it a x_+ + b x_- with nonnegative parts
+x_+=max(x,0), x_-=max(-x,0). Constants cancel. The two target moments are
+m_+,m_- = E[(X_Y)_+], E[(X_Y)_-]. The scalar risk is strictly convex and
+coercive. All-positive input events force curvature and growth along a, and
+all-negative events along b, with positive probability of gaps on either side
+of the runner-up. Its unique minimum matches both selected moments.
+
+Bounds on Phi and the density use pi=16 atan(1/5)-4 atan(1/239) and alternating
+atan remainders. Both truncated series end below the answer, the first error
+bound dominates the second. On the mesh x=i/4096 enclose exp(-x²/2) and its
+integral from zero by odd/even truncations 81 and 80 in x². Taylor's signed
+remainder holds even before the terms start decreasing. Horner propagates the
+endpoints in reversed order under subtraction. Sum survival probabilities
+1-F(Phi(x)) and F(Phi(-x)) by monotone rectangles up to 5. The remaining
+expectation on each side is at most n(phi(5)-5 Phi(-5)) by a union bound.
+
+Each witness draws proportional to fixed positive integer utility on a signed
+histogram. The true bin means are enclosed via density differences over CDF
+differences. Conditional on a bin, q cannot prefer one point to another.
+Use the selected-mass lower bounds of section 2 for moment lower bounds, and
+put residual mass at the largest bin mean for each upper bound. Four laws give
+strictly all four quadrants relative to the true pair of target moments.
+Their convex hull contains the target by separation. Mix the laws accordingly.
+The linear score term cancels, entropy is concave, and the least witness entropy
+lower-bounds the whole class.
+
+For an achievable upper use the proposed signed slopes themselves. The
+log-sum-exp Hessian has spectral norm <=1/2 by absolute row sums. Taylor about
+conditional mean logits cancels its linear term in expectation. For each sign
+the unconditional within-cell squared deviation is at most 1/(8 steps²) on
+the bounded bins (variance <= width²/4, sign mass 1/2), plus
+integral_0^infinity y² phi(5+y) dy <= 2 phi(5)/125 on the tail. Multiply by
+n times squared slope divided by 4, add the maximum enclosed error of replacing
+128 plus the mean logit by log g, then subtract the enclosed target linear term.
+
+The n=3 optimum has equal negative slopes by reflection and m_++m_- < E|X|.
+At n=10 a<=0 would give selected positive moment <= E|X| < m_+, by conditioning
+on signs and downweighting large positive values. Also a<4. On all-positive
+inputs, loss is at least a times the top gap (maximum minus runner-up).
+Its unconditional contribution divided by a is at least .46925 by integrating
+10(1-Phi(x))(Phi(x)^9-2^-9) from 0 to 4 with separate lower rectangles on
+1/16 bins. Four times this exceeds a feasible risk. If b>=0, all-negative
+inputs select mean negative magnitude >= E|X|. With exactly one positive <=1,
+the negative mass is at least 9/(9+exp(4))>9/64, again favoring larger
+magnitudes. These two events alone force selected negative moment >.001527,
+above m_- <.001469. Therefore a>0>b. The optimum picks the maximum, for
+exactly zero runner-up accuracy. Strict convexity on centered logits extends
+the ranking to all minimizers, including asymmetric ones.
+
+4. CE-optimal ranking, accuracy-optimal scalar and asymmetric rules
+
+For existence in section 2, normalize a minimizing sequence of bounded monotone
+scores by setting its value at v=1/2 to zero. For every 0<c<1/2 the event
+V_Y<c and max V>1-c has positive probability. Take a very small positive u as
+runner-up, n-2 even smaller inputs and one near the mode of h. The loss there
+bounds the interquantile score range from below. Thus bounded risks imply
+uniformly bounded scores on each interior compact interval. Pass to a diagonal
+subsequence at rational v. Monotonicity gives pointwise convergence except at
+countably many jumps, and Fatou gives a finite a.e. minimizing scalar f.
+All other optimal logits agree after centering by strict convexity of CE on the
+zero-sum subspace. For any bounded measurable shared perturbation, differentiate
+the loss under the integral using the bound twice the perturbation sup norm.
+Vanishing first variation implies
+  n E[exp(f(u))/(exp(f(u))+sum_{i=2..n} exp(f(U_i)))] = h(u) a.e.
+Here f is written as a function of u. The left side strictly increases in f(u).
+Thus post, logpost and an exact CE minimizer have the same decisions. The
+integer cell witness is only near-optimal and has finite ties.
+
+At equal-density endpoints a,b, a correct highest-h item requires d=n-2 lower
+items in [0,a] and one above b. Its accuracy is integral n(n-1) a^d (1-b) dv.
+For n=3 this is exactly 1/2. optimal.py integrates it separately using
+B=sum_{j=0..d} t^j, X=B-1, W=X+t^d, a=X/B, 1-b=t^d/B and v=W/B.
+The density is P/B^m for m=d+3 and P=n(n-1) X^d t^d (W'B-WB').
+On each of 32 intervals expand (1-e)^(-m) for e=1-B/B_right in [0,d/32],
+since B'<=d B. Integrate P times the degree-48 truncation divided by B_right^m
+exactly. The coefficient of (B/B_right)^k is
+(-1)^k choose(m+k-1,k) choose(m+48,48-k) by binomial expansion. Bound the
+remainder by its first term at d/32 and the geometric ratio there. This is also
+an absolute error bound since integral P/B_right^m <= integral P/B^m <= 1.
+The n=10 accuracy lies in [.352407304800927,.352407304800928].
+
+For arbitrary shared scores, break ties by independent random priority, which
+has the same population accuracy as first index by exchangeability. For one
+candidate let A,B be the lower-priority masses below and above its value.
+A+B is uniform by randomized quantiles. Success equals n(n-1) E[A^d B].
+For each total this is maximized by A=r(A+B), r=d/(d+1), giving r^d overall.
+S=min(u/r,(1-u)/(1-r)) achieves it (emergence #416). In decreasing S order,
+high-branch bits are iid with probability p=1-r independent of uniform S.
+
+Asymmetric logits evade that ceiling. For split sizes a=floor(n/2), b=n-a,
+add 2(1-K) to group A, with K the count above r. Every logit stays additive.
+K=0 restricts to A and succeeds if the two largest values are in B then A.
+K=1 uses all slots, requiring the high score to lose to a low one.
+K>=2 restricts to B. The winning high in B needs exactly one higher input and
+every other B must be low with smaller score. Condition on high coordinate
+w=(1-u)/p. To derive both rules, give high B score c w^(1/D). High A has the
+ordinary tent score for group and zero for powers. Lows have score u/r.
+The three unconditional contributions are
+  r^n a b/[n(n-1)]
+  p r^(n-1) [n - L c^(n-1) D/(D+n-1)]
+  b p² integral_0^1 w [(b-1)(r z)^(b-2)(1-pw)^a
+                          + a (r z)^(b-1)(1-pw)^(a-1)] dw,  z=c w^(1/D).
+For group use L=n, c=D=1. For powers use L=b and the rational parameters
+in tilt_params, selected analytically during exploration. Expanding (1-pw)
+gives the rational sums in scores.py. An independent enumeration also checks
+group for every split. In both rules the winning slot is unique a.s.
+
+Universal upper. Condition on the positions of the three largest inputs and
+all remaining values. The three are iid above the remaining maximum. Work in
+their conditional uniform ranks. Reveal their distances from 1/2 and reveal
+the values of the two nearest 1/2 as an unordered pair. Their assignment is
+fair and independent of the sign of the farthest, also fair. That third input
+is either above both or below both. The desired median therefore switches
+from the higher of the pair to the lower. For fixed pair positions i,j, the
+contrast z_i-z_j equals an assignment term plus a context term. Changing the
+third shifts both assignments by the same amount. Correctness in all four
+cases would require opposite strict shifts, even with fixed tie priority.
+At least one of four fails. This proves accuracy <=3/4 for ANY additive scores,
+including any ranking-equivalent rule or positive common gain. It does not
+establish attainability. For n=3 condition on the original three directly.
+
+Two weaker cross-checks (audit.coupling, ledger #529 and #533). For top three
+M>S>T, sample (M,S) with probability A(M,S), (S,T) with probability 1-A(S,T)
+and otherwise abstain, A(x,y)=d(1-x)/(y+d(1-x)). This is feasible by monotonicity.
+At fixed pair x>y the two densities are proportional to y and d(1-x), so after
+thinning they balance. Random assignment gives the same four-case obstruction.
+Integrating over M,S gives E[1-A(M,S)]=(n-1)/d times the integral of
+y^(n-1)/(1-(1-1/d)y) on [0,1], by parts. Bound the geometric series tail.
+Alternatively in decreasing S-score order, let K count high bits after the
+first two. Pair the first two if K<2, else pair high suffix bits numbered
+2 floor(K/2)-1 and 2 floor(K/2). If the latter slot of the pair is j (one-based),
+keep odd K always and even K with probability (n-j)/d. With scores and bits
+through j fixed the two target assignments have equal mass. audit.py enumerates
+them. Total retained mass 2P(K odd) gives upper [3+(1-2p)^d]/4.
+The top-three bound supersedes both.
+
+5. Boundary challenge and training intervention
+
+For each row choose a common focal slot and a uniform permutation of the other
+slots. Place each candidate in that slot, rotate the sorted remaining inputs
+through the permutation, and average its centered logit over these n-1 rotations.
+For a fixed design, M is continuous and permutation-equivariant in item labels,
+even at ties. Only its Gaussian inputs are clipped to [-6,6], making M bounded.
+If logits are additive, the focal logit is f(x_i)+sum_{j!=i} g(x_j)/(n-1)
+for fixed functions depending on the slot, since each other item visits each
+other slot once. After dropping a common offset this is a shared scalar. Thus
+S+lambda M cannot beat the scalar accuracy ceiling in population under additivity
+for any fixed lambda, including a value fitted independently on other rows.
+
+For the right derivative of accuracy at zero, only an O(lambda) gap to the
+maximum S can matter. Two such challengers cost O(lambda²) by uniform scores.
+Integrate over a high H and low L sharing top S=s in the limit. After scaling
+the signed gap by lambda, the length gained for H minus that lost is exactly
+Delta=M_H-M_L. Boundedness gives dominated convergence, and same-branch ties
+have Delta=0 by continuity and equivariance. The other n-2 scores are uniform
+below s. With no high among them the target is L, with exactly one it is H,
+and otherwise neither. Both relevant branch events have probability r^(n-2).
+Integrating n(n-1) p r s^(n-2) ds therefore gives
+  D = n p r^(n-1) E[Delta_1-Delta_0],    s ~ Beta(n-1,1).
+
+A uniform slot and order give the uniform permutation marginal for each item.
+Estimate the same expectation by placing H,L in two random slots, swapping them,
+and averaging the two H-minus-L margins, sharing slots and values when changing
+one other branch. Every additive logit matrix cancels exactly in each quartet.
+reversal.py also requires both H-minus-L margins strictly negative in context 0
+and strictly positive in context 1. That rules out reweighting by any positive
+input-dependent scalar on the quartet. Full correctness further requires beating
+every other logit. These are conditional probes and do not give iid accuracy.
+
+D>0 alone can reflect a gain. For z_i=(1+sum u_j)u_i the argmax always misses
+yet Delta_1-Delta_0=(1-s)(1-s W) for uniform W. The derivative is
+n p r^(n-1)(n+3)/(2n(n+1))>0. This exact example uses unclipped u, with a
+numerical check on the clipped-input panels. A separate finite-difference check
+conditions on index 0 initially winning, oversamples relative gap w to index 1
+and branches of those two, and counts index 1 becoming the winner. Multiply
+the signed correctness change by n-1 possible challengers times the branch and
+gap likelihood ratios and divide by step size. The rational proposal has
+CDF (1+a)w/(a+w) at scale a inversely proportional to top s. Both proposals
+have full support. A rare-switch tail made the first proposal unreliable.
+
+In fresh.py, N uses the actual label, H the approximate signed optimum, J a
+hard draw from H and Q an attainable unrestricted scalar proxy on a finite
+lookup table. The claimed moment residual concerns ideal H and its categorical
+law in numerical quadrature. Training uses rounded FP32 probabilities.
+All arms share weights at initialization and every Gaussian minibatch. Gradient
+updates are disjoint AdamW updates. The reported lift is mean
+(z-z_H) dot (onehot(Y)-H), the negative initial derivative of true CE along
+the segment from teacher logits z_H to z, including all controls. An exact H
+annihilates the population lift for homogeneous additive logits by the two
+moment constraints and exchangeability. Q approximately matches unrestricted
+single-input moments. Different target entropy, gradients and label noise remain
+possible causes of the treatment differences. These results test training
+targets, without identifying a unique internal circuit.
+
+6. Simultaneous archive check (confidence.py)
+
+The additional probability statement assumes independent uniform 53-bit words,
+IEEE binary64 arithmetic with ordinary dot products, and fixed archived weights.
+It makes no claim that a deterministic PRNG can prove its own randomness. Couple
+each word to a continuous uniform within its represented interval. Distinct
+cells fix the true runner-up. Rows with repeated cells or proposed |x|>=6
+are assigned the worst end of every interval. No such rows occurred.
+
+For every remaining inverse normal proposal, the code checks the Gaussian CDF
+residual by local degree-four expansion at the left mesh point. The remainder
+is bounded by 1515 phi(0) (1/4096)^5/120 on [0,6]. The table intervals are
+narrower than 2^-58. Converting endpoints, subtracting and evaluating the
+polynomial cost less than 2^-50 in total (the increment is below .0001 and
+all coefficients multiply powers of the mesh step). With measured residual
+below 2^-50 and the 53-bit cell this gives CDF error below 2^-48. Divide by
+the density lower bound at the enclosing half-unit endpoint plus 5/4096.
+The result dx is itself checked below 5/4096, validating this neighborhood.
+
+envelope uses exact dyadic coefficients for the network on [-1,1]^n. A linear
+form z with range in [-L,H] satisfies ReLU(z)=k z+e max(k L,(1-k) H), with
+0<=e<=1 and k=H/(H+L) rounded down to a 32-bit fraction (zero at zero range).
+Take a fresh interval coordinate for every such e. Bound every pair contrast
+on the resulting zonotope by summing absolute original coefficients and
+positive interval coefficients. Homogeneity then bounds CE by 3+C ||X||_inf.
+For B=3+6C, the mean loss of clipping is at most
+  tau=2 n C phi(6)/36 <= 2 n C 10^-8/36
+by integrating y phi(6+y) <= y phi(6) exp(-6y). The code allows twice
+this final upper bound.
+
+A is the largest absolute path sum to a last preactivation or output. Input
+and roundoff error there are bounded by A (dx + 16(n+1)2^-45). Indeed each
+layer uses at most 16 products per dot and one input term. Allowing 40 binary64
+rounding factors per layer along every absolute path, input size <=6 and a
+1-Lipschitz ReLU fits inside that slack. The loss is 2-Lipschitz in sup norm.
+To avoid assuming library log and exp accuracy, loss uses gaps capped at 32,
+degree-10 exp at gap/64 <= .5 and six squarings. The per-term error is bounded
+by 64 times .5^11/11! plus roundoff and exp(-32). The sum has at most ten terms
+and is at least one. Mantissa reduction uses the atanh series through degree
+15 at argument <=1/3, remainder <=2 (1/3)^17/(17(1-1/9)). These and binary64
+errors for checked logits below 65536 fit within 10^-6 absolute. Outward pads
+use 2^-18 units. Count only margin-certified winners plus first-index ties
+proved by negative upper bounds for every last preactivation. These counts
+pointwise lower-bound true successes even if a stricter rule was tried first.
+
+If true CE >= a certified floor F, clipped mean >= F-tau. Multiply factors
+1+lambda(F-tau-clipped loss) with lambda=min(.01,.75/B). Under this null the
+product has expectation <=1. For the opposite test CE <= feasible upper G,
+use 1+.005(clipped loss-G). Evaluate with the adverse endpoints of clipped loss
+and bound log(1+x) below by x-2x² for x>=-.75. product_bound accumulates exact
+integer moments and rational bets. A lower log product >11 rejects at exp(-11)
+by Markov. For accuracy use one-sided Hoeffding on the lower count, with the
+same threshold. There are 200 CE tests (two directions, two classes, five
+checkpoints for each of ten models) and 280 accuracy tests (four thresholds,
+five starts, six plus eight checkpoints). The union bound 480 exp(-11)<.01
+allows shared panels. This applies only to those raw archive tests. The two
+smaller-panel four-SE rules, importance checks and training bootstrap summaries
+are descriptive. A first crossing means the first tested successful checkpoint,
+without assumptions about performance between checkpoints or later regression.
+
+7. Candidate replacement (anchor.py)
+
+For each of the four permutations and contexts in section 5, recompute the
+centered logit at the focal slot after replacing just that slot by the same
+independent Gaussian anchor (clipped in the same way). The other-only slope O
+uses those logit values in place of the original focal scores. D-O is the
+slope due to differences from each anchored evaluation. With any additive
+matrix the replacement difference depends only on the focal slot and value,
+so D-O=O=0 on each quartet. In the common-gain example, writing L,H for the
+effective uniforms, changing the other sum by h changes the H-minus-L raw
+margin by h(H-L). For anchored centered logits the same contrast changes by
+2h(H-L)/n, since both the row mean and the gain include the other values.
+Hence O=2D/n even sample by sample. The test reports the deviation from this
+particular gain model. It cannot exclude every possible gain. The split
+depends on the centering convention and intervention. Each anchored input
+may change which value really is second. No target is rescored on that input.

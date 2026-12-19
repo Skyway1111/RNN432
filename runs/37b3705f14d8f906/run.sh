@@ -26,10 +26,10 @@ case "${1:-all}" in
         for step in test readout; do stage run "$step" "$step"; done
         stage extra test balanced repeat
         stage cross test crossObs
-        for first in 0 24; do
-            run "terminal-$first" "$here/terminal.py" $(seq "$first" "$((first+11))") &
+        for first in 0 12 24 36; do
+            run "terminal-$first" "$here/terminal.py" $(seq "$first" "$((first+5))") &
             a=$!
-            run "terminal-$((first+12))" "$here/terminal.py" $(seq "$((first+12))" "$((first+23))") &
+            run "terminal-$((first+6))" "$here/terminal.py" $(seq "$((first+6))" "$((first+11))") &
             b=$!
             wait "$a"
             wait "$b"

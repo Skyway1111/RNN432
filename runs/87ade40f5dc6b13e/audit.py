@@ -10,8 +10,8 @@ from scipy.optimize import brentq
 from scipy.special import betainc, ndtr, ndtri
 
 from archive import load
-from spec import BOOT, CACHE, HERE, TEST, TIMES
-from az.zoo import initialize
+from spec import A, BOOT, CACHE, HERE, TEST, TIMES
+from az.zoo import initialize, flat
 
 th.set_grad_enabled(False)
 th.set_num_threads(1)
@@ -115,10 +115,28 @@ def reversal_stats(hidden,linear,panel,k,wi=None):
     return stats
 
 
+def floor_check(net,weights,x,y):
+    """Held-out FP32 rows where the logit norm floor weakens the C/D intervention."""
+    x = x.float()
+    one = th.nn.functional.one_hot(y,10).float()
+    for arm in 'CD':
+        for t in (4096,8192):
+            hits = []
+            for row in weights[arm][:,TIMES.searchsorted(t)]:
+                th.nn.utils.vector_to_parameters(th.tensor(row),net.parameters())
+                p = net[1](net[0](x[...,None])[1][0]).softmax(1)
+                v = p-.1-A*(one-.1) if arm=='C' else A*(p-one)
+                hits.append((v.norm(dim=1)<1e-12).float().mean().item())
+            print('Held-out FP32 floor at 1e-12, 4096 calibration rows 828113',arm,t,'mean',np.mean(hits),'max',np.max(hits))
+
+
 def audit(path,ncheck):
     weights,raw,s = load(path)
     n = len(s['seeds'])
     assert ncheck<=n
+    for i,seed in enumerate(s['seeds']):
+        np.testing.assert_array_equal(flat(initialize(int(seed))),weights['N'][i,0])
+    print('Regenerated CPU initializations exactly',n)
     scores,arms,fields = s['scores'],list(s['arms']),list(s['fields'])
     for j,(field,threshold) in enumerate([('acc',.03),('order',.03),('R7',.01)]):
         main = scores[0,:,:,TIMES.searchsorted(4096),fields.index(field)]
@@ -151,6 +169,9 @@ def audit(path,ncheck):
                         comparisons += 1
             if (i+1)%16==0:
                 print('panel',seed,'verified',i+1,'paired starts')
+    if ncheck==n:
+        x,y = profiles[-2:]
+        floor_check(net.float(),weights,x,y)
     print('Independent full-sequence CPU count',comparisons,'max errors',errors)
     print(f'Audit wall {time.monotonic()-start:.2f}s CPU {time.process_time():.2f}s RSS {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024:.1f}MiB')
 

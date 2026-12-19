@@ -113,8 +113,8 @@ def field(w,forecast,show):
 
 
 def timing(p,show):
-    print('Timing through 32768. R7/R9 first of two, order and flip sustained. Median among uncensored.')
-    for metric,val in [('R7',.05),('R9',.10),('order',.55),('flip',.20)]:
+    print('Timing through 32768. R7/R9 and descriptive acc first of two, order and flip sustained. Median among uncensored.')
+    for metric,val in [('R7',.05),('R9',.10),('order',.55),('flip',.20),('acc',.5),('acc',.6),('acc',.7)]:
         obs = {arm:p.onset(arm,metric,val,metric in ['order','flip']) for arm in 'NKTFPU'}
         for name,u in obs.items():
             ok = np.isfinite(u)
@@ -122,7 +122,7 @@ def timing(p,show):
             print(metric, val, name, 'n',ok.sum(),'median',med)
         for name in 'NTF':
             k,v = obs['K'],obs[name]
-            show(metric+' K earlier than '+name,k<v)
+            show(f'{metric} {val} K earlier than '+name,k<v)
             print('K later',(k>v).sum(),'ties',(k==v).sum(),'both censored',(np.isinf(k)&np.isinf(v)).sum())
 
 
@@ -141,6 +141,14 @@ def contrasts(p,rep,show):
         for pair in comparisons:
             for f in ['acc','order','flip','ce','tuned','R7','R9','H9','L9','share9','extra']:
                 show(f'{pair} {t} {f}',p.diff(pair,t,f))
+    print('Half as many updates and comparisons at equal updates')
+    for t in (4096,8192):
+        for f in ['acc','order','R7','R9','tuned']:
+            show(f'K {t}-N {2*t} {f}',p('K',t,f)-p('N',2*t,f))
+            show(f'T {t}-N {2*t} {f}',p('T',t,f)-p('N',2*t,f))
+            if t==8192:
+                for other in 'TF':
+                    show(f'P-{other} {t} {f}',p.diff('P-'+other,t,f))
     print('N and K and returns by complete time course, then all controls')
     print('arm step',*p.fields)
     for i,arm in enumerate(p.arms):

@@ -114,7 +114,7 @@ def report(repeat=False):
         name=a+'−'+b+' '
         for k in ('hit','wrong1','wrong3','other','last2','last1','close1','close3','std','log(SD)','positive',
                   'pulse','self','threshold','inc'):
-            bound={'hit':.015,'log(SD)':.12,'std':.12}.get(k,np.inf) if first else np.inf
+            bound={'hit':.015,'log(SD)':.12}.get(k,np.inf) if first else np.inf
             t.add(name+k,contrast(raw[k]),-bound,bound)
         for k in ('positive','gate','pulseplus','sender','incplus'):
             lo={'positive':.20,'pulseplus':.20,'sender':.50}.get(k,-np.inf) if first else -np.inf

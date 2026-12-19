@@ -34,6 +34,18 @@ def numbers(partial):
         slots=f['slot']
         x=np.stack([delta[np.arange(len(slots)),f[key],:,slots] for key in ['low','high']],-1)
         result.update(npartners=len(x),partner=summary(x,BOOT+30,100))
+    if not partial or (ROOT/'release_holdout.npz').exists():
+        z=load(ROOT/'release_holdout.npz')
+        np.testing.assert_array_equal(z['arms'],['N','D','C','D/C'])
+        np.testing.assert_array_equal(z['steps'],[0,64,1024])
+        h=z['data'][...,0].transpose(0,2,1)
+        result.update(nrelease=len(h),release=summary(h[:,:,[1,3,0]]-h[:,:,[2]],BOOT+64,100))
+    if not partial or (ROOT/'corr_obs.npz').exists():
+        z=load(ROOT/'corr_obs.npz')
+        np.testing.assert_array_equal(z['arms'][:4],['global','row','column','entry'])
+        np.testing.assert_array_equal(z['steps'],[512,4096,8192,65536])
+        h=z['metrics'][...,0].transpose(0,2,1)
+        result.update(ngroup=len(h),group=summary(h[:,:,1:4]-h[:,:,:1],BOOT+6,100))
     return result
 
 

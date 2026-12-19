@@ -20,6 +20,7 @@ if [[ $1 == verify ]]; then
     "$SCIENCE" "$d/independent.py"
     "$SCIENCE" "$d/interventions.py" terminal
     "$SCIENCE" "$d/interventions.py" outcomes
+    "$SCIENCE" "$d/interventions.py" "${2:-release}"
     "$SCIENCE" "$d/figure.py" verify
     "$SCIENCE" "$d/three.py" gate
     "$SCIENCE" "$d/three.py" check
@@ -94,6 +95,7 @@ run_cpu late_report score 192
 run_cpu late_report repeat
 run_gpu release train
 run_cpu release score
+run_cpu interventions all
 run_cpu delay score
 run_cpu delay repeat
 run_gpu path_check record
@@ -109,4 +111,7 @@ run_gpu correlation train 0 256
 run_gpu correlation train 256 "$correlation"
 run_cpu correlation_report score "$correlation"
 run_cpu correlation_report repeat 128
+run_gpu shuffle pilot
+run_gpu shuffle train 64
+run_cpu shuffle score 64
 exec "$SCIENCE" "$d/report.py"

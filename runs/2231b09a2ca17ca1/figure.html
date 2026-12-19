@@ -25,14 +25,14 @@ svg text{font:11px var(--font-sans,system-ui,sans-serif);font-variant-numeric:ta
 #values strong{font-weight:600}
 #values small{font-size:11px;color:var(--muted-foreground,#858585)}
 #foot{color:var(--muted-foreground,#888);font-size:12px;margin:10px 0 3px}
-@media(max-width:475px){button{font-size:12px;padding:5px 8px}#values{gap:4px 12px}#values b{width:100%}#keys{gap:4px 11px}}
+@media(max-width:520px){nav{display:grid;grid-template-columns:repeat(3,1fr)}button{font-size:12px;padding:5px 8px}#values{gap:4px 12px}#values b{width:100%}#keys{gap:4px 11px}}
 </style></head><body><main>
 <nav aria-label="Experiment"></nav>
 <h2></h2><p id="intro"></p><div id="keys"></div>
 <svg id="chart" tabindex="0" role="img" aria-label="View exact values by pointing or using the arrow keys"></svg>
 <div id="values" aria-live="polite"></div><p id="foot"></p>
 </main>
-<script id="data" type="application/json">{"noise":[[[0.788576,0.787046,0.790091],[0.625335,0.618597,0.632446]],[[0.865522,0.857174,0.873743],[0.939074,0.928236,0.950082]],[[0.842387,0.834106,0.850793],[1.084653,1.075037,1.094454]],[[0.873245,0.863921,0.882667],[1.137921,1.12769,1.148753]]],"work":[[[-1.65,-1.926806,-1.359174],[7.564211,7.201239,7.934678],[9.772301,9.372902,10.190345]],[[-1.358652,-1.690104,-1.024146],[9.213734,8.750629,9.684944],[12.232351,11.717072,12.75602]],[[-0.270557,-0.754786,0.215737],[12.044954,11.393503,12.704057],[14.01825,13.352438,14.700415]]]}</script>
+<script id="data" type="application/json">{"noise":[[[0.788576,0.787046,0.790091],[0.625335,0.618597,0.632446]],[[0.865522,0.857174,0.873743],[0.939074,0.928236,0.950082]],[[0.842387,0.834106,0.850793],[1.084653,1.075037,1.094454]],[[0.873245,0.863921,0.882667],[1.137921,1.12769,1.148753]]],"work":[[[-1.65,-1.926806,-1.359174],[7.564211,7.201239,7.934678],[9.772301,9.372902,10.190345]],[[-1.358652,-1.690104,-1.024146],[9.213734,8.750629,9.684944],[12.232351,11.717072,12.75602]],[[-0.270557,-0.754786,0.215737],[12.044954,11.393503,12.704057],[14.01825,13.352438,14.700415]]],"nlate":192,"late":[[[0.035622,0.007069,0.064663],[0.01862,-0.010125,0.046846]],[[0.039072,0.003358,0.07481],[0.013076,-0.020005,0.044797]],[[0.040375,1e-05,0.080584],[0.014298,-0.022512,0.049899]],[[0.042682,-0.001696,0.087],[0.014257,-0.026488,0.053812]],[[0.044124,-0.00245,0.090869],[0.012689,-0.029949,0.054224]]],"npartners":128,"partner":[[[-1.092116,-1.372537,-0.829211],[0.991217,0.752189,1.223189]],[[-1.142979,-1.495302,-0.798765],[1.046435,0.751527,1.336515]],[[-0.02025,-0.259881,0.218805],[0.000191,-0.235751,0.237373]],[[-0.777785,-0.99904,-0.571566],[0.67536,0.485611,0.868163]]],"nrelease":320,"release":[[[-0.014114,-0.60944,0.601732],[-0.851517,-1.407171,-0.299831],[-0.063248,-0.620056,0.493244]],[[2.049103,1.467434,2.652592],[0.652313,0.10673,1.191643],[0.363388,-0.182955,0.916595]],[[1.547546,0.957336,2.149057],[0.195312,-0.373917,0.757526],[0.205917,-0.349356,0.763632]]],"ngroup":512,"group":[[[-0.00658,-0.039768,0.026752],[0.017786,-0.010824,0.046444],[0.015354,-0.013638,0.044012]],[[-0.39525,-0.67802,-0.116104],[-0.982475,-1.266723,-0.701473],[-0.72484,-1.015666,-0.438875]],[[-0.836849,-1.303819,-0.373219],[-2.468109,-2.9264,-2.018641],[-2.163029,-2.662184,-1.667308]],[[-0.792122,-1.204165,-0.38142],[-1.574707,-2.039303,-1.110117],[-2.174759,-2.645115,-1.705692]]]}</script>
 <script>
 const data=JSON.parse(document.getElementById('data').textContent)
 const colors=['var(--chart-1,#178883)','var(--chart-2,#bf642e)','var(--chart-4,#9364c9)']
@@ -46,17 +46,25 @@ work:{button:'Work',heading:'The accuracy comparison depends on the clock',
  intro:'Accuracy of duplication minus closest swaps, in percentage points. A duplicate can be evaluated once. The 1.75× schedule uses about 98% of the measured time, and 2× matches the row count.',
  keys:['Same updates','1.75× updates','2× updates'],labels:['2,048','4,096','8,192'],axis:'Closest-swap updates',base:0,
  n:512,digits:2,unit:' pp',pick:1},
-late:{button:'After pairing',heading:'Does the final comparison stay concentrated?',
+group:{button:'Correlations',heading:'Accuracy changes when weights share a batch choice',
+ intro:'Each update draws a half-batch and its closest swaps. Pick one half for the entire network or choose separately by row, column or weight. Each weight sees the same gradient distribution at fixed weights. Accuracy is relative to one shared choice.',
+ keys:['By row','By column','By weight'],labels:['512','4,096','8,192','65,536'],axis:'Update',base:0,
+ n:data.ngroup,digits:2,unit:' pp',pick:2},
+release:{button:'Return to iid',heading:'A lead appears after switching to independent batches',
+ intro:'After 65,536 updates, all models resume on the same independent batches. Accuracy is relative to models that used closest swaps. The matched group duplicated examples and copied the step length of closest swaps.',
+ keys:['Duplication','Matched step length','Always independent'],labels:['Switch','+64','+1,024'],axis:'Update',base:0,
+ n:data.nrelease,digits:2,unit:' pp',pick:1},
+late:{button:'Persistence',heading:'Does the final comparison stay concentrated?',
  intro:'Change from closest swaps in the sum of squared unit shares of the final comparison. Each group returns to independent sampling after step 65,536. The matched treatment copies the step length of closest swaps.',
  keys:['Duplication','Matched step length'],labels:['65,536','131k','262k','524k','1.05M'],axis:'Update',base:0,
  n:data.nlate,digits:3,unit:'',pick:4},
 partner:{button:'Slot choice',heading:'How partner assignment changes slot choice',
- intro:'Each point compares the targeted slot with its complement in percentage points of predictions. Initial weights selected a low and a high assignment for the same slot. Pairing probability stays fixed. Treatment labels refer to Adam moments.',
- keys:['Predicted low','Predicted high'],labels:['Second','Both','First','Readout'],long:['Adam second moment','Both moments','Adam first moment','Readout second moment'],axis:'Treatment',base:0,
+ intro:'The selected slot had the same pairing rate for both groups. A forecast from the initial weights chose who else to pair. Dots show how often the model picked that slot compared with the opposite assignment.',
+ keys:['Predicted low','Predicted high'],labels:['Adam v','Both','Adam m','Output v'],long:['Adam second moment','Both moments','Adam first moment','Readout second moment'],axis:'Treatment',base:0,
  n:data.npartners,digits:2,unit:' pp',pick:0,dot:true}}
 let view='noise',pick=3,screen=[]
 const swatch=i=>'<i class="swatch" style="background:'+colors[i]+'"></i>'
-const sign=(x,n)=>(x<0?'−':'')+Math.abs(x).toFixed(n)
+const sign=(x,n)=>(Number(x.toFixed(n))<0?'−':'')+Math.abs(x).toFixed(n)
 function draw(){
  const chart=q('svg'),v=views[view],values=data[view]
  const W=Math.max(240,chart.clientWidth||640),H=226
@@ -64,7 +72,7 @@ function draw(){
  const rough=(max-min)/4,unit=10**Math.floor(Math.log10(rough))
  const tick=unit*([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x>=rough/unit)||10)
  const low=v.base+Math.floor((min-v.base)/tick)*tick,high=v.base+Math.ceil((max-v.base)/tick)*tick
- const margin=W<410?42:52,right=W-25
+ const margin=W<410?44:54,right=W-25
  const X=i=>margin+(right-margin)*i/(values.length-1)
  const Y=x=>12+(high-x)/(high-low)*(H-47)
  const num=x=>Number(x.toFixed(4)).toString().replace('-','−')
@@ -74,13 +82,13 @@ function draw(){
  for(let i=0;i<=Math.round((high-low)/tick);i++){
   const t=low+i*tick,yy=Y(t),base=Math.abs(t-v.base)<tick/100
   raw+=line(margin-8,yy,right+11,yy,'currentColor',1,base?'opacity=".48" stroke-dasharray="4 4"':'opacity=".12"')
-  raw+=label(margin-12,yy+4,num(t),'end','opacity=".74"')
+  raw+=label(margin-17,yy+4,num(t),'end','opacity=".74"')
  }
  screen=values.map((_,i)=>X(i))
  raw+=line(X(pick),9,X(pick),H-29,'currentColor',1,'opacity=".3"')
  values.forEach((_,i)=>raw+=label(X(i),H-9,v.labels[i],'middle',i===pick?'style="font-weight:700"':'opacity=".78"'))
  v.keys.forEach((key,j)=>{
-  const off=v.dot?(j===0?-6:6):0,C=colors[j]
+  const off=(j-(v.keys.length-1)/2)*(v.dot?12:8),C=colors[j]
   const points=values.map((row,i)=>[X(i)+off,Y(row[j][0])])
   if(!v.dot)raw+='<polyline fill="none" stroke="'+C+'" stroke-width="2.3" stroke-linejoin="round" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'
   values.forEach((row,i)=>{
@@ -125,6 +133,6 @@ q('svg').addEventListener('keydown',e=>{
   pick=Math.max(0,Math.min(screen.length-1,pick+(e.key==='ArrowLeft'?-1:1)));draw()
  }
 })
-show('noise')
+show('partner')
 new ResizeObserver(draw).observe(q('svg'))
 </script></body></html>

@@ -128,4 +128,23 @@ def outcomes():
         print(kind,'independent stock checks',checked,'CPU',process_time())
 
 
-if __name__=='__main__':dict(pilot=pilot,terminal=terminal,outcomes=outcomes)[sys.argv[1]]()
+def release(full=False):
+    # Rebuild every top-three count directly from saved weights and stock layers.
+    for weights,obs,offset in [('release_fresh','release_holdout',192),('release_w','release_obs',0)]:
+        src,ref=[load(ROOT/(key+'.npz')) for key in (weights,obs)]
+        for key in ('steps','arms'):np.testing.assert_array_equal(src[key],ref[key])
+        n=len(src['w'])
+        ids=range(n) if full else [0,n//2,n-1]
+        checked=0
+        for i in ids:
+            x=np.random.default_rng([TEST+offset+i,14]).normal(size=(4096,10))
+            ranks=th.topk(th.as_tensor(x),3,dim=1).indices[:,[1,0,2]].numpy()
+            for w,counts in zip(src['w'][i].reshape(-1,432),ref['data'][i,...,:3].reshape(-1,3),strict=True):
+                z,_=stock(w,x)
+                np.testing.assert_array_equal(np.sum(z.argmax(1)[:,None]==ranks,axis=0),4096*counts)
+                checked+=1
+        print(weights,'independent accuracy and first/third error counts exact',checked,'CPU',process_time())
+
+
+if __name__=='__main__':
+    dict(pilot=pilot,terminal=terminal,outcomes=outcomes,release=release,all=lambda:release(True))[sys.argv[1]]()

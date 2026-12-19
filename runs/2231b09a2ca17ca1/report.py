@@ -9,7 +9,7 @@ parts=[
     ('local_report','report'),('edges',''),('tangent','report'),('spacings','report'),
     ('main_report',''),('work','report'),('crossing_report',''),('window_report',''),('window_function','report'),
     ('select_report',''),('routes','report'),('correlation','energy'),
-    ('late_report','report'),('release','report'),('delay','report'),('correlation_report','report'),('partner_report',''),('path_check','report')
+    ('late_report','report'),('release','report'),('delay','report'),('correlation_report','report'),('shuffle','report'),('partner_report',''),('path_check','report')
 ]
 
 if __name__=='__main__':

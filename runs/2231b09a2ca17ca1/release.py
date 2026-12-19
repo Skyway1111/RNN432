@@ -111,7 +111,7 @@ def report():
     t.add('fraction same sign of E at terminal',diff(d['metrics'][:,-1,1:3,position])==0)
     early=diff(pulse[:,1:3,4])
     for mask,label in [(early==0,'same E sign'),(early>0,'D alone E+'),(early<0,'C alone E+')]:
-        t.ratio('terminal D−C '+label,mask*final,mask)
+        t.ratio('terminal D−C by release sign, '+label,mask*final,mask)
     for h,dt in enumerate(HORIZONS):
         q=z['data'][:,h]
         for name,m in zip(RULES,q.mean(0)):

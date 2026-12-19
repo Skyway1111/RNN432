@@ -149,3 +149,9 @@ def run(n,alt,names):
     raw = blocks(tag,lambda z:trial(z,names,alt),rows)
     np.testing.assert_array_equal(raw['seed'],meta['seed'])
     save(tag,raw)
+
+
+if __name__ == '__main__':
+    import sys
+    rep = int(sys.argv[1])
+    run(int(sys.argv[2]),rep,MODES if rep==0 else POLICIES[:4])

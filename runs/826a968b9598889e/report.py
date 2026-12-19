@@ -211,7 +211,7 @@ def exact(r,d,prefix):
     print("\nORDERED PAIRS",prefix)
     for key,names in (("natPairs",NATIVE),("dirPairs",DIRECT)):
         raw = d[prefix+"_"+key]
-        print(key,"time, method, hits predicted observed both changed; precision recall F1")
+        print(key,"time, method, hits predicted observed both changed | precision recall F1")
         for j,label in enumerate((*TIMES,"pooled")):
             for k,name in enumerate(names):
                 a = raw[...,k,:] if label=="pooled" else raw[:,:,j,k]
@@ -277,7 +277,7 @@ def causes(r,d):
     r.line("instantaneous blind k residual/actual",mean(force[...,0]+force[...,1]-2*force[...,2]),mean(force[...,0]))
     r.line("instantaneous reversed k residual/actual",mean(force[...,0]+force[...,1]-2*force[...,3]),mean(force[...,0]))
     r.line("forecast force energy / actual",mean(force[...,1]),mean(force[...,0]))
-    print("method: pooled counts, F1 by +4,+8,+16, L MSE vs crossed / D power, effective dose, step energy vs target")
+    print("method | pooled counts, F1 by +4,+8,+16, L MSE vs crossed / D power, effective dose, step energy vs target")
     step = d["motion"][:,[0,1],[2,1]]
     for methods,x,pair,cost in ((AUX,d["score_aux"],d["score_auxPairs"],d["score_costs"]),
                                 (SITES,d["sparse_siteL"],d["sparse_sitePairs"],d["sparse_siteCost"])):
@@ -326,7 +326,7 @@ def local_errors(r,d):
     h = d["pred_L"][:,0]
     shock = d["account_parts"]
     print("maximum closure residual",d["account_closure"].max())
-    print("site and time fixed from release; residual shares can be negative")
+    print("site and time fixed from release. Residual shares can be negative")
     for u in (0,1):
         target = y[:,u,u]
         err = target-h
@@ -388,7 +388,7 @@ def rows(d):
           totals(active)[:,2]/(6*EVAL),f1(totals(active)),f1(totals(d["score_dirPairs"][:,:,:,4])),
           f1(totals(d["sparse_sitePairs"][:,:,:,SITES.index("unit")])),d["sites_j"],
           loss(anchors[:,0],h),loss(anchors[:,2],h),loss(anchors[:,:2],d["tangent_proj"][:,:2])])
-    print("\nRAW per start; undefined F1 is nan; indices of selected units zero based")
+    print("\nRAW per start. Undefined F1 is nan. Indices of selected units zero based")
     print("seed k D1 Zpower ZerrH NerrH dynErr Dpower Dchange DblindF1 DcondF1 unitF1 j smallZerrH smallCopyErrH smallModalErr")
     for j,v in zip(d["index"],raw):
         print(2020000+j,*[f"{x:.8g}" for x in v])

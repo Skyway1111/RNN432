@@ -110,7 +110,63 @@ def sparse(i):
     log("two-use individual mask gradients, independent AdamW and changed pairs",i,peak)
 
 
+def real_labels(i):
+    """Independent hard labels, pulse assignment and stock Torch optimizer."""
+    from pulse import AT
+    c, observed = read("cut",i),read("pulse",i)
+    j=int(read("sites",i)["j"])
+    panel=torch.from_numpy(np.random.default_rng(2039400 if i<0 else 2034000).standard_normal((EVAL,10)))
+    starts=[c["A"],c["B"]]*4
+    w=[torch.tensor(v[0],requires_grad=True) for v in starts]
+    opt=torch.optim.AdamW(w,weight_decay=.001,foreach=False)
+    for v,st in zip(w,starts):
+        opt.state[v]=dict(step=torch.tensor(float(CUT)),exp_avg=torch.tensor(st[1]),
+                          exp_avg_sq=torch.tensor(st[2]))
+    rng=torch.Generator().manual_seed(2039199-i if i<0 else 2033000+i)
+    initial,separate=[net(v,panel).detach() for v in w[:2]]
+    prob=initial.softmax(1)
+    delta=separate-initial
+    weight=prob*(delta-(prob*delta).sum(1,keepdim=True))
+    weight=weight/torch.sum(weight*delta)
+    peak=0.
+    for t in range(T):
+        x=torch.randn(1024,10,generator=rng).double()
+        z,n=targets(x)
+        y=[z]*4
+        if t==0:
+            a,b=[net(v,x,history=True)[1] for v in w[:2]]
+            selected=(a[8][:,j]!=b[8][:,j]) | (a[9][:,j]!=b[9][:,j])
+            sham=selected.clone()
+            gen=np.random.default_rng(2039299-i if i<0 else 2032000+i)
+            for zz in range(10):
+                for nn in range(10):
+                    ids=torch.where((z==zz)&(n==nn))[0]
+                    if len(ids):
+                        sham[ids]=selected[ids][torch.from_numpy(gen.permutation(len(ids)))]
+            y=[z,n,torch.where(selected,n,z),torch.where(sham,n,z)]
+            np.testing.assert_array_equal(y[2].bincount(minlength=10),y[3].bincount(minlength=10))
+            agreement("pulse frequencies",np.array([selected.sum(),sham.sum(),(selected&sham).sum()])/len(x),observed["freq"])
+        opt.zero_grad()
+        for k,v in enumerate(w):
+            F.cross_entropy(net(v,x),y[k//2]).backward()
+        age=CUT+t
+        opt.param_groups[0]["lr"]=.01*(age/16384)*.01**(age/524288)
+        opt.step()
+        with torch.no_grad():
+            output=torch.stack([net(v,panel) for v in w]).reshape(4,2,len(panel),10)
+            l=((output[:,1]-output[:,0])*weight).sum((1,2))
+            peak=max(peak,agreement("pulse L",l.numpy(),observed["L"][:,t+1]))
+            if t+1 in AT:
+                for k in (0,1):
+                    none,alln,selected,sham=output[:,k].argmax(2)
+                    rate=[(selected!=sham).sum(),(selected!=none).sum(),(sham!=none).sum(),
+                          (alln!=none).sum(),(selected!=alln).sum()]
+                    np.testing.assert_array_equal(np.array(rate)/EVAL,observed["rates"][k,AT.index(t+1)])
+    log("independent natural hard-label pulse",i,"L error",peak,"counts exact")
+
+
 if __name__=="__main__":
     for v in sys.argv[1:]:
         all_roots(int(v))
         sparse(int(v))
+        real_labels(int(v))

@@ -65,7 +65,7 @@ def report(data,dev=False):
             r.compare("atA minus "+k,y[...,1,:],y[...,j,:])
         print("F1 +4,+8,+16",np.round(f1(y[:,:,:,j].sum((0,1))),6))
     print("choice class transitions on disagreements pooled over t=4,8,16 and both U")
-    print("Rows origin Z,N,other; columns target Z,N,other; units are example comparisons.")
+    print("Rows give origin Z,N,other. Columns give target Z,N,other. Counts are example comparisons.")
     for j in (0,1,2,3,7):
         for k,label in enumerate(("observed","forecast","exact position hits")):
             if j and k==0:

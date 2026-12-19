@@ -34,6 +34,7 @@
 | [basins](findings/basins.md) | From initialization alone, 24 gradient calculations predicted the strict winner set after 16,384 updates in 957 of 1,024 new runs. |
 | [choices](findings/choices.md) | Perfect runner-up selection needs only pairwise scores. Matching the decisions of any final 432-weight model requires at least three inputs. |
 | [circuit](findings/circuit.md) | A six-neuron core (running max, increment, four phase-wheel comparators) drives ten satellites; the satellites carry the decision. |
+| [connections](findings/connections.md) | In 85 of 96 new 432-weight models, training reversed a chosen connection’s response to a designed edit. Matched controls reversed it in 7. |
 | [dependence](findings/dependence.md) | By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Loss clears the cut limit later. |
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
 | [feedback](findings/feedback.md) | Removing an early gradient path changed the learned comparison in 142 of 258 predicted cases, versus 50 of 1,790 other starts. |

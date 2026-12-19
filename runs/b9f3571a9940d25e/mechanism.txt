@@ -1,0 +1,74 @@
+What is fixed in the intervention
+
+H names the ordinary pair. Y is the runner-up position and Z the always-wrong
+position defined in plan.txt. Write Y and Z as one-hot vectors. On top-three
+quantiles conditional on the fourth v (0 at n=3), let b=(1+v)/2. The top
+three are uniforms on (v,1) in random order. Label positions a,b',c by
+decreasing absolute distance from b and let s_a,s_b be the first two signs.
+Then Z is the extreme closer to b, Y the middle position in value, and
+  D_H = (e_b' + e_c)/2 − u,     T_H = s_a s_b (e_b' − e_c)/2
+are the centered midpoint and half-difference. To verify, if a,b' are on
+the same side of b, the median is b', else c. The two signs are independent
+conditional on the magnitudes, remaining signs, lower slots and positions.
+Every single coordinate misses at least one of the two signs. Hence
+E[T_H | x_i]=0 for each i, also for reflected T_H. Y and Z disagree on
+every strict input. They have identical conditional class probabilities
+given any one input. This proves the matching even for arbitrary functions
+of one input. The Gaussian linear projection of either centered label is
+mu*(x−mean x)/(n−1), by exchangeability, where mu=E[x_Y]=E[x_Z]. Subtracting
+only this term (L) leaves all higher odd components and the entire T_H.
+
+For any logit Jacobian J(x) at fixed weights, define G_q=E[J(x)^T q(x)].
+Use the average and half-difference of q(x) and q(−x) for even and odd
+components. By x ↦ −x symmetry, moving the even or odd projection from q
+to J leaves G_q unchanged. Compute D and T from D_H,T_H with the EVEN
+Jacobian. This avoids sampling another assignment of top slots for the
+negative orientation. T_H tests the mixed difference of J_b'−J_c over
+four sign choices. Additive derivatives vanish, nonlinear ones can survive.
+The model term G_P uses P=softmax(z)−u at both x and −x. At n=3 H=E,
+so use both orientations there too. In force.py each independent design
+stratifies all ordered a,b',c positions exactly. The fourth uniform and
+the lower positions are sampled conditionally, the top distances are
+independent uniforms on (0,(1−v)/2) before sorting. Two independent
+estimates dotted together are unbiased for squared mean forces. A negative
+cross-product is possible for weak signals. Squaring one estimate adds
+integration noise power. Panels are shared across starts.
+
+At a common state the two CE descent directions are G_D−G_P ± G_T.
+Opposite signs on a coordinate require |G_T|>|G_D−G_P| (equalities give
+a zero). This is an initial-direction forecast only. Adam uses finite
+batches, earlier moments, decay and changing gates. A, B, X train the
+same two forks with P, D, both deleted respectively. The H/E starting
+weights, data and prediction correction match. O and U keep T exactly
+and swap the shared teacher. In E, O, U the two centered targets have
+identical rowwise Gram matrices. This need not hold after subtracting P
+or applying J, and U adds gradient noise. Signed edits can produce negative
+target masses. A and X lack logit normalization in their losses. Effects of
+these probes apply only to the tested training window.
+
+At n=3, a is the maximum-|x| position, D=(u−e_a)/2. O replaces it by
+−sign(x_a)D. Its inner product with x has mean E[max |x|]/3 since all
+other signs have conditional mean zero. D is even with norm²=1/6 and
+T has norm²=1/2. Thus O introduces a nonzero common linear force without
+altering the differential teacher or increasing either source norm.
+At n=10, the four positions Y,Z,Y',Z' from x and −x are distinct. D has
+norm²=.15, T has norm²=.25. The odd midpoint (Y+Z−Y'−Z')/4 has norm²=.25
+and is orthogonal to T. Multiplying by sqrt(.6) matches D. U independently
+reverses the common O vector on each row with probability 1/2, using the
+same sign in both forks. Its conditional mean equals B. The mean of K is
+exactly E. Conditional on x, M's auxiliary label mean is
+  (1−Y−Z)/(n−2) = u − 2 D_H/(n−2).
+Thus the two M sources have means .375 D_H ± .5 T_H before prediction
+subtraction. M and E have the same entropy, true-class masses (.5,0),
+disjoint two-slot support within each pair, and centered source geometry.
+Only E removes all odd supervision exactly. K does so in expectation.
+M retains a weaker hard-pair cue with different conditional noise.
+
+For decisions, the two members of every pair get names Y and Z, even
+when edited. Agreement on errors conditions on the Y network missing
+the native runner-up. A stricter eligibility error excludes both native
+and reflected runner-up positions. A repeated Z network sees independent
+batches from the same starting state. Its agreement helps separate teacher
+effects from the instability of two stochastic trajectories. Agreement
+can also come from ties, default classes or failing to move, so report
+strict decisions, class frequencies, initial agreement and displacement.

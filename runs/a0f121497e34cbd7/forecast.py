@@ -4,16 +4,16 @@ from filter import context,reading
 from scipy.stats import spearmanr
 
 
-def project(V,y,theta,pre):
+def project(V,y,theta,pre,ridge):
     # Minimize ||Vb-y||^2/n + lambda (b-theta)^T P^-1 (b-theta).
     P = np.sqrt(pre/pre.mean())
     A = V*P
-    lam = (A*A).mean()
+    lam = ridge*(A*A).mean()
     scale = np.linalg.solve(A.T@A/len(A)+lam*np.eye(16),A.T@(y-V@theta)/len(y))
     return theta+P*scale
 
 
-def forecast_one(w,m,v,ids,seed,i):
+def forecast_one(w,m,v,ids,seed,i,ridge):
     a,r,o = w
     c,j,k,_ = ids
     p,low = context(seed,i,PANEL)
@@ -38,13 +38,13 @@ def forecast_one(w,m,v,ids,seed,i):
     for name,V,y in [('unit',u,np.ones(9)),('maximum',h,p.maximum[-1]),
                      ('contrast',np.vstack((g,d)),np.r_[p.step,np.zeros(len(p.x))])]:
         for mode,pre in [('std',np.ones(16)),('adam',metric)]:
-            fit = project(V/s,y,theta,pre)
+            fit = project(V/s,y,theta,pre,ridge)
             scores[name+'_'+mode] = abs(fit)*pulse
             scores[name+'_'+mode+'_actual'] = abs(fit)*movement
     return np.stack(list(scores.values())),np.array(list(scores))
 
 
-def collect(dev=False):
+def collect(dev,ridge,file):
     if dev:
         z = data(CACHE/'dev.npz')
         src = z['cut'][:3]
@@ -57,7 +57,7 @@ def collect(dev=False):
         ids = sites(q)
     rows = []
     for i,(w,start) in enumerate(zip(q,ids)):
-        score,names = forecast_one(unpack(w),m[i].astype(float),v[i].astype(float),start,DEV+2201 if dev else 2176987,i)
+        score,names = forecast_one(unpack(w),m[i].astype(float),v[i].astype(float),start,DEV+2201 if dev else 2176987,i,ridge)
         assert np.isfinite(score).all()
         rank = (-score).argsort(1,kind='stable')
         rank_d = rank[list(names).index('delayed')]
@@ -65,7 +65,7 @@ def collect(dev=False):
         rows.append(dict(score=score))
     print('all addresses agree. Pre-treatment forecasts',len(rows),len(names),digest(*stack(rows).values()))
     if not dev:
-        save('forecast',rows,names=names,ids=ids)
+        save(file,rows,names=names,ids=ids)
 
 
 def summarize(z,tag,edge):
@@ -99,18 +99,25 @@ def summarize(z,tag,edge):
             print(name,'signed treatment by pretreatment j,k share quartile',fmt(*(lift[q].mean() for q in bins)))
 
 
+def report_file(file):
+    z = data(HERE/(file+'.npz'))
+    r = data(HERE/'return0.npz')
+    np.testing.assert_array_equal(r['ids'],z['ids'])
+    for t in (0,-1):
+        summarize(z,str(r['ages'][t]),r['who'][:,t])
+    if 'partial' not in sys.argv:
+        q = data(HERE/'independent.npz')
+        c = z['ids'][:GROUP,0]
+        idx = np.arange(GROUP)
+        np.testing.assert_array_equal(q['arms'][:3],['N','J','K'])
+        np.testing.assert_array_equal(q['edge'][idx,0,c],r['who'][:GROUP,-1,0])
+        summarize(z,'future B',q['edge'][idx,1:6:2,c])
+
+
 if __name__=='__main__':
-    if sys.argv[1] in ('dev','main'):
-        collect(sys.argv[1]=='dev')
-    else:
-        z = data(HERE/'forecast.npz')
-        r = data(HERE/'return0.npz')
-        np.testing.assert_array_equal(r['ids'],z['ids'])
-        for t in (0,-1):
-            summarize(z,str(r['ages'][t]),r['who'][:,t])
-        if 'partial' not in sys.argv:
-            q = data(HERE/'independent.npz')
-            c = z['ids'][:GROUP,0]
-            idx = np.arange(GROUP)
-            np.testing.assert_array_equal(q['edge'][idx,0,c],r['who'][:GROUP,-1,0])
-            summarize(z,'future B',q['edge'][idx,1:6:2,c])
+    for ridge,file in ((.1,'forecast_planned'),(1.,'forecast')):
+        print('Ridge factor on preconditioned mean feature energy',ridge,file)
+        if sys.argv[1] in ('dev','main'):
+            collect(sys.argv[1]=='dev',ridge,file)
+        else:
+            report_file(file)

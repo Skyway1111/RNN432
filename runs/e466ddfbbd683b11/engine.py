@@ -18,7 +18,8 @@ LIB.label.argtypes = (c_int,c_int,F)
 LIB.evolve.argtypes = (c_int,)*8 + (F,F,D,F,F,D,D)
 LIB.derivative.argtypes = (c_int,c_int,F,F,F,F,F)
 LIB.bottleneck.argtypes = (c_int,c_int,F,F,F,F)
-for fn in (LIB.bottleneck, LIB.label, LIB.evolve, LIB.derivative):
+LIB.double_pressure.argtypes = (c_int,c_int,c_int,F,F,F,F)
+for fn in (LIB.double_pressure, LIB.bottleneck, LIB.label, LIB.evolve, LIB.derivative):
     fn.restype = None
 
 
@@ -96,7 +97,7 @@ def evolve(initial, begin, data, checkpoints, *, peak=.01, block=1, pulse=None, 
         used = steps//len(pulse)
         assert used>0 and steps%len(pulse)==0 and pulse.shape[1]==5 and pulse.shape[2]%16==0
         assert dose.shape==(steps,) and mask.any()
-        assert not target or pulse.shape[2]%128==0
+        assert not target or pulse.shape[2]%(128 if target==1 else 256)==0
     log = np.zeros((steps,11))
     out = []
     j = 0

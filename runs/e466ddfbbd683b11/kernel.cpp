@@ -169,7 +169,8 @@ static void run(int begin,int steps,int block,int n,int refresh,int count,int ta
         }
         if (refresh && j%refresh==0) {
             const float *p=panel+(j/refresh)*5*count;
-            if (target) pressure<D>(state,p,count,total,d);
+            if (target>1) pressure<D,16>(state,p,count,total,d,target);
+            else if (target==1) pressure<D>(state,p,count,total,d);
             else grad<D,Late>(state,p,count,d);
         }
         const double *rates=schedule+3*(begin+j);
@@ -200,6 +201,12 @@ extern "C" void derivative(int width,int n,const float *w,const float *x,float *
 
 extern "C" void bottleneck(int width,int n,const float *w,const float *x,float *t,float *m) {
 #define DO(k) if (width==k) {pressure<k>(w,x,n,t,m); return;}
+    WIDTHS(DO)
+#undef DO
+}
+
+extern "C" void double_pressure(int width,int n,int mode,const float *w,const float *x,float *t,float *m) {
+#define DO(k) if (width==k) {pressure<k,16>(w,x,n,t,m,mode); return;}
     WIDTHS(DO)
 #undef DO
 }

@@ -53,6 +53,7 @@
 | [rescue](findings/rescue.md) | Restoring four comparators moves the margin in the predicted direction on 99.98% of record swaps and overshoots on 82%. |
 | [reversal](findings/reversal.md) | After seven inputs, adding separate prefix and suffix scores for earlier positions caps accuracy at 90.71%. ARC’s example gets 95.33%. |
 | [scaling](findings/scaling.md) | A forecast picked small rescalings that switched the comparison in 156 of 244 tiny models. Equally sized nearby rescalings switched 25. |
+| [schedule](findings/schedule.md) | From update 8,192 the two-gate equations predicted the final ten weights with 0.032% of the squared error of keeping them fixed. |
 | [sign_memory](findings/sign_memory.md) | A three-way sign comparison needs three units at a single ordering and four at two orderings. One scalar can carry the history. |
 | [sizes](findings/sizes.md) | Two tiny seeds stay at chance. The best 32-weight run changes its answer on 0.98% of reflected inputs, the best 432-weight run on 4.73%. |
 | [spread](findings/spread.md) | At equal smooth response, larger predicted gradient jumps raised early separation from ordinary training by 25%. |

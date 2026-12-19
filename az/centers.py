@@ -308,13 +308,12 @@ def field(theta, v, eta, opts, scheme="full"):
     return step, vtarget, E, mean, L, N
 
 
-def _advance(theta, v, age, opts, taps, block, scheme, start, ok):
+def _advance(theta, v, age, opts, taps, block, scheme, start, ok, lr):
     out = []
     stats = []
     ec = []
     mu = []
     t = 0
-    lr = response.rates(2, age, max(taps))
     eta = lr[0] * opts[:, 6]
     frozen = v.copy()
     Vsum = 0.0
@@ -365,11 +364,10 @@ class Forecast:
     offset: np.ndarray
     stiffness: np.ndarray
     valid: np.ndarray
+    decay: np.ndarray
 
-    def weights(self, initial, age, taps, rate):
-        lr = response.rates(2, age, max(taps)) * rate[:, None]
-        decay = np.cumprod(1 - 0.001 * lr, axis=1)[:, np.array(taps) - 1]
-        out = expand(initial[:, None], self.theta, decay)
+    def weights(self, initial):
+        out = expand(initial[:, None], self.theta, self.decay)
         return np.where(self.valid[:, None, None], out, initial[:, None])
 
     def error(self, initial):
@@ -383,16 +381,20 @@ class Forecast:
         return np.where(self.valid[:, None], err, initial[:, None])
 
 
-def forecast(states, age, opts, taps, scheme="full", block=48):
+def forecast(states, age, opts, taps, scheme="full", block=48, *, schedule=None):
     """One trajectory per state. Unstable forecasts revert to the cut.
 
     Each row of opts holds the two multipliers for m, two for v, batch size,
     whether to freeze the denominator, and the learning rate multiplier.
+    The optional schedule gives the base rate for each future step.
     """
     if scheme not in ("full", "linear", "nobend", "frozen") or block <= 0:
         raise ValueError("invalid scheme or block size")
     if opts.shape != (len(states), 7) or not len(taps) or any(a >= b for a, b in zip([0, *taps], taps)):
         raise ValueError("expected one policy per state and increasing positive horizons")
+    lr = response.rates(2, age, max(taps)) if schedule is None else np.asarray(schedule)
+    if lr.shape != (max(taps),) or not np.isfinite(lr).all() or np.any(lr < 0):
+        raise ValueError("expected one finite nonnegative rate per future step")
     t, m, v = pack(states, age)
     opt = opts.copy()
     if scheme == "frozen":
@@ -403,7 +405,7 @@ def forecast(states, age, opts, taps, scheme="full", block=48):
     eig = (
         (a + b)
         * H0
-        * response.rates(2, age, 1)[0]
+        * lr[0]
         * opt[:, -1]
         * np.linalg.eigvalsh(Q @ J.transpose(0, 2, 1))[:, -1]
     )
@@ -432,6 +434,7 @@ def forecast(states, age, opts, taps, scheme="full", block=48):
                     scheme="full" if scheme == "frozen" else scheme,
                     start=m[ix],
                     ok=keep,
+                    lr=lr,
                 )
             th = z[0].reshape(-1, 8)
             if (th[:, :4] <= 0).any() or (coord(th)[2] < -1.0e-7).any() or any(not np.isfinite(x).all() for x in z):
@@ -448,7 +451,9 @@ def forecast(states, age, opts, taps, scheme="full", block=48):
                 subset(right)
 
     subset(np.flatnonzero(valid))
-    return Forecast(*out, eig, valid)
+    scales, ix = np.unique(opt[:, 6], return_inverse=True)
+    decay = np.stack([np.cumprod(1 - 0.001 * (lr * a))[np.asarray(taps) - 1] for a in scales])
+    return Forecast(*out, eig, valid, decay[ix])
 
 
 def train(states, opts, age, seed, taps):

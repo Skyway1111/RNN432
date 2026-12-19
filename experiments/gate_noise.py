@@ -92,7 +92,7 @@ def prepare(states, age):
         estim = [c.forecast(q, age, u, TAPS, scheme) for scheme in SCHEMES]
         f = estim[0]
         return (
-            np.stack([v.weights(q[:, 0], age, TAPS, u[:, 6]) for v in estim], 1),
+            np.stack([v.weights(q[:, 0]) for v in estim], 1),
             f.v,
             f.error(1 - o.solve(q[:, 0])["first"]),
             f.covariance.diagonal(axis1=2, axis2=3),

@@ -1,19 +1,53 @@
 """Gaussian matched states, order-preserving controls, and paired choices."""
+
 from functools import lru_cache
 
 import numpy as np
+from learn import TIMES
 from scipy.special import ndtr, ndtri
 
 from az.field import unpack
 from experiments.reversal import advance
-from learn import TIMES
 
 ROWS = 8192
 MAIN = 952100
-COLS = ("acc", "tie", "max", "min", "third", "chosen", "own", "div",
-        "wrong", "ww", "right", "strict", "D", "rankD", "uniformD", "ratio",
-        "lo", "hi", "J", "lo3", "hi3", "J3", "select", "same", "errsame",
-        "rankerr", "condrank", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10")
+COLS = (
+    "acc",
+    "tie",
+    "max",
+    "min",
+    "third",
+    "chosen",
+    "own",
+    "div",
+    "wrong",
+    "ww",
+    "right",
+    "strict",
+    "D",
+    "rankD",
+    "uniformD",
+    "ratio",
+    "lo",
+    "hi",
+    "J",
+    "lo3",
+    "hi3",
+    "J3",
+    "select",
+    "same",
+    "errsame",
+    "rankerr",
+    "condrank",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+)
 
 
 def replace_lower(x, k, u, ordered=False):
@@ -24,7 +58,7 @@ def replace_lower(x, k, u, ordered=False):
     y = x.copy()
     if ordered:
         u = np.sort(u, axis=1)
-    y[rows, order[:, :-2]] = ndtri(ndtr(s)*u)
+    y[rows, order[:, :-2]] = ndtri(ndtr(s) * u)
     assert np.array_equal(y.argsort(1)[:, -2:], x.argsort(1)[:, -2:])
     return y
 
@@ -37,15 +71,15 @@ def replace_one(x, k, u):
     low = np.max(np.where(x < a, x, -np.inf), axis=1)
     high = np.min(np.where(x > a, x, np.inf), axis=1)
     y = x.copy()
-    y[rows, j] = ndtri(ndtr(low) + u * (ndtr(high)-ndtr(low)))
+    y[rows, j] = ndtri(ndtr(low) + u * (ndtr(high) - ndtr(low)))
     return y
 
 
 @lru_cache(maxsize=8)
 def panel(n, seed=MAIN, count=ROWS):
-    rng = np.random.default_rng(seed+n)
+    rng = np.random.default_rng(seed + n)
     x = rng.normal(size=(count, n))
-    u = {k: rng.random((count, k-2)) for k in range(3, n+1)}
+    u = {k: rng.random((count, k - 2)) for k in range(3, n + 1)}
     edits = {f"D{k}": (k, replace_lower(x, k, u[k])) for k in u}
     edits["lo"] = (n, replace_lower(x, n, u[n], True))
     edits["hi"] = (n, -replace_lower(-x, n, u[n], True))
@@ -79,18 +113,25 @@ def primary(w, arm, design, all_cuts=False, reference=None, selector=None):
     x, rank, edits = design
     b, n = x.shape
     ix = np.arange(b)
-    p = max(n-1, 3)
+    p = max(n - 1, 3)
     z = logits(w, x)
     c = z.argmax(1)
     pos = rank[ix, c]
     r = rank_law(pos, n)
     acc = r[-2]
     tied = (z == z[ix, c, None]).sum(1) > 1
-    wrong = pos != n-2
-    scores = dict(acc=acc, tie=tied.mean(), max=r[-1], min=r[0], third=r[-3],
-                  chosen=x[ix, c].mean(), own={"R": r[-3], "E": (r[-3]+acc)/2,
-                  "S": (r[-1]+acc)/2}.get(arm, acc), div=1-(rank_law(c,n)**2).sum(),
-                  uniformD=1-acc**2-(1-acc)**2/(n-1))
+    wrong = pos != n - 2
+    scores = {
+        "acc": acc,
+        "tie": tied.mean(),
+        "max": r[-1],
+        "min": r[0],
+        "third": r[-3],
+        "chosen": x[ix, c].mean(),
+        "own": {"R": r[-3], "E": (r[-3] + acc) / 2, "S": (r[-1] + acc) / 2}.get(arm, acc),
+        "div": 1 - (rank_law(c, n) ** 2).sum(),
+        "uniformD": 1 - acc**2 - (1 - acc) ** 2 / (n - 1),
+    }
     if selector is not None:
         x0, rank0, _ = selector
         chosen0 = logits(w, x0).argmax(1)
@@ -111,10 +152,10 @@ def primary(w, arm, design, all_cuts=False, reference=None, selector=None):
             scores["strict"] = (change & ~tied & ~tied1).mean()
             scores["wrong"] = (change & wrong).mean()
             scores["right"] = (change & ~wrong).mean()
-            scores["ww"] = (change & wrong & (rank[ix, c1] != n-2)).mean()
+            scores["ww"] = (change & wrong & (rank[ix, c1] != n - 2)).mean()
             ranks1 = y.argsort(1).argsort(1)
-            scores["rankD"] = 1-(r0[rank]*r0[ranks1]).sum(1).mean()
-            scores["ratio"] = change.mean()/(2*(1-acc)) if acc < 1 else np.nan
+            scores["rankD"] = 1 - (r0[rank] * r0[ranks1]).sum(1).mean()
+            scores["ratio"] = change.mean() / (2 * (1 - acc)) if acc < 1 else np.nan
     scores["J"] = scores["hi"] - scores["lo"]
     if n == 4:
         scores["J3"] = scores["hi3"] - scores["lo3"]
@@ -122,8 +163,8 @@ def primary(w, arm, design, all_cuts=False, reference=None, selector=None):
         eq = c == reference
         scores["same"] = eq.mean()
         scores["errsame"] = (eq & wrong).mean()
-        scores["rankerr"] = r0[pos[wrong]].sum()/b
-        scores["condrank"] = scores["rankerr"]/(1-r0[-2]) if r0[-2] < 1 else np.nan
+        scores["rankerr"] = r0[pos[wrong]].sum() / b
+        scores["condrank"] = scores["rankerr"] / (1 - r0[-2]) if r0[-2] < 1 else np.nan
     return np.array([scores.get(s, np.nan) for s in COLS]), c
 
 
@@ -142,17 +183,22 @@ def score_seed(args):
     paths, pred, base, count = args
     out = {}
     for name, states in paths.items():
-        d, n, a, times = labels(name, base == MAIN+10)
+        d, n, a, times = labels(name, base == MAIN + 10)
         design = panel(n, base, count)
-        selector = panel(n, MAIN+20, count)
+        selector = panel(n, MAIN + 20, count)
         ref = None
         if name in pred:
             w = unpack(pred[name], d, n)
             out[f"{name}_F"], ref = primary(w, a, design)
         for t in times:
             w = unpack(states[TIMES.index(t)].astype(float), d, n)
-            scores, _ = primary(w, a, design, a == "N" or t == 4096,
-                                ref if t == 2048 else None,
-                                selector if t in (2048,4096) else None)
+            scores, _ = primary(
+                w,
+                a,
+                design,
+                a == "N" or t == 4096,
+                ref if t == 2048 else None,
+                selector if t in (2048, 4096) else None,
+            )
             out[f"{name}_{t}"] = scores
     return out

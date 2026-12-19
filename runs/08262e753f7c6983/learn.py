@@ -1,4 +1,5 @@
 """Paired ARC trajectories and block forecasts for the width/length experiment."""
+
 from hashlib import sha256
 from time import process_time
 
@@ -23,12 +24,12 @@ def key(d, n, arm):
 
 
 def rate(d, arm):
-    base = .04 / d**.5
-    return (.01 if d == 4 else .02) if arm == "L" else base
+    base = 0.04 / d**0.5
+    return (0.01 if d == 4 else 0.02) if arm == "L" else base
 
 
 def schedule(t):
-    return min(1., t/16384) * max(.01, .01**(2*t/2**20))
+    return min(1.0, t / 16384) * max(0.01, 0.01 ** (2 * t / 2**20))
 
 
 def digest(rows):
@@ -44,9 +45,9 @@ def rollout(seed, n, limit=8192, offset=1000000, only=None, stops=TIMES):
     data = torch.Generator().manual_seed(seed + offset)
     coins = torch.Generator().manual_seed(seed + 2000000)
     nets = {(d, a): initialize(seed, (d, n)) for d in WIDTHS for a in (only or arms(n))}
-    opt = torch.optim.AdamW([
-        dict(params=m.parameters(), lr=rate(*k)) for k, m in nets.items()
-    ], weight_decay=.001)
+    opt = torch.optim.AdamW(
+        [{"params": m.parameters(), "lr": rate(*k)} for k, m in nets.items()], weight_decay=0.001
+    )
     peaks = [rate(*k) for k in nets]
     snapshots = {k: [flat(m)] for k, m in nets.items()}
     for t in range(limit):
@@ -57,8 +58,9 @@ def rollout(seed, n, limit=8192, offset=1000000, only=None, stops=TIMES):
         if n == 4:
             if t < 2048:
                 coin = torch.randint(2, (len(x),), generator=coins).bool()
-                targets.update(R=ranks[:, -3], E=torch.where(coin, ranks[:, -3], y),
-                               S=torch.where(coin, ranks[:, -1], y))
+                targets.update(
+                    R=ranks[:, -3], E=torch.where(coin, ranks[:, -3], y), S=torch.where(coin, ranks[:, -1], y)
+                )
             else:
                 targets.update(R=y, E=y, S=y)
         factor = schedule(t)
@@ -87,16 +89,16 @@ def add_teachers(n, horizon=2048):
     """Augment this process's az.field grids with conditional mean supervision."""
     if n != 4:
         return
-    for i in range(horizon//8):
+    for i in range(horizon // 8):
         x, target, _ = grid(n, SOBOL + i)
         r = x.argsort(1)
         y = target["label"]
-        target["R"] = np.eye(4)[r[:, -3]] - .25
+        target["R"] = np.eye(4)[r[:, -3]] - 0.25
         target["E"] = (y + target["R"]) / 2
         target["S"] = (y + target["max"]) / 2
         for a in ["R", "E", "S"]:
             assert np.array_equal(target[a].sum(1), np.zeros(len(x)))
-        k = len(x)//2
+        k = len(x) // 2
         np.testing.assert_array_equal(target["E"][:k], target["E"][k:])
         np.testing.assert_array_equal(target["S"][:k], -target["S"][k:])
         np.testing.assert_array_equal(target["R"][:k], y[k:])
@@ -124,14 +126,19 @@ def batch_forecast(args):
     return rows
 
 
-def stock(seed, d, n, arm, limit, offset=1000000):
+def stock(seed, d, n, arm, limit, offset=1000000, mirror=False):
     """Independent ungrouped optimizer, using the published scheduler."""
     net = initialize(seed, (d, n))
-    data = torch.Generator().manual_seed(seed+offset)
-    coins = torch.Generator().manual_seed(seed+2000000)
-    lr = (.02 if d == 16 else .01) if arm == "L" else .04/np.sqrt(d)
-    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=.001)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda j: min(j/2**14, 1)*max(.01**(2*j/1048576), .01))
+    if mirror:
+        with torch.no_grad():
+            net[0].weight_ih_l0.neg_()
+    data = torch.Generator().manual_seed(seed + offset)
+    coins = torch.Generator().manual_seed(seed + 2000000)
+    lr = (0.02 if d == 16 else 0.01) if arm == "L" else 0.04 / np.sqrt(d)
+    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.001)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda j: min(j / 2**14, 1) * max(0.01 ** (2 * j / 1048576), 0.01)
+    )
     for i in range(limit):
         x = torch.randn((1024, n), generator=data)
         order = torch.argsort(x, dim=1)
@@ -140,7 +147,8 @@ def stock(seed, d, n, arm, limit, offset=1000000):
             other = order[:, -1 if arm == "S" else -3]
             use = torch.randint(0, 2, (1024,), generator=coins) == 1
             y = other if arm == "R" else torch.where(use, other, y)
-        _, h = net[0](x.unsqueeze(2))
+        # Keep the original label, reversing the rank on -x (including the tie order).
+        _, h = net[0]((-x if mirror else x).unsqueeze(2))
         loss = torch.nn.functional.cross_entropy(net[1](h.squeeze(0)), y)
         loss.backward()
         opt.step()
@@ -168,6 +176,6 @@ def benchmark(seed, steps=256):
     for n in LENGTHS:
         tic = process_time()
         rollout(seed, n, limit=steps, stops=(steps,))
-        per = (process_time()-tic) / (steps * len(arms(n)) * len(WIDTHS))
+        per = (process_time() - tic) / (steps * len(arms(n)) * len(WIDTHS))
         times.append(per * 4096 * (len(arms(n)) + 1) * len(WIDTHS))
     return np.array(times)

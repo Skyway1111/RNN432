@@ -153,3 +153,35 @@ def persistence(base,z,blind,long,control):
     uu=np.concatenate([u.reshape(-1,2,8)[mask,0],control['w'][:,0]])
     pp=base['p'][np.r_[m,inds]]
     print('U aligned later n, mean',len(uu),decisions(uu,pp).mean(0))
+
+def coverage(base,z,blind,long,control,other):
+    from scipy.stats import binomtest
+    print('\nP6 late coverage. U at 65536, all aligned and the first',len(other['seed']),'unaligned, by seed order.')
+    n=len(blind['seed'])
+    # The aligned cohort follows stage 10 after each entry. Its first prefix was all positive.
+    use=base['u'][base['take']]
+    ids=np.searchsorted(long['seed'],z['seed'][use])
+    np.testing.assert_array_equal(long['seed'][ids],z['seed'][use])
+    both=np.maximum(z['seenH'][use,0],long['visits'][ids,0])
+    def merge(d):
+        iv=np.searchsorted(blind['seed'],d['seed'])
+        np.testing.assert_array_equal(blind['seed'][iv],d['seed'])
+        v=np.maximum(blind['seen'][iv],d['visits'][:,0])
+        enter=(blind['cuts'][iv,0]>0)|(d['entered'][:,0]<=LAST)
+        y=decisions(d['w'][:,0],base['p'][iv])[:,0]
+        return np.column_stack([v[:,:5],enter,y])
+    y=decisions(long['w'][ids,0],base['p'][base['u']&base['take']])[:,0]
+    align=np.concatenate([np.column_stack([both[:,:5],np.ones(len(both)),y]),merge(control)])
+    unalign=merge(other)
+    assert len(align)==int((base['u']&base['aligned']).sum())
+    print('Endpoint, events/n for aligned, unaligned, standardized estimate and conservative 95% interval')
+    def cp(h,total):
+        return binomtest(int(h),total).proportion_ci(confidence_level=1-.05/3,method='exact')
+    rate=len(align)/n
+    mix=cp(len(align),n)
+    for i,name in enumerate(('adverse','weak','near STAR','near STAR weak','disputed weak','new A<0','Y at 65536')):
+        a,b=[int((v[:,i]>0).sum()) for v in (align,unalign)]
+        ca,cb=cp(a,len(align)),cp(b,len(unalign))
+        estimate=rate*a/len(align)+(1-rate)*b/len(unalign)
+        limits=[q*x+(1-q)*y for q in mix for x in ca for y in cb]
+        print(name,a,len(align),b,len(unalign),estimate,min(limits),max(limits))

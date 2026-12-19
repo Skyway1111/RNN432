@@ -10,7 +10,9 @@ def jobs(base,z,blind,arm):
     if arm=='late':
         ix=np.flatnonzero(base['take'])
         return [(int(base['seed'][i]),int(base['t'][i]+H),z['terminal'][k],(40,41)) for k,i in enumerate(ix)]
-    ix=np.flatnonzero(base['u']&base['aligned']&~base['take'])
+    assert arm in ('complement','unaligned')
+    ix=(np.flatnonzero(base['u']&~base['aligned'])[:128] if arm=='unaligned' else
+        np.flatnonzero(base['u']&base['aligned']&~base['take']))
     return [(int(base['seed'][i]),WARM,blind['terminal'][i:i+1],(40,)) for i in ix]
 
 def follow(job):

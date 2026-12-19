@@ -56,6 +56,8 @@ def report():
     pressure.pressure_report(s,v,data['pressure'],data['release'])
     endpoint.endpoints(s,v)
     endpoint.persistence(s,v,u,data['late'],data['complement'])
+    if 'unaligned' in data:
+        endpoint.coverage(s,v,u,data['late'],data['complement'],data['unaligned'])
     if 'ring' in data:
         ring.report(data['ringpred'],data['ring'],np.column_stack([s['seed'],s['p']]))
     if 'bracket' in data:

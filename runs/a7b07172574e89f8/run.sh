@@ -26,7 +26,7 @@ if [[ ${1:-verify} == generate ]]; then
     done
     "$SCIENCE" ring.py forecast
     "$SCIENCE" ring.py run
-    for task in late complement; do
+    for task in late complement unaligned; do
         "$SCIENCE" late.py "$task" 0 9999
         "$SCIENCE" late.py "$task" join 0
     done

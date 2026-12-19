@@ -52,7 +52,7 @@ def replay():
         for i in sorted(which):
             check_row(getattr(forks,action)(tasks[i]),i,d)
         print(action,'exact rows',sorted(which),'of',len(tasks))
-    for action in ('late','complement'):
+    for action in ('late','complement','unaligned'):
         path=ROOT/(action+'.npz')
         if path.exists():
             tasks=late.jobs(base,z,u,action)

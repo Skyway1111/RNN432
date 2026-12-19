@@ -51,7 +51,17 @@ def locations(n):
     # Each pair occurs twice in this half of the 20 early triples, twice in its complement.
     half = np.array([sum((i+1) % 5 in t for i in t) == 1 if t[2] < 5 else t[1]-t[0] in (1, 4)
                      for t in triples])
-    return np.concatenate([triples[(triples[:, 2] > 5) | (half == h % 2)] for h in range(n)])
+    blocks = [triples[(triples[:, 2] > 5) | (half == j)] for j in range(2)]
+    return np.concatenate([blocks[h % 2] for h in range(n)])
+
+
+def oriented(n):
+    """Orient the earlier two slots by a cyclic tournament, alternating on repeat visits."""
+    a, b, k = locations(n).T
+    turn = np.arange(len(k))//110
+    sign = ((b-a)*2 < k) | (((b-a)*2 == k) & (a % 2 == 0))
+    sign ^= (turn//np.where(k > 5, 1, 2)) % 2 == 1
+    return np.stack([np.where(sign, a, b), np.where(sign, b, a), k], 1).astype(np.int32)
 
 
 def calibrate(idx, w, size, n):
@@ -69,13 +79,10 @@ def rule(n, seed=LAYOUT):
     """Contexts, rank locations, raw mass, arrival probabilities and calibrated weights."""
     # The only permutations are assignments of finite quadrature atoms and discrete rank slots.
     rng = np.random.default_rng(seed)
-    a, b, k = locations(n).T
-    m = len(a)
+    idx = oriented(n)
+    k = idx[:, 2]
+    m = len(k)
     h = np.arange(m)
-    # A cyclic tournament on slots preceding k. Reverse on successive visits.
-    sign = ((b-a)*2 < k) | (((b-a)*2 == k) & (a % 2 == 0))
-    sign ^= (h//110//np.where(k > 5, 1, 2)) % 2 == 1
-    idx = np.stack([np.where(sign, a, b), np.where(sign, b, a), k], 1)
 
     f, wf = atoms(rng, m, 6, 1.5, transform=lambda u: betaincinv(7, 4, u))
     d, wd = atoms(rng, m, 7, 1.3, .30, transform=lambda u: 1-np.sqrt(1-u))

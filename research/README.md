@@ -18,6 +18,7 @@
 | Doc | Status | Summary |
 |---|---|---|
 | [gap](angles/gap.md) | active | Following gate changes as two ranks separate beats sampling on six networks at four budgets. At 100M operations the approximation loses. |
+| [integration](angles/integration.md) | active | Tracking all ten scores beats sampling at nine arithmetic budgets. A faster approximation also wins four warm CPU comparisons on six models. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
 | [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |

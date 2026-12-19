@@ -4,6 +4,8 @@
 
 **Status:** active
 
+See [refined rank and faster gap calculations](integration.md) for the follow-up and stronger controls.
+
 [Estimator](../../az/estimators/rank.py) · [Gate crossings](../../az/estimators/rank.cpp) · [Checks](../../experiments/rank_elimination.py) · [Counts](../../results/experiments/rank_elimination.npz) · [Results](../../results/experiments/rank_elimination.txt)
 
 ## One variable tests three decisions

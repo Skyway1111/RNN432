@@ -4,6 +4,8 @@
 
 **Status:** active
 
+See [refined rank and faster gap calculations](integration.md) for the follow-up and stronger controls.
+
 [Estimator](../../az/estimators/gap.py) · [Recurrent updates](../../az/estimators/gap.cpp) · [Experiment](../../experiments/gap_budget.py) · [Counts](../../results/experiments/gap_budget.npz) · [Results](../../results/experiments/gap_budget.txt) · [Standard benchmark](../../results/bench/gap_sigma0.002.json)
 
 ## One pass at a tie gives two possible labels

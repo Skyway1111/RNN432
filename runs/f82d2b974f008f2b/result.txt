@@ -129,6 +129,17 @@ repeated with 5139400..5139431. Original pilot weights were identical. No model
 starts, training, registered scores or repeat panels outside the assigned range.
 All 27 held score bundles reproduced bitwise after the guard was added.
 All numerical assertions passed. The resource counts include development.
+
+Resources
+102 metered science jobs through clean verification at 2647db58. Torch 2.11.0+cu128,
+GeForce RTX 5080. 1205.77 s measured inside 42 exclusive GPU locks, including
+271.38 CPU s. 410.28 CPU s across 60 CPU-only jobs. Total 681.66 timed CPU s.
+One compute thread per job, at most one GPU job and one CPU job concurrently.
+Largest RSS 1987532 KiB GPU driver, 881896 KiB CPU job, combined bound 2.737 GiB.
+The measurements exclude editing, Git, ledger calls and lock acquisition overhead.
+Fresh archive audit reproduced every numerical row, all larger panels and all
+fixed timing controls on the first 16 starts. No raw result selected by outcome.
+
 RNN432 sharing-pressure f82d2b974f008f2b | #2116 and #2132 | 95% paired percentile, 20000 draws, no multiplicity correction
 Effects are absolute fractions. Primary 16x10, age 8192+4096 unless marked. Positive R and accuracy are improvements. Lower CE is better.
 MISS P1 R M-N >0.025 +0.002823 [-0.002997,+0.008444]

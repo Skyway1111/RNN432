@@ -148,6 +148,22 @@ def run(b):
     print("Audit", name, "CPU_s wall_s peak_KiB", *total, flush=True)
 
 
+def repeat():
+    from stress import measure
+    start = time.perf_counter()
+    for b, name in enumerate(NAMES):
+        with np.load(HERE/("stress_"+name+".npz")) as saved:
+            raw = {k: saved[k] for k in ("avg", "var", "work")}
+        for j, models in enumerate(weights(b)):
+            for s, w in enumerate(models[1:]):
+                observed = measure(w, b*COPIES+j)
+                for key in raw:
+                    np.testing.assert_array_equal(observed[key], raw[key][j, s])
+        print("Recheck full design PASS", name, "48 pairs all 8 methods means, variances and ops", flush=True)
+    print("Design replay CPU_s wall_s peak_KiB", time.process_time(), time.perf_counter()-start,
+          resource.getrusage(0).ru_maxrss)
+
+
 def report():
     print("Exploratory same estimator, optimized work. Tangent only from q. Backward only to earliest "
           "possible hinge; skip readout and region integration if no positive hinge. Charge 2720 center, "
@@ -196,6 +212,8 @@ def report():
 if __name__ == "__main__":
     if sys.argv[1] == "--report":
         report()
+    elif sys.argv[1] == "--repeat":
+        repeat()
     elif sys.argv[1] == "--check":
         from az.model import load, noisy
         w = noisy(load("s1"), .004, 1, 900733)[0]

@@ -1,9 +1,27 @@
 """Replay fixed rows and deliberately sampled disagreements from the raw archives."""
 from archive import *
-from checks import joint_laws,local_probe
-from forecast import predict
+from checks import gradient,joint_laws,local_probe
+from forecast import predict,wedge_grad
+import duration
 import events
 import gauge
+
+
+def gradient_check(meta):
+    errors=[]
+    for i in range(12):
+        k,p=meta['k'][i],meta['p'][i]
+        w=meta['duo'][i,0,0]
+        source=rng(meta['seed'][i],98)
+        r=p*source.rayleigh(size=256)
+        t=source.uniform(15*np.pi/64,17*np.pi/64,len(r))
+        x,y=r*np.cos(t),r*np.sin(t)
+        a=wedge_grad(w,k,p,x,y)
+        g=gradient(w[None],np.stack([x,y],1)[:,:,None])[:,0]*B
+        ref=g[:,[2+3*k,1-k,3+k]]*[1,p,1]
+        errors.append(abs(a-ref).max(0))
+    assert np.max(errors)<1e-10
+    print('3072 independent one-example forecast checks max K,A,C discrepancy',np.max(errors,axis=0))
 
 
 def verify_prefix():
@@ -30,6 +48,7 @@ def verify_prefix():
         for key,x in new.items():
             np.testing.assert_array_equal(x,f[key][i])
     print('three held-out predictions reproduced exactly')
+    gradient_check(meta)
     return z
 
 
@@ -91,6 +110,12 @@ def replay(z,kind):
             np.testing.assert_array_equal(h['late'][:,:-1],q['late'][0])
             np.testing.assert_array_equal(h['warm'][:-1],q['warm'][0])
             print('event + Coin replay',q['seed'][0],'bitwise, max W,m,v errors',h['error'])
+        if (HERE/'follow.npz').exists():
+            q=load('follow')
+            ix=[NAMES.index(name) for name in duration.FOLLOW]
+            h=duration.one(q['seed'][0],raw['warm'][0,ix],raw['late'][0][:,ix])
+            np.testing.assert_array_equal(h['w'],q['w'][0])
+            print('65536 follow replay',q['seed'][0],'bitwise')
 
 
 if __name__=='__main__':

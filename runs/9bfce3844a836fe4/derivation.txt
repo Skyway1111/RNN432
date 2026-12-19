@@ -1,0 +1,177 @@
+Why a redundant connection can change the next comparison
+
+Let a be the input column, R the recurrent matrix and d the second readout
+row minus the first. With no biases, h=[ax]+, f=[Rh+ay]+, z=dᵀf. CE for
+the minimum position has derivative δ=σ(z)−1[y<x] and final preactivation
+derivative u_i=d_i δ 1[f_i>0]. Both positions can win strictly iff z takes
+both signs. On x=±1 the only knots are the two final gates. Testing tails
+and knots with exact dyadic integers suffices. We independently split each
+piece at its label and logit roots with rational arithmetic and integrate
+the angular lengths. Report Gaussian accuracy with first-index ties, tie
+mass and positive-mass choice changes separately from strict support.
+
+At update 8192 choose k maximizing |a_k|, tie first, j the other unit and
+p=sign(a_k). Hold these indices and orientation fixed. Write
+
+    K=Rkk, C=Rkj, J=Rjk, A=p a_j, B=p a_k.
+
+For A,B>0 the first states satisfy h_j=A h_k/B on every input. Thus the
+dominant unit sees (K+C A/B) h_k + a_k y. Its boundary on p x>0 is
+y/x=−K−C A/B. K and C play redundant roles at these weights. Every
+individual example obeys
+
+    gK=u_k h_k,  gC=(A/B) gK,
+    gA=p g_{a_j}=(C/B) gK + p u_j (y+Rjj x 1[p x>0]).
+
+The last term vanishes when j is closed. These identities explain where
+shared noise comes from. They do not predict the eventual support without
+a dynamical hypothesis. When signs change, the proportionalities may fail.
+
+Interventions
+
+Each active step draws a batch of b=1024 Gaussian pairs. Pool 0 denotes
+the original events with |x−y|<tan(π/64) p(x+y). Their Gaussian mass is
+1/64. Conditional on the exterior and count, the original and three
+independent fresh pools are exchangeable. Every fresh pair has uniform
+angle within π/64 of (p,p) and independent Rayleigh radius. For a site
+using a new pool only its in-wedge contribution to the batch gradient
+changes. Forward and backward passes always use that arm's own state.
+
+Unless marked, one pool supplies the site's full gradient and its square.
+At any common incoming state, each single coordinate then has the complete
+ordinary local law for its gradient, m, v and displacement. This is a law
+in real arithmetic. FP64, different summation orders and finite random
+generators can dephase long trajectories. Shared random numbers control
+paired uncertainty, and an all-site redraw checks the ordinary joint law.
+The claim is local, not equality of paths or marginal laws at future steps.
+
+    N        original pool
+    R, V     K pool 1 for m only, v only respectively (split exceptions)
+    S        K pool 1, all else pool 0
+    A, C     instead resample only a_j or Rkj
+    KA, KC   K and one indicated site from pool 1
+    KB, KO   K and dominant input or all four readout weights from 1
+    KR, All  entire recurrent matrix or all ten weights from 1
+    I        pools (K,A,C)=(1,2,3), all other sites 0
+    IA       (1,1,3)
+    IC       (1,2,1)
+    IAC      (1,2,2)
+    T        (1,1,1)
+
+Thus I→IA changes the K,A dependence alone, I→IC just K,C, I→IAC just
+A,C. These change all orders of the indicated pair's dependence. T→IAC
+separates K from the coherent (A,C) pair, keeping all their relationships
+with the remaining sites fixed. KA vs S in contrast changes the A links
+to the original batch as well. The sum of three isolated effects need not
+equal T−I. Full agreement of K,A and A,C forces agreement of K,C too.
+
+Hi retains native K if |gK1−gK0|>|gK3−gK2|, Lo if smaller, ties split
+by a fair coin. Otherwise take K from 1. Exchangeability gives probability
+1/2 at any fixed state. Swapping 0,1 preserves the decision and exchanges
+the candidate K values, so the K marginal is unchanged. Compare Coin
+(iid fair per step), Block (16 of 32 blocks of 256 steps uniformly), Early
+and Late (S only first or last 4096 steps). Time-clustered assignments
+match ex ante frequency. They need not be independent of the attained state.
+
+M3 randomly chooses T with probability 1/3, else I. M2 chooses IA, IC or
+IAC equiprobably. Randomly permute 1,2,3 each step. Conditional on the
+incoming state, native data and unordered fresh pools, each pair among
+K,A,C has the same uniform law on nine ordered assignments. This matches
+even joint nonlinear Adam displacements for every pair, while all three
+see the same pool 1/3 vs none of the time. The two arms share K and A
+assignments under the chosen coupling.
+
+A different test changes the bivariate law. Independently redraw each
+wedge event for K with probability L, random by step. For Coin L is zero
+or one, for Event L=1/2. Zero uses 0,3/4,3/4 and Full uses 1/4,1/4,1,
+each entry equiprobable. For fixed paired contributions, the new gK
+equals gK0 plus a sum of differences times independent Bernoulli(L)
+variables. Its mean conditional on both pools depends only on E[L].
+All four have E[L]=1/2 and identical raw gradient covariance. Its second
+moment also depends on E[L²]. Zero and Full match this at 3/8, while
+E[L³] differs by 1/16. After averaging exchangeable observations the K
+marginal law stays ordinary, so all m,v cross-covariances match between
+Zero and Full. Division by sqrt(v) is nonlinear and may break that match.
+
+An absolute forecast for tangent motion
+
+For X=A,C let ρ_X=C/B,A/B respectively, and λ_X=ρ_X sqrt(vK/vX) at the
+cut. Use the component ΔX−λ_X ΔK to test whether tracking K constrains
+motion. At frozen state and denominator the conditional covariance of the
+shared part of the batch gradients, averaged over the wedge count, is
+
+    Σ_XK = Cov_wedge(gX,gK)/(64 b).
+
+The count and all exterior data remain common. Define D_i=sqrt(vhat_i)+ε
+and b_s=.1 sum_{u=s}^{63} η_{8192+u} .9^(u−s). At 64 updates, holding
+v and gradients' dependence on W fixed, the expected squared residual
+increases by the following amount on separating X and K
+
+    F_X = 2 λ_X Σ_XK sum_s b_s²/(D_X D_K).
+
+The mean terms cancel exactly in this approximation. Polar quadrature
+splits at gate roots and y=x. Independently simulate the wedge count and
+four pools. For dX01=gX1−gX0 etc., E[dX01 dK01]=2Σ_XK. Swapping pool
+orientations in the mixed term of the squared residual gives Lo minus Hi
+by replacing 2Σ_XK with
+
+    E[sign(|dK01|−|dK23|) dX01 dK01].
+
+The simulation symmetrizes both pairs. Neither forecast fits a scale.
+Changes in gradients, v, gates and the residual route through j can all
+violate the approximation.
+
+Why sharing noise with C might shrink A
+
+Near y=x and with only the k gate contributing, increasing K starts
+opening a region with the opposite label. At y=x the jump in the
+derivative of the mean gK from that moving boundary has magnitude
+
+    |a_k d_k| ∫₀^∞ x² φ(x)² dx = |a_k d_k|/(8√π).
+
+Use half the jump as a restoring slope h, treating the gradient as nearly
+flat on the closed side. This is a high-confidence approximation. It
+ignores the exact gate offset, variation of h and feedback from A,C onto
+K. Approximate gK by h δK+ξ, β=.9, r_i=η8192/D_i. The K response q_l
+to a unit shock ξ at lag l is
+
+    q_0=0, q_1=−r_K(1−β),
+    q_{l+1}=(1+β−r_K h(1−β))q_l−β q_{l−1}.
+
+Compared with independent noise, sharing the shock with C supplies the
+additional correlated response −r_C(A/B)(1−β^l)ξ. The restoring gradient
+h q_l ξ enters the later mean gA through C/B. The resulting prediction
+for A(I)−A(IC) at horizon T is
+
+    r_A r_C Σ_KK (A/B²)
+      sum_{s=1}^{T−1}(1−β^(T−s)) sum_{l=1}^s (1−β^l)(−h q_l).
+
+For sign(C0)(C(I)−C(IA)), replace A by |C0|. Forecast zero if A≤0.
+The inner sum for a stable recurrence has limit
+(1−β²)/(1−β²+β r_K h), from the generating function of q_l at 1 and β.
+The no-momentum stationary limit is one. Compare both and the zero
+forecast. A four-variable state covariance recursion independently checks
+the finite sum. This forecast uses no future training samples.
+
+Restoration
+
+At 16384 all continuing arms use ordinary training and keep their optimizer
+states. Additional branches transfer weights between N and S, always at
+the same seed. Transfer A,C and add old C[a_j/a_k]+ minus new to K to keep
+the dominant preactivation unchanged for a_k x>0. Controls transfer this
+K adjustment alone, raw A,C, both moments of A,C only, or all readout
+weights only. No future weights are used.
+
+In pairs where both networks have p a_j,p a_k>0 at 16384, transferring C
+alone with K compensation preserves all logits. For full A,C transfer
+let γ=a_j(donor)/a_j(recipient). Also multiplying J by γ makes the weak
+final preactivation scale by γ. Dividing both readout entries in column j
+by γ then preserves all logits for every input. Test these two additional
+edits alone and together with A,C. Repeat with γ clipped to [1/4,4].
+Moments and rates stay with the recipient. The transformation can change
+update norms. This subset is selected after the first intervention.
+
+D_X is the average over pairs of sign(A_S−A_N) times half the S gain
+minus half the N gain in bilateral support after transferring X. Positive
+means moving toward the smaller weak input helps relative to the opposite
+direction. Report both recipients and both initial orderings separately.

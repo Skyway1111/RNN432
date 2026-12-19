@@ -122,6 +122,20 @@ def oriented(w,meta):
     return np.stack([w[n,:,1-k]*meta['p'][:,None],w[n,:,3+k],w[n,:,2+3*k]],-1)
 
 
+def wedge_status(meta):
+    w=meta['duo'][:,0,0]
+    ix=np.arange(len(w))
+    k,p=meta['k'],meta['p']
+    a,b=w[ix,1-k]*p,w[ix,k]*p
+    lo,hi=np.tan(np.pi*np.array([15,17])/64)
+    weak=w[ix,5-3*k]*np.maximum(0,a)+w[ix,4-k]*b
+    closed=weak+np.maximum(a*lo,a*hi)<=0
+    print('At cut common input sign, weak receiver closed throughout wedge, both',
+          (a>0).sum(),closed.sum(),((a>0)&closed).sum())
+    print('sole sign differs from p',(meta['side']!=p).sum(),
+          'lambda A,C 5,50,95 percentiles',np.quantile(meta['lam'],[.05,.5,.95],axis=0))
+
+
 def displacement(meta,z,arms,base):
     f=load('predictions')
     n=len(meta['seed'])
@@ -236,6 +250,7 @@ def report(cached=False):
     print('Pointwise 95% intervals, 20000 paired resamples of starts; all endpoints included')
     summary(load('predictions'))
     meta,z,s,y,g=raw('main',cached)
+    wedge_status(meta)
     summary_table('main',s,y,g)
     causal(y,g,'main')
     risks(meta,y,g)

@@ -114,6 +114,17 @@ def collect(limit):
     print('gauge',len(ids),'max errors',data['err'].max(0),digest(*data.values()))
 
 
+def first_step(seed,base,edited):
+    state=np.concatenate([base[::-1],edited.reshape(-1,3,10)])
+    before=state[:,0].copy()
+    release=np.zeros((len(state),2),np.int32)
+    x=rng(seed,4).standard_normal((2,B))
+    after=np.empty_like(before)
+    tiny._kernel()(END,1,len(state),x,state,after,release)
+    motion=np.linalg.norm(after-before,axis=1).reshape(-1,2)
+    return motion[1:]/motion[0]
+
+
 def report_gauge():
     z=cohort(load('prefix'),'main')
     main=load('main')
@@ -134,6 +145,7 @@ def report_gauge():
           (prior!=0).all(1).sum(),(ratio>1).sum(),((ratio<.25)|(ratio>4)).sum(),
           np.quantile(ratio,[0,.05,.25,.5,.75,.95,1]))
     print('max relative logit and gate errors',v['err'].max(0)[::-1])
+    steps=np.stack([first_step(seed,base,edited) for seed,base,edited in zip(v['seed'],w,state)])
     act=v['late'][:,-1]
     base=v['ref'][:,-1,::-1]
     for a in (act,base):
@@ -149,7 +161,8 @@ def report_gauge():
     for i,role in enumerate(ROLES):
         norms=np.linalg.norm(state[:,i,:,0]-w[:,::-1,0],axis=-1)
         print(role,'open S,N',after[:,i].sum(0),'raw effects S,N',delta[:,i].mean(0),
-              'weight edit norm p50,95',np.quantile(norms,[.5,.95]))
+              'weight edit norm p50,95',np.quantile(norms,[.5,.95]),
+              'first step ratio p5,50,95',np.quantile(steps[:,i],[.05,.5,.95]))
         estimate('D_'+role,gain[role])
         for name,mask in [('S larger',ratio>1),('N larger',ratio<1)]:
             if mask.sum()>=8:

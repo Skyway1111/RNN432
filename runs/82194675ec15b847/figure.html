@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share of accuracy gain after warmup</title>
+<style>
+:root{--a:var(--chart-1,#2573b5);--b:var(--chart-2,#ba5b20);--soft:var(--muted-foreground,#687386);--line:var(--border,#cfd7e0)}
+body{margin:0;font:14px/1.4 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#142134);font-variant-numeric:tabular-nums}
+main{max-width:840px;margin:auto}
+header{display:flex;gap:5px 16px;flex-wrap:wrap;align-items:baseline;margin:0 0 12px}
+header b{font-weight:640;flex:1 1 auto}
+header span{font-size:12px;white-space:nowrap}
+header i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.a{background:var(--a)}.b{background:var(--b)}
+.row{display:grid;grid-template-columns:minmax(140px,32%) 1fr 4.1em 4.1em;align-items:center;gap:9px;padding:5px 0;font-size:13px}
+h2{margin:9px 0 2px;font-weight:600;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:5px}
+strong{font-size:14px;text-align:right;font-weight:580}
+.axis{font-size:12px;color:var(--soft);padding-bottom:0;text-align:right}
+.scale{position:relative;height:16px}
+.scale span{position:absolute}
+.scale span:nth-child(1){left:0}.scale span:nth-child(2){left:62.5%;transform:translateX(-50%)}.scale span:nth-child(3){right:0}
+.chart{position:relative;height:28px;border-inline:1px solid var(--line)}
+.chart:before{content:"";left:62.5%;top:-4px;bottom:-4px;position:absolute;border-left:1px dashed var(--soft);opacity:.7}
+.track{position:absolute;left:0;right:0;height:2px;background:color-mix(in srgb,var(--line) 60%,transparent)}
+.track:first-child{top:6px;color:var(--a)}.track:nth-child(2){top:20px;color:var(--b)}
+.track i,.track b{position:absolute;display:block;background:currentColor}
+.track i{height:4px;top:-1px}
+.track b{height:8px;width:8px;top:-3px;border-radius:50%;transform:translateX(-50%)}
+p{font-size:12px;line-height:1.5;color:color-mix(in srgb,var(--foreground,#142134) 76%,var(--soft));margin:10px 0 0}
+@media(max-width:540px){.row{grid-template-columns:1fr 3.9em 3.9em;gap:3px 6px}.row>span{grid-column:1/-1}.row.axis>span{display:none}.row>strong{font-size:13px}header{margin-bottom:6px}header b{flex-basis:100%}}
+</style></head>
+<body><main>
+<header><b>Share of accuracy gain after warmup</b><span><i class="a"></i>A · 192 starts</span><span><i class="b"></i>B · 128 other starts</span></header>
+<div class="row axis"><span></span><div class="scale"><span>0%</span><span>50%</span><span>80%</span></div><div>A</div><div>B</div></div>
+<h2>Weighted changes in the pair score</h2><div class="row"><span>All pair terms</span><div class="chart"><div class="track" title="71.43% [70.48%, 72.37%]"><i style="left:88.0980%;width:2.3669%"></i><b style="left:89.2906%"></b></div><div class="track" title="72.68% [71.55%, 73.76%]"><i style="left:89.4395%;width:2.7549%"></i><b style="left:90.8507%"></b></div></div><strong>71.4%</strong><strong>72.7%</strong></div>
+<div class="row"><span>Switch between earlier leaders</span><div class="chart"><div class="track" title="66.73% [65.35%, 68.08%]"><i style="left:81.6847%;width:3.4101%"></i><b style="left:83.4074%"></b></div><div class="track" title="67.90% [66.13%, 69.61%]"><i style="left:82.6573%;width:4.3529%"></i><b style="left:84.8689%"></b></div></div><strong>66.7%</strong><strong>67.9%</strong></div>
+<div class="row"><span>Same choice becomes a switch</span><div class="chart"><div class="track" title="38.29% [37.21%, 39.39%]"><i style="left:46.5116%;width:2.7285%"></i><b style="left:47.8661%"></b></div><div class="track" title="38.82% [37.30%, 40.39%]"><i style="left:46.6256%;width:3.8673%"></i><b style="left:48.5215%"></b></div></div><strong>38.3%</strong><strong>38.8%</strong></div>
+<div class="row"><span>Rank frequencies alone</span><div class="chart"><div class="track" title="54.80% [54.70%, 54.90%]"><i style="left:68.3740%;width:0.2497%"></i><b style="left:68.4990%"></b></div><div class="track" title="54.80% [54.67%, 54.92%]"><i style="left:68.3346%;width:0.3201%"></i><b style="left:68.4964%"></b></div></div><strong>54.8%</strong><strong>54.8%</strong></div>
+<h2>Actual fixes minus regressions</h2><div class="row"><span>Both continuations correct</span><div class="chart"><div class="track" title="69.16% [67.86%, 70.41%]"><i style="left:84.8266%;width:3.1829%"></i><b style="left:86.4444%"></b></div><div class="track" title="70.56% [68.97%, 72.08%]"><i style="left:86.2115%;width:3.8884%"></i><b style="left:88.1970%"></b></div></div><strong>69.2%</strong><strong>70.6%</strong></div>
+<div class="row"><span>Same choice becomes two correct answers</span><div class="chart"><div class="track" title="29.79% [28.96%, 30.63%]"><i style="left:36.1998%;width:2.0864%"></i><b style="left:37.2339%"></b></div><div class="track" title="29.62% [28.38%, 30.88%]"><i style="left:35.4740%;width:3.1226%"></i><b style="left:37.0192%"></b></div></div><strong>29.8%</strong><strong>29.6%</strong></div>
+<p>Whiskers show 95% intervals across starts. The lower panel varies the last of the three highest inputs. “Same choice” means one checkpoint picked the same earlier leader both times. The counts subtract reversions.</p>
+</main></body></html>

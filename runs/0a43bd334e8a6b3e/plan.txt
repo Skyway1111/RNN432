@@ -1,0 +1,54 @@
+centerline-transfer   0a43bd334e8a6b3e
+Start 8afaf97 common /home/Matthew/claude-code/RNN432/.git slot 1. #1974
+3f841d90 privately archived. Related #1495 #1675 #1750 #1951, rank, race,
+gap, parked exact-suffix, wedge and family lattice. All old evidence is
+development information. No held weights, predictions or references
+opened in this attempt. Rival explanation is cancellation of offsets on
+the six development bases. Freezing masks at a rank tie is another rival.
+
+Condition on three leading positions and the fourth threshold. Develop an
+independent live ReLU integral in the physical input of the later member
+of the closer pair. The two earlier leaders can be close even as the
+third varies in #1974. Avoid a stationary near-tie by choosing the line
+before positioning the other variables. For uniform ranks above fourth,
+if c is the isolated lower leader, a the earlier high member, the incoming
+rank lies in [(c+a)/2,min(1,2a-c)] with a switch at a. Reflect for an
+isolated maximum. Test other cut metrics, placements, gates, layouts and
+solver simplifications, including #1974's one-axis rule and extra outer
+contexts. Weight-only inference, no accuracy labels for layout selection.
+The computation gives conditional winning intervals. Whether the remaining
+variation falls, and FLOPs convert to wall time, are empirical questions.
+
+P1 untouched #1974. Predict pooled MSE <.55 of dense iid at both scales
+at >=3/4 common caps, but a loss of most of its .002 1.8M lead over refine
+(on 6 bases ratio .219 vs .333; expect gap <.060 normalized here). Expect
+no more than one common win against optimized warm FP32. Quantify checkpoint
+mean vs centered terms and signed changes, not just aggregate bias.
+P2 new one-axis computation. Predict beats full dense iid and warm FP64
+at >=3/4 common caps, AND optimized warm fresh FP32 at >=2 common caps
+and both scales, zero overruns. Stronger target simultaneously beats
+untouched area, flow and refine at matched cap on >=2 common caps. Include
+same-work sparse iid, sensitivity to accounting, timing all competitors,
+same-grid point/chord or fixed-gate, no calibration or transfer selection,
+untouched same-layout center and more-context controls. QMC is a rival
+only. P3 at 7.2M, expect conditional MSE <.5 of matched cheap points
+and frozen gates, corrected model MSE <.85 of same-work points at both
+scales. Test effect of holding the close pair stationary and sensitivity
+to placement, separate aggregate offsets, centered changes and signs.
+Lock specifics, counts and numeric forecasts before truth. Report misses,
+stops, caveats and weaker results. Any additional directions exploratory.
+
+Dev only the original six neighborhoods and PCG64 root 2420000..2428999.
+Held all 192 terminal W from 144c932 ordinary.npz, starts 2160000..2160191
+(no exclusions, previously studied globally, none used by this attempt
+for method/layout selection). Hold out by training start and noise. Fresh
+PCG64 [2430000,b] all 432 parameters, >=4 paired directions per start
+scales .002 and .004. Caps .9,1.8,3.6,7.2M. Timing 2431000..2431999. Truth
+2432000..2434999 >=2^20 independent Gaussian FP64 decisions per model
+in halves. Repeat, conditional, audits and controls 2435000..2437999.
+Inference 2438000..2439999. Subtract unbiased reference variance or
+cross halves. 20000 paired bootstrap draws over starts, joint 95 percent
+max standardized deviation bands over budgets and scales per endpoint
+(all three matched-cap rivals together), descriptive by base. Claim
+thresholds require bands, not point wins. Before >60s run, cheap check.
+CPU only <=2 threads <=4GiB <=6800 CPU s inclusive. Renew <=20 min.

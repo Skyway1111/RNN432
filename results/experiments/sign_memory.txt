@@ -1,0 +1,7 @@
+width 3 magnitudes [5, 3, 2] winners [2 1 1 2 1 2 2 1] minimum margin 0.25
+width 4 magnitudes [6, 9, 5] winners [2 0 0 2 0 2 2 0] minimum margin 0.5
+width 4 magnitudes [6, 9, 8] winners [0 2 2 0 2 0 0 2] minimum margin 0.5
+memory [3. 3. 3. 3. 6. 6. 6. 6.]
+memory [6.  6.  7.5 7.5 7.5 7.5 6.  6. ]
+predicted probability at orders 16 and 32 0.010160730699319434 0.01016073069931946
+observed 10701 of 1048576 fraction 0.010205268859863281 standard deviations 0.45476540853667613

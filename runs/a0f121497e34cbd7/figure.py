@@ -59,7 +59,7 @@ function draw(){
  const line=(x,y,u,v,c,width=1)=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+width+'" fill="none"/>';
  const text=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
  let plot='';
- for(let n=0;n<=Math.round(max*5);n++){let y=py(n*.2);plot+=line(left,y,end,y,'var(--border,#ddd)')+text(left-7,y+4,n*20+'%','end')}
+ for(let n=0;n<=Math.round(max*5);n++){let y=py(n*.2);plot+=line(left,y,end,y,'var(--border,#ddd)')+text(left-(q?19:7),y+4,n*20+'%','end')}
  if(q){
    const titles=['Max','Parity','Pulse','Pair','Mid','Fit','Two'];
    axis.forEach((_,i)=>plot+=text(points[i],212,titles[i]));

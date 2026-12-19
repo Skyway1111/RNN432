@@ -5,9 +5,9 @@ import numpy as np
 import torch as th
 
 from az.zoo import initialize
-from forecast import ARMS,predict
+from forecast import ARMS,design,fields,predict
 from pack import COUNT,gather,load
-from spec import CACHE,FIRST,HERE,INDEX,PILOT,digest
+from spec import CACHE,FIRST,HERE,INDEX,PILOT,TEST,digest
 from train import first_step_check,forward,reference,vector
 
 th.set_num_threads(1)
@@ -53,9 +53,18 @@ def check():
 
 def audit(data,x):
     net = initialize(PILOT).double()
+    q = design(TEST+10,16384)
+    samples = np.random.default_rng(TEST+11).normal(size=(65536,10))
     gradient_gap,one,shadow,alignment = [],[],[],[]
     for i,src in enumerate(data['src']):
         np.testing.assert_array_equal(x[i,::511],data['x'][i,0])
+        cpu = initialize(int(data['seeds'][i]))
+        np.testing.assert_array_equal(vector(cpu.parameters()).numpy(),src[8])
+        switch = src[:5].astype(float)
+        estimate = fields(switch[0],q,samples)
+        dx,pred = predict(switch,estimate)
+        for k,v in (('forces',estimate),('dx',dx),('pred',pred)):
+            np.testing.assert_allclose(data[k][i],v,atol=1e-12,rtol=1e-12)
         direct = gradients(net,x[i],src)
         recorded = data['g'][i].astype(float)
         gradient_gap.append(abs(direct-recorded).max(1))
@@ -70,6 +79,7 @@ def audit(data,x):
             shadow.append(np.max(abs(actual-analytic)))
             alignment.append((actual@analytic)/max(1e-30,np.linalg.norm(actual)*np.linalg.norm(analytic)))
     print('Input SHA256',digest((x,)),x.shape)
+    print('Initial weights and all four forecast horizons regenerated from switch state',len(x))
     print('Direct CPU double vs CUDA FP32 max absolute gradient diff, AC FE IE NC KC',np.max(gradient_gap,0))
     print('Recorded g worst one-step weight error vs FP64 AdamW incl resets',max(one))
     print('Independent CPU gradients, max absolute weight residual and min cosine 9 C arms',max(shadow),min(alignment))

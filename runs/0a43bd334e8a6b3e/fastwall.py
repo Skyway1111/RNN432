@@ -152,11 +152,11 @@ def series(g, n, core, quick):
 
 
 def precomputed():
+    partition.expand()
     elapsed = []
     for n in LEVELS:
-        t, counts, c = partition.layout(n)
+        t, _, _ = partition.layout(n, "switch", False)
         f = TMP / ("switch" + str(n) + ".bin")
-        t.tofile(f)
         ms = []
         for j in range(192):
             begin = perf_counter_ns()

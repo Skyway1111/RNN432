@@ -1,7 +1,9 @@
 FLAGS=-O3 -march=native -std=c++17 -mprefer-vector-width=512 -ffp-contract=fast -fno-math-errno -shared -fPIC -Wall -Wextra
+.PHONY: all pilots
 all: .tmp/hinges.so .tmp/stagger.so .tmp/clocks.so .tmp/edit.so .tmp/dose.so .tmp/release.so .tmp/switch.so .tmp/bank.so
 pilots: .tmp/curve.so .tmp/dense.so .tmp/clang.so .tmp/cdense.so .tmp/sec.so
 .tmp/curve.so .tmp/dense.so .tmp/clang.so .tmp/cdense.so: curve.cc
+	mkdir -p .tmp
 	$(if $(findstring c,$(subst curve,,$@)),clang++,g++) $(FLAGS) $(if $(findstring dense,$@),-DDENSE) $< -o $@
 
 .tmp/hinges.so: hinges.cc
@@ -18,6 +20,7 @@ pilots: .tmp/curve.so .tmp/dense.so .tmp/clang.so .tmp/cdense.so .tmp/sec.so
 	g++ $(FLAGS) $< -o $@
 
 .tmp/sec.so: curve.cc pilots/secant.patch
+	mkdir -p .tmp
 	patch -s -o .tmp/sec.cc curve.cc < pilots/secant.patch
 	g++ $(FLAGS) -DDENSE .tmp/sec.cc -o $@
 

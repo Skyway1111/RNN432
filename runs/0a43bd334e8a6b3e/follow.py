@@ -6,7 +6,7 @@ from time import process_time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from cohorts import LEVELS, SCALES, checkpoints, read, digest, save
+from cohorts import LEVELS, SCALES, checkpoints, read, digest, save, OUT
 import center, forecast, partition, reference, rivals, study
 from center import TMP
 
@@ -143,7 +143,7 @@ def lock(g, quick=False):
 HALF = 2**19
 
 
-def truth(g, quick=False):
+def truth(g, quick=False, resume=False):
     w = models(g)
     k = 2 if quick else len(w)
     start = process_time()
@@ -157,7 +157,15 @@ def truth(g, quick=False):
 
     with ThreadPoolExecutor(2) as pool:
         for b in range(0, k, 16):
-            list(pool.map(one, range(b, min(b + 16, k))))
+            path = OUT / f"newtruth{g}_{b}.npy"
+            if resume and path.exists():
+                output[b : b + 16] = np.load(path)
+            else:
+                list(pool.map(one, range(b, min(b + 16, k))))
+                if not quick:
+                    with path.with_suffix(".tmp").open("wb") as file:
+                        np.save(file, output[b : b + 16])
+                    path.with_suffix(".tmp").replace(path)
             print(
                 "truth",
                 g,
@@ -184,6 +192,35 @@ def active(g):
     save(f"newactive{g}", stops=out.astype("i"))
 
 
+def replay(g):
+    w = models(g)
+    for n in LEVELS:
+        r = read(f"new{g}_{n}")
+        for j, key in enumerate(partition.TYPES):
+            t, c, price = partition.layout(n, key)
+            skip = np.empty(w.shape[:-1], "i")
+            y = partition.evaluate(w, t, c, True, skip)[0]
+            np.testing.assert_array_equal(y, r["y"][..., j])
+            np.testing.assert_array_equal(price - skip, r["active"][..., j])
+        np.testing.assert_array_equal(classify(w, n), r["y"][..., -1])
+        print("replayed all partitions, lattice and active charges", g, n, flush=True)
+    expected = read(f"newtruth{g}")["halves"]
+    for b in (0, len(w) // 2, len(w) - 1):
+        s, j, h = b % 2, b % w.shape[2], int(b > 0)
+        v = w[b, s, j]
+        state = reference.stream([2433000 + g, b, s, j, h])
+        x = np.empty((32, 10, 1024))
+        hits = 0
+        for _ in range(HALF // 32768):
+            for chunk in x:
+                rivals.gaussian(state.ctypes.data, chunk.ctypes.data, 1024)
+            hits += reference.verify_class(
+                v, x.transpose(1, 0, 2).copy().reshape(10, -1)
+            )
+        assert hits == expected[b, s, j, h]
+    print("new reference NumPy halves", g, 3, "exact", flush=True)
+
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         if a == "quick":
@@ -192,8 +229,13 @@ if __name__ == "__main__":
             truth(0, True)
         elif a.startswith("truth"):
             truth(int(a[-1]))
+        elif a.startswith("resume"):
+            truth(int(a[-1]), resume=True)
         elif a == "active":
             for g in range(3):
                 active(g)
+        elif a == "replay":
+            for g in range(3):
+                replay(g)
         else:
             lock(int(a))

@@ -1,28 +1,37 @@
 """Split rank bands where the dev networks actually switch the winner."""
 
 from functools import cache
+import ctypes as ct
 import sys
 from time import process_time
 
 import numpy as np
-from scipy.special import ndtr, ndtri
-import center, data
+import center
 from center import TMP, HERE, P, I, U
 from cohorts import LEVELS, digest
-from explore import dev
-from choose import optimize
 
 GRID = 24
 TYPES = ("switch", "mass", "uniform", "first_switch", "first_mass", "first_uniform")
-engine = data.native(TMP / "switch.so", "switching", (P, I, P, I, P, P, I, P), U)
+engine = ct.CDLL(str(TMP / "switch.so")).switching
+engine.argtypes = P, I, P, I, P, P, I, P
+engine.restype = U
 
 
+def prices(rows, p):
+    return 2048 + 720 * rows + 16 * np.sum(304 + (p - 2) * 288), 16 * (
+        240 + 288 * (9 - p)
+    )
+
+
+@cache
 def structure(n):
-    tab = center.layout(n)[0]
+    return allocation(n, center.layout(n)[0])
+
+
+def allocation(n, tab):
     b = np.arange(0, len(tab), 16)
     p = np.minimum.reduceat(tab[:, 12].astype(int), b)
-    base = 2048 + 720 * len(tab) + 16 * np.sum(304 + (p - 2) * 288)
-    fees = 16 * (240 + 288 * (9 - p))
+    base, fees = prices(len(tab), p)
     count = np.full(len(b), 3)
     load = np.add.reduceat(tab[:, 21] ** 2, b)
     while True:
@@ -41,6 +50,8 @@ def structure(n):
 
 
 def geometry(t):
+    from scipy.special import ndtr
+
     i, j, k = t[:, 10:13].astype(int).T
     q = np.c_[j, k, i]
     h = np.arange(len(t))
@@ -50,6 +61,8 @@ def geometry(t):
 
 
 def pack(tab, p, count, bands, rank, mass):
+    from scipy.special import ndtri
+
     q, b, size = geometry(tab)
     h = np.arange(len(tab))[:, None]
     loc = ndtri(b[h, bands] + size[h, bands] * rank)
@@ -212,8 +225,10 @@ def sample(n, info, seed):
     return b, lo + u * span, wt
 
 
-def train(n, w, quick=False):
-    tab, p, count, paid = structure(n)
+def train(n, w, quick=False, *, table=None):
+    from choose import optimize
+
+    tab, p, count, paid = structure(n) if table is None else allocation(n, table)
     start = process_time()
     print(
         "partition",
@@ -277,6 +292,8 @@ def train(n, w, quick=False):
 
 
 def build(quick=False, path="partition"):
+    from explore import dev
+
     w = np.ascontiguousarray(dev(2 if quick else 48, 2427200))
     items = {}
     for n in (1, 2) if quick else LEVELS:
@@ -285,26 +302,56 @@ def build(quick=False, path="partition"):
         np.savez_compressed(TMP / (path + ".npz"), **items)
 
 
-@cache
-def layout(n, key="switch"):
+def expand():
     with np.load(HERE / "partition.npz") as z:
-        table = z[key + str(n)]
-    _, _, counts, paid = structure(n)
+        for n in LEVELS:
+            path = TMP / f"switch{n}.bin"
+            z["switch" + str(n)].tofile(path.with_suffix(".part"))
+            path.with_suffix(".part").replace(path)
+
+
+@cache
+def layout(n, key="switch", packed=True):
+    path = TMP / f"switch{n}.bin"
+    if key == "switch" and packed and path.exists():
+        table = np.frombuffer(path.read_bytes(), "f")
+    else:
+        with np.load(HERE / "partition.npz") as z:
+            table = z[key + str(n)]
+    rows = 146 * n
+    prefix = np.empty((rows + 15) // 16, int)
+    counts = np.empty_like(prefix)
+    start = 0
+    for j in range(len(counts)):
+        p, m = int(table[start]), int(table[start + 1])
+        assert 2 <= p <= 9 and 3 <= m <= 14
+        prefix[j], counts[j] = p, m
+        start += 2 + 16 * (p + (12 - p) * m)
+    assert start == len(table)
+    base, fees = prices(rows, prefix)
+    paid = base + fees @ counts
+    assert paid <= n * 900000
     return table, counts, paid
 
 
-def estimate(weights, budget):
+def estimate(weights, budget, *, packed=True):
+    """Accuracy and charged work, with the selected rank-band partition cached."""
     if budget not in center.CAPS or tuple(map(np.shape, weights)) != (
         (16,),
         (16, 16),
         (10, 16),
     ):
         raise ValueError("expected M16,10 and one registered budget")
-    table, count, paid = layout(budget // 900000)
-    w = np.concatenate([np.ravel(v) for v in weights]).astype(float)
-    return float(evaluate(w, table, count)[0]), int(paid)
+    table, count, paid = layout(int(budget) // 900000, "switch", packed)
+    w = np.concatenate([np.ravel(v) for v in weights], dtype=float)
+    y = ct.c_double()
+    engine(w.ctypes.data, 1, table.ctypes.data, len(count), ct.byref(y), None, 0, None)
+    return y.value, int(paid)
 
 
 if __name__ == "__main__":
     for arg in sys.argv[1:]:
-        build(arg == "quick", arg)
+        if arg == "expand":
+            expand()
+        else:
+            build(arg == "quick", arg)

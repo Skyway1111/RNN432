@@ -2,11 +2,11 @@
 
 from functools import cache
 from pathlib import Path
-import os, sys
+import os
 import numpy as np
 
-from cohorts import STARTS, M, LEVELS, names, read, OUT
-from center import CAPS, HERE
+from cohorts import STARTS, M, LEVELS, names, read, OUT, resize
+from center import CAPS
 
 B = np.array(CAPS)
 N = B // 2880
@@ -91,7 +91,15 @@ def timing(g):
         [[[d[f"paid{s}{a}"] for d in data] for s in range(2)] for a in range(2)]
     )
     raw = np.stack([[d[f"ns{s}0"] for d in data] for s in range(2)])
-    return sizes, raw
+    paid = sizes.copy()
+    for a, s, k in np.ndindex(sizes.shape[:3]):
+        d = data[k]
+        key = f"{s}{a}"
+        match = d["match" + key]
+        np.testing.assert_array_equal(match, resize(d["second" + key], d["mid" + key]))
+        paid[a, s, k] = np.maximum(match, resize(match, d["ns" + key]))
+    np.testing.assert_array_equal(paid[0], sizes[0])
+    return paid, raw, sizes
 
 
 class Study:
@@ -123,7 +131,7 @@ class Study:
         )
         self.within = self.L - self.offset
         if g != 2:
-            self.paid, self.ns = timing(g)
+            self.paid, self.ns, self.sealed = timing(g)
 
     def start(self, b, s):
         return b + (2160000 if self.g == 0 or (self.g == 2 and s == 0) else 2322000)

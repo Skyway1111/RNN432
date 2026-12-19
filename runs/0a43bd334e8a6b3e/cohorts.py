@@ -6,7 +6,7 @@ from pathlib import Path
 import os
 
 import numpy as np
-from center import HERE, TMP
+from center import TMP
 
 OUT = Path(os.environ.get("REPORT_DIR", TMP / "out"))
 STARTS = 192
@@ -127,3 +127,13 @@ METHODS = (
     "lattice8f",
 )
 WIDTH = np.array([8, 16])
+
+
+def resize(size, clocks):
+    # The timed solver is first in either layout, including an area-only race.
+    assert clocks.shape[-1] in (7, len(METHODS))
+    first = 1 if clocks.shape[-1] == 7 else 2
+    ratio = np.median(
+        clocks[..., :1] / clocks[..., first : first + 6], axis=(0, 1)
+    ).reshape(2, 3)
+    return (np.ceil(size * ratio.max(1) / WIDTH) * WIDTH).astype(int)

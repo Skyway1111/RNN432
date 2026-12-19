@@ -73,6 +73,15 @@ def forecasts():
     save("doseplans", mass=mass, forecasts=y)
 
 
+def readout():
+    w = weights(2)[:, :2, 0]
+    out = w[..., 272:].reshape(192, 2, 10, 16)
+    p = read("policy")["f"][:, :2, -1]
+    index = p[..., [5, 7]].astype(int)
+    col = np.take_along_axis(out, index[:, :, None, :], axis=-1)
+    save("columns", cols=col)
+
+
 def simulate():
     start = process_time()
     out = np.zeros((192, 2, 2, 2, 3, 128), "i")
@@ -94,6 +103,40 @@ def simulate():
     save("dosecounts", counts=out)
 
 
+def repeat():
+    # Independent FP64 recurrence and running top-four calculation.
+    prior = read("effects")["counts"][..., :8]
+    out = np.zeros_like(prior)
+    code = np.arange(128)
+    cells = (code & 1) | ((code >> 4) & 6)
+    for b, models in enumerate(weights(2)[:, :, 0]):
+        for arm, w in enumerate(models):
+            for h in (0, 1):
+                x = np.random.default_rng([2437000, b, arm, h]).standard_normal(
+                    (2**17, 10)
+                )
+                c, _ = hits(w, x)
+                np.add.at(out[b, arm, h], cells, c.sum((0, 1)))
+        if (b + 1) % 48 == 0:
+            print(
+                "full edit replay",
+                b + 1,
+                "half total variation",
+                abs(out[: b + 1] - prior[: b + 1]).sum() // 2,
+                flush=True,
+            )
+    print(
+        "full edit replay",
+        int(out.sum()),
+        "joint counts",
+        "max cell",
+        abs(out - prior).max(),
+    )
+    np.testing.assert_array_equal(out, prior)
+
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
-        dict(quick=pilot, lock=forecasts, truth=simulate)[a]()
+        dict(
+            quick=pilot, lock=forecasts, truth=simulate, readout=readout, repeat=repeat
+        )[a]()

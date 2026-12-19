@@ -130,6 +130,40 @@ def report(g):
         brief(times[..., 0]),
     )
     print("fresh32 counts", paid[:, :, 0, 1], "cached32", paid[:, :, 0, 2])
+    pools = read("pools")
+    alt = pools[f"group{g}"]
+    assert alt.shape == (6, len(p), 2, 2, 6) and (alt[..., 1] <= 900000).all()
+    residuals = alt[..., [0, 3, 4, 5]] - p[None, :, :, :2, None]
+    v2 = v[:, :, :2]
+    ratio = (residuals**2 - v2[None, ..., None] / R).mean((1, 3)) / (
+        v2.mean((0, 2))[:, None] / N[0]
+    )
+    print(
+        "six extra outer pools, min/max live switch mass uniform",
+        brief(np.stack((ratio.min(0), ratio.max(0)))),
+    )
+    print(
+        "switch point wins vs mass and uniform",
+        (ratio[..., 1:2] < ratio[..., 2:]).sum(0),
+    )
+    for i, (seed, score, init, peak, paid_grid) in enumerate(pools["metadata"]):
+        for s, arm in enumerate(ARMS):
+            row(
+                "pools",
+                group=name,
+                arm=arm,
+                seed=int(seed),
+                objective=score,
+                init=int(init),
+                dev_peak=int(peak),
+                outside=int(peak > 896000),
+                live_stops=(alt[i, :, s, :, 2] > 0).sum(),
+                switch_cost=int(paid_grid),
+                live=ratio[i, s, 0],
+                switch=ratio[i, s, 1],
+                mass=ratio[i, s, 2],
+                uniform=ratio[i, s, 3],
+            )
 
     def add(key, z):
         assert z.shape == (2, 4, 3)
@@ -147,7 +181,7 @@ def report(g):
                     high=h,
                 )
 
-    def test(key, num, den, show=False):
+    def test(key, num, den, show=False, threshold=1):
         z = interval(100 + g, num, den)
         add(key, z)
         if show:
@@ -157,11 +191,41 @@ def report(g):
                 "upper",
                 brief(z[..., 2]),
                 "common",
-                np.sum((z[..., 2] < 1).all(0)),
+                np.sum((z[..., 2] < threshold).all(0)),
             )
         return z
 
     ref = read(f"newactive{g}")["stops"]
+    if g == 0:
+        bench = read("public")
+        lap = bench["ns"]
+        size = bench["count"]
+        np.testing.assert_array_equal(size, paid[:, :, 0, 1])
+        speed = np.median(lap[..., :1] / lap[..., 6:], axis=(2, 3)).max(-1)
+        fit = 16 * np.ceil(speed * size / 16)
+        print(
+            "Python first switch median us",
+            brief(np.median(bench["cold"], axis=1) / 1e3),
+        )
+        print(
+            "Python warm switch median us",
+            brief(np.median(lap[..., 0], axis=(2, 3)) / 1e3),
+        )
+        test("public_switch_fresh32", L[..., 0], per / fit, True)
+        for s, arm in enumerate(ARMS):
+            for k, n in enumerate(LEVELS):
+                for h, title in enumerate(("switch", *METHOD[:5], *CLOCKS[5:9])):
+                    x = lap[s, k, ..., h]
+                    row(
+                        "public",
+                        arm=arm,
+                        level=n,
+                        method=title,
+                        median_us=np.median(x) / 1e3,
+                        ratio=np.median(x / lap[s, k, ..., 0]),
+                        measured=size[s, k] if h >= 6 else "-",
+                        implied=fit[s, k] if h >= 6 else "-",
+                    )
     assert ref.shape == (*p.shape, 4, 3, 3) and ref[..., 0].min() > 0
     assert (ref[..., 0, 2] <= active[..., 0]).all()
     assert (ref[..., 2, 2] <= charges[..., 0, 2]).all()
@@ -280,6 +344,72 @@ def report(g):
                 "upper",
                 brief(z[..., j, 2]),
             )
+    integrated = np.stack([read(f"variance{g}_{n}")["v"] for n in LEVELS], 3).mean(2)
+    for u, key in enumerate(("line", "weighted")):
+        risk = integrated[..., u]
+        z = interval(100 + g, risk[..., :1], risk[..., 1:])
+        for j, op in enumerate(("mass", "uniform")):
+            add("random_" + key + "_ratio_" + op, z[..., j, :])
+            print(
+                "expected variance",
+                key,
+                "switch /",
+                op,
+                brief(z[..., j, 0]),
+                "upper",
+                brief(z[..., j, 2]),
+            )
+    # Use exactly the two directions on which the random-node integral was measured.
+    sweep = read(f"outer{g}")["pred"]
+    residual = sweep - p[:, :, :2, None]
+    noise = v[:, :, :2, None]
+    scale = noise.mean(2) / N
+    outer = (residual**2 - noise / R).mean(2)
+    inner = f[:, :, :2, :, :6] - sweep[..., None]
+    fixed = (inner**2).mean(2)
+    cross = 2 * (inner * residual[..., None]).mean(2)
+    observed = all_loss[:, :, :2, :, :6].mean(2)
+    np.testing.assert_allclose(observed, outer[..., None] + fixed + cross, atol=1e-15)
+    randomized = outer[..., None] + integrated[..., 1]
+    gain = interval(100 + g, randomized[..., :1], randomized[..., 1:])
+    for j, key in enumerate(("mass", "uniform")):
+        add("random_total_ratio_" + key, gain[..., j, :])
+        print(
+            "expected total switch /",
+            key,
+            brief(gain[..., j, 0]),
+            "upper",
+            brief(gain[..., j, 2]),
+        )
+    for j, key in enumerate(RULES):
+        a = j % 3
+        if j < 3:
+            test("random_extra_" + key, integrated[..., a, 1], scale)
+            test(
+                "selected_minus_random_" + key,
+                observed[..., j] - randomized[..., a],
+                scale,
+            )
+            test("selected_minus_first_" + key, L[..., j] - L[..., j + 3], iid)
+        for s, arm in enumerate(ARMS):
+            for k, n in enumerate(LEVELS):
+
+                def ratio(x):
+                    return x[:, s, k].mean() / scale[:, s, k].mean()
+
+                row(
+                    "components",
+                    group=name,
+                    arm=arm,
+                    level=n,
+                    method=key,
+                    outer=ratio(outer),
+                    random_inner=ratio(integrated[..., a, 1]),
+                    random_total=ratio(randomized[..., a]),
+                    fixed_inner=ratio(fixed[..., j]),
+                    cross=ratio(cross[..., j]),
+                    fixed_total=ratio(observed[..., j]),
+                )
     print(
         "relative time live",
         brief(rel[..., 12]),
@@ -300,11 +430,29 @@ def report(g):
                     weighted=weighted,
                     aggregate=total,
                 )
-    # Same-clock comparison with cached FP32 lattice at the four actual tested sizes.
+    # Give the lattice its next grid even when the measured clock runs over.
+    extra = read(f"larger{g}")
+    risk = ((extra["pred"] - p[..., None]) ** 2 - v[..., None] / R).mean(2)
+    test("larger_lattice_dense", risk, iid, True)
+    test("switch_minus_larger_lattice", L[..., 0] - risk, iid, True, threshold=0)
+    ns = extra["time"]
+    relative = np.median(ns[..., 1:] / ns[..., :1], (2, 3)).min(-1).T
+    print("larger lattice relative time", brief(relative))
+    for s, arm in enumerate(ARMS):
+        for k, n in enumerate(LEVELS):
+            row(
+                "larger",
+                group=name,
+                arm=arm,
+                level=n,
+                samples=extra["count"][k],
+                relative_us=relative[s, k],
+                switch_mse=L[:, s, k, 0].mean() / iid[:, s, k].mean(),
+                lattice_mse=risk[:, s, k].mean() / iid[:, s, k].mean(),
+            )
+    # Each grid can be used at any slower clock. Equal-kernel controls use matched sizes.
     for alg in (
         "lattice32",
-        "mass",
-        "uniform",
         "flow",
         "area",
         "refine",
@@ -334,6 +482,45 @@ def report(g):
                     rival_mse=L[:, s, u, target].mean() / iid[:, s, k].mean(),
                 )
         test("switch_minus_affordable_or_minimum_" + alg, gap, iid)
+    # How much more of the same conditional distribution can be covered in live's time?
+    best = np.empty_like(iid)
+    for s, arm in enumerate(ARMS):
+        for k, n in enumerate(LEVELS):
+            relative = (times[:, s, :, 0] / times[:, s, k, 12, None]).max(0)
+            target = np.flatnonzero(relative <= 1)[-1]
+            best[:, s, k] = L[:, s, target, 0]
+            row(
+                "more_contexts",
+                group=name,
+                arm=arm,
+                level=n,
+                chosen=LEVELS[target],
+                relative_us=relative[target],
+                ratio=best[:, s, k].mean() / L[:, s, k, 6].mean(),
+            )
+    test("more_contexts_vs_live", best, L[..., 6], True)
+    # Adjacent perturbations within a learner remove shared offset.
+    for h, key in enumerate(ALGORITHMS):
+        yp = f[:, :, 1::2, :, h] - f[:, :, ::2, :, h]
+        dy = p[:, :, 1::2] - p[:, :, ::2]
+        noise = (v[:, :, 1::2] + v[:, :, ::2]) / R
+        loss = ((yp - dy[..., None]) ** 2 - noise[..., None]).mean(2)
+        z = test(key + "_pair_independent", loss, (noise.mean(2) * R)[..., None] / N)
+        for s, arm in enumerate(ARMS):
+            for k, n in enumerate(LEVELS):
+                same = np.sign(yp[:, s, :, k]) == np.sign(dy[:, s])
+                row(
+                    "new_changes",
+                    group=name,
+                    arm=arm,
+                    level=n,
+                    method=key,
+                    relative=z[s, k, 0],
+                    low=z[s, k, 1],
+                    high=z[s, k, 2],
+                    signs=same.sum(),
+                    total=same.size,
+                )
 
 
 if __name__ == "__main__":

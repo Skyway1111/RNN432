@@ -23,7 +23,7 @@ tflow = data.native(
     data.LIB / "timer.so", "t_flow", (P, P, I, P, I, P, P, I, I, I, P, P), U
 )
 
-from cohorts import METHODS,WIDTH
+from cohorts import METHODS, resize
 
 
 def setup(n):
@@ -125,13 +125,6 @@ def timing(ws, n, size, rng, rounds, include, anchor):
     return clocks
 
 
-def resize(size, clocks, methods, anchor):
-    ratio = np.median(
-        clocks[..., anchor, None] / clocks[..., methods], axis=(0, 1)
-    ).reshape(2, 3)
-    return (np.ceil(size * ratio.max(1) / WIDTH) * WIDTH).astype(int)
-
-
 def benchmark(group, n, quick=False):
     ws = weights(group, end=(4 if quick else 192))[:, :, 0]
     R = (1, 1, 2) if quick else (3, 5, 5)
@@ -143,12 +136,12 @@ def benchmark(group, n, quick=False):
             size = n * np.array([536, 1072]) * (anchor + 1)
             timing(w[:1], n, size, rng, 1, True, anchor)
             raw = timing(w[:24], n, size, rng, R[0], False, anchor)
-            second = resize(size, raw, slice(1, 7), 0)
+            second = resize(size, raw)
             mid = timing(w, n, second, rng, R[1], False, anchor)
-            match = resize(second, mid, slice(1, 7), 0)
+            match = resize(second, mid)
             full = anchor == 0
             ns = timing(w, n, match, rng, R[2], full, anchor)
-            update = resize(match, ns, slice(2, 8) if full else slice(1, 7), anchor)
+            update = resize(match, ns)
             paid = np.maximum(match, update)
             for key, a in zip(
                 ("start", "raw", "second", "mid", "match", "ns", "paid"),

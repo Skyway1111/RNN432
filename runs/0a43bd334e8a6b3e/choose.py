@@ -39,8 +39,8 @@ def profiles(tab,prior=.75):
     features=np.column_stack((*terms,hist)).astype('f')*prior
     return features.reshape(t,n,-1)
 
-def calculate(block,ws,p,g,choices):
-    t=options(block,choices=choices,scheme='boost')
+def calculate(block,ws,p,g,choices,**kwargs):
+    t=options(block,choices=choices,scheme='boost',**kwargs)
     profiles0=profiles(t)
     y=[]
     for part in np.array_split(t.reshape(-1,22),max(1,choices//4)):

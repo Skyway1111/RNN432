@@ -3,32 +3,39 @@ set -eu
 here=$(dirname "$0")
 run() { "$here/job" "repro-$1" "${@:2}" || { tail -50 "$here/.cache/repro-$1.out"; exit 1; }; }
 stage() {
+    local runner=$1 label=$2 i a b fail
     for i in 0 28 56 84; do
-        run "$1-$i" "$here/run.py" "$1" $(seq "$i" "$((i+13))") &
+        run "$runner-$label-$i" "$here/$runner.py" "$label" $(seq "$i" "$((i+13))") &
         a=$!
-        run "$1-$((i+14))" "$here/run.py" "$1" $(seq "$((i+14))" "$((i+27))") &
+        run "$runner-$label-$((i+14))" "$here/$runner.py" "$label" $(seq "$((i+14))" "$((i+27))") &
         b=$!
-        wait "$a"
-        wait "$b"
+        fail=0
+        wait "$a" || fail=1
+        wait "$b" || fail=1
+        [ "$fail" = 0 ] || exit 1
     done
-    run "lock-$1" "$here/run.py" lock "$1"
-    cat "$here/.cache/repro-lock-$1.out"
+    run "lock-$runner-$label" "$here/$runner.py" lock "${@:3}"
+    cat "$here/.cache/repro-lock-$runner-$label.out"
 }
+run smoke "$here/start.py" smoke
 case "${1:-all}" in
     all)
-        run smoke "$here/start.py" smoke
-        for step in init prior matched test readout; do stage "$step"; done
+        for step in init prior matched; do stage run "$step" "$step"; done
+        stage extra forecast matchnorm
+        for step in test readout; do stage run "$step" "$step"; done
+        stage extra test balanced repeat
         run replay "$here/run.py" replay 0
-        run verify "$here/audit.py" 0
-        run report "$here/report.py" recount
-        cat "$here/.cache/repro-report.out"
+        mode=recount
         ;;
     audit)
-        run smoke "$here/start.py" smoke
         run first "$here/run.py" all 0
-        run verify "$here/audit.py" 0
-        run report "$here/report.py" audit
-        cat "$here/.cache/repro-verify.out" "$here/.cache/repro-report.out"
+        run norm "$here/extra.py" forecast 0
+        run late "$here/extra.py" test 0
+        mode=audit
         ;;
     *) echo 'Use all or audit' >&2; exit 2;;
 esac
+run verify "$here/audit.py" 0
+run report "$here/report.py" "$mode"
+run extra "$here/extra.py" "$mode"
+cat "$here/.cache/repro-verify.out" "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out"

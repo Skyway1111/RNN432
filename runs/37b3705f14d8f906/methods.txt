@@ -1,0 +1,94 @@
+How one triple lesson is routed
+
+Read plan.txt, freeze.txt and extra.txt for the locked tests. Run with the
+shared science interpreter as SCIENCE and bash runs/37b3705f14d8f906/run.sh.
+The audit argument rebuilds start 0 and checks the archived measurements.
+All mechanisms are measured on fresh ARC d=16 n=10 starts. Checkpoints count
+updates. Time in the recurrence runs from 1 to 10. No bias or dropout.
+
+The target
+
+Write Y for the one-hot runner-up on ten independent standard normals. For
+each i<j<=8, take E[Y|Xi,Xj,X9], subtract the three pair conditionals, add
+the three singles and subtract 1/10. Sum the 28 vectors to get T. For k
+observed positions and L=10-k unseen, the two largest observed quantiles
+u>v receive L(1-u)u^(L-1) and v^L. Other seen coordinates receive zero.
+Unobserved positions split the rest. These probabilities require exactly
+one rival above the candidate. The implementation groups repeated terms.
+check.exact instead centers products of two conditional exceedance bits.
+
+Integrating out any coordinate of a triple gives zero. Distinct triples
+are orthogonal and E||T||² = 28*13/10260 (third-input 7702469). No pair
+conditional of Y changes under Y±T. Signed gradients can correspond to
+negative classes. Only the full T arm edits the entire label term. The
+V arm supplies the absolute part of the terminal ReLU. The other arms
+intervene on selected paths or components of its derivative.
+
+Let s=b+a X10, b=R h9, z=O ReLU(s), V=TᵀO|s|/2. From ordinary CE subtract
+V for +, add V for −. F denotes the direct R gradient at time 10 and H9
+the sum from earlier R uses. Through V the terminal adjoint is
+r=(OᵀT) sign(s)/2. Direct R credit is r h9ᵀ, earlier credit propagates
+Rᵀr into h9 before backpropagation. Both write the same matrix. A signs
+only the input-weight term, O only the readout, R both recurrent terms.
+Untreated parts still learn through changing probabilities and features.
+
+Input 10 is independent of T. Conditional on the prefix define u=b/|a|.
+The mean m=E[|s|/2] is |a| phi(u)+b(Phi(u)-.5). Its direct partials are
+sign(a) phi(u) and Phi(u)-.5 for a and b respectively. The |a|=0 branch
+uses |b|/2. Taking these partials throughout the chain gives I. E=grad V−I
+has zero expectation at every fixed network. B uses |b|/2 and K is I−B.
+At a nonzero b the difference in values is E[(-|b|+|a| X10)_+], the piece
+lost by fixing the sign at X10=0. B can still mix inputs through |R h9|.
+
+Response forecasts
+
+Use D for half of plus minus minus, Z for normalized T alignment under the
+Gaussian law. The anchored estimate subtracts the logits with X9 set to
+zero, a population-null control because T integrates out over that input.
+Raw, choice and accuracy summaries are separate. The frozen local gradient
+of Z uses a separate design for its numerator, RMS and derivatives.
+
+At the fork let P be Adam's inverse denominator, J the logit Jacobian and
+H=E[Jᵀ(diag p−ppᵀ)J]. Diagonalize sqrt(P) H sqrt(P). In a direction with
+eigenvalue lambda and forcing f along sqrt(P) grad V, the blind model is
+
+    m'=.9m+.1(f−lambda d)
+    d'=(1−.001 eta)d+eta m'/(1−.9^(age+1)).
+
+It starts at zero. The predicted displacement in weights is sqrt(P) times
+the transformed d. Fixed H and P, no later batches. For F and H9 write
+responses as x and y. The predicted sign of their dot product is the sign
+of ||x+y||²−||x−y||². Feedback can reverse it when the initial sum is
+concentrated in rapidly suppressed directions and the difference remains.
+The sign-conjugated alternative preserves diagonal and scaled spectrum.
+The uniform alternative uses the same scaled trace. The ridge response
+uses 1/(lambda+1/sum eta). All these are forecasts of a training contrast.
+
+For the full T instruction J_R combines all uses of R. The force sum is
+E[J_Rᵀ T]. It vanishes along null directions of the centered tied Jacobian.
+For the projected final force u in sqrt(P) coordinates and similarly v
+from earlier uses, Cauchy gives uᵀ(u+v) <= sqrt(E||T||² uᵀK_R u), where K_R
+is the scaled centered logit Gram. bound.py checks the finite-design
+inequality. This bound can be loose. The anti-alignment prediction uses
+the filtered signed forces. Exact hidden rescaling directions are checked
+separately by projecting out the infinitesimal a,R,O gauge.
+
+The matched derivative may use N's ordinary trajectory, including its
+training examples. No treated state enters. For gradient g_t, smooth
+direction d and dose +1 the gradient derivative is Hessian(CE)d−grad V.
+flow.product differentiates forward and backward operations with N's ReLU
+masks. Differentiate both Adam moments including dv'=.999dv+.002g_t dg_t.
+The slope of the reciprocal denominator multiplies m' by
+−.5 P'(1−eps P') dv'/v'. This is the derivative at zero dose. Finite
+interventions cross gates. M copies only backward masks from N while
+keeping all forward computations live. Jump adds half the difference
+of two backward gradients with thresholds shifted by ± the linearized
+preactivation change. Prob retains only probability feedback. H uses
+the initial curvature and the recorded ordinary forcing at each step.
+
+Every held forecast uses a fixed seed and the frozen code. Initial state
+and blind prediction hashes precede matched acquisition. Matched forecast
+hashes precede interventions. Paired start resampling includes independent
+evaluation panels and continuation randomness. Shared integration grids
+are conditioned on. Intervals are pointwise and descriptive across many
+contrasts. The two streams from a start are one resampling unit.

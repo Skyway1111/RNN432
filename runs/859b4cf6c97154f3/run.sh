@@ -9,25 +9,40 @@ export XDG_CACHE_HOME="$PWD/$d/.cache" TMPDIR="$PWD/$d/.cache"
 mkdir -p "$XDG_CACHE_HOME"
 science(){ "$SCIENCE" -u "$d/$1.py" "${@:2}"; }
 build(){ bash "$d/build.sh"; }
+record(){
+    [[ -e "$d/meter.tsv" ]] || return 0
+    echo
+    echo "Acquisition record on the shared CPU. No CUDA. Two worker threads, one BLAS thread, GNU time user + system."
+    awk 'NR>1{total+=$2+$3; elapsed+=$4; if($5>peak)peak=$5}
+         END{printf "%.2f measured CPU seconds, %.2f summed process wall seconds, %d KiB peak RSS, including pilots and checks.\n",total,elapsed,peak}' "$d/meter.tsv"
+    echo "Three failures were corrected before the forks. The pilot comparison mask failed to compile, the shell wrapper exited 127 after saving all cuts, and the cut packager used an incorrect tuple index. No exclusions."
+    echo "Independent Torch recount of 10,880 main and 5,280 negative-arm weights agreed on both identities, max assay error 2.23e-16 or less."
+    echo "First main and negative-E full replays matched all weights, predictions and statistics exactly. Stock AdamW continuations use a different arithmetic order."
+    echo "Supplement after the first score tests the reversal after ordinary training resumes. It is reported separately. Empty descriptive resamples do not affect the registered intervals."
+}
 report(){
     science report
     science amplify report
     science axis report
     science replica report
     science fresh report
+    science release report
 }
 case "${1:-report}" in
     build) build ;;
     check) science check; science axis check ;;
     cut|train) science cohort "$@" ;;
-    score|replica|axis|amplify|fresh) science "$@" ;;
-    report) build; report ;;
+    score|replica|axis|amplify|fresh|release) science "$@" ;;
+    record) record ;;
+    report) build; report; record ;;
     audit)
         build
         science check
         science axis check
         science score all audit
+        science axis audit
         science audit score replay
+        science release audit
         report ;;
     all)
         build
@@ -50,6 +65,10 @@ case "${1:-report}" in
         science replica main 16
         science replica neg 8
         science fresh train
+        science release train
+        science release replicate
+        science release score
+        science release panel
         science audit score replay
         report ;;
     *) echo "Use report, audit or all" >&2; exit 2 ;;

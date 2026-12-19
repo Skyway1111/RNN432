@@ -82,7 +82,7 @@ def seal():
     print("Axis",digest(payload))
 
 
-def score():
+def score(audit=False):
     cuts=read_frozen()
     r=data("axis")
     def job(k):
@@ -91,7 +91,12 @@ def score():
         return p.table(r["w"][k],cuts["which8192"][i,0])
     with ThreadPoolExecutor(2) as pool:
         values=list(pool.map(job,range(len(r["ids"]))))
-    write(OUT/"score-axis.npz",dict(obs=np.stack(values)))
+    obs=np.stack(values)
+    if audit:
+        np.testing.assert_array_equal(obs,data("score-axis")["obs"])
+        print("Axis scores reproduced",obs.shape)
+    else:
+        write(OUT/"score-axis.npz",dict(obs=obs))
 
 
 def report():
@@ -127,4 +132,4 @@ if __name__=="__main__":
     if op=="train":
         train(int(sys.argv[2]),int(sys.argv[3]))
     else:
-        {"check":check,"seal":seal,"score":score,"report":report}[op]()
+        {"check":check,"seal":seal,"score":score,"audit":lambda:score(True),"report":report}[op]()

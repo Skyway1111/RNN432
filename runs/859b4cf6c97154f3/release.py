@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import torch
 
-from model import RNG, batches, advance, prefix, gate
+from model import RNG, batches, advance, prefix, gate, matrices
 from study import identify
 from replica import clone
 from audit import one
@@ -137,13 +137,9 @@ def replicate():
     print(digest(payload))
 
 
-def report():
+def score(check=False):
     f=data("release")
     other=data("release-torch")
-    print("Post hoc lead tested on 96 fresh seeds 2369000+i, prefix PCG64 2369200+i, intervention 2369400+i, release 2369600+i.")
-    print("Selection E on 2048 PCG64 2375000+i, assessment 4096 PCG64 2375300+i, bootstrap 2378015. Digest",digest(f))
-    print("Replay from cuts",digest(other),"max relative matched norm error",f["err"].max())
-    print("Torch max absolute norm difference",abs(other["d"][:,:,1:]-other["d"][:,:,:1]).max())
     z=[]
     audit=[]
     mismatch=0.
@@ -157,9 +153,62 @@ def report():
             for k,p in enumerate(f["w"][i,t]):
                 raw=gate(p,x,j)[[1,4]]
                 mismatch=max(mismatch,abs(raw-z[-1][t,k,[2,4]]).max())
-    print("Independent NumPy primary max delta",mismatch)
-    z=np.array(z)
-    a=np.array(audit)
+    payload=dict(z=np.array(z),a=np.array(audit),mismatch=np.array(mismatch))
+    if check:
+        assert digest(payload)==digest(data("score-release"))
+    else:
+        write(OUT/"score-release.npz",payload)
+    print("Release scores",digest(payload))
+
+
+def remeasure(weights,x):
+    gold=x.argsort(axis=1,kind="stable")[:,-2]
+    prev=np.zeros_like(x.T)
+    prev[1:]=np.maximum.accumulate(np.maximum(x.T[:-1],0),axis=0)
+    out=[]
+    for w in weights:
+        a,r,o=matrices(w.astype(float))
+        h=np.zeros((len(x),16))
+        error=np.zeros(16)
+        for v,m in zip(x.T,prev):
+            z=h@r.T
+            diff=z+m[:,None]*a
+            error+=np.einsum("ij,ij->j",diff,diff)
+            h=np.maximum(z+v[:,None]*a,0)
+        out.append([np.argmin(error/a**2),((h@o.T).argmax(1)==gold).mean()])
+    return np.array(out)
+
+
+def panel(check=False):
+    f=data("release")["w"][:,-1]
+    other=data("release-torch")["w"][:,-1]
+    ref=data("score-release")["z"]
+    test=remeasure(f[0],RNG(2375300).normal(size=(4096,10)))
+    np.testing.assert_array_equal(test,ref[0,-1][:,[1,4]])
+    def measure(i):
+        x=RNG(2376000+i).normal(size=(32768,10))
+        w=np.concatenate((f[i],other[i])) if i<len(other) else f[i]
+        return remeasure(w,x)
+    with ThreadPoolExecutor(2) as pool:
+        values=list(pool.map(measure,range(len(f))))
+    result=dict(main=np.stack([v[:4] for v in values]),stock=np.stack([v[4:] for v in values[:len(other)]]))
+    if check:
+        assert digest(result)==digest(data("panel-release"))
+    else:
+        write(OUT/"panel-release.npz",result)
+    print("Release measurement audit",digest(result))
+
+
+def report():
+    f=data("release")
+    other=data("release-torch")
+    scores=data("score-release")
+    z,a=scores["z"],scores["a"]
+    print("Post hoc lead tested on 96 fresh seeds 2369000+i, prefix PCG64 2369200+i, intervention 2369400+i, release 2369600+i.")
+    print("Selection E on 2048 PCG64 2375000+i, assessment 4096 PCG64 2375300+i, bootstrap 2378015. Digest",digest(f))
+    print("Replay from cuts",digest(other),"max relative matched norm error",f["err"].max())
+    print("Torch max absolute norm difference",abs(other["d"][:,:,1:]-other["d"][:,:,:1]).max())
+    print("Independent NumPy primary max delta",scores["mismatch"])
     neg=f["s"][np.arange(len(z)),0,f["j"]]<0
     print("N U H minusH, E positive/negative counts",sum(~neg),sum(neg))
     print("update Q, accuracy, role mismatch vs N, and Torch mean accuracies on first eight")
@@ -174,12 +223,33 @@ def report():
         bt.test(f"fresh U-minusH at {T[t]}",acc[:,1]-acc[:,3],above=0 if t==7 else None)
         bt.test(f"fresh |mean U-H| at {T[t]}",acc[:,1]-acc[:,2],below=.01 if t==7 else None,absolute=True)
         bt.test(f"fresh H-N at {T[t]}",acc[:,2]-acc[:,0])
+        bt.test(f"fresh U-H at {T[t]}",acc[:,1]-acc[:,2])
+        bt.test(f"fresh minusH-N at {T[t]}",acc[:,3]-acc[:,0])
+        different=z[:,t,:,1]!=z[:,t,:1,1]
+        bt.test(f"fresh role change U-N at {T[t]}",different[:,1])
+        bt.test(f"fresh role change H-N at {T[t]}",different[:,2])
+        bt.test(f"fresh H-U difference in role change at {T[t]}",different[:,2]*1.-different[:,1])
         for sel in (~neg,neg):
             print("mean accuracies split",sel.sum(),acc[sel].mean(0).round(6))
         changes=a[:,t,1,4]-a[:,t,0,4]
         print("First eight U-N, main and independent",round(delta[:len(a)].mean(),6),round(changes.mean(),6))
     bt.complete()
+    second=data("panel-release")
+    print("Descriptive repeat at +3072, same 96 starts, 32768 new rows PCG64 2376000+i. Bootstrap 2378016.",digest(second))
+    u=second["main"]
+    counts=(u[:,:,0]!=u[:,:1,0])
+    print("Changed all-sign winners vs N",counts.sum(0),"changed since first panel",(u[:,:,0]!=z[:,-1,:,1]).sum(0))
+    print("Mean accuracy N U H minusH",u[:,:,1].mean(0),"first eight",u[:8,:,1].mean(0),"stock",second["stock"][:,:,1].mean(0))
+    alt=Bootstrap(len(u),16)
+    for k,l,name in [(1,0,"U-N"),(2,0,"H-N"),(1,2,"U-H"),(1,3,"U-minusH")]:
+        alt.test("repeat accuracy "+name,u[:,k,1]-u[:,l,1])
+    alt.test("repeat signed role change difference H-U",counts[:,2]*1.-counts[:,1])
 
 
 if __name__=="__main__":
-    {"pilot":pilot,"train":train,"replicate":replicate,"report":report}[sys.argv[1]]()
+    op=sys.argv[1]
+    if op=="audit":
+        score(True)
+        panel(True)
+    else:
+        {"pilot":pilot,"train":train,"replicate":replicate,"score":score,"panel":panel,"report":report}[op]()

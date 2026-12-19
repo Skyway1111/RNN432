@@ -31,6 +31,10 @@ class Bootstrap:
             d=np.divide(d,q,out=np.full_like(q,np.nan),where=q!=0)
         if absolute:
             d=abs(d)
+        empty=np.count_nonzero(~np.isfinite(d[1:]))
+        if empty and den is not None and above is None and below is None:
+            print(f"{name:47} {d[0]: .6f} ({v.sum():g}/{z.sum():g}) interval undefined, {empty} empty bootstrap denominators")
+            return d
         lo,hi=np.quantile(d[1:],[.025,.975])
         mark=""
         if above is not None or below is not None:
@@ -291,7 +295,11 @@ def show(payload):
 
 def header():
     print("Output credit 859b4cf6c97154f3 | adjacent rank labels on one final recurrent row")
-    print("ARC M16,10 FP32 CPU, 1024 iid N(0,I10), AdamW. Reproduction via run.sh. Full design in freeze.txt.")
+    print("ARC M16,10 FP32 CPU, 1024 iid N(0,I10), AdamW. Run run.sh report for saved scores, audit for checks, all for training.")
+    print("Main design in plan.txt and freeze.txt. Ledger locks #1915 #1942 #1956, supplements #1966 #1972 #1981, fresh follow-up #2011 #2012.")
+    print("For final value v, the true label is the old runner below S (L), the last position between S and M (C), and the old leader above M (H).")
+    print("U suppresses the label contrast between C and H. D suppresses L versus C. Only the last use of the chosen recurrent row is altered.")
+    print("Every forward pass and all other gradient terms are native at the current weights. Matched lengths use raw gradients before AdamW.")
     print("Starts",2362000,2362000+COUNT-1,"prefix 2364000+i through 8192, suffix 2366000+i, ordinary release 2370500+i.")
     print("Early",EARLY,"at 4096 suffix 2370100+i. Repeat",REPEAT,"at 8192 suffix 2371000+i. Independent PCG64 roots.")
     print("1,16,64,256,1024 after fork, then release to +3072. Negative E chosen entirely from 8192. No outcome selection.")
@@ -300,6 +308,7 @@ def header():
     print("Intervals pair across initializations, percentile 95%, 20000 resamples PCG64 2378000..5. Pointwise only.")
     print("Unmarked lines descriptive. Role means positive increment fit except group neg, where it is all-sign threshold fit.")
     print("Q is signed threshold CDF error. excess and missing are false records and missed records, integrated conditional on prefix.")
+    print("good requires positive input and mean absolute CDF error under .10. A change of best unit need not yield a good unit. Empty denominators give no interval.")
     print("For old runner S, old leader M and gate T let q,h,u be Gaussian survival probabilities at S,M,T.")
     print("Upper expected descent equals sign(input) times O_leader minus O_last times h9 times min(h*(q-u)+,(q-h)*u)/q.")
     print("Lower replaces the readout by O_last minus O_runner and the factor by min((1-q)*(u-h)+,(q-h)*(1-u))/(1-h).")
@@ -308,6 +317,7 @@ def header():
     print("F native final mask in correction. Y frozen mask with donor norm. G active-state direction with donor norm. R reverse G.")
     print("H uses donor sign on active-state direction. I integrated. Z restore integrated. J generic direction with live integrated norm.")
     print("J and pressure are model forecasts. The dynamic field uses new data and correctly specified learning outside the edit.")
+    print("P8 L restores only earlier-position differences, O rescales them to the full contrast norm. B rescales the last-versus-earlier mean component.")
 
 
 if __name__=="__main__":

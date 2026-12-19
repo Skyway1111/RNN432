@@ -244,3 +244,12 @@ unanchored logits in both numerator and RMS. This is a local
 directional exposure, omitting optimizer dynamics. Test the measured
 change after 128 steps on rows 1931300 using the main Z definition.
 The registration is ledger #1271 following the original H2 results.
+
+After the capped score
+
+In follow-up #1279, C means the full capped model from H1 including
+its immutable pair part P. Keep every coefficient fixed. Fit either
+a new T or a new W as a single independent addition on rows 1931400.
+CTold adds the original P-residual T unmodified. Match scales on
+1931401, test on 1931402. Record both net wrong-to-wrong and matched
+false alarm controls as in H1.

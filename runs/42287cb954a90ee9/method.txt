@@ -1,0 +1,215 @@
+Question and boundary
+=====================
+Conditional on a two-step, two-unit ARC learner already opening both gates around the
+correct comparison, what drives the remaining ten weights? All estimates start at an
+8192-update checkpoint with the actual Adam state. Nothing below predicts entry,
+one-sided outcomes, or a 432-weight algorithm. The task, Gaussian prior, optimizer and
+age are known. The accuracy measurement integrates over inputs, so it has no test-set
+sampling error. The unit of replication is the independently initialized and trained
+learner. The future stream is shared only across arms of a learner.
+
+Reproduce
+=========
+From this checkout, with SCIENCE as in swarm/README.md, run
+
+  bash runs/42287cb954a90ee9/verify.sh
+
+Pass full for acquisition in a fresh private directory. The archive stores both forecasts
+and trajectories. seal.txt fixes the code, cuts and forecasts before any scored future.
+plan.txt records the initial hypothesis. Secondary P4 and P5 are in the ledger for this
+attempt and P6 in p6.txt. Thresholds in score.py and wedge.py are strict, pointwise,
+95% paired percentile bounds over 20,000 resamples of eligible starts. Correlated tests
+are not independent evidence. Use the reported point estimates, intervals and failures.
+
+Coordinates
+===========
+Sort the positive input weight first, set a=(p,-q), d=O1-O0=(-e,f), and use
+θ=(p,q,e,f,Rpp,Rpn,Rnp,Rnn). The first input x activates just column s=sign(x).
+Write u=|x|, v=y/u, A=pe, B=qf, S=A+B and U=(p,q). Then
+
+  l_s = -U_s R_ps / p,  h_s = U_s R_ns / q
+  z = logit1 - logit0 = u [ B(h_s-v)_+ - A(v-l_s)_+ ]
+  c_s = U_s (f R_ns - e R_ps)/S
+  λ_s = AB(h_s-l_s)/S
+  ν_s = S(c_s-s),    K = ∇S,    J_s = ∇ν_s.
+
+Eligibility requires p,q,e,f>0 and l_s<s<h_s on both signs. During overlap, z switches
+at v=c_s and equals S(x-y)+uν_s when both gates are open. Gaussian error is the sum
+of |atan(c_s)-atan(s)|/(2π). If h<l, ties choose class 0 and h replaces c. Outside the
+orientation use all exact angular sectors. Signed widths h-l clip at ±32, with -32
+assigned on orientation loss. Mean readout follows weight decay alone. For reduced
+coordinates the Adam preconditioner D doubles the two readout entries because opposite
+output gradients move both rows. The code converts all estimates back to ten weights.
+
+Slow drift and fast modes
+=========================
+For an independent observation the BCE gradient in the inner band is
+
+  (σ(z) - 1[y<x]) (u J_s + (x-y) K).
+
+The two outer bands also matter. At ν=0 let b=|y-x| and r=u/b. For y>x the margin
+is S b until r falls below B/λ_s, then A b+λ_s u. For y<x exchange A and B.
+moments.cpp integrates the native gradient and second moments without assuming
+unbounded overlap. At fixed r each branch has a single margin coefficient over b,
+Jacobian b, and affine gradient factor. Split r at every gate of both paired points.
+Integrate the final unbounded interval first in u by truncated Gaussian moments.
+Check separately in polar coordinates by direct two-ReLU backpropagation.
+
+The local Hessian with respect to ν_s is approximately
+
+  κ = (1/S) ∫₀^∞ u² φ(u)² du = 1/(8√π S)
+
+because the slope of the sigmoid integrates to one. This approximation freezes Gaussian
+density across a narrow tie and ignores outer corrections to curvature. The actual
+population force F at ν=0 is integrated above. Write G=J D Jᵀ and L=G⁻¹ J D.
+Lᵀ δν is the least movement in the D⁻¹ metric that realizes δν. If V=Cov(ν),
+Cov(ν,θ)≈T=V L. Differentiating κ Σν_s²/2 in the displaced weights and averaging gives,
+up to forces parallel to Jᵀ,
+
+  F_eff = F + κ Σ Hess(ν_s) T_s - κ K tr(V)/(2S).
+
+Equivalently the curvature part is κ S Σ Hess(c_s) T_s and the direct slope term
+is +κ K tr(V)/(2S). This is the split in law.py. The equilibrium mean in ν is
+μ≈-L(F_eff+.001 D⁻¹ θ)/κ in that gauge. Move by the predicted Adam mean including
+the initial momentum transient, removing normal velocity by I-D Jᵀ L D⁻¹. Recenter
+with Newton steps in the same metric. The law integrates up to 64 time steps per
+block, 16 at the start. The denominator evolves through the expected gradient square
+including feedback and mean force, with cumulative Adam bias correction.
+
+Let β=β1, η be the schedule, ξ the zero-mean fast gradient projected by L. In an
+eigenmode of G with eigenvalue g_i the local linearized residual satisfies
+
+  ν_i(t+1) = a_i ν_i(t) - β ν_i(t-1) - η(1-β)g_i ξ_i(t)
+  a_i = 1+β-(1-β)d_i,   d_i = ηκ g_i,   r_i = a_i/(1+β).
+
+Stability requires 0<d_i<2(1+β)/(1-β). The stationary lag-one ratio is r_i.
+For cross modes, R_ij=E[ν_i(t)ν_j(t-1)]=(a_i-βa_j)V_ij/(1-β²).
+Substitution into the covariance recurrence gives, with Q=Cov(ξ),
+
+  V_ij = η²(1-β)² g_i g_j Q_ij /
+         [(1-β²)(1-r_i r_j)+β(a_i-a_j)²/(1-β²)].
+
+In particular V_ii = η g_i Q_ii / [2κ (1-d_i(1-β)/(2(1+β)))].
+Momentum memory changes lag directly. Its leading attenuation of the EMA cancels
+against persistence in the restored boundary. This is a local equilibrium law.
+Cut momentum and short denominator memory can violate stationarity.
+
+The sign modes share input and readout weights but have disjoint recurrent entries.
+At equilibrium the input Jacobian rows are (B/p,-f) and (e,-A/q). The readout rows
+are λ_s(-1/e,1/f). Hence G_+- is strictly positive. Equal signed disturbances excite
+the stiffer mode. Opposite signed disturbances excite the weaker mode. For fixed D
+and small discretization error, the variance trace difference between perfectly
+correlated and perfectly anticorrelated disturbances of marginal variance q0 is
+2η q0 G_+-/κ. A change in cross-sign dependence can therefore move the mean weights
+even when every sign separately presents the same data distribution.
+
+State dependence
+================
+For t=S(x-y) and r(t,a)=σ(t+a)-1[t>0], put k(a)=2 log(2 cosh(a/2))-1.
+Integrating r(t,a)² over t gives k(a). Integrating the squared difference of the
+two shifted sigmoids gives ell(a-b)=(a-b)coth((a-b)/2)-2. Polarization gives
+
+  ∫ r(t,a) r(t,b) dt = [k(a)+k(b)-ell(a-b)]/2.
+
+For matched orientations ρ=±1 take a=uν_+, b=ρuν_- and multiply by ρ. For the
+same-sign exchange W the change in the pair noise is ell(2a)/4. For ordinary
+noise the increase is k(a)-k(0). Use the exact integrated baseline and add
+κ/1024 times these changes with u² distributed Gamma(3/2,1) and Gaussian ν.
+If Z is standard normal, u|Z| has density 4t K1(√2 t)/π. The tabulated 1-D
+integrals are over this density. Solve the covariance feedback by iteration.
+This closure uses an equilibrium distribution and can miss rare bursts.
+
+The alternative burst calculation uses no full network or future examples.
+Take the D (or FD, LD) predicted slow path as given. In the tie variable
+t=S|x-y| the intensity of examples is B exp(-t²/(4S²))/(√π S) on [0,18].
+Use a Poisson count and independent Gaussian midpoint (x+y)/2 of variance 1/2.
+The two projected forces are the pair residuals at ±t and current ν. Restore
+the deterministic outer force and subtract the analytic centered tie mean.
+Update the two inertial decisions and the coordinate denominators. Fixed-v
+uses the slow path denominator only. Additive replaces random restoring feedback
+by κν while retaining noise at ν=0. This is a stochastic mechanistic forecast
+with its own simulation budget, independent of the scored batches. Report its
+Monte Carlo standard error as well as across-start uncertainty.
+
+Interventions
+=============
+N is ordinary training. F,L,Z replace β1 by .7,.99,.5, respectively. Q,H
+replace β2 by .99,.9999. All retain the checkpoint and cumulative bias product.
+For D and V define Jc_s = S ∇c_s and a centered scalar innovation ξ_s from
+u[σ(S(c_s u-y))-1[y<x]] on each sign, with zero on the other sign.
+Subtract Jcᵀ ξ from the input to momentum (D) or to the gradient square (V).
+FD and LD combine D with the indicated β1. Conditional gradient means are
+unchanged, while adaptive update means need not be. For a standard logistic Z
+an integration by parts on u≥0 gives the exact mean before centering,
+
+  φ(0)/2 [ c /√(1+c²) E_Z exp(-Z²/(2 S²(1+c²))) - s/√2 ].
+
+For M and P take 512 points (u,y)=(|x|,y). M pairs each with (-u,-y). P uses
+(-y,-u) if y>0 and the M rule otherwise. Each is Gaussian conditional on its
+sign, since swapping two positive coordinates preserves the law. I has an
+independent negative half. Use these observations in momentum, with the ordinary
+native batch for v. MPair and PPair also pair for v. Prefixes F and L denote
+the same β1 changes. W averages two true gradients for (x,y) and (y,x) in m.
+Whalf uses 512 such pairs. U averages 2048 independent examples. All keep v native.
+
+C controls act on W. For each sign take the pair average of
+u[σ(S(cu-y))-σ(S(su-y))] less its Gaussian expectation, denoted χ. Add
+(r-1) Jcᵀχ to the momentum input. C0,C2,Cneg,C50 have r=0,2,-1,.5.
+Clin subtracts only the centered linear response ν_s u² σ′(S(x-y)) on that
+sign. The derivative of the exact mean at c=s has integrand (1+2t) exp(-t)
+with t=Z²/(4S²) and multiplier 1/(8√π). All C edits are zero mean and
+orthogonal to constant-c directions at the current state. The opposite edit
+C2 has the same Euclidean size as C0 when applied to the same weights and batch.
+
+D removes normal innovations but still tracks a moving equilibrium μ/S.
+A stationary variance alone omits the temporal variance of this mean.
+Db adds Jcᵀ κμ to the m input of D. The two coefficients per block are fixed
+at the cut. The leading prediction for the remaining offset is zero. Da
+negates this dose, Ds uses sπ²/(48√π S²) from expanding the logistic mean,
+Dt uses the other checkpoints' average dose at that time. All four alter the
+expected gradient and use the known task geometry. No speed or generic
+training improvement is implied. The a priori drift in these four forecasts
+is D's own drift with just the fast offset changed.
+
+P6 uses a separate eligible cohort and the paired intervention in p6.txt.
+The angle restriction and its reflection match label, selected row and radius
+at every draw. The forecast interpolates only by the analytic fraction of
+centered sign covariance moved at the cut. This ignores later changes to
+effective tie width and covariance. Those omissions are independently testable.
+
+Array conventions
+=================
+cut.npz contains every ARC initialization, raw cut, seed and overlap mask. A native
+state ends in (3,10) for weights, raw mean and raw second moment. forecast.npz starts
+with eligible rows in acquisition order. full_weights and full_v index learner, arm,
+checkpoint, coordinate. v is reduced and uncorrected. full_model stores error, both
+signed mean offsets, both temporal variances, covariance, two lag-one and two lag-two
+covariances, two stiffnesses d_i and two stationary variances. bias indexes learner,
+block, intervention and sign. bursts.npz stores path means and Monte Carlo standard
+errors with the number of valid controls per arm. Additional slots are unused.
+
+future.npz indexes learner, checkpoint, arm. sums accumulates angular error, ties, two
+c-s residuals, their two squares and product, two lag-one and two lag-two products,
+squared norms of momentum input, v input and Adam step, orientation loss, missed gate
+count, disabled intervention count, update count, then total count and absolute size
+above .001, total absolute size, fourth powers, count and absolute size above |ν|=.25.
+blocks holds signed 64-step means over the last 2048 steps for D and Db. replicate.npz
+keeps the independent second continuation at the endpoint with identical late-window
+sums. precision.py uses cross-products between the two independent streams to assess
+conditional mean forecasts. This is separate from all predeclared tests. P6 stores S,
+the angular fractions R, width/weight forecasts hp/wp and the matched future states.
+The archived code fixes interpretation of every column.
+
+Asymptotic implication of P6
+============================
+Let a be fixed and take the angular half-window α=a/S. The mean fraction of all
+examples changed is then a/(πS). In the integral in p6.txt change variables to
+v=√2 S z. Dominated convergence gives
+
+  R(α,S) → 2 ∫₀^∞ h(v/(√2 a)) /(1+exp(v))² dv / (log(2)-1/2).
+
+Thus a fraction shrinking as 1/S can still carry a fixed fraction of the anchored
+covariance change. This is an analytic claim about the centered intervention. Its
+translation into weight drift assumes that a fraction of a covariance change gives a
+comparable fraction of the full trajectory contrast. The experiment tests that step
+at one training age. It does not establish this limit for Adam trajectories.

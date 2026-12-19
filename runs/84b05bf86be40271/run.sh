@@ -6,13 +6,20 @@ export RNN432_DB="${RNN432_DB:-$(git rev-parse --path-format=absolute --git-comm
 export SCIENCE="${SCIENCE:-$(git rev-parse --path-format=absolute --git-common-dir)/science/bin/python}"
 r=runs/$RUN
 export PYTHONPATH=.:$r:$r/.cache/old PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME="$PWD/$r/.cache"
+export TORCH_HOME="$XDG_CACHE_HOME/torch" NUMEXPR_NUM_THREADS=2
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=''
 mkdir -p "$r/.cache/old"
 git archive dcfc389c82b806cca71e2a63055c2959d7f1d622:runs/f433a7cf573d074f | tar -x -C "$r/.cache/old"
 science() { "$SCIENCE" -u "$r/$1.py" "${@:2}"; }
+reports() {
+    science score
+    for study in coarse extension repeat forensics wall limit; do
+        science "$study" report
+    done
+}
 case "${1:-full}" in
     setup) exit 0 ;;
-    quick) science check; science replay quick; science score; science coarse report; science extension report; science repeat report; science forensics report; exit 0 ;;
+    quick) science check; science replay quick; reports; exit 0 ;;
     full) ;;
     *) echo "expected setup, quick or full" >&2; exit 2 ;;
 esac
@@ -38,9 +45,10 @@ science forensics trial
 science forensics run
 science timing
 science cross
-science score
-science coarse report
-science extension report
-science repeat report
-science forensics report
+science wall trial
+science wall run
+science limit trial
+science limit run
+science limit audit
+reports
 science replay

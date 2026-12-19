@@ -6,6 +6,8 @@ Mean squared error divided by random sampling’s MSE at equal mean arithmetic c
 The benchmark uses 32 independent copies of each of six networks, adding Gaussian noise of σ = 0.002
 to every weight. Each reference accuracy uses 2²⁴ float64 inputs.
 
+[Integrating the last of three leaders](research/angles/rank.md) beats sampling at four budgets on the [standard suite](results/bench/rank_sigma0.002.json) and on fresh copies. At 230M operations the fixed outer rule loses on all six bases.
+
 ### Competing gaps with local projection
 
 [Derivation](research/angles/race.md) · [Benchmark](results/bench/race_local_sigma0.002.json) · [Replication and controls](results/experiments/race_local.txt)

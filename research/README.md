@@ -18,6 +18,7 @@
 | Doc | Status | Summary |
 |---|---|---|
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
+| [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |
 | [tie](angles/tie.md) | parked | Exact ReLU intervals with lattice-based outer integration. The family lattice wins all eleven comparisons. |
 

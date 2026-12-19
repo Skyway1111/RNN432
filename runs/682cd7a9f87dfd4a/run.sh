@@ -12,6 +12,7 @@ cpu() { "$SCIENCE" -u "$d/$1.py" "${@:2}"; }
 count() { "$SCIENCE" -c 'import sys,numpy as np; print(len(np.load(sys.argv[1])["w"]))' "$d/$1.npz"; }
 report() {
     cpu report
+    cpu robust
     cpu secondary all
     cpu readout report
     cpu history saved

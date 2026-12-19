@@ -7,7 +7,7 @@ import numpy as np
 import torch as th
 from torch.nn.functional import cross_entropy
 from az.zoo import flat, initialize, training, update
-from spec import ARMS, BATCH, MASKS, PATHS, R, STEPS, T0, digest, load, rate, save
+from spec import ARMS, BATCH, H_MASKS, PATHS, R, STEPS, T0, load, rate, save
 
 th.set_num_threads(1)
 th.set_num_interop_threads(1)
@@ -55,7 +55,7 @@ def grads(net,x,arm,masks=None,scale=None):
             add = force * ids
             lengths = th.linalg.vector_norm((force * scale) * masks[:2],dim=(1,2))
             norm = th.linalg.vector_norm(add*scale)
-            if arm >= 8+len(MASKS)-2:
+            if arm >= 8+len(masks)-2:
                 add *= lengths.min()/norm if norm>0 else 0
             r.grad.add_(add)
             return th.stack((th.linalg.vector_norm(add),th.linalg.vector_norm(add*scale)))
@@ -109,20 +109,22 @@ def prefix(seed,check=False,end=T0):
     return save('fork',seed,check,row=row,init=init,prev=np.stack(prev))
 
 
-def suffix(seed,check=False,end=2048):
+def suffix(seed,check=False,end=2048,extra=False):
     row = load('fork',seed)['row']
-    masks = th.from_numpy(load('pred',seed)['masks'].reshape(len(MASKS),16,16))
+    names = H_MASKS if extra else ARMS
+    source = 'hpred' if extra else 'pred'
+    masks = th.from_numpy(load(source,seed)['masks'].reshape(-1,16,16))
     scale = 1/(th.from_numpy(row[2,R].reshape(16,16)/(1-.999**T0)).sqrt()+1e-8)
     times = STEPS[STEPS<=end]
-    w = np.full((len(ARMS),len(times),432),np.nan,dtype='f')
+    w = np.full((len(names),len(times),432),np.nan,dtype='f')
     probe = np.full((*w.shape[:2],10),np.nan,dtype='f')
-    dose = np.zeros((len(MASKS),len(times),2))
-    for j,name in enumerate(ARMS):
+    dose = np.zeros((len(masks),len(times),2))
+    for j,name in enumerate(names):
         rep = name.startswith('repeat')
         state = resume(seed,row)
         net,opt,sched = state
         rng = sample(seed,3 if rep else 2)
-        arm = PATHS.index(name[-1]) if rep else j
+        arm = 8+j if extra else PATHS.index(name[-1]) if rep else j
         total = th.zeros(2,dtype=th.float64)
         k=0
         for i in range(end if j<len(PATHS) else min(256,end)):
@@ -136,17 +138,19 @@ def suffix(seed,check=False,end=2048):
                 w[j,k] = flat(net)
                 probe[j,k] = x[0]
                 if s is not None:
-                    dose[j-8,k] = total.numpy()
+                    dose[arm-8,k] = total.numpy()
                 k+=1
         assert sched.last_epoch==T0+i+1 and opt.param_groups[0]['lr']==rate(T0+i+1)
         assert np.isfinite(w[j,:k]).all() and np.isnan(w[j,k:]).all()
         np.testing.assert_array_equal(probe[j,:k],probe[-2 if rep else 0,:k])
-    return save('out',seed,check,w=w,dose=dose,probe=probe)
+    return save('hout' if extra else 'out',seed,check,w=w,dose=dose,probe=probe)
 
 
 def main():
     cmd,first,count,*args = sys.argv[1:]
     run = prefix if cmd.startswith('prefix') else suffix
+    if cmd.startswith('hsuffix'):
+        args=['64','1']
     for seed in range(int(first),int(first)+int(count)):
         start = process_time()
         h = run(seed,cmd.endswith('-replay'),*map(int,args))

@@ -6,6 +6,7 @@ import sys
 import numpy as np
 from az.field import unpack
 from force import balanced, force,geometry,ordinary
+from choice import forecast
 from spec import FIRST,MASKS,R,STEPS,T0,load,rate,save
 
 NAMES = ('full','local','prior','readout','diagonal','adam','raw','directMC','natural',
@@ -134,6 +135,7 @@ def predict(seed,check=False):
     more = [mc2[1]+mc2[2],mc1[1]+mc1[2],small.sum(0),alt.sum(0)]
     h,f,p,delta,factors,tracker=controls(w,wp,parts,(mc1+mc2)/2,more,metric)
     mask=masks(w,f,p,delta,perm)
+    forecast(seed,w,h,parts,mask,check)
     credit = f[R]*delta[:,R]
     direct = h.direct[:,None]*p[R]*f[R]**2
     dose = np.linalg.norm((p[R]*f[R])*mask,axis=1)

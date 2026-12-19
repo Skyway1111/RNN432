@@ -175,3 +175,36 @@ def analytic():
 
 if __name__=='__main__' and sys.argv[1]=='analytic':
     analytic()
+
+
+def response():
+    from predict import Response
+    from spec import rate,STEPS
+    rng=np.random.default_rng(972809)
+    x=rng.normal(size=(100,36))
+    p=np.exp(rng.normal(size=36))
+    g=x.T@x/(100*max(p))*350
+    h=Response(g,p)
+    f=rng.normal(size=(3,36))
+    k=h(f)
+    m,z=np.zeros_like(f),np.zeros_like(f)
+    err=0
+    cov=0
+    for t in range(STEPS[-1]):
+        eta=rate(T0+t)
+        m=.9*m+.1*(f-z@g)
+        z=z*(1-.001*eta)+eta*p*m
+        if t+1 in STEPS:
+            a=k[:,np.searchsorted(STEPS,t+1)]
+            err=max(err,np.max(abs(z-a)))
+            cov=max(cov,np.max(abs(a@f.T-f@a.T)))
+    print('Stable spectral response vs explicit all 2048 updates',err,'adjoint symmetry',cov)
+    assert max(err,cov)<1e-11
+    lam=4/(.1*rate(T0))
+    values=Response(np.diag([lam]),np.ones(1))(np.ones(1))[:,0]
+    np.testing.assert_allclose(values,[.1*rate(T0)]+[1/lam]*(len(STEPS)-1))
+    print('Unstable-mode equilibrium fallback exact')
+
+
+if __name__=='__main__' and sys.argv[1]=='response':
+    response()

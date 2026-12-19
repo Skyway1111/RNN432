@@ -1,10 +1,11 @@
 """Common inputs and evidence format for promotion-force."""
 from hashlib import sha256
 from pathlib import Path
+import os
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / '.cache'
+CACHE = Path(os.environ.get('PROMOTION_CACHE',ROOT/'.cache'))
 CACHE.mkdir(exist_ok=True)
 T0, BATCH, FIRST = 16384, 1024, 973000
 STEPS = np.array([1,4,8,16,32,64,256,1024,2048])
@@ -12,6 +13,7 @@ R = slice(16,272)
 # A bit set means native labels on B, L or O (weights 4,2,1).
 PATHS = ('T','O','L','LO','B','BO','BL','N')
 MASKS = ('bottom','top','direct','size','power','random','lowDose','highDose')
+H_MASKS = ('bottomH','topH','bottomNow','topNow','lowH','highH')
 ARMS = PATHS + MASKS + ('repeatT','repeatN')
 
 

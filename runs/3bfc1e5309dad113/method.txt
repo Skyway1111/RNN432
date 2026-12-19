@@ -1,0 +1,57 @@
+Promotion-force, attempt 3bfc1e5309dad113. Ledger #722 is the plan.
+Network h_t = [R h_{t-1} + w x_t]_+, h_0 = 0, logits z = O h_10.
+The supervised label N is the position of the second-largest iid standard Gaussian.
+
+Conditional gradient
+Let prefix positions a,b hold M>S. Write H=P(v>M), L=P(v<S), v=x_10,
+q=HL/(H+L). T keeps the middle label. On both outer branches it uses
+(H e_a + L e_b)/(H+L). The signed difference N−T is proportional to
+e_a−e_b with factors L/(H+L), −H/(H+L) on the two branches. Its mean
+vanishes at fixed prefix. Exchanging a,b also cancels it at fixed v.
+The softmax correction cancels at a shared state, so D=CE(T)−CE(N)
+equals E[q(E_H−E_L)(z_a−z_b)]. Only the final draw is integrated exactly.
+
+Write r=R h_9, u=O_a−O_b. For each unit let g=q(E_H−E_L)1[r+w v>0],
+j=q(E_H−E_L)v 1[r+w v>0]. For w>0, t=−r/w and c=max(M,t),
+  (H+L)g=L Φ(−c) − H [L−Φ(t)]_+
+  (H+L)j=L φ(c) − H 1[t<S](φ(t)−φ(S)).
+For w<0 complement the gate, so negate g and subtract j from
+(L φ(M)+H φ(S))/(H+L). A zero w uses the constant active bit.
+Let k=u times g entrywise. N minus T descent F=∇D is the prefix mean of
+  O: (e_a−e_b) (r times g + w times j)^T
+  L: R receives k h_9^T, w receives u times j
+  B: backpropagate R^T k through h_9 ... h_1, accumulating into w,R.
+B and L are earlier and final uses of the tied weights. Their sum with O
+is exact before any optimizer scaling. T is the same projection as 6b57daa.
+
+At R=0 the readout and input forces vanish by the matched conditionals.
+B vanishes too. Only the ninth input survives at h_9. Its slot is a or b
+with probability 1/9 each, and conditional on a,b elsewhere the mean
+readout contrast is zero. Thus F_R has rank at most one, with factors
+  sign(w_i) (O_{9i} − mean_{k<9} O_{ki})
+  E[q c ([w_j M]_+ − [w_j S]_+)]/9
+using one-based positions; c=.5/H if M<0, .5/L if S>0, else 1.
+This is a special case and a control. ARC initializes every matrix.
+
+Frozen response
+At natural update 16384 define P=diag(1/(sqrt(vhat)+1e−8)). At fixed
+logit Jacobian J and softmax p, G=E[J^T(diag(p)−p p^T)J].
+Forecast the difference δ_t in parameters caused by constant source f
+from δ_0=m_0=0 along the actual rate η_t and decay .001,
+  m_{t+1}=.9 m_t+.1(f−G δ_t)
+  δ_{t+1}=(1−.001 η_t)δ_t+η_t P m_{t+1}.
+The first moment is in descent units. Its bias correction rounds to one.
+This drops moving gates, derivatives of J, minibatch noise, changes in the
+second moment and dependencies of f on the moving state. It is a response
+model, not the exact Adam derivative. Diagonalize P^.5 G P^.5=Q Λ Q^T.
+For λ use the same recursion in one dimension with unit f,P and G=λ,
+giving h_t(λ). For .1 η_0 λ≥3.8 retain the first step and replace later
+unstable modes by 1/λ. Counts reported. Then H_t=P^.5 Q h_t(Λ) Q^T P^.5
+is symmetric and predicts δ_t=H_t f. Dropping G gives c_t P f.
+
+For shared R coordinate j, changing it alone to T while all other
+coordinates see N predicts D(N)−D(edited) ≈ F_j (H_t F)_j. At t=1 this
+is nonnegative for every coordinate. At later t cross-coordinate curvature
+can change its sign. We choose the bottom and top 16 entries at +32 and
+intervene during training. Both choices use the whole tied gradient at each
+selected weight. Forecasts use no realized future displacement or gradient.

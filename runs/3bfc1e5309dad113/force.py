@@ -4,8 +4,7 @@ from functools import cache
 import numpy as np
 from scipy.special import ndtr,ndtri,softmax
 from scipy.stats import qmc
-from az.field import pack,unpack
-from az.model import W
+from az.field import pack
 
 
 def density(t):

@@ -56,6 +56,13 @@ if __name__ == '__main__':
     mode = sys.argv[1]
     if mode == 'freeze':
         check(FROZEN)
+        from score import CRITERIA
+        guesses = load('guess')
+        metrics = ('alpha', 'ceZ', 'accN', 'accZ', 'kl', 'chg')
+        print('numerical design Δ', *metrics)
+        for arm, values in guesses.items():
+            contrast = values-guesses[arm[0]+'_Z']
+            print(arm, *(f'{contrast[:, CRITERIA.index(k)].mean():.7f}' for k in metrics))
     elif mode == 'snapshot':
         hashes = check(FROZEN+OUTCOMES)
         rows = primary()

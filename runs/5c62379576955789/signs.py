@@ -69,7 +69,7 @@ def step(state,x,y,target,arm,sign):
     lr.step()
 
 
-def tangent(state,design):
+def tangent(state,design,age=AGE,directions=None):
     x,t=design
     net,opt,_=state
     p=deepcopy(net).double()
@@ -83,7 +83,9 @@ def tangent(state,design):
     l=grad(((s@o.T)*t).sum()/len(x)/2)
     scale = opt.param_groups[0]
     m=zoo.snapshot(state)[2]
-    diag=1/(np.sqrt(m/(1-scale['betas'][1]**AGE))+scale['eps'])
+    diag=1/(np.sqrt(m/(1-scale['betas'][1]**age))+scale['eps'])
+    if directions is not None:
+        directions.update(V=diag*v,L=diag*l)
     return dict(AdamV=(g*diag)@v,AdamL=(g*diag)@l,rawV=g@v,rawL=g@l)
 
 
@@ -91,7 +93,7 @@ def test(snapshot,drive,noise,data,design):
     state=resume(snapshot,AGE)
     np.testing.assert_array_equal(zoo.snapshot(state),snapshot)
     result=tangent(state,design)
-    models={arm:deepcopy(state) for arm in ARMS}
+    models={arm:resume(snapshot,AGE) for arm in ARMS}
     g=torch.Generator().manual_seed(drive)
     coin=np.random.default_rng(noise).permutation(np.tile([1,-1],STEPS//2))
     for j,k in enumerate(coin):

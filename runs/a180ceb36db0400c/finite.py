@@ -5,7 +5,7 @@ from model import END,NAMES,STOPS,weights
 from products import fmt,inversion,label_mass,products,tail
 
 
-def report(n,q,t,name,z,detailed=False):
+def report(n,q,t,name,z,detailed=False,group=None):
     e = z[:,:n+1]
     v = e @ inversion(n,q)
     d = e.sum(1)
@@ -13,18 +13,34 @@ def report(n,q,t,name,z,detailed=False):
     corrected = e @ tail(n,q)
     err = np.max(abs(corrected-v[:,3:].sum(1)))/d.mean()
     assert err<1e-10
-    print('product',n,q,name,t,len(d),fmt(d),fmt(raw,d),fmt(corrected,d),
-          fmt(raw,corrected),fmt(v[:,3],d),fmt(v[:,4:].sum(1),d),
-          'panel fractions',*(fmt(u,r) for u,r in zip(np.split(corrected,2),np.split(d,2))))
+    if group is None:
+        print('product',n,q,name,t,len(d),fmt(d),fmt(raw,d),fmt(corrected,d),
+              fmt(raw,corrected),fmt(v[:,3],d),fmt(v[:,4:].sum(1),d),
+              'panel fractions',*(fmt(u,r) for u,r in zip(np.split(corrected,2),np.split(d,2))))
+    else:
+        def mean_ratio(x,y):
+            den = y.mean(1,keepdims=True)
+            mu = x.mean(1,keepdims=True)/den
+            return fmt((mu+(x-mu*y)/den).mean(0))
+        total = group.sum(-1)
+        raw = group[:,:,3:].sum(-1)
+        corr = group @ tail(n,q)
+        third = group @ inversion(n,q)[:,3]
+        print('product',n,q,name,t,len(d),'equal-weight in-network ratios',
+              mean_ratio(raw,total),mean_ratio(corr,total),mean_ratio(raw,corr),
+              mean_ratio(third,total),mean_ratio(corr-third,total))
     if detailed:
         print('  normalized raw',*(fmt(u,d) for u in e.T))
         print('  normalized inv',*(fmt(u,d) for u in v.T),
               'max abs aggregate delta over mean energy',err)
     if z.shape[1]>n+1:
-        base,pair,triple,rot,flip,cf,cg,ch = z[:,n+1:].T
+        base,pair,triple,rot,flip,cf,cg,ch = z[:,n+1:n+9].T
         print('  behavior',*(fmt(u) for u in (base,pair,triple,rot,flip,cf,cg,ch,
                                               base-pair,rot-pair,triple-pair)),
               'recover',fmt(triple-pair,base-pair) if abs((base-pair).mean())>1e-5 else 'undefined')
+        if n==3:
+            assert np.array_equal(base,triple)
+            print('  exact F tie, near P2 tie',fmt(z[:,-2]),fmt(z[:,-1]))
     sys.stdout.flush()
 
 
@@ -41,18 +57,7 @@ def series(n,q,t,count):
     for name,z in zip(names,out):
         report(n,q,t,name,z,t==END)
     if n==10 and t==END:
-        # Different networks have different logit scales. Equalize expected energy.
-        z = out[2:].copy()
-        z[:,:,:n+1] /= z[:,:,:n+1].sum(2).mean(1)[:,None,None]
-        report(n,q,t,'heldout_equal',z.mean(0))
-        fractions = []
-        for arr in out[2:]:
-            e = arr[:,:n+1]
-            v = e @ tail(n,q)
-            x = e[:,3:].sum(1)
-            r = x.mean()/v.mean()
-            fractions.append(r+(x-r*v)/v.mean())
-        print('equal-mean within-model local/pop ratio(SE)',fmt(np.mean(fractions,axis=0)),flush=True)
+        report(n,q,t,'heldout_equal',out[2:].mean(0),group=out[2:,:,:n+1])
 
 
 if __name__=='__main__':
@@ -68,4 +73,3 @@ if __name__=='__main__':
         else:
             for q,b in ((2,16384),(4,4096),(32,128)):
                 series(n,q,END,b)
-

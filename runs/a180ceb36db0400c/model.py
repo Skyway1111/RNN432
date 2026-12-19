@@ -171,4 +171,3 @@ def lookup(table, x):
         hi = (1-x2)*v[t,r+1,s]+x2*v[t,r+1,s+1]
         out += (1-x1)*lo+x1*hi
     return z,out
-

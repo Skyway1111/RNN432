@@ -70,4 +70,3 @@ if __name__=='__main__':
         for n in ((10,) if name=='example' else (10,3)):
             for t in ((END,) if name=='example' else STOPS):
                 build(n,name,t)
-

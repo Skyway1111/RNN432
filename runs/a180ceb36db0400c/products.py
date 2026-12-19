@@ -92,13 +92,26 @@ def local(z,q,degree,y):
     n = z.shape[-1]
     c,e = decompose(z,q,degree)
     g = project(c,q,degree,2)
-    h = project(c,q,degree,3)
-    base,pair,triple = (a.argmax(-1) for a in (z,g,h))
+    # Keep exact ties when the projection is the identity.
+    h = z if n==3 else project(c,q,degree,3)
+    base,triple = z.argmax(-1),h.argmax(-1)
+    if n==3:
+        tol = np.max(abs(z),axis=(1,2),keepdims=True)*1e-12
+        def winner(a):
+            return (a>=a.max(-1,keepdims=True)-tol).argmax(-1)
+        tied = (z==z.max(-1,keepdims=True)).sum(-1)>1
+        near = (g>=g.max(-1,keepdims=True)-tol).sum(-1)>1
+        audit = [tied.mean(1),near.mean(1)]
+    else:
+        def winner(a):
+            return a.argmax(-1)
+        audit = []
+    pair = winner(g)
     r = z-g
-    rotated = sum(((z-np.roll(r,k,-1)).argmax(-1)==y).mean(1) for k in range(n))/n
+    rotated = ((pair==y).mean(1)+sum((winner(z-np.roll(r,k,-1))==y).mean(1) for k in range(1,n)))/n
     return np.column_stack([e, (base==y).mean(1),(pair==y).mean(1),(triple==y).mean(1),
                             rotated,(base!=pair).mean(1),ce(z,y).mean(1),ce(g,y).mean(1),
-                            ce(h,y).mean(1)])
+                            ce(h,y).mean(1),*audit])
 
 
 def products(weights,n,q,count,seed,labels=True):
@@ -115,4 +128,3 @@ def products(weights,n,q,count,seed,labels=True):
         for w,rows in zip(weights,stats):
             rows.append(local(product_logits(w,sites),q,degree,y))
     return np.array([np.concatenate(row) for row in stats]), np.concatenate(truth) if labels else None
-

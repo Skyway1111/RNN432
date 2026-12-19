@@ -1,9 +1,10 @@
 """Estimate Gaussian interaction energy without inversion or noisy squared plug-ins."""
 import sys
 import numpy as np
-from model import END,NAMES,STOPS,anchors,forward,lookup,norm2,pairs,substitutions,weights
+from model import CACHE,END,NAMES,STOPS,anchors,forward,lookup,norm2,pairs,substitutions,weights
 from products import estimate,fmt,label_mass
 from grids import tables
+from three import order3
 
 
 def dot(x,y):
@@ -42,13 +43,17 @@ def measure(w,table,x,y):
     c = table[0]
     u,g = lookup(table,x)
     f = forward(w,x)
-    a,b,d = anchors(substitutions(w,y,x))
+    z = substitutions(w,y,x)
+    a,b,d = anchors(z)
     total = norm2(f)
     v = dot(f-c,f-a)
     h = dot(f-u,f-b)
     r = dot(f-g,f-d)
-    return np.column_stack([total,total-v,v-h,h-r,r,dot(f,f-d),norm2(f-g),
-                            dot(f-g,d-g),norm2(f-u),dot(f-d,f-d)])
+    stats = [total,total-v,v-h,h-r,r,dot(f,f-d),norm2(f-g),
+             dot(f-g,d-g),norm2(f-u),dot(f-d,f-d)]
+    if x.shape[1]==10:
+        stats.append(dot(f-g,order3(w,x,y,z)))
+    return np.column_stack(stats)
 
 
 def profile(n,name,t):
@@ -62,7 +67,13 @@ def profile(n,name,t):
     z = np.concatenate(values)
     split = [fmt(block[:,4],block[:,0]) for block in values]
     print('direct',n,name,t,len(z),fmt(z[:,0]),
-          *(fmt(u,z[:,0]) for u in z[:,1:].T),*split,flush=True)
+          *(fmt(u,z[:,0]) for u in z[:,1:10].T),*split,flush=True)
+    if n==10:
+        direct = z[:,[0,4,10]]
+        d,x,v = direct.T
+        print('direct3',name,t,len(d),'V3',fmt(v,d),'V>3',fmt(x-v,d),'V3/V>2',fmt(v,x),flush=True)
+        if t==END:
+            np.save(CACHE/f'v3_{name}.npy',direct)
     return z[:,[0,4]]
 
 
@@ -93,4 +104,3 @@ if __name__=='__main__':
                 results[name] = profile(n,name,step)
         if n==10:
             compare(results)
-

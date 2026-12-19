@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.special import ndtr,ndtri
 from forecast import contrast
-from model import center,forward,lookup,norm2
+from model import forward,lookup,norm2
 from products import ce
 
 
@@ -38,7 +38,7 @@ def choices(f,g,rank,loss=True):
     rotflip = np.zeros(len(f))
     crot = np.zeros(len(f))
     for shift in range(n):
-        sham = f-np.roll(r,shift,axis=-1)
+        sham = f-np.roll(r,shift,axis=-1) if shift else g
         v = sham.argmax(1)
         rot += v==y
         rotflip += v!=a
@@ -143,10 +143,9 @@ def reversal(f,g,target):
         if key in ('F','G'):
             out[key+'H'] = full[::2].mean(0)
             out[key+'L'] = full[1::2].mean(0)
-    full,pair = map(np.array,zip(*(strict(f-np.roll(r,j,-1),target) for j in range(n))))
+    full,pair = map(np.array,zip(*(strict(f-np.roll(r,j,-1) if j else g,target) for j in range(n))))
     out['rot'] = full.all(1).mean(0)
     out['rotp'] = pair.all(1).mean(0)
     out['ind'] = full.mean(0).prod(0)
     out['indp'] = pair.mean(0).prod(0)
     return out
-

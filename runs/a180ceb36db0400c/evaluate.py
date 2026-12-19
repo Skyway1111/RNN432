@@ -5,7 +5,7 @@ import numpy as np
 
 from forecast import SCALES,calibration,panels,predictions
 from grids import tables
-from intervene import choices,forecast_scores,quartets,reversal,scaled,specificity
+from intervene import choices,forecast_scores,quartets,reversal,scaled,specificity,strict
 from model import CACHE,END,NAMES,STOPS,forward,lookup,norm2,weights
 from products import estimate,fmt
 
@@ -53,7 +53,7 @@ def effects(w,n,t,name,x,qs,pars,digests):
             p,q = lookup(table,h)
             v = reversal(r,q,target)
             if key=='G':
-                v['P1'] = reversal(r,p,target)['G']
+                v['P1'] = strict(p.reshape(*target.shape,n),target)[0].all(0)
             out[f'R{k}_{key}'] = v
         if key!='G':
             b = lookup(table,x)[1]
@@ -190,4 +190,3 @@ def run(n):
 if __name__=='__main__':
     for n in map(int,sys.argv[1:]):
         run(n)
-

@@ -7,7 +7,7 @@ import numpy as np
 from scipy.special import ndtr
 from forecast import demotion_edit,designs
 from grids import grid3
-from model import anchors,center,forward,knots,lookup,masses,orthogonal,pairs,sobol,substitutions,weights
+from model import NAMES,anchors,center,forward,knots,lookup,masses,orthogonal,pairs,sobol,substitutions,weights
 from products import decompose,inversion,product_inputs,product_logits,project,tail,transform
 
 
@@ -136,7 +136,20 @@ def checks():
     print('n3 independent weighted grid marginals OK')
 
 
+def roundtrip():
+    sites = np.random.default_rng(962057).normal(size=(1,3,32))
+    for name in NAMES[:5]:
+        z = product_logits(weights(name,n=3),sites)
+        h = transform(transform(z,3,32),3,32,True)
+        changed = z.argmax(-1)!=h.argmax(-1)
+        tied = (z==z.max(-1,keepdims=True)).sum(-1)>1
+        close(z,h)
+        assert not (changed&~tied).any()
+        print('roundtrip n3 q32',name,'max abs',abs(z-h).max(),'ties',tied.sum(),
+              'changed',changed.sum(),'strict changes',(changed&~tied).sum())
+
+
 if __name__=='__main__':
     checks()
     certificates()
-
+    roundtrip()

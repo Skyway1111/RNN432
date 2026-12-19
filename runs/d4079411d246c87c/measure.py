@@ -82,7 +82,7 @@ def summarize(w, sample, ordinary=None):
     if ordinary is None:
         return out
 
-    # Put the varied input ninth; the former ninth stays last. Relabel its slot.
+    # Put the varied input ninth and relabel the displaced input’s slot.
     h = np.maximum((h8 @ w.Wh.T)[:, None] + q.suffix[None] * w.Wi, 0)
     z9 = np.maximum(h @ w.Wh.T + q.prefix[:, None, :, -1:] * w.Wi, 0) @ w.Wo.T
     y9 = np.where(q.target == 8, 9, q.target)
@@ -90,7 +90,7 @@ def summarize(w, sample, ordinary=None):
     ok9 = strict(z9, m9)
     out += [mass @ ok9.all((0,1)), mass @ (m9 > values(z9, y9[::-1])).all((0,1)), *acc(ok9)]
 
-    # Remove only i's two-way component; two equal-norm orientation-only shams.
+    # Remove only i's two-way component. Use two equal-norm orientation-only shams.
     shift = (change[:, None]/4)*w.Wo[:,i]
     cut = joint(z - SIGN*shift, q.target, mass)
     sham = sum(joint(z + s*SIGN[:, :1]*shift, q.target, mass) for s in (-1, 1))/2
@@ -116,7 +116,7 @@ def check():
                                    [ref[j] for j in (0,1,4,5,8)], atol=1e-13)
         _, units, _ = audit(w, q)
         np.testing.assert_allclose([obs['Ii'], obs['I']], [units[obs['receiver']], units.sum()], atol=1e-11)
-    print('Archived seeds 0..4 at 2^26, pilot 4096: strict wins match reversal.py; I and Ii match reversal_gates.py')
+    print('Archived seeds 0..4 at 2^26, pilot 4096. Strict wins match reversal.py. I and Ii match reversal_gates.py')
 
 
 def evaluate(snapshot, panels, ordinary, repeat=False):

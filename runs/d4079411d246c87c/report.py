@@ -47,11 +47,11 @@ def report():
 
     print('reversal-teaching d4079411d246c87c | f8c1ec11f4931f59763e7967cc2545ec6df5f40d')
     print('ARC alg-zoo 4433f505a90e85a37d35d34f80f6cccf4a37cef4 | M16,10 432 bias-free ReLU RNN')
-    print(f'{n} independent paired CPU-init / CUDA Gaussian seeds {seeds[0]}..{seeds[-1]}; pilots {PILOT},{PILOT+1} excluded by design.')
+    print(f'{n} independent paired CPU-init / CUDA Gaussian seeds {seeds[0]}..{seeds[-1]}. Pilots {PILOT},{PILOT+1} excluded by design.')
     print('FP32 native nn.RNN, B1024, fused AdamW wd=.001 defaults, no clipping, ARC full 2^20-update schedule prefix.')
     print('LR(t)=.01 min(t/16384,1) max(.01^(2t/2^20),.01), t starts at 0. t0=65536, end=131072.')
     print('N natural. T projects position 10, C projects 9. At t0 T and C resume N, K continues T from same weights, Adam state and batches.')
-    print('Other 9 maximum M, runner-up S. H=Phi(-M), L=Phi(S). Above M or below S target H/(H+L) on M and L/(H+L) on S; else true.')
+    print('Other 9 maximum M, runner-up S. H=Phi(-M), L=Phi(S). Above M or below S target H/(H+L) on M and L/(H+L) on S. Else keep the true label.')
     print('Rj = strict all-class wins in all four orientations x high/low, varying position j (1-based), weighted min(H,L).')
     print('Pair considers the two competing old classes only. H,L and alternate choices use branch masses. Middle and acc use iid samples.')
     print('G=E[I_i]/E[|Wi_i| |Wo_ai-Wo_bi| (xH-xL)], i maximizes |Wi_i|sd(Wo_old,i), E weighted min(H,L).')
@@ -72,7 +72,7 @@ def report():
     for a in 'NC':
         line('G '+a+'-T',diff(a+'T','G'),.02)
     line('Rextra N',at('N','Rextra'),.02)
-    print('\nRegistered timing. First of two consecutive grid points through t0; median among observed.')
+    print('\nRegistered timing. First of two consecutive grid points through t0. Median among observed.')
     grid = np.arange(4096,SWITCH+1,4096)
     for a,threshold,op in [('N',.7,'>='),('C',.6,'>='),('T',.2,'<=')]:
         series = main[:,ARMS.index(a),np.searchsorted(TIMES,grid),0]
@@ -157,7 +157,7 @@ def report():
         print(seed,fmt(row))
     print('\nFP64 scores.npz axes scores=(main/repeat,seed,arm,time,field), cross=(seed,origin,destination,step,field).')
     print('NaN = unscheduled. Receiver zero-based. weights.npz FP32 flattened Wi,Wh,Wo. pre=N,T,C grid 4096..65536.')
-    print('post=N,T,C,K at +256,4096,8192,16384,65536; extra at last crossover time in extra_arms order.')
+    print('post=N,T,C,K at +256,4096,8192,16384,65536. Extra at last crossover time in extra_arms order.')
 
 
 if __name__ == '__main__':

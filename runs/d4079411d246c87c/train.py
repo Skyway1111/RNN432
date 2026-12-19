@@ -205,7 +205,7 @@ def pilot(trainer):
             trainer.graph[j].replay()
             assert trainer.lr.item() == RATES[i] and th.equal(batches[i], trainer.x[j])
             max_w = max(max_w, (ws[i]-weights(trainer.net)).abs().max().item())
-        print(f'pilot {seed} j={j} zero-based; 32 stock eager steps, batches and LR exact, max target err {max_y:.3g} weight err {max_w:.3g}')
+        print(f'pilot {seed} j={j} zero-based, 32 stock eager steps, batches and LR exact, max target err {max_y:.3g} weight err {max_w:.3g}')
         assert max_w < 2e-5 and max_y < 2e-6
     for j in (None, 9, 8):
         trainer.reset(PILOT)

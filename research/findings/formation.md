@@ -75,6 +75,8 @@ directions reach 74.87% at 4,096. Restricting to **new movement from 2,048 to 4,
 gives only 59.08% across all weights. Retraining the first 16 starts on different batches
 gives 77.72% on that interval.
 
+By update 8,192 all five archived runs beat the [loss bound for every sum of single-input scores](additive.md).
+
 ## Can this predict which inputs fail?
 
 All rows use 4,096 common Gaussian test cases per size after 4,096 updates. Agreement on

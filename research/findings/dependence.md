@@ -1,6 +1,6 @@
 # When does the network start revising earlier scores?
 
-> By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Their total loss clears the additive limit later.
+> By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Loss clears the cut limit later.
 > At least 8.35% of the example's answers differ from every scale-invariant additive rule at the seven-input cut.
 
 [Decision experiment](../../experiments/reversal_distance.py) · [All checkpoints tested](../../results/experiments/reversal_distance.txt) · [Loss experiment](../../experiments/reversal_loss.py) · [Losses and quadrature](../../results/experiments/reversal_loss.txt)

@@ -491,6 +491,7 @@ def matched_outputs(d):
     m = d.x["match"].mean(1)
     r = Report(d.n,1857050)
     print("Scalar logit response calibrated on the other panel")
+    print(*COLS)
     for j,name in enumerate(ROWS):
         q = lambda field:m[:,j,COLS.index(field)]
         values(name,*m[:,j].mean(0))
@@ -500,6 +501,43 @@ def matched_outputs(d):
         r.line(name+" accuracy vs stock",q("accZ"))
         r.line(name+" held scale",q("scale"))
     print("max scale",d.x["match"][:,:,:,0].max())
+
+
+def repeatability(d,r):
+    from reliability import ARMS, KEYS
+    x = d.x["cross"]
+    print("Independent suffix cross products",*KEYS)
+    for i,t in enumerate(TIMES):
+        for j,a in enumerate(ARMS):
+            values(f"{a} {t}",*x[:,i,j].mean(0))
+    for a in ARMS:
+        for t in (4,16,64,128,256):
+            v = x[:,TIMES.index(t),ARMS.index(a)]
+            for k,q,label in ((0,1,"weight"),(2,3,"output"),(5,4,"changed twice"),(7,4,"same pair")):
+                r.line(f"{a} +{t} repeat {label}",v[:,k],v[:,q],f=ratio)
+
+
+def persistence(d,r):
+    # A crossing may be transient. Use every later measured time for the sustained criterion.
+    print("Coarse decay, standardized to initial W KL, all later sampled times through +256")
+    for a in ("W","F","rW"):
+        kl = d.eff(a,"kl")
+        for threshold in (.5,.1,.05):
+            remains = np.maximum.accumulate(kl[:,::-1],axis=1)[:,::-1] < kl[:, :1]*threshold
+            first_idx = np.argmax(np.column_stack((remains,np.ones(d.n,dtype=bool))),axis=1)
+            print(a,threshold,"counts by",*TIMES,"or later",*np.bincount(first_idx,minlength=len(TIMES)+1))
+            for t in (16,64,256):
+                r.line(f"{a} sustained KL<{threshold} by {t}",remains[:,TIMES.index(t)])
+    for a in ("W","M","V","F"):
+        for t in (4,16,64,256):
+            r.line(f"{a} +{t} exact wrong among changes", d.eff(a,"wrongBoth",t),
+                   d.eff(a,"chg",t),f=ratio)
+            r.line(f"{a} +{t} KL / initial W",d.eff(a,"kl",t), d.eff("W","kl",0), f=ratio)
+    for t in (4,16,64,256):
+        for a in ("M","V"):
+            r.line(f"{a} +{t} change vs repeat",d.eff(a,"chg",t)-d.eff("r"+a,"chg",t))
+        r.line(f"V minus M +{t} change", d.eff("V","chg",t)-d.eff("M","chg",t))
+        r.line(f"F minus W +{t} change", d.eff("F","chg",t)-d.eff("W","chg",t))
 
 def report(raw):
     d = Data(raw)
@@ -517,6 +555,8 @@ def report(raw):
     dose_test(d)
     echo_test(d)
     matched_outputs(d)
+    repeatability(d,r)
+    persistence(d,r)
     individual(d)
 
 

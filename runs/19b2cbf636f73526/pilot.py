@@ -4,6 +4,7 @@ import base
 import dose
 import echo
 import match
+import reliability
 import forecast
 import geometry
 import replay
@@ -36,6 +37,7 @@ def check(seed):
     later = step("echo", echo.run(seed, cut, masks))
     step("echoScore", echo.scores(later))
     step("match", dict(values=match.score(*args)))
+    step("cross", dict(values=reliability.score(actual,repeat)))
     base.log("pilot archive fingerprint", base.digest(archive.compact(seed)))
     replay.replay(seed)
     verify.check_local(seed)

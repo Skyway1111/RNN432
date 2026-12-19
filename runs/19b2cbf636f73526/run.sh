@@ -31,6 +31,7 @@ paired velocity.py score
 paired dose.py score
 paired echo.py score
 paired match.py
+paired reliability.py
 paired score.py
 "$job" archive.py score
 "$job" audit.py live

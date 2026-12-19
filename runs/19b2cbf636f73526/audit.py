@@ -10,6 +10,7 @@ import archive
 import dose
 import echo
 import match
+import reliability
 import forecast
 import geometry
 import replay
@@ -213,6 +214,60 @@ def replay_dose(seed, cut, mask, out):
     log("dose native and frozen denominator manual exact", seed)
 
 
+
+def replay_echo(seed,cut,mask,expected):
+    stream = torch.Generator().manual_seed(int(seed)+(15000 if seed < DEV else 150))
+    z = cut["Z"].copy()
+    delta = cut["C"].astype(float)-z
+    delta[:,mask["O"]] = 0.
+    b = Native(seed,z)
+    ongoing = []
+    for k in (1,2):
+        st = z.copy()
+        st[k] = z[k]+delta[k]
+        ongoing.append(Native(seed,st))
+    at = (0,4,16,64,256)
+    delayed = []
+    for j in range(260):
+        if j in at:
+            i = at.index(j)
+            stored = [net.pack() for net in (b,*ongoing)]
+            np.testing.assert_array_equal(np.stack(stored),expected["starts"][i])
+            for k in (1,2):
+                values = []
+                inherited = stored[0].copy()
+                inherited[k] = inherited[k].astype(float)+(.9 if k==1 else .999)**j*delta[k]
+                values.append(inherited)
+                for row in (k,0):
+                    target = stored[0].copy()
+                    target[row] = stored[k][row]
+                    values.append(target)
+                for channel, state in zip((1,3,4),values):
+                    delayed.append((Native(seed,state),1+(k-1)*5+channel))
+        x = torch.randn(1024,10,generator=stream)
+        _,target = labels(x)
+        for model in (b,*ongoing,*[m for m,k in delayed]):
+            model.take(x,target,4160+j)
+        if j-3 in at:
+            reference = expected["ends"][i]
+            for net,k in [(b,0),(ongoing[0],1),(ongoing[1],6),*delayed]:
+                np.testing.assert_array_equal(net.pack()[0],reference[k])
+            delayed = []
+    log("delayed inherited, current and weights-only replay exact",seed)
+
+
+def check_echo(d,i,seed,check):
+    x = read("echo",seed)["ends"]
+    _,_,label = dataset(1856000)
+    for j in (0,3,4):
+        z = native(x[j,0],1856000).argmax(1)
+        for k in (0,1):
+            u = native(x[j,1+5*k],1856000).argmax(1)
+            v = native(x[j,2+5*k],1856000).argmax(1)
+            check(frac(z!=u),d.x["echo_result"][i,j,k,0,0])
+            check(frac(z!=v),d.x["echo_result"][i,j,k,1,0])
+            check(frac((z!=u)&(u==v)&(u!=label)),d.x["echo_result"][i,j,k,1,6])
+
 def confirm(raw,i):
     seed = int(raw["seed"][i])
 
@@ -246,7 +301,9 @@ def confirm(raw,i):
     keep("doseScore",dict(values=dose.score(dosed["weights"],pred)))
     later = keep("echo",echo.run(seed,cut,masks))
     keep("echoScore",echo.scores(later))
+    replay_echo(seed,cut,masks,later)
     keep("match",dict(values=match.score(*args)))
+    keep("cross",dict(values=reliability.score(trial,other)))
     keep("score",score.score(*args,trial,other))
     verify.check_local(seed)
     verify.check_mask(seed)
@@ -280,6 +337,7 @@ def audit(mode):
         each(raw, i, d, check)
         if mode!="archived" or not i:
             live(d, i, int(seed), check)
+            check_echo(d,i,int(seed),check)
         if (i+1)%32 == 0:
             log("distinct score progress",i+1,check.count,check.worst)
     log("independent FP64 recount",check.count,"largest error",check.worst)

@@ -3,18 +3,20 @@ from functools import lru_cache
 import sys
 
 import numpy as np
+from scipy.optimize import brentq
 from scipy.special import softmax
 
 from arms import snapshots
 from az import teachers
 from base import data, digest, log, OBS, save
 from field import split
+import repair
 from train import weights
 
 PANEL = 8192
 NUMERICAL = 1724200
 EVAL = (1725000, 1725001)
-CORE = ('N', 'Z', 'A', 'C', 'S', 'mirror', 'null', 'grad', 'rand', 'a_L')
+CORE = ('N', 'Z', 'A', 'C', 'P', 'J', 'S', 'mirror', 'null', 'grad', 'rand', 'a_L')
 PROBES = ('N', 'Z', 'A', 'C', 'S')
 RIVALS = ('e_L', 'e_G', 'e_U', 'e_W', 'e_D', 'e_H', 'e_F', 'mirror', 'sham', 'null')
 CRITERIA = ('alpha', 'ceZ', 'ceN', 'accN', 'accZ', 'q', 'kl', 'linearZ', 'support',
@@ -160,7 +162,38 @@ def pairs(z, u, predz, predu):
                                        diff & (z == predz), (~diff) & call)])
 
 
-def outcome(m, fork, raw, repeat):
+def damage_scale(score, du, target):
+    slope = rows(score.p, du).mean()
+    offset = score.base.mean()+target
+
+    def gap(scale):
+        return logpart(score.z+scale*du).mean()-offset-scale*slope
+
+    if target < 1e-14:
+        return 0.
+    hi = 1.
+    while gap(hi) < 0 and hi < 1e6:
+        hi *= 2
+    return brentq(gap, 0, hi, xtol=1e-10)
+
+
+def matched(networks, result):
+    """Equalize KL in logit space on one panel, measure on the other. No retraining."""
+    ref = []
+    for s in EVAL:
+        x, yn, yz = panel(s)
+        n, z, a = (center(logits(networks[k][-1], x)) for k in 'NZA')
+        ref.append(Contrast(n, z, a, yn, yz))
+    for key in RIVALS:
+        shifts = [center(logits(networks[key][-1], panel(s)[0]))-r.z for s, r in zip(EVAL, ref)]
+        for i in (0, 1):
+            j = 1-i
+            target = result[f'a64_A_{j}'][CRITERIA.index('kl')]
+            scale = damage_scale(ref[j], shifts[j], target)
+            result[f'kl_{key}_{i}'] = np.r_[ref[i].measure(ref[i].z+scale*shifts[i]), scale]
+
+
+def outcome(seed, m, fork, raw, repeat):
     networks = snapshots(m, weights(raw))
     alt = snapshots(m, weights(repeat))
     pf = predicted(m, fork)
@@ -168,6 +201,8 @@ def outcome(m, fork, raw, repeat):
     for t, time in enumerate(OBS):
         names = list(networks) if time == OBS[-1] else list(CORE)
         w = {k: networks[k][t] for k in names}
+        if time == OBS[-1]:
+            w.update(repair.edits(seed, m, w))
         for i, s in enumerate(EVAL):
             x, yn, yz = panel(s, PANEL if time == OBS[-1] else PANEL//4)
             val, c = collect(w, x, yn, yz)
@@ -178,9 +213,11 @@ def outcome(m, fork, raw, repeat):
             rep, rp = collect({k: alt[k][t] for k in (*PROBES, 'grad', 'rand')}, x, yn, yz)
             for key, v in rep.items():
                 results[f'r{time}_{key}_{i}'] = v
+            calls = {}
             for name, subset in {**pf, 'r': alt}.items():
                 guesses = (rp if name == 'r' else
                            {k: logits(subset[k][t], x).argmax(1) for k in PROBES if k in subset})
+                calls[name] = guesses
                 for key in ('A', 'C', 'S', 'N'):
                     if key in guesses:
                         results[f'pair_{key}_{name}_{i}'] = pairs(c['Z'], c[key], guesses['Z'], guesses[key])
@@ -188,6 +225,9 @@ def outcome(m, fork, raw, repeat):
                     results[f'pair_A_fork_{i}'] = pairs(c['Z'], c['A'], guesses['Z'],
                                                         logits(fork[0], x).argmax(1))
                     results[f'pair_A_n_{i}'] = pairs(c['Z'], c['A'], guesses['Z'], guesses['N'])
+            for key, v in repair.tests(c, calls).items():
+                results[f'{key}_{i}'] = v
+    matched(networks, results)
     return results
 
 
@@ -198,7 +238,8 @@ def estimate(seed):
 
 
 def score(seed):
-    out = outcome(data('pred', seed), data('fork', seed)['fork'], data('trial', seed), data('repeat', seed))
+    out = outcome(seed, data('pred', seed), data('fork', seed)['fork'],
+                  data('trial', seed), data('repeat', seed))
     save('score', seed, **out)
     log('score', seed, digest(*out.values()))
 

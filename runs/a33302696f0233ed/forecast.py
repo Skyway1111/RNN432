@@ -3,8 +3,8 @@ import sys
 
 import numpy as np
 
-from arms import edited, online, select, top
-from base import data, digest, ETA, log, NSTEP, OBSIX, R, RID, save
+from arms import edited, GAIN, online, select, top
+from base import data, digest, ETA, log, NSTEP, OBSIX, RID, save
 from field import contrast, curvature, evolve, sobol
 
 
@@ -44,6 +44,13 @@ def adapt(p, h, x, o, free=None):
     return y
 
 
+def ridge(p, h, o, free):
+    r = np.zeros((len(p), len(o)))
+    design = h[np.ix_(free, free)]+np.diag(1/(GAIN*p[free]))
+    r[free] = -np.linalg.solve(design, h[np.ix_(free, o)])
+    return r
+
+
 def predict(seed, b, debug=False):
     fork = b['fork']
     w, _, v = fork.astype(np.float64)
@@ -74,6 +81,12 @@ def predict(seed, b, debug=False):
     out['yk'] = adapt(p, k, xk, o)[OBSIX]
     out['yk_same'] = adapt(p, k, xf, o)[OBSIX]
     out['first'] = (-p*(xf @ h))[OBSIX]
+    free = np.setdiff1d(np.arange(len(p)), o)
+    out['ridge'] = ridge(p, h, o, free)
+    out['ridge4'] = ridge(p, h, o, model['S_S'])
+    out['ridgeK'] = ridge(p, k, o, free)
+    out['diag'] = -h[:, o]/(h.diagonal()+1/(GAIN*p))[:, None]
+    out['diag'][o] = 0
     arm = dict(edited(model, np.zeros_like(d), d))
     for key, (edit, free) in online(model).items():
         x = arm[edit]-d
@@ -108,13 +121,19 @@ def verify(p, h, g, d, y, model, x):
     impulse = response(np.ones_like(q), np.diag(l), v.T @ (q*g))
     np.testing.assert_allclose(d, q*(impulse @ v.T), atol=1e-12)
     pool = np.setdiff1d(RID, o)
-    from arms import GAIN
-    score = -np.inf
+    chosen = []
+    rhs = h @ x[-1]
+    a = h+np.diag(1/(GAIN*p))
     for j in model['S_S']:
-        assert j in pool
-        drop = abs(h[pool] @ x[-1])**2/(h.diagonal()[pool]+1/(GAIN*p[pool]))
-        assert pool[drop.argmax()] == j
-        break
+        scores = []
+        for k in pool:
+            if k in chosen:
+                scores.append(-np.inf)
+                continue
+            idx = chosen+[k]
+            scores.append(rhs[idx] @ np.linalg.solve(a[np.ix_(idx, idx)], rhs[idx]))
+        assert pool[np.argmax(scores)] == j
+        chosen.append(j)
     log('restricted vs full decomposition, spectral errors',
         np.max(abs(d[:, mask]+y[:, mask]-sub)), np.max(abs(d-q*(impulse @ v.T))))
 

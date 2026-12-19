@@ -3,9 +3,9 @@ from itertools import combinations
 
 import numpy as np
 
-from base import ETA, RID, R
+from base import ETA, RID
 
-COUNT = 4
+FREE_N = 4
 # Sum of steps for constant force through momentum, ignoring decay.
 GAIN = ETA @ (1-.9**np.arange(1, len(ETA)+1))
 SIMPLE = ('L', 'G', 'D', 'W', 'U', 'F', 'H')
@@ -55,9 +55,9 @@ def select(seed, w, p, g, h, k, d, dk, y):
     x[o] = -d[o]
     load = h @ x
     greedy = project(h, p, x, pool, 16)
-    releases = dict(S=greedy[:COUNT], one=greedy[:1], many=greedy,
-                    gram=project(k, p, x, pool, COUNT))
-    releases.update({name: top(pool, score, COUNT) for name, score in
+    releases = dict(S=greedy[:FREE_N], one=greedy[:1], many=greedy,
+                    gram=project(k, p, x, pool, FREE_N))
+    releases.update({name: top(pool, score, FREE_N) for name, score in
                      dict(grad=abs(g), mag=abs(w), rand=rng.random(len(w)), adam=p*g*g,
                           sens=h.diagonal(), load=abs(load), first=p*abs(load),
                           single=load**2/(h.diagonal()+1/(GAIN*p)), response=abs(y)).items()})

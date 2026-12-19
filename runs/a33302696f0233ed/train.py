@@ -3,15 +3,43 @@ from copy import deepcopy
 import sys
 
 import numpy as np
+import torch
 
 from arms import interventions, online, edited
-from base import (data, digest, draw, ETA, generator, log, NSTEP, OBS, pack, params, prefix,
+from base import (data, digest, draw, ETA, generator, log, NSTEP, OBS, T, pack, params, prefix,
                   restore, save, vector, zoo)
+
+LATE = {'last4': 4, 'last16': 16}
 
 
 def force(state, weight):
     for p, value in zip(params(state), np.split(weight, [16, 272])):
         p.detach().numpy()[:] = value.reshape(tuple(p.shape))
+
+
+def cross_update(key, state, o, a, b, x, target):
+    """Only the imposed part of the state is varied between probabilities and derivatives."""
+    net, opt, schedule = state
+    mask = o-16
+    r = net[0].weight_hh_l0.detach().view(-1).numpy()
+    if key == 'D':
+        r[mask] = a[o]
+        zoo.update(state, x, target)
+        return
+
+    def scores():
+        return net[1](net[0](x[..., None])[1][0])
+
+    opt.zero_grad(set_to_none=True)
+    with torch.no_grad():
+        if key == 'J':
+            r[mask] = a[o]
+        z = scores()
+        r[mask] = (a if key == 'P' else b)[o]
+    j = scores()
+    torch.nn.functional.cross_entropy(z+(j-j.detach()), target).backward()
+    opt.step()
+    schedule.step()
 
 
 def run(seed, model, b, repeat=False, continuous=False):
@@ -28,7 +56,7 @@ def run(seed, model, b, repeat=False, continuous=False):
     if repeat:
         arms = {k: arms[k] for k in ('C', 'S', 'grad', 'rand')}
     else:
-        arms['B'] = ('A', None)
+        arms.update({key: ('A', None) for key in ('B', 'P', 'J', 'D', *LATE)})
     states = {key: deepcopy(init) for key in ('N', 'Z', *arms)}
     history = {k: [] for k in states}
     last = {k: b['fork'][0].astype(float) for k in states}
@@ -37,9 +65,20 @@ def run(seed, model, b, repeat=False, continuous=False):
     for t, eta in enumerate(ETA):
         x, y = draw(stream)
         now = {}
+        if not repeat:
+            for key, steps in LATE.items():
+                if t == T-steps:
+                    states[key] = deepcopy(states['Z'])
+                    force(states[key], last[key])
         for key, st in states.items():
+            if key in LATE and t < T-LATE[key]:
+                now[key] = updates['A']
+                continue
             assert st[1].param_groups[0]['lr'] == eta
-            zoo.update(st, x, y['N' if key == 'N' else 'Z'])
+            if key in ('P', 'J', 'D'):
+                cross_update(key, st, o, last['Z'], last[key], x, y['Z'])
+            else:
+                zoo.update(st, x, y['N' if key == 'N' else 'Z'])
             w = vector(st).numpy().astype(float)
             if key == 'Z':
                 z = w
@@ -70,7 +109,7 @@ def run(seed, model, b, repeat=False, continuous=False):
                 w = w.astype(np.float32).astype(float)
                 if key == 'B':
                     mismatch = max(mismatch, abs(np.linalg.norm(w-last[key])/np.linalg.norm(dz)-1))
-                if t == 0 and key != 'B':
+                if (t == 0 and key != 'B') or key == 'D':
                     np.testing.assert_array_equal(w, updates[edit].astype(np.float32))
                 if edit == 'A':
                     np.testing.assert_array_equal(w[o], now['N'][o])
@@ -105,9 +144,11 @@ def audit(model, result):
         else:
             mask = np.setdiff1d(np.arange(432), free)
         np.testing.assert_array_equal(actual[key][:, mask], anchor[:, mask].astype(np.float32))
-    if 'B' in actual:
+    for key in ('B', 'P', 'J', 'D', *LATE):
+        if key not in actual:
+            continue
         o = model['M_O']
-        np.testing.assert_array_equal(actual['B'][:, o], actual['N'][:, o])
+        np.testing.assert_array_equal(actual[key][:, o], actual['N'][:, o])
 
 
 def store(seed):

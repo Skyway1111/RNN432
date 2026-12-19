@@ -10,7 +10,8 @@ meter() {
     /usr/bin/time -ao "$log" -f "%U %S %e %M %x $*" "$@"
 }
 if [[ $1 == build ]]; then
-    meter g++ -std=c++20 -Wall -Wextra -O3 -march=native -ffp-contract=off -fPIC -shared -o "$HERE/.cache/intervals.so" "$HERE/intervals.cpp"
+    lib=${2:-intervals}
+    meter g++ -std=c++20 -Wall -Wextra -O3 -march=native -ffp-contract=off -fPIC -shared -o "$HERE/.cache/$lib.so" "$HERE/$lib.cpp"
 else
     program="$1"
     shift

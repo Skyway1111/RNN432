@@ -15,3 +15,10 @@ pid=$!
 "$SCIENCE" "$R/boundary.py" reference 1
 wait "$pid"
 "$SCIENCE" "$R/boundary.py" score
+"$SCIENCE" "$R/probe.py" lock
+sha256sum "$RUN_OUT/rays.npz"
+"$SCIENCE" "$R/probe.py" observe 0 &
+pid=$!
+"$SCIENCE" "$R/probe.py" observe 1
+wait "$pid"
+"$SCIENCE" "$R/probe.py" score

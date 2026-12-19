@@ -192,6 +192,15 @@ def safety(path, arms):
                 print('Tripped during pulse', name, (fail & (when <= release)).sum(), 'after release',
                       (when > release).sum(), 'on restored updates', (when[when > release]-release).astype(int).tolist())
                 print('Completed without a stop', name, seeds[~fail].tolist())
+        if 'LM' in trainers:
+            counts = []
+            for name in ('LM', 'LA'):
+                guard = failure[:, list(trainers).index(name), 0]
+                counts.append(np.where((guard > 0) & (guard <= 4096), guard-2049, 2048))
+            delay = counts[0]-counts[1]
+            print('Exploratory restricted time contrast, completed pulse updates through 4096.')
+            print('LM minus LA paired mean and limits', fmt(interval(delay)),
+                  'median', np.median(delay), 'positive', (delay > 0).sum(), '/', len(delay))
         audit = raw['audits']
         print('Target audits every 64th batch starting with first, rows per teacher',
               audit.shape[0]*audit.shape[1]*p.BATCH, '. Same designs generated even after a fork stops.')
@@ -225,7 +234,7 @@ def diagnostics(g, extra):
                 print(t, field, a+'-'+b, len(valid), 'available', fmt(interval(valid)), 'positive', (valid>0).sum())
     print('\nSigned recession slope on shared held-out inputs. Negative means fixed-model empirical CE')
     print('has no lower bound when scaling its readout and using the conditional mean A teacher.')
-    print('t arm n negative min median max')
+    print('t arm n negative min median max median_true_CE median_zScale')
     for t, arms in [(512, ['N', 'M', 'A']), (1024, ['N', 'M', 'A']), (1536, ['N', 'M', 'A']),
                     (2048, ['N', 'M', 'A']), (2176, ['N', 'LM', 'LA']), (2560, ['N', 'LM', 'LA']),
                     (3072, ['N', 'LM', 'LA'])]:
@@ -233,13 +242,16 @@ def diagnostics(g, extra):
             v = g[a, t]['margSlope']
             valid = v[np.isfinite(v)]
             if len(valid):
-                print(t, a, len(valid), (valid < 0).sum(), fmt(np.quantile(valid, [0, .5, 1])))
+                print(t, a, len(valid), (valid < 0).sum(), fmt([*np.quantile(valid, [0, .5, 1]),
+                      np.nanmedian(g[a, t]['CE']), np.nanmedian(g[a, t]['zScale'])]))
     print('\nNatural CE gain and interaction work, exploratory. T=A+B. W_B=mean B dot change in logits.')
-    print('t0 t1 gain CI W_B CI W_B/gain (ratio of means)')
+    print('t0 t1 gain CI W_B CI W_B/gain (ratio of means) CI')
     for t0, t1 in [(0, 512), (512, 1024), (1024, 2048), (2048, 4096), (4096, 6144)]:
         ce = g['N', t0]['CE']-g['N', t1]['CE']
         w = g['N', t1]['intWork']-g['N', t0]['intWork']
-        print(t0, t1, fmt([*interval(ce), *interval(w), w.mean()/ce.mean()]))
+        draws = resamples(len(w)) @ np.stack((w, ce), axis=1)
+        ratio = draws[:, 0]/draws[:, 1]
+        print(t0, t1, fmt([*interval(ce), *interval(w), w.mean()/ce.mean(), *np.quantile(ratio, [.025,.975])]))
 
 
 def common_gradients():

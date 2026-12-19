@@ -32,5 +32,25 @@ case "${1:-audit}" in
     pack) timed pack score pack "$2"; timed extra_pack score extra "$3" ;;
     score) timed score score study; timed gradient gradient ;;
     audit) timed audit audit; timed report report ;;
+    full)
+        core=40
+        supplement=24
+        mirrors=28
+        bash "$0" check
+        bash "$0" smoke
+        bash "$0" mirror_check
+        for ((i=0; i<core; i+=8)); do
+            chunk train "$((785000+i))" 8
+        done
+        bash "$0" replay
+        for ((i=0; i<supplement; i+=8)); do
+            chunk extra "$((785000+i))" "$((supplement-i<8 ? supplement-i : 8))"
+        done
+        bash "$0" mirror 785000 "$mirrors"
+        bash "$0" pack "$core" "$supplement"
+        bash "$0" mirror_pack "$mirrors"
+        bash "$0" score
+        bash "$0" audit
+        ;;
     *) echo "Unknown stage" >&2; exit 2 ;;
 esac

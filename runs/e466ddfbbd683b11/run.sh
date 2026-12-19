@@ -21,6 +21,7 @@ case "${1:-audit}" in
     study_python score 0 1 verify
     study_python paired check
     study_python paired replay
+    study_python rival replay
     study_python verify
     study_python report
     study_python acute
@@ -28,6 +29,7 @@ case "${1:-audit}" in
     study_python paired_report
     study_python stock report
     study_python choice_check report
+    study_python rival report
     ;;
   recount)
     study_python score 0 1 verify
@@ -62,6 +64,9 @@ case "${1:-audit}" in
     study_python stock merge
     study_python choice_check pilot
     study_python choice_check run
+    study_python rival 0 1
+    study_python rival 1 128
+    study_python rival merge
     study_python verify
     study_python report
     study_python acute
@@ -69,6 +74,7 @@ case "${1:-audit}" in
     study_python paired_report
     study_python stock report
     study_python choice_check report
+    study_python rival report
     ;;
   *) echo "usage: bash $D/run.sh {summary|audit|recount|full}" >&2; exit 2;;
 esac

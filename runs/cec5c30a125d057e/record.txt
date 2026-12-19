@@ -1,0 +1,80 @@
+FEEDBACK REBOUND   ·   MIXED
+After 8192 ordinary updates, hide one upper comparison for 1024 steps. Accuracy fell 5.42 percentage
+points at release, rose above the reference by 1.69 [1.13,2.27] after 2048 ordinary steps (107/160 wins)
+and by 1.98 [1.36,2.62] after 16384. Relative to untreated training the first three positions gained
+3.19 points more than the last three at +2048. Onsets 4096 and 8192 produced the same mean gain
+within uncertainty. Onset 16384 was still down 1.17 at +2048, then up 0.99 at +4096.
+
+A threshold rule with no donor and no ranks in the added gradient (P) gained 1.85 at +2048. A signed
+active-state mean (H) gained 1.63 with the same row and remaining step lengths as U. Length alone
+gave −0.01. These results do not require teaching a particular earlier winner. The constant rule K
+lost 4.12 but moved more, so K alone cannot establish that threshold dependence is necessary.
+
+Two mechanisms are distinguishable. At release |a_j| rose, the outgoing recurrent column shrank and
+other readout columns grew. The incoming R row shifted in opposite directions by input sign. Transplanting
+all recurrent weights to untreated learners gained 2.13 for negative-input detectors and lost 5.08 for
+positive ones at +2048. Neither the 31 incident entries nor their 225-entry complement alone reliably
+helped negative detectors. Their interaction was +3.30 [1.95,4.78] points, exploratory. Splices caused
+large immediate damage. This tests compatibility during relearning, not a unique additive decomposition.
+
+The remaining gain depended on the lowered Adam second moment in the edited state. Resetting v without
+touching W or m cost 0.76, scaling total v alone cost 0.84 and resetting momentum cost 0.04. The v effect
+was larger on positive detectors. On fresh recovery data the inherited v mattered more in the first
+1024 than the last 1024 steps. Matching untreated step lengths throughout recovery still left a 1.63
+point advantage. A single reset produced a 20.6-fold first-step outlier. All leave-one-out costs for v
+were 0.73–0.77. The pre-update m/denominator ratio can be much more extreme than actual movement.
+
+P1–7 passed 38/42 pointwise and 33/42 in a simultaneous sensitivity analysis. Washout, a larger effect than
+4096, and strict majority retention after replacing either both moments or the edited row were unresolved.
+P8–10 passed 5/5, 4/4, 4/4 pointwise in separate tests. The onset forecast beat an intercept, yet its
+improvement over sign alone was unresolved. No new interventions after opening except the incident block.
+Effects are finite-horizon and paired by start. All bounds, including missed forecasts, follow.
+
+Feedback rebound #2034, attempt cec5c30a125d057e. Parent output-credit #2032 be218b1.
+Base 8afaf97. Plan #2041. Lock #2055 corrected to b84d213 in #2056. See plan.txt and lock.txt.
+CPU M16,10 second argmax. ARC initialization, no bias, ReLU, 432 FP32 parameters. Batch 1024 iid Gaussian.
+AdamW (.9,.999), epsilon 1e−8, decay .001, lr_t=.01 min(t/16384,1) max(.01,.01^(2t/1048576)), t from zero.
+160 unselected starts. Paired native stream, init 2442000+i. PCG64 float32 draws (steps,10,1024)
+from 2444000+i until t=4096, then at every t=4096,8192,16384 reset to [2446000+i,t], and
+at t+1024 to [2448000+i,t] for every live arm. Onset chosen unit j minimizes mean square
+(T−rectified prefix max) over ten uses, T=−R_j h/a_j. Choose using 2048 rows [2450000+i,t].
+FP64 assessment 4096 independent Gaussian rows per start [2452000+i,t]. Earliest ties for predictions.
+r is time since release, so r=−960 is 64 steps into exposure. Bootstrap 20000 paired draws of
+starts PCG64 2459000. Pointwise 95% percentile bands, strict both ends. Secondary panel 2459001,
+stock subsample 2459002. By-sign contrasts use the initial sign only. No terminal-training test.
+
+Intervene only on final application of one R row. Let M,S be prefix maximum and second, at p,q,
+v last, h previous state. H,C,L outcomes mean v>=M, S<=v<M, v<S. N true CE. U adds the batch mean of
+(open_j h (O_pj−O_last,j) (1[v>=M]−sf(M)/sf(S)) 1[v>=S]) to the gradient before Adam for 1024 steps.
+H as an arm adds active mean h at donor sign and norm, R the opposite, I live sign(a_j), L no edit.
+These four match U step length after Adam separately on j row and rest. G only matches global length.
+A as H, only raw gradient matched. H, L and R arm names are distinct from last-input strata.
+P and K need no treatment donor or ranks for the extra term. Add sign(a_j)(mean old O_j−last O_j)
+times mean h weighted by z(1−z)^9/2, z=sf(T) for P, or constant 1/30 for K. See lock.txt for derivation.
+All paired continuations after release ordinary. Release variants name recipient then component exchanged
+with opposite donor. R entire recurrence. context excludes j row and column. out entire O. mom both moments.
+v is squared-gradient history, m first moment. vGlobal matches total v with a scalar. tilt matches scales
+of j and other input weights with a function-preserving gauge and transports both moments.
+Clocks never reset. Splicing weights can cause immediate damage. Optimizer-only resets preserve the predictor.
+P8 lock 52235b6 before indices 40..159. Prior features from be218b1 release.npz onset and 2048
+Gaussian rows PCG64 2440800+i. Prior responses score-release r0 and panel-release r2048. Freeze
+ridge 0.25 n, unpenalized intercept. Test forecasts on 120 fresh starts [2450000+i,8192] for probes
+and 2459003 for resampling. Weight features include onset probes and pulse, no optimizer. Pressure
+is E[phi(T)h]^T diag(1/(sqrt(v)+epsilon)) E[removed gradient]/a_j at the final step, ignoring
+cross-step feedback. Selection and pressure probes share samples, test decisions do not.
+P9 lock abb376e. First 96 cuts only, redraw ordinary batches [2454000+i,8192] after release.
+Swap inherited Adam v for the first 1024, last 1024 or all 2048 steps. A switch adds or removes only
+.999^1024 times the initial difference, up to FP32 rounding. Independent scores on 8192 Gaussian rows
+[2455000+i,8192], resample 2459004. Counts are new continuations of existing starts.
+Eight separate Torch CPU FP32 replays begin with the same full 8192 states and fresh computation on
+the original noise. The 32768-row check uses [2457000+i,8192] on fixed original and stock weights.
+P10 lock 76d5c82. Last 64 cuts only. Same treatment up to release as main, then a distinct suffix.
+After Adam, force a recipient's step to the donor's realized length by multiplying its own update,
+without copying the direction or optimizer state. The ordinary U and N contrasts remain unmodified.
+All 160 primary starts retained. Cases with zero active prefix direction fall back to j, counted below.
+One first-step gradient discrepancy above 2e−5 resolved by matching one derivative at a ReLU near zero.
+No FP32 paths were changed. See verification block and meter.tsv. X86-64 AVX-512 with libmvec, no GPU.
+Pilot assay state-index error and an import from wrong cwd were fixed before held data. A whitespace
+gate stopped the first lock commit, corrected in #2056. Exit 143 interrupted the first 32-start job after
+24 before output, also stopping its meter. The same keys were run again with per-start checkpointing.
+Interrupted charge is 680 CPU s, conservatively twice the wall interval (last log 653.59 process seconds).

@@ -1,0 +1,161 @@
+Clock persistence · 83e32cceac08c347
+
+Reproduction from the RNN432 root with the protocol SCIENCE interpreter
+
+  bash runs/83e32cceac08c347/run.sh audit
+  bash runs/83e32cceac08c347/run.sh audit full
+  bash runs/83e32cceac08c347/run.sh regenerate
+
+Audit is CPU only. It re-fits the archived timing model, checks the two
+sealed forecast file hashes, recomputes all primary bounds, reconstructs
+one full block from weights and replays the terminal decision fingerprints
+in independent C++. Full adds the NumPy fingerprints, an independent panel,
+all input-rotation forecasts, independent input-rotation scores on both
+the original and a fresh panel, timings, the archived plane check and the
+exploratory post-swap accuracy check.
+Regenerate is a new GPU acquisition in a clean checkout. It needs an
+assigned GPU and RNN432_DB. It uses the locked development coefficients,
+checks packed outputs bit for bit and fails on a busy GPU or exhausted
+budget. Exact training replay is machine specific. No private cache is
+needed by either audit. The CPU audit uses NumPy, SciPy and g++.
+
+Design
+
+The initial registration, dose design and executable freeze are plan.txt,
+design0.txt and lock.txt. primary.py fixes the 82 marginal decisions. A
+negative limit on negative loss or S means a strict upper bound. An
+equivalence test requires both ends of its interval inside the open band.
+Tests are pointwise, conditional on common panels and development choices.
+The independent unit is one paired initialization and its paired streams.
+The main 384 starts include every run, every peak and both successful and
+unsuccessful learners. D uses two continuations from the same early state.
+The supplementary tests use nested, prospectively reserved subsets of A.
+They are not independent replicates of the primary treatment.
+
+All times in the study are optimizer updates. Each model receives 1,024
+length-10 examples per update. The objective is cross-entropy on the index
+of the second-largest input. train.py uses FP32 fused AdamW and explicit
+BPTT, with the original geometric rate decay already active during warmup.
+We compare independent FP64 gradients, rates, moments and unchanged native
+training on development data. The model has one 16-vector input column, a
+16x16 recurrence and a 10x16 head, in that order, flattened row major. No
+biases. Argmax uses the first tie. Full precision inference on the saved
+FP32 weights. The optimizer and schedule both continue across every transfer.
+
+A order    N0 E0 E1 E2 E3 W0..3 P0..3 R0..3 G0..3 O0 O1 I0 I1
+B order    same through G3
+0,1 low and 2,3 high within each quartet. O and I use E0 and E2.
+N hard throughout. E full group. W .70 hard plus .30 group. P joint
+permutation of the temporal and output codes. R, O and I place only one
+set of E weights in N at 1024 with all N moments. G orthogonalizes the
+three centered E recurrent contrasts around N with a common singular
+value, a regular tetrahedron. Each transfer shares the destination start,
+optimizer and continuation with the corresponding controls. P matches the
+code overlaps, G matches edit lengths. Neither equates gradients through
+the hidden state.
+
+For a profile p, J = ((p1-p4)_low - (p1-p4)_high)/2, averaging the
+available shifts. Real Fourier powers on ten positions count conjugates,
+drop DC and normalize their sum to one. For the error profile use average
+cosine of the chosen minus correct slot on mistakes. J of the six-way
+leader losses uses centered cosine over all 28 pairs. No frequency enters
+the hidden perturbation or the natural input edit. Adjacent pooled
+cosines, Fourier powers and angles in the first two singular directions
+are three different statistics. A coherent plane has resultant >.8,
+energy >.6 and s2/s1>.15 on the centered first eight rows. Noncoherent
+models are counted and retained.
+
+Timing forecast
+
+ref.npz contains the 4096, 8192 and 65536 profiles of 1,280 independent
+untreated runs at fce6711d8ae50737b990a5bf77c227b765db204b and the separate
+development teacher baseline. Q at these calibration endpoints is a clean
+smooth proxy. The held Q target uses actual changed winners. Let M8 be the
+spectrum of the standardized h8 mean response to the largest of the first
+eight inputs, embedded in ten slots with two zeros. Let Q8 be the smooth
+operator spectrum at 8192. For late Q use the archive mean plus .668038
+times the per-frequency deviation of M8 and .651744 times that of Q8,
+truncate negatives and renormalize. The same archive ridge predicts late
+hidden, readout and maximum-response spectra. The 2048 calibration rows
+require no Gaussian target labels to compute M8 or the smooth operator.
+risk.npz separately learns late mistake and pair profiles on 64 development
+starts. It can use early observed errors. The primary display names M8+Q8
+'winner'. 'mean' is the untouched archive mean. 'teacher' is the
+development arm mean. 'exchange' and 'native' use the richer multi model
+on the next start or the same start's untreated learner.
+
+Given clean gates, L = centered O D10 R D9 R diag(sd8). A symmetric
+Gaussian perturbation of size e gives the signed response of winners
+Q = E[(onehot(c+) - onehot(c-)) eta^T]. Gaussian integration by parts
+motivates 2e E[(diag p - p p^T)L]/tau with a clean softmax p at temperature
+tau for the hard boundary. In a two-candidate affine region the exact
+Gaussian formula is 2 phi(gap/(e norm(g))) g/norm(g), for slope difference
+g, with opposite rows. The actual recurrence can switch gates and invite
+a third candidate. Local answers use clean logits, gates and the actual
+suffix. Blind scores use only a calibration operator and the new direction.
+Given c+ != c-, sign knows the unordered pair. Destination uses argmax and
+argmin over all ten, both requires two hits, wrong counts individual wrong
+destinations. All use split credit on tied predictions. F1 counts an exact
+new answer as a true positive. A wrong replacement is also a false alarm
+and a miss. Clipping restores nonnegativity only.
+
+Supplementary tests
+
+mistakes.py (starts 1880096..1880383) uses 4096 new sequences. Given one
+right and one wrong arm and both chosen slots in the old eight, the larger
+predicted Q cosine similarity is assigned the mistake. Only those two
+slots are known. Separately, given an error and the ranked input, predict
+its exact destination among nine. Compare rank, size and context features,
+earlier logits, geometry and their union. Fit on 16 sampled errors per
+development arm per start. The four softmax objectives converged.
+
+natural.py (1880192..1880383) uses +/- .1 independent Gaussian noise plus
+sqrt(.99) times the original first eight inputs. The unseen final two are
+identical between arms. For changed decisions with the same true target,
+J concerns cosine spacing of the two answers. Sign and exact scores use
+the change of predicted probabilities or scores. For an ideal rank rule
+the old second survives with probability Phi(s)^2. The old maximum wins
+with 2 Phi(m)(1-Phi(m)). The two suffix slots share the residual.
+For roles9, divide each unseen Gaussian by the old second and maximum
+into three intervals. Use the conditional mean of each interval as a
+node and weight by its probability. Average the clean softmax at all nine
+pairs. grid9 instead uses 0 and +/- sqrt(3) with weights 2/3 and 1/6.
+zeroP uses two fixed zeros. earlyGrid uses the 8192 model's own states
+and four +/-1 endings. The response is scored only where decisions differ.
+Some methods require the actual prefixes, none uses the realized suffix.
+
+swap.py (1880312..1880383) is a second intervention at 8192 within the
+E0/E2 pair. Exchange only R weights or only output weights. Keep receiver
+input, other weights, all moments and update count. Compare to the intact
+pair on a third native continuation. All signed statistics are indexed by
+the receiver, so following the donor reverses their sign. The slope uses
+the intact predicted contrast through the origin. Agreement compares
+each crossed model to its intact receiver vs its intact donor. restart.py
+checks the unexpected accuracy gain on 65536 new Gaussian sequences with
+independent scalar C++ inference. Near means at or below the median of
+the smaller adjacent gap to the true runner-up. Rank errors are shares
+of all rows. The independent leader test uses 128 new draws per old pair.
+The same 72 trained starts are used here, without a new intervention.
+
+Files
+
+trajectory.npz  cut (512/1024), mid (1088/1280/2048/4096/8192), late
+                (16384/32768/65536) and repeat B (65536). spec and ang
+                order S, runner-up, maximum, O, ridge-whitened S. task
+                order accuracy, old target with new maximum, both old,
+                chose max, extra ties, number of variably active gates.
+                code has regular/permuted sets of four b rows then c.
+start.npz       All 1024 intact and A 8192 weights.
+weights.npz     All 65536 A and B weights. Axis 0 is seed minus 1880000.
+predictors.npz  Early lag spectra, angles, pair geometry and behavior.
+behavior.npz    Per-model noise counts and leader measurements. See
+                causal.py and leaders.py for column names and order.
+evidence.npz    D, movement, plane and time statistics, B causal spectra
+                and per-start SHA256 of 46x8192x3 uint8 choices in A,B
+                order, columns clean, plus, minus.
+errors.npz      Conditional error counts and losses.
+natural.npz     Counts and lag histograms for the input rotation.
+crossforecast.npz and swapped.npz contain the locked 8192 forecasts,
+                forked weights and sample input rows. The ordinary run
+                commits 65536 weights, not all optimization states.
+result.txt      Interpretation, failures, costs, raw checks and manifests.

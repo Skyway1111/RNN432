@@ -1,0 +1,118 @@
+
+VERIFICATION
+Release optimizer audit (160, 8, 5, 4, 4) replayed from release, first nine starts
+order-statistic integral max error 1.5612511283791264e-17 perfect-tracking mean 0.03333333333333332
+untied N,U,P,K age 4096 cases 160 max abs g,w,m,v [8.57567482e-04 4.30368587e-06 8.57567598e-05 5.89259394e-07] median [4.77191160e-07 8.93338099e-08 4.83438914e-08 1.91533351e-08] max relative matched steps row,rest,global [6.57251415e-05 2.22044605e-16 9.66271661e-06]
+cases with |dg| > 2e-5 [22]
+independent actual step trace replay 4096 0 NUHP all 1024 updates
+independent actual step trace replay 4096 1 NUHP all 1024 updates
+untied N,U,P,K age 8192 cases 160 max abs g,w,m,v [2.92940637e-06 3.28531620e-07 2.93685695e-07 1.89604700e-06] median [6.07450702e-07 1.06777338e-07 6.02158298e-08 4.96440097e-08] max relative matched steps row,rest,global [3.02470004e-05 2.22044605e-16 6.54842969e-06]
+cases with |dg| > 2e-5 []
+independent actual step trace replay 8192 0 NUHRLGAIPK all 1024 updates
+independent actual step trace replay 8192 1 NUHRLGAIPK all 1024 updates
+untied N,U,P,K age 16384 cases 160 max abs g,w,m,v [9.15401343e-06 6.54531576e-07 9.39056936e-07 1.78996883e-06] median [1.75956012e-06 2.54331487e-07 1.80831840e-07 2.11916261e-07] max relative matched steps row,rest,global [1.29109164e-05 2.22044605e-16 4.08472692e-06]
+cases with |dg| > 2e-5 []
+independent actual step trace replay 16384 0 NUHP all 1024 updates
+independent actual step trace replay 16384 1 NUHP all 1024 updates
+gate check 4096 22 step,row,unit zero based 6 456 13 FMA -7.745939e-07 FP64 2.292377440094029e-07
+changed gates 1 derivative-only replay max errors g,w,m,v [3.89772753e-07 8.77705635e-08 4.04673914e-08 2.65491586e-08]
+byte-exact replay 0 4096 all 34 weights, doses and cuts
+byte-exact replay 0 8192 all 168 weights, doses and cuts
+byte-exact replay 0 16384 all 34 weights, doses and cuts
+
+DEVELOPMENT ONLY. 18 exploratory starts, separate from 160 registered. Seeds in pilot.py and probe.py.
+Doses in N,U,H,R,L,G,A,I order. N is reference. Deltas split at initial sign.
+mean doses [[0.00000000e+00 2.21059003e-03 1.26305757e-02 2.21059003e-03
+  1.26305757e-02 0.00000000e+00 0.00000000e+00]
+ [6.56053932e-01 2.51747816e-03 1.27515879e-02 2.51747816e-03
+  1.27515879e-02 0.00000000e+00 0.00000000e+00]
+ [6.56053932e-01 2.51747802e-03 1.27515876e-02 2.50724039e-03
+  1.28105238e-02 0.00000000e+00 0.00000000e+00]
+ [6.56053932e-01 2.51747820e-03 1.27515880e-02 2.52103953e-03
+  1.34195771e-02 0.00000000e+00 0.00000000e+00]
+ [0.00000000e+00 2.51747815e-03 1.27515881e-02 2.26888954e-03
+  1.28245522e-02 0.00000000e+00 0.00000000e+00]
+ [0.00000000e+00 2.24787430e-03 1.28275772e-02 2.24305462e-03
+  1.27937799e-02 0.00000000e+00 0.00000000e+00]
+ [6.56053932e-01 2.57174844e-03 1.28428735e-02 2.57174844e-03
+  1.28428735e-02 2.33289931e-03 2.38888889e+00]
+ [6.56053932e-01 2.51747796e-03 1.27515877e-02 2.51799122e-03
+  1.28417121e-02 0.00000000e+00 0.00000000e+00]] max step errors [4.28079164e-05 1.19911757e-07 5.01356661e-05 1.28460338e-07
+ 3.69866870e-05 1.01820227e-05 1.48564382e-07 6.08911980e-05
+ 1.19911757e-07]
+positive 11 negative 7
+release +2048, all pos neg as deltas
+N [0. 0.] [0. 0.] [0. 0.]
+U [-0.0644  0.0225] [-0.0905  0.0217] [-0.0234  0.0238]
+H [-0.059   0.0164] [-0.0849  0.0212] [-0.0182  0.0089]
+R [-0.0087 -0.0032] [-0.0064  0.0014] [-0.0123 -0.0104]
+L [-0.0023  0.0016] [-0.0011  0.0016] [-0.0042  0.0017]
+G [0.0008 0.0008] [0.003  0.0011] [-0.0027  0.0003]
+A [-0.0593  0.0159] [-0.0807  0.0136] [-0.0256  0.0194]
+I [-0.0613  0.0188] [-0.0844  0.0246] [-0.0249  0.0097]
+Umom [-0.0644  0.0124] [-0.0905  0.008 ] [-0.0234  0.0193]
+Nmom [0.     0.0013] [0.    0.002] [0.     0.0001]
+Uv [-0.0644  0.0127] [-0.0905  0.0084] [-0.0234  0.0194]
+Nv [0.     0.0013] [0.     0.0017] [0.     0.0007]
+Um [-0.0644  0.023 ] [-0.0905  0.0212] [-0.0234  0.0259]
+Nm [ 0.     -0.0001] [0.     0.0009] [ 0.     -0.0018]
+Urow [-0.3322  0.0126] [-0.325   0.0196] [-0.3436  0.0016]
+Nrow [-0.2899 -0.0776] [-0.2688 -0.0822] [-0.3231 -0.0703]
+Ua [-0.1866  0.0152] [-0.2253  0.0112] [-0.1257  0.0215]
+Na [-0.1285  0.0023] [-0.1607  0.0042] [-0.0779 -0.0008]
+Uout [-0.2361  0.0213] [-0.2308  0.022 ] [-0.2445  0.0204]
+Nout [-0.2724  0.0026] [-0.2762  0.0061] [-0.2665 -0.003 ]
+Uelse [-0.2241  0.0214] [-0.2289  0.0231] [-0.2165  0.0188]
+Nelse [-0.249   0.0027] [-0.2759  0.0057] [-0.2066 -0.0021]
+Ucol [-0.3087 -0.0065] [-0.3615 -0.0216] [-0.2257  0.0173]
+Ncol [-0.2519 -0.0003] [-2.962e-01 -2.000e-04] [-0.1823 -0.0005]
+Ublock [-0.342   0.0079] [-0.3491  0.0164] [-0.3309 -0.0053]
+Nblock [-0.2916 -0.0383] [-0.2998 -0.0539] [-0.2787 -0.0137]
+Uinputs [-0.2517 -0.0051] [-0.3101 -0.0233] [-0.1598  0.0235]
+Ninputs [-0.2598  0.0029] [-0.3461  0.0057] [-0.1243 -0.0015]
+UR [-0.3456 -0.0086] [-0.392   0.0007] [-0.2726 -0.0234]
+NR [-0.3247 -0.0101] [-0.3481 -0.034 ] [-0.2879  0.0276]
+Unorm [-0.0704  0.0208] [-0.0914  0.0203] [-0.0374  0.0216]
+Nnorm [-0.0034  0.0005] [-0.0012  0.0005] [-0.0067  0.0003]
+Ugain [-0.0644  0.0219] [-0.0905  0.0219] [-0.0234  0.0218]
+Ngain [0.     0.0018] [0.     0.0017] [0.    0.002]
+Uscale [-0.0644  0.021 ] [-0.0905  0.0202] [-0.0234  0.0221]
+Nscale [0.     0.0001] [0. 0.] [0.     0.0003]
+Utilt [-0.0644  0.0223] [-0.0905  0.0205] [-0.0234  0.025 ]
+Ntilt [ 0.     -0.0005] [ 0.     -0.0007] [ 0.     -0.0002]
+pilot v, positive 11 cost 118.42767664499999
+N 1.388 [0. 0. 0.] [0. 0. 0.] [0. 0. 0.]
+U 1.0 [-0.0384  0.0011  0.0225] [-0.0545 -0.0029  0.0217] [-0.0132  0.0075  0.0238]
+v 1.388 [-0.0447 -0.0096  0.0127] [-0.064  -0.0198  0.0084] [-0.0145  0.0063  0.0194]
+vR 1.36 [-0.0443 -0.0067  0.017 ] [-0.0633 -0.0159  0.0141] [-0.0144  0.0078  0.0216]
+vRow 1.054 [-0.0407 -0.0028  0.022 ] [-0.0593 -0.009   0.0219] [-0.0114  0.0068  0.0222]
+vCol 0.991 [-0.0381  0.0016  0.0207] [-0.0547 -0.0026  0.0204] [-0.0122  0.0082  0.0211]
+vRest 1.326 [-0.0401 -0.0031  0.019 ] [-0.0574 -0.0088  0.0179] [-0.013   0.0059  0.0207]
+vNotR 1.044 [-0.0404 -0.0028  0.0185] [-0.0578 -0.008   0.0162] [-0.013   0.0053  0.0221]
+vA 1.0 [-0.0384  0.0005  0.0213] [-0.0546 -0.0045  0.0208] [-0.0128  0.0083  0.022 ]
+vO 1.044 [-0.0395 -0.0025  0.0175] [-0.0567 -0.0079  0.0162] [-0.0123  0.0059  0.0195]
+vGlobal 1.388 [-0.0447 -0.012   0.0135] [-0.0642 -0.0229  0.0083] [-0.0142  0.0051  0.0217]
+vLayer 1.388 [-0.0444 -0.0082  0.0144] [-0.063  -0.0183  0.0093] [-0.0151  0.0078  0.0224]
+
+Independent scoring checks
+Torch independent role selection and panel 4096 models 1120 maximum absolute discrepancy 3.183231456205249e-12
+Torch independent role selection and panel 8192 models 1920 maximum absolute discrepancy 1.1368683772161603e-13
+Torch independent role selection and panel 16384 models 1120 maximum absolute discrepancy 6.394884621840902e-14
+independent panel 8d604b7321ce944ae120595104004f53772b7ef06089b3e6c1425db3637aa66b
+
+Pinned models
+acquired 4096 235feab479b60af9630a075a535eb0c658fd00b91527309495db3e0fdabf7453
+acquired 8192 a16133f64e73b06264d8f2eeb895da7b2c1c3cc9b72ec8ad707242d64664dfc7
+acquired 16384 131b823ad65eb0f0203aeb405076f584877f2aa23781ba4d126df4ef01cdbee7
+stock e426343a4942d8a87462b4ac4ff2431b4f93486f6650538c31883bba3c63d0c4
+window digest ff4194b7eb76bc0e748cb0079a2bcc11b4c3c80d11e431fb66beb69b1a434afd
+assessed 4096 (160, 35, 44) 29.85
+assessed 8192 (160, 169, 44) 154.89
+assessed 16384 (160, 35, 44) 181.63
+primary panel 1ecc24bdd72f43a3bdd3d04f5a126212f69e050856810ca21a87fd0452db0672
+speed 8.198357665234468e-05 c9147978088f8215d9e06bf46d0b724a92af1cb4f5d3817cd1d0b3442203d334
+Independent first-step checks and derivative-only replay reproduced byte-for-byte.
+After opening, added 31-entry recurrent transfer with unchanged suffix and original panel.
+No retraining or selection for the post-hoc per-position and reset sensitivity tables.
+Meter through both final reports: 5784.49 measured CPU s + 680 s interruption bound = 6464.49 charged CPU s.
+3023.84 summed measured process wall s + <=340 interrupted. Peak measured RSS 815480 KiB. No GPU.

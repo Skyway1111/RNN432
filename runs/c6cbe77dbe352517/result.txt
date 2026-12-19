@@ -1,0 +1,1166 @@
+gate-rhythm | mixed | c6cbe77dbe352517 | slot 3
+Ordinary 432-parameter recurrent networks, second-largest position
+
+Several directions in the hidden state carry usable information about how long ago a leading value appeared.
+The effect of changing one of those directions depends on what arrives next. The evidence for a unique
+oscillator is weak. We supplied the Fourier coordinates, and several simpler controls predicted more answers.
+
+Main study, 80 fresh networks at update 16384
+30 of 31 pointwise criteria passed. P2 missed. Scores below target the network's own choices, including mistakes.
+
+* After input seven, shift the stored positions of the two largest values. Compare the answer with the same
+  network's actual answer after moving each of the first seven inputs one slot, with wraparound, in either
+  direction. The three remaining inputs are identical and unavailable to the edit. Of 1,897,194 changed
+  answers, the leading recurrent eigenpair recovered 9.25%, the best single input plane 20.41%, and all
+  three input planes 35.40% [33.97,36.83]. P2 required a lower bound above 35%. Tracking both prefix ranks
+  recovered 62.34% [61.12,63.52], versus 25.10% for the equal-dose sham and 9.01% for the reverse.
+  The two-rank edit beat the input edit on 80/80 starts. Simply moving the old answer won on 64/80 starts
+  against the two-rank edit and recovered 68.46% overall.
+* The suffix selects which rank matters. With one new record, moving just the maximum signal recovered
+  41.77% vs 14.43% for the runner-up. With three lows, the rates were 12.17% vs 44.69%. This interaction
+  was positive on all 80 starts and rose from -0.114 at step 1024 to +0.599 at 16384. At equal displacement
+  on paired continuations it was +0.462 [0.430,0.493]. With opposite turns before revealing the suffix,
+  both distinct predicted answers occurred 10.99% of the time vs 0.24% reverse and 1.52% sham. Including
+  collisions inflates that rate to 19.89%.
+* An exploratory event swap localized part of this effect to a single recurrent update. Start with a real
+  prefix shift and three lows that yield the correct moved runner-up. Substitute only the activation
+  difference caused by the shift under a record at input ten, matching its norm to the low case. The
+  answer changed specifically to the moved maximum in 36.01% vs 14.66% sham, 34.10% after clipping.
+* Among 541,754 changed wrong answers, the two-rank edit recovered 50.08% vs 36.34% for moving the old
+  answer, winning on 78/80 starts. An additional label audit separates two cases. When the original answer
+  was correct, moving it always produces the shifted label. The rank edit instead recovered 115,858 of 254,448
+  new mistakes (45.53% [44.61,46.43]) vs 26.88% sham, 16.18% reverse and 32.80% for the input edit.
+  When both answers were wrong, moving the old answer won 68.52% to 54.10%.
+  For example, in model 1860000 on row 10, the original choice 6 was right. The new label was 0, and both
+  the actual shifted input and the hidden edit gave 3. In row 96, a donor changed the answer from 6 to 3
+  while the label remained 6. Transferring only angles reproduced 3, but swapping only radii gave 6.
+* Quarter-turns changed answers at the predicted spacings. Signed response J was .1950 vs .0003 sham,
+  .2057 on existing errors. Among errors where the previous prediction and target are both in the first
+  seven slots, the favored sign fixed 37.95% vs 12.22% opposite. Choosing this sign requires the label.
+  Blind quarter-turns cut overall accuracy from 74.12% to 44.56%.
+* The same transformation calibrated at step seven transferred to step nine. Where actual permutations
+  of the most recent seven inputs and the first seven gave different answers, the edit matched the recent
+  one 38.65% vs 7.89%, including 28.82% vs 8.44% when the recent permutation elicited an error. Literally
+  moving the old answer in the recent window did better, 68.63% on disagreements and 31.27% on errors.
+
+What limits the interpretation
+* With extra calibration on pairs of genuine shifted states, a fitted rotation recovered 66.09% of changed
+  answers vs 18.66% using just its strongest plane. Even shortened to that plane's displacement, it recovered
+  27.33%. Full linear displacement recovered 67.38% and 56.10% of mistakes vs 20.31% and 20.55% at rank two.
+  A single nonlinear generator producing multiple readable signals remains possible.
+* With the true answer fixed, redraw only the five lower prefix values. Transferring just six angles
+  reproduced 36.22% of changed donor mistakes vs 17.97% reverse, 34.56% in random coordinates and 52.26%
+  following the full donor displacement at equal length. Precision across all predicted changes was 23.75%.
+  The edit can introduce an error absent from both real runs. See examples for both outcomes.
+* On additional panels, matching each shift's radius and displacement reduced the two-rank advantage over
+  the input edit to 7.21 points on changes and -0.12 points on changed mistakes. Scrambling position order
+  while preserving both roles cost 0.30 points on fixed-label donor mistakes, 0.91 when matching each role's
+  displacement too. Moving toward each entire donor role at the same dose gained 5.76 points. Predicting
+  the original second logit always changed the answer and recovered 51.00% of donor mistakes, with F1 .224.
+* Through a real low eighth input, cosine alignment with the predicted advance was .557 for the maximum
+  and .640 for second. Exchanging the starting states within the same ordered leader slots gave .465 and
+  .278. Moving the eighth input to the front elicited new answers. Holding the angles still reproduced 40.96%
+  of changed mistakes vs 11.41% reverse. Skipping the update recovered 74.50%.
+* ReLU states are nonnegative. 70.89% of two-role shifts produced a negative component. Clipping changed
+  recall from 62.34% to 62.33%. Neither clipping nor matching the radius proves the edited state is reachable.
+
+Follow-up, 32 additional ordinary networks
+All nine additional pointwise criteria passed. This study uses the true prefix leader positions.
+* Turning each angle 10% toward its ideal position raised accuracy from 73.92% to 76.44% (+2.52 points
+  [2.19,2.84]). It fixed 21.49% of mistakes and spoiled 4.17% of correct answers. It helped low continuations
+  by 9.59 points and harmed record continuations by 3.27. Complete alignment reduced accuracy to 66.71%.
+* Permuting the positions consistently gave 76.43%. Turning toward each whole role gave 77.26%. Just
+  masking five impossible prefix answers gave 77.36% without spoiling any correct answers. Phase coherence
+  guessed which continuation succeeded only 44.57% of the time vs 63.05% always choosing the low one.
+* On independent Torch inputs this new cohort also reproduced the original two-role shift result, with 61.54%
+  recall and 50.15% on mistakes. These edits test immediate use, leaving origin and persistence open.
+* Strongest next test. Search among reachable prefixes with the same two leaders. Match displacements,
+  radii and residual coordinates as closely as feasible while varying the signed phase change. Freeze each
+  prediction before sampling continuations, report overlap, and compare newly induced wrong answers against
+  equally close changes orthogonal to the predicted direction.
+
+Reproduction and evidence
+Base c8bb1245de3e66b5f2aaf48f46268c9c7f614be0. Commands from repository root
+  bash runs/c6cbe77dbe352517/replay.sh quick    # independent FP64 repeat with saved weights
+  bash runs/c6cbe77dbe352517/replay.sh          # primary, verification and supplementary controls
+  bash runs/c6cbe77dbe352517/replay.sh train    # regenerate and compare every stored checkpoint
+  bash runs/c6cbe77dbe352517/replay.sh archive  # development models
+  bash runs/c6cbe77dbe352517/replay.sh pilot    # exploratory archive scripts
+Use the protocol SCIENCE interpreter. CPU, CUDA hidden, OMP 2, OpenBLAS 1. Torch intra/inter-op 1.
+Python 3.12.16, numpy 2.5.5, scipy 1.18.1, torch 2.11.0+cu128. No GPU computation.
+
+Design
+All earlier work and archive s0..4/example are development. Ledger #1096 and follow-up notes on gate-rhythm give the predictions and changes.
+Fresh ordinary d16 n10 biasless ReLU, 432 parameters, ARC FP32 zoo CPU training B=1024 on iid standard normals x.
+Target y is position of the second largest. No teacher, head, clock or optimizer changes during training.
+AdamW beta .9/.999 epsilon 1e-8 decay .001 peak .01 times min(1,t/16384)*max(.01,.01**(2*t/2**20)), zero-based t.
+Torch initialization 1860000+i, streams 1861000+i. All 80 through 16384 updates plus i=0..7 to 65536.
+ordinary.npz stores Wi, R, O row-major per seed at 1024,4096,16384[,65536].
+All edit evaluation FP64. Calibration x from PCG64 1871000 N=32768. Two common iid PCG64 1870000+j panels, j=0,1, N=8192 each.
+Independent conditional high and low suffixes PCG64 1872100+j, donor residuals 1872120+j, shams 1874000+2i+j, Haar 1873000+i.
+Main intervals bootstrap whole starts with both panels and arms kept together, PCG64 1878000. Pointwise percentile bounds conditional on panels.
+Rates pool counts over starts and both signs, argmax ties first. No simultaneous significance or deployment claim. Primary age 16384.
+
+Intervention
+K=7. Center hidden h7 at its calibration mean. Divide by calibration SD and whiten its correlation with 1e-6 ridge, giving q.
+F has six orthonormal real Fourier columns, cos then sin for harmonics 1,2,3 on slots j=0..6.
+U = polar(E[q x_prefix^T] F). V = polar([E(q F_a^T), E(q F_b^T)]) after normalizing each of the two blocks to unit Frobenius norm.
+a, b are prefix maximum and runner-up slots. F_j is the jth row written as a column. Polar means closest matrix with orthonormal columns.
+A, B are the two six-column blocks of V. This orthogonality is constructed. Which answers each block can move is measured.
+Each intervention rotates q in the chosen frame, leaving the orthogonal complement as is. Undo whitening and replay the untouched suffix.
+Rotations preserve the whitened radius. Euclidean norm, individual marginals and state reachability can change.
+P1 through P4 need only the hidden state at the cut after calibration. P5 uses a donor state. P6 also uses the true prefix ranks.
+Opposite turns have the same displacement norm. Shams keep the even displacement and replace the odd part with an equal-length
+isotropic vector orthogonal to the frame and q, giving equal length, midpoint and radius. Clipped variants ReLU the new state before replay.
+
+P1 Signed spacing. For old prediction c<7 turn U pair k by + and - pi/2. J_kl is half the mean difference (plus minus reverse)
+in sin(2 pi l (new-c)/7), with contribution zero for new>=7. Spacing histogram counts signed offsets mod 7, mass shortfall from suffix.
+Favored/opposed fix uses the sign of this sine for y among c,y<7 and c wrong. Native entropy in nats. Head uses existing readout rows.
+Readback uses cross-covariance with the first seven final logits. Gaussian and half use propagated gate probabilities or .5 in lag templates.
+P2 Move j to j+d mod 7, d=+1,-1. Predict native c* after this real input permutation by rotating U pair k through 2 pi k d / 7.
+P3 Same test on V, turning A and B together, in isolation, or separately. H means one later record above the prefix max, all others below
+that max, so correct destination is from a. L means three late values below b so b wins. Quadratic uses x and x^2 in place of rank indicators.
+Raw rotates the largest-modulus nonreal R pair by -d arg(lambda) on centered h7. OraclePair uses the best raw pair in each panel/sign,
+giving it test information. Short k shrinks U to single-plane dose. Long k enlarges a single-plane move to U dose. These can alter radius.
+Recall is exact c* among c*!=c. Precision is the same joint count divided by all intervention changes. F1 uses their harmonic mean.
+Error conditions recall on c* wrong, both_wrong further requires c wrong under its own label. Novel conditions error on c*!=permutation(c).
+Same is preservation when c*=c. Copy permutes c, truth knows the new correct label. H and L use actual iid test suffixes in map rows.
+For map and give, H and L condition on changed answers. Suffix scores all examples whose true target is among the last three.
+Separately, split applies A +d, B -d to ONE state and tries both H,L continuations sampled conditionally, prefixes equally weighted.
+Require both exact moved slots. Distinct omits predicted collisions only for that endpoint. Correct further requires native success in both.
+P4 Fixed h7 map throughout, including calibration mean and whitening, now applied to h8,h9,h10. Rotate positions using [1,3,5,2,0,6,4]
+and inverse in both blocks. Lag moves the seven most recent inputs, absolute the first seven. Compare exact native predictions when
+the two runs disagree. Err restricts to wrong lag-run answers. LagCopy and absCopy use c within the overlap of the two index windows.
+Lag table columns are recall exact lag abs lagErr absErr lagCopy absCopy. For h7 only recall and exact apply.
+P5 Retain prefix top two values, slots and all suffix inputs. Independently redraw five lower prefix values from their conditional law below b.
+Both recipient and donor have the same label and standard normal marginals. Replace all six polar angles in V by donor angles at recipient radii.
+Keep zero phases unchanged. Compare reverse, magnitudes only, projected delta, residual, Haar rotations of the same 12-D space, and donor
+displacement at matched length in fullDose, allowing extrapolation. The shorter control caps at the donor. HaarDose matches the total chord and radius.
+Give rows use c* = actual donor answer. Here novel coincides with error. Dose2 is squared length relative to full donor displacement.
+The unmodified real input run is always the ground truth. Artificial turns do not prove a dedicated oscillator or explain why training chose it.
+
+Secondary
+Paired fit sees unlabelled calibration states after genuine shifts, extra information. Fit Q in SO(16) on both signs with reverse Q transpose.
+Rank planes by contribution to calibration squared-error gain over identity. Linear k is least-squares prediction of the state displacement
+with rank <=k via truncated SVD after whitening regressors. Compare shortened steps at equal length, full powers, nearest seventh-root
+angles (periodic) and an arbitrary seven-cycle. State Q score is 1 minus squared state error over squared actual change. Higher is better.
+Event experiment uses independent PCG64 1875200 N=4096, sham 1875300+i. H differs from L only at one event, a fresh value above the
+prefix maximum in place of a low one. Source is a real shifted prefix or the fixed two-role turn, both d. Its activation increment over
+the original at that event is added to the baseline with the other event value. Replay all later gates normally. Same uses a second draw
+on the original side. Unit matches original increment norm in the h7 whitened metric. Sham matches that norm and the chord from original.
+This is an artificial replacement. For each direction compare moving specifically to the other branch's intended answer on source-correct cases.
+Wrong is match to the other branch's wrong source answer given different source answers. Event indices one-based. Secondary tests are diagnostic.
+Independent verification uses native Torch nn.RNN, Cholesky whitening, Gram inverse square root and complex rotations on calibration and panel 0.
+It repeats on a separate Torch 1876001 panel and calibration, also 8192 and 32768 respectively.
+
+Further diagnostics on the 80 models, chosen after P1–P5
+Robustness uses PCG64 1871001 calibration and two new panels 1870200/1, conditional suffixes 1872150/1, donor 1872160/1,
+coordinate controls 1875500+i with four draws each. Match chord length and total radius on each role sphere by following the
+appropriate great circle. Matched U, V and quadratic use the smallest of the three distances per case. Matched A vs B uses
+the smaller of their two, conditional on both H and L decisions changing on the real shift of the same prefix.
+Frozen propagates the known full donor increment through the original three ReLU gate patterns, frozenDose rescales it to
+the angular edit length, runner always names the original second logit. PerRole follows the donor direction in each role at
+the angular edit length. RoleHaar applies the same six-coordinate orthogonal map to each role. Perm permutes the seven slot
+names consistently within both. Match versions preserve the requested total chord and radius per role.
+Advance uses PCG64 1870400/1, calibration 1871101 and scramble 1876200+i. Keep the eighth input below both old leaders.
+Use the h7 normalization at h8. A delay step advances angle by minus 2 pi k/7 because the same age moves one position left.
+Pool cos(observed change minus expected change) over the three frequencies. Other exchanges h7 between inputs with the same
+ordered leader positions. Move the eighth input to the front for the actual native run. In the original run hold the h7 angles
+in h8. Reverse turns the opposite way. Full replaces h8 by h7 exactly, equivalent to replacing the moved input by zero.
+
+P6. Registered follow-up on 32 separate fresh starts, run after the previous results
+Use i=80..111 in the same recipe (repair.npz). PCG64 1871100 calibration, panels 1870300+j, H/L suffixes 1872210+j, unused
+donor 1872220+j. Position scramble and mixed signs use SeedSequence(1875800+i, spawn_key=(j,)). Frame RNG 1875900+i.
+No input permutation. Use the true prefix maximum and runner-up POSITIONS, never the suffix, to turn each angle in A,B
+10% toward the corresponding ideal F_a,F_b along the shortest arc. Away negates all turns, mix flips independent signs,
+direction takes the direct arc toward the six-dimensional goal per role at matched length and radius. Mask simply rules out
+all five impossible prefix answers in the original readout. These edits supply rank information from outside the network.
+Guess tests raw phase coherence on the unedited network. When exactly one branch is correct, predict it has higher coherence
+with its own ideal phase. AlwaysLow always predicts L. Aexact, Bexact test the phase-only preferred slot on wrong prefix
+choices under H,L, with other reporting the simpler guess of the other leader. Independent replication uses Torch 1876020.
+The same 32 starts also replicate the original main measures on that new Torch panel at age 16384.
+
+Verification and corrections
+* Ledger references #1096 and #1116 registered the main predictions. #1128 froze primary code. #1139 and #1145
+  described additional diagnostics before the main outcomes. #1208 and #1221 described post hoc checks on new
+  panels. #1216 and #1218 registered the follow-up and froze it before its starts. #1254 and #1256 cover the label audit.
+* No model or primary panel exclusions. All 344 checkpoint shapes, stream seeds, finite weights and per-start
+  hashes checked. No native ties at update 16384 on the main panels. The unchanged control never predicts a
+  switch, so its change precision is undefined (nan). Archive outcomes are development only. At 1048576 updates
+  the 10% repair harmed the five archive models on average, dropping accuracy from 91.51% to 86.32%.
+* An archive smoke check used Torch 1876000 before verification. Retired that seed, moved development to 1879740,
+  and used untouched 1876001 for the independent panel (#1143). The primary data were separate throughout.
+* The per-arm both_wrong test was corrected before the main study. The separate frozen heading shift/twoWrong
+  tests both predictions against the shifted label (23.38% of changes). Testing each against its own label
+  gives 15.14%. The final label audit independently re-sorts both inputs, verifies every denominator and splits
+  the existing registered wrong-answer counts. All registered endpoints are unchanged.
+* The frozen report is authoritative for rounding. P5 fullDose .52264 and split reverse .00238 corrected two
+  last-digit transcription errors in the first ledger summary. The selected examples are first eligible rows
+  of model 1860000 on main panel 0, with zero-based slots. Event numbers are one-based.
+* Hidden-unit permutations, positive rescaling with reciprocal outgoing weights and common logit shifts all
+  preserved decisions for 26 archive cases x 7 frames x 3 actions. The largest coordinate discrepancy was
+  5.61e-12. Standardization cancels the diagonal scaling, so whitening and polar frames transform by permutation.
+  The full one-step role action is basis-independent when its permutation is transformed with the frame.
+  Selecting individual two-dimensional planes or transferring their angles can depend on the chosen basis.
+* Seed 1860037 repeated all three main checkpoints byte for byte. The independent Torch calculation matched
+  20 numerator/denominator pairs per main model within 4.55e-13 and 18 follow-up counts per model exactly.
+  Full score replay used a clean copy of the base code and data, run sources and the stored FP32 trajectories.
+  The added label audit ran separately on its regenerated scores. The train command separately supports
+  regenerating the checkpoints. Only the small training fixture was trained twice.
+* Clean replay matched all 80 per-model score archives byte for byte. All 714 report lines and all 14
+  additional label audit lines matched exactly. SHA256 of the last 728 lines, including the final newline
+  fd3569717c3f3ee86f269def79531050c26da711b16939815ebf30319bd971e5
+  From the repository root the default command prints these lines beginning at “fresh panels”.
+
+Measured costs from GNU time
+3804.01 CPU s, peak per process 875444 KiB RSS. Includes fixtures, development, training, scoring and verification.
+Job user_s system_s wall_s maxRSS_KiB exit
+preflight 1.61 0.29 1.92 804760 0
+inspect 0.99 0.23 1.24 680636 0
+smoke 0.10 0.02 0.12 44060 0
+pilot 1.59 0.16 1.77 59536 0
+ranks 3.60 0.39 4.01 76612 0
+pairs 1.90 0.32 2.24 87624 0
+cycle 0.05 0.01 0.07 29112 0
+lag_dev 4.12 0.58 4.72 83736 0
+fixture 7.00 0.25 7.30 803676 0
+assay_smoke 0.19 0.03 0.23 69384 0
+archive0 5.35 0.48 5.88 114372 0
+archive_rest 18.98 1.65 20.72 115440 0
+dev_report 0.60 0.31 0.93 875444 0
+mechanical 1.09 0.20 1.30 72372 0
+train0 237.24 0.27 238.75 803428 0
+verify_dev 0.95 0.30 1.28 773948 0
+capacity_dev 3.08 0.32 3.42 137780 0
+verify_dev2 0.97 0.27 1.26 772448 0
+train3 440.37 0.35 443.10 804232 0
+event_dev 1.55 0.16 1.72 182464 0
+train8 476.11 0.43 479.05 803760 0
+train32 436.01 0.30 438.86 803892 0
+train56 446.48 0.36 449.30 803868 0
+pack 0.96 0.21 1.20 663564 0
+audit_pack 0.05 0.00 0.06 32376 0
+examples_dev 0.21 0.04 0.26 90296 0
+score 241.79 14.81 257.79 116088 0
+decisive 2.91 0.23 3.15 114968 0
+report 0.89 0.68 1.58 785448 0
+verify 19.82 5.60 25.61 774552 0
+illustrations 0.20 0.04 0.25 90112 0
+capacity 38.32 3.23 41.73 169988 0
+event 13.86 2.14 16.07 220116 0
+robust_dev 2.70 0.26 2.98 107716 0
+robustness 41.50 2.52 44.25 142996 0
+repair_dev 3.12 0.23 3.37 94652 0
+repair_preflight 2.29 0.22 2.55 115936 0
+extra80 358.38 0.45 360.82 814612 0
+advance_dev 0.70 0.14 0.86 98972 0
+repair_check_dev 1.42 0.37 1.82 722312 0
+advance 8.68 1.67 10.42 132348 0
+extra96 393.38 0.45 396.52 823904 0
+repack 0.14 0.03 0.18 60264 0
+reaudit 0.04 0.01 0.05 32604 0
+repair_score 10.19 0.88 11.13 136876 0
+replay_quick 24.94 6.70 31.80 769924 0
+label_audit 2.12 0.57 2.71 101528 0
+replay_labels 2.84 0.82 3.71 101696 0
+clean_replay 460.44 32.21 495.27 785744 0
+
+Source hashes and preflight output
+0248eca5be9572aa83082d63cb43cb31f47f880f86e558245a3cea69924f7b63  runs/c6cbe77dbe352517/train.py
+6e4bc58288e0a53f0594554e837fc0af9c64545a851df33b56d94a03889eedd0  runs/c6cbe77dbe352517/phase.py
+8a0ab2abac09e01618800630413dacb5850f3ed61af2c131385cfb9cb468ee0b  runs/c6cbe77dbe352517/features.py
+e0e9f31403a00836b4873bc012c0762a914f764d31db21e6e71d5fc89d896501  runs/c6cbe77dbe352517/assay.py
+3ff625f830baef03c1351b76cd9b8788a2b8787625fec0ec302c2b37687fc041  runs/c6cbe77dbe352517/check.py
+09099cf6110f4ba7ac0bae6de8263f98fdc3e7b374c83a507d3b33edf7518673  runs/c6cbe77dbe352517/report.py
+198ad4baed367077e321dbb654064dcebac77b52e00a40f133484de0750f8cbb  runs/c6cbe77dbe352517/verify.py
+d73a32de266d9ed2edd52ead77d4a13dd1a013db1d856ff5456ad0e80bdc0513  runs/c6cbe77dbe352517/capacity.py
+ce6854dbf07cd9b47c532ec9660b11c8c8910894b5aa5a9b1df14a0054c98e5f  runs/c6cbe77dbe352517/event.py
+e195d14d37eb9969f1c987053db51ca3dc7503b9786c97238ca3d3463348059b  runs/c6cbe77dbe352517/robust.py
+f324df5c7b8a8631e09d3152c3d6ab04349b24616252c60d3ee607c81128bd47  runs/c6cbe77dbe352517/repair.py
+2b97977fcb5f215106fa67e6a7397b5cd603c401e1e09273a7fff9818759c824  runs/c6cbe77dbe352517/repair_check.py
+33c58c8f1ea4217892e9841436ce0a9807c225299207566987b2bb73ce5cbe93  runs/c6cbe77dbe352517/advance.py
+4c63f5b99b5cf5f4028ee30da654d0a13e9b2538e5f847e50a9f386e9c877807  runs/c6cbe77dbe352517/examples.py
+95b46b7a9a573295927dd364a8f84cd2206a7065f81377dbf841617ec7870a05  runs/c6cbe77dbe352517/labels.py
+c69c65fafac41b26083c7e495b3b5ab7a512731617e020c7ebec0440ced0d8cc  runs/c6cbe77dbe352517/replay.sh
+fixture 1879010 1879011 2048 32b4e6d94fee68eb8750ea5e0a38cf466f465d093d5f9f2befa8a4d769914019 threads 2 cpu 2.589
+fixture 1879010 1879011 2048 32b4e6d94fee68eb8750ea5e0a38cf466f465d093d5f9f2befa8a4d769914019 threads 2 cpu 2.99
+2.11.0+cu128 2.5.5 fixture deterministic
+26 archive models, 7 frames, 3 transforms, exact argmax preserved; max |gauge residual| 5.6059601405422654e-12
+sham, opposite and Haar doses, radii, closed-cycle identities and left/right mode audit pass
+threads 1
+packed 80 8 sha 6fc31c5a898c44e03117656920302b3342c6d2f9aaa444942f4ba228ee271bd6
+80/80 bytes, fixture restrictions, streams and shapes pass; 248 ordinary checkpoints.
+32/32 new starts. All hashes and seeds verified. repair.npz 36b85d17dd449a0241fb608e4e87996ae1422e4f06b4848a1a153dd19a53472b
+0f7d9642470a00cf7532405105afd178d5c547d58fe940c5b63faca412341360  runs/c6cbe77dbe352517/.cache/counts.sha
+collected fresh37 3 cpu 2.975
+
+Archive development only, s0 through s4
+step N J interaction native/accuracy J/input/wrong map/input/recall map/rank/recall map/copy/recall map/rank/error map/copy/error split/roles/distinct lag/9/rank/lag lag/9/rank/abs donor/change give/phase/error give/haar/error
+1024 5 0.20720[0.19456,0.22123] -0.13934[-0.18307,-0.10239] 0.25911[0.24579,0.26942] 0.20738[0.19291,0.22379] 0.72263[0.67667,0.75866] 0.66915[0.63564,0.69983] 0.56016[0.54784,0.57009] 0.69393[0.65846,0.72436] 0.60351[0.58422,0.61997] 0.00114[0.00078,0.00154] 0.52555[0.50332,0.54977] 0.05466[0.04913,0.05967] 0.27123[0.23846,0.30427] 0.39749[0.39191,0.40251] 0.41878[0.39851,0.43397]
+4096 5 0.22389[0.20735,0.23636] 0.07307[0.04191,0.10981] 0.46874[0.43420,0.50768] 0.22756[0.21372,0.23759] 0.40962[0.38984,0.43362] 0.47311[0.43899,0.51713] 0.55468[0.53672,0.57610] 0.44323[0.41488,0.47864] 0.45630[0.41531,0.49853] 0.00892[0.00611,0.01332] 0.25914[0.22285,0.29117] 0.07678[0.06783,0.08291] 0.37444[0.34773,0.40083] 0.33740[0.31742,0.35691] 0.32355[0.31135,0.33695]
+16384 5 0.19144[0.18104,0.20346] 0.62846[0.56315,0.72032] 0.74663[0.73816,0.75620] 0.19376[0.18249,0.20596] 0.30044[0.27732,0.32482] 0.58736[0.56206,0.62059] 0.66533[0.65463,0.68027] 0.46823[0.45939,0.47697] 0.33737[0.32076,0.35224] 0.09750[0.06552,0.13700] 0.34410[0.27661,0.39338] 0.07763[0.06342,0.09339] 0.21444[0.20479,0.22209] 0.36157[0.34062,0.37974] 0.34997[0.33808,0.36140]
+65536 5 0.18218[0.15612,0.19959] 0.77221[0.63991,0.94706] 0.83250[0.80573,0.86456] 0.18619[0.15939,0.20214] 0.27232[0.22610,0.31796] 0.58873[0.53682,0.64594] 0.76352[0.72250,0.81066] 0.44321[0.41886,0.46683] 0.33447[0.29737,0.37125] 0.12882[0.08906,0.19146] 0.33865[0.31946,0.35825] 0.06860[0.06176,0.07442] 0.14148[0.11642,0.16714] 0.34708[0.33317,0.36300] 0.34615[0.33445,0.35880]
+1048576 5 0.17510[0.14871,0.19896] 0.82736[0.70189,0.97899] 0.91201[0.88905,0.93497] 0.17367[0.14433,0.19510] 0.23931[0.21188,0.26181] 0.54490[0.44968,0.62341] 0.86526[0.82846,0.90209] 0.40228[0.34429,0.43449] 0.30208[0.28329,0.31255] 0.11923[0.07254,0.18694] 0.29327[0.25017,0.32795] 0.07639[0.06139,0.09213] 0.07974[0.06102,0.09845] 0.32605[0.29619,0.35686] 0.31429[0.28462,0.34288]
+baseline iid masked paired-H paired-L. Treatments iid clipped paired-H paired-L corrected damage
+16384 base             [0.7497 0.7843 0.5603 0.7188] [0.763 0.747 0.723 0.769 0.748]
+16384 phase0.025       [0.7618 0.7604 0.5505 0.7549 0.0839 0.0117] [0.774 0.756 0.735 0.775 0.77 ]
+16384 phase0.05        [0.769  0.7668 0.5426 0.7824 0.1478 0.0234] [0.778 0.761 0.744 0.781 0.781]
+16384 phase0.1         [0.7743 0.7718 0.529  0.8236 0.2351 0.0452] [0.775 0.767 0.752 0.794 0.783]
+16384 phase0.2         [0.7652 0.764  0.504  0.8647 0.3222 0.0865] [0.754 0.759 0.753 0.801 0.758]
+16384 phase0.3         [0.7505 0.7497 0.4826 0.8864 0.365  0.1204] [0.73  0.746 0.74  0.8   0.737]
+16384 phase0.5         [0.7204 0.7212 0.4496 0.9011 0.4085 0.1749] [0.684 0.716 0.713 0.785 0.704]
+16384 phase0.75        [0.6915 0.6961 0.4173 0.8987 0.428  0.22  ] [0.649 0.684 0.688 0.767 0.67 ]
+16384 phase1           [0.6692 0.6755 0.3983 0.8747 0.4282 0.2499] [0.631 0.659 0.665 0.744 0.648]
+1048576 base             [0.9151 0.9292 0.8634 0.8861] [0.911 0.886 0.951 0.935 0.892]
+1048576 phase0.025       [0.9106 0.9128 0.8451 0.9074 0.2011 0.0239] [0.915 0.885 0.918 0.94  0.895]
+1048576 phase0.05        [0.8948 0.8994 0.8281 0.9062 0.2685 0.0475] [0.9   0.872 0.873 0.942 0.886]
+1048576 phase0.1         [0.8632 0.8752 0.7987 0.8944 0.3239 0.0872] [0.874 0.843 0.802 0.94  0.857]
+1048576 phase0.2         [0.8152 0.8323 0.749  0.8735 0.375  0.1443] [0.828 0.797 0.709 0.931 0.811]
+1048576 phase0.3         [0.7766 0.7978 0.7063 0.8569 0.3839 0.1872] [0.791 0.755 0.648 0.915 0.775]
+1048576 phase0.5         [0.7237 0.7489 0.6437 0.8347 0.4002 0.2466] [0.738 0.697 0.58  0.882 0.722]
+1048576 phase0.75        [0.6823 0.7091 0.5906 0.8109 0.4168 0.2932] [0.701 0.652 0.532 0.847 0.68 ]
+1048576 phase1           [0.6548 0.6851 0.5549 0.7785 0.4179 0.3234] [0.682 0.625 0.49  0.821 0.657]
+
+Training output, initialization stream steps SHA256 of FP32 checkpoint bytes threads CPU s
+trained 1860000 1861000 65536 e24af920eb893b2bc911192b10d18b4583860c70ceb3bf5e300ce5df12cca21a threads 2 cpu 76.144
+trained 1860001 1861001 65536 0aee14aea6c4517bd9fff3928f4a39df84f245a34614ebdb1d9601710646c35c threads 2 cpu 80.003
+trained 1860002 1861002 65536 0a46d6c1fca2bc0a74ee86d12d19df5d4ee0b47b20a717e1fabcbeb5284616b8 threads 2 cpu 79.876
+trained 1860003 1861003 65536 e5cecc0c61d0ca5843072a31bbf5ff0d66654583f89f79af6b288ac97f42ea8b threads 2 cpu 76.836
+trained 1860004 1861004 65536 0c0078542ede0e43db65b0f0d340add152dd5f962fe7e640bbc26bec11a3bb9d threads 2 cpu 82.164
+trained 1860005 1861005 65536 050a51a1cfa4ebe1c3477db4fec16c13f389d9071b8a730032360a11188d43d2 threads 2 cpu 92.514
+trained 1860006 1861006 65536 9edec888c325b61d7f73f4f72094d291c8336429e6eb2404d892da2fb0746a91 threads 2 cpu 93.366
+trained 1860007 1861007 65536 f7d1435b179c4d35d4739d10c24b66cfac7db491176bfa15056f9a1ccbba4fc7 threads 2 cpu 94.285
+trained 1860008 1861008 16384 6a92a206676ba5b1dd3337dfb9c5eea257018d07eb65ece2c3879520ace074ea threads 2 cpu 24.137
+trained 1860009 1861009 16384 f169714f7de7c9d467470d19f2561615d9a098d7923e8c0afabe3111be804cab threads 2 cpu 20.634
+trained 1860010 1861010 16384 56da57ef66e6d9c7a529aa14611594c98337f69e33e9caff35ea716a83c4b2f2 threads 2 cpu 20.924
+trained 1860011 1861011 16384 631fb22a50d0f3e55a36cbaad16eeff826a520003fe60cce95733872011ca93e threads 2 cpu 19.357
+trained 1860012 1861012 16384 2c1d4851a4692f71ef74c68e60e45baf82b54d4d14c586183e81cbff7db43965 threads 2 cpu 18.431
+trained 1860013 1861013 16384 bd03baa4fdd2b1d1ada0520fbec7e01b696155538eec4a0888f8796cc2cf9a3c threads 2 cpu 20.577
+trained 1860014 1861014 16384 910c9423602e17638f12f630cda4040ec79badc362c0dd4f306740f24f626ad8 threads 2 cpu 19.995
+trained 1860015 1861015 16384 e00e43ee40e8af56690a2b649fbabf4bfead80ac46fbf4ccd7299b677516448a threads 2 cpu 19.694
+trained 1860016 1861016 16384 7a62168d52a7cf5c35895bc206fc539e459934101c2d6efdae18a5e0a28b9371 threads 2 cpu 19.548
+trained 1860017 1861017 16384 9024b818f6baa5732af271acba21dfebf8f723188817f247f2b56d191ca6128f threads 2 cpu 19.195
+trained 1860018 1861018 16384 2bb050c43a977f2d31a7db4a4807407f1e614ef7bebb0b06bca140bb9d41f77d threads 2 cpu 20.094
+trained 1860019 1861019 16384 7f48de876c4e56796274c3c8af0432c209d1a91c5714e43d3ed30fe1c654d6b7 threads 2 cpu 20.428
+trained 1860020 1861020 16384 370aa8187421f972dc68e3d1643f71442ecf8a66ab7eca72c6071e8fe6ade115 threads 2 cpu 20.617
+trained 1860021 1861021 16384 d8c0b871bf2973df4f571dd7db56e7838e937fe834d3b4395bd4e8b5c8fd0833 threads 2 cpu 21.271
+trained 1860022 1861022 16384 0f8cd3d627ad62970509b309c4e82c662b4e20d3a29ef75b17c46fed821a02c8 threads 2 cpu 20.524
+trained 1860023 1861023 16384 f1cede4ab6d1779deeacb93b78a418ba936c9362da64d4bcd02511f2354408bf threads 2 cpu 19.142
+trained 1860024 1861024 16384 fe8c40d40d00b0f95681d797143fd878c1b78056c69080d5a83c0ec9971ad429 threads 2 cpu 18.694
+trained 1860025 1861025 16384 6706a02981aabe06196b9adb29ded90aa2eecf5ea1fa5fa923fc2304fb44eb1c threads 2 cpu 19.91
+trained 1860026 1861026 16384 1a9787e1da930c1c709cc573b3ff4bc4bdbc3845f0d43d03b2bbde933fa81e95 threads 2 cpu 18.611
+trained 1860027 1861027 16384 b0dbe3ca593d2b589aca27ab24dbac8f5d6845e6a61c0608830b2bf2789f0953 threads 2 cpu 18.725
+trained 1860028 1861028 16384 e0dd2cd271173bc648753ea7332e60751045735d9bc15870f164bd7f63008659 threads 2 cpu 18.435
+trained 1860029 1861029 16384 927c3db1f0f7972baf0316b47eb0f21da66d4c62819f8e4076c4decfdc96115b threads 2 cpu 18.021
+trained 1860030 1861030 16384 d169ff7abd8164cbc1355997324bf7e7010e6c4e7671e890c7ad701f92562600 threads 2 cpu 18.216
+trained 1860031 1861031 16384 e5fc4f1071bf4ee6840297cbf02d7ff093b5bb497d3acb28b53873273552822f threads 2 cpu 19.267
+trained 1860032 1861032 16384 08a4cdefe0bb5eea404ec7b7487c6a902e40fcd37e11760a969f7acd0f12ae01 threads 2 cpu 18.363
+trained 1860033 1861033 16384 fa3c2e3069c3c326de37877a4e842501802cfd04c12b4eaf455ad49dcc88f9bf threads 2 cpu 17.988
+trained 1860034 1861034 16384 73c32f1ef2ac614a33189091ab0340018fd8e0ffe62363455d3b73679a1cd8b0 threads 2 cpu 18.361
+trained 1860035 1861035 16384 680b4e687a89d08de038003e01ac70a36908de0b7171596c78bdc35091d321a3 threads 2 cpu 18.578
+trained 1860036 1861036 16384 0a1b71213ad648cfc75356d8903d1a56ac5a165456d7c10d5f0a5cc62c1b42cc threads 2 cpu 18.208
+trained 1860037 1861037 16384 fc5c0ced932834f30be6e9ef0fb44d9c2baa872436f3f9020b0b42e00db25fc6 threads 2 cpu 18.806
+trained 1860038 1861038 16384 6a050c6f6de210d964350d65d69a510c7c6df64a487ad739297a37219921d8d1 threads 2 cpu 18.045
+trained 1860039 1861039 16384 e39bc011143d376c6696f6131aadef7eea7568f16219f02c7b89de0710db2f0f threads 2 cpu 18.058
+trained 1860040 1861040 16384 21f750f76533f01ab5dd4a219bfb42177791e64a7dd753596d6d801664e11211 threads 2 cpu 18.125
+trained 1860041 1861041 16384 474380b767dd69ad0cba6b9256e55afa31ce4e46ebbd40083513d9ecb52679f7 threads 2 cpu 17.944
+trained 1860042 1861042 16384 f2d642301d797ce26b5d364e36cb9751f904f05633b0f2b00feeb6f0eeaa343d threads 2 cpu 17.951
+trained 1860043 1861043 16384 c2abdbfd612e999334547282abd0cb10eb0f62b46a7e539f278433fb450fb443 threads 2 cpu 18.329
+trained 1860044 1861044 16384 f67cba3d840ed697baf53a5ddf3ca3e842ea15f9018364424a9718cbd9289840 threads 2 cpu 19.178
+trained 1860045 1861045 16384 8cd9dcb091b6b7bf96da713764c21a710505a1b0b4526d8965d78675dfc21d09 threads 2 cpu 18.256
+trained 1860046 1861046 16384 dcc9104df4986ba1d1e022c6f2edcba61f7bf4ceab93e840bbcc8b89d7353882 threads 2 cpu 17.875
+trained 1860047 1861047 16384 370ea4b6da7c00fcea8970844f68acdfa6a341eeab8028266f616ad1fb59d6d1 threads 2 cpu 17.83
+trained 1860048 1861048 16384 9361fdb72d8aa79285dea18b0384bd3c1e2c55b1f0f0d9b0e0ac3130ca7447bf threads 2 cpu 17.836
+trained 1860049 1861049 16384 2f66934ddee6e0f8c84419457d3ac95769e7aa3d519877cb9bcaa2443beb0b8e threads 2 cpu 18.144
+trained 1860050 1861050 16384 c10c4c9c9ea28ee78de7de791ba5a6deff55839bc7ca0a3abbe14e87c5c9a780 threads 2 cpu 17.972
+trained 1860051 1861051 16384 3a5b91fd421a74943b9c6adacea69e1586836223e5bd0c13c3976142dffb2dc8 threads 2 cpu 17.897
+trained 1860052 1861052 16384 c0ed22774108bce4c4feb3d103070a6268714930810ad41f57910a7ef38d6d36 threads 2 cpu 17.747
+trained 1860053 1861053 16384 80c833d067d13e2550f85b90b5beaeba63c0b4e494c49a058417fd1340b517c0 threads 2 cpu 17.897
+trained 1860054 1861054 16384 fb051ad0efdf48455a51164d63431181717b872e17cd55f82426a0e62d3a6c39 threads 2 cpu 17.7
+trained 1860055 1861055 16384 55c1ba1f2263ace2336c4eeef749195e2d0c8bd7e73e3d6acb9571e0f2d7dbbf threads 2 cpu 17.751
+trained 1860056 1861056 16384 5b1072cd4856f02cdecc18640926a9b14402a29b008a916f66982e8d8cfbb560 threads 2 cpu 18.51
+trained 1860057 1861057 16384 569281e0f9a0bb9c9d683d2d630ac87a3098a5b23f542bf6e01e50885a9b27fc threads 2 cpu 18.611
+trained 1860058 1861058 16384 f9498c600ce7638c866b80da2a143a817df4f0e52e7ee98ea555302c680b0c98 threads 2 cpu 18.248
+trained 1860059 1861059 16384 65f3f728bdb8f3ad704c4a01d5b0dc9dacf136905cbd9de0af673cbe5f7fb0a2 threads 2 cpu 17.837
+trained 1860060 1861060 16384 d455827552fe2baa5129080b87201ddc782eff84b58b7f337b9a0f0fff730096 threads 2 cpu 18.058
+trained 1860061 1861061 16384 165446ae1c7704f5078dcc4e801d080ad55c0031d1ffbb94bbd235f200696ea3 threads 2 cpu 18.322
+trained 1860062 1861062 16384 8e966dc472754a64ac3cdb8046c8d26cb55202e7369e92ae900e223a90df205c threads 2 cpu 19.637
+trained 1860063 1861063 16384 d4566068f4f3397dcd3160dfc5387e7fb38fb2a96eb1ed430e79574bab9fbc66 threads 2 cpu 18.131
+trained 1860064 1861064 16384 669ecd6d798374dda103631e7a5e0c8548c0b3dfc58da82dd1bd6295c57b646a threads 2 cpu 18.106
+trained 1860065 1861065 16384 d3635a3988dc757e59b1c0a44bbcc645eb185d4bc453e434d85b35554a70eb29 threads 2 cpu 17.782
+trained 1860066 1861066 16384 e1d87f18d7f356f76d727f4716858ac381b1af8aa3455a9f9945917f851e506c threads 2 cpu 17.863
+trained 1860067 1861067 16384 47749cd3a5121e0486082442c0f032b43a58d318d96bbfe9ae0b66adc2da01b5 threads 2 cpu 19.997
+trained 1860068 1861068 16384 53b0773591c130382b637a6c8013409048e956bf5c71995483c795df92ebf10c threads 2 cpu 19.527
+trained 1860069 1861069 16384 4b0356c55c234f6ba838ac7f699c0ab691a16932a316e4b2b2133956ac366b69 threads 2 cpu 19.095
+trained 1860070 1861070 16384 850daa18f560594d31e2823dd2515de4edfa9fb88a78a302d7a52d8e45d6810b threads 2 cpu 18.074
+trained 1860071 1861071 16384 fc8a4e64154bd585b4c282e875417e46878b4ab7607156311f650f9dbcdb4a07 threads 2 cpu 18.006
+trained 1860072 1861072 16384 cd9aa17926e2531fac4bf17be341ff63266980dc61f70f073ee5630884a03c98 threads 2 cpu 18.044
+trained 1860073 1861073 16384 e4062dfdd12e551dc2128d35ae0b45a5064e612cde5d1f4793f38b81d1c7ea5b threads 2 cpu 17.851
+trained 1860074 1861074 16384 5ac1c27f24eba2ee3eb6343e3f19889d34b3bf27c770ced300bbe679130d41f2 threads 2 cpu 17.975
+trained 1860075 1861075 16384 acf6f4cfa2d898a4d60924d1c13587f5f2add8b01f891c4cb53f22139ce746e0 threads 2 cpu 18.259
+trained 1860076 1861076 16384 1d39f89efc62653365e1ac51da797a8e89b838b39aa6e04a5f90c290a532ecce threads 2 cpu 18.223
+trained 1860077 1861077 16384 6c9d1859b1a969cbbe75ed0cd0ba4b81d65696dfabdf37632ede0e2bd689a631 threads 2 cpu 19.988
+trained 1860078 1861078 16384 1ff71b6e6f0e876259c8554916385d7755eeb072fd2a10ba9bb185e538f09418 threads 2 cpu 19.406
+trained 1860079 1861079 16384 1f9de2d77164510e6a17e1653315b089a85e26dedda52e0c4b460063d64a85a4 threads 2 cpu 19.911
+trained 1860080 1861080 16384 f64376305bc5b75eced96d95b39ee4e07021a31fb8242db1d054c5b5541c9c2d threads 2 cpu 24.908
+trained 1860081 1861081 16384 9078d839bb7c31494d5b7eb60e453eec4c2e09dbe463186d24145bad368e3488 threads 2 cpu 25.125
+trained 1860082 1861082 16384 e290179f3a04d5e972ae3a0788b27d3a505cf8fb77ef7efa3f7575dc746f0289 threads 2 cpu 24.353
+trained 1860083 1861083 16384 f67e09dcc135848ce9eed5b8f71b732a76b1c9c44c86bba4082d4da95d36321a threads 2 cpu 22.841
+trained 1860084 1861084 16384 2b4f902e21db1c91a55f460426cef452f3c7b64ca40c642fbd51a09ec9bc9040 threads 2 cpu 22.724
+trained 1860085 1861085 16384 7ed175c571cfdfb7ec44b5d4c900c2b281f217475e5651c78c372abb4326d5a4 threads 2 cpu 20.805
+trained 1860086 1861086 16384 e091e5711b26c39e12b4f4b4db72f9b4e4be0e439841e6512038b11c86a28e98 threads 2 cpu 19.662
+trained 1860087 1861087 16384 b56872c5ca01ab121fcc42db4868c1b72298376c86dd4b54cf8a74829093e003 threads 2 cpu 20.489
+trained 1860088 1861088 16384 b45f013db820880196503b618e99401272d28efe2d50df25e9939d77463971c9 threads 2 cpu 20.996
+trained 1860089 1861089 16384 c3d61029d95f7823bb43f1f59c26deed1e1b3075027a590c0f302ca76523d76c threads 2 cpu 21.229
+trained 1860090 1861090 16384 9f322d9f7494c7cb83aa7bbf501cee22bdfdadc8583432626035e48ef68f6ced threads 2 cpu 20.736
+trained 1860091 1861091 16384 32f74b7f40bbe0a1b7389700803e89a0cc239a40ee07beef17598f5aa9c58bde threads 2 cpu 19.555
+trained 1860092 1861092 16384 3bb1f5b9c866581dba8057d0702324e8b6e1a9d1b3aa847b39f41d2d7d18743a threads 2 cpu 22.01
+trained 1860093 1861093 16384 5679b3ebe635ef5b21a70ed292ef9f8657093daef345da30e5758e037ea6019f threads 2 cpu 22.202
+trained 1860094 1861094 16384 e0792e13d9064fd38f61e7ab170eadf77e719f4071e9737f76667d414e4d37cc threads 2 cpu 24.307
+trained 1860095 1861095 16384 c4e7145145b42e80f2b9e12887afe151803f63fa5821506446087ebfeefacba7 threads 2 cpu 24.692
+trained 1860096 1861096 16384 c5f691e4576da9570d1c4c7e5feab291b528e3ce6f19e3294a8ba84c132141cd threads 2 cpu 23.633
+trained 1860097 1861097 16384 80ecae627a357e86efc5f392d2a63d1a830b303a968b09989707b112568fcae3 threads 2 cpu 23.251
+trained 1860098 1861098 16384 b4a0140e3a5ab0ed9043e66ed169afb51025bcd3dad144136e9384a455b19fb5 threads 2 cpu 24.163
+trained 1860099 1861099 16384 13c8927ba782bb8ff2522f2a808a3b41069eb9c8e0ea92c4f929c99148f95a06 threads 2 cpu 25.174
+trained 1860100 1861100 16384 2b307a6a643375a5e8a515f76e8d3befd040b22be63cf88fb5670c0d3b37b182 threads 2 cpu 24.79
+trained 1860101 1861101 16384 d7b61650621170835029bd39dd07c84423e3813b8861628d9e8d7972571a90cc threads 2 cpu 25.242
+trained 1860102 1861102 16384 aa5698352fd48f5fd9a95396d5e7b034a1f7c368aad610ed9f77cc27f529b250 threads 2 cpu 25.616
+trained 1860103 1861103 16384 e8fa47c884db7213642af5e52fc95ab701143b1fb8bbf72164718f592529ac87 threads 2 cpu 24.349
+trained 1860104 1861104 16384 a02829dafe302b1ef4190d38c7083d086da259efeda935a9e9f95ba0cf9213b2 threads 2 cpu 23.54
+trained 1860105 1861105 16384 3c382888881383511f2d7e370fea310ae106d57f338bd3f973add54fa7a8415b threads 2 cpu 25.636
+trained 1860106 1861106 16384 4d80e32d78b3ae4b370af1fb287e36503720db3490bf822730ba4d13f05e69bf threads 2 cpu 25.689
+trained 1860107 1861107 16384 68493cfaa83b3bbc04b118d2e927a31d899770c225e583f2f682b24442b96aa3 threads 2 cpu 26.1
+trained 1860108 1861108 16384 d64d02d43810bb1fb7f637d7e4de0cda4f1c4a6abe63bff3040f97fa3a20e980 threads 2 cpu 24.932
+trained 1860109 1861109 16384 6324ad6c5b3db0587710e74ff9867d0069220b7bbb42e684a8b4ed7a222d4f0c threads 2 cpu 25.494
+trained 1860110 1861110 16384 61466728d02a76d32033a2f26e5ca73af41f53db7d03fda9f33d6c698b478bf1 threads 2 cpu 24.628
+trained 1860111 1861111 16384 6cce8ff86aaaa2004bb6fc134de60f2a0c7a7626634ee545ad18886e17ce9ca0 threads 2 cpu 19.792
+
+Held-out output, main report, independent check, fitted maps, event swaps, examples, matching, advance, repair, verification, label audit
+fresh panels=2 PCG64 1878000 paired percentile 95% starts 20000
+primary 16384 except noted. One-sided criteria require lower limit of pointwise two-sided interval strictly above cut.
+P1 diagonal 0.19499[0.19134,0.19867] > 0.065 pass
+P1 diagonal minus |off| 0.17345[0.16951,0.17716] > 0.035 pass
+P1 vs sham 0.19468[0.19104,0.19834] > 0.04 pass
+P1 J11 0.19733[0.19082,0.20364] > 0 pass
+P1 J22 0.19557[0.18913,0.20203] > 0 pass
+P1 J33 0.19205[0.18404,0.20005] > 0 pass
+P1 originally wrong 0.20565[0.20101,0.21008] > 0.03 pass
+P2 shifted changed 0.35401[0.33969,0.36827] > 0.35 MISS
+P2 vs reverse 0.24812[0.23420,0.26219] > 0.14 pass
+P2 vs best single 0.14989[0.13886,0.16077] > 0.1 pass
+P2 vs raw pair 0.26153[0.24697,0.27621] > 0.1 pass
+P2 target wrong 0.35865[0.34606,0.37119] > 0.2 pass
+P2 target wrong vs reverse 0.24021[0.22599,0.25448] > 0.06 pass
+P3 rank shifted changed 0.62343[0.61118,0.63524] > 0.48 pass
+P3 vs P2 0.26942[0.25271,0.28582] > 0.15 pass
+P3 vs quadratic 0.07847[0.06755,0.08973] > 0.035 pass
+P3 target wrong 0.50077[0.49115,0.50969] > 0.38 pass
+P3 wrong vs literal remap 0.13739[0.12403,0.15038] > 0.035 pass
+P3 P2 minus rank at 1024 0.05809[0.05244,0.06378] > 0 pass
+P3 interaction 0.59863[0.55703,0.63857] > 0.35 pass
+P3 interaction growth 0.54099[0.49642,0.58334] > 0.35 pass
+P3 joint disjoint 0.10994[0.09959,0.12054] > 0.07 pass
+P3 joint vs reverse 0.10757[0.09711,0.11819] > 0.05 pass
+P3 joint vs coherent 0.09646[0.08671,0.10644] > 0.045 pass
+P4 lag 0.38647[0.37161,0.40123] > 0.28 pass
+P4 lag vs absolute 0.30755[0.29090,0.32424] > 0.17 pass
+P4 wrong lag vs absolute 0.20383[0.19053,0.21685] > 0.09 pass
+P5 exact donor mistakes 0.36220[0.35725,0.36732] > 0.3 pass
+P5 vs reverse 0.18250[0.17810,0.18677] > 0.12 pass
+P5 vs Haar 0.01657[0.01306,0.02024] > 0.01 pass
+P5 full dose minus phase 0.16045[0.15171,0.16913] > 0.08 pass
+panel replication, point estimates
+P1 diagonal 0.19403 0.19596
+P1 diagonal minus |off| 0.17261 0.17430
+P1 vs sham 0.19374 0.19562
+P1 J11 0.19566 0.19903
+P1 J22 0.19494 0.19622
+P1 J33 0.19148 0.19263
+P1 originally wrong 0.20589 0.20540
+P2 shifted changed 0.35273 0.35530
+P2 vs reverse 0.24694 0.24931
+P2 vs best single 0.14815 0.15165
+P2 vs raw pair 0.26030 0.26278
+P2 target wrong 0.35881 0.35849
+P2 target wrong vs reverse 0.24003 0.24039
+P3 rank shifted changed 0.62119 0.62569
+P3 vs P2 0.26846 0.27039
+P3 vs quadratic 0.07950 0.07744
+P3 target wrong 0.49973 0.50183
+P3 wrong vs literal remap 0.13373 0.14112
+P3 P2 minus rank at 1024 0.05792 0.05826
+P3 interaction 0.58467 0.61260
+P3 interaction growth 0.53122 0.55071
+P3 joint disjoint 0.10959 0.11030
+P3 joint vs reverse 0.10716 0.10797
+P3 joint vs coherent 0.09620 0.09671
+P4 lag 0.38635 0.38659
+P4 lag vs absolute 0.30802 0.30707
+P4 wrong lag vs absolute 0.20717 0.20039
+P5 exact donor mistakes 0.36187 0.36253
+P5 vs reverse 0.18114 0.18388
+P5 vs Haar 0.01599 0.01714
+P5 full dose minus phase 0.16047 0.16043
+sample sizes and primary raw counts. Conditional on panels, grouped by training start.
+native/tie 0.0 1310720.0
+native/accuracy 971487.0 1310720.0
+J/input/11 178467.83492256998 904394.0
+J/input/wrong 151224.0996725984 735363.0
+map/input/recall 671622.0 1897194.0
+map/rank/recall 1182766.0 1897194.0
+map/rank/error 271293.0 541754.0
+map/rank/novel 154735.0 344890.0
+map/A/H 224176.0 536637.0
+map/B/L 520049.0 1163585.0
+split/roles/distinct 239776.0 2180880.0
+split/roles/twoChanges 228721.0 1994449.0
+lag/9/rank/lag 890542.0 2304301.0
+lag/9/rank/lagErr 171570.0 595371.0
+give/phase/precision 115697.0 487150.0
+give/phase/F1 231394.0 767632.0
+give/phase/recall 115697.0 280482.0
+give/phase/error 59648.0 164684.0
+give/phase/both_wrong 16291.0 49080.0
+step N J interaction native/accuracy J/input/wrong map/input/recall map/rank/recall map/copy/recall map/rank/error map/copy/error split/roles/distinct lag/9/rank/lag lag/9/rank/abs donor/change give/phase/error give/haar/error
+1024 80 0.18799[0.18236,0.19349] -0.11378[-0.12722,-0.10034] 0.25524[0.24976,0.26085] 0.18851[0.18240,0.19442] 0.76965[0.76048,0.77791] 0.71156[0.70135,0.72130] 0.55251[0.54324,0.56167] 0.73221[0.72152,0.74211] 0.59730[0.58519,0.60904] 0.00079[0.00070,0.00089] 0.57544[0.56234,0.58818] 0.05504[0.05241,0.05781] 0.26375[0.25588,0.27192] 0.43475[0.42776,0.44184] 0.43459[0.42693,0.44225]
+4096 80 0.23159[0.22782,0.23505] 0.05764[0.04242,0.07512] 0.47468[0.46314,0.48682] 0.23734[0.23392,0.24061] 0.41962[0.41362,0.42558] 0.50291[0.49009,0.51609] 0.54636[0.53654,0.55623] 0.47021[0.46009,0.48039] 0.45499[0.44557,0.46447] 0.01041[0.00812,0.01339] 0.29422[0.28163,0.30754] 0.07455[0.07175,0.07740] 0.37271[0.36573,0.37929] 0.34048[0.33391,0.34719] 0.33224[0.32597,0.33871]
+16384 80 0.19499[0.19134,0.19867] 0.59863[0.55703,0.63857] 0.74119[0.72817,0.75356] 0.20565[0.20101,0.21008] 0.35401[0.33969,0.36827] 0.62343[0.61118,0.63524] 0.68460[0.67271,0.69651] 0.50077[0.49115,0.50969] 0.36338[0.35210,0.37471] 0.10994[0.09959,0.12054] 0.38647[0.37161,0.40123] 0.07892[0.07537,0.08260] 0.21399[0.20444,0.22418] 0.36220[0.35725,0.36732] 0.34563[0.34124,0.35002]
+65536 8 0.17830[0.16544,0.18925] 0.85769[0.73612,0.97382] 0.85558[0.82503,0.88367] 0.18300[0.16631,0.19695] 0.28672[0.24815,0.33068] 0.61654[0.58127,0.65290] 0.80670[0.76794,0.84209] 0.45373[0.42238,0.47537] 0.33815[0.30017,0.39912] 0.16123[0.11934,0.20235] 0.34176[0.29221,0.38426] 0.07544[0.06667,0.08464] 0.12186[0.10086,0.14282] 0.34164[0.32035,0.35760] 0.32774[0.31095,0.34613]
+native/tie 0.00000[0.00000,0.00000]
+native/accuracy 0.74119[0.72817,0.75356]
+native/H 0.60263[0.57999,0.62487]
+native/L 0.76913[0.75435,0.78293]
+native/old 0.69000[0.68392,0.69604]
+native/old_error 0.27103[0.25709,0.28583]
+native/peak 0.41257[0.40353,0.42206]
+native/rawAngle 76.08531[67.89449,84.31750]
+native/nopair 0.00000[0.00000,0.00000]
+native/condition 27.84175[25.43101,30.61252]
+native/roleCondition 4.51904[3.96070,5.13652]
+native/nats 0.69441[0.66766,0.72237]
+native/choiceEntropy 2.28895[2.28644,2.29113]
+quarter/negative 0.70985[0.68475,0.73407]
+quarter/fractionNegative 0.07251[0.06832,0.07677]
+quarter/dose2 4.00893[4.00662,4.01124]
+quarter/radius2 16.13348[16.12376,16.14291]
+quarter/nats 0.57535[0.54972,0.60180]
+quarter/choiceEntropy 2.28372[2.28097,2.28610]
+quarter/tie 0.00000[0.00000,0.00000]
+quarter/change 0.51090[0.50071,0.52075]
+quarter/accuracy 0.44556[0.43618,0.45527]
+quarter/fix 0.22809[0.22435,0.23177]
+quarter/break 0.47851[0.46748,0.48918]
+quarter/suffix 0.07743[0.07504,0.07991]
+quarter/favoredFix 0.37952[0.37179,0.38674]
+quarter/opposedFix 0.12223[0.11910,0.12550]
+shift/change 0.72372[0.71781,0.72964]
+shift/wrong 0.28556[0.27230,0.29945]
+shift/novel 0.18179[0.17428,0.18945]
+shift/twoWrong 0.23380[0.22243,0.24564]
+shift/oraclePair 0.15490[0.15025,0.15956]
+shift/input/negative 0.75320[0.72886,0.77616]
+shift/input/fractionNegative 0.08205[0.07721,0.08697]
+shift/input/dose2 14.03406[14.02496,14.04301]
+shift/input/radius2 16.13348[16.12376,16.14291]
+shift/input/nats 0.56737[0.53967,0.59609]
+shift/input/choiceEntropy 2.26504[2.26051,2.26918]
+shift/input/tie 0.00000[0.00000,0.00000]
+shift/rank/negative 0.70892[0.68320,0.73363]
+shift/rank/fractionNegative 0.07664[0.07218,0.08119]
+shift/rank/dose2 28.27930[28.25784,28.30003]
+shift/rank/radius2 16.13348[16.12376,16.14291]
+shift/rank/nats 0.63510[0.60884,0.66245]
+shift/rank/choiceEntropy 2.28385[2.28069,2.28632]
+shift/rank/tie 0.00000[0.00000,0.00000]
+shift/raw/negative 0.80406[0.77807,0.82916]
+shift/raw/fractionNegative 0.12463[0.11323,0.13662]
+shift/raw/dose2 269.08025[181.68216,375.88064]
+shift/raw/radius2 16.13348[16.12376,16.14291]
+shift/raw/nats 0.53324[0.49828,0.56950]
+shift/raw/choiceEntropy 2.19780[2.17139,2.22174]
+shift/raw/tie 0.00000[0.00000,0.00000]
+donor/change 0.21399[0.20444,0.22418]
+donor/wrong 0.58715[0.58279,0.59154]
+donor/overstep 0.08919[0.08322,0.09507]
+donor/phase/negative 0.69290[0.66763,0.71695]
+donor/phase/fractionNegative 0.07549[0.07145,0.07961]
+donor/phase/dose2 6.38677[6.11239,6.66399]
+donor/phase/radius2 16.13348[16.12376,16.14291]
+donor/phase/nats 0.59586[0.57164,0.62103]
+donor/phase/choiceEntropy 2.29189[2.28997,2.29349]
+donor/phase/tie 0.00000[0.00000,0.00000]
+signed frequency J1 J2 J3 mean onErrors
+input 0.19733[0.19082,0.20364] 0.19557[0.18913,0.20203] 0.19205[0.18404,0.20005] 0.19499[0.19134,0.19867] 0.20565[0.20101,0.21008]
+sham 0.00034[-0.00014,0.00083] 0.00037[-0.00017,0.00091] 0.00021[-0.00026,0.00068] 0.00031[0.00002,0.00060] 0.00060[-0.00004,0.00125]
+clipped 0.19392[0.18777,0.20007] 0.19235[0.18616,0.19857] 0.18855[0.18102,0.19617] 0.19161[0.18819,0.19512] 0.19970[0.19538,0.20397]
+head 0.10203[0.09411,0.10974] 0.07926[0.07088,0.08812] 0.06323[0.05504,0.07186] 0.08151[0.07713,0.08601] 0.08214[0.07650,0.08803]
+readback 0.20961[0.20233,0.21677] 0.20914[0.20241,0.21588] 0.20820[0.19897,0.21769] 0.20898[0.20557,0.21241] 0.21315[0.20953,0.21677]
+gaussian 0.17063[0.16196,0.17928] 0.17872[0.17013,0.18718] 0.17463[0.16430,0.18460] 0.17466[0.16786,0.18122] 0.18208[0.17490,0.18890]
+half 0.07376[0.06376,0.08396] 0.08006[0.06792,0.09252] 0.07716[0.06599,0.08858] 0.07699[0.06708,0.08708] 0.08380[0.07304,0.09442]
+max 0.09696[0.08985,0.10427] 0.08642[0.07986,0.09314] 0.08978[0.08200,0.09769] 0.09105[0.08799,0.09408] 0.10184[0.09680,0.10698]
+second 0.16951[0.16172,0.17740] 0.16751[0.16101,0.17422] 0.17087[0.16077,0.18117] 0.16929[0.16545,0.17303] 0.16171[0.15754,0.16583]
+row 1 0.19733[0.19082,0.20364] -0.03511[-0.04058,-0.02975] -0.00456[-0.00873,-0.00047]
+spacing 1 0.40672[0.39880,0.41478] 0.07575[0.07065,0.08087] 0.15107[0.14590,0.15612] 0.15592[0.15109,0.16075] 0.09385[0.08973,0.09798] 0.03039[0.02816,0.03271] 0.00827[0.00703,0.00961]
+row 2 -0.00268[-0.00805,0.00259] 0.19557[0.18913,0.20203] 0.04325[0.03815,0.04827]
+spacing 2 0.41212[0.40249,0.42246] 0.14581[0.13894,0.15265] 0.09628[0.09116,0.10134] 0.00686[0.00582,0.00806] 0.07081[0.06718,0.07442] 0.16558[0.15940,0.17179] 0.02733[0.02512,0.02953]
+row 3 0.03690[0.03310,0.04073] 0.00672[0.00176,0.01161] 0.19205[0.18404,0.20005]
+spacing 3 0.41619[0.40558,0.42742] 0.16047[0.15595,0.16515] 0.00724[0.00624,0.00834] 0.14171[0.13493,0.14819] 0.02857[0.02657,0.03053] 0.07415[0.07035,0.07803] 0.09263[0.08903,0.09623]
+map overall recall precision F1 same accuracy error both_wrong novel H L suffix
+copy 0.74423[0.73484,0.75344] 0.68460[0.67271,0.69651] 0.71806[0.70588,0.72975] 0.70093[0.68901,0.71265] 0.90044[0.89286,0.90769] 0.74119[0.72817,0.75356] 0.36338[0.35210,0.37471] 0.68521[0.67501,0.69576] 0.00000[0.00000,0.00000] 0.62748[0.61139,0.64401] 0.78897[0.77722,0.80003] 0.79650[0.78608,0.80663]
+truth 0.74073[0.72792,0.75293] 0.71444[0.70055,0.72770] 0.69979[0.68437,0.71449] 0.70704[0.69239,0.72095] 0.80957[0.79645,0.82197] 1.00000[1.00000,1.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.66776[0.64775,0.68747] 0.80063[0.78715,0.81306] 0.80395[0.79066,0.81629]
+unchanged 0.27628[0.27036,0.28219] 0.00000[0.00000,0.00000] nan[nan,nan] 0.00000[0.00000,0.00000] 1.00000[1.00000,1.00000] 0.26113[0.25753,0.26467] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.74570[0.73087,0.76000]
+clip 0.41830[0.40382,0.43281] 0.35921[0.34480,0.37354] 0.34914[0.33493,0.36329] 0.35410[0.33987,0.36834] 0.57309[0.55498,0.59123] 0.38699[0.37551,0.39883] 0.36241[0.34957,0.37507] 0.38738[0.37290,0.40160] 0.32851[0.31871,0.33832] 0.46194[0.44189,0.48184] 0.31343[0.29883,0.32801] 0.52836[0.51018,0.54703]
+rankClip 0.66802[0.65872,0.67733] 0.62332[0.61351,0.63298] 0.61373[0.60271,0.62451] 0.61849[0.60812,0.62865] 0.78513[0.77458,0.79540] 0.60287[0.59288,0.61277] 0.50185[0.49320,0.50996] 0.53915[0.52896,0.54859] 0.45318[0.44490,0.46124] 0.65388[0.64181,0.66568] 0.62307[0.61229,0.63366] 0.75907[0.74784,0.77037]
+input 0.40809[0.39373,0.42229] 0.35401[0.33969,0.36827] 0.34159[0.32751,0.35563] 0.34769[0.33354,0.36179] 0.54978[0.53192,0.56764] 0.37879[0.36710,0.39082] 0.35865[0.34606,0.37119] 0.38578[0.37131,0.39991] 0.32147[0.31207,0.33090] 0.47339[0.45344,0.49323] 0.30056[0.28569,0.31543] 0.50826[0.49081,0.52620]
+sham 0.33320[0.32525,0.34105] 0.22492[0.21874,0.23098] 0.22435[0.21788,0.23072] 0.22463[0.21840,0.23074] 0.61686[0.60388,0.62959] 0.31512[0.30906,0.32109] 0.24263[0.23750,0.24754] 0.23115[0.22555,0.23643] 0.25425[0.24866,0.25955] 0.22752[0.22072,0.23429] 0.21583[0.20863,0.22296] 0.56372[0.55007,0.57729]
+opposite 0.21521[0.20864,0.22188] 0.10589[0.10390,0.10788] 0.10218[0.10022,0.10410] 0.10400[0.10205,0.10594] 0.50157[0.48460,0.51850] 0.20511[0.19997,0.21034] 0.11844[0.11519,0.12175] 0.10281[0.09950,0.10620] 0.13823[0.13465,0.14184] 0.08709[0.08377,0.09038] 0.10501[0.10188,0.10811] 0.45410[0.43542,0.47323]
+rank 0.66055[0.64846,0.67232] 0.62343[0.61118,0.63524] 0.60609[0.59214,0.61942] 0.61463[0.60151,0.62722] 0.75781[0.74391,0.77113] 0.59728[0.58554,0.60889] 0.50077[0.49115,0.50969] 0.54101[0.52968,0.55134] 0.44865[0.43975,0.45734] 0.65765[0.64529,0.66989] 0.62181[0.60733,0.63570] 0.73752[0.72419,0.75083]
+rankSham 0.31931[0.31450,0.32419] 0.25101[0.24700,0.25504] 0.22776[0.22383,0.23164] 0.23882[0.23490,0.24272] 0.49823[0.48818,0.50789] 0.30153[0.29729,0.30578] 0.25528[0.25038,0.26024] 0.24332[0.23771,0.24884] 0.26703[0.26222,0.27184] 0.23241[0.22685,0.23782] 0.25552[0.25062,0.26036] 0.46909[0.45882,0.47926]
+rankOpposite 0.25453[0.24828,0.26078] 0.09007[0.08643,0.09376] 0.08757[0.08410,0.09107] 0.08880[0.08526,0.09241] 0.68531[0.67200,0.69829] 0.24275[0.23858,0.24688] 0.13243[0.12630,0.13873] 0.10642[0.10094,0.11209] 0.16381[0.15698,0.17074] 0.08666[0.08091,0.09238] 0.07194[0.06873,0.07513] 0.63142[0.61518,0.64792]
+A 0.34183[0.33249,0.35119] 0.22521[0.21913,0.23112] 0.28730[0.27690,0.29783] 0.25249[0.24481,0.26006] 0.64734[0.62777,0.66691] 0.32539[0.31704,0.33395] 0.22381[0.21769,0.23003] 0.21845[0.21159,0.22541] 0.23049[0.22464,0.23633] 0.41774[0.40043,0.43447] 0.12171[0.11421,0.12920] 0.57628[0.55714,0.59598]
+B 0.42959[0.42006,0.43949] 0.34148[0.33417,0.34904] 0.38471[0.37364,0.39639] 0.36180[0.35318,0.37092] 0.66040[0.64017,0.68080] 0.40858[0.40021,0.41743] 0.24710[0.23918,0.25489] 0.27344[0.26280,0.28382] 0.22027[0.21446,0.22591] 0.14434[0.13192,0.15730] 0.44694[0.43385,0.45995] 0.57603[0.55601,0.59672]
+quadratic 0.59236[0.57871,0.60578] 0.54495[0.53115,0.55843] 0.53177[0.51688,0.54638] 0.53828[0.52400,0.55232] 0.71654[0.70098,0.73143] 0.53612[0.52486,0.54719] 0.46762[0.45586,0.47901] 0.50112[0.48691,0.51482] 0.42287[0.41323,0.43225] 0.64136[0.62824,0.65426] 0.50797[0.49120,0.52450] 0.69057[0.67531,0.70568]
+head 0.35883[0.35241,0.36520] 0.24801[0.24201,0.25400] 0.30504[0.29662,0.31323] 0.27358[0.26678,0.28028] 0.64915[0.63820,0.65973] 0.34078[0.33541,0.34612] 0.21708[0.20962,0.22527] 0.23932[0.22941,0.25009] 0.19502[0.18940,0.20075] 0.15774[0.14801,0.16762] 0.29072[0.28254,0.29908] 0.57524[0.56313,0.58741]
+readback 0.49048[0.47585,0.50528] 0.42203[0.40587,0.43832] 0.41938[0.40362,0.43529] 0.42070[0.40485,0.43669] 0.66979[0.65570,0.68350] 0.44410[0.43248,0.45601] 0.40625[0.39402,0.41826] 0.45414[0.43806,0.46990] 0.34486[0.33774,0.35191] 0.37226[0.35106,0.39341] 0.45509[0.43829,0.47207] 0.62253[0.60832,0.63704]
+gaussian 0.41502[0.40220,0.42787] 0.33219[0.31741,0.34752] 0.34436[0.33029,0.35861] 0.33817[0.32387,0.35286] 0.63199[0.61763,0.64626] 0.38535[0.37560,0.39537] 0.31796[0.30341,0.33275] 0.34209[0.32447,0.35950] 0.28680[0.27633,0.29746] 0.32087[0.30089,0.34172] 0.34072[0.32438,0.35715] 0.57501[0.56032,0.58969]
+half 0.29393[0.28067,0.30761] 0.18925[0.17495,0.20410] 0.22280[0.20757,0.23849] 0.20466[0.18992,0.21992] 0.56816[0.55248,0.58379] 0.27914[0.26778,0.29082] 0.17847[0.16601,0.19133] 0.18398[0.16841,0.20002] 0.17497[0.16579,0.18434] 0.16222[0.14947,0.17515] 0.19647[0.17847,0.21539] 0.49804[0.48278,0.51363]
+single1 0.27795[0.27179,0.28423] 0.08822[0.08335,0.09316] 0.16439[0.15684,0.17231] 0.11482[0.10903,0.12071] 0.77495[0.76168,0.78776] 0.26522[0.26071,0.26997] 0.09505[0.09032,0.09974] 0.09502[0.08912,0.10086] 0.09624[0.09220,0.10036] 0.07866[0.07080,0.08691] 0.08471[0.08050,0.08890] 0.64225[0.62597,0.65818]
+long1 0.19657[0.18843,0.20481] 0.12740[0.12051,0.13429] 0.13149[0.12513,0.13787] 0.12941[0.12283,0.13598] 0.37776[0.35541,0.40032] 0.19035[0.18290,0.19801] 0.12497[0.11846,0.13148] 0.12665[0.11961,0.13350] 0.12259[0.11611,0.12919] 0.12295[0.11179,0.13472] 0.12750[0.12145,0.13344] 0.33166[0.31089,0.35272]
+short1 0.34803[0.34091,0.35531] 0.14241[0.13730,0.14755] 0.28624[0.27507,0.29772] 0.19019[0.18338,0.19694] 0.88667[0.87879,0.89402] 0.32360[0.31904,0.32837] 0.17139[0.16703,0.17571] 0.17741[0.17067,0.18406] 0.17052[0.16678,0.17422] 0.15085[0.14181,0.16022] 0.12352[0.11877,0.12837] 0.73261[0.71929,0.74574]
+single2 0.29603[0.28828,0.30411] 0.15229[0.14572,0.15877] 0.20470[0.19562,0.21389] 0.17465[0.16726,0.18197] 0.67257[0.65460,0.69039] 0.28241[0.27595,0.28919] 0.15245[0.14547,0.15942] 0.15472[0.14655,0.16274] 0.14958[0.14355,0.15565] 0.14721[0.13627,0.15805] 0.14904[0.14348,0.15456] 0.57411[0.55624,0.59225]
+long2 0.25112[0.24106,0.26162] 0.18521[0.17643,0.19388] 0.18638[0.17749,0.19527] 0.18579[0.17709,0.19442] 0.42378[0.39911,0.44912] 0.24193[0.23270,0.25161] 0.17761[0.16886,0.18630] 0.18394[0.17416,0.19354] 0.16878[0.16096,0.17656] 0.19652[0.18163,0.21121] 0.17914[0.17173,0.18639] 0.37955[0.35741,0.40243]
+short2 0.38029[0.37071,0.38996] 0.22044[0.21129,0.22956] 0.30749[0.29409,0.32105] 0.25679[0.24607,0.26755] 0.79901[0.78790,0.80989] 0.35117[0.34370,0.35890] 0.24457[0.23792,0.25106] 0.25403[0.24510,0.26254] 0.23619[0.23156,0.24075] 0.25804[0.24350,0.27276] 0.19267[0.18383,0.20162] 0.67899[0.66516,0.69284]
+single3 0.31947[0.31092,0.32816] 0.20412[0.19946,0.20875] 0.24297[0.23582,0.25053] 0.22186[0.21636,0.22741] 0.62164[0.60232,0.64157] 0.30195[0.29499,0.30919] 0.21209[0.20701,0.21696] 0.22302[0.21715,0.22869] 0.19780[0.19322,0.20242] 0.22114[0.21455,0.22776] 0.19328[0.18796,0.19851] 0.53928[0.52070,0.55855]
+long3 0.28564[0.27538,0.29634] 0.22908[0.22332,0.23484] 0.22411[0.21695,0.23165] 0.22656[0.22022,0.23311] 0.43382[0.40934,0.45948] 0.27256[0.26369,0.28195] 0.22753[0.22215,0.23282] 0.24355[0.23757,0.24937] 0.20594[0.20099,0.21109] 0.26330[0.25570,0.27104] 0.21379[0.20724,0.22028] 0.39369[0.37143,0.41722]
+short3 0.40841[0.39698,0.41987] 0.27784[0.26711,0.28844] 0.33828[0.32473,0.35202] 0.30510[0.29324,0.31695] 0.75047[0.73721,0.76358] 0.37790[0.36871,0.38734] 0.29225[0.28434,0.29987] 0.31040[0.30062,0.31953] 0.26983[0.26429,0.27529] 0.33448[0.31798,0.35127] 0.24812[0.23754,0.25866] 0.64335[0.62900,0.65784]
+raw 0.22647[0.21650,0.23625] 0.09248[0.08522,0.09997] 0.13229[0.12463,0.14052] 0.10886[0.10195,0.11598] 0.57747[0.53841,0.61562] 0.21779[0.20931,0.22615] 0.10048[0.09338,0.10797] 0.09666[0.08819,0.10559] 0.10732[0.10109,0.11374] 0.08612[0.07717,0.09552] 0.08691[0.07875,0.09519] 0.48419[0.45346,0.51433]
+rawPolar 0.27714[0.27125,0.28301] 0.03274[0.02836,0.03738] 0.15884[0.15098,0.16661] 0.05429[0.04789,0.06086] 0.91733[0.90572,0.92792] 0.26205[0.25814,0.26588] 0.04097[0.03635,0.04573] 0.03900[0.03430,0.04386] 0.04637[0.04152,0.05141] 0.02775[0.02344,0.03258] 0.02675[0.02208,0.03196] 0.72206[0.70590,0.73750]
+rawDose 0.26788[0.26109,0.27487] 0.06366[0.05829,0.06910] 0.14326[0.13599,0.15078] 0.08815[0.08188,0.09438] 0.80286[0.78269,0.82208] 0.25437[0.24928,0.25967] 0.07682[0.07117,0.08255] 0.07281[0.06690,0.07872] 0.08536[0.07938,0.09145] 0.05643[0.04883,0.06474] 0.05517[0.04993,0.06062] 0.65799[0.63831,0.67720]
+wrap inside input 0.31998[0.30623,0.33365] 0.36546[0.34934,0.38158]
+wrap inside rank 0.56516[0.55266,0.57734] 0.64658[0.63341,0.65909]
+wrap inside copy 0.65717[0.63871,0.67462] 0.76277[0.75219,0.77307]
+split native collision 0.39960[0.37092,0.42774] 0.16806[0.16806,0.16806]
+split H L all distinct collide correct twoChanges
+roles 0.47069[0.45456,0.48681] 0.42331[0.41290,0.43382] 0.19891[0.18923,0.20878] 0.10994[0.09959,0.12054] 0.63933[0.62175,0.65625] 0.16873[0.15644,0.18108] 0.11468[0.10410,0.12547]
+reverse 0.06483[0.05912,0.07069] 0.09617[0.09151,0.10086] 0.01680[0.01535,0.01829] 0.00238[0.00196,0.00282] 0.08822[0.08095,0.09560] 0.00278[0.00210,0.00352] 0.00234[0.00190,0.00280]
+sham 0.17726[0.17174,0.18269] 0.22876[0.22393,0.23365] 0.06117[0.05906,0.06334] 0.01515[0.01371,0.01666] 0.28895[0.27878,0.29904] 0.02061[0.01839,0.02289] 0.01551[0.01400,0.01707]
+bothA 0.52424[0.50566,0.54257] 0.07061[0.06778,0.07346] 0.04382[0.04184,0.04581] 0.01349[0.01249,0.01452] 0.19396[0.18273,0.20528] 0.01343[0.01248,0.01442] 0.01359[0.01261,0.01462]
+bothB 0.04781[0.04393,0.05170] 0.53253[0.51909,0.54574] 0.03293[0.03009,0.03578] 0.00402[0.00337,0.00470] 0.17604[0.16143,0.19077] 0.00454[0.00372,0.00541] 0.00409[0.00340,0.00480]
+Aonly 0.52251[0.50636,0.53850] 0.09397[0.09032,0.09763] 0.05458[0.05240,0.05682] 0.01550[0.01368,0.01745] 0.24807[0.23408,0.26245] 0.01861[0.01605,0.02137] 0.01500[0.01318,0.01696]
+Bonly 0.08165[0.07132,0.09205] 0.51007[0.49923,0.52043] 0.04823[0.04212,0.05440] 0.00902[0.00733,0.01081] 0.24228[0.21255,0.27208] 0.01159[0.00870,0.01467] 0.00919[0.00739,0.01111]
+moment 0.38669[0.36031,0.41311] 0.10985[0.10519,0.11441] 0.05345[0.04857,0.05838] 0.00657[0.00586,0.00734] 0.28549[0.25740,0.31365] 0.00691[0.00596,0.00794] 0.00662[0.00588,0.00742]
+clipped 0.44712[0.43015,0.46407] 0.41995[0.41076,0.42928] 0.18754[0.17784,0.19734] 0.10902[0.09899,0.11919] 0.57625[0.55732,0.59463] 0.16859[0.15697,0.18016] 0.11358[0.10337,0.12391]
+none 0.03771[0.03371,0.04178] 0.03936[0.03631,0.04264] 0.00286[0.00256,0.00317] 0.00307[0.00276,0.00340] 0.00180[0.00145,0.00218] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000]
+lag 7 difference 0.00000[0.00000,0.00000]
+rank 0.53880[0.52659,0.55060] 0.58789[0.57546,0.59997]
+input 0.34677[0.33907,0.35462] 0.40107[0.39267,0.40939]
+copyLag 0.62929[0.61523,0.64291] 0.69727[0.68606,0.70811]
+copyAbs 0.62929[0.61523,0.64291] 0.69727[0.68606,0.70811]
+none 0.00000[0.00000,0.00000] 0.27886[0.27289,0.28483]
+lag 8 difference 0.80443[0.79965,0.80916]
+rank 0.46715[0.45257,0.48123] 0.47383[0.45844,0.48895] 0.44490[0.43047,0.45891] 0.07913[0.07670,0.08165] 0.34113[0.32885,0.35328] 0.09591[0.09313,0.09864] 0.48050[0.46623,0.49448] 0.06752[0.06456,0.07049]
+input 0.31097[0.30413,0.31780] 0.34457[0.33645,0.35255] 0.31739[0.31025,0.32454] 0.09488[0.09232,0.09750] 0.31320[0.30432,0.32185] 0.09459[0.09175,0.09741] 0.31924[0.31233,0.32624] 0.08687[0.08430,0.08949]
+copyLag 0.63499[0.62124,0.64829] 0.69746[0.68594,0.70853] 0.67251[0.65960,0.68489] 0.04934[0.04725,0.05154] 0.30840[0.29753,0.31938] 0.10415[0.10149,0.10670] 1.00000[1.00000,1.00000] 0.00000[0.00000,0.00000]
+copyAbs 0.03714[0.03522,0.03922] 0.19450[0.18958,0.19959] 0.04752[0.04558,0.04952] 0.67252[0.66005,0.68465] 0.07576[0.07264,0.07891] 0.51535[0.50975,0.52119] 0.00000[0.00000,0.00000] 1.00000[1.00000,1.00000]
+none 0.00000[0.00000,0.00000] 0.25296[0.24754,0.25831] 0.13025[0.12574,0.13507] 0.16245[0.15811,0.16685] 0.15193[0.14565,0.15905] 0.19260[0.18804,0.19702] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000]
+lag 9 difference 0.87902[0.87556,0.88237]
+rank 0.42294[0.40755,0.43825] 0.39759[0.38193,0.41313] 0.38647[0.37161,0.40123] 0.07892[0.07537,0.08260] 0.28817[0.27646,0.29961] 0.08435[0.08089,0.08803] 0.46151[0.44482,0.47791] 0.06982[0.06634,0.07325]
+input 0.27879[0.27243,0.28505] 0.30213[0.29418,0.30984] 0.28838[0.28111,0.29543] 0.09735[0.09396,0.10111] 0.27636[0.26821,0.28399] 0.08780[0.08488,0.09087] 0.30940[0.30234,0.31651] 0.08699[0.08401,0.08999]
+copyLag 0.63620[0.62281,0.64931] 0.69394[0.68236,0.70522] 0.68631[0.67399,0.69826] 0.03623[0.03454,0.03800] 0.31266[0.30173,0.32342] 0.07260[0.07079,0.07436] 1.00000[1.00000,1.00000] 0.00000[0.00000,0.00000]
+copyAbs 0.03729[0.03511,0.03963] 0.11985[0.11626,0.12363] 0.03443[0.03262,0.03639] 0.69133[0.67958,0.70269] 0.05875[0.05642,0.06117] 0.51437[0.50839,0.52049] 0.00000[0.00000,0.00000] 1.00000[1.00000,1.00000]
+none 0.00000[0.00000,0.00000] 0.23459[0.22854,0.24075] 0.16999[0.16392,0.17612] 0.22035[0.21538,0.22542] 0.15103[0.14354,0.15956] 0.20695[0.20225,0.21155] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000]
+lag 10 difference 0.95752[0.95549,0.95945]
+rank 0.41866[0.40247,0.43485] 0.36647[0.35170,0.38129] 0.37066[0.35575,0.38570] 0.06861[0.06570,0.07145] 0.25381[0.24426,0.26323] 0.06860[0.06585,0.07137] 0.48957[0.46894,0.50991] 0.05078[0.04705,0.05458]
+input 0.24756[0.24059,0.25446] 0.27485[0.26749,0.28218] 0.27348[0.26608,0.28087] 0.10314[0.09791,0.10905] 0.24722[0.23965,0.25498] 0.09048[0.08641,0.09517] 0.31272[0.30486,0.32082] 0.07232[0.06906,0.07569]
+copyLag 0.63287[0.62022,0.64511] 0.68487[0.67334,0.69609] 0.69713[0.68569,0.70817] 0.02178[0.02078,0.02283] 0.31142[0.30127,0.32165] 0.03676[0.03552,0.03798] 1.00000[1.00000,1.00000] 0.00000[0.00000,0.00000]
+copyAbs 0.03378[0.03236,0.03522] 0.03662[0.03514,0.03814] 0.01962[0.01880,0.02045] 0.70957[0.69873,0.72007] 0.03493[0.03390,0.03594] 0.53975[0.53282,0.54710] 0.00000[0.00000,0.00000] 1.00000[1.00000,1.00000]
+none 0.00000[0.00000,0.00000] 0.21363[0.20652,0.22092] 0.20829[0.20137,0.21529] 0.27641[0.27013,0.28272] 0.15644[0.14826,0.16552] 0.22981[0.22375,0.23595] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000]
+lag longer shifts 0.55435[0.54218,0.56634] 0.52869[0.51651,0.54090]
+give overall recall precision F1 same accuracy error both_wrong novel H L suffix dose2
+phase 0.64798[0.63397,0.66245] 0.41249[0.40732,0.41799] 0.23750[0.22687,0.24856] 0.30144[0.29190,0.31113] 0.71209[0.69719,0.72754] 0.59154[0.57738,0.60580] 0.36220[0.35725,0.36732] 0.33193[0.32539,0.33851] 0.36220[0.35725,0.36732] 0.41551[0.40991,0.42130] 0.42361[0.41695,0.43076] 0.73810[0.72362,0.75288] 0.56796[0.55868,0.57680]
+amp 0.61578[0.60097,0.63103] 0.27886[0.27399,0.28381] 0.17191[0.16385,0.18038] 0.21270[0.20596,0.21968] 0.70751[0.69202,0.72340] 0.58622[0.57186,0.60070] 0.23415[0.22942,0.23888] 0.21194[0.20566,0.21826] 0.23415[0.22942,0.23888] 0.29556[0.28901,0.30211] 0.25690[0.25166,0.26219] 0.73292[0.71804,0.74803] 0.23500[0.23252,0.23757]
+project 0.77024[0.75941,0.78113] 0.58378[0.57533,0.59243] 0.41322[0.39636,0.42997] 0.48391[0.46990,0.49766] 0.82101[0.81035,0.83159] 0.66065[0.64771,0.67328] 0.54088[0.53265,0.54905] 0.51508[0.50410,0.52586] 0.54088[0.53265,0.54905] 0.56560[0.55427,0.57694] 0.61558[0.60529,0.62590] 0.80101[0.79023,0.81201] 0.68025[0.67240,0.68802]
+reverse 0.44933[0.43470,0.46469] 0.19387[0.19073,0.19704] 0.08027[0.07687,0.08376] 0.11353[0.10996,0.11710] 0.51888[0.50218,0.53632] 0.42893[0.41475,0.44357] 0.17970[0.17586,0.18366] 0.15719[0.15267,0.16186] 0.17970[0.17586,0.18366] 0.22266[0.21728,0.22825] 0.16530[0.16157,0.16902] 0.66372[0.64584,0.68203] 0.56796[0.55868,0.57680]
+rest 0.69826[0.68667,0.70982] 0.24572[0.24146,0.24999] 0.22926[0.21966,0.23927] 0.23720[0.23161,0.24288] 0.82146[0.81076,0.83188] 0.66327[0.65024,0.67596] 0.20845[0.20345,0.21342] 0.20171[0.19438,0.20895] 0.20845[0.20345,0.21342] 0.27057[0.26335,0.27809] 0.20591[0.20119,0.21059] 0.77783[0.76581,0.78956] 0.31975[0.31198,0.32760]
+fullDose 0.91433[0.91059,0.91784] 0.63901[0.63495,0.64292] 0.86935[0.86401,0.87472] 0.73659[0.73405,0.73907] 0.98928[0.98831,0.99022] 0.76445[0.75200,0.77626] 0.52264[0.51550,0.52972] 0.58028[0.57318,0.58700] 0.52264[0.51550,0.52972] 0.65947[0.65380,0.66499] 0.62392[0.61965,0.62822] 0.94810[0.94468,0.95136] 0.56796[0.55868,0.57680]
+shorter 0.92400[0.92060,0.92719] 0.65270[0.64763,0.65761] 0.92674[0.92353,0.92971] 0.76595[0.76224,0.76951] 0.99786[0.99762,0.99807] 0.77062[0.75820,0.78244] 0.53465[0.52678,0.54255] 0.59501[0.58712,0.60245] 0.53465[0.52678,0.54255] 0.67222[0.66558,0.67869] 0.64001[0.63475,0.64531] 0.95236[0.94902,0.95554] 0.54198[0.53415,0.54943]
+haar 0.63645[0.62386,0.64940] 0.39060[0.38616,0.39507] 0.22229[0.21187,0.23297] 0.28334[0.27414,0.29254] 0.70339[0.68951,0.71754] 0.58544[0.57257,0.59840] 0.34563[0.34124,0.35002] 0.32846[0.32238,0.33452] 0.34563[0.34124,0.35002] 0.39170[0.38643,0.39713] 0.39824[0.39237,0.40403] 0.72601[0.71245,0.74020] 0.55555[0.54705,0.56389]
+haarDose 0.63284[0.62025,0.64580] 0.38465[0.38026,0.38913] 0.21771[0.20745,0.22814] 0.27805[0.26895,0.28712] 0.70041[0.68655,0.71450] 0.58270[0.56990,0.59567] 0.33877[0.33459,0.34304] 0.32282[0.31720,0.32841] 0.33877[0.33459,0.34304] 0.38767[0.38233,0.39313] 0.39091[0.38484,0.39697] 0.72268[0.70890,0.73709] 0.56796[0.55868,0.57680]
+clip 0.65721[0.64392,0.67088] 0.41341[0.40851,0.41854] 0.24477[0.23474,0.25528] 0.30748[0.29885,0.31634] 0.72358[0.70953,0.73802] 0.59941[0.58574,0.61310] 0.36161[0.35698,0.36635] 0.33289[0.32659,0.33942] 0.36161[0.35698,0.36635] 0.41531[0.40993,0.42085] 0.42468[0.41840,0.43145] 0.75631[0.74280,0.76984] 0.56796[0.55868,0.57680]
+Aonly 0.70226[0.68954,0.71462] 0.23612[0.23108,0.24138] 0.22667[0.21573,0.23800] 0.23130[0.22583,0.23672] 0.82916[0.81616,0.84162] 0.66808[0.65456,0.68108] 0.18112[0.17595,0.18651] 0.16883[0.16366,0.17419] 0.18112[0.17595,0.18651] 0.25768[0.25066,0.26494] 0.22605[0.22062,0.23165] 0.79248[0.78075,0.80405] 0.11300[0.10364,0.12234]
+Bonly 0.65838[0.64386,0.67333] 0.38873[0.38440,0.39313] 0.23877[0.22856,0.24962] 0.29583[0.28741,0.30453] 0.73179[0.71592,0.74801] 0.60735[0.59275,0.62201] 0.32941[0.32474,0.33410] 0.29886[0.29285,0.30501] 0.32941[0.32474,0.33410] 0.38771[0.38171,0.39391] 0.40248[0.39631,0.40893] 0.74697[0.73172,0.76227] 0.45496[0.44569,0.46413]
+first 0.63970[0.62709,0.65252] 0.33583[0.33190,0.33971] 0.20685[0.19575,0.21812] 0.25601[0.24682,0.26504] 0.72242[0.70784,0.73689] 0.60089[0.58832,0.61361] 0.28243[0.27823,0.28674] 0.27019[0.26474,0.27572] 0.28243[0.27823,0.28674] 0.34400[0.33881,0.34945] 0.34048[0.33567,0.34510] 0.72891[0.71461,0.74351] 0.28321[0.27427,0.29187]
+seed J AminusBinteraction native/accuracy map/input/recall map/rank/recall map/copy/recall map/rank/error map/copy/error split/roles/distinct lag/9/rank/lag lag/9/rank/abs give/phase/error give/haar/error (counts pooled across panels and signs)
+1860000 0.18414 0.82591 12632/16384 6850/22947 16178/22947 15517/22947 3123/5923 1683/5923 3066/27261 12330/28290 2012/28290 678/1776 629/1776
+1860001 0.20966 0.52147 11725/16384 8012/23940 13802/23940 15857/23940 3598/7303 2561/7303 1215/27261 9938/28491 2287/28491 834/2299 817/2299
+1860002 0.21398 0.56538 12056/16384 6363/22715 12302/22715 14593/22715 3155/6933 2173/6933 1232/27261 6631/27974 2496/27974 772/2099 756/2099
+1860003 0.19466 0.60091 12307/16384 7417/23944 15619/23944 16307/23944 3477/6687 2304/6687 3487/27261 11517/28630 2655/28630 704/2057 719/2057
+1860004 0.20363 0.57472 12359/16384 9179/22869 13893/22869 16112/22869 2928/6072 2158/6072 3241/27261 11188/28409 2651/28409 662/1963 642/1963
+1860005 0.17352 0.58382 11306/16384 9708/23673 14475/23673 17923/23673 3429/6666 3187/6666 2822/27261 10890/29316 3245/29316 772/1919 740/1919
+1860006 0.19268 0.80346 13018/16384 6414/23564 15902/23564 17228/23564 2663/5297 1794/5297 4514/27261 12311/28909 1428/28909 625/1749 628/1749
+1860007 0.19770 0.66682 13040/16384 6777/24427 12932/24427 17326/24427 2415/5581 1649/5581 2414/27261 8783/28901 2020/28901 488/1487 465/1487
+1860008 0.16925 0.59123 12499/16384 6637/22960 14292/22960 15910/22960 3083/6104 2067/6104 3529/27261 13443/28762 1544/28762 704/1904 638/1904
+1860009 0.17930 0.65373 12504/16384 7701/23544 14628/23544 15940/23544 2788/5994 1706/5994 3542/27261 12200/28695 1960/28695 720/1844 684/1844
+1860010 0.17572 0.68903 12485/16384 8492/23506 15506/23506 16231/23506 3142/6221 2190/6221 4173/27261 13640/28540 1576/28540 639/1948 645/1948
+1860011 0.22654 0.20386 9772/16384 9691/24153 13616/24153 14510/24153 5530/10539 4716/10539 742/27261 7980/28100 2284/28100 1100/3070 1104/3070
+1860012 0.15760 0.53642 12179/16384 9870/22570 14574/22570 15506/22570 3198/6112 2115/6112 2957/27261 15831/28745 1458/28745 635/1783 576/1783
+1860013 0.19110 0.56599 12032/16384 9284/24190 15975/24190 16394/24190 3831/7140 2724/7140 3899/27261 13956/28962 1317/28962 740/1839 679/1839
+1860014 0.18550 0.25948 11318/16384 8294/21694 13206/21694 14085/21694 3747/7320 2816/7320 1637/27261 10598/28038 1692/28038 789/2267 760/2267
+1860015 0.21514 0.64967 12942/16384 6726/24070 13484/24070 17250/24070 2682/6167 2341/6167 2186/27261 8185/28658 2053/28658 563/1573 563/1573
+1860016 0.20879 0.44952 11845/16384 9498/21994 14660/21994 14800/21994 3704/6686 2521/6686 2547/27261 13141/27865 1918/27865 691/1930 680/1930
+1860017 0.18306 0.79670 12852/16384 7083/25054 16973/25054 18110/25054 3126/6222 2306/6222 5115/27261 12446/29440 1711/29440 710/1896 644/1896
+1860018 0.18617 0.73713 12469/16384 6124/23124 13903/23124 15064/23124 2827/6060 1472/6060 2601/27261 10478/28972 2312/28972 672/1959 643/1959
+1860019 0.16665 0.79854 13372/16384 6790/23978 14908/23978 17800/23978 2272/4885 1450/4885 3362/27261 12851/29240 2061/29240 541/1413 485/1413
+1860020 0.21196 0.70193 12390/16384 6172/24281 14377/24281 16689/24281 2897/6736 2472/6736 2248/27261 8964/29222 2216/29222 704/2048 631/2048
+1860021 0.19232 0.57804 12034/16384 10237/24799 16029/24799 16530/24799 3773/7281 2521/7281 3291/27261 13551/29315 2025/29315 754/2003 697/2003
+1860022 0.17160 0.76208 13472/16384 10815/23318 15610/23318 18318/23318 2293/4632 1741/4632 5070/27261 10303/28895 3427/28895 513/1396 476/1396
+1860023 0.20664 0.65579 12156/16384 11001/22855 16711/22855 15778/22855 3341/6166 2060/6166 4285/27261 11751/28471 2154/28471 800/2098 767/2098
+1860024 0.20771 0.60672 11756/16384 6499/23143 15236/23143 14681/23143 4236/7690 2700/7690 1806/27261 10429/28089 1959/28089 751/2241 779/2241
+1860025 0.18645 0.60862 12154/16384 9046/24148 16022/24148 16108/24148 3734/6833 2208/6833 3521/27261 13377/29013 1907/29013 774/2087 747/2087
+1860026 0.18375 0.35913 10751/16384 8148/22061 14445/22061 13266/22061 4286/7874 2642/7874 2074/27261 13128/27731 1863/27731 944/2544 912/2544
+1860027 0.22596 0.17500 10969/16384 9326/21848 12285/21848 14165/21848 4333/8673 4354/8673 734/27261 10846/28131 1744/28131 918/2390 880/2390
+1860028 0.20732 0.66342 11523/16384 7883/25049 15681/25049 16084/25049 4245/8277 3100/8277 2666/27261 11394/29589 2018/29589 934/2419 896/2419
+1860029 0.20052 0.71474 11629/16384 9590/25359 17811/25359 16992/25359 4362/7877 3137/7877 4288/27261 14275/29583 2272/29583 896/2334 841/2334
+1860030 0.17387 0.84800 12588/16384 9456/22957 17083/22957 15781/22957 3329/5635 1527/5635 5589/27261 14027/28800 2554/28800 638/1859 629/1859
+1860031 0.18638 0.72992 13497/16384 10797/23006 14893/23006 18328/23006 1957/4150 1533/4150 4543/27261 11379/28695 2494/28695 518/1417 531/1417
+1860032 0.19053 0.56826 12075/16384 10754/23376 15992/23376 16092/23376 3490/6481 2311/6481 3625/27261 11897/28917 2200/28917 802/2016 789/2016
+1860033 0.19762 0.68456 12727/16384 8043/25274 16143/25274 18135/25274 3263/6595 2519/6595 3049/27261 10771/29231 2983/29231 641/1762 626/1762
+1860034 0.21127 0.39426 10867/16384 11173/24505 14845/24505 15236/24505 4496/8896 3372/8896 2090/27261 9243/29016 2355/29016 998/2774 980/2774
+1860035 0.18409 0.81297 13465/16384 8751/23289 14530/23289 18239/23289 2249/4638 1757/4638 4531/27261 10487/28789 2900/28789 435/1385 467/1385
+1860036 0.17674 0.83820 13105/16384 7950/24022 14700/24022 16905/24022 2578/5492 1371/5492 4702/27261 11455/28680 2761/28680 570/1525 534/1525
+1860037 0.20672 0.80828 13367/16384 8550/24633 15623/24633 18603/24633 2621/5369 1944/5369 4189/27261 13134/29625 2644/29625 612/1722 620/1722
+1860038 0.20431 0.62143 12336/16384 6765/24567 14454/24567 16756/24567 3168/6851 2463/6851 1629/27261 9509/29549 1756/29549 713/2047 680/2047
+1860039 0.21228 0.36150 11052/16384 8355/23577 13513/23577 14618/23577 4287/8565 3335/8565 1248/27261 10079/28281 1828/28281 791/2277 749/2277
+1860040 0.19231 0.54919 12262/16384 7715/23524 12232/23524 15755/23524 3002/6570 2228/6570 2306/27261 10744/28562 1844/28562 617/1847 596/1847
+1860041 0.19821 0.66683 12327/16384 6659/23000 13883/23000 15547/23000 2943/6357 2095/6357 2613/27261 11075/28775 2077/28775 746/2050 713/2050
+1860042 0.19133 0.80772 12966/16384 5520/23789 15665/23789 17031/23789 2747/5482 1733/5482 3365/27261 8572/28353 2017/28353 560/1491 508/1491
+1860043 0.20222 0.59594 12122/16384 6408/23799 13053/23799 15828/23799 3210/7335 2681/7335 2079/27261 9302/28800 2019/28800 895/2298 813/2298
+1860044 0.21345 0.56642 11625/16384 7014/23613 14359/23613 14249/23613 4082/7920 2405/7920 1529/27261 8358/28705 2303/28705 787/2330 790/2330
+1860045 0.19515 0.92292 13485/16384 5433/24710 16017/24710 18651/24710 2269/4980 1641/4980 3815/27261 8500/29798 2662/29798 504/1466 456/1466
+1860046 0.17798 0.76378 13098/16384 6584/24740 15736/24740 18518/24740 2778/5659 2137/5659 4006/27261 10393/29443 1998/29443 551/1491 498/1491
+1860047 0.20309 0.72759 13267/16384 8541/24444 14049/24444 18874/24444 2151/5147 1989/5147 3887/27261 9306/29256 2450/29256 684/1860 590/1860
+1860048 0.20627 0.25404 10228/16384 9107/22897 13677/22897 13645/22897 4920/9401 3725/9401 1061/27261 11477/27681 1852/27681 1038/3025 981/3025
+1860049 0.22190 0.31169 11120/16384 10805/23805 15787/23805 15113/23805 4516/8427 3323/8427 2350/27261 12622/29215 2173/29215 1024/2890 1039/2890
+1860050 0.16830 0.65018 12991/16384 7307/23794 13128/23794 18268/23794 2430/5360 2211/5360 2566/27261 11214/28824 2305/28824 510/1359 465/1359
+1860051 0.19729 0.64050 12473/16384 5719/23890 14049/23890 16154/23890 3020/6793 2335/6793 2426/27261 7674/29004 2153/29004 636/1981 610/1981
+1860052 0.17739 0.40247 11624/16384 8835/23706 15464/23706 15125/23706 4186/7807 2771/7807 3176/27261 13594/28406 1900/28406 872/2294 748/2294
+1860053 0.16514 0.33018 12346/16384 7833/22898 9713/22898 16479/22898 2214/6336 2658/6336 1811/27261 6466/28679 3159/28679 640/1909 575/1909
+1860054 0.19813 0.50028 12178/16384 9533/24173 16120/24173 16452/24173 3803/6837 2395/6837 3117/27261 12419/29356 2487/29356 864/2234 801/2234
+1860055 0.18655 0.97260 13737/16384 10048/24733 18103/24733 19833/24733 2356/4468 1727/4468 6558/27261 14179/29285 2189/29285 538/1362 489/1362
+1860056 0.20142 0.74629 13088/16384 7226/23626 13382/23626 17377/23626 2451/5249 1736/5249 3321/27261 9238/28326 2472/28326 484/1460 453/1460
+1860057 0.19218 0.68299 12813/16384 9978/23783 16673/23783 17170/23783 2882/5519 1813/5519 4122/27261 11024/29537 2947/29537 611/1815 622/1815
+1860058 0.17781 0.75381 12314/16384 7634/25375 15388/25375 16809/25375 3210/6918 2105/6918 4111/27261 9352/29338 2495/29338 703/1979 732/1979
+1860059 0.19780 0.69076 11889/16384 6522/23489 14150/23489 15519/23489 3254/7010 2386/7010 3148/27261 9606/27764 2529/27764 814/2102 768/2102
+1860060 0.20425 0.58584 11773/16384 8318/24510 14016/24510 15503/24510 3424/7597 2424/7597 2302/27261 8132/28757 3587/28757 784/2287 775/2287
+1860061 0.16236 0.69899 12255/16384 6535/23365 15452/23365 15684/23365 3362/6522 2157/6522 3398/27261 10674/28566 2729/28566 672/1898 660/1898
+1860062 0.19835 0.25083 10008/16384 8838/23708 15260/23708 13232/23708 5576/9848 3621/9848 1142/27261 13418/28516 1874/28516 1081/3118 1069/3118
+1860063 0.19416 0.49500 11958/16384 9622/23871 13314/23871 16728/23871 3400/7279 3117/7279 2229/27261 9748/29161 2395/29161 818/2152 779/2152
+1860064 0.21471 0.34414 11036/16384 10365/23908 15090/23908 14878/23908 4535/8431 3172/8431 1373/27261 10729/29043 2974/29043 1059/2699 998/2699
+1860065 0.20905 0.38931 10655/16384 9550/21752 13146/21752 13222/21752 3930/7923 2740/7923 1557/27261 9212/28318 2371/28318 994/3071 1006/3071
+1860066 0.23377 0.14949 9820/16384 9310/22769 12486/22769 13047/22769 5056/10288 4448/10288 788/27261 11025/28518 1995/28518 1225/3394 1111/3394
+1860067 0.18201 0.60268 12015/16384 9212/26004 16718/26004 19489/26004 4209/7712 3792/7712 3750/27261 10595/29731 3688/29731 746/1938 694/1938
+1860068 0.18748 0.82446 13120/16384 7837/25354 16957/25354 18138/25354 2753/5873 1791/5873 4523/27261 12548/29671 2345/29671 626/1836 576/1836
+1860069 0.18662 0.76882 13515/16384 8226/23606 13886/23606 18392/23606 1794/4149 1279/4149 4548/27261 9790/29253 3066/29253 440/1410 409/1410
+1860070 0.22967 0.27848 10508/16384 11317/24410 15898/24410 15551/24410 5402/9516 4295/9516 1430/27261 13670/28517 2507/28517 1109/2844 1013/2844
+1860071 0.19671 0.52978 11831/16384 9957/23932 15042/23932 15817/23932 3711/7330 2570/7330 2541/27261 12233/28825 2677/28825 866/2290 866/2290
+1860072 0.21159 0.17778 11114/16384 9824/22233 11947/22233 14108/22233 4062/8266 3471/8266 679/27261 10585/28162 1703/28162 998/2523 903/2523
+1860073 0.23883 0.22407 9694/16384 8743/22668 13013/22668 12446/22668 5283/10244 4056/10244 714/27261 10559/27590 2243/27590 1248/3578 1193/3578
+1860074 0.19400 0.77658 12811/16384 7703/22841 15931/22841 16247/22841 2869/5353 1628/5353 4096/27261 13694/28486 1987/28486 628/1795 619/1795
+1860075 0.20239 0.57652 12833/16384 8381/23249 12340/23249 16624/23249 2320/5658 1959/5658 2306/27261 8379/29273 2923/29273 531/1685 519/1685
+1860076 0.18045 0.64571 12393/16384 10172/24837 17493/24837 17325/24837 3704/6698 2446/6698 4048/27261 13289/29231 1827/29231 766/2111 745/2111
+1860077 0.19050 0.61043 12363/16384 7853/23771 16421/23771 15921/23771 3479/6410 1974/6410 3875/27261 12638/29066 1973/29066 698/1986 693/1986
+1860078 0.18996 0.63372 12416/16384 9782/24086 15040/24086 17161/24086 3536/6690 2782/6690 3899/27261 12100/28942 1842/28942 768/1754 686/1754
+1860079 0.17974 0.76061 12791/16384 9435/23549 15877/23549 17144/23549 2808/5769 2048/5769 5752/27261 14073/29009 2388/29009 768/1953 631/1953
+Independent Torch RNN + Cholesky + complex phases, same panel 20 counts per model 80 max abs residual 4.547473508864641e-13 threads 1
+Independent Torch 1876001 calibration + test n=8192
+repeat native/accuracy 0.739867 484879.0 655360.0
+repeat J/input/11 0.197561 88772.35599824555 449341.0
+repeat J/input/wrong 0.204260 75248.68377161649 368397.0
+repeat J/input/22 0.193371 86889.48013278817 449341.0
+repeat J/input/33 0.195763 87964.30711478725 449341.0
+repeat map/rank/recall 0.618886 583981.0 943601.0
+repeat map/rank/error 0.495533 134183.0 270785.0
+repeat map/input/recall 0.351720 331883.0 943601.0
+repeat map/input/error 0.360880 97721.0 270785.0
+repeat map/A/H 0.401344 104321.0 259929.0
+repeat map/A/L 0.123397 72018.0 583628.0
+repeat map/B/H 0.152165 39552.0 259929.0
+repeat map/B/L 0.443558 258873.0 583628.0
+repeat split/roles/distinct 0.106911 116593.0 1090560.0
+repeat lag/9/rank/lag 0.389021 448264.0 1152287.0
+repeat lag/9/rank/lagErr 0.286731 85373.0 297746.0
+repeat lag/9/rank/abs 0.080016 92201.0 1152287.0
+repeat lag/9/rank/absErr 0.084982 25303.0 297746.0
+repeat give/phase/error 0.363705 30349.0 83444.0
+repeat give/reverse/error 0.175723 14663.0 83444.0
+Calibration-state control at 16384, paired covariance plus and inverse. Order by calibration gain.
+cycle best share 0.28092[0.27684,0.28519] mean squared closure error 0.67689[0.61219,0.74365]
+angles 153.84901[153.52886,154.14422] 143.34827[138.11970,148.21091] 116.69451[111.27548,122.45727] 116.86600[112.78779,121.29946] 72.79559[67.74474,78.00254] 54.30717[53.04428,55.75833] 38.94546[35.12982,42.84047] 0.18550[0.14036,0.23782]
+full minus best pair 0.47429[0.46081,0.48741]
+step map recall wrong F1 Q relative to identity mean squared dose
+cycle/1/full/ 0.66089[0.64930,0.67179] 0.54392[0.53463,0.55230] 0.65483[0.64240,0.66641] 0.78611[0.77850,0.79365] 31.67748[31.18572,32.16404]
+cycle/1/periodic/ 0.65115[0.63920,0.66254] 0.53438[0.52523,0.54272] 0.64496[0.63220,0.65708] 0.78020[0.77238,0.78803] 31.48854[30.90946,32.07542]
+cycle/1/linear2/ 0.20306[0.19818,0.20802] 0.20552[0.20021,0.21078] 0.22242[0.21707,0.22786] 0.23490[0.23323,0.23667] 7.36562[7.32732,7.40262]
+cycle/1/linear6/ 0.39071[0.38267,0.39882] 0.35001[0.34309,0.35682] 0.39340[0.38480,0.40198] 0.58176[0.57826,0.58520] 18.24448[18.04161,18.44360]
+cycle/1/linear12/ 0.61975[0.60728,0.63168] 0.52107[0.51033,0.53113] 0.61806[0.60522,0.63024] 0.82178[0.81669,0.82673] 25.76004[25.39419,26.11464]
+cycle/1/linear16/ 0.67380[0.66254,0.68440] 0.56099[0.55210,0.56907] 0.67195[0.66001,0.68310] 0.85194[0.84693,0.85681] 26.70696[26.33317,27.06997]
+cycle/1/pairs1/ 0.18660[0.17975,0.19327] 0.18516[0.17791,0.19240] 0.20870[0.20160,0.21569] 0.21985[0.21714,0.22252] 7.63427[7.61597,7.65286]
+cycle/1/pairs3/ 0.37240[0.36325,0.38159] 0.33592[0.32811,0.34346] 0.37309[0.36406,0.38219] 0.54354[0.53693,0.54995] 20.29008[20.14158,20.43605]
+cycle/1/pairs6/ 0.61708[0.60257,0.63121] 0.51168[0.49948,0.52308] 0.61120[0.59632,0.62568] 0.76514[0.75745,0.77264] 30.64142[30.22904,31.05153]
+cycle/1/shortFull_pairs1/ 0.27328[0.26570,0.28082] 0.25734[0.25157,0.26285] 0.32369[0.31401,0.33341] 0.57088[0.56682,0.57498] 7.63427[7.61597,7.65286]
+cycle/1/short_pairs1/ 0.18660[0.17975,0.19327] 0.18516[0.17791,0.19240] 0.20870[0.20160,0.21569] 0.21985[0.21714,0.22252] 7.63427[7.61597,7.65286]
+cycle/1/shortFull_linear2/ 0.26915[0.26207,0.27621] 0.25428[0.24867,0.25952] 0.31893[0.30960,0.32830] 0.57064[0.56682,0.57455] 7.36562[7.32732,7.40262]
+cycle/1/short_linear2/ 0.20306[0.19818,0.20802] 0.20552[0.20021,0.21078] 0.22242[0.21707,0.22786] 0.23490[0.23323,0.23667] 7.36562[7.32732,7.40262]
+cycle/2/full/ 0.55584[0.54347,0.56781] 0.44857[0.43928,0.45724] 0.54593[0.53278,0.55861] 0.69133[0.67953,0.70298] 31.57672[31.01841,32.13042]
+cycle/2/periodic/ 0.54946[0.53701,0.56161] 0.44342[0.43422,0.45201] 0.53990[0.52670,0.55277] 0.68500[0.67246,0.69730] 31.43296[30.64936,32.19948]
+cycle/3/full/ 0.50551[0.49323,0.51778] 0.41045[0.40116,0.41938] 0.49544[0.48262,0.50832] 0.64148[0.62830,0.65465] 32.11896[31.44854,32.80877]
+cycle/3/periodic/ 0.50923[0.49697,0.52155] 0.41135[0.40210,0.42029] 0.49977[0.48689,0.51270] 0.64796[0.63439,0.66148] 32.00635[31.20176,32.82231]
+arbitrary best share 0.30105[0.29593,0.30623] mean squared closure error 0.63222[0.55421,0.71388]
+angles 154.33436[154.13233,154.55563] 133.03541[127.31373,138.82133] 121.37819[115.48745,127.61520] 114.52176[109.78910,119.66312] 84.73899[75.68073,94.12071] 56.95832[54.22304,60.28217] 37.11121[32.09885,42.28619] 0.14351[0.10912,0.18324]
+full minus best pair 0.36414[0.34940,0.37897]
+step map recall wrong F1 Q relative to identity mean squared dose
+arbitrary/1/full/ 0.55291[0.54042,0.56506] 0.44312[0.43271,0.45299] 0.54654[0.53318,0.55954] 0.71582[0.70629,0.72547] 32.09340[31.56616,32.63138]
+arbitrary/1/periodic/ 0.54905[0.53639,0.56136] 0.44116[0.43076,0.45111] 0.54252[0.52894,0.55574] 0.71177[0.70188,0.72177] 31.87923[31.25166,32.52470]
+arbitrary/1/linear2/ 0.20247[0.19932,0.20561] 0.19941[0.19484,0.20384] 0.21989[0.21690,0.22291] 0.22871[0.22734,0.23005] 7.20531[7.15665,7.25203]
+arbitrary/1/linear6/ 0.37677[0.36985,0.38376] 0.33241[0.32593,0.33875] 0.37856[0.37116,0.38603] 0.55286[0.54822,0.55752] 17.41521[17.24052,17.59234]
+arbitrary/1/linear12/ 0.50917[0.49744,0.52084] 0.42812[0.41764,0.43817] 0.50916[0.49693,0.52124] 0.77489[0.76881,0.78100] 24.41755[24.15199,24.68455]
+arbitrary/1/linear16/ 0.55118[0.53907,0.56306] 0.45567[0.44529,0.46541] 0.55132[0.53868,0.56367] 0.80725[0.80105,0.81354] 25.43523[25.15849,25.71987]
+arbitrary/1/pairs1/ 0.18877[0.18164,0.19556] 0.18431[0.17767,0.19059] 0.20940[0.20275,0.21567] 0.21501[0.21216,0.21773] 7.67232[7.65698,7.68799]
+arbitrary/1/pairs3/ 0.34940[0.34114,0.35756] 0.30958[0.30255,0.31632] 0.34919[0.34096,0.35749] 0.50489[0.49685,0.51293] 20.06806[19.86834,20.24178]
+arbitrary/1/pairs6/ 0.52980[0.51741,0.54215] 0.43032[0.41991,0.44037] 0.52317[0.51012,0.53617] 0.70032[0.69135,0.70935] 31.05671[30.57802,31.54511]
+arbitrary/1/shortFull_pairs1/ 0.25574[0.25120,0.26022] 0.24195[0.23676,0.24694] 0.30281[0.29729,0.30831] 0.53971[0.53412,0.54540] 7.67232[7.65698,7.68799]
+arbitrary/1/short_pairs1/ 0.18877[0.18164,0.19556] 0.18431[0.17767,0.19059] 0.20940[0.20275,0.21567] 0.21501[0.21216,0.21773] 7.67232[7.65698,7.68799]
+arbitrary/1/shortFull_linear2/ 0.24904[0.24539,0.25276] 0.23834[0.23359,0.24295] 0.29525[0.29061,0.29995] 0.53862[0.53306,0.54422] 7.20531[7.15665,7.25203]
+arbitrary/1/short_linear2/ 0.20247[0.19932,0.20561] 0.19941[0.19484,0.20384] 0.21989[0.21690,0.22291] 0.22871[0.22734,0.23005] 7.20531[7.15665,7.25203]
+arbitrary/2/full/ 0.49486[0.48196,0.50738] 0.40152[0.39221,0.41025] 0.48714[0.47347,0.50036] 0.65498[0.64134,0.66840] 30.63893[30.04054,31.24247]
+arbitrary/2/periodic/ 0.49247[0.47929,0.50511] 0.40041[0.39077,0.40947] 0.48461[0.47066,0.49806] 0.65380[0.63952,0.66784] 30.96990[30.23294,31.69396]
+arbitrary/3/full/ 0.47767[0.46377,0.49152] 0.39419[0.38474,0.40322] 0.46924[0.45471,0.48358] 0.62448[0.60638,0.64184] 31.04255[30.39850,31.68896]
+arbitrary/3/periodic/ 0.48239[0.46774,0.49660] 0.39682[0.38722,0.40610] 0.47418[0.45901,0.48895] 0.63209[0.61371,0.64961] 30.85904[30.01846,31.69332]
+natural minus arbitrary 1 0.10798[0.09801,0.11801]
+natural minus arbitrary 2 0.06099[0.05306,0.06937]
+natural minus arbitrary 3 0.02784[0.01915,0.03698]
+Event replacement on distinct moved destinations; max sham chord and norm discrepancy 5.684341886080802e-14
+Source branch event nativeCorrect zeroIncrement. Hit and change conditional on nativeCorrect.
+Swap hitOtherTarget change hitOtherBranchWrongWhenDisagree preserved negative
+real/H/8/ 0.72523[0.70223,0.74770] 0.00000[0.00000,0.00000]
+cross 0.24109[0.21605,0.26711] 0.59982[0.54576,0.65380] 0.16887[0.15401,0.18455] 0.45720[0.41029,0.50306] 0.80647[0.76740,0.84369]
+unit 0.25081[0.22405,0.27829] 0.58822[0.53613,0.64080] 0.16628[0.15240,0.18067] 0.46573[0.42033,0.51004] 0.82272[0.78747,0.85631]
+sham 0.14662[0.13974,0.15330] 0.55498[0.52284,0.58725] 0.13903[0.13302,0.14478] 0.45364[0.42544,0.48185] 0.75840[0.73592,0.77901]
+same 0.02563[0.02286,0.02846] 0.06082[0.05431,0.06762] 0.04555[0.04103,0.05026] 0.90333[0.89384,0.91252] 0.40730[0.38858,0.42619]
+clip 0.15260[0.13578,0.17074] 0.43050[0.38893,0.47427] 0.12105[0.11083,0.13173] 0.59786[0.56153,0.63241] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.10419[0.08190,0.12769]
+real/H/9/ 0.64340[0.61403,0.67215] 0.00000[0.00000,0.00000]
+cross 0.30417[0.27166,0.33769] 0.62510[0.56757,0.68167] 0.19618[0.17850,0.21437] 0.46399[0.41571,0.51123] 0.78006[0.73385,0.82398]
+unit 0.30862[0.27546,0.34296] 0.61550[0.55946,0.67108] 0.19122[0.17466,0.20818] 0.47158[0.42435,0.51741] 0.78945[0.74568,0.83124]
+sham 0.14145[0.13488,0.14778] 0.52344[0.48745,0.55893] 0.14072[0.13423,0.14702] 0.49184[0.46035,0.52312] 0.73368[0.70603,0.75888]
+same 0.03264[0.02846,0.03705] 0.06877[0.06087,0.07690] 0.04680[0.04216,0.05164] 0.89972[0.88954,0.90984] 0.32521[0.30486,0.34546]
+clip 0.19988[0.17613,0.22482] 0.43832[0.39239,0.48550] 0.13394[0.12251,0.14580] 0.61366[0.57598,0.64967] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.16718[0.13776,0.19779]
+real/H/10/ 0.46792[0.43398,0.50148] 0.00000[0.00000,0.00000]
+cross 0.43423[0.40116,0.46586] 0.70952[0.66628,0.75051] 0.28746[0.26950,0.30602] 0.47262[0.42940,0.51554] 0.76630[0.71887,0.81137]
+unit 0.43590[0.40184,0.46856] 0.70190[0.65906,0.74271] 0.27888[0.26237,0.29606] 0.47947[0.43754,0.52139] 0.77140[0.72559,0.81491]
+sham 0.15254[0.14754,0.15745] 0.54416[0.51219,0.57463] 0.15342[0.14766,0.15899] 0.52142[0.48793,0.55528] 0.71917[0.68985,0.74652]
+same 0.06067[0.05433,0.06759] 0.09798[0.08912,0.10738] 0.06112[0.05576,0.06672] 0.88969[0.87892,0.90020] 0.28143[0.26180,0.30142]
+clip 0.30570[0.27562,0.33633] 0.47358[0.43317,0.51439] 0.21017[0.19599,0.22457] 0.62643[0.59304,0.65897] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.28336[0.25191,0.31385]
+real/L/8/ 0.70829[0.69325,0.72242] 0.00000[0.00000,0.00000]
+cross 0.50399[0.46505,0.54402] 0.61431[0.57557,0.65219] 0.11348[0.10048,0.12846] 0.43186[0.39691,0.46708] 0.62332[0.58655,0.65881]
+unit 0.49511[0.45748,0.53345] 0.61900[0.58021,0.65687] 0.10942[0.09779,0.12243] 0.42828[0.39332,0.46343] 0.59442[0.55852,0.62959]
+sham 0.20697[0.20058,0.21329] 0.56370[0.53876,0.58807] 0.10681[0.10081,0.11305] 0.42676[0.40307,0.45117] 0.74936[0.72201,0.77398]
+same 0.02511[0.02215,0.02836] 0.04496[0.04052,0.04974] 0.02540[0.02227,0.02884] 0.93571[0.92955,0.94157] 0.28726[0.26398,0.31121]
+clip 0.46725[0.42746,0.50746] 0.58780[0.54522,0.62931] 0.10953[0.09756,0.12293] 0.45624[0.41848,0.49442] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.28813[0.25392,0.32310]
+real/L/9/ 0.70696[0.69179,0.72122] 0.00000[0.00000,0.00000]
+cross 0.44496[0.40452,0.48670] 0.57909[0.53734,0.62060] 0.13894[0.12230,0.15821] 0.45960[0.42121,0.49780] 0.56623[0.52611,0.60496]
+unit 0.43787[0.39907,0.47775] 0.58107[0.53912,0.62256] 0.13400[0.11902,0.15085] 0.45801[0.41961,0.49628] 0.55648[0.51699,0.59463]
+sham 0.18507[0.17716,0.19274] 0.51298[0.48341,0.54176] 0.10866[0.10211,0.11572] 0.47543[0.44752,0.50409] 0.72018[0.68713,0.75009]
+same 0.01693[0.01462,0.01947] 0.03250[0.02888,0.03634] 0.02269[0.01976,0.02584] 0.95208[0.94666,0.95724] 0.19919[0.17787,0.22139]
+clip 0.40832[0.36826,0.44934] 0.54411[0.49891,0.58890] 0.13165[0.11694,0.14809] 0.49059[0.44997,0.53148] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.25280[0.21859,0.28797]
+real/L/10/ 0.70616[0.69105,0.72037] 0.00000[0.00000,0.00000]
+cross 0.36596[0.32558,0.40734] 0.51939[0.47432,0.56394] 0.20768[0.18634,0.23108] 0.50970[0.46872,0.55103] 0.52653[0.48273,0.56893]
+unit 0.36010[0.32104,0.39996] 0.52159[0.47615,0.56655] 0.19990[0.18005,0.22162] 0.50821[0.46684,0.55007] 0.52569[0.48232,0.56767]
+sham 0.14662[0.13782,0.15537] 0.45690[0.42243,0.49073] 0.12281[0.11244,0.13324] 0.53228[0.49975,0.56543] 0.70158[0.66513,0.73456]
+same 0.01166[0.00978,0.01377] 0.02575[0.02239,0.02936] 0.02645[0.02256,0.03078] 0.96131[0.95623,0.96618] 0.15704[0.13694,0.17821]
+clip 0.34096[0.30203,0.38088] 0.49566[0.44848,0.54256] 0.19146[0.17210,0.21269] 0.53093[0.48807,0.57403] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.21348[0.18090,0.24716]
+rank/H/8/ 0.62769[0.60955,0.64557] 0.00000[0.00000,0.00000]
+cross 0.20990[0.18708,0.23341] 0.56188[0.51008,0.61438] 0.17217[0.15669,0.18835] 0.51138[0.46864,0.55341] 0.80201[0.76631,0.83639]
+unit 0.21657[0.19241,0.24151] 0.54818[0.49928,0.59834] 0.17396[0.15868,0.18968] 0.51947[0.47885,0.55928] 0.81663[0.78360,0.84830]
+sham 0.13379[0.12726,0.14009] 0.54712[0.51559,0.57885] 0.14267[0.13679,0.14858] 0.46908[0.44251,0.49590] 0.76141[0.74009,0.78130]
+same 0.02290[0.02045,0.02538] 0.06088[0.05513,0.06670] 0.04546[0.04144,0.04965] 0.90719[0.89932,0.91505] 0.42293[0.40378,0.44238]
+clip 0.12732[0.11310,0.14248] 0.39446[0.35716,0.43389] 0.12630[0.11531,0.13810] 0.64232[0.61120,0.67198] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.08279[0.06268,0.10405]
+rank/H/9/ 0.57137[0.55073,0.59182] 0.00000[0.00000,0.00000]
+cross 0.25354[0.22471,0.28361] 0.57634[0.52117,0.63178] 0.22005[0.20088,0.24014] 0.51260[0.46849,0.55557] 0.77852[0.73634,0.81878]
+unit 0.25741[0.22797,0.28829] 0.56439[0.51133,0.61864] 0.21682[0.19806,0.23621] 0.52153[0.47892,0.56274] 0.78751[0.74716,0.82566]
+sham 0.12478[0.11811,0.13119] 0.50510[0.46983,0.54016] 0.14415[0.13748,0.15054] 0.51185[0.48200,0.54176] 0.74022[0.71430,0.76411]
+same 0.02828[0.02460,0.03212] 0.06644[0.05938,0.07358] 0.04915[0.04469,0.05368] 0.90597[0.89721,0.91468] 0.34156[0.32139,0.36130]
+clip 0.16333[0.14338,0.18447] 0.39394[0.35206,0.43740] 0.15380[0.14052,0.16750] 0.65505[0.62214,0.68628] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.13263[0.10742,0.15921]
+rank/H/10/ 0.46177[0.43847,0.48496] 0.00000[0.00000,0.00000]
+cross 0.31983[0.29024,0.34868] 0.60526[0.55932,0.64999] 0.35361[0.33389,0.37302] 0.52170[0.48305,0.56018] 0.75940[0.71510,0.80133]
+unit 0.32335[0.29297,0.35325] 0.59692[0.55209,0.64045] 0.34747[0.32817,0.36666] 0.52852[0.49115,0.56571] 0.76434[0.72152,0.80509]
+sham 0.12384[0.11883,0.12855] 0.49732[0.46364,0.52972] 0.16146[0.15561,0.16689] 0.54797[0.51606,0.58015] 0.72350[0.69510,0.74982]
+same 0.04276[0.03815,0.04755] 0.08129[0.07384,0.08902] 0.06986[0.06449,0.07531] 0.90384[0.89464,0.91288] 0.29530[0.27535,0.31549]
+clip 0.21447[0.19094,0.23896] 0.37842[0.34127,0.41635] 0.26246[0.24561,0.27935] 0.66976[0.64148,0.69698] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.19950[0.17233,0.22653]
+rank/L/8/ 0.52872[0.51499,0.54209] 0.00000[0.00000,0.00000]
+cross 0.44331[0.40642,0.48057] 0.56011[0.52264,0.59729] 0.11919[0.10969,0.12909] 0.51833[0.48752,0.54928] 0.63982[0.60192,0.67613]
+unit 0.43327[0.39769,0.46905] 0.56433[0.52647,0.60176] 0.11705[0.10805,0.12646] 0.51486[0.48372,0.54576] 0.60917[0.57236,0.64519]
+sham 0.18379[0.17834,0.18896] 0.53489[0.50994,0.55899] 0.10630[0.10046,0.11216] 0.45515[0.43182,0.47918] 0.75586[0.72838,0.78084]
+same 0.02586[0.02313,0.02882] 0.04516[0.04061,0.05001] 0.02162[0.01905,0.02445] 0.93842[0.93227,0.94428] 0.31413[0.28953,0.34012]
+clip 0.40815[0.37102,0.44559] 0.53543[0.49467,0.57500] 0.11276[0.10379,0.12195] 0.54098[0.50793,0.57409] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.24949[0.21704,0.28220]
+rank/L/9/ 0.52768[0.51383,0.54113] 0.00000[0.00000,0.00000]
+cross 0.39572[0.35920,0.43318] 0.53437[0.49485,0.57383] 0.15602[0.14292,0.16982] 0.53027[0.49812,0.56289] 0.58543[0.54440,0.62492]
+unit 0.38734[0.35232,0.42333] 0.53557[0.49577,0.57518] 0.15211[0.13992,0.16499] 0.52939[0.49712,0.56206] 0.57495[0.53473,0.61414]
+sham 0.16460[0.15776,0.17123] 0.48712[0.45824,0.51499] 0.10755[0.10183,0.11341] 0.50166[0.47485,0.52943] 0.72760[0.69502,0.75729]
+same 0.01838[0.01608,0.02091] 0.03419[0.03031,0.03829] 0.02095[0.01854,0.02356] 0.95313[0.94790,0.95808] 0.22046[0.19814,0.24373]
+clip 0.36095[0.32479,0.39797] 0.50126[0.45881,0.54313] 0.14447[0.13223,0.15717] 0.56079[0.52602,0.59614] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.22274[0.19204,0.25475]
+rank/L/10/ 0.52660[0.51282,0.54003] 0.00000[0.00000,0.00000]
+cross 0.32347[0.28804,0.36014] 0.48318[0.44067,0.52503] 0.23202[0.20973,0.25504] 0.57137[0.53641,0.60722] 0.54442[0.49972,0.58764]
+unit 0.31849[0.28430,0.35387] 0.48541[0.44258,0.52775] 0.22453[0.20325,0.24645] 0.57013[0.53515,0.60607] 0.54325[0.49910,0.58626]
+sham 0.13146[0.12408,0.13864] 0.43461[0.40106,0.46740] 0.12152[0.11198,0.13040] 0.55639[0.52531,0.58790] 0.70693[0.67080,0.73968]
+same 0.01309[0.01110,0.01528] 0.02758[0.02389,0.03146] 0.02512[0.02152,0.02909] 0.96161[0.95649,0.96649] 0.17471[0.15352,0.19684]
+clip 0.30201[0.26753,0.33747] 0.45988[0.41577,0.50368] 0.21082[0.19045,0.23186] 0.59235[0.55557,0.62961] 0.00000[0.00000,0.00000]
+unit hit gain vs sham 0.18703[0.15789,0.21701]
+Zero-based slots, ordinary 1860000 at 16384, first eligible row. Selected examples only.
+One edit before two suffixes eligible 425
+row 9
+prefix [2.6322588912095575, 1.800072491617917, 1.5167940132234783, -1.3758656647214114, 0.991035961278833, -0.08511155697495633, -0.4081261395005584]
+high [0.632869242551298, 2.7147077834503053, 0.7577644253366207]
+low [-1.0172840183498404, -1.7155120551174585, -2.021551305405272]
+native [0, 1]
+predicted [1, 0]
+observed [1, 0]
+clipped [1, 0]
+Shifted error missed by literal permutation eligible 469
+row 10
+x [-1.198884073440922, -1.177415731236502, 0.717046787648898, -0.4827286821209294, -1.0653931774291163, -0.45611264484865743, 1.5534445336800902, -0.2210084227550889, 1.1091999906761496, 1.9910206700257673]
+oldLabel 6
+oldChoice 6
+shiftedLabel 0
+shiftedChoice 3
+copy 0
+roleTurn 3
+clipped 3
+Transmitted a mistake eligible 150
+row 96
+x [0.7340044964473702, -0.02327220865988374, 0.5140889851957983, 0.024509787365613742, -1.315854316935497, -0.18642037493050667, 2.3365023017507935, -0.5041598763509005, -0.2528454912617935, 2.596080250743759]
+donorPrefix [0.7340044964473702, 0.33550182322152833, -0.16443950493646303, 0.06810006516633624, -0.6989408651404899, -1.390862597182968, 2.3365023017507935]
+label 6
+recipient 6
+donor 3
+phase 3
+clipped 3
+reverse 6
+magnitude 6
+recipientCode [1.7880087988340077, -1.7922593332598995, -0.35443272053280994, -3.076950613644722, -2.111292278004019, -1.805266554682476, 0.0031299753611736024, 1.4760025346492822, 0.9904467483777463, 0.524338160162696, 1.8338183145579856, 0.8211066637667346]
+donorCode [2.595645333334432, -1.9931623657983786, -0.30327077233543365, -2.676622217795764, -2.275169839211373, -1.1958015897125394, -0.05627903938459013, 1.8104817510727185, 1.3527643428881517, 0.6391869005377222, 1.0612921935551514, 1.1995270787558054]
+Introduced an absent mistake eligible 1057
+row 0
+x [-0.2653781045836154, 1.9557005574177733, -0.730288672370405, 0.4669067415603028, 0.6583037811827207, 0.1298122089129132, 1.0284620452995858, -0.7340733471405233, -0.9350198559004439, -0.034097143146410276]
+donorPrefix [-2.4555553378434793, 1.9557005574177733, 0.9270720003394477, -0.7665605961160299, -0.3529653150259198, -0.34130704843100684, 1.0284620452995858]
+label 6
+recipient 6
+donor 6
+phase 1
+clipped 1
+reverse 1
+magnitude 6
+recipientCode [0.6882043538605709, 0.9332415251020215, -0.054834007054125895, 1.5932363561779193, -1.91209672637003, 0.5019992077152178, -1.0796366779839277, -1.2893938413114678, 0.5854916959939096, -0.8914957961680272, -1.569237076007294, -0.24935306416481845]
+donorCode [-1.4204779727132129, 1.2856361545696104, -0.3361895118879212, 0.3232412179907377, -2.069476826404183, -0.3374389671508813, 1.5614725619789247, 0.5992868983508327, -2.3185744435147737, -1.0111226712398502, -0.8438100440479561, -0.4562763581773045]
+Lag transfer on a mistake eligible 400
+row 1
+x [0.24096301940522333, -0.5311424381595702, 0.13261882959135154, -0.8568951207834826, -0.3706266528864802, 1.5021390264980188, 0.525465432529744, 1.553278025315359, -0.3483290233181614, -0.1497181896860446]
+old 7
+lagLabel 4
+absolute 6
+lag 8
+observed 8
+Exploratory matching at 16384, two separate panels. Equal chord size squared 13.96596[13.95598,13.97597]
+paired changed 0.81668[0.80304,0.82993]
+paired AH 0.34700[0.33221,0.36161]
+paired BH 0.10173[0.09301,0.11103]
+paired AL 0.11340[0.10761,0.11922]
+paired BL 0.33048[0.32062,0.34046]
+paired A/B interaction at equal dose 0.46235[0.43035,0.49327]
+arm changedRecall changedWrongRecall preservation F1 deltaFromReferenceOnWrong (arm minus matched rank or phase)
+shift/input 0.35541[0.34123,0.36961] 0.36042[0.34771,0.37290] 0.54818[0.53032,0.56615] 0.34786[0.33386,0.36176] 0.00119[-0.01017,0.01253]
+shift/rank 0.42756[0.41983,0.43580] 0.35923[0.35420,0.36418] 0.71617[0.70161,0.73030] 0.44691[0.43787,0.45655] 0.00000[0.00000,0.00000]
+shift/rankRaw 0.61865[0.60656,0.63038] 0.49585[0.48623,0.50490] 0.76120[0.74703,0.77482] 0.60979[0.59678,0.62240] 0.13662[0.13032,0.14277]
+shift/rankFrozen 0.43600[0.42081,0.45075] 0.36347[0.35274,0.37414] 0.46746[0.44666,0.48795] 0.41674[0.40189,0.43099] 0.00423[-0.00576,0.01448]
+shift/quadratic 0.38341[0.37494,0.39190] 0.34270[0.33659,0.34865] 0.69764[0.68314,0.71174] 0.40313[0.39387,0.41260] -0.01653[-0.02094,-0.01233]
+shift/fullFrozen 0.55679[0.53179,0.58168] 0.50822[0.48592,0.53094] 0.54173[0.51484,0.56816] 0.53475[0.51042,0.55878] 0.14899[0.12611,0.17226]
+donor/phase 0.41124[0.40581,0.41686] 0.35917[0.35433,0.36408] 0.71196[0.69699,0.72725] 0.30200[0.29220,0.31186] 0.00000[0.00000,0.00000]
+donor/perRole 0.48033[0.47474,0.48617] 0.41673[0.41149,0.42211] 0.79836[0.78631,0.81061] 0.39788[0.38710,0.40882] 0.05755[0.05465,0.06041]
+donor/all 0.54178[0.53747,0.54603] 0.44184[0.43524,0.44833] 0.90475[0.89822,0.91129] 0.53959[0.52984,0.54930] 0.08267[0.07531,0.09010]
+donor/frozen 0.82416[0.81394,0.83401] 0.79302[0.78114,0.80445] 0.95676[0.95330,0.95994] 0.80538[0.79462,0.81550] 0.43385[0.41964,0.44753]
+donor/frozenDose 0.57396[0.56843,0.57934] 0.45823[0.45140,0.46500] 0.96795[0.96576,0.97009] 0.64706[0.64196,0.65194] 0.09906[0.08978,0.10816]
+donor/phaseFrozen 0.40680[0.40171,0.41200] 0.34926[0.34479,0.35375] 0.71708[0.70234,0.73221] 0.30166[0.29224,0.31114] -0.00992[-0.01147,-0.00841]
+donor/runner 0.63018[0.62274,0.63739] 0.50998[0.50165,0.51844] 0.00000[0.00000,0.00000] 0.22391[0.21726,0.23081] 0.15081[0.14358,0.15813]
+donor/allHaar 0.38751[0.38289,0.39224] 0.33948[0.33525,0.34376] 0.70265[0.68887,0.71676] 0.28227[0.27262,0.29174] -0.01970[-0.02230,-0.01718]
+donor/allHaarMatch 0.39143[0.38648,0.39653] 0.34181[0.33752,0.34612] 0.70758[0.69299,0.72262] 0.28677[0.27731,0.29616] -0.01737[-0.01952,-0.01521]
+donor/roleHaar 0.40299[0.39793,0.40819] 0.35415[0.34968,0.35872] 0.71649[0.70193,0.73158] 0.29851[0.28894,0.30805] -0.00502[-0.00757,-0.00254]
+donor/roleHaarMatch 0.39837[0.39356,0.40329] 0.34798[0.34386,0.35217] 0.71209[0.69763,0.72704] 0.29355[0.28430,0.30277] -0.01120[-0.01358,-0.00885]
+donor/perm 0.40706[0.40185,0.41247] 0.35617[0.35151,0.36093] 0.70703[0.69233,0.72217] 0.29674[0.28701,0.30656] -0.00301[-0.00543,-0.00056]
+donor/permMatch 0.40150[0.39658,0.40660] 0.35012[0.34569,0.35467] 0.70065[0.68605,0.71576] 0.29044[0.28109,0.29974] -0.00905[-0.01132,-0.00678]
+donor/mixRoles 0.40402[0.39914,0.40912] 0.35022[0.34587,0.35466] 0.71676[0.70231,0.73162] 0.29954[0.28938,0.30969] -0.00895[-0.01123,-0.00673]
+donor/mixRolesMatch 0.40415[0.39904,0.40945] 0.35127[0.34694,0.35578] 0.71546[0.70075,0.73060] 0.29879[0.28908,0.30850] -0.00791[-0.00975,-0.00608]
+rank minus input matched 0.07215[0.05957,0.08455]
+rank minus quadratic matched 0.04415[0.03832,0.05014]
+Low eighth input, retained per panel 6128 6099
+cosine advance k1 k2 k3 pooled vs same ranks, no step, reverse, shuffled, advantage vs same ranks
+A 0.66901[0.62854,0.70850] 0.49416[0.45088,0.53631] 0.50797[0.47111,0.54583] 0.55705[0.53728,0.57633] 0.46533[0.44410,0.48599] -0.01501[-0.03663,0.00656] -0.08139[-0.10285,-0.05937] 0.00092[-0.02772,0.03023] 0.09172[0.08516,0.09839]
+B 0.65376[0.62231,0.68286] 0.61737[0.58851,0.64577] 0.64740[0.61759,0.67637] 0.63951[0.62395,0.65447] 0.27779[0.26806,0.28797] -0.09800[-0.11906,-0.07670] -0.09320[-0.11168,-0.07463] 0.02409[-0.00610,0.05468] 0.36172[0.34642,0.37697]
+change, conditional wrong 0.80667[0.80162,0.81174] 0.25920[0.24712,0.27185]
+changedRecall wrongRecall precision oldToNext preservation errorGainVsHold
+copy 0.75862[0.74859,0.76842] 0.48945[0.47694,0.50239] 0.77314[0.76285,0.78301] 1.00000[1.00000,1.00000] 0.87808[0.86765,0.88840] 0.07981[0.06364,0.09653]
+hold 0.53851[0.52489,0.55200] 0.40964[0.40014,0.41870] 0.53123[0.51495,0.54741] 0.52345[0.51106,0.53570] 0.62683[0.60016,0.65278] 0.00000[0.00000,0.00000]
+reverse 0.10417[0.09877,0.10966] 0.11407[0.10873,0.11948] 0.10364[0.09861,0.10873] 0.09266[0.08672,0.09886] 0.49868[0.47729,0.51967] -0.29556[-0.30610,-0.28488]
+other 0.42047[0.41009,0.43080] 0.26131[0.25603,0.26646] 0.41155[0.39964,0.42359] 0.41283[0.40287,0.42281] 0.52167[0.49802,0.54487] -0.14833[-0.15531,-0.14125]
+radius 0.06339[0.05933,0.06768] 0.07738[0.07304,0.08194] 0.12740[0.11939,0.13576] 0.05535[0.05071,0.06021] 0.76299[0.74530,0.77908] -0.33226[-0.34318,-0.32108]
+project 0.66229[0.64763,0.67648] 0.49414[0.48133,0.50641] 0.67265[0.65728,0.68755] 0.62644[0.61201,0.64033] 0.80232[0.78773,0.81605] 0.08451[0.07483,0.09427]
+role 0.60284[0.58968,0.61568] 0.45299[0.44244,0.46314] 0.59195[0.57581,0.60784] 0.58346[0.57191,0.59496] 0.65020[0.62331,0.67606] 0.04335[0.03900,0.04788]
+full 0.89504[0.88762,0.90197] 0.74497[0.73574,0.75422] 0.89559[0.88769,0.90285] 0.79855[0.78875,0.80797] 0.93580[0.92884,0.94206] 0.33533[0.32438,0.34676]
+geodesic 0.64787[0.63538,0.66065] 0.48578[0.47581,0.49575] 0.65130[0.63746,0.66525] 0.62536[0.61358,0.63740] 0.66764[0.64574,0.68864] 0.07614[0.06689,0.08557]
+clip 0.53200[0.51863,0.54510] 0.40258[0.39318,0.41185] 0.53023[0.51409,0.54609] 0.51620[0.50459,0.52765] 0.65495[0.63120,0.67797] -0.00706[-0.01042,-0.00368]
+Cohort 32 step 4096
+arm iidAcc fixOnErrors damageOnCorrect change H L both suffix anyNegative preclipDoseSquared
+native 0.46910[0.45226,0.48687] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.21773[0.20088,0.23465] 0.46372[0.44329,0.48464] 0.05134[0.04063,0.06310] 0.53433[0.49807,0.57193]
+mask 0.50449[0.48801,0.52209] 0.06666[0.06225,0.07129] 0.00000[0.00000,0.00000] 0.07421[0.06983,0.07835] 0.23076[0.21276,0.24859] 0.51600[0.49494,0.53716] 0.06074[0.04852,0.07402] 0.54648[0.51082,0.58352]
+right 0.52715[0.51443,0.54080] 0.19937[0.18540,0.21272] 0.10188[0.09003,0.11408] 0.21307[0.19291,0.23295] 0.17115[0.15588,0.18701] 0.65236[0.63256,0.67002] 0.05770[0.04637,0.07002] 0.47393[0.43597,0.51301] 0.51851[0.46841,0.57075] 0.10723[0.10256,0.11180]
+away 0.39107[0.36970,0.41307] 0.06741[0.06287,0.07166] 0.24262[0.21762,0.26829] 0.21603[0.19767,0.23405] 0.25782[0.23975,0.27571] 0.28550[0.25794,0.31518] 0.03355[0.02435,0.04385] 0.54006[0.50390,0.57774] 0.42064[0.36816,0.47585] 0.10723[0.10256,0.11180]
+mix 0.45834[0.44141,0.47606] 0.12138[0.11379,0.12848] 0.16031[0.14305,0.17811] 0.20004[0.18212,0.21767] 0.22374[0.20856,0.23913] 0.46119[0.44301,0.48023] 0.04581[0.03557,0.05712] 0.51092[0.47388,0.54935] 0.47226[0.42027,0.52642] 0.10723[0.10256,0.11180]
+direction 0.54901[0.53766,0.56125] 0.25470[0.23654,0.27204] 0.11791[0.10402,0.13219] 0.25822[0.23340,0.28279] 0.14499[0.12814,0.16283] 0.72387[0.70115,0.74409] 0.05756[0.04604,0.07006] 0.45225[0.41330,0.49234] 0.51936[0.46837,0.57243] 0.10723[0.10256,0.11180]
+permuted 0.52658[0.51382,0.54023] 0.19954[0.18544,0.21303] 0.10328[0.09157,0.11531] 0.21376[0.19364,0.23383] 0.17117[0.15587,0.18710] 0.65159[0.63174,0.66923] 0.05702[0.04580,0.06923] 0.47349[0.43562,0.51240] 0.51852[0.46829,0.57106] 0.10728[0.10256,0.11193]
+full 0.49688[0.48781,0.50672] 0.39587[0.38480,0.40711] 0.38881[0.36818,0.40842] 0.56226[0.53726,0.58541] 0.07046[0.05977,0.08251] 0.89625[0.88300,0.90849] 0.02606[0.01801,0.03516] 0.20581[0.17475,0.23855] 0.55891[0.52051,0.59894] 8.03388[7.71740,8.34404]
+A 0.45550[0.43702,0.47502] 0.04286[0.03989,0.04570] 0.07748[0.06739,0.08808] 0.08270[0.07453,0.09086] 0.25623[0.24010,0.27214] 0.41810[0.39366,0.44392] 0.05177[0.04070,0.06389] 0.52831[0.49167,0.56628] 0.52302[0.46945,0.57864] 0.02786[0.02544,0.03023]
+B 0.53416[0.52230,0.54668] 0.22074[0.20501,0.23573] 0.11112[0.09908,0.12370] 0.23199[0.21032,0.25340] 0.14554[0.12970,0.16237] 0.68503[0.66609,0.70157] 0.05373[0.04299,0.06543] 0.47238[0.43411,0.51191] 0.48553[0.43507,0.53855] 0.07937[0.07661,0.08201]
+clip 0.52734[0.51438,0.54108] 0.19289[0.17840,0.20690] 0.09414[0.08287,0.10574] 0.20127[0.18164,0.22066] 0.16846[0.15287,0.18485] 0.64651[0.62720,0.66364] 0.05769[0.04635,0.07002] 0.48697[0.44919,0.52604] 0.00000[0.00000,0.00000] 0.10723[0.10256,0.11180]
+guess/Aexact 0.12017[0.11032,0.12982]
+guess/Aother 0.83389[0.82111,0.84719]
+guess/Bexact 0.30574[0.29726,0.31376]
+guess/Bother 0.78922[0.77738,0.80065]
+guess/phase 0.35890[0.34631,0.37200]
+guess/alwaysLow 0.71251[0.69527,0.72941]
+Cohort 32 step 16384
+arm iidAcc fixOnErrors damageOnCorrect change H L both suffix anyNegative preclipDoseSquared
+native 0.73923[0.71988,0.75765] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.00000[0.00000,0.00000] 0.58013[0.55025,0.61045] 0.70792[0.68309,0.73163] 0.39917[0.36373,0.43413] 0.79623[0.77636,0.81531]
+mask 0.77363[0.75482,0.79149] 0.13190[0.12014,0.14417] 0.00000[0.00000,0.00000] 0.04955[0.04561,0.05330] 0.60505[0.57518,0.63514] 0.76507[0.74006,0.78860] 0.44817[0.40989,0.48587] 0.80306[0.78358,0.82166]
+right 0.76442[0.74649,0.78111] 0.21491[0.19614,0.23525] 0.04174[0.03673,0.04705] 0.09986[0.09072,0.10931] 0.54740[0.51710,0.57850] 0.80378[0.78093,0.82456] 0.42440[0.38773,0.46085] 0.76355[0.74232,0.78395] 0.71621[0.68935,0.74345] 0.07462[0.07145,0.07775]
+away 0.67439[0.65523,0.69318] 0.08482[0.07627,0.09378] 0.11764[0.10594,0.12992] 0.12722[0.11538,0.13962] 0.59785[0.56889,0.62688] 0.56092[0.53277,0.58896] 0.32308[0.29204,0.35405] 0.80549[0.78592,0.82417] 0.64138[0.61097,0.67292] 0.07462[0.07145,0.07775]
+mix 0.72027[0.70193,0.73798] 0.13779[0.12520,0.15110] 0.07426[0.06625,0.08272] 0.10662[0.09660,0.11701] 0.57375[0.54467,0.60322] 0.68365[0.66077,0.70588] 0.37263[0.33904,0.40606] 0.78496[0.76479,0.80433] 0.68575[0.65948,0.71310] 0.07462[0.07145,0.07775]
+direction 0.77261[0.75539,0.78864] 0.25845[0.23642,0.28195] 0.04602[0.04012,0.05219] 0.11465[0.10347,0.12611] 0.53797[0.50684,0.57031] 0.83677[0.81416,0.85704] 0.43525[0.39792,0.47247] 0.75067[0.72857,0.77167] 0.71301[0.68457,0.74127] 0.07462[0.07145,0.07775]
+permuted 0.76433[0.74650,0.78092] 0.21641[0.19782,0.23653] 0.04239[0.03735,0.04771] 0.10081[0.09169,0.11020] 0.54813[0.51784,0.57938] 0.80513[0.78240,0.82567] 0.42568[0.38894,0.46235] 0.76183[0.74076,0.78189] 0.72197[0.69720,0.74665] 0.07421[0.07108,0.07726]
+full 0.66708[0.65040,0.68386] 0.42453[0.41016,0.43893] 0.24736[0.22888,0.26589] 0.33893[0.31887,0.35907] 0.38545[0.35580,0.41563] 0.87411[0.85554,0.89187] 0.29906[0.27064,0.32870] 0.54686[0.50943,0.58469] 0.71208[0.68657,0.73817] 5.84235[5.61722,6.06152]
+A 0.73335[0.71332,0.75256] 0.06887[0.06320,0.07520] 0.03225[0.02756,0.03754] 0.04902[0.04428,0.05413] 0.61540[0.58486,0.64594] 0.68062[0.65436,0.70615] 0.40328[0.36802,0.43814] 0.79260[0.77203,0.81202] 0.73837[0.71095,0.76388] 0.01832[0.01636,0.02030]
+B 0.76131[0.74414,0.77749] 0.22163[0.20123,0.24380] 0.04832[0.04236,0.05442] 0.10636[0.09548,0.11755] 0.51290[0.48264,0.54420] 0.81901[0.79638,0.83926] 0.40632[0.37037,0.44217] 0.76193[0.74109,0.78197] 0.68019[0.64824,0.71261] 0.05630[0.05422,0.05831]
+clip 0.76413[0.74623,0.78088] 0.20779[0.18997,0.22698] 0.03962[0.03483,0.04476] 0.09607[0.08713,0.10530] 0.54717[0.51661,0.57861] 0.80014[0.77750,0.82078] 0.42273[0.38561,0.45959] 0.76815[0.74737,0.78825] 0.00000[0.00000,0.00000] 0.07462[0.07145,0.07775]
+guess/Aexact 0.12964[0.11724,0.14263]
+guess/Aother 0.83482[0.82122,0.84886]
+guess/Bexact 0.30482[0.29269,0.31711]
+guess/Bother 0.64786[0.61130,0.68135]
+guess/phase 0.44567[0.42565,0.46605]
+guess/alwaysLow 0.63048[0.60651,0.65418]
+P6 iid gain 0.02519[0.02188,0.02843] > 0.008 pass
+P6 vs away 0.09003[0.08223,0.09841] > 0.06 pass
+P6 vs mixed 0.04416[0.04033,0.04822] > 0.018 pass
+P6 vs full 0.09734[0.08448,0.10958] > 0.05 pass
+P6 A ahead on H 0.10250[0.08987,0.11556] > 0.065 pass
+P6 B ahead on L 0.13839[0.12190,0.15547] > 0.1 pass
+P6 H harm 0.03273[0.02695,0.03884] > 0.01 pass
+P6 L benefit 0.09586[0.08568,0.10649] > 0.065 pass
+P6 direct over phase 0.00818[0.00710,0.00930] > 0.003 pass
+right minus mask -0.00921[-0.01198,-0.00625]
+right minus permuted 0.00009[-0.00079,0.00101]
+right minus clip 0.00029[-0.00065,0.00128]
+native, correction, away, orientation, mask. IID correct counts, each N=16384
+repairs 1860080 12677 12909 11415 12936 13216
+repairs 1860081 11642 12201 10756 12332 12157
+repairs 1860082 11669 12211 10696 12322 12337
+repairs 1860083 10249 10803 9565 10976 10755
+repairs 1860084 13451 13777 12357 13868 14001
+repairs 1860085 13241 13542 11863 13588 13701
+repairs 1860086 11364 12130 9891 12295 11897
+repairs 1860087 13384 13702 12794 13825 13853
+repairs 1860088 13130 13493 12241 13644 13859
+repairs 1860089 12036 12517 11408 12669 12632
+repairs 1860090 11941 12548 10153 12683 12553
+repairs 1860091 11743 12176 11149 12298 12329
+repairs 1860092 11405 11918 10109 12111 12134
+repairs 1860093 10769 11258 10088 11442 11287
+repairs 1860094 11415 11893 10145 12118 12194
+repairs 1860095 11349 11572 9808 11843 11727
+repairs 1860096 11008 11389 10342 11597 11546
+repairs 1860097 12727 13183 11548 13319 13195
+repairs 1860098 11534 12022 10087 12181 12160
+repairs 1860099 12033 12442 10770 12571 12725
+repairs 1860100 12022 12498 10851 12608 12656
+repairs 1860101 10011 10484 9253 10673 10671
+repairs 1860102 13180 13201 11978 13264 13567
+repairs 1860103 12207 12733 11038 12894 12919
+repairs 1860104 12252 12515 11572 12618 12651
+repairs 1860105 12496 13054 11465 13173 13230
+repairs 1860106 12275 12645 11545 12761 13030
+repairs 1860107 12418 12643 11788 12745 12920
+repairs 1860108 12694 12957 11327 13101 13039
+repairs 1860109 13327 13476 12292 13522 13592
+repairs 1860110 12395 13060 10921 13147 12994
+repairs 1860111 13528 13825 12359 13944 14078
+Verified repair by Torch RNN, Cholesky and explicit rotation matrices. 18 counts x 32
+Independent repeat Torch 1876020 8192 trials per model, 32768 calibration
+repairRepeat right/iid 0.761349 199583
+repairRepeat right/H 0.549267 143987
+repairRepeat right/L 0.806934 211533
+repairRepeat away/iid 0.672630 176326
+repairRepeat away/H 0.599583 157177
+repairRepeat away/L 0.562073 147344
+repairRepeat native/iid 0.737476 193325
+repairRepeat native/H 0.582390 152670
+repairRepeat native/L 0.711708 186570
+repairRepeat full/iid 0.660297 173093
+repairRepeat full/H 0.386196 101239
+repairRepeat full/L 0.875496 229506
+repairRepeat A/iid 0.731377 191726
+repairRepeat A/H 0.617813 161956
+repairRepeat A/L 0.683594 179200
+repairRepeat B/iid 0.758442 198821
+repairRepeat B/H 0.513615 134641
+repairRepeat B/L 0.823017 215749
+secondCohort native/accuracy 0.737476 193325.0 262144.0
+secondCohort J/input/11 0.198968 35962.11779991112 180743.0
+secondCohort J/input/wrong 0.205769 31633.326438222397 153732.0
+secondCohort J/input/22 0.198483 35874.422160622715 180743.0
+secondCohort J/input/33 0.199026 35972.50496070505 180743.0
+secondCohort map/rank/recall 0.615356 233623.0 379655.0
+secondCohort map/rank/error 0.501463 56375.0 112421.0
+secondCohort map/input/recall 0.346802 131665.0 379655.0
+secondCohort map/input/error 0.354649 39870.0 112421.0
+secondCohort map/A/H 0.392238 42692.0 108842.0
+secondCohort map/A/L 0.116556 26642.0 228576.0
+secondCohort map/B/H 0.148445 16157.0 108842.0
+secondCohort map/B/L 0.445659 101867.0 228576.0
+secondCohort split/roles/distinct 0.099202 43557.0 439072.0
+secondCohort lag/9/rank/lag 0.380796 175378.0 460556.0
+secondCohort lag/9/rank/lagErr 0.286764 35046.0 122212.0
+secondCohort lag/9/rank/abs 0.077552 35717.0 460556.0
+secondCohort lag/9/rank/absErr 0.084673 10348.0 122212.0
+secondCohort give/phase/error 0.362831 12325.0 33969.0
+secondCohort give/reverse/error 0.175513 5962.0 33969.0
+Label audit at 16384, direct re-sort agrees on all 160 model-panel pairs.
+Arm rows measure exact recall among changed mistakes, split by original correctness.
+both miss shifted label / changes 443559/1897194 0.23380[0.22243,0.24564]
+each misses own label / changes 287306/1897194 0.15144[0.14154,0.16197]
+copy old wrong 196864/287306 0.68521[0.67501,0.69576]
+copy old right 0/254448 0.00000[0.00000,0.00000]
+rank old wrong 155435/287306 0.54101[0.52968,0.55134]
+rank old right 115858/254448 0.45533[0.44613,0.46425]
+input old wrong 110836/287306 0.38578[0.37131,0.39991]
+input old right 83465/254448 0.32802[0.31739,0.33876]
+rankSham old wrong 69908/287306 0.24332[0.23771,0.24884]
+rankSham old right 68389/254448 0.26877[0.26385,0.27366]
+rankOpposite old wrong 30576/287306 0.10642[0.10094,0.11209]
+rankOpposite old right 41169/254448 0.16180[0.15477,0.16883]

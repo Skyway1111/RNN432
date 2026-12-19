@@ -1,0 +1,10 @@
+step 8192 15 max abs g,W,m,v [1.14368636e-06 6.51010121e-08 1.15113694e-07 3.88805068e-08] max grad 0.7082161084710915
+receiver 15 quadrature max 7.925771990753214e-17 all control relative max 5.423014971401636e-07
+step 8192 4 max abs g,W,m,v [1.14368636e-06 6.51010121e-08 1.15113694e-07 3.88805068e-08] max grad 0.7082161084710915
+receiver 4 quadrature max 6.938893903907228e-17 all control relative max 1.990722073428126e-07
+Axis pilot 15 (4, 5, 432) max norm error 2.0883545914784918e-07 fallback 0.0
+Axis pilot 4 (4, 5, 432) max norm error 2.317563456699645e-07 fallback 0.0
+Exact replay all main 25 arms and forecasts at 2362000
+Torch independent main 10880 W ('positive', 'any', 'Q', 'abs', 'accuracy', 'H', 'C', 'L', 'lastH', 'meanR') max difference 2.220446049250313e-16 cpu 25.26
+Exact replay all neg 19 arms and forecasts at 2362000
+Torch independent neg 5280 W ('positive', 'any', 'Q', 'abs', 'accuracy', 'H', 'C', 'L', 'lastH', 'meanR') max difference 2.220446049250313e-16 cpu 12.89

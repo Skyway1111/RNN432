@@ -44,7 +44,8 @@ get the same point counts, location search and arithmetic.
 ## What transferred?
 
 This follow-up was exploratory. Forecasts were locked at `c8fe83e` before the new
-reference draws. The six development models were separate from all 704 test starts.
+reference draws. Grid selection used ARC’s example and zoo seeds 0–4, plus noisy
+copies of those six. All 704 test starts were separate from these development models.
 These starts had appeared in other research. Two groups of 192 at update 1,048,576
 got eight perturbations each. A third group of 320 at update 65,536 got six.
 Pair noise scales 0.002 and 0.004 for 9,984 copies. Use $2^{20}$ independent float64
@@ -71,6 +72,35 @@ within each group and baseline. They condition on the measured times and grids.
   can offset that gain. No budget resolved an overall win over equal-mass cuts at
   both scales within any group. A larger cached lattice was competitive at higher
   budgets. The result leaves the value of learning the cuts unsettled.
+
+## What does this establish on ARC’s example?
+
+[Recount](../../experiments/example_noise.py) · [Predictions and counts](../../results/experiments/example_noise.npz) · [Joint intervals](../../results/experiments/example_noise.txt)
+
+Use 384 new Gaussian perturbation directions of the example, paired across scales,
+and $2^{19}$ new float64 inputs per direction. The base was used for development.
+Mean accuracy falls from 95.3% to 92.3% and 84.8%. Ratios divide reference-corrected
+MSE by the ideal iid variance at $\lfloor B/2880\rfloor$ trials.
+
+| Budget in millions | Weighted points .002 | .004 | [110-line sweep](integration.md#a-faster-sweep-over-all-nine-rivals) .002 | .004 |
+|---:|---:|---:|---:|---:|
+| 0.9 | .267 | .327 | .500 | 1.342 |
+| 1.8 | .200 | .268 | .385 | .783 |
+| 3.6 | .165 | .202 | .499 | 1.546 |
+| 7.2 | .131 | .232 | .260 | .355 |
+
+Resample directions jointly over 56 comparisons. All eight weighted-point upper
+limits are below 1. Every difference from the mass and uniform controls includes
+zero. The sweep uses a different grid from the 146-line live method above.
+Run `python -m experiments.example_noise --verify` to score saved predictions and
+rebuild one direction. Use `--verify-all` for all 384.
+
+[ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
+also asks how the estimate follows from the weights. The point method counts
+weighted successes. The sweep deduces the winning intervals for each fixed history.
+Both approximate the distribution of the other nine inputs with selected histories.
+The numerical wins leave that extrapolation unexplained.
+[ARC distinguishes quasi-Monte Carlo from mechanistic estimation](https://www.alignment.org/blog/on-cumulative-squared-error-for-mechanistic-estimators/).
 
 ## Reproduce
 

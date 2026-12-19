@@ -74,4 +74,6 @@ the mean squared error** of fresh float32 sampling at equal warm CPU time on
 This was exploratory. Equal-mass cuts stayed competitive. [Integrating winning
 intervals](angles/strata.md#what-transferred) was more accurate at equal arithmetic
 in all 24 comparisons. Treat these cohorts as development data. Full surprise
-accounting remains open.
+accounting remains open. The points count weighted hits. The interval method deduces
+one conditional probability but still uses representative histories for the other
+nine inputs. [The mechanistic part of ARC’s challenge remains open](angles/strata.md#what-does-this-establish-on-arcs-example).

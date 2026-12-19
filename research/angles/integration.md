@@ -139,6 +139,8 @@ only cap passing both sampling tests at both noise scales (.540 and .636 against
 On the known failure 2160041 none passed. A cached lattice with twice the arithmetic ran
 faster at 115.2M and gave lower error at .004 on the six bases. Placement matters.
 
+On [384 new directions of the example](strata.md#what-does-this-establish-on-arcs-example)
+at .004, the sweep lost to dense iid at 0.9M and 3.6M with MSE ratios 1.34 and 1.55.
 See [shared prefixes](strata.md) for a faster alternative at 0.9–7.2M.
 In a full clone, run `python -m experiments.rival_sweep` to score the frozen evidence.
 Add `--verify-all` to recompute 27,072 estimates and charges. This checks the portable

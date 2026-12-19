@@ -25,7 +25,10 @@ asks for a mechanistic estimate of accuracy competitive with random sampling at 
 26–35% of fresh float32 sampling at equal warm CPU time across four budgets and
 three groups of learners. This exploratory result assumes precomputed grids.
 [Integrating the winning intervals](research/angles/strata.md#what-transferred)
-was more accurate at equal arithmetic. [Simpler subdivisions](benchmarks.md) stayed competitive.
+was more accurate at equal arithmetic in the same study. [Simpler subdivisions](benchmarks.md)
+stayed competitive. Both approaches use selected histories to approximate nine inputs.
+The [mechanistic explanation of the full estimate](research/angles/strata.md#what-does-this-establish-on-arcs-example)
+remains open.
 
 ## Run the research swarm
 

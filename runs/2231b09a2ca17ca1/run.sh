@@ -18,6 +18,9 @@ fi
 if [[ $1 == verify ]]; then
     (cd "$d" && sha256sum --quiet -c arrays.sha256)
     "$SCIENCE" "$d/independent.py"
+    "$SCIENCE" "$d/interventions.py" terminal
+    "$SCIENCE" "$d/interventions.py" outcomes
+    "$SCIENCE" "$d/figure.py" verify
     "$SCIENCE" "$d/three.py" gate
     "$SCIENCE" "$d/three.py" check
     "$SCIENCE" "$d/small.py" repeat

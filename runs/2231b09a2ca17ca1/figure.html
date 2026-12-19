@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What rank pairing changes in a 432-weight RNN</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+main{max-width:980px;margin:auto}
+nav{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--border,#8886);padding-bottom:9px;margin-bottom:13px}
+button{color:inherit;background:transparent;font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--border,#8888);border-radius:var(--radius,8px);cursor:pointer}
+button:hover{background:var(--muted,#8882)}
+button[aria-pressed=true]{font-weight:600;background:var(--foreground,CanvasText);color:var(--background,Canvas);border-color:transparent}
+button:focus-visible,svg:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+h2{font-weight:630;font-size:17px;line-height:1.35;margin:0 0 5px}
+p{margin:0}
+#intro{font-size:13px;max-width:78ch}
+#keys{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;margin:13px 0 0;font-size:12px}
+.key{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+svg{width:100%;height:226px;display:block;touch-action:pan-y}
+svg text{font:11px var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums;fill:currentColor}
+#values{font-variant-numeric:tabular-nums;display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 18px;padding-top:10px;border-top:1px solid var(--border,#8886);font-size:12px}
+#values b{font-size:13px}
+#values strong{font-weight:600}
+#values small{font-size:11px;color:var(--muted-foreground,#858585)}
+#foot{color:var(--muted-foreground,#888);font-size:12px;margin:10px 0 3px}
+@media(max-width:475px){button{font-size:12px;padding:5px 8px}#values{gap:4px 12px}#values b{width:100%}#keys{gap:4px 11px}}
+</style></head><body><main>
+<nav aria-label="Experiment"></nav>
+<h2></h2><p id="intro"></p><div id="keys"></div>
+<svg id="chart" tabindex="0" role="img" aria-label="View exact values by pointing or using the arrow keys"></svg>
+<div id="values" aria-live="polite"></div><p id="foot"></p>
+</main>
+<script id="data" type="application/json">{"noise":[[[0.788576,0.787046,0.790091],[0.625335,0.618597,0.632446]],[[0.865522,0.857174,0.873743],[0.939074,0.928236,0.950082]],[[0.842387,0.834106,0.850793],[1.084653,1.075037,1.094454]],[[0.873245,0.863921,0.882667],[1.137921,1.12769,1.148753]]],"work":[[[-1.65,-1.926806,-1.359174],[7.564211,7.201239,7.934678],[9.772301,9.372902,10.190345]],[[-1.358652,-1.690104,-1.024146],[9.213734,8.750629,9.684944],[12.232351,11.717072,12.75602]],[[-0.270557,-0.754786,0.215737],[12.044954,11.393503,12.704057],[14.01825,13.352438,14.700415]]]}</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent)
+const colors=['var(--chart-1,#178883)','var(--chart-2,#bf642e)','var(--chart-4,#9364c9)']
+const q=s=>document.querySelector(s)
+const views={
+noise:{button:'Noise',heading:'The closer swap reduces more noise later in training',
+ intro:'Recurrent gradient variance at the same weights. The dashed line marks independent sampling. Either swap exchanges the runner-up with first or third place.',
+ keys:['Smaller gap','Larger gap'],labels:['1,024','4,096','16,384','65,536'],axis:'Update',base:1,
+ n:128,digits:3,unit:'×',pick:3},
+work:{button:'Work',heading:'The accuracy comparison depends on the clock',
+ intro:'Accuracy of duplication minus closest swaps, in percentage points. A duplicate can be evaluated once. The 1.75× schedule uses about 98% of the measured time, and 2× matches the row count.',
+ keys:['Same updates','1.75× updates','2× updates'],labels:['2,048','4,096','8,192'],axis:'Closest-swap updates',base:0,
+ n:512,digits:2,unit:' pp',pick:1},
+late:{button:'After pairing',heading:'Does the final comparison stay concentrated?',
+ intro:'Change from closest swaps in the sum of squared unit shares of the final comparison. Each group returns to independent sampling after step 65,536. The matched treatment copies the step length of closest swaps.',
+ keys:['Duplication','Matched step length'],labels:['65,536','131k','262k','524k','1.05M'],axis:'Update',base:0,
+ n:data.nlate,digits:3,unit:'',pick:4},
+partner:{button:'Slot choice',heading:'How partner assignment changes slot choice',
+ intro:'Each point compares the targeted slot with its complement in percentage points of predictions. Initial weights selected a low and a high assignment for the same slot. Pairing probability stays fixed. Treatment labels refer to Adam moments.',
+ keys:['Predicted low','Predicted high'],labels:['Second','Both','First','Readout'],long:['Adam second moment','Both moments','Adam first moment','Readout second moment'],axis:'Treatment',base:0,
+ n:data.npartners,digits:2,unit:' pp',pick:0,dot:true}}
+let view='noise',pick=3,screen=[]
+const swatch=i=>'<i class="swatch" style="background:'+colors[i]+'"></i>'
+const sign=(x,n)=>(x<0?'−':'')+Math.abs(x).toFixed(n)
+function draw(){
+ const chart=q('svg'),v=views[view],values=data[view]
+ const W=Math.max(240,chart.clientWidth||640),H=226
+ const edges=values.flat(2),min=Math.min(v.base,...edges),max=Math.max(v.base,...edges)
+ const rough=(max-min)/4,unit=10**Math.floor(Math.log10(rough))
+ const tick=unit*([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x>=rough/unit)||10)
+ const low=v.base+Math.floor((min-v.base)/tick)*tick,high=v.base+Math.ceil((max-v.base)/tick)*tick
+ const margin=W<410?42:52,right=W-25
+ const X=i=>margin+(right-margin)*i/(values.length-1)
+ const Y=x=>12+(high-x)/(high-low)*(H-47)
+ const num=x=>Number(x.toFixed(4)).toString().replace('-','−')
+ const line=(x1,y1,x2,y2,c,w=1,other='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" '+other+'/>'
+ const label=(x,y,s,anchor='middle',extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" '+extra+'>'+s+'</text>'
+ let raw=''
+ for(let i=0;i<=Math.round((high-low)/tick);i++){
+  const t=low+i*tick,yy=Y(t),base=Math.abs(t-v.base)<tick/100
+  raw+=line(margin-8,yy,right+11,yy,'currentColor',1,base?'opacity=".48" stroke-dasharray="4 4"':'opacity=".12"')
+  raw+=label(margin-12,yy+4,num(t),'end','opacity=".74"')
+ }
+ screen=values.map((_,i)=>X(i))
+ raw+=line(X(pick),9,X(pick),H-29,'currentColor',1,'opacity=".3"')
+ values.forEach((_,i)=>raw+=label(X(i),H-9,v.labels[i],'middle',i===pick?'style="font-weight:700"':'opacity=".78"'))
+ v.keys.forEach((key,j)=>{
+  const off=v.dot?(j===0?-6:6):0,C=colors[j]
+  const points=values.map((row,i)=>[X(i)+off,Y(row[j][0])])
+  if(!v.dot)raw+='<polyline fill="none" stroke="'+C+'" stroke-width="2.3" stroke-linejoin="round" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'
+  values.forEach((row,i)=>{
+   const [a,b,c]=row[j],x=X(i)+off
+   raw+=line(x,Y(b),x,Y(c),C,1.6)
+   for(const val of [b,c])raw+=line(x-4,Y(val),x+4,Y(val),C,1.5)
+   raw+='<circle cx="'+x+'" cy="'+Y(a)+'" r="'+(i===pick?5:3.5)+'" fill="'+C+'"/>'
+  })
+ })
+ chart.setAttribute('viewBox','0 0 '+W+' '+H)
+ chart.innerHTML=raw
+ const word=(v.long||v.labels)[pick]
+ q('#values').innerHTML='<b>'+v.axis+' · '+word+'</b>'+values[pick].map(([a,lo,hi],i)=>'<span class="key" title="'+v.keys[i]+'">'+swatch(i)+'<strong>'+sign(a,v.digits)+v.unit+'</strong><small>['+sign(lo,v.digits)+', '+sign(hi,v.digits)+']</small></span>').join('')
+ chart.setAttribute('aria-label',v.heading+'. '+word+'. '+values[pick].map(([a],i)=>v.keys[i]+' '+sign(a,v.digits)+v.unit).join(', ')+'. Use left and right arrows.')
+}
+function show(k){
+ view=k
+ const v=views[k]
+ pick=v.pick
+ q('h2').textContent=v.heading
+ q('#intro').textContent=v.intro
+ q('#keys').innerHTML=v.keys.map((key,i)=>'<span class="key">'+swatch(i)+key+'</span>').join('')
+ q('#foot').textContent=v.n+' paired starts · 95% pointwise bootstrap intervals. Select a point for values.'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===k)))
+ draw()
+}
+Object.keys(views).filter(k=>data[k]).forEach(k=>{
+ let b=document.createElement('button')
+ b.dataset.view=k;b.textContent=views[k].button;b.onclick=()=>show(k)
+ q('nav').appendChild(b)
+})
+q('svg').addEventListener('pointermove',point)
+q('svg').addEventListener('pointerdown',point)
+function point(e){
+ let x=e.clientX-q('svg').getBoundingClientRect().left
+ const index=screen.reduce((i,y,j)=>Math.abs(x-y)<Math.abs(x-screen[i])?j:i,0)
+ if(index!==pick){pick=index;draw()}
+}
+q('svg').addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  pick=Math.max(0,Math.min(screen.length-1,pick+(e.key==='ArrowLeft'?-1:1)));draw()
+ }
+})
+show('noise')
+new ResizeObserver(draw).observe(q('svg'))
+</script></body></html>

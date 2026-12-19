@@ -8,16 +8,20 @@ near-label redraws the previous exploratory −6.63 point effect did
 not replicate. No estimate here applies to 432 weights or a full run.
 
 The primary outcome is the fraction with both classes winning strictly
-on sets of positive Gaussian mass. Differences below are percentage
+on sets of positive Gaussian mass. Differences in success rates are percentage
 points, with pointwise 95% intervals paired by initialization. "Signed"
 means multiplying by the direction predicted separately for each start.
 A zero forecast is excluded only from the designated signed endpoints.
 
 P1   Late redraw at fixed gradient covariance
 
-384 selected starts, two independent future minibatch streams per start.
-All four pooled primary intervals fit the ±6 point band, with all point
-estimates inside ±5. Individual streams have larger uncertainty.
+Coin redraws all near-label rows or none for the dominant recurrent
+self-gradient K. Event chooses independently per row. Both redraw with
+probability 1/2. Zero and Full are intermediate mixtures with identical
+rate mean and variance. The raw gradient covariance matches across all
+four at each fixed state. We used 384 selected starts and two independent
+future data streams per start. All four primary pooled intervals fit the
+±6 point band, with estimates inside ±5. Individual streams are noisier.
 
     outcome contrast                         16384                 32768
     Coin−Event                       −1.82 [−5.47,1.82]     −0.52 [−4.04,2.99]
@@ -38,10 +42,11 @@ v-only outcomes stayed near Native. Rate timing and v-only targets pass.
 
 A first sign reversal is a poor proxy for a comparison. By 16384 in
 Coin, 377/384 had crossed A<0, 349 returned at least once, 320 entered
-repeatedly, 178 had both strict winners. Here A is the oriented weak input, D its readout contrast and C the
-weak-to-strong recurrent weight. At first entry D was negative
-in 376/377. When C<0, 229/231 returned, vs 120/146 when C>0. These are
-descriptive after crossing. By 32768 all 384 had crossed but only 278
+repeatedly, 178 had both strict winners. A and the weak readout contrast
+D are oriented by the dominant input sign. C is the weak-to-strong
+recurrent weight. At first entry D was negative in 376/377.
+When C<0, 229/231 returned, vs 120/146 when C>0. These are descriptive
+after crossing. By 32768 all 384 had crossed but only 278
 had both. The sign test A<0<D matched all 120960 correlated snapshots
 over both streams, while A<0 alone missed 680. Every warm bilateral
 model retained both at 32768. Both hidden units had positive activation
@@ -82,9 +87,10 @@ moving fourth gap unresolved, with an unusual sampling fluctuation.
 
 P2   One deliberately amplified pulse at learning rate zero
 
-Same pairs the perturbed input and output on one cell. Cross pairs
-them on different cells. The assignments are fair and the impulse
-signs independent. Both policies have identical gradient moments up
+At t=0 add a signed impulse of norm s to an input gradient and a
+centered output column gradient. Same targets one cell with both
+impulses. Cross targets different cells. The assignments are fair and
+the impulse signs independent. Both policies have identical gradient moments up
 to order three, identical per-matrix marginal laws and identical added
 energy, conditional on the incoming native gradient. This comparison
 averages over signs as well as assignments. For either output row,
@@ -118,7 +124,7 @@ marked alternate starts at 16384. Exact signed winner-set accuracy was
 observing pulse signs, achieved 91.87% overall with +39.10 [35.36,42.83]
 in its own 321 marked starts. Each pulse-sign pair favored Same.
 
-First nonzero contrast on the 64-update grid had median 640 observed
+On marked starts the first difference had median update 640 observed
 and predicted. Censored MAE 268 [161,401] vs <512 predicted, beating
 the best constant by 2215 updates. Sustained direction was harder,
 MAE 1652 [1165,2194] but still 3870 better than constant. Of 242 marked,
@@ -152,7 +158,7 @@ First 160 marked starts, signed effects on both strict winners at 16384
 
 The square-only edit holds the entire gradient into m fixed and adds
 exactly .576 to v in each matrix, changing only how the two binary site
-assignments are coupled. With their marginals fixed the covariance
+assignments are coupled. With their marginals fixed, the covariance
 determines the joint assignment law. This edit reproduced 98.15%
 [94.12,101.97] of the full signed effect. It gained 30.26 [27.39,33.16]
 points of correct strict mass and 49.69 of Useful, with zero change in

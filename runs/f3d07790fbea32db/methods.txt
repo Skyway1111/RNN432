@@ -1,0 +1,142 @@
+Decision fidelity at length ten
+
+Question
+Can sums of functions of at most two original inputs explain an RNN's actual
+answers, including its errors? All students receive only the winning index on
+each calibration row. Their scores need not reproduce any teacher margin. We
+use fixed lowest-index tie priority and float64 decisions. No row is dropped.
+The zero-bias ReLU teacher is invariant to positive scaling. Architecture and
+weights alone do not imply a probability of failing to match its answers.
+
+Endpoint
+Let y be the teacher, p the fitted rule and a the position of the runner-up.
+A is P(p=y), R is P(p=y | y≠a), Q is P(p=y | p≠a). F1 uses that same exact
+wrong class. Detection alone only requires p≠a and y≠a. The gain over sorting
+equals sameWrong minus falseWhenTeacherRight, both fractions of all inputs.
+A different wrong class neither gains nor loses against sorting. Counts give
+the integer numerators. Precision for sorting is undefined.
+
+Fixed weights
+s0 and s1 are development only. s2, s3, s4 and ARC's example are previously
+studied weights. Each fit has 524288 independent standard normal rows, shared
+across teachers (PCG64 1762000), and two held-out panels of 65536 (1767000/1).
+R and Q pool counts across the four. The influence of a ratio of row means
+E u/E v is (u − ratio v)/mean(v). Aggregate all models and all views within
+a row first. Contrasts use paired influences, pointwise normal 95% intervals
+conditional on the fitted rules. Neither training nor model selection error
+is included. The separate replay uses fused Torch and different score code.
+
+New starts
+Fresh ARC teachers trained from scratch on CPU with az.zoo, FP32 batches of
+1024 iid Gaussian inputs, stable sort labels and default AdamW recipe. No
+forks or selection. Initialization 1760000+i, data 1761000+i. Calibration
+1762001 and tests 1767010/11 are shared across starts and ages. Compare
+separate refits with predictions from a fixed s0 student of the same age,
+which never sees labels from any new start. Also include s0 itself. For
+each endpoint average within each start first, then equally over starts.
+Paired t intervals across starts, paired bootstrap sensitivity (20000 draws,
+1770001). These reflect variation over starts and teacher data conditional
+on calibration and test inputs. They stop at 65536, far short of 1048576.
+
+Fitting
+Write u=max(x,0), v=max(−x,0), f=u−.1v. Fixed prior score at position i
+is −3f_i − 2 sum_j (f_j−f_i)+, an exact pairwise sorter. As a function of
+candidate value its slope between adjacent f values is twice the number
+above minus three. This peaks at the second largest. All primary corrections
+are homogeneous of degree one, so scaling the whole row to unit RMS inside
+the loss leaves the decision unchanged. Raw inputs only at inference.
+
+All dense features have independent coefficients to all ten outputs. B has
+20 u,v and 45 minima of each of (++),(−−),(+−),(−+) ordered by slot pair.
+For each i≠j define q_ij = clip(5(u_j/u_i−.9),0,1), zero when u_i=0, and
+c_ij = sum_{k≠i,j} q_ik. Add 90 features u_i q_ij times a multiplier.
+    P    1
+    T    1−.5 c_ij
+    W    1−c_ij
+    S    1−min(c_ij,1)
+Every term of T or W uses at most three inputs after expanding the sum. S
+can depend on all ten. No sorting, centering on the input mean, or hidden
+features enter P. A finite-difference arity check uses four disjoint groups.
+
+For each i<j put l=min(x_i,x_j), d=x_i−x_j, h=l−2|d|. If h>0 add the same
+coefficient times clip(10z,0,h) to score i and subtract it from score j.
+P uses eight z=d−l b with b in {−.25,−.12,−.065,−.025,0,.04,.085,.18}.
+T,W,S use z=x_k−.92l for each of the other eight slots. PT and TP exchange
+only these local features. All have 2900 dense plus 360 local coefficients,
+identical training labels and iteration caps. Counts require extra adds and
+gating arithmetic. Wide gives P another 90 dense min(u_i,.5u_j) features,
+4160 coefficients in total. Timings, function evaluations and input counts
+are reported separately. These fits are larger than the teacher itself.
+
+A is additive, with 20 signed parts, 180 linear hinges and an intercept.
+U is the fixed sorter plus 20 signed single-input features, V uses the 201
+features of A as corrections. Z uses P's design with zero prior. The loss is
+2(1−sqrt(p_y)) for softmax p, except ordinary cross-entropy for A and at
+1024. L2 penalty 1e−6 times squared Euclidean coefficient norm. Fixed-budget
+L-BFGS on preconditioned coordinates (see student.py). This need not find
+an optimum. Ages 1024/16384/65536/final use 65536/131072/131072/524288 labels,
+46/55/55/60 iterations and prior multipliers 0/3/10/40. Cross-age tests
+therefore measure the frozen procedure, not only changes of the weights.
+The only retrospective logit fits are segregated in controls.py. The
+49-knot Gaussian comparator reads pinned code at 62ca015, using two
+independent 1024-row Sobol scrambles and no coefficients from the students.
+
+Balanced trades
+Draw an ordinary Gaussian row. Uniformly choose ranks (1,2) or (2,3). Denote
+the two values A>B. In the first case designate J uniformly among the other
+eight slots. In the second case designate the slot holding the maximum.
+Conditional on A,B and these three positions, J is either below B or above A.
+With L=Phi(B), H=Phi(−A), the likelihoods are proportional to L^8/8 and H L^7,
+respectively. Thus high has weight 8H/(8H+L). All other seven inputs are
+independent normals truncated below B. For each draw couple one conditional
+low and high J with the 128 antithetic binary grids over the other seven
+sites. Averaging over the 256 corners with branch weight divided by 128
+recovers the ordinary input law in expectation. Groups with A−B≥.125 and
+B≥.15 contribute zero to the lower bound, keeping the original denominator.
+
+Find two distinct strict choices on eight corners, four of each, with
+identical sums of all constant, bit and two-bit monomials on both quartets.
+These imply identical sums for any functions of up to two inputs because
+every input takes at most two values on a grid. Matching all choices by a
+pairwise score difference would require one sum positive and the other
+nonpositive (or the reverse under fixed priority). Every selected set costs
+at least its lightest corner. Pack disjoint sets greedily per grid. Verify
+moments, disjointness and all eight winners again with exact integers on the
+dyadic inputs and stored weights. The mean of the resulting costs estimates
+a population lower bound, not the optimum or all existing conflicts.
+
+For a simultaneous one-sided limit, cap each grid cost at 1/128, multiply
+by 128, and invert the bounded-variable Chernoff inequality with Bernoulli
+relative entropy and alpha .05/4, then divide by 128. This remains valid
+under arbitrary adaptive packing within a grid. The sampling statement
+assumes ideal iid draws. Floating inverse CDF and pseudorandomness remain
+numerical approximations. Jitter around prior boxes is off distribution.
+
+Robustness and transfer
+Vary the fixed sorter's coefficient λ in s+λP. Almost surely, for each row
+the correct answer wins above a single threshold max_{j≠a}(s_j−s_a)/(P_a−P_j).
+Use its calibration quantile to match S's predicted mistake count separately
+for each network. For a known teacher answer the winning λ form an interval.
+A sweep over all interval endpoints maximizes calibration agreement. Both
+edits preserve score arity. No threshold is learned on test rows.
+
+For lower-value replacements draw two sets of seven conditionally independent
+normals below the third largest value, keeping the top three values and slots.
+Teacher and student responses δy,δp are differences of one-hot decisions.
+The difference of ordinary and crossed-view agreement is E[δy·δp]/2. Divide
+by the teacher change rate to obtain G. This is zero for fixed responses
+and one for exact reproduction. The reversed control preserves both marginal
+answers and the predicted switch rate. Exact ordered hits require both views.
+Cut 7 and 9 use both prefix orders, one high suffix and one low suffix per
+prefix. Weight each quartet by the smaller conditional probability. allMatch
+means all four teacher answers, allGivenError restricts to quartets with at
+least one teacher error, allTask measures all four task answers instead.
+
+Support transfer replaces half of 131072 training cases by independent
+positive half-normal triples, other inputs zero. Evaluate new magnitudes at
+seen and unseen sets of slots and with fresh Gaussian values below the third.
+The capacity and support controls do not inform primary score fitting.
+All clipping or coefficient edits apply to fitted scores, never to the RNN.
+Cap changes may require refitting. The student's order is an upper bound
+within this family of input-output explanations, not evidence for which
+internal paths run or a lower bound on approximation error.

@@ -66,7 +66,7 @@ def orient(rng, h, y):
     return min(out, key=lambda a: a[0])[1].astype(np.int8)
 
 
-def concentration(h, p, y, x, ids):
+def concentration(h, y, x, ids):
     energy = x @ h @ x
     load = -y*(h @ x)/energy
     top = largest(ids, load, 4)
@@ -85,8 +85,8 @@ def design(seed, cut, masks):
     x = np.zeros(432)
     x[o] = cut["N"][0, o]-z[0, o]
     pool = np.setdiff1d(R, o)
-    top, bound, load = concentration(h, p, y, x, pool)
-    both, all_bound, _ = concentration(h, p, y, x, np.setdiff1d(np.arange(432), o))
+    top, bound, load = concentration(h, y, x, pool)
+    both, all_bound, _ = concentration(h, y, x, np.setdiff1d(np.arange(432), o))
     signs = np.random.default_rng(1846500+seed%1000)
     flip = np.array([orient(signs, h, a) for a in (y, p*m)])
     fit = []

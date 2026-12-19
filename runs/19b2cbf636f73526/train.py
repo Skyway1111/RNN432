@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import torch
 
-from base import (AGE, AT, POST, PRE, RELEASE, STOPS, batch, install, pack,
+from base import (AGE, AT, POST, PRE, RELEASE, batch, install, pack,
                   read, restore, rng, stream_seed, views, write, zoo)
 
 SUBSETS = ("S", "D", "G", "U")

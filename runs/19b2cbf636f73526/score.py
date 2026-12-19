@@ -8,7 +8,7 @@ from scipy.special import log_softmax
 from az import teachers
 from base import AT, R, STOPS, read, write
 from geometry import unpack
-from train import ARMS, FACTORS, LIMITS, REPEAT
+from train import ARMS, LIMITS, REPEAT
 
 TIMES = (0, 1, 2, 4, 8, 16, 32, 64, 128, 256)
 EFFECTS = ("alpha", "ceZ", "accN", "accZ", "kl", "chg", "fixed", "damaged", "wrong",

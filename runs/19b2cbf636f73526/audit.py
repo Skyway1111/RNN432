@@ -1,5 +1,4 @@
 """Independent torch FP64 recount, direct AdamW replay, and archive cross-check."""
-from copy import deepcopy
 from functools import lru_cache
 import sys
 
@@ -16,10 +15,11 @@ import geometry
 import replay
 import results
 import score
+import secant
 import train
 import velocity
 import verify
-from base import AT, DEV, digest, log, pack, prefix, read, write
+from base import DEV, digest, log, pack, prefix, read, write
 from replay import Native, labels
 from verify import neural
 
@@ -312,7 +312,13 @@ def confirm(raw,i):
     verify.check_local(seed)
     verify.check_contrast(seed)
     verify.check_mask(seed)
-    verify.check_response(seed)
+    if secant.FILE.exists() and seed < DEV:
+        recalculated = secant.diagnose(seed)
+        with np.load(secant.FILE) as diagnostic:
+            for k,v in recalculated.items():
+                np.testing.assert_allclose(diagnostic[k][i],v,rtol=1e-10,atol=1e-11)
+    else:
+        verify.check_response(seed)
     log("checked every stage", seed)
 
 
@@ -350,5 +356,10 @@ def audit(mode):
 
 
 if __name__ == "__main__":
-    assert sys.argv[1] in ("live", "development", "archived")
-    audit(sys.argv[1])
+    if sys.argv[1] == "case":
+        raw = results.load()
+        for seed in map(int,sys.argv[2:]):
+            confirm(raw,list(archive.SEEDS).index(seed))
+    else:
+        assert sys.argv[1] in ("live", "development", "archived")
+        audit(sys.argv[1])

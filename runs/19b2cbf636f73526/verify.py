@@ -7,8 +7,8 @@ from scipy.special import ndtri
 from scipy.stats import qmc
 
 from az import response
-from base import AT, DEV, POST, PRE, R, RELEASE, STOPS, log, read
-from geometry import gradient, greedy, largest, metric, unpack
+from base import AT, DEV, POST, PRE, R, RELEASE, log, read
+from geometry import gradient, metric, unpack
 from replay import labels
 
 
@@ -101,6 +101,7 @@ def check_response(seed, independent=True):
     half = second_order(p, h, y, m, POST[:64]*.5)[0]
     np.testing.assert_allclose(half @ (h @ y)/(y @ h @ y),pred["L_half"],atol=1e-10,rtol=1e-8)
     check_scale(seed, masks, z, y, m, p, h, pred)
+    return p,h
 
 
 def check_scale(seed, masks, z, y, m, p, h, pred):

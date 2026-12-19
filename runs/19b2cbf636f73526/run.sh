@@ -7,6 +7,7 @@ case "${1:-audit}" in
     audit)
         "$job" audit.py archived
         "$job" results.py
+        "$job" secant.py
         exit ;;
     all)
         "$job" base.py
@@ -36,3 +37,5 @@ paired score.py
 "$job" archive.py score
 "$job" audit.py live
 "$job" results.py
+paired secant.py
+"$job" secant.py collect

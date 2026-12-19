@@ -7,7 +7,7 @@ from scipy.special import ndtr
 from torch.nn import functional as F
 
 from az import zoo
-from base import AT, DEV, START, digest, log, read
+from base import AT, DEV, log, read
 from train import FACTORS
 
 

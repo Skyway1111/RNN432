@@ -7,7 +7,7 @@ from scipy.special import ndtri, softmax
 from scipy.stats import qmc
 
 from az import field, response, teachers
-from base import (AGE, POST, PRE, R, RELEASE, STOPS, read, write)
+from base import (AGE, PRE, R, read, write)
 
 GAIN = PRE @ (1-.9**np.arange(1, len(PRE)+1))
 

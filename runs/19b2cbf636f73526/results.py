@@ -1,9 +1,8 @@
 """Prespecified estimands and paired-start inference. All changes are fractions."""
-from functools import partial
 
 import numpy as np
 
-from archive import ARCHIVE, SEEDS, sha
+from archive import ARCHIVE, sha
 from base import STOPS, digest
 from score import (ACUTE, AC_METRICS, ARMSET, CHOICES, EFFECTS, EXTRA, INTER, MOTION,
                    MOVES, PREDICT, TIMES)
@@ -218,7 +217,6 @@ def describe(d):
     for i,o_i in enumerate(o):
         change[i,:,o_i] = 0
     p = x["pred_p"]
-    step = .9*change[:,1]*p
     p2 = 1/(np.sqrt((zero[:,2]+change[:,2])/(1-.999**4160))+1e-8)
     values("W, M, V RMS vector norms, P log-change coordinate RMS",
            *np.sqrt((change**2).sum(2).mean(0)),np.sqrt((np.log(p2/p)**2).mean()))
@@ -519,7 +517,7 @@ def repeatability(d,r):
 
 def persistence(d,r):
     # A crossing may be transient. Use every later measured time for the sustained criterion.
-    print("Coarse decay, standardized to initial W KL, all later sampled times through +256")
+    print("Coarse decay, standardized to each arm’s initial KL, all later sampled times through +256")
     for a in ("W","F","rW"):
         kl = d.eff(a,"kl")
         for threshold in (.5,.1,.05):

@@ -27,7 +27,9 @@ score() {
     timed recount audit "$cache"
 }
 case "${1:-audit}" in
-    exact|limits|check) timed "$1" "$1" ;;
+    exact|limits|check|moments) timed "$1" "$1" ;;
+    centered) timed centered centered "$root" ;;
+    support) timed support support "$root" ;;
     pilot) timed pilot core pilot 0 1 ;;
     suffix_check) timed suffix_check suffix check ;;
     smoke)
@@ -49,22 +51,25 @@ case "${1:-audit}" in
         timed audit_exact exact
         timed audit audit "$root"
         timed audit_switch switch "$root"
+        timed audit_centered centered "$root"
         ;;
     full)
         timed exact exact
         timed check check
         timed suffix_check suffix check
         timed limits limits
+        timed moments moments
         timed forecast future 32 "$cache"
-        chunk 929000 2 core train
-        chunk 929002 8 core train
-        chunk 929010 10 core train
-        chunk 929020 12 core train
+        for ((first=929000; first<929032; first+=4)); do
+            chunk "$first" 4 core train
+        done
         timed replay core replay 929000
         suffix_count=22
         horizon=4096
         chunk 929010 "$suffix_count" suffix "$horizon"
         bash "$0" pack "$suffix_count" "$horizon"
+        timed full_centered centered "$cache"
+        timed full_support support "$cache"
         score
         ;;
     *) echo "unknown stage" >&2; exit 1 ;;

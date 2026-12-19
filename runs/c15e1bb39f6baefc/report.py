@@ -122,6 +122,16 @@ def timing(n, rows):
         summary('NZ high then two lows confirmed by 4096', (e['sameNZ']>.75) & (lo<4096))
         summary('ND-NZ absolute mean gap bound (signed)', e['sameND']-e['sameNZ'])
         print('ND-NZ |mean| <.06', abs(np.mean(e['sameND']-e['sameNZ']))<.06)
+        print('POST HOC at 1536, largest observed mean Z own-native gap')
+        peak = a[1536]
+        for k in 'NZCHJ':
+            summary(k+' first rank at 1536', peak[k+'.first'])
+            summary(k+' Z-native at 1536', peak[k+'.aZ']-peak[k+'.aN'])
+        peak_gap = peak['Z.aZ']-peak['Z.aN']
+        last_gap = b['Z.aZ']-b['Z.aN']
+        summary('Z own-native 1536 minus L', peak_gap-last_gap)
+        summary('Z own-native >.10 at 1536 then <=.10', (peak_gap>.10)&(last_gap<=.10))
+        summary('Z q shifts between 1536 and L', b['Z.q']-peak['Z.q'])
     else:
         summary('NZ agreement 512', e['sameNZ'], '<', .65)
         early = hit('NZ agreement <.65', lambda t: a[t]['sameNZ']<.65)
@@ -129,6 +139,10 @@ def timing(n, rows):
         summary('ND agreement 512', e['sameND'], '<', .60)
         summary('Z q<−.10 by 2048', qneg<=2048, '>', .60)
         summary('Z q<−.10 confirmed twice by 2048', qneg<2048)
+        print('POST HOC matched wrong rank shuffle at 4096')
+        summary('Z minus J, q', a[4096]['Z.q']-a[4096]['J.q'])
+        summary('Z minus J, all four Z choices', a[4096]['Z.q.allminus']-a[4096]['J.q.allminus'])
+        summary('Z minus J, Z accuracy', a[4096]['Z.aZ']-a[4096]['J.aZ'])
     summary('NZ sign at L', b['eNZ'], '<', .80)
     summary('NZ-NJ agreement 512', e['sameNZ']-e['sameNJ'], '>', 0)
     summary('NZ-NC agreement 512', e['sameNZ']-e['sameNC'])
@@ -182,7 +196,8 @@ def forecasts(n, rows):
                         op, level = '>', .05
                 summary(key+' minus '+ctrl, f-values(ctrl), op, level)
             if key=='p' and t==LAST[n]:
-                print('also |p mean gain vs LOO|<.05', abs((f-values('loo')).mean())<.05)
+                print('absolute gap check |p mean gain vs LOO| <.05',
+                      'PASS' if abs((f-values('loo')).mean())<.05 else 'MISS')
             print('exploratory same-input specificity; flag = strict split by teacher')
             summary(key+' sign gain vs permuted starts', values('pair'))
             base, flag, match, other = (a[key+'.'+k] for k in ('base','flag','match','mismatch'))

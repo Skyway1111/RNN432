@@ -118,3 +118,63 @@ bound E[H(label | direction)] on cross-entropy are estimated by integrating
 over radii. The latter allows probabilities that vary freely by direction,
 so it need not be sharp for homogeneous logits. These calculations bound
 the decision class, not trainability or realizability by this particular RNN.
+
+Why first-order agreement can look different at the two lengths (exploratory)
+
+Use ordinary orthogonal Hermite projections of one-hot Gaussian labels.
+Let μ=E[X_N], ν=E[X_N²], and κ_Q=E[X_Q sum_j X_j]. The calibrated labels
+have identical first-order terms and centered square terms. For output i,
+the coefficients on X_i and (X_i²−1) are μ/n and (ν−1)/(2n), respectively.
+On another input divide these by −(n−1). The only missing degree-two terms
+are products X_j X_k for distinct inputs. Their coefficient for output i
+is d_Q=(κ_Q−ν)/[n(n−1)] if i is in the pair, and −2 d_Q/(n−2) otherwise.
+To see this, sum over all incident pairs and then sum over outputs. Hence
+the three squared norms (summed over outputs) are
+ μ²/(n−1), (ν−1)²/[2(n−1)], (κ_Q−ν)²/[(n−1)(n−2)].
+The last component is one fixed vector times κ_Q−ν.
+
+N is translation equivariant as a value, so κ_N=1 by separating the
+independent sample mean. At n=3, μ=0 and ν=1−√3/π by integration by parts
+in 6∫x²φ(x)Φ(x)Φ(−x) dx, giving 1−6∫φ³. Since C is even in each input,
+N_i+Z_i=1−C_i is orthogonal to every mixed product. Thus d_Z=−d_N, with
+the mixed energy exactly twice the diagonal energy. The degree-two cosine
+of N and Z is exactly −1/3 despite all one-input terms agreeing.
+
+At n=10, μ>0 by adding observations to three, ν>1 by the finite rational
+lower bound in moments.py, and κ_Z,κ_H<1. Indeed condition on the centered
+inputs. Increasing the common shift b makes the label switch exactly once
+from first to third. The ratio of Gaussian masses above m+b and in the
+lower interval (l+b,h+b) decreases from infinity to zero. Its log derivative
+is the difference of conditional means, lower interval minus upper tail.
+Given the centered ranks m>s>t, if the switch is at b0, integrate the
+selected value b+t+(m−t)1{b<b0} against the sum nb, with b~N(0,1/n).
+The answer is 1−√n (m−t)φ(√n b0), strictly below one. Thus all three mixed
+components point the same way at n=10. These are population label moments.
+They do not identify what fraction of the optimizer response they explain.
+
+Post hoc controls for the ten-input case
+
+Let P denote the sixth largest quantile. Teacher I chooses
+first for A>R−P. The same spacing argument as for H gives identical top-three
+conditional laws and pairwise disagreement 1/3 among Z,H,I. In r quartets
+reflect R to V+P−R, exchanging H and I. Z is unchanged. Both g and r have
+the same Z>H>I ordering after switching from Z. A shared dependence on lower
+values can mimic a response to a specific gap.
+
+For a stronger control hold c=(V+R)/2 fixed and set h=(V−R)/2. Conditional
+on the remaining values and ranks, h is uniform from 0 to min(T−c,c−P)
+by the constant Jacobian. Reflect h in that interval. Keep only the invariant
+event on which all three labels change. At larger h both T−V and R−P shrink,
+while V−R grows. Thus Z and I agree and H is opposite. Swapping the M,T
+positions again gives four cases. Any rule using V,R only through c gives
+zero signed contrast. Raw Gaussian means need not be fixed.
+
+An endpoint is the first or third rank. If an argmax selects an endpoint,
+write d=+1 for first and −1 for third, else d=0. With z=1{Z first},
+  1{correct for Z} = |d|/2 + (z−1/2)d.
+These give the half-support and preference columns. The pair score uses
+d=sign(logit first−logit third) even if some other class wins, ties half.
+Subtract the conditional prediction p given the top three to get residual
+(z−p)d. Its expectation is zero for rules using only the top three and
+the rank permutation. A positive value tests for dependence on additional
+information. It does not imply beating the best rule given the top three.

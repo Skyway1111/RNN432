@@ -1,4 +1,5 @@
 """Exploratory Z/H/I continuations. The three rules use consecutive exterior gaps."""
+from math import sqrt
 from pathlib import Path
 import sys
 import time
@@ -16,10 +17,10 @@ ARMS = 'ZHI'
 
 
 def gap_labels(x):
-    values, positions = x.sort(dim=1, descending=True, stable=True)
-    upper = th.special.erfc(values[:, :6].double()/np.sqrt(2.))
+    values, positions = x.sort(dim=1, stable=True)
+    upper = th.special.erfc(values[:, -6:].flip(1).double()/sqrt(2.))
     first = upper[:, :1] > upper[:, 3:6]-upper[:, 2:5]
-    return th.where(first, positions[:, :1], positions[:, 2:3])
+    return th.where(first, positions[:, -1:], positions[:, -3:-2])
 
 
 def smoke():

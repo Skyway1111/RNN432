@@ -185,3 +185,72 @@ D_X is the average over pairs of sign(A_S−A_N) times half the S gain
 minus half the N gain in bilateral support after transferring X. Positive
 means moving toward the smaller weak input helps relative to the opposite
 direction. Report both recipients and both initial orderings separately.
+
+Reading the computation after transfer (exploratory)
+
+Keep k,j,p fixed. Write D=p d_j, E=p d_k, x'=p x, y'=p y, L=Rjj.
+In these trajectories B>0 and E<0. When A<0<D the two y' tails
+immediately certify opposite winners. When D<0 both readout differences
+point the same way. If A<0 and D<0, tie mass is the sum of two angular
+gaps divided by 2π. With x'=1 and x'=−1 respectively these gaps are
+
+    [atan(−K)−atan(−J B/A)]+, [atan(C A/B)−atan(L)]+.
+
+For A>0 the two final gates instead use the same first-step half-plane.
+Put τk=−K−C A/B, τj=−L−J B/A. Then exactly
+
+    p z = A D [y'−τj [x']+]+ + B E [y'−τk [x']+]+.
+
+For D>0 the sign of the first active term on x'>0 is the sign of
+τk−τj, and the eventual slope is A D+B E. Opposite signs give both
+strict winners. With equal thresholds or zero slope there is at most
+one winner. In the observed exceptions τj<τk and A D<−B E. The weak
+gate wins on the whole interval
+
+    τj < y'/x' < r* = (A D τj+B E τk)/(A D+B E),   x'>0.
+
+Its Gaussian mass is (atan(r*)−atan(τj))/(2π). On x'<0 only the
+dominant sign can win. Total tie mass for unequal knots, nonzero sum
+of slopes and A>0 is .5+atan(min(τj,τk))/(2π). In particular all
+x'<0,y'<0 tie. Half that quadrant has each label, so even perfect
+choices everywhere else give first-index accuracy at most 7/8.
+
+The simpler observed rule A<0<D for both follows if the weak gate
+with D>0 and A>0 always opens later and has smaller weighted slope.
+Check these inequalities on each model. They need not survive edits.
+
+Exactly which covariances differ under event redraws (exploratory)
+
+Fix the incoming state. G and H are the K and X batch gradients with
+X any other coordinate. Let Σ=Cov_wedge(gK,gX)/(64 b). Write G=G0+
+sum_i M_i δ_i/b. Here δ_i is the difference of fresh and native K
+contributions on a wedge observation, zero elsewhere. Conditional on L,
+the M_i are independent Bernoulli(L) draws. For two laws matching the
+first r−1 moments of L, only terms using r distinct masks in G^r can
+differ in expectation. Each δ_i has mean zero, so H^r must also use
+each such index once. E[δ_i gX_i]=−b Σ. Marginals agree. Thus
+
+    ΔCov(G^r,H^r) = (−1)^r r! ΔE[L^r] Σ^r product_{i=0}^{r−1}(1−i/b).
+
+Lower degree on either side gives zero difference. At every common
+state the only changes in the joint covariance matrix of Adam's m,v
+for Coin vs Event are between v_K and v_X. They are
+
+    (1−β₂)² (1−1/b) Σ²/2.
+
+Zero and Full match that entire matrix. For Zero minus Full the cube
+covariance differs by 3(1−1/b)(1−2/b) Σ³/8. An independent exact PMF
+convolution checks both coefficients on a small law with random counts.
+The training effect could still involve any unmatched higher moments.
+
+For normalized displacements, condition on count and exterior. Expand
+each displacement function in orthogonal components f_S,g_S indexed
+by nonempty subsets S of the native wedge observations. Each component
+is centered in every argument separately. A mixed expectation vanishes
+unless the two subsets coincide and every index in S is retained.
+The conditional covariance is therefore the sum over S of
+
+    E[(1−L)^|S|] E[f_S g_S].
+
+Matching moments of L through r fixes every term of order at most r.
+Division by sqrt(vhat)+eps can introduce terms of all orders.

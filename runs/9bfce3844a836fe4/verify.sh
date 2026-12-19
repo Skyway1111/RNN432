@@ -7,3 +7,6 @@ d=$(dirname "$0")
 for script in pressure gauge events duration; do
     "$SCIENCE" "$d/$script.py" report
 done
+for script in diagnose choices transfers windows overlap; do
+    "$SCIENCE" "$d/$script.py"
+done

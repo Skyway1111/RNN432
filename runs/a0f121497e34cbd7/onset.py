@@ -23,8 +23,7 @@ def predictions(w):
                 pulse=(r*r*energy[:,:,None]).argmax(-1),raw=abs(r).argmax(-1))
 
 
-def summary(q,target):
-    z = data(HERE/(target+'.npz'))
+def matches(q,z):
     e = z['Ep'][:,-1]
     assert (e>=0).all()
     n = len(e)
@@ -33,7 +32,12 @@ def summary(q,target):
     np.testing.assert_array_equal(q['cp'][:n,u],z['cp'])
     np.testing.assert_array_equal(q['pulse'][:n,u],z['pred'])
     j = z['edge'][i,-1,e]
-    hit = {k:(v[:n]==e[:,None] if v.ndim==2 else v[i,:,e]==j[:,None]) for k,v in q.items()}
+    return {k:(v[:n]==e[:,None] if v.ndim==2 else v[i,:,e]==j[:,None]) for k,v in q.items()}
+
+
+def summary(q,target):
+    hit = matches(q,data(HERE/(target+'.npz')))
+    n = len(hit['cp'])
     stable = {k:first_stable(hit[k]) for k in ('cp','largest','pulse')}
     print('Exploratory 40-age onset',target,n,'exact primary overlap. Correct counts targeting terminal E+ or J(E+)')
     print('age',*hit,'sustained',*stable)

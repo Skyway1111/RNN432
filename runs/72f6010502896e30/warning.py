@@ -127,4 +127,4 @@ def truth(w,selector,seed,levels):
     mass=take@(wt[:,None]*tally.mean(0)/levels)
     true=take@(wt*loss[0]*loss[1])
     residual=take@(wt*(loss[0]-d['loss'])*(loss[1]-d['loss']))
-    return np.column_stack([frozen,mass,true,residual]),pred,counts
+    return np.column_stack([frozen,mass,true,residual,take@(wt[:,None]*loss.T)]),pred,counts

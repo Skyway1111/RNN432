@@ -1,11 +1,14 @@
 """Orthogonal supervision, shared panels and timed experiment utilities."""
 from functools import cache
+from fractions import Fraction
 from hashlib import sha256
+from math import comb
 from pathlib import Path
 
 import numpy as np
 from scipy.special import ndtr
 
+from az.field import unpack
 from az.native import F64, INT, kernel
 
 HOME = Path(__file__).resolve().parent
@@ -61,43 +64,62 @@ def pair(y, t):
     return np.einsum('bi,bki->bk', y, t).mean(0)
 
 
-def measure(w, x, t):
-    z = center(score(w, x))
-    y = z.argmax(1)
-    s = np.mean((t*t).sum(2), axis=0)
-    scale = np.sqrt(np.mean((z*z).sum(1)))
-    raw = pair(z, t)/s
-    obs = pair(TARGET[y], t)/s
-    return np.r_[np.mean(y==answer(x)), scale, raw, raw/scale, obs]
+
+def posterior_power(k):
+    """E ||E[Y | k coordinates]||², uniform quantiles, L=10-k unobserved."""
+    L = 10-k
+    a = 2*L+k-2
+    top = Fraction(2*k*L**2,a*(a+1)*(a+2))
+    second = Fraction(k*(k-1),(a+1)*(a+2))
+    cross = Fraction(k*(k-1)*L,9*(a+1)*(a+2))
+    return top+second+(1-Fraction(2*k,10)+top+second+2*cross)/L
 
 
-if __name__ == '__main__':
-    import torch
-    from time import process_time
-    from itertools import combinations
-    from az import zoo
-    from az.orders import project
-    torch.set_num_threads(1)
-    print('versions', np.__version__, torch.__version__)
-    x = normal(1937000, 4096)
-    t = groups(x, True)
-    tt = groups(x)
-    np.testing.assert_allclose(t[:,:2], tt, atol=1e-13)
-    alt = project(x,3)[0][:,-1]
-    print('vs independent subset sum', np.max(abs(t[:,2]-alt)))
-    np.testing.assert_allclose(t[:,2], alt, atol=3e-13)
-    a = np.r_[np.arange(8),9,8]
-    np.testing.assert_allclose(groups(x[:,a])[:,::-1,:][:,:,a], tt, atol=2e-14)
-    np.testing.assert_allclose(t.sum(-1), 0, atol=2e-14)
-    start = process_time()
-    for i in range(256):
-        groups(x[:1024].astype(np.float32))
-    print('per batch ms', 1000*(process_time()-start)/256)
-    x = normal(1937001, 65536)
-    t = groups(x, True)
-    print('E||T||²', np.mean((t*t).sum(2),0),'cross',pair(t[:,0],t),
-          'label', pair(TARGET[answer(x)], t))
-    for seed in (0,1):
-        for age in (0,1024,2048,4096,8192,16384,65536,2**20):
-            w = zoo.checkpoint(seed, 1024*age)
-            print('dev', seed, age, digest(*w), np.round(measure(w,x,t), 6))
+POWER = sum((-1)**(3-j)*comb(3,j)*posterior_power(j) for j in range(4))
+DEN = float(POWER)*np.array([28,28,120])
+COUNT, LATE, FIT = 48, 24, 32
+
+
+def file(i):
+    return SAVE/f'start{i}.npz'
+
+
+def weights(i,key):
+    with np.load(file(i)) as data:
+        return unpack(data[key][0],16,10)
+
+
+def stamp(name, vec):
+    print(name, ' '.join(format(v,'.11g') for v in vec))
+
+
+class Results:
+    """Print observations and paired percentile bounds over independent starts."""
+    def __init__(self,n):
+        self.draws = np.random.default_rng(1929000).integers(n,size=(20000,n))
+
+    def report(self,key,values,cut=None,upper=False):
+        v = np.array(values,dtype=float)
+        return self.reduce(key,v.mean(),v[self.draws].mean(1),v,cut,upper)
+
+    def ratio(self,key,num,den,cut=None,upper=False):
+        x,y = (np.asarray(a,dtype=float) for a in (num,den))
+        if (y<=0).any():
+            print('denominator<=0',key,int((y<=0).sum()),'min',y.min())
+        a,b = (u[self.draws].mean(1) for u in (x,y))
+        invalid = int((b<=0).sum())
+        if invalid:
+            print('resampled denominator<=0',key,invalid)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            samples = np.where(b>0,a/b,np.nan)
+            return self.reduce(key,x.mean()/y.mean(),samples,x/y,cut,upper)
+
+    def reduce(self,key,m,sim,raw,cut,upper):
+        lo,hi = np.quantile(sim,[.025,.975])
+        verdict = ''
+        if cut is not None:
+            passed = (hi<cut) if upper else (lo>cut)
+            verdict = ('PASS ' if passed else 'MISS ')+('<' if upper else '>')+str(cut)
+        print(f'ci {key} {len(raw)} {m:.8f} {lo:.8f} {hi:.8f} '
+              f'range {raw.min():.8f} {raw.max():.8f} positive {(raw>0).sum()} {verdict}'.rstrip())
+        return m,lo,hi

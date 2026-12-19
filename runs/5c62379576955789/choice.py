@@ -1,191 +1,235 @@
-"""Hard-answer transfer with a locked global pair score and disjoint refinements."""
-from functools import cache
-from itertools import combinations
+"""Hard-label imitation. Each term has a fixed arity on the original Gaussian input."""
+import os
 from pathlib import Path
 import subprocess
 import sys
 from time import process_time
 
 import numpy as np
-from scipy.integrate import quad
 from scipy.optimize import fmin_l_bfgs_b
 from scipy.special import ndtr
 
-from triples import SAVE, TARGET, answer, digest, normal
-from az.field import unpack
+from triples import FIT, SAVE, Results, answer, digest, normal, stamp, weights
 
 BASE = 'da647576ef78d351aca2fef97c833783fdfcd47a'
 FOLDER = 'runs/f3d07790fbea32db/'
 PARENT = SAVE/'pair'
-
-
-def load_base():
-    PARENT.mkdir(exist_ok=True)
-    for name in ['data.py','learn.py','student.py','edge.cpp']:
-        p = PARENT/name
-        data = subprocess.check_output(['git','show',BASE+':'+FOLDER+name])
-        if not p.exists() or p.read_bytes()!=data:
-            p.write_bytes(data)
-    sys.path.insert(0,str(PARENT))
-
-
-load_base()
+PARENT.mkdir(exist_ok=True)
+git = ['git']
+if 'RNN432_DB' in os.environ:
+    common = Path(os.environ['RNN432_DB']).parent
+    if (common/'objects').is_dir():
+        git += ['--git-dir',str(common)]
+for name in ('data.py','learn.py','student.py','edge.cpp'):
+    p = PARENT/name
+    source = subprocess.check_output(git+['show',BASE+':'+FOLDER+name])
+    if not p.exists() or p.read_bytes()!=source:
+        p.write_bytes(source)
+sys.path.insert(0,str(PARENT))
 from data import choices
 from learn import scores, pin
 from student import Design
 
-I,J,K = np.array(list(combinations(range(10),3))).T
-R,S = np.array(list(combinations(range(10),2))).T
-L,M = np.where(~np.eye(10,dtype=bool))
-PHI = 1/np.sqrt(2*np.pi)
+I,J = np.where(~np.eye(10,dtype=bool))
+MU = 1/np.sqrt(2*np.pi)
+CLIP = MU*(1-np.exp(-.8**2/2))+.8*ndtr(-.8)
+METHODS = ('T','W','C')
+PANEL = ((1923000,65536),(1924000,131072),(1925000,65536),(1926000,65536))
+LABELS = ('A','R','Q','wrongMass','false','sameWrong','differentWrong')
 
 
-def q1(u):
-    return PHI*(1-np.exp(-u*u/2))+u*ndtr(-u)
+def triple(a,b):
+    return a[:,I]*b[:,J]*(b.sum(1,keepdims=True)-b[:,I]-b[:,J])
 
 
-def q2(u):
-    from scipy.special import erf
-    q = ndtr(-u)
-    return u*q*q + PHI*(1-2*q*np.exp(-u*u/2)) - erf(u)/(2*np.sqrt(np.pi))
-
-
-D = quad(lambda t:ndtr(-t)**3,0,12,epsabs=1e-14)[0]
-
-
-def features(x,key):
+def raw(x,method):
     u = np.maximum(x,0)
-    v = u-PHI
-    if key=='cap':
+    if method=='T':
+        a,b = u-MU,np.minimum(u,.8)-CLIP
+        return np.hstack((triple(a,b),triple(b,a)))
+    if method=='W':
+        return np.hstack((np.maximum(u[:,I]-u[:,J]-.5,0),
+                          np.minimum(u[:,I],.75*u[:,J])))
+    if method=='C':
         s = u[:,:,None]
         q = np.clip(5*(u[:,None,:]/np.where(s>0,s,1)-.9),0,1)*(s>0)
         q[:,np.arange(10),np.arange(10)]=0
-        return u[:,L]*q[:,L,M]*np.minimum((q.sum(2)[:,L]-q[:,L,M]),1)
-    if key in ('sq','blur','expand','near','mid','div','angle','sup','sub'):
-        import angular
-        levels = dict(sq=[1.],blur=[.7,.9,1.1,1.3],expand=[.4,.65,1.,1.55,2.],
-                      near=[.9,1.1],mid=[.5,1.,1.5],div=[.3,.6,.9],angle=[.25,.5,1.,2.,4.],
-                      sup=[1.5],sub=[.5])[key]
-        return angular.angular(x,levels)
-    if key in ('lo','bell','imb','cool','tri','cubic'):
-        a = np.minimum(u,.8)-q1(.8)
-        b = v
-        if key=='bell':
-            a = 2*a-v
-        if key=='imb':
-            b = a
-            a = v
-        if key=='cool':
-            b = (u>1)-ndtr(-1.)
-        if key=='tri':
-            b = a
-        if key=='cubic':
-            a = np.minimum(u,1.5)-q1(1.5)
-            b = v-a
-        return a[:,L]*b[:,M]*(b.sum(1,keepdims=True)-b[:,L]-b[:,M])
-    if key=='min3':
-        w = q1(u)
-        c = q2(u)
-        f = np.minimum(np.minimum(u[:,I],u[:,J]),u[:,K])
-        f += c[:,I]+c[:,J]+c[:,K]-D
-        for i,j in ((I,J),(I,K),(J,K)):
-            f -= np.minimum(w[:,i],w[:,j])
-        return f
-    if key=='prod':
-        return v[:,I]*v[:,J]*v[:,K]
-    if key in ('gate','pair','soft','raw'):
-        if key=='soft':
-            v = np.minimum(u,1.5)-q1(1.5)
-        if key=='raw':
-            v = x
-        w = q1(u)
-        m = np.minimum(u[:,R],u[:,S])-w[:,R]-w[:,S]+PHI-1/(2*np.sqrt(np.pi))
-        if key=='pair':
-            return m
-        return m*(v.sum(1,keepdims=True)-v[:,R]-v[:,S])
-    if key in ('aggregate','lin','bs'):
-        if key=='lin':
-            v = x
-        a = v[:,L]
-        b = v[:,M]
-        if key=='bs':
-            a = (np.minimum(u,.8)-q1(.8))[:,L]
-        return a*b*(v.sum(1,keepdims=True)-v[:,L]-v[:,M])
-    if key in ('wide','tail'):
-        if key=='wide':
-            return np.minimum(u[:,L],.5*u[:,M])
-        return np.maximum(u[:,L]-u[:,M]-.5,0)
-    raise KeyError(key)
+        return u[:,I]*q[:,I,J]*np.minimum(q.sum(2)[:,I]-q[:,I,J],1)
+    raise KeyError(method)
 
 
-def design(x, keys):
-    v = np.hstack([features(x,k) for k in keys.split('+')])
-    return v
+def features(x,method):
+    out = np.empty((len(x),raw(x[:1],method).shape[1]))
+    for i in range(0,len(x),4096):
+        out[i:i+4096] = raw(x[i:i+4096],method)
+    return out
 
 
-def fit(z, f, y, steps=30, ridge=.00025):
+def fit(z,f,y,steps=20,ridge=.001):
     n,d = f.shape
-    sd = np.maximum(.0001,np.sqrt(np.mean(f*f,0)))
-    f = f/sd
-    z = z.astype(np.float64)
+    rms = np.maximum(.0001,np.sqrt(np.einsum('ij,ij->j',f,f)/n))
     rows = np.arange(n)
 
-    def fg(v):
-        a = v.reshape(d,10)
-        h = z+f@a
+    def objective(v):
+        h = z+f@(v.reshape(d,10)/rms[:,None])
         h -= h.max(1,keepdims=True)
-        l = -h[rows,y].sum(dtype=np.float64)
+        l = -h[rows,y].sum()
         np.exp(h,out=h)
         p = h.sum(1,keepdims=True)
-        l += np.log(p).sum(dtype=np.float64)
+        l += np.log(p).sum()
         h /= p
         h[rows,y]-=1
-        return l/n+.5*ridge*(v@v), ((f.T@h).ravel()/n).astype(float)+ridge*v
-    v,l,log = fmin_l_bfgs_b(fg,np.zeros(10*d),maxiter=steps,factr=1e5,pgtol=1e-6)
-    if log['warnflag']==2:
-        print('correction linesearch',log['task'],log['nit'],np.max(abs(log['grad'])))
+        return l/n+.5*ridge*(v@v),(f.T@h/(n*rms[:,None])).ravel()+ridge*v
+
+    v,l,log = fmin_l_bfgs_b(objective,np.zeros(10*d),maxiter=steps,factr=1e5,pgtol=1e-6)
     assert np.isfinite(v).all()
-    return v.reshape(d,10)/sd[:,None],(log['nit'],l,np.max(abs(log['grad'])))
+    return v.reshape(d,10)/rms[:,None],(log['nit'],log['warnflag'],l,np.max(abs(log['grad'])))
 
 
-def rates(q,y,a):
-    hit = q==y
-    good = hit & (y!=a)
-    return np.array([hit.mean(), good.sum()/(y!=a).sum(), good.sum()/(q!=a).sum(),
-                     (q!=a).mean(), ((q!=a)&(y==a)).mean()])
+def thresholds(z,sort,a):
+    """Above this additive sorter coefficient the correct answer wins."""
+    r = np.arange(len(z))
+    gap = sort[r,a,None]-sort
+    gap[r,a] = 1
+    assert (gap>0).all()
+    u = (z-z[r,a,None])/gap
+    u[r,a] = -np.inf
+    return u.max(1)
 
 
-def models(i):
-    from az.zoo import checkpoint
-    if i<0:
-        for age in (1024,4096,8192,16384):
-            yield age,checkpoint(-i-1,age*1024)
-    else:
-        with np.load(SAVE/f'd{i}.npz') as data:
-            for age in (1024,4096):
-                yield age,unpack(data[f'N{age}'][0],16,10)
+def match(z,sort,a,target):
+    c = thresholds(z,sort,a)
+    k = len(c)-np.count_nonzero(target!=a)
+    if k==0 or k==len(c):
+        return np.nextafter(c.min(),-np.inf) if k==0 else np.nextafter(c.max(),np.inf)
+    b = np.partition(c,[k-1,k])
+    return (b[k-1]+b[k])/2
 
 
-def pilot(i, keys, n):
-    x,b,t = (normal(s,n) for s in (1937400,1937401,1937402))
-    a = answer(t)
-    pl = Design(x,'P',0)
-    for age,w in models(i):
+def stats(y,a,q):
+    good = (y==q)&(y!=a)
+    other = (y!=q)&(y!=a)&(q!=a)
+    return np.array([(q==y).mean(),good.sum()/(y!=a).sum(),good.sum()/(q!=a).sum(),
+                     (q!=a).mean(),((q!=a)&(y==a)).mean(),good.mean(),other.mean()])
+
+
+def path(i,age,tag):
+    return SAVE/f'fit{tag}_{i}_{age}.npz'
+
+
+def fitting(models,designs,tag=''):
+    x,b,_,_ = designs
+    base = Design(x,'Wide',0.)
+    for i,age,w in models:
         start = process_time()
-        ys = choices(w,x)
-        c,log = pl.fit(ys,46,2e-6,0)
-        z,z2 = (scores(v,'P',0,c) for v in (b,t))
-        y,y2 = (choices(w,v) for v in (b,t))
-        base = rates(z2.argmax(1),y2,a)
-        print('P', i,age,n,digest(*w),log, np.round(base,6),round(process_time()-start,3))
-        for key in keys:
+        p,log = base.fit(choices(w,x),46,2e-6,0)
+        y = choices(w,b)
+        z = scores(b,'Wide',0,p)
+        print('fit',tag,i,age,'P',digest(*w),digest(p),*log,'cpu',process_time()-start)
+        np.savez(path(i,age,tag),P=p,z=z,y=y)
+    del base
+    for key in METHODS:
+        f = features(b,key)
+        for i,age,_ in models:
             start = process_time()
-            f,g = (design(v,key) for v in (b,t))
-            c,log = fit(z,f,y)
-            r = rates((z2+g@c).argmax(1),y2,a)
-            print('correction',i,age,key,len(c),np.round(log,6),np.round(r-base,6),
-                  round(process_time()-start,3))
+            dest = path(i,age,tag)
+            with np.load(dest) as fc:
+                p = dict(fc)
+            p[key],log = fit(p['z'],f,p['y'])
+            print('fit',tag,i,age,key,digest(p[key]),*log,'cpu',process_time()-start)
+            if key=='C':
+                del p['z'],p['y']
+            np.savez(dest,**p)
+
+
+def predict(designs,coeff,donor,w,i,age):
+    _,_,cal,test = designs
+    a = answer(cal)
+    t = answer(test)
+    zc,zt = (scores(v,'Wide',0,coeff['P']) for v in (cal,test))
+    pc,pt = (pin(v) for v in (cal,test))
+    sc = {k:zc+features(cal,k)@coeff[k] for k in METHODS}
+    st = {k:zt+features(test,k)@coeff[k] for k in METHODS}
+    st['donor'] = zt+features(test,'T')@donor
+    target = sc['T'].argmax(1)
+    sc['P'],st['P'] = zc,zt
+    for k in ('P','W','C'):
+        lam = match(sc[k],pc,a,target)
+        st[k+'m'] = st[k]+lam*pt
+        print('match',i,age,k,lam,np.mean(target!=a),
+              np.mean((sc[k]+lam*pc).argmax(1)!=a))
+
+    ycal = choices(w,cal)
+    f = ycal==a
+    lam = match(zc[f],pc[f],a[f],target[f])
+    st['Pf'] = zt+lam*pt
+    print('false-match',i,age,lam,f.sum(),np.mean(target[f]!=a[f]))
+    q = {k:v.argmax(1) for k,v in st.items()}
+    y = choices(w,test)
+    print('truth',i,age,len(y),np.sum(y!=t),digest(y))
+    res = {'accuracy':np.mean(y==t)}
+    for k,r in q.items():
+        vals = stats(y,t,r)
+        stamp(f'choice {i} {age} {k} {digest(r)}',vals)
+        res.update({k+name:v for name,v in zip(LABELS,vals)})
+    for k in ('P','Pm','W','C','Wm','Cm','donor','Pf'):
+        p,r = q[k],q['T']
+        w2 = (p!=t)&(r!=t)&(y!=t)
+        won,lost = (p!=y)&(r==y),(p==y)&(r!=y)
+        print('changes',i,age,k,'to T',np.sum(p!=r),'wins losses right wrong wrong2',
+              *(np.sum(u&v) for u in (y==t,y!=t,w2) for v in (won,lost)))
+        res[k+'ww'] = (np.sum(w2&won)-np.sum(w2&lost))/len(t)
+    return res
+
+
+def summarize(records):
+    stats0 = Results(len(records)//2)
+    for age in (1024,4096):
+        rows = [s for (_,k),s in records.items() if k==age]
+        def get(key):
+            return np.array([r[key] for r in rows])
+        def report(key,v,bound=None):
+            if 'donor' in key and len(v)>1:
+                Results(len(v)//2).report(f'H1.{age}.{key}',v.reshape(-1,2).mean(1),bound)
+            else:
+                stats0.report(f'H1.{age}.{key}',v,bound)
+        for key in rows[0]:
+            report(key,get(key))
+        for k in ('P','Pm','W','C','Pf','Wm','Cm','donor'):
+            for m in LABELS:
+                bound = None
+                if age==4096 and k=='P' and m=='A':
+                    bound=.002
+                if age==4096 and k=='Pm' and m=='R':
+                    bound=.003
+                report('T-'+k+'.'+m,get('T'+m)-get(k+m),bound)
+        d = get('TA')-get('PA')
+        if age==1024:
+            early=d
+        else:
+            report('ageChange',d-early,.001)
+
+
+def run(dev=False):
+    spec = [(1937700+i,n) for i,(_,n) in enumerate(PANEL)] if dev else PANEL
+    designs = [normal(s,n) for s,n in spec]
+    print('base',BASE,'designs',spec,'means',MU,CLIP,'metrics',*LABELS)
+    models = []
+    for i in range(1 if dev else FIT):
+        for age in (1024,4096):
+            if dev:
+                from az.zoo import checkpoint
+                w = checkpoint(0,age*1024)
+            else:
+                w = weights(i,f'N{age}')
+            models.append((i,age,w))
+    fitting(models,designs)
+    table = {}
+    for i,k,w in models:
+        with np.load(path(i,k,'')) as a, np.load(path(0 if dev else i^1,k,'')) as d:
+            table[i,k] = predict(designs,a,d['T'],w,i,k)
+    summarize(table)
 
 
 if __name__=='__main__':
-    pilot(int(sys.argv[1]),sys.argv[3:],int(sys.argv[2]))
+    run('dev' in sys.argv)

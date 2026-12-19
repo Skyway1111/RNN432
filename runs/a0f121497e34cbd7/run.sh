@@ -75,6 +75,7 @@ extras() {
     cpu future_report verify
     cpu window score
     cpu window score repeat
+    cpu audit_pairs window
     cpu figure
 }
 report() {

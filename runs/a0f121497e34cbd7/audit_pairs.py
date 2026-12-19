@@ -35,8 +35,8 @@ def address(raw):
     return c,int(j),int(k)
 
 
-def panels(i):
-    x = th.tensor(np.random.default_rng(2170000+i).normal(size=(4096,10)))
+def panels(i,key=None):
+    x = th.tensor(np.random.default_rng(2170000+i if key is None else [key,i]).normal(size=(4096,10)))
     (hi,lo),(idx,_) = (q.T for q in x[:,:9].topk(2))
     donor = x.clone()
     donor[th.arange(len(x)),idx] = -th.special.ndtri(th.special.ndtr(-lo)-th.special.ndtr(-hi))
@@ -126,5 +126,45 @@ def run(t,n):
         print(tag,v.mean(),np.quantile(v[draw].mean(1),[.025,.975]))
 
 
+def windows():
+    z = load('window')
+    names = ('N','J','K','earlyJ','earlyK','lateJ','lateK')
+    np.testing.assert_array_equal(z['arms'],names)
+    t = int(z['steps'][0])
+    assert t==34545 and z['steps'][1]==t+1
+    rate = np.float32(.01*.01**(2*t/2**20))
+    shrink = np.float32(1)-np.float32(.001)*rate
+    ids = load('active')['ids']
+    for (c,j,k,_),w in zip(ids,z['w'],strict=True):
+        for a,s in enumerate((j,k)):
+            # At the switch, only the held parameter can differ in each matched pair.
+            for held,free in ((1+a,3+a),(5+a,0)):
+                np.testing.assert_array_equal(w[held,0],w[free,0])
+                expected = w[free,1].copy()
+                col = 16+c*16+s
+                expected[col] = w[held,0,col]*shrink
+                np.testing.assert_array_equal(w[held,1],expected)
+    print('Independent first update after crossover exact',len(ids),t+1)
+    for key,file in [(2176974,'timing_window'),(2176975,'timing_window_repeat')]:
+        ref = load(file)
+        n = len(ref['edge'])
+        np.testing.assert_array_equal(ids[:n],ref['ids'])
+        for i,(c,*_) in enumerate(ids[:n]):
+            io = panels(i,key)
+            y = io[0].argsort(1)[:,-2]
+            for u in range(len(names)):
+                j,e,ans,_,_ = assess(z['w'][i,u,-1],io,c,False)
+                if u==0:
+                    native = ans
+                assert j==ref['edge'][i,u] and e==ref['ep'][i,u]
+                same,wrong = ans==native,native!=y
+                np.testing.assert_array_equal([int(v.sum()) for v in (same,same&wrong,wrong)],ref['answer'][i,u])
+                assert float((ans==y).double().mean())==ref['accuracy'][i,u]
+        print('Independent Torch window senders, receivers, agreement and exact mistakes',file,n)
+
+
 if __name__=='__main__':
-    run(*map(int,sys.argv[1:]))
+    if sys.argv[1]=='window':
+        windows()
+    else:
+        run(*map(int,sys.argv[1:]))

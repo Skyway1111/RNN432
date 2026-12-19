@@ -161,6 +161,12 @@ def summary(z):
     for a,b,name in [(2,1,'late−early'),(0,1,'full−early'),(0,2,'full−late')]:
         show(name+' signed lift',mean(y[:,a]-y[:,b]))
     show('full−early−late lift',mean(y[:,0]-y[:,1]-y[:,2]))
+    switch = z['edge'][:,1::2]!=z['edge'][:,2::2]
+    ans = z['answer'][:,1:].reshape(n,3,2,3).sum(2)
+    show('early−late sender switch',mean(switch[:,1]*1.-switch[:,2]))
+    show('late−early agreement with N',mean((ans[:,2,0]-ans[:,1,0])/(2*PANEL)))
+    show('late−early exact N errors retained',ratio(ans[:,2,1]-ans[:,1,1],ans[:,1,2]))
+    show('late−early task accuracy',mean((z['accuracy'][:,5:7]-z['accuracy'][:,3:5]).mean(1)))
     print('age, pulse lift, RMS contrast, signed weight difference from N, median absolute distance to N [full early late]')
     for t,age in enumerate(z['steps']):
         q = z['traj'][:,:,t]

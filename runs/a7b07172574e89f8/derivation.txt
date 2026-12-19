@@ -240,3 +240,18 @@ sham. For the C test use C at its calculated zero for the sham. At +256
 restore ordinary updates from the reached state. A second set trains all
 coordinates immediately on the same batches. Even exact agreement of
 the frozen pressure sign need not persist as the features change.
+
+Size of the strict reversal at a readout crossing
+
+For the observed transient and sustained D crossings, before and after,
+A<0<B, E,J,K<0, and L+θ>0. Before, D<0, so the entire X<0 half has
+negative score. After, D>0 and the positive region has q>q*new. On X>0
+only Y/X<δnew can have positive score. The pre-existing negative score
+covers Y/X<δold in that cap. The other unit cannot be active there.
+Consequently the total Gaussian mass reversing strict opinion is
+
+    [π/2−atan(q*new) + π/2+atan(min(δold,δnew))] / (2π).
+
+All premises are checked on the measured transitions. Using θold in
+place of q*new and dropping the narrow cap is a one-state approximation.
+These diagnostics were added after opening the results.

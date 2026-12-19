@@ -37,3 +37,4 @@ fi
 "$SCIENCE" force.py verify
 "$SCIENCE" replay.py
 "$SCIENCE" report.py
+"$SCIENCE" followup.py

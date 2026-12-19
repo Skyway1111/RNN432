@@ -30,5 +30,7 @@ Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 ste
 
 So phase 3 is a coordinated rewrite of recurrence and readout around a fixed input layer, not an added part. Localizing it needs checkpoints close enough to join by fair paths (dense retraining, [training-dynamics](../../parked/research/angles/training-dynamics.md)).
 
+See [the target split](teaching.md) for the part of accuracy that comes from updating the relative chances of the two prefix leaders.
+
 ## Open
 - What gets phase 1 to 4–5× chance before any core quantity is readable.

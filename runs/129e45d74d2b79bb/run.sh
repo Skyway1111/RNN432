@@ -56,6 +56,7 @@ if [[ $stage != report ]]; then
     run_cpu_analysis choices audit
     run_cpu_analysis tail audit
     run_cpu_analysis aged audit
+    run_cpu_analysis drift
 fi
 for script in report moment aged archive choices tail; do
     run_cpu_analysis "$script" report

@@ -22,9 +22,38 @@ At width 4, s3 disagrees more than s2 despite 14 points higher accuracy. At widt
 on both measures from warmup's end to the finish. Width and task length vary together, so this comparison
 cannot isolate the effect of width.
 
+## A loss-preserving change moves accuracy by 37.5 points
+
+[Angular calculation](../../experiments/tiny_sectors.py) · [All 60 tiny checkpoints](../../results/experiments/tiny_sectors.txt)
+
+At length two, second-largest means **minimum**. Negate the input weights and swap the readout rows.
+On the negated input the new model has exactly the old hidden states, with both logits and target
+swapped almost surely. The Gaussian input law is unchanged. Population cross-entropy is identical.
+Argmax returns class 0 on an exact tie under either labeling, so accuracy can change.
+
+| Tiny final seed | Logits tied | Accuracy | Mirrored accuracy |
+|---|---|---|---|
+| s0 | 62.4974% | 50% | 87.4974% |
+| s1 | 0% | 99.9899% | 99.9899% |
+| s2 | 0% | 99.9923% | 99.9923% |
+| s3 | 62.5277% | 87.4723% | 50% |
+| s4 | 62.4923% | 50% | 87.4923% |
+
+The bias-free recurrence is positively homogeneous. Fix the first coordinate to ±1 and split the
+second at every gate root, input tie and logit crossing. The margin is linear on each sector.
+Rational arithmetic determines the boundaries and signs exactly for the stored weights. Each
+interval (a,b) has Gaussian mass (atan b − atan a)/(2π), evaluated numerically.
+
+At all archived steps for s0 and s4, no open sector favors class 1. Continuity excludes a strict
+win on any boundary too. Their **decisions are constant**, although their confidence varies.
+For s2 both classes win strictly at every saved step. This says nothing about unsaved steps.
+A training theory must predict the tie regions and sign of the surviving comparison. Comparing
+accuracy alone confounds what the optimizer learned with a convention at inference.
+
 ## Reproduce
 
-Run `python -m experiments.shift_reflection`. [checkpoint](../../az/zoo.py) takes a seed, sequences
+In the [science environment](../../swarm/README.md), run `python -m experiments.shift_reflection` and
+`python -m experiments.tiny_sectors`. [checkpoint](../../az/zoo.py) takes a seed, sequences
 seen (0 and powers 20 through 30) and (width, length). [logits and trace](../../az/model.py) support
 all sizes. Estimator costs in [benchmarks](../../benchmarks.md) are specific to width 16.
 ARC's separate example has no published trajectory here.

@@ -93,6 +93,15 @@ def validate(b,c,first=40):
     def correlation(x,t):
         cov=b.mean(x*t)-b.mean(x)*b.mean(t)
         return cov/np.sqrt((b.mean(x*x)-b.mean(x)**2)*(b.mean(t*t)-b.mean(t)**2))
+    print('P8 supplementary tests on the last 120 starts. Independent of P1–7 reporting.')
+    b.emit('r0 pressure correlation',correlation(xs[:,13],y[:,0]),hi=-.5,estimate=True)
+    b.emit('r2048 pulse spread correlation',correlation(xs[:,12],y[:,1]),hi=0,estimate=True)
+    b.emit('r2048 weights correlation',correlation(yhat[:,2,1],y[:,1]),lo=.15,estimate=True)
+    for r,lim in enumerate((.6,1.)):
+        err=(yhat[:,:,r]-y[:,r,None])**2
+        b.emit(['r0','r2048'][r]+' weights MSE/intercept',b.mean(err[:,2])/b.mean(err[:,0]),hi=lim,estimate=True)
+    b.finish()
+    print('Descriptive competitors')
     for r,t in enumerate(('r0','r2048')):
         err=(yhat[:,:,r]-y[:,r,None])**2
         b.emit(t+' pulse spread corr',correlation(xs[:,12],y[:,r]),estimate=True)

@@ -196,6 +196,29 @@ def course(c,b):
         t(f'{c.age} log RMS g U/N {name}',c.release_log_ratio(region))
 
 
+def profiles(c,b):
+    print('Descriptive clock comparison at r2048, linear interpolation of N from r1024 to r4096.')
+    print('Mixture weight f matches pooled hit rate. Values outside [0,1] extrapolate. Not a training intervention.')
+    v=c.v
+    for arm in ('U','H','P'):
+        f=b.mean(v(arm,2048)-v('N',1024))/b.mean(v('N',4096)-v('N',1024))
+        b.emit(f'{c.age} {arm} f',f,estimate=True)
+        for key in ('H','C','L','ce','pickMax','pickThird','confidence','Q'):
+            x=b.mean(v(arm,2048,key)-v('N',1024,key))
+            y=b.mean(v('N',4096,key)-v('N',1024,key))
+            b.emit(f'{c.age} {arm} minus mixture {key}',x-f*y,estimate=True)
+    print('Raw mean row movement, then threshold and pulse source measures relative to N.')
+    for r in (-960,0,2048,8192):
+        u,n=[c.data['w'][:,c.idx[f'{arm}:{r}']-1].astype(float) for arm in 'UN']
+        change=(u-n)[:,16:272].reshape(-1,16,16)
+        avg=change[np.arange(len(u)),c.j].mean(1)
+        for label,m in [('pos',~c.neg),('neg',c.neg)]:
+            b.emit(f'{c.age} r{r} mean Rj U−N {label}',avg,mask=m)
+            if r in (0,2048):
+                for k in ('Q','absQ','missed','false','pulseRMS','fromSrc'):
+                    b.emit(f'{c.age} r{r} U−N {k} {label}',c.diff('U',r,k),mask=m)
+
+
 def mechanisms(c,b):
     v,d,t=c.v,c.diff,b.emit
     print('\n8192 mechanism contrasts. U arm name prefix gets N values. N prefix receives U values.')
@@ -248,6 +271,7 @@ def report(cases):
     for c in cases.values():
         quality(c)
         course(c,b)
+        profiles(c,b)
     mechanisms(cases[AGE],b)
 
 

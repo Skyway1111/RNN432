@@ -127,7 +127,7 @@ def run(i,source,pilot=False,stop=3072):
     return result
 
 
-def acquire(n):
+def acquire(n,check=False):
     tic=process_time()
     with np.load(HERE/'raw8192.npz') as f:
         d=dict(f)
@@ -137,7 +137,11 @@ def acquire(n):
             models.append(y)
             print('Torch',i+1,round(process_time()-tic,2),flush=True)
     data=collect(models)
-    np.savez(HERE/'stock.npz',**data)
+    if check:
+        with np.load(HERE/'stock.npz') as f:
+            assert digest(data)==digest(dict(f))
+    else:
+        np.savez(HERE/'stock.npz',**data)
     print('stock',digest(data))
 
 
@@ -148,4 +152,4 @@ if __name__=='__main__':
             a=run(0,dict(f),True,int(sys.argv[2]))
             print(a['worst'])
     else:
-        acquire(int(sys.argv[1]))
+        acquire(int(sys.argv[1]),'check' in sys.argv)

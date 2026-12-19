@@ -1,6 +1,7 @@
 """One ordinary noise stream. Multiple interventions branch from the same natural history."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+import os
 import sys
 from time import process_time
 import memory
@@ -158,7 +159,7 @@ def train(lo,hi,pilot=False):
     z=[]
     def one(i):
         path=HERE/'.cache'/f'start{int(pilot)}_{i}.npz'
-        if path.exists():
+        if path.exists() and not os.environ.get("RNN432_REPLAY"):
             with np.load(path) as a:
                 return {age:{k.split('_',1)[1]:a[k] for k in a if k.startswith(str(age)+'_')}
                         for age in AGES}

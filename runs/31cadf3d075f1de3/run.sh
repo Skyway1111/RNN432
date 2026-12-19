@@ -31,7 +31,9 @@ case "${1:-audit}" in
     mirror_pack) timed mirror_pack mirror pack "$2" ;;
     pack) timed pack score pack "$2"; timed extra_pack score extra "$3" ;;
     score) timed score score study; timed gradient gradient ;;
-    audit) timed audit audit; timed report report ;;
+    extension) timed extension_check extension check; timed extend extension train
+        timed ext_score extension score ;;
+    audit) timed audit audit; timed report report; timed ext_report extension report ;;
     full)
         core=40
         supplement=24
@@ -50,6 +52,7 @@ case "${1:-audit}" in
         bash "$0" pack "$core" "$supplement"
         bash "$0" mirror_pack "$mirrors"
         bash "$0" score
+        bash "$0" extension
         bash "$0" audit
         ;;
     *) echo "Unknown stage" >&2; exit 2 ;;

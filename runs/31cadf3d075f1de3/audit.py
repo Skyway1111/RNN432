@@ -1,4 +1,6 @@
 """Recount all registered primary endpoints with az.model.logits and fresh Torch indexing."""
+import sys
+
 import numpy as np
 import torch as th
 
@@ -76,6 +78,22 @@ def audit():
               'including missingness at stopped endpoints')
 
 
+def extension():
+    with np.load(p.ROOT/'extension.npz') as raw, np.load(p.ROOT/'data.npz') as ref:
+        w = raw['weights']
+        n = len(w)
+        target = raw['values'][:n, :, list(raw['fields']).index('acc')]
+        base = ref['weights'][:n, p.KEYS.index(('N', 4096))]
+    x = th.tensor(np.random.default_rng(785140).standard_normal((8192, 10)))
+    y = x.argsort(1)[:, -2]
+    for j, group in [(0, base), (3, w)]:
+        hit = (forward(x, group).argmax(-1) == y).double().mean(1)
+        np.testing.assert_array_equal(hit.numpy(), target[:, j])
+    print(f'K extension independent Torch recount verified all {2*n} accuracy counts')
+
+
 if __name__ == '__main__':
     p.setup()
-    audit()
+    if 'extension' not in sys.argv:
+        audit()
+    extension()

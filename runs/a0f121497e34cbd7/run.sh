@@ -95,6 +95,7 @@ train() {
         active) gpu acquire active "$2" ;;
         late) gpu acquire late "$2" "$3" 2 6 ;;
         pack) cpu acquire pack ;;
+        audit) cpu audit_returns; gpu audit_returns "${2:-3}" ;;
         future) gpu independent run 4 "$2" "$3" ;;
         second) cpu independent pack ;;
         crossover) gpu window run "$2" ;;

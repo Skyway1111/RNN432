@@ -74,7 +74,7 @@ def pilot():
     print(np.column_stack([sign,z[:,0],z[:,1],z[:,2],y[:,:,0],y[:,:,1]]).round(4))
 
 
-def generate():
+def generate(check=False):
     cuts=read_frozen()
     forecasts={}
     for group,ids,slot in [("main",range(64,len(cuts["s"])),0),("neg",cuts["neg"][cuts["neg"]>=64],1)]:
@@ -84,7 +84,10 @@ def generate():
             rows.append(sensitivity(cuts["s"][i,1],cuts["which8192"][i,slot],x))
         forecasts[group]=np.stack(rows)
         forecasts[group+"ids"]=np.array(ids)
-    write(OUT/"feedback.npz",forecasts)
+    if check:
+        assert digest(forecasts)==digest(data("feedback"))
+    else:
+        write(OUT/"feedback.npz",forecasts)
     print("Feedback forecast",digest(forecasts))
 
 
@@ -128,4 +131,4 @@ def report():
 
 
 if __name__=="__main__":
-    {"pilot":pilot,"predict":generate,"report":report}[sys.argv[1]]()
+    {"pilot":pilot,"predict":generate,"audit":lambda:generate(True),"report":report}[sys.argv[1]]()

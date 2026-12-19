@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run from the repository root. 'all' regenerates in a separate private directory.
+# Run from the repository root on Linux with AVX-512, g++ and libmvec.
+# 'all' regenerates in a separate private directory.
 set -euo pipefail
 : "${SCIENCE:?Use the shared science interpreter}" "${RNN432_DB:?}" "${TOPIC:?}" "${RUN:?}"
 [[ $TOPIC == output-credit && $RUN == 859b4cf6c97154f3 ]]
@@ -16,9 +17,8 @@ record(){
     awk 'NR>1{total+=$2+$3; elapsed+=$4; if($5>peak)peak=$5}
          END{printf "%.2f measured CPU seconds, %.2f summed process wall seconds, %d KiB peak RSS, including pilots and checks.\n",total,elapsed,peak}' "$d/meter.tsv"
     echo "Three failures were corrected before the forks. The pilot comparison mask failed to compile, the shell wrapper exited 127 after saving all cuts, and the cut packager used an incorrect tuple index. No exclusions."
-    echo "Independent Torch recount of 10,880 main and 5,280 negative-arm weights agreed on both identities, max assay error 2.23e-16 or less."
-    echo "First main and negative-E full replays matched all weights, predictions and statistics exactly. Stock AdamW continuations use a different arithmetic order."
-    echo "Supplement after the first score tests the reversal after ordinary training resumes. It is reported separately. Empty descriptive resamples do not affect the registered intervals."
+    echo "Stock AdamW continuations use a different arithmetic order. The post-release follow-up is separate. Empty descriptive resamples do not affect the registered intervals."
+    cat "$d/checks.txt"
 }
 report(){
     science report
@@ -30,7 +30,7 @@ report(){
 }
 case "${1:-report}" in
     build) build ;;
-    check) science check; science axis check ;;
+    check) build; science check; science axis check ;;
     cut|train) science cohort "$@" ;;
     score|replica|axis|amplify|fresh|release) science "$@" ;;
     record) record ;;
@@ -40,6 +40,7 @@ case "${1:-report}" in
         science check
         science axis check
         science score all audit
+        science amplify audit
         science axis audit
         science audit score replay
         science release audit

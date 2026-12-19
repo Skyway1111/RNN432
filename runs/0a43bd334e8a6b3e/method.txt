@@ -1,0 +1,217 @@
+Live incoming rank integral for a 16-unit, ten-step biasless ReLU RNN
+
+Input and law
+-------------
+center.estimate((Wi,Wh,Wo),B) consumes only 432 weights and one of the
+four budgets. It returns accuracy and charged multiply-add equivalents.
+The C++ build needs AVX-512. One tick updates h <- max(0,Rh+ax) and the
+readout is Oh, with the first maximum winning ties. Correctness means
+predicting the index of the second largest of ten iid standard Gaussians.
+
+Drop the upper tail above H=4.5, total probability 1-Phi(H)^10 < 3.40e-5.
+All references use the full Gaussian. Fix the top-three positions. The
+last to arrive is k. Sort the other two by value, A at i above B at j.
+U, the fourth input by value, has Phi(U)/Phi(H) distributed Beta(7,4).
+Place it at a remaining position and the six smaller values by successive
+uniform powers 1/6,...,1 on the CDF scale, permuted. Put Z=Phi(H)-Phi(U).
+
+Conditional ranks a>b of A and B above U have density 2. Their gap d has
+CDF 2d-d^2. Independent of d, z=b/(1-d) is uniform. With a uniform q use
+d=1-sqrt(1-q^1.35), including Jacobian 1.35 q^.35. X, the input at k,
+is independent of (A,B) on [U,H] with density phi(X)/Z. Its three true
+runner-up labels below B, between B and A and above A are j, k and i.
+
+A prefix becomes a vector of affine preactivations at U with slope Wi.
+Through any ReLU, a zero inside a linear piece adds a slope jump equal to
+the absolute slope times that unit's outgoing column. Existing jumps
+propagate only through open gates. Merge coincident events. For a zero
+exactly at an inherited event use the positive right slope minus the
+negative left slope. Newly created jumps carry a basis index and gain
+for one step, so if most paths are open a two-step product R R or O R
+minus the closed columns costs less. No new threshold is fitted.
+
+On each final linear piece intersect the appropriate label bands with
+all nine pairwise winning half-lines. A rival ahead at both ends excludes
+the slab. Otherwise only endpoint winners need a root. Merge contiguous
+intervals and take Gaussian CDF differences divided by Z. Network arithmetic
+is FP32, masses are double. The CDF uses a fifth-degree Taylor table every
+1/16 inside [-5,5] and erfc outside. An independent absolute-intercept
+NumPy partition and the original FP64 solver audit this computation.
+
+Placement
+---------
+Each 900000 block retains every top-three position triple ending in 6..9
+(zero based), plus a cyclic half of the earlier triples at double weight.
+For each triple the earlier roles alternate by parity of the three slots
+and block, with a slower phase for the early half. Duplicate both orders
+at k=9 with half weight. This cheap case needs only the readout after X.
+Total 146 lines per block. Normalize by completed line mass.
+
+For each placement generate 48 candidates from permuted CDF midpoint
+sets. The analytic features include runner-up, leader, ordered pairs and
+the two near-tie moments (tail(M)/tail(Q))^4 and (tail(Q)/tail(T))^8.
+Here M,Q,T are the ordered top three, tail(x)=Phi(H)-Phi(x). Integrate
+each moment exactly over X on each of the three bands. Globally the
+mean of either is 1/5, since the first tail ratio is uniform and the
+second has density 2x. Lower and upper role assignment changes with X.
+
+For selection only, also compute line forecasts on 96 dev perturbations
+of six familiar networks at both scales. Target their mean prediction
+from 32 unrelated uncalibrated 880-line grids, never a reference hit rate.
+Subtract .8 of each learner-scale's mean residual. Scale by pooled
+Bernoulli SD and combine with the analytic features and six-bin marginal
+histograms. Seven sweeps of one-placement least squares over the choices,
+eight initializations. Minimize total squared discrepancy after mass
+normalization subject to peak dev work <=896000 per block. Geometry-only
+uses no model features or work rejection. See choose.py for exact weights.
+indices.npz fixes one byte per line per rule per budget. Construction can
+rebuild the layout or load bit-identical expanded tables (cost.py).
+
+Charges
+-------
+Budget convention as in az.model, one scalar multiply-add per weight,
+ten per special function. Charge 13312 per model for preparing signed
+first-step products, the ordered second-step masks and their contractions,
+two-step matrices, initial slopes and new jump columns. Given sign x0,
+each second-step preactivation changes sign at most once as x1/|x0|
+moves. There are at most 17 open sets. Their index is the Hamming distance
+from the initial mask, apart from coincident thresholds. The resulting
+third preactivation is a sum of three precomputed columns times x0,x1,x2.
+A full block of sixteen prefixes then uses matrix products across rows.
+
+Charge 720 per planned outer line even on cache hits and interruptions.
+Charge dense products including closed columns when evaluated, 16 scalar
+mask work per projection, and actual sparse terms for complements. A full
+recurrent step costs 288, the signed three-step lookup 96. Root formation,
+insertion, merging, clipping, CDF evaluation and partial work are charged
+as implemented in hinges.cc. Guard with a conservative upper bound before
+each variable-cost region, retain the completed rows, report every stop.
+The primary count uses ten output rows. The separate padding sensitivity
+charges six dead lanes on output arithmetic and three vector additions
+per diagonal projection. It reprices unchanged predictions, allowing caps
+to be exceeded. Neither accounting measures hardware instructions.
+
+For active-work iid, take a fresh sequential stream of Gaussian inputs.
+Charge setup 2048 then 304 + 16 times active hidden columns after steps
+2..9 + 10 times active readout inputs. Reserve a full 2512 for each next
+row. Compare both actual stopped estimates and count-based variance. Use
+the live active charge or the full cap as limit. Optimistic sensitivities
+drop 144 mask units and up to another 224 for a signed second-step table.
+Dense iid pays 2880 as in az.model, or 2368 with the first sign contraction
+and otherwise free masks. All iid arithmetic gets free inputs and labels.
+
+Evidence conventions
+--------------------
+Groups held, replica and clean are disjoint with respect to perturbation
+and reference draws. Clean uses the two underlying cohorts and two
+training controls. The tests hold out learners from this design process,
+not from all previous research. Paired-ranks used 192 seeds from its
+larger panel. N is ordinary, D repeats the first 512 inputs in a 1024
+batch, C appends mates swapping the closer of the two adjacent top-three
+pairs. After 65536 updates all use the same ordinary continuation within
+a start through 1048576. No GPU training in this experiment.
+
+Generate each weight copy by adding the same Gaussian direction at .002
+and .004. Each independent reference half uses fresh Box-Muller pairs
+from eight xoshiro256++ states initialized by the specified PCG64 root.
+The two-count estimate p has unbiased variance estimate v/R, where
+R=2097152 and v=p(1-p)R/(R-1). For error e=forecast-p average e²-v/R.
+Normalize by mean v/floor(B/2880). For changes subtract both reference
+variances. The common-input iid variance per draw is P(disagreement)
+minus the corrected squared difference. Estimate disagreement on another
+65536 independent inputs per start, shared across its models.
+
+For J directions, offset = mean(e)^2 - mean(v)/(JR), then within = total
+minus offset. This is the decomposition of these finite neighborhoods.
+The expected_offset column subtracts within/(J-1) as a finite-J correction
+for the population mean. A single base cell has only J observations and
+is descriptive. Split_ratio independently uses the product of errors
+against the separate half references.
+
+For intervals resample whole starts with replacement 20000 times,
+PCG64([2438000,g]), same draws for all arms and budgets in a group. For
+each vector of endpoints, center each replicate at its plug-in estimate
+and divide by the bootstrap SD. Use the .95 quantile of the maximum
+absolute value across the family times the respective SD on either side.
+Intervals condition on the fixed placements and the timing workloads.
+Each primary iid ratio family has eight cells. The gap narrowing prediction
+has one specified cell, with the full family in bands.tsv as sensitivity.
+rivals.tsv uses 24 paired contrasts and mechanism.tsv six. All other
+comparisons are secondary. A negative paired contrast favors live.
+
+Warm timing covers one network from native entry to return on CPU 6,
+including model packing, fresh Gaussian draws and labels for iid. Grids
+are cached. Each scale uses the first perturbation of every start. For
+each cap and cohort randomize model and method order. Use 3 rounds on
+24 starts, 5 on all 192, then 5 more on all 192 at the rescaled counts.
+At each stage multiply counts by the median paired solver to iid time
+ratio, maximize over GCC K4, GCC K8 and Clang by precision, round up to
+the SIMD width. Use the larger of the last two fits. Time area and live
+anchors separately. A second core replays final counts with a different
+perturbation. Timing raw arrays include unusually slow calls.
+
+Control names in the tables
+---------------------------
+area, flow, refine, line  Unmodified pinned estimates.
+center                   #1974 one-axis control on its original layout.
+fastcenter               Same rows through the new engine and charges.
+stationary               #1974 freezes transverse logit derivatives.
+fixed                    New rows with (A+B)/2 masks through the suffix.
+points                   One, two, three strata per label band at k<8,8,9.
+two                      Two equal-mass strata in each band for all k.
+single                   Drop complementary k=9 rows, double retained mass.
+geometry, plain          Analytic features only, or unselected candidate 0.
+wide                     Uncapped FP64 #1974 sweep on the new rows.
+lattice                  Family-stratified sampling. Suffix 4 or 8 uses
+                         that multiple of B and f uses FP32 evaluation.
+
+Time for the cached lattice omits correction of padding at tiny sizes.
+The reported predictions discard any duplicated padding point. The
+affordable table uses the highest measured discrete cap no slower than
+live by paired median or shows the smallest cap flagged unaffordable.
+It makes no continuity assumption between available grids. Extra flow
+and gap-line caps above 7.2M were measured after primary scoring.
+
+The paired narrow-bin audit draws 16 equal-probability strata twice from
+the exact distribution of d in each moving bin. Recompute both physical
+leaders by inverse CDF for each sampled d and integrate X by FP64 sweeps.
+Products of errors against the two independent calculations remove their
+integration variance. Orientation pairs exchange i,j and their values
+together. Twice the variance of the paired mean divided by pooled
+single-orientation variance prices a pair at two line evaluations.
+
+Timing correction and later exploration
+---------------------------------------
+The area-only timing race stores the solver in column zero, followed by
+six iid competitors. Its sealed final update mistakenly took the ratio
+to column one. Both earlier stages used column zero. Recompute from the
+same final clocks with the same rule. time.tsv has sealed and corrected
+paid counts, bands.tsv reports both. Live in the all-method race was
+column zero throughout. The second core replay used the original counts
+and measured against the correct solver in both cases.
+
+release.patch is a throughput check on the same estimator. It omits
+unused diagnostics, separates prefix compilation, specializes k=9, and
+uses vector divides for groups of roots. Only estimate, charge and row
+count are compared. See follow.txt for the separate approximation and
+two-core protocol. Reprice the faster implementation without replacing
+the live endpoint. PCG64([2431800,g,n,c,s]) supplies all orderings and
+streams for the new clocks. Core positions 6 and 2, directions 0 and 1.
+Each of switch and release gets its own calibration. Three rounds on
+12 starts, three more on 64, then five on 64. Full per-model wrappers
+on direction 3 of the first terminal cohort use PCG64([2431870,n]).
+First use times include loading the compressed grid in a warm process.
+No charge is hidden in per-start or per-family prediction caches.
+
+For the variance check rebuild the locked within-band cuts and partition
+each X sweep into its disjoint Gaussian CDF intervals. Use FP64 live
+integration in every interval. For width m in conditional probability
+and correct mass h, a randomly placed node contributing either 0 or m
+has variance h(m−h). Sum independently across intervals, then multiply
+by squared normalized line mass for the model. This isolates the cuts
+from luck in one set of node positions or effectiveness of selection.
+It conditions on all outer rows. The reported total expected inner
+variance is an additive term if inner locations are redrawn independently.
+It does not include the outer cubature error or its covariance with
+selected node error. The two clocks and this variance decomposition
+are supplemental to the original endpoints.

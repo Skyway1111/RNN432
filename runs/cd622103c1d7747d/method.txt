@@ -1,0 +1,228 @@
+Gap bias on ordinary M16,10 learners
+
+From the repository root, bash runs/cd622103c1d7747d/run.sh quick rebuilds
+the native code, checks saved numbers and regenerates the tables in a private
+directory. Use dev for a small pipeline check or full for all measurements.
+Requires the pinned Git objects in setup.sh, the swarm interpreter, GCC, Clang,
+AVX-512, glibc libmvec and an available CPU 3 for timed runs. Timings and
+numbers of time-matched iid samples can vary.
+
+After setup, import line from this directory. line.estimate(weights, budget)
+accepts the three az.model weight arrays or a flat vector of length 432. It
+returns the accuracy prediction and charged arithmetic. It reads only weights,
+a cap and the fixed design. Between the nine doubling caps 900000 through
+230400000 it uses the largest affordable tested cap. No accuracy file, sample
+estimate, learner identifier or model-specific calibration enters the rule.
+
+Law
+
+The task is to point to the second largest of ten iid standard normals.
+Write M>S>T for their three largest values, p,q,r for their slots. Given T
+and the lower values, M,S are ordered draws above T. A tie anchors two possible
+orderings. Let t=min(M-S,S-T) in the original input units. Write
+
+    M=m+2t, S=s+t, alpha=2m+s.
+
+On the lower side s=T and m>T. On the upper side m=s>T. For either side,
+the absolute Jacobian from the free anchor value and t to M,S is one.
+The joint conditional density, with Q the standard normal survival and phi
+the density, is
+
+    2 phi(m) phi(s) exp(-alpha t - 5 t²/2) / Q(T)².
+
+The integral of the exponential from zero to infinity is
+L=sqrt(pi/10) erfcx(alpha/sqrt(10)). Assign 2/3 of the faces to lower ties
+and draw m from a normal above T. Assign 1/3 to upper ties and draw their
+shared value as the lesser of two such normals. These are proposal fractions.
+Dividing the integrated density by the proposal gives the same importance
+weight 3 L phi(s) / Q(s) on both sides. Normalize by the sum of weights over
+the completed faces. The true label q is fixed along each oriented line.
+
+In d=t/(3L) the conditional survival is
+
+    erfc(alpha/sqrt(10) + sqrt(5/2) 3L d) / erfc(alpha/sqrt(10)).
+
+Its derivative at zero is -3. The physical gap path is affine, so every
+preactivation and rival margin is linear between changes of ReLU masks.
+The parent path with exponential order-statistic spacings has different
+conditional distributions and curved Gaussian input coordinates.
+
+Computation
+
+Collapse the first step using two sign responses. Reuse the tie state before
+the earlier moving input. At every scheduled d, recompute the affected suffix
+with its actual gates. For each rival intersect the half-line where its
+interpolated logit is no higher than q's, breaking exact ties by lowest slot.
+Every entry into a target win adds the survival at the crossing. Every exit
+subtracts survival. Start at the decision at the tie.
+
+When a transition is possible, find the earliest layer with a different
+active set at the two ends. All earlier layers are affine on that chord by
+induction. Interpolate that layer's preactivation at the midpoint, then
+recompute the rest. If every mask agrees the coarse chord is already exact.
+If the first input can cross zero, recompute the changed suffix directly.
+Use fine + gain (fine - coarse) for the contribution, clipping total line
+probability to [0,1]. This extrapolation is a heuristic for interpolation
+bias after halving a span. No smoothness at an individual hinge is assumed.
+Same winning endpoints or a rival ahead at both ends skip the split, so the
+rule can miss an interior excursion.
+
+Recheck a tie win when p is the last slot or q leads by at most a threshold
+times the ten-logit range. Halve the threshold on a lower tie when p<q.
+After a new endpoint win continue if the lead is weak or any rival would
+overtake q within the specified d horizon under the latest secant. Accept
+any remaining win and give no tail credit after the last loss. Even an
+accepted, checked win can still reverse.
+
+Schedules for k=log2(budget/900000), with d knots (.06,.22,.70) lower and
+(.03,.16,.70) upper unless specified. Thresholds are tie, follow and horizon.
+
+    k    faces        thresholds        first recheck   splits       gain
+    0–2  90,180,360   .020 .010 0       second           none         0
+    3    720          .020 .010 .45     second           first only   0
+    4,5  1080,2160    .035 .035 .50     first            all          .12
+    6    3240         .060 .060 .50     first            all          .25
+    7,8  6480,12960   .065 .065 .50     first            all          .15
+
+The last two use (.055,.19,.48,.90) lower and (.03,.16,.45,.90) upper.
+At low caps the budget mainly buys more contexts. No universal consistency
+or advantage over exact elimination of a different coordinate is claimed.
+
+Layout and accounting
+
+Use #1750's triple placements. Before stopping every pair of roles covers
+every ordered pair of slots equally. Phi(T) is Beta(8,3). Use a uniform
+conditional survival fraction for m on lower ties and its square root on
+upper ties. The seven other CDF values are independent uniforms below Phi(T)
+in ascending slot order. Each of the nine coordinates uses one jittered node
+per equal stratum in a fixed permutation. Stratify separately by side through
+k=3, then separately within each side, unordered tied pair and lone slot.
+The grid may be stored between models. The vectorized Acklam quantile and
+Beta inversion match the scalar constructor on the selected layouts.
+
+Development included archived work and new development noise at PCG64
+[2340000,i,0]. Schedules, extrapolation and layout construction are design
+choices. A single seven-bit index 123 out of 128 was chosen across all caps
+by minimizing disagreement with the ensemble on 48 starts times two scales,
+using PCG64 [2340099,i,0] and no accuracy labels. See select_rule.py. Eight
+additional layouts use 2352200 through 2352207. All these grids are controls
+on geometric error. Only integration of the weight-derived winning region
+is credited as mechanistic. The index search cost is separate from queries.
+
+Scalar work counts multiply-adds as one. Pay 2048 setup, 850 per planned
+face even on a cache hit, 2798 per completed anchor, 528 per endpoint or
+evaluated midpoint, 288 per subsequent recurrent layer and 16 per inspected
+layer in the mask scan. This extends the parent's setup, tie and shift
+allowances for weights, tails, extrapolation and tests. Reserve the entire
+worst-case face before starting. Stops can disturb label balance. Active
+repricing credits skipped zero columns and a 10-output readout, even though
+hardware executes dense vectors of 16. The primary budget is dense. SIMD
+packing uses column i XOR j for output i and stripe j, with the matching
+hidden lanes selected by two immediate shuffles. Timings include packing.
+
+Controls and split
+
+Starts 2160000 through 2160191 at step 1048576 come from 144c932, W only.
+They and prior results were known. Group 0 is clean. For j=0,1,2,3 add a
+fresh vector of 432 iid normals, PCG64 [2350000,i,j] for zero-based start i.
+Scale by .002 in group 1+2j and .004 in group 2+2j. Keep all starts.
+line uses the rule above. flow is #1750 unchanged. refined is #1675 unchanged,
+with its active operation convention and a separate dense audit. strata
+uses staggered finite survival points on the proposed anchors, distributing
+all remaining complete slots across rays, with 272 setup, 850 per face and
+2368+40 per point. lattice is the published family lattice at 3000 per point.
+dense uses 272+2488 per point after collapsing the first step. Sobol uses
+the largest affordable power of two at the latter price. lattice2 and lattice4
+are timing challengers with larger nominal budgets. These are sampling
+controls. The two fixed point assignments have roots 2352100 and 2352101.
+
+Variants on groups 0,1,2 generally complete all planned faces even if over
+budget. no_split retains rechecks, no_check accepts all wins, neither drops
+both. no_gain drops extrapolation, only_lead suppresses slope checks and
+only_T uses just the third-ranked rival in the slope check. all_checks visits
+all knots. basic uses the smallest-cap rule. brute recomputes every midpoint
+from the moving inputs. global and wide keep the cap but respectively remove
+within-triple stratification or use double network arithmetic. flow_matched
+uses the proposed anchors and #1750's exponential law. line_parent reverses
+this assignment. The two conditional distributions at one anchor need not
+agree. Uncapped variants over budget are diagnostic only.
+
+Reference, cost and inference
+
+Two independent halves of 2^21 float64 Gaussian rows use PCG64 [2351000,g,i,h].
+A separate full ten-step implementation rerates groups 1 and 2 at the same
+size using 2358000. The dense benchmark receives floor(B/2880) rows for free
+generation and ranking. The collapsed variant pays 272 then 2368 per row.
+Active iid uses a separate 32768-row pilot of 160 + 16 sum nnz(h2..h9)
++ 10 nnz(h10) per row. Four empirical replications include a prefix stopped
+before cumulative active cost would exceed the cap. Empirical roots are
+2354000 and 2354001. See observe.py for stream suffixes.
+
+For independent ref fraction p and N draws use v=Np(1-p)/(N-1). Correct
+each squared residual by subtracting v/N. Divide mean corrected loss by
+mean v/n or a paired competitor's mean corrected loss. Negative individual
+corrected losses are retained. Resample 192 training starts in 10000 paired
+blocks, keeping all directions, scales, methods, budgets and observed timing
+prices together. Intervals are pointwise percentile 95% unless specified.
+joint.tsv uses maximum absolute standardized bootstrap deviations. starts.tsv
+also bounds ratios conditional on the measured directions using simultaneous
+Clopper-Pearson intervals over all 1728 reference probabilities. start_share
+uses the mean product of residuals for distinct directions at a start, divided
+by MSE. It estimates persistent signed bias squared within each base.
+
+Native clock
+
+CPU 3, one call at a time, steady_clock. Three interleaved trials per cap
+and model include both estimators with resident geometry and rebuilding from
+scratch including allocation, plus #1809's fresh AVX-512 K=8 xoshiro256++
+Box-Muller with generation and ranking. Supply contiguous weights, fixed
+knot tables and a live sampler state. One-off includes internal weight
+packing and all grid work and excludes compilation and process start.
+The scalar work charge always includes setup. Only the
+fresh trial times are used, never their hit counts. Use .8,1,1.25 times
+the full dense row count, twice that for FP32. Median of paired elapsed
+ratios times the corresponding tested counts gives each model's price,
+rounded upward to a multiple of 16. This assumes local linear timing.
+Recheck on groups 1 and 2 with three trials at the inferred counts, grant
+the larger count as a sensitivity and include already generated inputs.
+Timing roots are 2356000–2356012, 2356300–2356302 and 2356400–2356831.
+Separate randomized wrapper comparisons use 24 starts. elapsed.tsv chooses
+the largest tested cap per competitor no slower than the proposed method
+in median wrapper time, using clocks alone. Hardware and concurrent work
+matter. Intervals condition on these prices.
+
+cost_dev.py is a supplementary timing audit on unscored development copies,
+64 starts at each scale, shuffling the five warm variants under seed 2340950.
+All variants finish every face even if over budget. Compare open to brute
+for the same midpoint trajectories with and without prefix reuse. This audit
+and decide.py, which counts wins in the frozen tables, were added after
+the report lock. They do not change the predictions or primary measurements.
+postcheck.py traces the largest FP32 equivariance change, repeats the
+pooled comparison omitting each start individually and looks up the error
+components for the worst starts. These are descriptive post-hoc checks.
+
+Conditional diagnostics
+
+On groups 1 and 2, #1750 at 7.2M, take winners accepted after a check.
+Within each start and each identical suffix length match the number with
+the largest input last. Alternatives are uniform, smallest normalized lead,
+earliest projected catch by T and earliest by any rival. Rank positive
+secants by remaining mass at the predicted crossing, break ties by a fixed
+shuffle. Tweak ranks by fractional closing speed and combined adds a weak
+lead fallback. Predict one later endpoint at D+.31 or one midpoint on the
+final chord of those exact same rays. Equal shifted suffix work is a
+diagnostic, excluding ranking and differing interpolation overhead. Check
+lost mass on 32+32 independent uniform strata of residual survival. A zero
+observed miss count cannot certify a safe line.
+
+For each law and the same planned anchors, check full-ray survival with
+32+32 strata at 7.2M and 16+16 at 230.4M. All 192 starts use the proposed
+anchors, the first 48 also use the old high-cap anchors. Conditional roots
+are 2352000 through 2352002. Verify all frozen ray and allocation hashes.
+For each ray multiply residuals against independent halves. Weight by its
+own law and normalize to get conditional ray MSE. After model averaging,
+split error into integration error I and outer error O. Use I0 I1, O0 O1
+minus the full-reference variance, and I0 O1 + I1 O0 for the three additive
+terms. Subdivide I into errors before stopping, missed losses after accepting
+an unchecked or checked winner, and missed rescues after terminal losses.
+Signed covariances with the opposite half's I are additive and can cancel.

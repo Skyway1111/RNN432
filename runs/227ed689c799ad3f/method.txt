@@ -1,0 +1,372 @@
+triangle-area   227ed689c799ad3f   plan #1756
+
+Entry point
+
+    R=runs/227ed689c799ad3f
+    PYTHONPATH=.:"$R" "$SCIENCE" -c 'import area,az.model; print(area.estimate(az.model.load("example"), 1800000))'
+
+area.py, grid.py, sheet.cc, lanes.h and Makefile suffice for inference.
+Only the three weight arrays and budget enter. Geometry is cached per
+budget. No identifier, measured accuracy, per-model offset, saved network
+output or fitted readout enters prediction. The solver was developed on
+the six known neighborhoods, including unscored layout selection. This
+is a test on new perturbations of these fixed checkpoints.
+
+Which two variables?
+
+Let the three largest inputs occupy slots i,j,k, where k is latest and
+A=x_i > B=x_j. Let U be the fourth largest. Truncate each of the ten
+standard normals above H=4.25. This drops probability 1-Phi(H)^10,
+so even arbitrary classification there can move accuracy by at most that
+amount. References are untruncated. Put u=Phi(U) and Z=Phi(H)-u.
+u/Phi(H) has law Beta(7,4). Place U uniformly on a remaining slot and
+draw the six lower order statistics below it by successive multiplication
+of u by independent uniform powers 1/6,1/5,...,1, followed by permutation.
+
+Conditional on this information and the earlier ordering, the normalized
+CDFs a=(Phi(A)-u)/Z, b=(Phi(B)-u)/Z have density two on 0<b<a<1. Write d=a-b, z=b/(1-d).
+The Jacobian is 1-d, so z is uniform, independent of d with CDF 2d-d^2.
+The third variable X=x_k is independent with density phi(X)/Z on [U,H].
+The desired runner-up indices on [U,B], [B,A], [A,H] are j,k,i.
+This yields two integration axes after fixing z. Moving d moves BOTH
+earlier inputs in opposite directions. Moving X changes the winner label
+at the two moving boundaries. There is no assumption that the model
+compares only the three leaders or that any winner region is connected.
+
+Take a d bin [c-h,c+h], t=(d-c)/h. Its conditional density on [-1,1] is
+(1-lambda*t)/2, lambda=h/(1-c). At t=0 expand the physical inputs
+
+    A(t) = Phi^-1(u+Z*(z*(1-c)+c)) + t*h*Z*(1-z)/phi(A(0))
+    B(t) = Phi^-1(u+Z*z*(1-c))     - t*h*Z*z/phi(B(0)).
+
+The displayed right sides are tangents. Scale both slopes by the same
+factor <=1 only if needed for U <= B <= A <= H at both ends. The true
+CDF law and masses are unchanged. A bin of zero width uses just X.
+
+Transporting two derivatives
+
+At t=0 the preactivations are continuous piecewise affine functions of X.
+Start with the prefix through k, its t derivative from the two earlier
+slots, and X derivative Wi. Homogeneity collapses the first two inputs
+into x0 times one of two sign responses plus x1 Wi. At each subsequent
+ReLU propagate the open columns, insert every new interior zero and
+carry existing slope jumps. For a gate crossing with local slopes s in X
+and v in t, the outgoing jump in X slope is |s| times the gate's outgoing
+column. The jump in t slope is that same vector times v/s. Downstream
+masks and linear maps preserve this proportionality at an inherited knot.
+One scalar per knot is enough in addition to the X-slope jump vector.
+This calculation is exact on the centerline up to floating point and
+degenerate coincidences. All ten outputs compete, with first-index ties.
+
+Freeze the X slabs from that line. On each slab extend the scores by
+their local t derivative. For each true-label band intersect its two
+half-planes and all nine winning inequalities with the slab rectangle.
+Reject when one rival beats the desired output at all four corners.
+By affinity, a rival losing at all corners cannot constrain the polygon.
+A change in the ordering or location of ReLU boundaries off the central
+line can invalidate the extension. The physical input tangents and the
+fixed X slabs are separate approximations.
+
+Green's theorem gives the probability of a winning polygon as the
+oriented edge integral of Phi(X)*(1-lambda*t) dt divided by 2Z. For
+sloping edges use primitives F(x)=x*Phi(x)+phi(x) and
+J(x)=(x*F(x)-Phi(x))/2 for Phi(x) and x*Phi(x). At |delta x| < .0005
+use a midpoint expansion through the quadratic CDF term, with the
+linear density correction. At h=0 intersect all score half-lines and
+merge adjacent winning intervals before differencing CDF values.
+The primary kernel carries float32 network states, with double polygon,
+mass and aggregation arithmetic. A degree-five Taylor table for Phi on
+1/16 centers in [-5,5] falls back to erfc beyond. Direct substitutes
+erfc everywhere. Wide also uses float64 network states.
+
+Allocation and development information
+
+For n=B/900000 there are 110n panels. Out of 120 unordered triples per
+block take the 100 with k>=6 and a cyclic half of the other 20, double
+weighted. Alternate complementary early triples and ordering of the
+earlier slots across blocks. Within each block use nine random marginal
+permutations of .5+(j-(m-1)/2)/sqrt(m^2-1) for m=110. For the first three,
+rerank after two sweeps subtracting half the group mean Gaussian score
+for each of i,j,k. The position and magnitude interactions are approximate.
+
+Map the separation quantile grid boundaries by power 1.4, charge each
+cell its true CDF width, and combine the first 18 cells into four bins.
+Each of their assigned contexts gets the corresponding two-axis integral,
+with the bin mass divided equally. This covers a near-tie interval of
+probability (18/110)^1.4 before calibration. The other 92 use the assigned
+quantile and integrate X. For true-label mass use the exact bin mean
+dbar=c-h^2/(3*(1-c)) and sizes z*(1-dbar), dbar, (1-z)*(1-dbar).
+After normalizing raw panel weights shrink each band weight by dividing
+by 1+45*r*T, where T is total represented mass for its ordered winner
+and runner-up pair and r is the number of blocks calibrated together.
+Rescale within each runner-up label to analytic mass 1/10. Aggregate by
+these weights and divide by total represented mass. This calibration
+uses only the task distribution. Raw drops it.
+
+For the four main caps use 1,2,4,8 blocks calibrated individually. Seeds
+are 2283000+256*block+index, with one byte per doubling, 106,6,1,53.
+select_rule.py scores 256 candidate permutations per block using 64
+unscored directions per base at both scales, PCG64(2281600+b). The
+target for each copy is the raw uncalibrated mean of all 2048 analytic
+panel-set predictions, never a measured hit rate. Scale squared
+disagreements by consensus Bernoulli variance at the cap. Penalize the
+average of the two pooled scales, worse pooled scale and worst base-scale
+with weights .65, .15 and .20. Reject assignments reaching 885000 in any
+single block at development time. Greedy nested selection followed by
+coordinate descent on the mean plus .2 times the maximum across caps gave
+the same four bytes. One common assignment, 32 bits. Other constants
+and the known bases are development information too. The search itself
+is a separate cost. Neutral uses byte zero. Omit reruns the entire choice
+excluding the tested base, as a diagnostic only. Twelve fixed alternative
+byte layouts use j,j,j,j for j=0..11 on the first 64 copies per cell.
+
+For n=16,64,256 use one jointly calibrated stratified product over repeated
+ordered placements, seed 2286400+n.bit_length(). Refine separation, center
+z, separation, fourth rank, z, separation, fourth rank as repetitions
+permit. Use 4+floor(sqrt(n/2)) bins on the same near-tie fraction.
+No assignment search at these caps. Choice of refinement order used pilot
+layouts and earlier work. All geometry is common across scales and bases.
+
+Arithmetic and controls
+
+As in az.ops one multiply-add costs one, a special function ten. The
+published charge is scalar arithmetic. Instructions can differ. Allow 2048
+for setup and 720 per planned panel including rank generation, transforms,
+weighting and aggregation even when geometry is cached. Charge actual
+active products plus a 16-unit mask cost per sparse matrix projection,
+input drives, root insertion and inherited jumps, rival tests, polygon
+clipping and edge masses per sheet.cc. Reserve upper bounds before each
+stage. Charge partial work, normalize over completed rows, return .1
+if none complete, and clamp the result to [0,1]. Work columns include
+the partial row. The dense sensitivity also pays for inactive columns
+in project. Double-geometry adds 720 more per planned row. These
+reprice the completed computation even where the new charge exceeds B.
+
+Center uses the same nodes and weights with t=0. Stationary moves the
+true-label cuts with t and sets the neural t derivative to zero. Two
+slices uses the same logit planes and two-point Gauss quadrature in t.
+Fixed freezes suffix masks at X=(A+B)/2. Stagger shares each prefix and
+evaluates two equal-probability stratified points per true-label band,
+five when k>=8, with seed 2286622 and an extra 150 geometry allowance
+per row. Whole applies two-dimensional integration to all d cells in
+22 bins, shuffles each block with seed 2286601 and can stop early.
+Whole_center uses its same geometry at t=0. Exploratory compare.py
+reconstructs the paid prefix from full computations, compares it to
+the identical center prefix, and reports both on completed uncapped
+grids. Its prefix charge omits abandoned work and is diagnostic.
+Lattice uses the repository family lattice on CPU with 3000 per padded
+row. Sampling on a lattice is a control. It is never part of area.
+
+prepare.sh extracts unchanged parents from these Git objects
+
+    gap-time          595ba83fe2ab7278f8721a55aab4937cd2c0dc3b
+    rank-refinement   a6194a12e2da979b02f6ba29a9e23af69183ba67
+    sparse iid        97e73445619d98f94cfd9ddcd96807386e2cdd2e
+
+Call gap-time via its vectorized eval_set and rank-refinement via
+refine.estimate. Their published layouts remain fixed. Nominal iid gets
+floor(B/2880) free Gaussian rows with no ranking cost. The stopped iid
+control uses sign collapse and exact active-column charges for recurrence
+and readout, reserve 2512 and setup 2048, with four independent repeats.
+The empirical risk averages four separately scored losses.
+
+
+Timing and references
+
+The CPU path times a native call on one model including weight packing.
+The geometry is reused across models. Cold adds a fresh layout in Python
+using the median of nine builds after clearing the cache. Warm drives
+one native thread on logical CPU 3. Randomize model and method order each
+round with PCG64([2290500,b,s,n]). Compare Clang AVX-512 xoshiro256++
+and libmvec Box-Muller iid including generation, label choice, hidden
+states, logits and winner. Time spent below the native call boundary is
+measured with steady_clock. Hit counts from timings never enter scoring.
+Five initial rounds at (736*n,1552*n) iid draws, seven at rescaled counts,
+five final rounds with center and gap-time also interleaved. Large caps
+use three rounds per stage and six models. See protocol.txt for paying
+the larger count. Verified raises payment if residual mismatch warrants.
+Cold extrapolates the measured per-draw rate to cover setup. Counts
+depend on machine and load. Compiler, Python and process startup costs
+are outside these measurements. timing_checks.py resamples paired rounds
+at each fixed pilot workload in addition to resampling perturbations.
+
+Main references use an AVX-512 float64 model on independent generated
+inputs with two independent halves. protocol.txt gives all stream roots
+and sizes. For observed fraction p on R inputs take v=p(1-p)R/(R-1)
+and L=(prediction-p)^2-v/R. Report mean L / mean(v/k), where k is
+floor(B/2880), floor(spent/2880) or time-matched draws for that base,
+scale and budget. Ratios use pooled means. A separate cross-check uses
+the product of residuals against independent halves. Nominal iid on
+PCG64([2290200,b,s,j]) uses nested prefixes. Sparse repeats use
+[2290201,b,s,j,r]. Time-matched empirical iid has one xoshiro stream
+per cell and precision starting at 2290300. For the secondary replication
+use 128 new directions per base PCG64(2296000+b) and independent NumPy
+PCG64([2296100,b,s,j]) inputs in 32768-row blocks, 2^20 per model.
+The fast and PCG64 references share the classifier. verify.py compares
+its traced decisions with the original PyTorch recurrence.
+
+At 7.2M replay the six panel predictors against their committed hashes.
+For the 144 active strips draw 32 jittered strata uniformly in 2d-d^2
+within the true bin, twice independently, using [2294000,b,s,j].
+At each d rebuild A,B and integrate X with the older double rank sweep.
+Use the same strata with the physical tangents but fully recomputed
+gates to separate the two approximations. Other panels have a point d
+and exact double sweep. Conditional panel error uses the sum of all three
+winning band masses without outer weighting. Average the product of
+the residuals against the two reference halves. Measurement uncertainty
+is clustered by model, keeping the entire set of contexts together.
+
+For aggregate P and two independent conditional integrals g0,g1 using
+the same outer weights, split the total error against Gaussian references
+r0,r1 into conditional (P-g0)(P-g1), outer (g0-r0)(g1-r1) and cross terms.
+Outer includes all errors outside the conditional integrator, including
+layout, truncation and calibration. The one-draw counterfactual adds
+within-panel variance to the outer term. With winning band probabilities
+q and calibrated weights w in a panel, variance equals sum(q*w^2) minus
+sum(q*w)^2. Estimate the square by two independent halves. This diagnostic
+uses the same panel count, without charging it as an equal-work estimator.
+
+For all direction intervals, 20000 paired draws with replacement within
+each base, PCG64([2295000,b,N]). Time blocks use [2295100,b,s,g]. P3 and
+the 112-way sensitivity take the 95th percentile of the largest absolute
+bootstrap deviation standardized by the bootstrap standard deviation of
+each contrast. Main warm intervals condition on the locked counts. The
+reported per-base bias contribution is squared average error less mean
+reference variance divided by the number of copies. Centered loss is the
+remainder. For the pool average the six within-base terms. This keeps a
+model-independent bias on each base visible even if signs cancel.
+
+Files and replay
+
+From the repository root with the protocol SCIENCE interpreter, AVX-512,
+GCC, Clang, glibc libmvec and the three pinned parent objects available
+
+    bash runs/227ed689c799ad3f/run.sh smoke
+    bash runs/227ed689c799ad3f/run.sh score
+    bash runs/227ed689c799ad3f/run.sh api
+    bash runs/227ed689c799ad3f/run.sh search
+    bash runs/227ed689c799ad3f/run.sh
+
+The first uses development copies only. Score reuses committed observations
+and reruns selected checks. The api check repeats every forecast and
+charge of the main estimator through its single-network entry point.
+Search replays the assignment choice separately.
+The full run builds from source and repeats timing, predictions, references
+and checks. Outputs are private under tmp. Timings and paid counts will vary.
+
+Each numbered npz is indexed by base. Weights and seed definitions live
+in study.py. pred and high contain predictions y, charge c and completed
+rows done in scale, copy, cap, method order. Method names are CASES and
+HIGH_CASES. detail stores area.FIELDS after forecast. pred also stores
+the 12 unselected layouts, conditional hashes and weight digests. compare
+stores whole prefix, whole all, center prefix, center all and alternate
+center forecasts. time and large store three timing stages in scale, cap,
+round, copy, method order. Final method order is area, iid64, iid32,
+center, gap. ref stores main and extra half-counts. controls contains
+nominal, timed and four stopped sparse counts with spend, hits, draws.
+cond stores per-copy conditional summaries. repeat and pcg hold the
+independent replication. Tab-separated files give per-base and pooled
+statistics. The area_minus_method columns in metrics and replication
+are differences divided by full-cap iid risk. bench instead divides area
+MSE by the named risk. The two empirical time matches may spend more
+than the arithmetic cap. -1 for stopped means a row count is unavailable.
+
+Supplementary diagnostics
+
+The gate-sign audit and crossing partition followed inspection of a rare
+float32 discrepancy. focus.py exchanges knot positions, values, X slopes
+and transverse slopes in that order, then changes the derivative mask of
+one gate in a dense double recurrence while preserving its forward scores.
+The exchange depends on order. At a fixed strip center consider the
+smallest |preactivation / transverse derivative| before the incoming
+slot, omitting zero derivatives. Up to the first gate change the prefix
+is affine in t, so this gives the distance to its first possible change
+along either tangent direction. crossings.py separates distances <=.25,
+(.25,1] and >1. It independently replays the conditional references and
+checks that the group errors reconstruct the aggregate. The assignment
+and all original forecasts stay fixed.
+
+For the truncation audit draw 8192 inputs per large-cap model conditional
+on at least one coordinate above H. Select the first such coordinate
+with weights proportional to Phi(H)^j. Truncate earlier coordinates
+below H, that coordinate above, and leave later inputs unrestricted.
+Use PCG64([2297000,b,s,j]). Recover the accuracy conditional on all
+inputs below H by the law of total probability and subtract both
+independent reference variances in that diagnostic. It never enters
+the estimator. The outlier replay uses 2297100 for two 4096-stratum
+conditional checks.
+
+gap_time.tsv is a discrete time sensitivity on the common first 128
+copies and deeper reference at every cap. Choose per cell the largest
+of the seven tested gap-time caps with median native latency <= area.
+Report the paired ratio of corrected mean losses. The grid can leave
+substantial time unused, especially at the largest budget. Payment
+for gap-time here depends on timings alone. This is distinct from the
+registered same-cap comparisons.
+
+Separate split-location check
+
+The crossing concentration prompted one more exploratory test on the
+replication directions only. The original held references had been seen.
+The replication Gaussian counts and the new conditional references were
+still unopened. split.py freezes its numeric forecasts before either.
+
+On the same 7.2M panels detect the first prefix gate crossing e in either
+direction along the physical tangent. Split marked strips at e, at zero
+or at -e. Keep other rows unchanged. For a subinterval of midpoint m
+and half-width r shift earlier inputs by m times their slopes, scale
+slopes by r, replace lambda by lambda*r/(1-lambda*m), multiply the
+original band weights and denominator by r*(1-lambda*m), then rerun
+the same area kernel. All three rules split the same rows. Cap each
+diagnostic rerun at 14.4M and charge 7200 per original joint row for
+dense prefix detection in addition to the solver and new geometry.
+Timing in split.tsv includes Python grid edits, checking and detailed
+outputs. It is separate from warm native timing.
+
+Use two 32-stratum conditional integrations at [2298000,b,s,j]. The
+conditional intervals for aligned minus midpoint and aligned minus
+reflected are simultaneous across four pooled comparisons. Other
+intervals are pointwise. Compare aggregate model errors on the same
+replication PCG64 references. model_7p2M divides by the original full
+iid risk, model_spend by each rule's actual-work iid risk, model_delta
+subtracts each rule's normalized 7.2M loss from aligned. Conditional
+loss here averages over the 144 near-tie panels.
+
+Supplementary signed changes
+
+After the original and replication results, test constant accuracy offsets
+by scoring differences on a further 128 independent pairs per base, PCG64
+2299000+b, two 432-dimensional directions a,b per pair. Use the published
+rules unchanged, cost B each on two models plus a common subtraction.
+Compare b-a at each scale, then .004-.002 for each direction. Average
+those two squared radial errors within a pair. Every prediction and timing
+count is locked before these new observations. No reference values enter
+a predictor. No perturbations or errors are reused from the earlier tests.
+
+Each quartet uses the same 2^20 Gaussian rows from PCG64([2299100,b,j]).
+Save the joint histogram of the four correctness bits per half in order
+.002a, .002b, .004a, .004b from low to high. With D the signed difference
+of two bits, d its mean and v its sample variance, use (forecast-d)^2-v/R
+over v/floor(B/2880). The coupled iid control generates each input once.
+Actual-spend pairs use floor((cost_a+cost_b)/5760). Split_ratio instead
+uses a product against two reference halves. Signal_ratio divides by
+mean d^2-v/R, the corrected MSE for always predicting zero change.
+Use the same 20000-draw paired bootstrap with a quartet as the unit.
+Simultaneous bounds cover 3 changes x 4 caps x 4 contrasts against
+common-input iid, gap-time, rank-refinement and centerline. All others
+use pointwise intervals. Changes are exploratory, separate from P1-P4.
+
+Wall matching for changes uses native calls per pair on logical CPU 7.
+CPU 3 had disruptive scheduling delays in the new development smoke.
+Run area on both weights in a single call. couple.cc uses the same
+AVX-512 generator and recurrence as timing.py with shared inputs.
+Check both precisions against independent calls on the same seed.
+Shuffle pairs and methods with [2299300,b,g,n], g=0,1,2. Use 20 pairs
+per cell (direction a for radial), 3 rounds at 832*n,1744*n draws then
+two more stages of 3 at rescaled counts. Generator seeds are
+2299400+40*b+10*g+3*stage+round. After the first resize only increase
+counts. Pay the maximum including a final ratio adjustment. The
+change_time table shows final tested counts separately from paid counts.
+Intervals condition on those paid counts. Change predictions and work in
+changeN.npz have axes pair, quartet slot, cap, method. The methods are
+listed in change.py. Scores and times are in change*.tsv.

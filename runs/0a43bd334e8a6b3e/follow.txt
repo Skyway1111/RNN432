@@ -1,0 +1,60 @@
+Exploration after P1-P3. Conditional switch strata and speed.
+
+Keep the primary results fixed. No new score informs a design decision.
+Directions in this follow-up are new. Two groups reuse the original 384
+terminal starts, a third uses the other 320 N starts through 65536 updates
+from 5d898aa0. Their archive was loaded in the previous prefix check.
+No learner in this group entered any design, score or selection here.
+All starts were studied previously elsewhere. Group 0 and 1 get eight
+paired directions each. Group 2 gets six. PCG64([2430100+g,b]) for all
+432 coordinates, both scales. Use 2 x 2^19 fresh independent FP64 rows
+each from roots 2433000+g. Stop sparse iid as before at each switch
+active price, full cap and live active price. Frozen placements and
+forecasts, numeric timing workloads sealed before new references.
+
+Predict switch below 1 in corrected MSE ratio to matched fresh FP32 at
+both scales on >=3/4 caps in each terminal group, and >=2/4 in the earlier
+group. Also expect a positive loss compared to the exact live integral
+at equal arithmetic on >=2/4 in each terminal group. At the same cost
+expect lower local MSE than mass splits and uniform stratification on
+>=2/4 for each terminal group. Check whether any difference survives
+aggregation. All signs require joint 95 percent bands across eight cells
+for iid ratios, sixteen for the two partition contrasts and eight for
+live. Each cohort separately. 20000 cluster draws PCG64([2438100,g]).
+Preserve all failures. QMC remains a rival only, no success depends on it.
+
+Use analytic line weights and locked outer placements. The incoming
+X sweep is approximated by weighted within-segment evaluations. Keep
+the three exact label bands. In each, evaluate matches across a grid
+of 24 equally spaced conditional CDF midpoints on 576 development
+networks from the original six settings, paired roots 2427200..5.
+For a piece of mass w and within-piece correct fraction p its contribution
+to one-draw variance is w² p(1-p). Split greedily where the reduction in
+its development average plus .025 w² is largest. One node per final piece.
+Allocate nodes among SIMD blocks from three upward by the drop in
+sum(line weight²) / nodes² divided by the cost of an extra node.
+
+Select only the within-piece quantiles. Offer 32 independent PCG64
+draws per position, same random numbers for paired alternatives. Choose
+by minimum squared error of the model predictions relative to full live
+on those lines only. Use seven sweeps and best of eight initializations.
+No checkpoint truth labels, fitting of reported accuracies or held
+networks in the search. Equalize cost and selection of controls. Mass
+partitions by the three label bands and allocates equal CDF bins by the
+decrease in sum(band mass² / nodes). Uniform stratifies across the entire
+X range ignoring both mechanisms. First uses the first random draw for
+every segment without any search. Compare all six to the new independent
+references and the conditional calculations. The split ablation measures
+a learned placement, not a target-network-specific gate correction.
+
+Vectors pack 16 contexts at their earliest incoming slot p. Share the
+prefix through R h just before p. Pay all arithmetic on padded lanes,
+setup 2048, context 720, prefix 48 + 288(p−2) + 256, per node 240 +
+288(9−p) including 48 for labels, weights and additional geometry.
+Record active price by excluding zero hidden-column contributions.
+CPU includes packing each model. Condition on the static precomputed
+nodes. Use fixed counts on randomized models, 64 starts per clock panel.
+Time the switch rule and, separately, release.patch on exact live.
+Include the best of GCC unrolls 4,8,16 and Clang for fresh FP64 and FP32.
+Repeat on two cores and two distinct directions, keep the larger matched
+workload for each precision. Report cached direct and lattice as rivals.

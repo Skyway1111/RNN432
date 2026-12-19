@@ -1,0 +1,901 @@
+Gap bias on 192 ordinary learners                    cd622103c1d7747d
+Mixed
+
+The unchanged gap-time rule #1750 transferred at low budgets. Integrating
+along straight Gaussian gap lines and revisiting vulnerable wins removed
+most of its high-budget error. The special third-place prediction failed.
+Four fresh paired directions per known training start support transfer to
+new perturbations of these weights. They do not establish generalization
+to new trained networks.
+
+Ratios of mean squared errors, corrected for reference variance. Smaller
+is better. Each pair is .002 / .004. Pointwise 95% intervals resample
+192 starts together with all their directions. k=0..8 costs .9M times 2^k.
+
+P1 supported. #1750 beat both full dense iid and fresh warm FP64 time
+at k=0..4, all five low caps versus three predicted. At k=8 its dense
+ratios were 4.701 [3.746,5.808] / 4.378 [3.453,5.407]. It also beat fresh
+warm FP32 at k=0..2. At 7.2M the new rule actually had 1.62 / 1.24
+times #1750's error. The gain from changing the rule is concentrated at
+larger budgets.
+
+P2 main targets supported. The new rule, line, cleared dense and fresh
+warm FP64 at all nine caps, above three low and two high predicted.
+Those and P1's five low wins survive a joint 198-comparison band. At
+230.4M line used 11.7% [9.8,14.0] / 11.6% [9.7,13.8] of #1750's MSE,
+versus the predicted ceiling of 60%. No primary arithmetic overruns in
+15,552 model-cap calls per integrator. No stored accuracies or hit counts
+enter the estimator.
+
+At 230.4M                            .002                   .004
+line / dense iid             .550 [.447,.671]       .507 [.403,.637]
+line / warm fresh FP64       .551 [.448,.670]       .500 [.398,.627]
+line / one-off fresh FP64    .655 [.532,.798]       .585 [.466,.735]
+line / warm fresh FP32      1.152 [.936,1.403]     1.051 [.835,1.317]
+line / active iid            .825 [.670,1.011]       .762 [.605,.961]
+line / active, both repriced .616 [.501,.750]       .576 [.458,.724]
+
+One-off FP64 cleared k=1..8. Against sparse iid at the full cap, both the
+pilot price and empirical stopping cleared k=1..6. This meets two high
+caps. Repricing line for skipped columns as well cleared all nine. Warm
+FP32 failed the strong target, with no common win. A cached FP64 sample
+bank was harder too, with common wins k=1,2,5,6 in the first direction.
+Actual empirical fresh FP64 errors gave k=0..8. The conservative maximum
+of initial and directly rechecked FP64 counts gave k=0..6 and 8 on that
+direction. The median actual line to matched FP64 time ratio ranged from
+.981 to 1.015. All clocks are specific to this host and its load.
+
+At k=8 native line medians were 8.05 / 8.04 ms warm and 9.45 / 9.43 ms
+including construction. #1750 took 7.27 / 7.70 and 17.89 / 18.34 ms.
+The new rule is faster standalone and slower warm per call. It uses fewer
+anchors and more work on each. Full midpoint recomputation was
+5.9% slower than prefix reuse on development copies, with <7.1e-8 difference
+at k=8. Line spent 206.36 / 209.85M dense operations on average, or
+169.41 / 172.05M after active credit. Early stopping cut short 130 / 129
+of 768 model grids at k=8, and 319 / 606 at k=3. k=8 retained at least
+79.9% of planned faces. Setup is always charged.
+
+P3 mixed. At 7.2M on #1750, rank only winners accepted after checking.
+With the same number and lengths of extra suffixes as maximum-last,
+the falling margin against T found 1.998 [1.745,2.342] times the true
+missed tail mass of uniform at .002, but just .635 [.560,.725] times
+maximum-last. T won only 33.5% / 24.3% of the missed mass. Fractions
+captured at equal suffix work were
+
+                       uniform   maximum-last   narrow lead   T    any rival
+.002                    .157         .495          .532      .314    .606
+.004                    .154         .357          .512      .273    .579
+
+Any rival beat narrow lead by 1.140 [1.016,1.271] / 1.130 [1.030,1.236].
+One extra later probe on those lines still gave model MSE factors of
+.941 [.850,1.028] / .949 [.886,1.024]. A midpoint on the same lines gave
+.958 [.929,.982] / .976 [.959,.992]. Finding a reversal need not improve
+the model score when other errors cancel it. Ranking overhead is outside
+this matched diagnostic. Production charges include the tests it uses.
+
+The conditional prediction passed. At k=8 on common anchors, line / #1750
+per-ray integration MSE was .1618 [.1452,.1835] / .1775 [.1573,.2014], both
+below .5. On original anchors, 48 starts, it was .188 / .201. The two
+rules have different conditional measures. At k=8 on proposed anchors,
+averaging rays within models reduced the inner error from 5.312 / 4.837
+to .397 / .430 dense iid units. Outer error changed from .223 / .202 to
+.225 / .263. Missed losses after a checked win fell from .001094 / .001715
+to .000054 / .000104 of absolute accuracy. In #1750 the pre-terminal
+error, unchecked wins and missed rescues had partly offset those losses.
+
+Both components matter. On all proposed k=8 faces line's model risks
+were .616 / .625. Removing splits gave 4.660 / 3.989. Removing rechecks
+gave 35.47 / 37.82. Retaining only lead-based continuation gave .677 /
+.711. Always checking achieved .484 / .500 but spent about 131% of cap.
+These diagnostics finish every face, including 33 overspends per scale
+for full line. See variants.tsv for charges. Replacing the original
+anchors alone gave #1750 5.730 / 5.170. The chosen layout compared with
+the mean of eight unselected ones at .927 [.745,1.075] / .817 [.671,1.050]
+on the first direction. It hurt at k=3 on .002. Layout cannot explain
+the large reduction in conditional error.
+
+Limits and failures
+
+* At equal nominal cap #1675 refined rank at k=8 gave .211 / .211 dense
+  iid units with its active price. Its dense audit exceeded cap on 42 / 43
+  of 768. No common cap established a line win against refined rank on
+  nominal arithmetic. At the new rule's high warm wrapper time of 8.02 ms
+  only 28.8M of tested refined fits, and line / refined then was .191 /
+  .191. This comparison uses discrete budgets and Python wrappers.
+* Against staggered finite points on the same grid, line cleared k=1,2,4,5.
+  At k=8 finite points gave .449 / .428 dense iid units. The published
+  lattice gave .333 / .319, with 5.74 ms warm wrapper time. At that cap
+  line / lattice was 1.65 [1.30,2.10] / 1.59 [1.24,2.02]. Denser lattice
+  gave .375 / .255. Sobol gave 1.090 / .850. The advantage over iid
+  leaves clear room for stronger structured sampling.
+* Mean k=8 signed errors for #1750 were +.000152 / -.000114 and for line
+  +.000179 / +.000041. The reduction is in model-dependent errors. Shared
+  start effects accounted for .546 / .236 of line MSE and .688 / .497 for
+  #1750. Rerating the first pair with 2^22 different rows per model and a
+  ten-step implementation gave line vs dense .651 [.419,1.005] / .653
+  [.408,.985] and #1750 5.382 / 5.145. Clean k=8 was .929 [.774,1.103]
+  for line against dense, 7.835 for #1750 and .374 for finite points.
+* At k=8, 162 / 170 starts had line's estimated dense ratios below one.
+  Simultaneous reference intervals resolved 73 / 69 wins and 7 / 6 losses
+  conditional on these directions. Omitting any single start kept pooled
+  ratios within .514–.555 / .462–.511. Post-hoc worst starts differed.
+  #1750 at 2160120 had ratios 137.8 / 56.0. Pre-terminal underestimation
+  dominated the first direction. For line at 2160041 the ratios were 6.28
+  / 7.86. Unchecked tie winners alone missed .00578 / .00813 accuracy on
+  the first direction with all faces included.
+* Equivalent hidden-unit permutations and positive rescaling changed one
+  FP32 estimate by .0000812. A different stopping point admitted a 700th
+  face. The shared prefix moved .0000004. Wide replay was invariant within
+  1.6e-15. Across the 5,184 precommitted wide comparisons, face counts
+  changed four times and the largest score difference was .000538.
+
+Next discriminating test
+
+Before new directions, freeze a rule for unchecked tie winners. Use the
+first possible gate switch and all-rival closing rates to prioritize them.
+Compare equal-cost narrow leads and maximum-last, pricing the derivative
+work. Separately predict the signed pre-terminal error on networks like
+2160120. Require gains against warm FP32 and finite points without changing
+the layout. This distinguishes fixing remaining reversals from buying more
+contexts or relying on cancellation.
+
+Reproduction and provenance
+
+Run cd622103c1d7747d, gap-bias, slot 3. From this pinned checkout use
+bash runs/cd622103c1d7747d/run.sh quick
+bash runs/cd622103c1d7747d/run.sh full
+Quick rebuilds and checks saved outputs. Full regenerates the study including
+timings. The latter and quantities priced from them are machine dependent.
+The design, formula, groups, accounting and all stream assignments are in
+method.txt. Per-model forecasts, hit counts, work counters and clock trials
+are in the adjacent NPZ archives. The TSVs
+are generated by the locked report.py. No training, calibration or sample
+accuracy enters line.estimate. No models, directions or scored failures
+were excluded.
+
+Ordinary 192 starts 2160000 through 2160191, final step 1048576
+144c9320f1f5ffa892745c7d0361045589662024:runs/a0f121497e34cbd7/ordinary.npz
+SHA256 af57f92caf6efe3e9b6cbeb0f5113f6e180fd2c9bff58b0982b9f6220229a85a
+Base fcfa8690ae107cb0a55068790031db929059fcba
+Gap-time #1750 595ba83fe2ab7278f8721a55aab4937cd2c0dc3b
+Fresh sampler #1809 0aeafc66f1b7b6327c68434047fed9814336975a
+Refined rank #1675 a6194a12e2da979b02f6ba29a9e23af69183ba67
+Development e47ae566b752f8f4847757096e0a4e43502ef87a
+Estimators 99bf2a4ba1f92c86770b328c028462c133fc533a
+Native timers and audit 4654318a7f4739a4977df0f6b6f2fb9403ff4960
+Numerical forecasts 79f0bf2ec4885b9f619134d4d17e88a8780677ff
+Report and rerating 3ce043f3406f8573396bfa14ec3eaaf8a37be599
+Ledger plan #1814, operational split #1857, locks #1878 and #1894.
+
+The held inputs use fresh directions on known weights. PCG64
+[2350000,i,j] with i=0..191, j=0..3, shared at both noise scales.
+G0 clean, g=1+2j .002, g=2+2j .004. Two independent 2^21-row Gaussian
+halves per g,i with PCG64 [2351000,g,i,h]. Repeat g1 and g2 with 2358000
+and the uncollapsed network. Bootstrap seed 2357000, alternate panel
+2357001. No cross-direction reuse of Gaussian reference inputs.
+One layout seed 2341123 from agreement on separate development noise
+[2340099,i,0], i<48. Eight independent unselected layouts as controls.
+Seeding of the three pinned parent algorithms is unchanged. Other new
+random streams are in 2340000..2359999.
+
+Development used all 192 with noise [2340000,i,0], separate xoshiro
+estimates seeded via [2340002,i,scale,h]. Searched allocation, affine
+direction, schedules, extrapolation and endpoint policies. The rise of
+#1750's high-budget risk was visible on development. One pilot assigned
+T to the wrong tied slot and allowed ineligible rows in a diagnostic.
+Fixed both and enforced disjoint ranks and exact suffix charges before
+the forecast lock. The permutation audit caught a tuple index error.
+The development report found a rounding mismatch between float ray
+outputs and double aggregation in the error decomposition. That difference
+is included in the pre-terminal residual. The failed pilot invocations
+are included in the CPU record. The first packaging check flagged spacing
+in the decision log. That output now marks missing joint bands with a dash.
+Supplementary clocks and decide.py summarize costs and the locked tables.
+
+CPU only, CUDA hidden. OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=2.
+Linux 7.3.9-300.fc45.x86_64, AMD Ryzen 7 7800X3D, GCC 16.2.1, Clang 23.1.6,
+glibc 2.44, Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1 and Torch 2.11.0.
+One core per workload, up to two concurrent, private caches. Other jobs
+shared the host during these measurements.
+
+Measured cumulative resources through final replay
+GNU time user plus system 4573.78 CPU seconds. Largest command 843176 KiB RSS. Nonzero exits 4.
+Allow an extra 10 CPU seconds for setup before metering, rounding and packaging.
+
+Registered cap tests
+Common k with upper 95% <1 at both noises. Columns are pointwise then joint where available.
+flow dense+warm64 [0, 1, 2, 3, 4] [0, 1, 2, 3, 4]
+flow dense [0, 1, 2, 3, 4] [0, 1, 2, 3, 4]
+flow warm64 [0, 1, 2, 3, 4, 5] [0, 1, 2, 3, 4]
+flow warm32 [0, 1, 2] [2]
+flow cold64 [0, 1, 2] [1]
+flow cold32 [] -
+flow active [0, 1, 2, 3] [0, 1, 2, 3]
+flow active_stop [0, 1, 2, 3, 4] -
+flow repriced [0, 1, 2, 3, 4] -
+flow collapsed [0, 1, 2, 3, 4] -
+flow larger64 [0, 1, 2, 3, 4] -
+flow larger32 [1] -
+flow cached64 [0, 1, 2, 3, 4] -
+flow cached32 [] -
+flow simd_emp64 [0, 1, 2, 3, 4] -
+flow simd_emp32 [1, 2, 3] -
+line dense+warm64 [0, 1, 2, 3, 4, 5, 6, 7, 8] [0, 1, 2, 3, 4, 5, 6, 7, 8]
+line dense [0, 1, 2, 3, 4, 5, 6, 7, 8] [0, 1, 2, 3, 4, 5, 6, 7, 8]
+line warm64 [0, 1, 2, 3, 4, 5, 6, 7, 8] [0, 1, 2, 3, 4, 5, 6, 7, 8]
+line warm32 [] []
+line cold64 [1, 2, 3, 4, 5, 6, 7, 8] [1, 2, 4, 5, 6, 7, 8]
+line cold32 [] -
+line active [1, 2, 3, 4, 5, 6] [2, 4, 5, 6]
+line active_stop [1, 2, 3, 4, 5, 6] -
+line repriced [0, 1, 2, 3, 4, 5, 6, 7, 8] -
+line collapsed [0, 1, 2, 3, 4, 5, 6, 7, 8] -
+line larger64 [0, 1, 2, 3, 4, 5, 6, 8] -
+line larger32 [] -
+line cached64 [1, 2, 5, 6] -
+line cached32 [] -
+line simd_emp64 [0, 1, 2, 3, 4, 5, 6, 7, 8] -
+line simd_emp32 [] -
+line refined [] -
+line strata [1, 2, 4, 5] -
+.002 high flow/dense 4.701 [3.746, 5.808] line/flow 0.117 [0.09789, 0.1397]
+.004 high flow/dense 4.378 [3.453, 5.407] line/flow 0.1158 [0.09679, 0.1382]
+flow original, alternative overruns 0 0
+line original, alternative overruns 0 0
+refined original, alternative overruns 0 871
+.002 T coverage vs_last 0.6346 [0.5601, 0.7248]
+.002 T coverage vs_uniform 1.998 [1.745, 2.342]
+.004 T coverage vs_last 0.7642 [0.6772, 0.8715]
+.004 T coverage vs_uniform 1.771 [1.569, 2.026]
+.002 high proposed ray line/flow 0.1618 [0.1452, 0.1835]
+.002 high parent ray line/flow 0.1883 [0.1425, 0.2402]
+.004 high proposed ray line/flow 0.1775 [0.1573, 0.2014]
+.004 high parent ray line/flow 0.2011 [0.155, 0.2514]
+
+Locked report
+Paired start bootstrap 10000 starts 192 conditional on timing prices and layout.
+All intervals are pointwise percentile unless marked simultaneous. Below one wins.
+Caps [   900000   1800000   3600000   7200000  14400000  28800000  57600000
+ 115200000 230400000]
+
+Group clean directions 1 R 4194304 reference mean, sd 0.9241449137528738 0.03362646927017471 active work mean 1905.9838819503784 failed starts included 192
+line mean spend [0.872 0.873 0.874 0.957 0.929 0.926 0.812 0.892 0.892] stopped [ 8  5  8 44 56 52  1 37 37]
+mean split / skipped / saved layers per model at high [ 8882.80208333  5330.859375   58962.328125  ]
+resolved clean line dense wins/losses by start [180 165 165 131 146 161 154  95  50] [10 18 13 42 15 10 11 11 19]
+resolved clean line warm64 wins/losses by start [180 168 167 123 136 155 159  99  53] [10 17 16 43 20 11  9 10 16]
+resolved clean flow dense wins/losses by start [171 167 173 170 134  96  50  42  14] [ 18  19  14  11  26  44  88  98 142]
+resolved clean flow warm64 wins/losses by start [176 173 177 173 148 109  63  44  16] [ 15  17  11  10  24  35  80  84 137]
+clean line dense 0.333[0.265,0.408] 0.449[0.356,0.550] 0.438[0.343,0.541] 0.747[0.626,0.870] 0.466[0.375,0.569] 0.352[0.281,0.429] 0.374[0.289,0.469] 0.566[0.467,0.673] 0.929[0.774,1.103]
+clean line active 0.501[0.399,0.614] 0.675[0.536,0.825] 0.658[0.516,0.813] 1.123[0.942,1.309] 0.700[0.564,0.855] 0.529[0.423,0.645] 0.563[0.435,0.704] 0.850[0.701,1.011] 1.397[1.163,1.659]
+clean line warm64 0.328[0.261,0.403] 0.426[0.332,0.531] 0.421[0.329,0.525] 0.848[0.706,0.997] 0.530[0.425,0.650] 0.383[0.309,0.467] 0.340[0.262,0.427] 0.561[0.460,0.669] 0.913[0.760,1.084]
+clean line warm32 0.680[0.541,0.834] 0.935[0.739,1.147] 0.919[0.719,1.139] 1.814[1.505,2.136] 1.073[0.857,1.318] 0.807[0.647,0.982] 0.721[0.556,0.907] 1.180[0.972,1.404] 1.906[1.586,2.266]
+clean line cold64 0.484[0.384,0.596] 0.590[0.462,0.733] 0.574[0.449,0.716] 1.109[0.921,1.309] 0.661[0.528,0.812] 0.464[0.373,0.566] 0.415[0.320,0.521] 0.644[0.528,0.768] 1.168[0.971,1.386]
+clean line cold32 1.006[0.800,1.237] 1.289[1.018,1.583] 1.256[0.983,1.555] 2.413[2.006,2.840] 1.346[1.070,1.661] 0.971[0.778,1.182] 0.855[0.658,1.077] 1.347[1.111,1.598] 2.469[2.056,2.940]
+clean flow dense 0.468[0.341,0.630] 0.509[0.372,0.669] 0.379[0.300,0.464] 0.352[0.263,0.464] 0.818[0.636,1.014] 1.183[0.945,1.440] 2.443[2.079,2.830] 3.448[2.841,4.096] 7.835[6.627,9.116]
+clean flow active 0.704[0.514,0.947] 0.765[0.559,1.001] 0.569[0.450,0.697] 0.529[0.395,0.699] 1.229[0.957,1.525] 1.778[1.420,2.163] 3.673[3.123,4.254] 5.183[4.263,6.168] 11.778[9.968,13.707]
+clean flow warm64 0.378[0.276,0.507] 0.399[0.288,0.529] 0.300[0.235,0.371] 0.284[0.210,0.378] 0.704[0.545,0.881] 0.983[0.784,1.197] 2.078[1.757,2.418] 2.965[2.434,3.529] 6.630[5.587,7.754]
+clean flow warm32 0.786[0.572,1.054] 0.863[0.628,1.138] 0.660[0.520,0.811] 0.623[0.462,0.828] 1.394[1.070,1.757] 2.043[1.623,2.504] 4.294[3.624,5.005] 6.150[5.048,7.329] 13.807[11.645,16.096]
+clean flow cold64 0.836[0.611,1.120] 0.865[0.624,1.146] 0.683[0.537,0.845] 0.674[0.499,0.896] 1.693[1.316,2.105] 2.370[1.892,2.892] 5.044[4.265,5.868] 7.317[6.014,8.741] 18.102[15.275,21.136]
+clean flow cold32 1.743[1.270,2.337] 1.896[1.382,2.501] 1.497[1.183,1.836] 1.454[1.078,1.936] 3.451[2.669,4.314] 4.995[3.976,6.130] 10.545[8.928,12.278] 15.342[12.614,18.301] 38.020[32.131,44.313]
+clean refined dense 0.361[0.283,0.446] 0.300[0.236,0.371] 0.249[0.204,0.298] 0.243[0.194,0.300] 0.366[0.280,0.466] 0.316[0.250,0.388] 0.191[0.152,0.237] 0.241[0.185,0.302] 0.179[0.137,0.225]
+clean refined active 0.543[0.426,0.671] 0.451[0.355,0.558] 0.374[0.307,0.448] 0.366[0.292,0.451] 0.550[0.420,0.700] 0.475[0.375,0.584] 0.287[0.228,0.358] 0.362[0.279,0.453] 0.269[0.206,0.339]
+clean line flow 0.711[0.517,0.998] 0.883[0.669,1.180] 1.156[0.839,1.600] 2.122[1.540,2.962] 0.570[0.422,0.783] 0.297[0.220,0.398] 0.153[0.117,0.196] 0.164[0.128,0.211] 0.119[0.096,0.146]
+clean line refined 0.922[0.678,1.269] 1.496[1.111,2.024] 1.759[1.292,2.354] 3.068[2.344,4.046] 1.274[0.945,1.761] 1.114[0.812,1.542] 1.962[1.384,2.747] 2.347[1.734,3.240] 5.186[3.849,7.141]
+clean line strata 0.618[0.486,0.780] 0.583[0.462,0.746] 0.532[0.416,0.681] 1.174[0.946,1.476] 0.744[0.619,0.912] 0.663[0.510,0.849] 0.620[0.484,0.779] 0.997[0.802,1.262] 2.486[1.900,3.313]
+clean line bias 0.001[-0.000,0.002] 0.003[0.002,0.004] 0.003[0.002,0.003] 0.003[0.003,0.004] 0.001[0.001,0.001] 0.000[0.000,0.001] 0.000[-0.000,0.000] 0.001[0.000,0.001] 0.000[0.000,0.001]
+published lattice, denser lattice, Sobol
+clean lattice dense 0.975[0.783,1.182] 1.024[0.812,1.254] 1.025[0.845,1.229] 1.063[0.866,1.282] 0.778[0.652,0.913] 0.736[0.608,0.872] 0.690[0.545,0.853] 0.500[0.387,0.629] 0.426[0.345,0.519]
+clean dense dense 0.636[0.516,0.767] 0.512[0.422,0.615] 0.531[0.433,0.641] 0.555[0.455,0.664] 0.778[0.652,0.913] 0.451[0.348,0.567] 0.660[0.543,0.786] 0.446[0.352,0.551] 0.432[0.350,0.521]
+clean sobol dense 1.139[0.921,1.384] 1.333[1.092,1.603] 0.760[0.631,0.892] 1.989[1.656,2.348] 0.816[0.668,0.975] 0.831[0.677,0.997] 0.826[0.656,1.028] 0.867[0.672,1.087] 1.560[1.314,1.825]
+Reference check, max |half product - variance corrected| in iid units 0.0021736414875141996
+Time clean median microseconds by cap, warm line and flow, one-off line and flow
+[[   31.71    26.12    47.12    58.87]
+ [   64.2     53.58    90.3    117.27]
+ [  129.71   106.99   177.71   247.01]
+ [  308.68   228.09   399.5    520.6 ]
+ [  590.94   453.7    736.55  1056.39]
+ [ 1185.66   937.57  1462.07  2256.31]
+ [ 2014.84  1875.34  2385.32  4484.67]
+ [ 4414.66  3741.59  5080.92  9570.7 ]
+ [ 9243.85  7851.53 12065.99 21872.85]]
+warm line/flow paired median [1.223 1.224 1.228 1.413 1.314 1.299 1.09  1.16  1.176]
+one-off line/flow paired median [0.809 0.767 0.727 0.781 0.694 0.668 0.535 0.544 0.554]
+64 median iid ns/row [105.69 105.86 104.44 104.1  104.21 105.38 105.34 106.52 113.26]
+32 median iid ns/row [50.3  50.29 49.7  49.49 49.65 50.42 50.22 51.81 55.07]
+
+Group .002 directions 4 R 4194304 reference mean, sd 0.8706944799050689 0.05765415359656642 active work mean 1905.3395432631175 failed starts included 192
+line mean spend [0.914 0.911 0.915 0.972 0.938 0.934 0.806 0.895 0.896] stopped [167 134 145 319 227 200   1 129 130]
+mean split / skipped / saved layers per model at high [ 9183.30338542  5061.64453125 57047.52864583]
+resolved .002 line dense wins/losses by start [177 173 179 156 167 162 142 103  73] [10 12  8 16  6  7  6  4  7]
+resolved .002 line warm64 wins/losses by start [178 172 180 141 162 156 147 107  69] [ 9 13  8 19  7 10  5  4  6]
+resolved .002 flow dense wins/losses by start [182 179 179 179 155 111  65  30   4] [ 8  8  9  9 14 36 51 61 97]
+resolved .002 flow warm64 wins/losses by start [183 182 182 182 164 118  70  37   4] [ 6  3  8  8 13 29 47 60 91]
+.002 line dense 0.414[0.348,0.488] 0.430[0.359,0.512] 0.413[0.328,0.518] 0.557[0.484,0.634] 0.450[0.387,0.519] 0.385[0.333,0.440] 0.424[0.362,0.491] 0.513[0.416,0.646] 0.550[0.447,0.671]
+.002 line active 0.622[0.522,0.733] 0.645[0.537,0.768] 0.619[0.492,0.778] 0.836[0.726,0.953] 0.675[0.581,0.782] 0.578[0.498,0.662] 0.637[0.542,0.738] 0.770[0.622,0.971] 0.825[0.669,1.011]
+.002 line warm64 0.413[0.347,0.486] 0.428[0.357,0.510] 0.417[0.331,0.522] 0.635[0.552,0.722] 0.500[0.431,0.577] 0.428[0.369,0.489] 0.393[0.336,0.455] 0.511[0.414,0.641] 0.551[0.448,0.670]
+.002 line warm32 0.858[0.721,1.011] 0.875[0.724,1.045] 0.874[0.695,1.095] 1.324[1.151,1.505] 1.054[0.908,1.218] 0.898[0.777,1.025] 0.827[0.706,0.958] 1.072[0.868,1.343] 1.152[0.936,1.403]
+.002 line cold64 0.601[0.505,0.708] 0.589[0.492,0.702] 0.564[0.448,0.707] 0.830[0.722,0.943] 0.624[0.538,0.721] 0.521[0.450,0.595] 0.467[0.398,0.541] 0.596[0.483,0.749] 0.655[0.532,0.798]
+.002 line cold32 1.252[1.052,1.477] 1.203[0.995,1.438] 1.184[0.940,1.482] 1.733[1.506,1.970] 1.317[1.135,1.522] 1.096[0.947,1.251] 0.981[0.838,1.136] 1.252[1.014,1.571] 1.372[1.115,1.670]
+.002 flow dense 0.399[0.344,0.459] 0.371[0.319,0.425] 0.364[0.308,0.426] 0.344[0.295,0.397] 0.489[0.415,0.568] 0.829[0.692,0.980] 1.433[1.173,1.724] 2.329[1.837,2.881] 4.701[3.746,5.808]
+.002 flow active 0.599[0.516,0.689] 0.556[0.478,0.638] 0.546[0.462,0.639] 0.516[0.443,0.598] 0.733[0.622,0.854] 1.244[1.035,1.476] 2.150[1.753,2.600] 3.495[2.747,4.346] 7.052[5.595,8.738]
+.002 flow warm64 0.350[0.300,0.404] 0.325[0.279,0.373] 0.321[0.270,0.376] 0.312[0.268,0.360] 0.451[0.383,0.523] 0.767[0.641,0.906] 1.323[1.085,1.588] 2.128[1.682,2.626] 4.341[3.464,5.349]
+.002 flow warm32 0.727[0.623,0.839] 0.662[0.564,0.767] 0.672[0.567,0.789] 0.650[0.558,0.751] 0.948[0.805,1.101] 1.610[1.346,1.900] 2.780[2.282,3.336] 4.474[3.535,5.526] 9.067[7.238,11.164]
+.002 flow cold64 0.740[0.635,0.853] 0.680[0.585,0.781] 0.698[0.590,0.818] 0.703[0.603,0.811] 1.017[0.865,1.180] 1.756[1.465,2.076] 3.078[2.521,3.698] 5.084[4.013,6.283] 10.695[8.524,13.186]
+.002 flow cold32 1.545[1.326,1.781] 1.389[1.182,1.609] 1.467[1.239,1.718] 1.466[1.258,1.696] 2.145[1.823,2.491] 3.687[3.081,4.355] 6.473[5.303,7.778] 10.706[8.440,13.246] 22.460[17.904,27.710]
+.002 refined dense 0.497[0.438,0.562] 0.372[0.328,0.420] 0.308[0.274,0.343] 0.244[0.217,0.273] 0.316[0.277,0.359] 0.359[0.313,0.410] 0.227[0.195,0.261] 0.277[0.246,0.308] 0.211[0.183,0.240]
+.002 refined active 0.746[0.658,0.843] 0.558[0.491,0.631] 0.462[0.411,0.516] 0.366[0.325,0.409] 0.474[0.415,0.539] 0.539[0.469,0.616] 0.341[0.293,0.391] 0.415[0.369,0.462] 0.316[0.275,0.360]
+.002 line flow 1.038[0.850,1.260] 1.161[0.947,1.419] 1.134[0.861,1.510] 1.619[1.347,1.941] 0.920[0.749,1.132] 0.464[0.384,0.561] 0.296[0.244,0.362] 0.220[0.175,0.275] 0.117[0.098,0.140]
+.002 line refined 0.833[0.683,1.010] 1.155[0.922,1.452] 1.341[1.067,1.682] 2.283[1.905,2.713] 1.423[1.175,1.723] 1.071[0.876,1.297] 1.866[1.501,2.317] 1.856[1.456,2.415] 2.611[2.070,3.291]
+.002 line strata 0.700[0.592,0.821] 0.577[0.484,0.683] 0.544[0.452,0.644] 0.931[0.809,1.071] 0.821[0.720,0.937] 0.744[0.637,0.870] 0.757[0.666,0.856] 0.945[0.783,1.141] 1.225[1.001,1.495]
+.002 line bias -0.002[-0.003,-0.001] 0.003[0.002,0.004] 0.002[0.001,0.003] 0.003[0.002,0.003] 0.001[0.000,0.001] -0.000[-0.000,-0.000] -0.000[-0.000,0.000] 0.000[0.000,0.001] 0.000[0.000,0.000]
+.002 line start_share 0.357[0.271,0.443] 0.481[0.385,0.563] 0.509[0.421,0.587] 0.570[0.484,0.646] 0.453[0.364,0.539] 0.445[0.369,0.520] 0.347[0.247,0.437] 0.554[0.480,0.631] 0.546[0.419,0.653]
+.002 flow start_share 0.459[0.365,0.546] 0.436[0.357,0.513] 0.400[0.306,0.485] 0.401[0.300,0.493] 0.520[0.422,0.608] 0.600[0.492,0.691] 0.628[0.496,0.733] 0.631[0.501,0.737] 0.688[0.559,0.787]
+published lattice, denser lattice, Sobol
+.002 lattice dense 0.905[0.808,1.011] 0.964[0.855,1.079] 1.029[0.934,1.129] 0.803[0.711,0.906] 0.501[0.451,0.553] 0.468[0.423,0.513] 0.564[0.501,0.631] 0.438[0.389,0.490] 0.333[0.291,0.377]
+.002 dense dense 0.512[0.453,0.573] 0.515[0.467,0.565] 0.402[0.355,0.453] 0.429[0.374,0.487] 0.501[0.451,0.553] 0.390[0.350,0.434] 0.476[0.421,0.536] 0.352[0.311,0.396] 0.375[0.333,0.420]
+.002 sobol dense 0.940[0.823,1.065] 1.131[0.996,1.272] 1.050[0.927,1.179] 1.876[1.643,2.135] 0.723[0.644,0.806] 0.947[0.846,1.052] 0.888[0.804,0.980] 0.815[0.720,0.915] 1.090[0.959,1.236]
+Reference check, max |half product - variance corrected| in iid units 0.0002482852068200758
+.002 line first 0.418[0.293,0.588] 0.565[0.391,0.789] 0.422[0.274,0.653] 0.627[0.469,0.828] 0.539[0.399,0.711] 0.456[0.338,0.595] 0.437[0.335,0.553] 0.620[0.361,1.052] 0.633[0.405,0.972]
+.002 line rerated 0.419[0.294,0.592] 0.564[0.391,0.786] 0.422[0.272,0.654] 0.619[0.462,0.822] 0.543[0.403,0.718] 0.455[0.335,0.596] 0.443[0.341,0.558] 0.608[0.350,1.043] 0.651[0.419,1.005]
+.002 flow first 0.375[0.290,0.470] 0.373[0.298,0.455] 0.356[0.248,0.498] 0.358[0.268,0.466] 0.518[0.412,0.633] 0.806[0.633,1.010] 1.640[1.214,2.227] 2.706[1.882,3.793] 5.342[3.834,7.280]
+.002 flow rerated 0.376[0.290,0.472] 0.373[0.297,0.454] 0.355[0.248,0.499] 0.362[0.271,0.472] 0.521[0.414,0.639] 0.813[0.636,1.021] 1.643[1.211,2.241] 2.741[1.892,3.849] 5.382[3.826,7.367]
+unselected layout min, mean, max .002 [0.353 0.366 0.273 0.355 0.351 0.344 0.378 0.405 0.488] [0.5   0.419 0.401 0.46  0.461 0.499 0.472 0.519 0.683] [0.731 0.527 0.51  0.665 0.776 0.857 0.57  0.757 0.864]
+.002 line layout_gain 0.836[0.579,1.196] 1.349[0.962,1.816] 1.054[0.675,1.645] 1.361[1.125,1.610] 1.171[0.894,1.466] 0.915[0.728,1.160] 0.925[0.737,1.149] 1.194[0.775,1.677] 0.927[0.745,1.075]
+.002 line larger64 0.437[0.307,0.616] 0.594[0.412,0.825] 0.451[0.293,0.693] 0.750[0.562,0.987] 0.625[0.463,0.825] 0.524[0.388,0.684] 0.416[0.319,0.527] 0.636[0.372,1.074] 0.651[0.417,0.996]
+.002 line larger32 0.910[0.638,1.282] 1.235[0.858,1.712] 0.945[0.613,1.452] 1.565[1.173,2.060] 1.310[0.971,1.732] 1.100[0.813,1.435] 0.874[0.668,1.107] 1.335[0.780,2.259] 1.373[0.879,2.101]
+.002 line cached64 0.528[0.370,0.745] 0.710[0.493,0.986] 0.543[0.353,0.834] 0.901[0.675,1.188] 0.759[0.562,1.003] 0.639[0.472,0.832] 0.507[0.388,0.643] 0.775[0.452,1.310] 0.797[0.510,1.220]
+same-context MSE in nominal iid units, high cap
+open 0.6163 mean spend 0.9024
+no_split 4.66 mean spend 0.8322
+no_check 35.47 mean spend 0.529
+neither 26.11 mean spend 0.4616
+no_gain 0.7798 mean spend 0.9024
+only_lead 0.677 mean spend 0.8975
+only_T 0.6634 mean spend 0.898
+all_checks 0.4842 mean spend 1.308
+basic 5.691 mean spend 0.5201
+brute 0.6163 mean spend 0.9749
+wide 0.6333 mean spend 0.8946
+global 0.7713 mean spend 0.8944
+flow_open 5.283 mean spend 0.8845
+flow_matched 5.73 mean spend 0.4975
+line_parent 0.6561 mean spend 1.604
+Time .002 median microseconds by cap, warm line and flow, one-off line and flow
+[[   31.07    26.33    46.47    57.63]
+ [   62.57    53.22    87.69   115.45]
+ [  128.58   108.6    174.82   243.02]
+ [  292.06   223.63   383.29   510.29]
+ [  561.33   456.18   703.92  1037.53]
+ [ 1118.2    911.47  1370.24  2102.36]
+ [ 1864.08  1824.56  2222.01  4260.81]
+ [ 4068.67  3664.21  4760.68  8789.74]
+ [ 8047.22  7269.36  9454.45 17893.84]]
+warm line/flow paired median [1.166 1.173 1.178 1.291 1.233 1.225 1.025 1.101 1.1  ]
+one-off line/flow paired median [0.792 0.751 0.718 0.746 0.672 0.647 0.518 0.535 0.524]
+64 median iid ns/row [100.24  99.47 100.26 100.34 100.16  99.84  99.99 100.25 100.12]
+32 median iid ns/row [47.4  47.44 47.83 47.92 47.66 47.48 47.56 47.72 47.61]
+direct recheck median f64 line / matched iid time [0.995 1.006 1.02  1.003 1.012 1.01  1.014 1.012 1.016]
+
+Policy check .002 #1750 7.2M matched added suffix costs
+all selected, eligible missed %, T %, signed correction, MSE factors late/early 1008 1 0.3349 -0.0008206 0.9545 0.9494
+last selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.4951 0.4839 -0.0004134 0.9596 0.9852
+uniform selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.1572 0.4117 -0.0001296 0.9746 0.9825
+lead selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.5316 0.4242 -0.0004882 0.9832 0.9787
+T selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.3142 0.6577 -0.0002706 0.9581 0.9751
+T vs_last [0.635 0.56  0.725]
+T vs_uniform [1.998 1.745 2.342]
+T vs_lead [0.591 0.52  0.665]
+any selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.6061 0.3711 -0.0005123 0.9406 0.9578
+any vs_last [1.224 1.1   1.377]
+any vs_uniform [3.855 3.255 4.676]
+any vs_lead [1.14  1.016 1.271]
+Tweak selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.3175 0.6603 -0.0002696 0.9619 0.9892
+combined selected, eligible missed %, T %, signed correction, MSE factors late/early 130.3 0.5564 0.3827 -0.0004933 0.9494 0.9622
+Conditional .002 7200000 proposed n 192
+line pre, tie, checked, rescue mean contributions x1000 [-0.385   0.5643  0.2968 -0.2813] inner, outer, cross, total / iid [0.1131 0.4515 0.03   0.5946]
+flow pre, tie, checked, rescue mean contributions x1000 [-1.0757  0.5287  1.0404 -0.5608] inner, outer, cross, total / iid [0.1686 0.3344 0.0302 0.5332]
+P3 line/flow integrated ray MSE [0.8216 0.7858 0.8564]
+line/flow model inner MSE [0.671  0.4584 0.8807]
+Conditional .002 230400000 proposed n 192
+line pre, tie, checked, rescue mean contributions x1000 [ 0.0747  0.1668  0.0537 -0.0697] inner, outer, cross, total / iid [ 0.3972  0.2245 -0.0054  0.6163]
+flow pre, tie, checked, rescue mean contributions x1000 [-0.9279  0.6177  1.0943 -0.558 ] inner, outer, cross, total / iid [5.3124 0.223  0.1951 5.7304]
+P3 line/flow integrated ray MSE [0.1618 0.1452 0.1835]
+line/flow model inner MSE [0.0748 0.0541 0.0962]
+Conditional .002 230400000 parent n 48
+line pre, tie, checked, rescue mean contributions x1000 [-0.0507  0.2725  0.0648 -0.0903] inner, outer, cross, total / iid [0.6273 0.2055 0.0143 0.847 ]
+flow pre, tie, checked, rescue mean contributions x1000 [-1.438   0.8504  1.3115 -0.7389] inner, outer, cross, total / iid [6.4751 0.1822 0.1959 6.8533]
+P3 line/flow integrated ray MSE [0.1883 0.1425 0.2402]
+line/flow model inner MSE [0.0969 0.0379 0.1291]
+
+Group .004 directions 4 R 4194304 reference mean, sd 0.7831265078857541 0.08900306474976737 active work mean 1903.7598606745403 failed starts included 192
+line mean spend [0.961 0.96  0.966 0.991 0.96  0.956 0.808 0.91  0.911] stopped [430 365 385 606 302 274   0 126 129]
+mean split / skipped / saved layers per model at high [ 8967.63151042  4703.34635417 53092.10286458]
+resolved .004 line dense wins/losses by start [161 170 167 159 160 169 124  99  69] [22 13 14 14 11  4  3  7  6]
+resolved .004 line warm64 wins/losses by start [162 171 167 153 149 163 134 100  66] [21 12 14 20 12  5  2  7  6]
+resolved .004 flow dense wins/losses by start [179 177 173 165 146 116  81  27   3] [10  9 10 10 22 37 47 65 89]
+resolved .004 flow warm64 wins/losses by start [183 181 176 169 146 118  82  30   6] [ 7  7  7  8 20 34 46 65 87]
+.004 line dense 0.631[0.539,0.734] 0.522[0.445,0.612] 0.490[0.415,0.576] 0.560[0.483,0.648] 0.486[0.424,0.548] 0.377[0.329,0.431] 0.486[0.433,0.545] 0.581[0.460,0.746] 0.507[0.403,0.637]
+.004 line active 0.949[0.812,1.105] 0.785[0.668,0.921] 0.737[0.625,0.865] 0.842[0.726,0.977] 0.731[0.638,0.826] 0.567[0.493,0.649] 0.731[0.650,0.822] 0.874[0.690,1.126] 0.762[0.605,0.961]
+.004 line warm64 0.626[0.536,0.727] 0.520[0.444,0.608] 0.497[0.422,0.582] 0.607[0.524,0.703] 0.530[0.463,0.596] 0.411[0.358,0.469] 0.437[0.389,0.491] 0.572[0.453,0.732] 0.500[0.398,0.627]
+.004 line warm32 1.303[1.117,1.513] 1.089[0.930,1.273] 1.019[0.865,1.197] 1.255[1.084,1.453] 1.110[0.971,1.251] 0.868[0.756,0.991] 0.922[0.821,1.035] 1.200[0.951,1.538] 1.051[0.835,1.316]
+.004 line cold64 0.919[0.786,1.068] 0.720[0.615,0.843] 0.676[0.573,0.793] 0.804[0.694,0.932] 0.663[0.580,0.745] 0.506[0.441,0.579] 0.524[0.467,0.588] 0.669[0.529,0.857] 0.585[0.466,0.735]
+.004 line cold32 1.923[1.644,2.234] 1.505[1.285,1.761] 1.393[1.179,1.637] 1.678[1.449,1.940] 1.394[1.218,1.569] 1.063[0.927,1.212] 1.101[0.980,1.237] 1.411[1.116,1.810] 1.233[0.980,1.546]
+.004 flow dense 0.442[0.387,0.499] 0.442[0.392,0.494] 0.404[0.350,0.460] 0.450[0.388,0.521] 0.587[0.511,0.669] 0.867[0.731,1.016] 1.231[1.021,1.463] 2.454[1.918,3.083] 4.378[3.453,5.407]
+.004 flow active 0.665[0.581,0.751] 0.664[0.589,0.741] 0.608[0.527,0.692] 0.677[0.583,0.785] 0.882[0.767,1.006] 1.304[1.096,1.532] 1.852[1.531,2.209] 3.690[2.872,4.655] 6.584[5.181,8.164]
+.004 flow warm64 0.404[0.353,0.458] 0.403[0.357,0.450] 0.376[0.325,0.428] 0.422[0.364,0.489] 0.550[0.479,0.626] 0.833[0.704,0.975] 1.179[0.977,1.401] 2.352[1.836,2.956] 4.199[3.318,5.178]
+.004 flow warm32 0.844[0.737,0.955] 0.841[0.746,0.939] 0.770[0.667,0.878] 0.873[0.752,1.013] 1.171[1.017,1.336] 1.750[1.477,2.046] 2.479[2.058,2.942] 4.943[3.861,6.211] 8.824[6.963,10.890]
+.004 flow cold64 0.839[0.732,0.949] 0.834[0.739,0.932] 0.806[0.697,0.919] 0.931[0.804,1.076] 1.240[1.080,1.410] 1.869[1.574,2.190] 2.690[2.230,3.198] 5.459[4.264,6.866] 9.982[7.879,12.312]
+.004 flow cold32 1.762[1.539,1.993] 1.747[1.550,1.952] 1.659[1.436,1.891] 1.936[1.670,2.244] 2.638[2.294,3.007] 3.946[3.326,4.623] 5.670[4.707,6.733] 11.533[9.005,14.519] 20.976[16.542,25.914]
+.004 refined dense 0.618[0.539,0.704] 0.403[0.360,0.451] 0.306[0.273,0.341] 0.230[0.207,0.256] 0.272[0.246,0.299] 0.332[0.296,0.372] 0.237[0.210,0.266] 0.290[0.260,0.320] 0.211[0.184,0.240]
+.004 refined active 0.929[0.812,1.060] 0.606[0.541,0.678] 0.460[0.410,0.513] 0.346[0.311,0.385] 0.409[0.370,0.450] 0.500[0.445,0.560] 0.356[0.315,0.400] 0.435[0.390,0.480] 0.317[0.277,0.360]
+.004 line flow 1.429[1.197,1.693] 1.182[0.973,1.438] 1.212[1.013,1.438] 1.244[1.061,1.452] 0.829[0.701,0.983] 0.435[0.360,0.528] 0.395[0.331,0.474] 0.237[0.196,0.286] 0.116[0.097,0.138]
+.004 line refined 1.021[0.832,1.257] 1.295[1.079,1.568] 1.602[1.311,1.958] 2.432[2.055,2.881] 1.788[1.521,2.080] 1.135[0.940,1.366] 2.051[1.771,2.376] 2.007[1.540,2.669] 2.407[1.833,3.169]
+.004 line strata 1.058[0.911,1.220] 0.721[0.620,0.845] 0.808[0.690,0.941] 0.948[0.812,1.096] 0.878[0.784,0.983] 0.868[0.761,0.987] 0.945[0.848,1.064] 1.109[0.891,1.408] 1.186[0.959,1.485]
+.004 line bias -0.005[-0.007,-0.003] 0.003[0.002,0.004] 0.001[0.001,0.002] 0.003[0.002,0.003] 0.000[-0.000,0.000] -0.001[-0.001,-0.000] -0.000[-0.001,-0.000] 0.001[0.000,0.001] 0.000[-0.000,0.000]
+.004 line start_share 0.303[0.206,0.397] 0.261[0.172,0.345] 0.311[0.218,0.398] 0.316[0.243,0.386] 0.286[0.208,0.358] 0.291[0.217,0.362] 0.267[0.191,0.338] 0.464[0.381,0.533] 0.236[0.163,0.304]
+.004 flow start_share 0.177[0.108,0.247] 0.206[0.126,0.287] 0.227[0.141,0.313] 0.218[0.122,0.320] 0.330[0.258,0.403] 0.443[0.351,0.529] 0.456[0.360,0.547] 0.446[0.353,0.534] 0.497[0.404,0.581]
+published lattice, denser lattice, Sobol
+.004 lattice dense 0.678[0.607,0.755] 0.832[0.738,0.932] 0.849[0.759,0.945] 0.669[0.603,0.738] 0.447[0.401,0.496] 0.412[0.366,0.462] 0.407[0.362,0.454] 0.355[0.319,0.393] 0.319[0.283,0.357]
+.004 dense dense 0.458[0.413,0.507] 0.424[0.380,0.473] 0.334[0.301,0.369] 0.325[0.289,0.361] 0.447[0.401,0.496] 0.351[0.315,0.390] 0.396[0.355,0.441] 0.254[0.227,0.281] 0.255[0.229,0.284]
+.004 sobol dense 0.915[0.816,1.016] 0.959[0.855,1.068] 1.253[1.125,1.387] 1.529[1.381,1.683] 0.699[0.626,0.773] 0.863[0.771,0.959] 1.041[0.937,1.150] 0.708[0.631,0.786] 0.850[0.749,0.960]
+Reference check, max |half product - variance corrected| in iid units 0.0010027601617651483
+.004 line first 0.677[0.489,0.907] 0.506[0.401,0.617] 0.476[0.356,0.607] 0.625[0.453,0.849] 0.517[0.414,0.625] 0.494[0.361,0.669] 0.539[0.417,0.676] 0.668[0.410,1.055] 0.630[0.401,0.926]
+.004 line rerated 0.677[0.489,0.906] 0.506[0.402,0.617] 0.481[0.358,0.614] 0.631[0.455,0.863] 0.520[0.416,0.629] 0.497[0.362,0.674] 0.536[0.411,0.680] 0.696[0.413,1.122] 0.653[0.408,0.985]
+.004 flow first 0.457[0.358,0.563] 0.416[0.335,0.498] 0.488[0.360,0.629] 0.525[0.404,0.679] 0.555[0.437,0.683] 0.940[0.713,1.201] 1.336[1.007,1.736] 3.056[1.941,4.550] 5.079[3.428,7.179]
+.004 flow rerated 0.458[0.360,0.565] 0.414[0.334,0.496] 0.493[0.363,0.637] 0.529[0.406,0.687] 0.555[0.436,0.683] 0.953[0.720,1.224] 1.364[1.023,1.780] 3.119[1.959,4.680] 5.145[3.444,7.318]
+unselected layout min, mean, max .004 [0.422 0.415 0.366 0.477 0.424 0.425 0.472 0.479 0.657] [0.564 0.505 0.502 0.581 0.52  0.543 0.534 0.59  0.771] [0.765 0.616 0.637 0.846 0.757 0.73  0.599 0.693 0.906]
+.004 line layout_gain 1.200[0.868,1.600] 1.002[0.792,1.234] 0.948[0.729,1.176] 1.075[0.812,1.361] 0.993[0.785,1.224] 0.909[0.668,1.262] 1.008[0.804,1.254] 1.131[0.843,1.408] 0.817[0.671,1.050]
+.004 line larger64 0.702[0.508,0.938] 0.529[0.420,0.642] 0.507[0.380,0.642] 0.719[0.522,0.972] 0.588[0.472,0.709] 0.554[0.405,0.750] 0.505[0.391,0.631] 0.678[0.417,1.067] 0.638[0.408,0.937]
+.004 line larger32 1.450[1.050,1.934] 1.100[0.875,1.337] 1.059[0.794,1.343] 1.497[1.087,2.027] 1.230[0.988,1.485] 1.169[0.852,1.582] 1.048[0.812,1.312] 1.426[0.877,2.249] 1.342[0.857,1.974]
+.004 line cached64 0.844[0.610,1.128] 0.629[0.500,0.766] 0.609[0.457,0.773] 0.857[0.623,1.161] 0.714[0.573,0.862] 0.676[0.494,0.913] 0.612[0.473,0.766] 0.820[0.504,1.293] 0.773[0.493,1.139]
+same-context MSE in nominal iid units, high cap
+open 0.6254 mean spend 0.9165
+no_split 3.989 mean spend 0.848
+no_check 37.82 mean spend 0.6094
+neither 27.25 mean spend 0.5443
+no_gain 0.7593 mean spend 0.9165
+only_lead 0.7111 mean spend 0.9121
+only_T 0.6998 mean spend 0.9126
+all_checks 0.5 mean spend 1.306
+basic 5.193 mean spend 0.5668
+brute 0.6254 mean spend 0.9838
+wide 0.6298 mean spend 0.9078
+global 1.075 mean spend 0.9076
+flow_open 4.887 mean spend 0.9658
+flow_matched 5.17 mean spend 0.5432
+line_parent 0.6966 mean spend 1.629
+Time .004 median microseconds by cap, warm line and flow, one-off line and flow
+[[   31.16    28.07    46.41    59.47]
+ [   62.8     56.28    87.86   118.36]
+ [  129.16   115.53   176.53   250.3 ]
+ [  285.36   237.71   374.05   522.87]
+ [  558.95   477.78   700.74  1065.23]
+ [ 1113.71   966.96  1372.08  2162.64]
+ [ 1832.76  1923.72  2204.61  4389.56]
+ [ 4030.34  3864.24  4723.02  8970.09]
+ [ 8039.58  7704.63  9432.29 18338.93]]
+warm line/flow paired median [1.105 1.117 1.118 1.177 1.156 1.144 0.952 1.039 1.04 ]
+one-off line/flow paired median [0.773 0.735 0.7   0.704 0.654 0.628 0.497 0.52  0.51 ]
+64 median iid ns/row [100.55  99.9   99.16 100.35 100.18 100.18  99.99 100.36 100.34]
+32 median iid ns/row [47.78 47.5  47.69 47.92 47.79 47.72 47.73 47.73 47.75]
+direct recheck median f64 line / matched iid time [0.99  1.004 0.997 1.005 1.009 1.012 1.008 1.003 1.005]
+
+Policy check .004 #1750 7.2M matched added suffix costs
+all selected, eligible missed %, T %, signed correction, MSE factors late/early 881.7 1 0.2433 -0.001252 0.9801 0.99
+last selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.3572 0.4535 -0.000441 0.9455 0.9939
+uniform selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.1541 0.3322 -0.0002029 0.9831 0.9845
+lead selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.5119 0.2974 -0.000719 0.9826 1.009
+T selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.273 0.5661 -0.0003567 0.9641 0.9862
+T vs_last [0.764 0.677 0.871]
+T vs_uniform [1.771 1.569 2.026]
+T vs_lead [0.533 0.476 0.591]
+any selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.5786 0.2665 -0.0007543 0.9487 0.9761
+any vs_last [1.62  1.428 1.867]
+any vs_uniform [3.754 3.277 4.384]
+any vs_lead [1.13  1.03  1.236]
+Tweak selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.2427 0.5841 -0.0003097 0.9646 1.001
+combined selected, eligible missed %, T %, signed correction, MSE factors late/early 124.3 0.5787 0.2805 -0.0007907 0.9723 0.9823
+Conditional .004 7200000 proposed n 192
+line pre, tie, checked, rescue mean contributions x1000 [-1.4033  1.2501  0.4744 -0.6419] inner, outer, cross, total / iid [0.1363 0.3926 0.0141 0.543 ]
+flow pre, tie, checked, rescue mean contributions x1000 [-1.7264  1.1042  1.6125 -1.3296] inner, outer, cross, total / iid [0.161  0.3325 0.0128 0.5063]
+P3 line/flow integrated ray MSE [0.879  0.8491 0.9086]
+line/flow model inner MSE [0.8466 0.689  0.9935]
+Conditional .004 230400000 proposed n 192
+line pre, tie, checked, rescue mean contributions x1000 [-0.0809  0.3445  0.1043 -0.1727] inner, outer, cross, total / iid [ 0.4304  0.2627 -0.0676  0.6254]
+flow pre, tie, checked, rescue mean contributions x1000 [-1.5935  1.1236  1.7151 -1.4074] inner, outer, cross, total / iid [4.837  0.2024 0.1304 5.1697]
+P3 line/flow integrated ray MSE [0.1775 0.1573 0.2014]
+line/flow model inner MSE [0.089  0.0503 0.1282]
+Conditional .004 230400000 parent n 48
+line pre, tie, checked, rescue mean contributions x1000 [-0.1816  0.529   0.117  -0.2028] inner, outer, cross, total / iid [ 0.8273  0.2685 -0.0477  1.048 ]
+flow pre, tie, checked, rescue mean contributions x1000 [-1.9355  1.5275  2.052  -1.6241] inner, outer, cross, total / iid [ 6.7688  0.2567 -0.1976  6.8278]
+P3 line/flow integrated ray MSE [0.2011 0.155  0.2514]
+line/flow model inner MSE [0.1222 0.0493 0.1715]
+Joint 95% max standardized bootstrap deviation 3.402 over 198 comparisons
+simultaneous upper .002 line dense [0.534 0.564 0.578 0.689 0.564 0.478 0.537 0.716 0.745]
+simultaneous upper .002 line warm64 [0.533 0.56  0.583 0.784 0.627 0.532 0.498 0.711 0.745]
+simultaneous upper .002 flow dense [0.499 0.463 0.467 0.432 0.621 1.081 1.908 3.241 6.477]
+simultaneous upper .002 line flow [1.392 1.568 1.704 2.139 1.254 0.619 0.397 0.308 0.154]
+simultaneous upper .002 flow warm64 [0.44  0.407 0.412 0.392 0.572 0.999 1.758 2.952 5.966]
+simultaneous upper .004 line dense [0.802 0.668 0.631 0.702 0.593 0.467 0.584 0.833 0.712]
+simultaneous upper .004 line warm64 [0.794 0.663 0.637 0.761 0.644 0.507 0.526 0.819 0.7  ]
+simultaneous upper .004 flow dense [0.541 0.53  0.501 0.565 0.723 1.116 1.617 3.454 6.075]
+simultaneous upper .004 line flow [1.865 1.584 1.582 1.583 1.076 0.581 0.518 0.316 0.152]
+simultaneous upper .004 flow warm64 [0.496 0.483 0.466 0.53  0.678 1.07  1.55  3.311 5.812]
+
+Implementation sensitivity: fresh competitors ('k1', 'k4', 'k8', 'k16', 'parent')
+best kernel index by cap 64 [1 1 2 1 1 1 1 1 1]
+grant extra samples vs k=8 [1.019 1.014 1.    1.025 1.021 1.004 1.012 1.003 1.008]
+optimistic iid .002 line 64 clock ratios [0.42  0.434 0.417 0.651 0.51  0.429 0.398 0.512 0.555]
+optimistic iid .002 flow 64 clock ratios [0.357 0.329 0.321 0.32  0.46  0.77  1.339 2.134 4.376]
+optimistic iid .004 line 64 clock ratios [0.638 0.527 0.497 0.623 0.541 0.412 0.443 0.573 0.504]
+optimistic iid .004 flow 64 clock ratios [0.412 0.408 0.376 0.433 0.562 0.837 1.193 2.358 4.234]
+best kernel index by cap 32 [1 1 1 2 1 1 1 1 1]
+grant extra samples vs k=8 [1.024 1.025 1.013 1.    1.01  1.    1.016 1.009 1.008]
+optimistic iid .002 line 32 clock ratios [0.878 0.896 0.886 1.324 1.064 0.899 0.84  1.082 1.161]
+optimistic iid .002 flow 32 clock ratios [0.744 0.679 0.681 0.65  0.957 1.61  2.824 4.516 9.136]
+optimistic iid .004 line 32 clock ratios [1.335 1.115 1.032 1.255 1.121 0.868 0.937 1.212 1.059]
+optimistic iid .004 flow 32 clock ratios [0.864 0.861 0.78  0.873 1.182 1.751 2.519 4.99  8.892]
+External one-model wrapper median ms warm ('line', 'flow', 'refined', 'strata', 'lattice', 'lattice2', 'lattice4', 'fresh64')
+[[6.46000e-02 5.16000e-02 2.48800e-01 3.43000e-02 2.66000e-02 4.70000e-02
+  6.10000e-02 3.79000e-02]
+ [9.22000e-02 8.36000e-02 4.40800e-01 6.29000e-02 4.75000e-02 6.51000e-02
+  1.22300e-01 6.91000e-02]
+ [1.63400e-01 1.35700e-01 8.24000e-01 1.08800e-01 6.44000e-02 1.22000e-01
+  3.61000e-01 1.35400e-01]
+ [3.14800e-01 2.46600e-01 1.49630e+00 2.11900e-01 1.19500e-01 3.26600e-01
+  6.69900e-01 2.67300e-01]
+ [5.85600e-01 4.79000e-01 3.11800e+00 4.42700e-01 3.51100e-01 6.51900e-01
+  1.41310e+00 4.98900e-01]
+ [1.12860e+00 9.14200e-01 6.03630e+00 8.99800e-01 6.65600e-01 1.35750e+00
+  2.81610e+00 1.03530e+00]
+ [1.83890e+00 1.86710e+00 1.19506e+01 1.80910e+00 1.42060e+00 2.72400e+00
+  5.73890e+00 2.09960e+00]
+ [3.88950e+00 3.73640e+00 2.40056e+01 3.57160e+00 2.76940e+00 5.73980e+00
+  1.16759e+01 4.14760e+00]
+ [8.01570e+00 7.39310e+00 4.93264e+01 7.24790e+00 5.74140e+00 1.20547e+01
+  2.41680e+01 8.30090e+00]]
+External one-model wrapper median ms one-off ('line', 'flow', 'refined', 'strata', 'lattice', 'lattice2', 'lattice4', 'fresh64')
+[[1.106000e-01 1.168000e-01 1.911800e+00 3.980000e-01 2.198480e+01
+  2.264150e+01 1.498200e+01 4.450000e-02]
+ [1.447000e-01 1.854000e-01 2.100100e+00 4.430000e-01 2.290280e+01
+  1.497760e+01 1.605900e+01 7.430000e-02]
+ [2.456000e-01 3.029000e-01 2.791200e+00 6.245000e-01 1.538350e+01
+  1.602200e+01 1.779340e+01 1.441000e-01]
+ [4.343000e-01 5.625000e-01 3.855200e+00 9.887000e-01 1.602410e+01
+  1.748100e+01 2.049260e+01 2.588000e-01]
+ [7.780000e-01 1.096400e+00 6.160600e+00 1.751500e+00 1.777420e+01
+  2.032160e+01 2.592460e+01 5.057000e-01]
+ [1.409200e+00 2.045500e+00 1.097050e+01 3.235400e+00 2.004730e+01
+  2.605600e+01 3.730170e+01 1.053000e+00]
+ [2.254400e+00 4.349400e+00 1.956600e+01 6.146000e+00 2.627600e+01
+  3.679940e+01 6.727300e+01 2.109700e+00]
+ [4.654500e+00 8.664700e+00 3.722340e+01 1.206620e+01 3.692740e+01
+  6.653600e+01 1.124194e+02 4.143800e+00]
+ [9.509400e+00 1.793650e+01 7.550680e+01 2.542590e+01 7.103560e+01
+  1.143079e+02 2.143769e+02 8.260900e+00]]
+
+Independent neural, arithmetic and invariance checks
+coordinate audits k, SIMD vs scalar, shift params, E(weight), E(sum x), E(sum x²), Latin exceptions
+0 0.0 2.99722e-07 0.999910134739346 -0.06634943843546208 10.414172215970359 0
+1 0.0 4.4960282e-07 1.0005036658710904 -0.002123443369065714 10.07833933631968 0
+2 0.0 4.2160423e-07 0.9978556521236897 0.04273554804507977 9.94047908976629 0
+3 0.0 5.115973e-07 1.0000109896891647 0.024562027960762234 10.003568539883249 0
+4 0.0 5.252491e-07 0.9996543641719553 -0.01198031543806463 9.961720396609053 0
+5 0.0 4.872661e-07 1.0009187160542719 0.032467101941379556 10.048472483810261 0
+6 0.0 5.4308293e-07 1.0011511652557938 -0.01501230993200482 10.031652093284343 0
+7 0.0 5.810686e-07 1.0005310624699901 -0.005402279567748311 10.011488033536851 0
+8 0.0 6.6038257e-07 0.999941604539614 0.0020560389240718764 10.007287387520881 0
+wide margin replay 0 n 172 max 2.9661292422211716e-08 score error 1.1102230246251565e-16 work 888984 sparse 726662
+wide margin replay 3 n 1388 max 2.974276147593713e-08 score error 0.0 work 7178596 sparse 6118904
+wide margin replay 8 n 25920 max 2.9798113865275866e-08 score error 0.0 work 134764560 sparse 102250588
+permutation plus positive scaling, max FP32, FP64, FP32 vs FP64 [8.11988924e-05 1.55431223e-15 6.59786126e-07]
+Exact repeated count 1 2160120 False 2026117 2026463
+Exact repeated count 1 2160120 True 2026684 2026802
+Exact repeated count 2 2160132 False 1722527 1721797
+Exact repeated count 2 2160132 True 1722329 1722139
+Post-hoc numerical trace
+g1 start 2160011 trial 4 cap 7200000 faces [699 700] delta 8.11988923776763e-05 common-prefix delta -4.0010821184649463e-07 changed terminal indices [888]
+g1 start 2160011 trial 4 cap 1073741824 faces [720 720] delta 6.723610413983394e-07 common-prefix delta 6.722272355868146e-07 changed terminal indices [888]
+group 0 wide vs line 1728 changed face counts 1 max absolute delta 0.00021510073301167498 RMS 5.199317844312821e-06 max with same face count 1.4529392913353867e-05
+group 1 wide vs line 1728 changed face counts 1 max absolute delta 0.00012993684861040133 RMS 3.238329644041687e-06 max with same face count 0.00012993684861040133
+group 2 wide vs line 1728 changed face counts 2 max absolute delta 0.0005380421471081753 RMS 1.7807114817747087e-05 max with same face count 0.00010369678661825699
+1 line high vs dense, range omitting any one start 0.5140438660266473 0.5551003538546961
+worst start 2160041 first direction, all proposed anchors, pre, tie, checked, rescue and outer ×1000 [-1.1909  5.7822  1.357  -0.1913  0.4956]
+1 flow high vs dense, range omitting any one start 4.469622291191943 4.739905428368159
+worst start 2160120 first direction, all proposed anchors, pre, tie, checked, rescue and outer ×1000 [-7.2435  0.2821  0.2387 -0.0338  0.1428]
+1 high line/flow omitting any one start 0.113775528851949 0.12242209863907683
+2 line high vs dense, range omitting any one start 0.46162604026376086 0.5108609409845961
+worst start 2160041 first direction, all proposed anchors, pre, tie, checked, rescue and outer ×1000 [-0.8262  8.1286  0.6307 -0.1949 -0.8407]
+2 flow high vs dense, range omitting any one start 4.1761145743222094 4.4082879030895405
+worst start 2160120 first direction, all proposed anchors, pre, tie, checked, rescue and outer ×1000 [-7.1157  0.4099  0.5196 -0.1145  0.5322]
+2 high line/flow omitting any one start 0.11053960135628788 0.1201147932537038
+
+Quick replay, selected lines
+af57f92caf6efe3e9b6cbeb0f5113f6e180fd2c9bff58b0982b9f6220229a85a  runs/cd622103c1d7747d/.cache/ordinary.npz
+Independent single-model replay 81 caps × 3 estimators plus 54 point forecasts and 90 ray hashes
+Selection agreement replay 864 predictions. Layout 2341123
+Exact repeated count 1 2160120 False 2026117 2026463
+Exact repeated count 1 2160120 True 2026684 2026802
+Exact repeated count 2 2160132 False 1722527 1721797
+Exact repeated count 2 2160132 True 1722329 1722139
+All saved TSVs match the replay
+
+Independent clean-directory replay
+All saved TSVs match the replay
+
+Supplementary development timings
+Dev uncapped, paired warm, nominal 7200000 open brute no_split no_check all_checks
+Median us [242.86 251.56 227.71 224.45 389.25]
+Median paired elapsed relative to open [1.     1.0401 0.9216 0.9076 1.5911]
+Mean charge relative to open [1.     1.0492 0.948  0.8762 1.7231]
+Max absolute same-ray score difference open vs brute 7.939540336288076e-08
+Dev uncapped, paired warm, nominal 230400000 open brute no_split no_check all_checks
+Median us [6865.22 7295.09 6086.44 4459.65 8529.33]
+Median paired elapsed relative to open [1.     1.0586 0.883  0.6561 1.2474]
+Mean charge relative to open [1.     1.0749 0.9259 0.6262 1.411 ]
+Max absolute same-ray score difference open vs brute 7.067514595782143e-08
+
+Development scores, controls and selection
+dev
+16 13.348 [0.84722151 0.74100867]
+32 26.2 [0.86231442 0.76441218]
+48 39.095 [0.8607183  0.75682986]
+64 51.978 [0.86142104 0.75904985]
+80 64.989 [0.86687152 0.77000262]
+96 77.666 [0.86941933 0.77318312]
+112 91.036 [0.87125609 0.77762305]
+128 103.999 [0.87298766 0.7825101 ]
+144 116.943 [0.87278067 0.78192537]
+160 130.061 [0.87213634 0.78096936]
+176 143.762 [0.87170561 0.78189081]
+192 157.37 [0.87033297 0.78093125]
+parent MSE and mean error by cap
+[[0.46040683 0.49473951]
+ [0.37640644 0.32590156]
+ [0.32513885 0.33327765]
+ [0.34787459 0.50424068]
+ [0.56108163 0.65571181]
+ [0.84250282 0.78725236]
+ [1.49010668 1.27066576]
+ [2.37563889 2.03140591]
+ [4.72266953 3.81775883]]
+[[ 1.97446057e-03  1.67234685e-03]
+ [-1.27610937e-04 -1.50986755e-03]
+ [ 1.25122505e-03  6.23708390e-04]
+ [-1.35690438e-04  4.44275737e-06]
+ [-1.32993910e-04 -1.15897648e-03]
+ [-3.78137573e-04 -9.27990832e-04]
+ [ 3.20927340e-04 -4.33738476e-05]
+ [-2.04931952e-04 -3.09773292e-04]
+ [ 1.10230545e-04 -8.47045801e-05]]
+devpol
+all last uniform lead T any Tweak combined none
+counts, work, mass, T, corr, before, after, late, no observed misses, falling
+[[1.00993750e+03 2.23097300e+06 1.14900000e-03 4.45800000e-04
+  7.99000000e-04 3.76400000e-04 7.02000000e-05 2.21200000e-03
+  2.20000000e-06 1.47656250e+01]
+ [1.31234375e+02 2.45334250e+05 5.19900000e-04 2.93300000e-04
+  3.65300000e-04 1.68100000e-04 2.71000000e-05 1.00110000e-03
+  0.00000000e+00 5.20312500e+00]
+ [1.31234375e+02 2.45334250e+05 1.53500000e-04 6.02000000e-05
+  1.08200000e-04 5.44000000e-05 7.10000000e-06 2.84400000e-04
+  0.00000000e+00 2.10937500e+00]
+ [1.31234375e+02 2.45334250e+05 6.40100000e-04 2.71500000e-04
+  4.98900000e-04 2.17300000e-04 2.66000000e-05 1.36530000e-03
+  2.20000000e-06 5.20312500e+00]
+ [1.31234375e+02 2.45334250e+05 3.75800000e-04 2.72800000e-04
+  2.75400000e-04 1.27600000e-04 1.69000000e-05 7.68400000e-04
+  0.00000000e+00 1.47187500e+01]
+ [1.31234375e+02 2.45334250e+05 7.03500000e-04 2.81500000e-04
+  5.25900000e-04 2.37400000e-04 3.99000000e-05 1.44680000e-03
+  2.20000000e-06 1.17187500e+01]
+ [1.31234375e+02 2.45334250e+05 3.82000000e-04 2.74700000e-04
+  2.57900000e-04 1.18700000e-04 2.10000000e-05 7.47200000e-04
+  0.00000000e+00 1.47187500e+01]
+ [1.31234375e+02 2.45334250e+05 6.46500000e-04 2.72300000e-04
+  4.93200000e-04 2.38300000e-04 3.51000000e-05 1.21420000e-03
+  0.00000000e+00 7.35937500e+00]
+ [0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00
+  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00
+  0.00000000e+00 0.00000000e+00]]
+relative to uniform [7.48588422 3.3872357  1.         4.17055385 2.44840374 4.58315933
+ 2.48873916 4.21202776 0.        ]
+tilt
+parent [0.3755 0.3785] [0.123 0.085] 5.69
+latin1 [0.3688 0.4075] [0.126 0.119] 11.17
+latin2 [0.2949 0.3371] [0.046 0.062] 16.56
+latin3 [0.3337 0.3185] [0.071 0.026] 22.0
+latin9 [0.2691 0.3033] [0.061 0.047] 27.81
+grid2 [0.3575 0.3643] [0.134 0.085] 33.4
+grid3 [0.3196 0.3415] [0.098 0.057] 38.84
+lower1 [0.2936 0.3107] [0.057 0.056] 44.37
+lower2 [0.2395 0.2233] [0.057 0.04 ] 49.74
+lower3 [0.2698 0.2924] [0.047 0.062] 55.27
+tilt1.2 [0.3436 0.3186] [0.056 0.029] 60.69
+tilt1.45 [0.3623 0.345 ] [0.052 0.04 ] 66.28
+tilt0.8 [0.3721 0.3275] [0.086 0.053] 71.65
+axes
+3 125 3.0 0.477 0.603 0.724 0.664 0.961 0.428 0.074 0.144 0.1
+3 125 3.0 0.477 0.579 1.291 0.958 0.991 0.772 0.063 0.071 0.2
+3 150 3.0 0.378 0.471 0.118 -0.067 0.955 0.397 0.107 0.137 0.3
+3 150 3.0 0.353 0.465 0.609 0.111 0.989 0.753 0.087 0.059 0.4
+3 175 3.0 0.356 0.421 -0.256 -0.463 0.955 0.4 0.14 0.128 0.4
+3 175 3.0 0.329 0.436 0.213 -0.267 0.989 0.753 0.141 0.073 0.5
+3 200 3.0 0.368 0.415 -0.744 -0.652 0.956 0.406 0.183 0.13 0.6
+3 200 3.0 0.345 0.417 -0.257 -0.477 0.99 0.75 0.205 0.074 0.7
+3 250 3.0 0.47 0.452 -1.484 -0.817 0.963 0.434 0.249 0.116 0.8
+3 250 3.0 0.419 0.448 -0.76 -0.611 0.993 0.8 0.274 0.086 0.9
+3 300 3.0 0.622 0.545 -1.929 -0.794 0.97 0.484 0.365 0.127 1.0
+3 300 3.0 0.532 0.554 -1.028 -0.388 0.995 0.831 0.35 0.096 1.1
+6 125 4.0 0.754 0.728 0.558 0.481 0.937 0.266 0.31 0.166 0.7
+6 125 3.0 0.639 0.668 0.461 0.121 0.826 0.0 0.209 0.111 1.3
+6 150 4.0 0.555 0.557 0.363 0.217 0.928 0.234 0.212 0.11 1.9
+6 150 3.0 0.482 0.555 0.31 -0.103 0.823 0.0 0.151 0.074 2.5
+6 175 4.0 0.479 0.498 0.224 0.062 0.926 0.212 0.172 0.084 3.1
+6 175 3.0 0.423 0.502 0.201 -0.278 0.823 0.0 0.12 0.06 3.8
+6 200 4.0 0.433 0.477 0.137 -0.016 0.927 0.212 0.17 0.1 4.4
+6 200 3.0 0.387 0.502 0.107 -0.347 0.825 0.0 0.107 0.056 5.0
+6 250 4.0 0.47 0.509 -0.019 0.051 0.933 0.225 0.201 0.115 5.6
+6 250 3.0 0.413 0.539 0.007 -0.259 0.829 0.0 0.114 0.111 6.2
+6 300 4.0 0.514 0.609 -0.126 0.09 0.94 0.275 0.185 0.129 6.8
+6 300 3.0 0.469 0.656 -0.072 -0.133 0.834 0.0 0.129 0.144 7.4
+8 125 4.0 0.821 0.6 0.233 0.214 0.938 0.266 0.07 0.145 2.4
+8 125 3.0 0.7 0.552 0.132 -0.15 0.827 0.0 0.05 0.125 4.8
+8 150 4.0 0.661 0.464 0.196 0.163 0.929 0.238 0.062 0.084 7.3
+8 150 3.0 0.569 0.489 0.106 -0.22 0.824 0.0 0.051 0.091 9.6
+8 175 4.0 0.583 0.412 0.156 0.144 0.927 0.212 0.085 0.059 12.1
+8 175 3.0 0.523 0.475 0.087 -0.239 0.824 0.0 0.084 0.082 14.4
+8 200 4.0 0.579 0.44 0.127 0.158 0.928 0.212 0.103 0.049 16.7
+8 200 3.0 0.525 0.528 0.078 -0.21 0.825 0.0 0.09 0.086 19.0
+8 250 4.0 0.572 0.585 0.084 0.185 0.934 0.231 0.103 0.038 21.6
+8 250 3.0 0.53 0.68 0.053 -0.13 0.83 0.0 0.098 0.052 23.9
+8 300 4.0 0.616 0.868 0.037 0.29 0.941 0.284 0.064 0.051 26.4
+8 300 3.0 0.603 0.919 0.055 0.024 0.834 0.0 0.097 0.04 28.7
+select
+16 layouts 23.294
+32 layouts 47.332
+48 layouts 71.491
+64 layouts 94.322
+80 layouts 118.17
+96 layouts 141.266
+112 layouts 165.169
+128 layouts 188.986
+best global assignment 2341123 0.5824772645252139 median 0.7399095357137235
+best and mean normalized disagreement
+ [[0.2418 0.4093 0.4018 0.5212]
+ [0.4428 0.425  0.4021 0.4953]
+ [0.2772 0.437  0.3196 0.4322]
+ [0.3637 0.4314 0.3415 0.4435]
+ [0.3121 0.4337 0.4995 0.5532]
+ [0.3742 0.3376 0.3924 0.4218]
+ [0.2956 0.3893 0.4522 0.4632]
+ [0.247  0.3439 0.3712 0.3699]
+ [0.1939 0.3276 0.3096 0.3179]]
+selection CPU 188.990384226
+
+Frozen prediction and measurement digests
+locked 0 83a1f42bf93808b7a24455cf1e1f56e86e163c66d500fcb52a75ed70453075cd
+locked 1 1091f041a6b415b3ac3a8ebd25917a28d29b1b191cee6f52d6e3b2f4c8cd554d
+locked 2 2ab66743e60ca610febec4f7eb6dce11153c2b0c44b31c7fe9e91ce1719c1892
+locked 3 d70a14642f914f9dd3b7af21a17bd556c5bd928a25d29002db01add79979c80f
+locked 4 87d887ea305939a035d357264c9710bf26b2dff826793cb0c389b4b18749e95c
+locked 5 fd084c9fe31eedbec3be19a686b27cf1376edf0f5267b4e24f4a23ff546092f7
+locked 6 905856fa0970d709e4ba94a63c8eabfa90e8e8c6ad54cccd990dc2346be808e2
+locked 7 c7dfdd02002c51f69233ed9a8a14e893ba846345986d29358e9d4059bb98fae6
+locked 8 f793b8c8f786855f1a9f2d78ed540f473fdef1aac2065588fdee8c3e2946b41c
+timing 0 False 59e359087c540e7d181211ec3eb7dcac03e0060915144d089de0e062eda7aa34
+timing 1 False add052410b871adbd88c57718c1dcd5386dd6980c92c268f3b23219eb1387343
+timing 2 False feae9889d6e192b587eb5478481bd5523260f3a5906e9537d7f20dc2a9dd08a8
+timing 3 False b600f7fc5612ed1daa5ab0a05ca5f363847eb5d1a3cb2e4f24e89df48b62408d
+timing 4 False bd57b344d41d20e2def123867b9a0166d37642c768480b822277f1643ee8dc44
+timing 5 False 299bd9d950eec8ad636667cfe7751aa5b68929ec74607c3a0f898c3115e687d8
+timing 6 False c550be797f9a3418af0509dbd0e70f146a12dd3cbbbfb2b212c59d23dc333f33
+timing 7 False 40529817cf9aa967db0c7e86daaaa488b4230c96c9465a58275dfd01bd71b42c
+timing 8 False 0e8f905973c6fa393dea298a283442aa35cafdfd24d25e6b5f2a63af3acd1172
+timing 1 True b8b88312f8e0539163527c60efb18c955a66870e44dc00cc4747667836640836
+timing 2 True 4f8e0ea95d1c87b67b553e8abfb8beffd072a13aaa2aa3a698d06f877a7c9e93
+rating 0 False bc75182c1e8ebe490c3b7fcb0bbe848896f4ddcacbb543d99430cd9bcff22753
+rating 1 False 7b4ec9d60b76ece9206d967372fff1091f33b340ee6e76074d1dba752fec7303
+rating 2 False af55b3d9d7c8bee750a15c877a9ddf62136be0133710bb35050154c757d75fb9
+rating 3 False c321a25f626bbde6baab2209553663ae612b5e15af6550cc3ae58d0a9e65cd26
+rating 4 False caae2d5488df9309b39e904bee927fbfb2ecdb890bbe20e02466102768a4c2b9
+rating 5 False 1f7226acc082dd6a81aea65dbd764d0afb050486e7767ec9213881acf0cd94e6
+rating 6 False 71c8575e4a76c3715ea02d961ab03d7dc4134f169ea98d9f12367738ffa39725
+rating 7 False fbffdfde0f3cb2836d338a6d3d33b114bee39099233d247cc47a197a16f5e276
+rating 8 False 5059dc45374021c10c2a8a7b70fa653ce9a4ec7feda9eef7890b187865d58a45
+rating 1 True 0b9284e4f8c7bba15aa22d21a0720f4387d93b849221c3b556f78c4ca5e56cce
+rating 2 True 7101aaa34b28fd244d8f27181b95a654b3c3005bcdb1c0ec6e650023a617213d
+conditional 1 4f7042171e618f74b374a3cd00f690d49cf033af4a1eb54fe9f4d8879ac90073
+conditional 2 5b97af3ea03cb0a306b34c30d77fe076d81ba2528c738038cd12515dbbfb5d12
+
+Command, user seconds, system seconds, elapsed seconds, peak KiB, exit status
+setup 12.12 0.52 12.95 291188 0
+devpilot 0.16 0.02 0.18 49092 0
+explorecc 2.03 0.14 2.18 236992 0
+physcheck 0.25 0.04 0.29 63884 0
+phys128 3.22 0.04 3.28 65412 0
+dev 163.08 0.05 163.85 53268 0
+devphys 18.25 0.05 18.37 65616 0
+devpaths_s 0.16 0.04 0.21 63356 0
+devpaths 15.92 0.04 16.08 94816 0
+design_s 7.62 0.15 7.81 237444 0
+devtune 12.83 0.04 12.99 93836 0
+outer 0.21 0.07 0.29 95800 0
+tiltcheck 0.37 0.04 0.42 65660 0
+tilt64 71.72 0.11 72.25 65760 0
+build_aff 2.28 0.12 2.42 250380 0
+affine_s 0.72 0.04 0.78 69824 0
+devaudit 0.24 0.04 0.29 69056 0
+devaudit2 0.34 0.04 0.39 69200 0
+affine96 17.02 0.04 17.15 68188 0
+speed_dev 0.68 0.03 0.72 46880 0
+levels_s 0.31 0.04 0.36 64796 0
+levels64 42.43 0.08 44.34 69304 0
+buildgrid 1.13 0.14 1.28 118444 0
+spin_build 4.87 0.48 5.39 191864 0
+spin_dev 3.58 0.03 3.71 44144 0
+detailbuild 4.30 0.36 4.69 236224 0
+pol_s 0.22 0.03 0.26 67484 1
+pol64 1.03 0.16 1.21 68696 0
+polfix 0.93 0.10 1.04 68228 0
+mvec 0.00 0.01 0.01 41484 0
+gridvec 2.52 0.24 2.79 213192 0
+axes_build 6.39 0.67 7.10 191528 0
+axes_sweep 37.72 0.17 38.16 65972 0
+select_s 2.92 0.29 3.22 205312 0
+early_s 0.33 0.04 0.38 67832 0
+pointbuild 4.92 0.16 5.11 298356 0
+controls_s 1.65 0.32 1.99 824116 0
+choose 188.84 0.29 189.95 48184 0
+releasebuild 2.33 0.21 2.56 205592 0
+predpilot 7.13 0.68 7.87 837264 0
+pred8 8.92 0.47 9.46 839412 0
+nativepilot 8.98 0.11 9.17 95644 0
+reference_pilot 16.56 0.14 16.78 77160 0
+forecast012 420.62 0.58 423.33 840252 0
+auditdev 5.29 0.07 5.39 98484 1
+auditandconddev 13.85 0.31 14.23 144304 0
+forecast38 332.69 0.60 335.02 840880 0
+compare_dev 5.80 0.63 6.51 783412 0
+reportdev 0.73 0.08 0.84 102636 1
+reportdevfix 9.00 0.45 9.51 144304 0
+billed 0.78 0.09 0.88 128496 0
+vreplay 6.64 0.69 7.61 840152 0
+time04 357.42 1.51 394.15 61104 0
+time58 264.64 1.23 273.04 60948 0
+reread 0.03 0.01 0.04 24380 0
+decision_s 0.02 0.01 0.04 17160 0
+ref012 512.28 2.60 525.28 85376 0
+renew 0.05 0.01 0.07 24396 0
+machine 0.06 0.03 0.10 52204 0
+reptime 321.27 3.27 327.98 788780 0
+chart 0.00 0.00 0.00 4840 0
+cond12 176.56 4.94 182.57 149628 0
+lockcheck 0.03 0.02 0.06 19672 0
+ref345 475.92 3.31 482.45 80788 0
+renew 0.03 0.01 0.05 24328 0
+rerate12 379.98 0.84 390.81 52896 0
+auditmain 4.96 0.08 5.06 98572 0
+costdev 13.79 0.03 13.87 64644 0
+prepare 0.00 0.00 0.00 3848 0
+rounding 0.55 0.03 0.58 46316 0
+equiv 0.16 0.05 0.22 68160 0
+round_ext 0.16 0.04 0.20 69344 0
+widefinal 0.25 0.05 0.31 68100 0
+devclean 55.61 2.31 60.45 837768 0
+ref678 430.01 3.00 434.75 80764 0
+reportfinal 3.53 0.10 3.69 177076 0
+reruncheck 4.40 0.04 4.49 70832 0
+tables 0.00 0.00 0.01 4872 0
+quick 21.34 1.16 22.82 843176 0
+chart 0.00 0.00 0.00 4836 0
+details 0.03 0.01 0.04 4868 0
+renew 0.04 0.01 0.06 24484 0
+failuretables 0.01 0.00 0.01 5020 0
+loo 0.09 0.02 0.12 40404 0
+postcheck 0.21 0.04 0.25 68216 0
+quickclean 39.55 2.09 42.19 843104 0
+summary 0.00 0.00 0.00 3840 0
+assemble 0.09 0.02 0.13 10972 2
+format 0.04 0.04 0.08 17096 0
+shell_x82 0.51 0.24 0.94 52404 0

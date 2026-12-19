@@ -1,0 +1,268 @@
+Closing rivals   72f6010502896e30
+
+Target
+E[the highest logit indexes the second largest observation] on ten iid
+standard normals. Use the 432 given Wi, Wh, Wo coefficients in
+h_t = ReLU(Wi x_t + Wh h_{t-1}), h_0 = 0, logits Wo h_10.
+Every deployable estimate receives only W and budget. k=0..8 means
+B=900000*2^k. Discard no starts, stopping events or negative corrected
+losses. Commit all numerical predictions, timing arrays and analysis
+before generating held reference, conditional or rerating samples.
+
+Panel and random streams
+Flat order Wi, Wh, Wo. Numpy PCG64 keyed by the displayed lists. Weights
+and model hashes in forecast*.npz include every scalar after perturbation.
+The entries W there are hashes. study.panel regenerates the actual arrays.
+
+Groups 2b+s, b=0..5 for example,s0,s1,s2,s3,s4 from data/models.npz.
+Use [2410000,b,i], i=0..191 to perturb all 432 coordinates with common
+normal noise at SD .002 (s=0) or .004 (s=1). Inference conditions on
+these six fixed bases. The ARC subset is example at .002.
+Groups 12,13,14 are 192 ordinary 1048576-step models N, starts
+2322000..2322191 from paired-ranks #2024, clean or with [2418000,i] at
+the two scales. fresh.py verifies the step 65536 weights against the
+prior signed-off cohort and never reads evaluation fields. The N
+aggregate in #2024 appeared after the estimator lock.
+Groups 15,16 are ordinary 2160041 from gap-bias #1951 with fresh
+[2418001,41,i], i=0..63, paired SDs. This known failure is a stress test.
+
+Estimator
+closure.estimate(W,B) after setup.sh. Generalizes the #1675 latest-slot
+rank integral with a new implementation and quadrature. Choose an oriented
+triple a,b,k, with k its latest time and x_a>x_b. Conditional on the
+top three being in these slots, transform each observation to its CDF.
+Under the law truncated above H=4.5 use u=Phi(x)/Phi(H). The missing
+probability 1-Phi(H)^10 < 3.4e-5 bounds the target shift from truncation.
+The fourth largest f is Beta(7,4). Choose its position uniformly from
+the seven others. The six lower CDFs are independent uniforms on (0,f).
+Above f the earlier pair is an ordered pair of uniforms. In normalized
+coordinates (u-f)/(1-f), let v be its smaller value, d the spacing.
+With unit uniforms t1,t2 use
+    v = 1 - sqrt(1-t2^r), d = (1-v)*t1^p
+    w proportional to t1^(p-1)*t2^(r-1).
+The weight follows from the triangular Jacobian. Use p=r=1 at levels
+0,1 and p=11/8, r=9/8 at levels 2..8.
+
+Now x_k has a truncated normal law above Phi^-1(f*Phi(H)). The correct
+answer switches b -> k -> a at x_b and x_a, with interval masses v,d,1-v-d.
+On each affine segment of the preactivations z(x_k) find all ReLU zeros.
+Each transverse zero injects the outgoing weight column times the absolute
+incoming slope as a slope jump. At inherited knots gate and propagate each
+jump, accounting for exact-zero one-sided derivatives. Between resulting
+logit knots intersect all nine linear inequalities for the correct class,
+apply the lower-index tie rule, merge adjacent wins and sum Gaussian
+probabilities. No assumption that wins persist. crossing.cc uses FP32
+AVX512 with four accumulators and double normal-tail interpolation from
+a 1/16-spaced table. FP32 can perturb knots. Use the independent FP64
+#1675 replay and explicit ten-step direct_check.py to measure this.
+
+Placement and selection
+110*2^k proposed rows. Inherit #1675 balanced orientation and alternating
+half blocks for the expensive triples ending before position 6. Double
+early weights. Within placement groups stratify the unit uniforms,
+including Cartesian cells for the leading three with the bit order in
+place.cc. Shuffle each 110-row block. Apply #1675 shrinkage to known
+top-pair frequencies and restore each true label's mass to .1 before
+any cost cutoff. The final weighted sum normalizes by completed mass.
+
+Selection used agreement among layouts on separate W. This is an offline
+design choice informed by the original models. No reference hit arrays
+or observed accuracies enter selection. pick.py uses [2400300,b,i] on
+six directions per base plus 32 older starts [2400301,i] at both scales.
+Test 512 candidates per k=0..3, 128 at k=4,5 and 64 at k=6..8 beginning
+at 2401000+512*k. Score squared distance to ensemble mean, normalized
+by predicted Bernoulli variance, combining original mean, worst base
+and older starts. At k=0..3 shortlist.py repeats the best 64 against 96
+other layouts (2406000+100*k+j), using [2400310,b,i], i<32 and earlier
+starts 64..127 with [2400311,i]. Nine frozen seeds in closure.SEEDS.
+Construction expands PCG64 [seed,k] into the parent permutation generator.
+Four unselected layouts 2407200..3 check sensitivity on the first 48
+directions per base and 64 on other panels. All development including
+earlier explorations used 2400000..2409999 or existing parent data.
+
+Cost
+One unit per scalar FMA or elementary arithmetic operation, matching
+the repo dense baseline of 2880 per draw. Fixed 8192 setup plus 650 per
+planned layout row even when cached, the latter follows #1675. Charge
+304 per 16x16 application (including 48 reductions even for a padded
+10-output matrix), shifts, gates, inherited jumps, root insertions, rank
+clipping and CDF evaluation as in crossing.cc. Refuse the next operation
+if not covered, reserve worst possible readout and charge the whole
+budget on a stop. A 256-knot buffer overflow would stop too. Work is
+a scalar accounting model, not an instruction count. Cache and compiler
+startup, the constant CDF table and offline design are separate from
+each model. Wall results include vector padding and control flow.
+Active credit subtracts the multiplications a sparse kernel could skip.
+An independent 32768-row audit [2414003,g,i] estimates the active iid
+price. The active comparisons are sensitivities. Actual active stopping
+is not used. Collapsing the first update costs 272 setup and 2368 per
+sample. The actual comparator in risk.tsv spends only reported work
+instead of the full dense cap.
+
+Controls
+line is #1951 unchanged (PCG-derived layout seed 2341123), flow #1750,
+refined #1675 with its published active charge and separate dense audit.
+All sources retrieved within this worktree from the Git IDs in setup.sh
+and its pinned parent. No other checkout is consulted. stagger spends
+the nominal B on the same chosen grid with every label interval sampled,
+sharing the prefix and Wh h immediately before x_k. Additional finite
+points use scrambled equiprobable strata [2407000,k] within equal suffix
+and multiplicity groups. lattice is the published rank lattice at the
+collapsed dense price 2488 including layout. Also give both point rules
+2B. These rank designs and QMC are controls, not mechanism evidence.
+Only the explicit inequality integration and dynamic gate model give
+mechanistic predictions.
+
+At k=0,3,8 factors.py replaces placement by iid upper-truncated inputs,
+integrates their last top-three slot or samples the identical lines.
+These first 48/base and scale use [2416200,b,i,k]. grid_swap.py crosses
+the older #1675 layout into the new solver, including its original H and
+weights, at the same dense cap. Also compare completing both grids at
+whatever price they require. Its timer is a paired diagnostic on 16
+models per group including wrappers. The accuracy sensitivity is separate
+from the main cap comparison. It tests the old grid in packed FP32
+against #1675's FP64 original on all rows of those models.
+
+Conditional checks
+At k=8 use actual completed rows and the same masses and weights.
+For each line, divide the weighted error in the three interval integrals
+by that line's total design mass. Average squared differences weighted
+by mass. Also score each label interval separately (cell). Recompute
+all held predictions from signed hashes before checking them against
+#1675 FP64 with the identical packed grid. three discards rivals outside
+the top three. frozen keeps only the initial tangent. once accepts
+the rest of each label interval after the first win. stagger uses the
+finite samples on those same rows. These controls use matched positions.
+Three and once still compute the knots. Their diagnostic costs, including
+any overspends, are listed. The deployed stagger fills all planned rows.
+For an independent test sample 4096 completed lines without replacement
+on the first four models per group with [2417000,g,i]. Two independent
+32-stratum direct ten-step evaluations per cell [2417001,g,i,h] give
+unbiased cross-products against these same five predictions and #1675.
+direct.tsv reports means and SE across starts within each fixed group.
+
+For #1951 let p,q,t denote max, second and third. The physical gap shifts
+(p,q) in direction (2,1) scaled by the row factor. On k=8 completed rays
+accepted at the tie with no later probe, rank a fifth (rounded down)
+within each suffix length. Permute before sorting [2415000,g,i]. p=9
+is ineligible by construction, so include largest eligible p. For a
+rival j, the closing time is the nonnegative q lead divided by the
+positive derivative of logit_j-logit_q, otherwise infinity. velocity
+uses the earliest rival. first retains any crossing before the earliest
+ReLU switch and otherwise updates all rival slopes by that switch's
+propagated jump. It extrapolates past later switches. Compare normalized
+lead, raw lead, gap-scaled lead, third only, first switch alone, random,
+and direct .04 or .45 secant controls. Price a .45 recheck of the chosen
+set using #1951's suffix debits. Show additional slope and probe costs
+separately. These assume stored tie quantities and omit sorting and
+Python overhead. They are not budgeted estimators. checkall forces the
+first continuation for every tie and stops within B.
+
+First 48/base or 64/group elsewhere. Independent [2415001,g,i,h] with
+32 strata per half in the exact Gaussian survival variable measures lost
+mass. The denominator includes all completed ray weights. The diagnostic
+correction subtracts the .45 secant-estimated lost mass if q is no longer
+ahead. Removing actual missed mass uses separate halves in the squared
+loss. On the first 24/group or all 64 on 2160041 also stratify every
+completed gap ray 2x16 with [2416000,g,i,h]. Decompose prediction error
+as conditional integration error plus outer error. For squared terms
+use cross-products across halves. The cross term can be negative. The
+signed pre-terminal term is the residual after unchecked and checked
+misses and lost rays that subsequently recovered.
+
+Wall comparisons
+CPU 3, AVX512, one query, three trials with shuffled model-cap order
+and interleaved arms [2411000,g]. Native timers include weight-dependent
+setup. The warm layouts persist. Cold here rebuilds the layout, with
+the compiled code and constants resident. Neither includes Python import.
+Fresh #1809 K8 uses PCG64-initialized vector xoshiro256++ and Box-Muller
+inside the stopwatch. The model is provided in the corresponding precision.
+At each model and k, multiply the fresh counts by the estimator/fresh time
+ratio in each trial and take their median. Round up to a positive multiple
+of 16. Initial FP64 and FP32 counts are .8,1,1.25 times the dense and
+twice-dense counts respectively. Retime the first 24/group at those
+matched counts [2411010,g], including K4 and K16. fastest32 takes the
+larger of original, direct and fastest variant equivalents on this subset.
+worst32 uses the largest original ratio. Random state roots add one.
+challenge.tsv has 16/group and three interleaved trials [2411030,g].
+flow and refined there include their Python calls. Doubled point arms
+use their native kernels. At equal time these discrete comparisons
+apply only where the competitor fits. The separated execution samples
+wall load on this machine. Clock hits are never reference scores.
+
+Inference
+Primary 2^22 observations per model in two equal independent halves
+[2413000,g,i,h], untruncated Gaussian, using FP64 input and weights.
+With n actual draws and y observed accuracy, V=y(1-y)n/(n-1).
+For score e use (e-y)^2 - V/n. Compare to V/number of iid rows.
+For each ratio divide sums of losses across matched models. For a
+second arithmetic check verify.py uses H(H-1)/(n(n-1)) for p^2.
+Rerate first 32/group with [2414000,g,i,h], 2^21 rows, separate
+ten-step FP64 code with no algebraic collapse. Empirical competitors
+use [2414001,g,i] and [2414002,g,i] as PCG64 roots for fresh generator
+states at the matched sweep counts and upward-rounded dense count.
+Reported iid expectations presume the sampling kernel estimates the same
+probability without bias. Empirical losses audit this approximation.
+
+Pointwise equal-tail paired percentile 95% bounds from 20000 multinomial
+resamples. Resample directions inside each original base, starts in the
+new panel and directions inside the stress model, pairing scales, arms
+and all k. Keep the first 48 (64 for new N) and the rest in separate
+strata to preserve the policy subsample. Roots [2419000,b], b=0..7.
+For joint bands take the 95th percentile of the largest absolute centered
+ratio displacement divided by its own bootstrap SD. Report symmetric
+bands with that common multiplier. These are estimated simultaneous
+intervals. Symmetric lower bounds may be negative. They condition on
+the chosen layouts and realized clocks, and do not cover machine changes.
+risk.tsv includes pointwise diagnostics. joint.tsv has the 108 registered
+contrasts. broader.tsv expands to 1662 including individual bases,
+transfer, old/new layout checks, stronger controls and timing sensitivity.
+Neither auxiliary diagnostics nor layout searches replace primary tests.
+
+Decision rule from #1960 and #1999
+P1 line vs dense and warm FP64, both SDs with joint upper <1 at >=6
+common k, including at least one k>=6. All nine is the stronger question.
+P2 sweep vs dense and warm FP32, both SDs at >=4 common k, including
+a high k, plus >=2 k on example at .002. Stronger high goal requires
+beating line and stagger at the same k and both SDs. No cap violations.
+P3 at k=8 sweep conditional line MSE relative to stagger <.65 and
+relative to three <1 at both SDs, joint upper bounds.
+P4 first vs lead lost mass lower bound >1.15 at .002. Report .004 too.
+
+Exploratory sensitivity after the first pooled point estimates
+influence.tsv uses Clopper-Pearson intervals, each tail .025/3008, to
+bound the true accuracy for every fixed W. Resolve a k=8 win only when
+the squared-error difference stays negative everywhere in its interval.
+Against iid subtract p(1-p)/draws. This is convex in unknown p, so use
+both endpoints and the clipped minimum. Between fixed forecasts the
+difference is linear. Show losses and all unresolved comparisons.
+Drop-one and drop-base ranges recompute ratios of sums. They are not CIs.
+gauge.tsv uses [2418100+g,i] for independent hidden permutations and
+positive scalings d=2^j, j from -4 to 4. In the permuted order replace
+Wi by d Wi, Wh by d Wh d^-1 and Wo by Wo d^-1. Check logits and classes
+on 4096 [2418200+g] inputs on first W/group. Separate the matched common
+prefix effect from any changed stops. Reuse original references since
+the real-valued network function is invariant. No seeds reselected.
+
+checkpoint.py optionally memoizes observe.truth by W hash, N, seed and
+rerating flag. The direct full replay does not need this recovery wrapper.
+
+Numerical tail audit (post-selected)
+extreme.tsv checks the maximum k=8 line error per group against explicit
+ten-step FP64 evaluations and the direct FP32 bank kernel, 65536 new
+strata per label [2418500,g]. Also replay with rounded weights passed
+to FP64 and 32 equivalent representations [2418600+g,j]. trace.cc
+uses the locked solver to reconstruct each layer on the overall worst
+row and compares it to the same SIMD arithmetic run forward directly
+on the queried inputs. Layers and slots use zero-based indexing,
+layer 10 denotes logits. This describes an individual failure.
+
+Additional timing check after seeing scores
+paired.tsv checks that the doubled lattice at k=0..7 gives the same
+prediction and debit as the ordinary lattice at k+1 for all W. Its
+archived timing ratio divides two medians across the original trials
+for that W, taken at separate times. For k=7, paired.npz also records
+new interleaved trials for sweep, stagger2 and lattice2 on the first
+16 W/group [2411060,g]. As in challenge.tsv, take the median of the
+three paired time ratios for each W, then summarize across W. Native
+clocks include model setup and use cached inputs. No scores changed.

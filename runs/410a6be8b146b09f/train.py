@@ -45,7 +45,8 @@ def route(net, x, h, y, arm, random, sign):
 
 def mixed(state, x, y, arm, random, sign, inspect=False):
     net, opt, schedule = state
-    opt.zero_grad(set_to_none=True)
+    if opt is not None:
+        opt.zero_grad(set_to_none=True)
     a, r, o = net.parameters()
     h, _ = net[0](x[..., None])
     last = h[:, -1]
@@ -60,15 +61,46 @@ def mixed(state, x, y, arm, random, sign, inspect=False):
     a.grad, = torch.autograd.grad(last, a, adj_p)
     if inspect:
         return via_p, h.detach(), (adj_p-adj_q).detach()
-    opt.step()
-    schedule.step()
+    if opt is not None:
+        opt.step()
+        schedule.step()
 
 
-def run(seed, size, horizons, end=None, verbose=False):
+class PackedAdamW:
+    """Same CPU FP32 scalar AdamW operations, one tensor for all active trajectories."""
+    def __init__(self, states, d):
+        self.params = [tuple(net.parameters()) for net,_,_ in states.values()]
+        self.w = torch.stack([torch.nn.utils.parameters_to_vector(q).detach() for q in self.params])
+        for row,params in zip(self.w,self.params):
+            torch.nn.utils.vector_to_parameters(row,params)
+        self.mean = torch.zeros_like(self.w)
+        self.var = torch.zeros_like(self.w)
+        self.peak = .04/np.sqrt(d)
+
+    def step(self, n, t):
+        w,m,v = self.w[:n],self.mean[:n],self.var[:n]
+        ps = [p for row in self.params[:n] for p in row]
+        g = torch.cat([p.grad.ravel() for p in ps]).view_as(w)
+        for p in ps:
+            p.grad = None
+        lr = self.peak*(min(1.,t/16384)*max(.01,.01**(2*t/2**20)))
+        w.mul_(1-lr*.001)
+        m.lerp_(g,1-.9)
+        v.mul_(.999).addcmul_(g,g,value=1-.999)
+        denom = (v.sqrt()/(1-.999**(t+1))**.5).add_(1e-8)
+        w.addcdiv_(m,denom,value=-lr/(1-.9**(t+1)))
+
+
+def run(seed, size, horizons, end=None, verbose=False, packed=False):
     start = time.process_time()
     d, n = size
     net = zoo.initialize(seed, size)
-    states = {k: zoo.training(deepcopy(net)) for k in horizons}
+    if packed:
+        order = sorted(horizons,key=horizons.get,reverse=True)
+        states = {k:(deepcopy(net),None,None) for k in order}
+        opt = PackedAdamW(states,d)
+    else:
+        states = {k: zoo.training(deepcopy(net)) for k in horizons}
     data, coin, repeat, random, sign = (rng(seed+i*1000000) for i in range(1, 6))
     end = end or max(horizons.values())
     save = {k: [zoo.flat(net)] for k in states}
@@ -86,13 +118,19 @@ def run(seed, size, horizons, end=None, verbose=False):
         for arm, state in states.items():
             if arm in EDIT:
                 mixed(state, x, y, arm, randoms, orientation)
-            elif arm in REPEAT:
-                zoo.update(state, xr, yr[arm[0]])
             else:
-                zoo.update(state, x, y[arm])
-            if t in check:
-                save[arm].append(zoo.flat(state[0]))
+                inputs,targets = (xr,yr[arm[0]]) if arm in REPEAT else (x,y[arm])
+                if packed:
+                    net = state[0]
+                    _,h = net[0](inputs[...,None])
+                    nn.cross_entropy(net[1](h[0]),targets).backward()
+                else:
+                    zoo.update(state, inputs, targets)
+        if packed:
+            opt.step(len(states),t-1)
         if t in check:
+            for arm,state in states.items():
+                save[arm].append(zoo.flat(state[0]))
             if verbose:
                 print('timing', seed, size, t, len(states), round(time.process_time()-start, 3),
                       flush=True)

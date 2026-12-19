@@ -23,12 +23,14 @@ WIDE = dict.fromkeys('PQLDNZ', 4096)
 SHAPES = {'main':(4,3), 'wide':(16,3), 'long':(16,10)}
 
 
-def job(name, i):
+def job(name, i, alternate=False):
     if name == 'forecast':
         p = zoo.flat(zoo.initialize(SEED+i, SHAPES['main']))
         return predict(p, FORECAST)
     main = name == 'main'
-    return train.run((SEED if main else SECOND)+i, SHAPES[name], HORIZON if main else WIDE)
+    packed = (not main or i>=22) != alternate
+    return train.run((SEED if main else SECOND)+i, SHAPES[name], HORIZON if main else WIDE,
+                     packed=packed)
 
 
 def digest(a):
@@ -57,7 +59,7 @@ def combine(name, total):
 
 def replay(name, i):
     truth = {k:v[i] for k,v in load(name).items()}
-    x = job(name, i)
+    x = job(name, i, alternate=True)
     assert set(x) == set(truth)
     for k in truth:
         np.testing.assert_array_equal(x[k], truth[k])

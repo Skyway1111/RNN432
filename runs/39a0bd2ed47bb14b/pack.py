@@ -53,6 +53,7 @@ def collect(stage,n):
             data['growth'] = score['growth'][...,idx]
             if stage=='release':
                 data['again'] = score['again'][...,idx]
+                data['repeat32'] = rep['w'][:,0,len(TIMES)-1]
         chunks.append(data)
     out = {}
     for key in chunks[0]:

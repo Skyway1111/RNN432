@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run from the repository root. Time even a failed preflight.
+set -eu
+export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.
+root=$(cd "$(dirname "$0")" && pwd)
+export XDG_CACHE_HOME=$root/.cache TORCH_HOME=$root/.cache/torch TMPDIR=$root/.cache
+mkdir -p "$TMPDIR"
+exec /usr/bin/time -o "$root/.cache/times" -a -f "%x %U %S %e %M $*" "$SCIENCE" "$root/$1" "${@:2}"

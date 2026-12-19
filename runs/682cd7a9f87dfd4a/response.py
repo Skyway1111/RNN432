@@ -52,12 +52,11 @@ def forecast(state,j,x,forecast):
     w,m,v = state.astype(float)
     h = curvature(w,x)
     idx = 16+17*j
-    allcols = np.arange(432)
     np.testing.assert_allclose(h[idx,idx],row['hess'],rtol=1e-10,atol=1e-13)
     d = row['dA']
     y = dynamics(h,v,d,idx,np.array([idx]))
     np.testing.assert_allclose(y,row['dA64_curve'],rtol=1e-6,atol=1e-10)
-    candidates = (np.r_[idx,272:432],np.r_[j,16+16*j:32+16*j],allcols[:272],allcols)
+    candidates = support(j)[1:]
     qs = [dynamics(h,v,d,idx,k) for k in candidates]
     return np.array([row['dA64'],y,row['ce64'],*qs])
 
@@ -126,7 +125,6 @@ def restricted(dev):
     tr = Restricted(kernel,n)
     if dev:
         unedited = Trainer(kernel,n,('N','U'))
-    blocks = []
     for i in range(768,769 if dev else 1024,BLOCK):
         if dev:
             data = load('dev',0)
@@ -180,16 +178,131 @@ def cpucheck():
     np.testing.assert_array_equal(mask[:,:,0].sum(2),np.tile([1,161,17,272,432],(16,1)))
 
 
+def newblocks(name):
+    from blocks import read
+    parts = [read(name,i) for i in range(768,1024,32)]
+    return {k:np.concatenate([part[k] for part in parts]) for k in parts[0]}
+
+
+def lock():
+    z = dict(**newblocks('pre'),**newblocks('forecast'))
+    fresh = process(z,0,256)
+    with np.load(CACHE/'local0-512.npz') as f:
+        pred,y = f['pred'],f['truth']
+    q = pred[:,0]
+    c = np.linalg.lstsq(np.column_stack((q,q*abs(q))),y,rcond=None)[0]
+    scale = y@pred/(pred*pred).sum(0)
+    data = dict(state=z['state'],sites=z['sites'],forecast=z['forecast'],local=fresh,scale=scale,
+                quad=c,calibration=pred)
+    print('frozen before 64-step test, scale and signed quadratic',scale,c)
+    print('response forecast digest',digest(*data.values()))
+    np.savez_compressed(HERE/'response_cut.npz',**data)
+
+
+def pack():
+    z = newblocks('restricted')
+    pred = np.load(HERE/'response_cut.npz')
+    beta = -np.take_along_axis(z['w'],(16+17*pred['sites'][:,0])[:,None,None,None],axis=-1)[...,0]
+    assert np.isfinite(beta).all()
+    print('response archive',z['w'].shape,digest(*z.values()))
+    np.savez_compressed(HERE/'response.npz',**z)
+
+
+def verify():
+    from analytic import freeze
+    cut = dict(np.load(HERE/'response_cut.npz'))
+    obs = np.load(HERE/'response.npz')
+    x = obs['w']
+    mask = masks(cut['sites']).reshape(x.shape)
+    np.testing.assert_array_equal(x[~mask],np.broadcast_to(cut['state'][:,0,None,None,0],x.shape)[~mask])
+    fresh = freeze(cut['state'][:,0])
+    for k in ('sites','forecast'):
+        np.testing.assert_array_equal(fresh[k],cut[k])
+    np.testing.assert_array_equal(cut['local'],process(cut,0,256))
+    b = np.load(HERE/'active.npz')['history'][:,:,1].clip(-.5,1.5).astype(float)
+    y = b[:,0]-b[:,ARMS.index('U')]
+    p = cut['calibration']
+    np.testing.assert_array_equal(y@p/(p*p).sum(0),cut['scale'])
+    q = p[:,0]
+    np.testing.assert_array_equal(np.linalg.lstsq(np.column_stack((q,q*abs(q))),y,rcond=None)[0],cut['quad'])
+    print('exact local forecasts, frozen parameters and development-only calibration')
+
+
+def summary():
+    from report import Draws,line
+    cut = dict(np.load(HERE/'response_cut.npz'))
+    w = np.load(HERE/'response.npz')['w']
+    idx = 16+17*cut['sites'][:,0]
+    b = -np.take_along_axis(w,idx[:,None,None,None],axis=-1)[...,0].astype(float)
+    y = b.clip(-.5,1.5)
+    target = y[:,:,0]-y[:,:,1]
+    full = target[:,-1]
+    raw = b[:,-1,0]-b[:,-1,1]
+    p = cut['local']
+    paired = p[:,[TAGS.index(k) for k in PATHS]]
+    boot = Draws(len(w))
+    print('\nLocal response on fresh starts',HOLD,HOLD+len(w)-1,'ordered, fixed panel')
+    print('frozen digest',digest(*cut.values()),'scale and quadratic',cut['scale'],cut['quad'])
+    print('Rjj, Rjj+readout, input+receiving row, all input+recurrent, full. Raw target mean and times clipped',raw.mean(),(raw!=full).sum())
+    results(full,p)
+    def trial(label,x,threshold=None):
+        line(label,x.mean(),boot.means(x),threshold)
+    def rms(v):
+        sq = np.mean(v.reshape(len(w),-1)**2,axis=1)
+        return np.sqrt(np.r_[sq.mean(),boot.means(sq)])
+    def stat(label,z,t=None):
+        line(label,z[0],z[1:],t)
+    errors = {}
+    rank = {}
+    for name,v in zip(TAGS,p.T):
+        for prefix,r in [('',v),('scaled ',v*cut['scale'][TAGS.index(name)])]:
+            k = prefix+name
+            errors[k] = rms(r-full)
+            stat('fresh RMSE '+k,errors[k])
+        value,rep = boot.rank(full,v)
+        rank[name] = np.r_[value,rep]
+        stat('fresh rho '+name,rank[name],.96 if name=='full' else None)
+    q = p[:,0]
+    c,d = cut['quad']
+    errors['quadratic'] = rms(c*q+d*q*abs(q)-full)
+    stat('fresh RMSE quadratic',errors['quadratic'])
+    stat('fresh RMSE zero',rms(full))
+    stat('fresh .025 minus full RMSE',.025-errors['full'],0.)
+    stat('fresh .8 CE minus full RMSE',.8*errors['CE']-errors['full'],0.)
+    for key in ('direct','curved','row','recurrent','scaled direct','quadratic'):
+        stat('fresh RMSE '+key+' minus full',errors[key]-errors['full'],0. if key in ('direct','curved') else None)
+    for key in ('scaled direct','quadratic','scaled recurrent'):
+        stat('fresh RMSE '+key+' minus scaled full',errors[key]-errors['scaled full'],0. if key=='scaled direct' else None)
+    stat('fresh rho full minus direct',rank['full']-rank['direct'])
+    for k,name in enumerate(PATHS):
+        trial('fresh actual '+name,target[:,k])
+        trial('fresh predicted '+name,paired[:,k])
+        trial('fresh bias '+name,paired[:,k]-target[:,k])
+        stat('fresh matched RMSE '+name,rms(paired[:,k]-target[:,k]))
+        stat('fresh direct RMSE '+name,rms(q-target[:,k]))
+        print('correct sign, zero truth',name,np.sum(target[:,k]*paired[:,k]>0),np.sum(target[:,k]==0))
+    trial('actual full minus Rjj only',full-target[:,0],.015)
+    trial('actual hidden minus Rjj+output',target[:,3]-target[:,1],.005)
+    diff = full-target[:,3]
+    stat('.005−absolute mean(full−hidden)',.005-abs(np.r_[diff.mean(),boot.means(diff)]),0.)
+    actual = rms(paired-target)
+    general = rms(paired[:,-1:]-target)
+    stat('joint RMSE matching trainable coordinates',actual)
+    stat('joint RMSE full for every mask',general)
+    stat('joint RMSE reduction',general-actual,0.)
+    print('largest absolute errors, seed, predicted, observed full, clipped, all observations')
+    for i in np.argsort(-abs(paired[:,-1]-full))[:10]:
+        print(HOLD+i,paired[i,-1],full[i],raw[i]!=full[i],target[i])
+
+
 def main():
     mode = sys.argv[1]
     if mode=='dev':
         develop(*map(int,sys.argv[2:4]))
-    elif mode=='check':
-        cpucheck()
     elif mode in ('pilot','run'):
         restricted(mode=='pilot')
     else:
-        raise ValueError(mode)
+        {'check':cpucheck,'lock':lock,'pack':pack,'audit':verify,'report':summary}[mode]()
 
 
 if __name__=='__main__':

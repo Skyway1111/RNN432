@@ -11,14 +11,16 @@ explains the findings to a first-year student with figures computed live from th
 ## Where it stands
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-[Competing gaps](research/angles/race.md) predicts how far apart two contenders must move before
-the circuit picks the right one. The local version beats random sampling at all eight tested budgets
-averaged over six networks, both on the 192-model benchmark and on 288 fresh perturbations.
-It also identifies the 30 most damaging recurrent weights on ARC’s example.
+[Integrating the winning regions](research/angles/integration.md) gives two candidates.
+The refined rank calculation beats independent sampling in aggregate at nine arithmetic budgets
+on six networks with two levels of Gaussian weight noise. The faster gap calculation wins four
+comparisons against warm float64 sampling on each network. Rebuilding its grid or using
+float32 sampling can reverse that result. The [benchmarks](benchmarks.md) cover costs and controls.
 
-This is a candidate for the low-compute regime. A simpler interpolation has a lower error ratio,
-the design depends on position assignments, and at twice the weight noise seven of eight settings lose.
-The [benchmarks](benchmarks.md) cover both versions, their controls and the separate rare-event challenge.
+To explain how these comparisons form, start with the [smallest learner](research/findings/basins.md).
+After two gates learn opposing signs, their [thresholds and fluctuations](research/findings/overlap.md)
+predict the growth of all ten weights. Removing one source of noise from both Adam moments
+can trigger an [oscillation](research/findings/stability.md) thousands of updates later.
 
 ## Run the research swarm
 

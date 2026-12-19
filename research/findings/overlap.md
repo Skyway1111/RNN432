@@ -122,6 +122,7 @@ of each intervention, predicted and observed width changes still correlated .956
 Predicted error was .000885 against .0000102 observed. The local stationary approximation breaks
 as the denominator shrinks. Even the accurate mean error under suppression in $m$ alone hides an
 underestimate of the residual boundary variance by a factor of 18.
+The [stability test](stability.md) predicts the failure under joint suppression.
 
 ## Scope and checks
 

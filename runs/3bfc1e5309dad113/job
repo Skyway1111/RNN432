@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+export XDG_CACHE_HOME="${PROMOTION_CACHE:-$PWD/runs/$RUN/.cache}"
+mkdir -p "$XDG_CACHE_HOME"
+tag="$1"
+shift
+/usr/bin/time -o "$XDG_CACHE_HOME/$tag.cost" -f "%U %S %M %e %x $tag" "$SCIENCE" -u "runs/$RUN/$@"

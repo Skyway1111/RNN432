@@ -1,0 +1,136 @@
+Reversal edges   a33302696f0233ed   ledger plan #870
+Base db3c9b9f1f2324d6fb50f19ba692aa9c9252c2cb. Run from the repository root.
+Use the protocol SCIENCE interpreter. bash runs/a33302696f0233ed/run.sh audit
+recounts the principal endpoints and replays the first start of each test.
+Use replay to regenerate all primary forecasts, treatments and repeat suffixes
+from archived forks. Use all to rebuild from initialization. All three modes
+leave the ledger untouched.
+
+ARC 16×10, no biases. h_t = ReLU(R h_{t−1}+w x_t), h_0=0, z=O h_10.
+Flatten w, R, O row-major. x iid standard Gaussian. N labels the second-largest
+slot. For the four largest quantiles a>b>c>d, Z labels the first if 1−a>c−d,
+otherwise the third. az.teachers supplies both. A letter can denote the teacher
+or its trained network. Δ always compares to the switched Z network unless named.
+
+Torch CPU FP32 seeds 1720000..1720127, B1024 data seed+1000 through 4160.
+Native az.zoo AdamW, β=.9,.999, ε=1e−8, decay .001, rate at t starting from 0
+η=.01 min(1,t/16384) max(.01,.01^(2t/2^20)). Train N for 4096 updates.
+At that exact model and optimizer fork, switch to Z or keep N for 64 updates
+on identical batches. Repeat from the fork with seed+2000. Each edited branch
+uses its own gradients and Adam state, original clock and same number of steps.
+
+At the fork J is the logit Jacobian and p is softmax. The contrast
+α=E[z_N−z_Z]=CE_Z−CE_N has gradient g=E[Jᵀ(e_N−e_Z)]. Positive g_j d_j
+opposes immediate teaching of Z. g uses two PCG64 designs 1724000/1, 16384
+Gaussian rows each with the measure-preserving reflection and interchange
+quartets in az.teachers. H=E[Jᵀ(diag p−ppᵀ)J] uses scrambled Sobol 16384
+seed 1724002. K uses uniform p and matches H in trace after Adam scaling P,
+the diagonal inverse square-root bias-corrected second moment plus ε in
+the denominator. Cap eigenvalues of P^.5 H P^.5 and K analogue at 36/max η.
+
+One-state forecast d of Z minus N, starting both m and d at zero
+  m ← .9m + .1(g+Hd)
+  d ← (1−.001η)d − ηPm.
+The first-moment bias correction rounds to one. Fixed curvature omits changing
+gates, Jacobian derivatives, batch noise and second-moment drift. For a forced
+trajectory x on entries O and allowed compensators U, forecast their movement
+y relative to stock Z with the same recurrence, replacing g+Hd by H_UO x+H_UU y.
+Use the current x before the next update. Other entries are fixed to Z.
+For the analytic forecast x is minus the O entries of d. The row q in the
+forecast table uses Δα=gᵀu and ΔCE_Z=(g+Hd)ᵀu+uᵀHu/2 for total edit u=x+y.
+Rows h,k,i re-evaluate actual networks at fork plus forecast displacements,
+using H, K and diagonal H respectively. f uses direct numerical population
+integration instead. At each of 64 steps estimate the current mean CE gradient
+on an independent 4096-row Sobol design 1724100+t, t=0..63. Update Adam with
+that mean and its square, omitting batch variance. Integrate N,Z,C,S separately.
+Forecast effects on PCG64 1724200 (16384 iid) and freeze weights for choice tests.
+
+O selects 16 R coordinates with largest g_j d_j forecast at +64, fixed throughout.
+At each time x=N−Z on O, zero elsewhere, now using the two actual shadow networks.
+A=Z+x is an acute undo. C sets these entries to N after every local Z update.
+B does the same, rescaling the free part of each step to match the full Z step
+length and clipping to zero only if the forced entries already exceed it.
+Rfree permits all remaining R to adapt, outer permits only w and readout.
+last4 and last16 start with Z weights and moments except for the imposed O
+at the indicated number of remaining steps. D,P,J isolate pressure due to x.
+At each step b is the current edited state and a is b with O replaced by Z.
+P uses J_aᵀ(p_b−e_Z), J uses J_bᵀ(p_a−e_Z), D uses a for both and must match A
+exactly. The free weights affect both forward and backward paths in all three.
+
+Mirror negates x, half halves x. Sham and null flip eight fixed signs. Null
+minimizes (uᵀHu/(xᵀHx)−1)² + (gᵀu/sum|g_j x_j|)² for forecast x, first sign
+fixed positive. Cm,Ch,Cs,Cn train on the corresponding forced trajectories.
+L,G,D,W,U,F,H select 16 entries by smallest g_j d_j, largest |g|, |d|, |R|,
+random, largest P_j g_j², or largest H diagonal. Here D as a mask differs
+from the D branch above. a_ undoes actual movement on its own mask. e_ scales
+it to ||x||. c_ trains on that scaled trajectory updated at every step. Other
+weights can adapt. Shams and random subsets use PCG64 1726000+i, i=start index.
+
+S permits four other recurrent entries to train. Project forecast x onto
+free coordinates by minimizing (x+y)ᵀH(x+y)+sum y_j²/(λP_j) with λ=sum over
+steps t=1..64 of η_t (1−.9^t). Greedily choose the next coordinate maximizing
+reduction after jointly re-solving on those already chosen. One and many use
+1 and 16, gram substitutes K, single ranks individual gains without conditioning.
+Other four-entry controls grad, mag, rand, adam, sens, load, first and response
+rank |g|, |R|, random, P g², H diagonal, |Hx|, |PHx|, or |y| from full free
+response. All other weights outside O and the release set follow stock Z.
+
+Withdrawal restore means Z+y_actual with y_actual=C−A. Reverse means A−y_actual,
+randomSign independently flips each compensating coordinate (1727000+i).
+cross_m,s,n transplant other branches' free changes to A at matched ||y_actual||.
+add_ uses a forecast compensation at its own scale. nm_ uses the observed norm.
+Ksame uses K on H's forcing. first uses −PHx. pre_ adds the static regularized
+projection on forecast x. post_ uses observed x, a conditional diagnostic.
+ridge, ridge4 and ridgeK use all remaining coordinates, four selected and all
+with K. diag keeps only H_UU diagonal. Dose multiplies x at evaluation.
+
+PCG64 evaluation panels 1725000/1, each 8192 iid FP64 rows at +64, 2048 earlier.
+p_Z is the network distribution before the edit, not a one-hot label.
+For logit shift u, ΔCE_Z = E KL(p_Z||p_edited) + E[(p_Z−e_Z)ᵀu].
+CE_Z also splits as −log(p_N+p_Z) plus log(1+exp(z_N−z_Z)), with subscripts
+in this identity denoting label slots. q averages sign(z_N−z_Z). Scaled scores
+restore each row's centered logit norm to stock Z. Matched KL diagnostic rescales
+a control's logit shift to A's mean KL on one panel then scores it on the other
+and vice versa. It is a logit diagnostic. All top choices use argmax, strict
+counts separately exclude ties. Conditional proportions pool event counts.
+Agreement with Z can mean replicating its error. In the changed-pair forecast,
+recall divides correct predictions of both different choices by actual changes,
+precision by predicted changes. Pointwise intervals use the same 20000 paired
+start resamples (PCG64 1725100), conditional on all designs. No multiplicity
+adjustment. All primaries use +64, first suffix. Remaining tests are secondary.
+
+Equal-energy challenge
+The same 128 forks, untouched Torch suffix seed+3000, iid PCG64 1725200/1
+8192 each, paired draws 1725300. For H_OO's top eigenpairs (r_i,v_i), use
+directions v_1/√r_1 ± v_2/√r_2. Orient each component of the sum against g,
+orient the difference along g. These directions have equal ordinary length,
+are H-orthogonal, and both have H length √2. Multiply by a common factor so
+quadratic KL is .02 or the ordinary norm reaches the numerical forecast of
+the original O movement, whichever comes first. Use t/64 times this vector
+on O relative to each of the new N and Z shadow trajectories at steps 1..64.
+Forecast y by the same response recurrence and score gᵀ(x+y), (x+y)ᵀH(x+y)/2.
+The two rows of x are A and B in this table only. For each direction, allow
+the four greedy R coordinates for it or for its partner to adapt (match,
+swap). Common uses one set to minimize the sum of the two objectives. Natural
+uses primary S. Other controls release none, all, grad or gram. NormMatch and
+normSwap rescale actual compensation vectors to the smaller norm at scoring.
+Recovery of wrong answers uses the Z label in both teacher arms. Test whether
+both directions benefit per start. The audit replays N and Z on the first
+start and uses an independent four-entry implementation of match and swap.
+
+Feedback diagnostic
+The primary P and J results informed this last experiment. Same starts, fresh
+Torch suffix seed+8000. PCG64 1725400/1, 8192 rows each. Paired draws 1725500.
+Force s times N−Z on O vs stock Z for s=1 or .125. At each branch's own state
+use a,b defined above and u for the full stock Z state. With G(i,j) meaning
+J_iᵀ(p_j−e_Z), define D=G(a,a), C=G(b,b), P=G(a,b), J=G(b,a). The interaction
+I=C−P−J+D. L trains with C−I, M with P+I and V with J+I. All use local AdamW.
+For F substitute G(u,u)+J_bᵀ(p_b−p_u), a shared reference gradient plus
+distillation to stock Z. F0 uses J_u instead, equivalent in exact arithmetic
+to G(u,b). The imposed O path is unchanged. F and F0 alter both the response to O
+and the feedback from the unforced weights.
+The sum control adds two separately trained compensations at evaluation.
+Here Δα, ΔCE, Δaccuracy, KL and change use stock Z as baseline. The column
+disagreeC compares with the online clamp C. InsteadZ is the fraction of all
+rows where this arm keeps Z when C differs. InsteadC is matching C there.
+The diagnostic and the specificity challenge leave the primary tests intact.

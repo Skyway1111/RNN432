@@ -73,3 +73,35 @@ def pack(check):
 
 
 if __name__=='__main__': pack('check' in sys.argv)
+
+
+def report(b,c):
+    z=np.load(HERE/'memory.npy')
+    print('\nRelease memory. Rows by r. E = .999^r decay of inherited v, excluding feedback.')
+    print('Sums of second moments N,U,Uv,UvGlobal; difference Uv−U, inherited piece, feedback residual.')
+    print('Step ratios (U with only initial v replaced on realized U gradients)/U, actual Uv/U, scalar/U, Um/U.')
+    # Accumulator convention: optimizer at r contains information up to and including return update r.
+    for k,group in enumerate(('all','a','R','O')):
+        print('Region',group)
+        for j,r in enumerate(T):
+            e=.999**r
+            v=z[:,j,:,0,k]
+            observed=v[:,2]-v[:,1]
+            direct=e*(z[:,0,0,0,k]-z[:,0,1,0,k])
+            step=z[:,j,:,2,k]
+            ratios=np.sqrt(np.column_stack([z[:,j,1,3,k],step[:,2:]])/step[:,1,None])
+            values=[e,*v[:,:4].mean(0),observed.mean(),direct.mean(),(observed-direct).mean(),
+                    *ratios.mean(0)]
+            print(f'{r:4d}',*(f'{x:.6g}' for x in values))
+    print('Norm of bias-corrected m divided by denominator. Constant m correction cancels in ratio.')
+    for j,r in enumerate(T):
+        q=z[:,j,:,2,0]
+        direct=np.sqrt(z[:,j,1,3,0]/q[:,1])
+        b.emit(f'{r} frozen gradients v reset/U',direct)
+        b.emit(f'{r} actual v reset/U',np.sqrt(q[:,2]/q[:,1]))
+        b.emit(f'{r} scalar v reset/U',np.sqrt(q[:,3]/q[:,1]))
+    for name,m in [('neg',c.neg),('pos',~c.neg)]:
+        for j,r in enumerate(T):
+            q=z[:,j,:,2,0]
+            ratio=np.sqrt(z[:,j,1,3,0]/q[:,1])
+            b.emit(f'{r} frozen v ratio {name}',ratio,mask=m)

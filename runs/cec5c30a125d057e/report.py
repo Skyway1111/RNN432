@@ -1,5 +1,6 @@
 """Registered paired comparisons, then diagnostic contrasts. Units are fractions."""
 import sys
+import memory
 import numpy as np
 from model import AGE, HERE, RNG
 from panel import KEYS, full
@@ -266,3 +267,5 @@ if __name__=='__main__':
         print('Panel digest',digest(z))
         cases={age:Cohort(age,full('raw'+str(age)),z[str(age)]) for age in AGES}
     report(cases)
+    if 'pilot' not in sys.argv:
+        memory.report(Resample(len(cases[AGE].j)),cases[AGE])

@@ -58,6 +58,19 @@ def signs(d):
                     d.boot.fraction(ab+' '+tag+' '+metric,(delta*elig).sum(1),elig.sum(1))
 
 
+def credit(d):
+    from near import DIRECT
+    values = d.pred['immediate']
+    rec,non,small = (values[:,DIRECT.index(k),2] for k in ('NR','NC','ZA'))
+    np.testing.assert_allclose(rec,d.pred['opportunity'][:,:,11],atol=1.e-12)
+    print('Direct CE use contributions on one independent panel 1711010. Positive favors inhibition.')
+    for label,b,ids in [('all',d.boot,d.all),('high',d.sub,d.high),('matched',d.sub,d.match)]:
+        r,c,s = rec[ids],non[ids],small[ids]
+        data = {'record':r,'nonrecord':c,'total':r+c,'small':(r+s)/2,'large':(r-s)/2,
+                'record positive':r>0,'nonrecord negative':c<0,'both':(r>0)&(c<0)}
+        b.rows({label+' '+k:v.mean(1) for k,v in data.items()})
+
+
 def timing(d):
     for title,z,b,ids in [('all',d.current,d.boot,d.all),('high',d.current,d.sub,d.high)]:
         print('Event times',title,'growth contrast S−R. Negative edge proportion, raw inhibition and log strength.')
@@ -78,5 +91,6 @@ def timing(d):
 
 if __name__=='__main__':
     d = Study()
+    credit(d)
     timing(d)
     signs(d)

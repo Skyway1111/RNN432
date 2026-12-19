@@ -43,7 +43,8 @@ def dry(out):
     with contextlib.redirect_stdout(buf):
         analyse(ready,True)
         from challenge import paired,independent
-        from formation import timing,signs
+        from formation import timing,signs,credit
+        credit(ready)
         from overlap import overlap,within
         paired(ready,ready.current,True)
         independent(ready)

@@ -24,13 +24,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS claims ON events(run) WHERE kind='claim';
 CREATE UNIQUE INDEX IF NOT EXISTS plans ON events(run) WHERE kind='plan';
 CREATE INDEX IF NOT EXISTS trail ON events(topic,id);
 CREATE INDEX IF NOT EXISTS attempts ON events(run,id);
+CREATE INDEX IF NOT EXISTS slots ON events(slot,until) WHERE until IS NOT NULL;
 CREATE TRIGGER IF NOT EXISTS immutable BEFORE UPDATE ON events
 BEGIN SELECT RAISE(ABORT, 'append only'); END;
 CREATE TRIGGER IF NOT EXISTS permanent BEFORE DELETE ON events
 BEGIN SELECT RAISE(ABORT, 'append only'); END;
 CREATE VIEW IF NOT EXISTS current AS
 SELECT e.*, first.body AS question FROM events first
-JOIN events e ON e.id=(SELECT max(id) FROM events WHERE topic=first.topic)
+JOIN events e ON e.topic=first.topic AND e.id=(SELECT max(id) FROM events WHERE topic=first.topic)
 WHERE first.kind IN ('idea','known');
 """
 
@@ -122,8 +123,11 @@ def stamp(t):
 def show(db, a):
     if a.action == "board":
         now = time.time()
-        for r in db.execute("""SELECT * FROM current ORDER BY until IS NULL,
-                             kind!='finish', CASE WHEN until IS NOT NULL THEN slot END, id"""):
+        rows = db.execute("""SELECT c.*, p.body AS prediction FROM current c
+                             LEFT JOIN events p ON c.until IS NOT NULL AND p.run=c.run AND p.kind='plan'
+                             ORDER BY c.until IS NULL, c.kind!='finish',
+                             CASE WHEN c.until IS NOT NULL THEN c.slot END, c.id""")
+        for r in rows:
             kind = r["kind"]
             if r["until"]:
                 kind = ("live" if r["until"] > now else "expired") + f' #{r["slot"]} {r["run"]} until {stamp(r["until"])}'
@@ -134,13 +138,15 @@ def show(db, a):
             print(f'{kind}  {r["topic"]}  {r["body"]}')
             if (r["until"] or r["kind"] == "release") and r["body"] != r["question"]:
                 print("  ", r["question"])
+            if r["prediction"] and r["kind"] != "plan":
+                print("   prediction", r["prediction"])
         return
     if a.action == "history":
         rows = db.execute("SELECT * FROM events WHERE topic=? ORDER BY id", (a.topic,))
     else:
         rows = db.execute("SELECT * FROM events WHERE instr(lower(topic||' '||body),lower(?)) ORDER BY id", (a.text,))
     for r in rows:
-        print(json.dumps(dict(r)))
+        print(json.dumps(dict(r), ensure_ascii=False))
 
 
 def nonempty(text):
@@ -180,6 +186,8 @@ def main():
         print(path)
         return
     mode = "rwc" if a.action == "init" else "rw"
+    if a.action in ("history", "search", "board", "backup"):
+        mode = "ro"
     require(mode == "rwc" or path.is_file(), f"No ledger at {path}. Check RNN432_DB or run init as conductor.")
     with closing(sqlite3.connect(f"{path.as_uri()}?mode={mode}", uri=True, timeout=30)) as db:
         db.row_factory = sqlite3.Row

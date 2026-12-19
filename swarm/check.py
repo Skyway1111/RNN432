@@ -23,13 +23,16 @@ def check(root):
     subprocess.run([*git, "commit", "-qm", "base"], check=True)
     script = (sys.executable, "-m", "az.swarm")
 
+    def invoke(args):
+        return subprocess.run([*script, *args], check=False, cwd=repo, env=env, capture_output=True, text=True)
+
     def call(*args, ok=True):
-        p = subprocess.run([*script, *args], check=False, cwd=repo, env=env, capture_output=True, text=True)
+        p = invoke(args)
         assert (p.returncode == 0) == ok, (args, p.stdout, p.stderr)
         return p.stdout.strip()
 
     def race(*args):
-        p = subprocess.run([*script, *args], check=False, cwd=repo, env=env, capture_output=True, text=True)
+        p = invoke(args)
         assert not p.returncode or p.stderr.strip() in ("topic unavailable", "slot busy"), p.stderr
         return p.stdout.strip()
 
@@ -46,7 +49,8 @@ def check(root):
         runs = list(pool.map(lambda i: call("claim", topics[i], str(i + 1)), range(5)))
         list(pool.map(lambda run: call("plan", run, "prediction"), runs))
         list(pool.map(lambda run: call("note", run, "observations"), runs))
-    assert call("board").count("live #") == 5
+    board = call("board")
+    assert board.count("live #") == board.count("prediction prediction") == 5
     call("note", old, "late", ok=False)
     call("plan", runs[0], "post hoc", ok=False)
     call("backup", root / "copy.db")

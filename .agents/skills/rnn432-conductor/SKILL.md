@@ -10,7 +10,7 @@ Use one conductor per ledger. Honor any requested scope, resource limit and stop
 
 ## Start or resume
 
-1. Run `python -m az.swarm init` and save the printed absolute DB path. Check the shared science
+1. Run `python -m az.swarm init` and save the printed absolute DB path. Set SCIENCE to the shared science
    Python from the protocol. Record the Git common directory and base SHA. Only committed files
    reach new worktrees. Run `board --all` and read the histories of open attempts and pending results.
 2. Call T3 orchestrator_capabilities once before delegation. Carry forward existing workers and task
@@ -47,7 +47,7 @@ and compare it with the recorded history. If stopping, cancel active tasks and r
 - Append `review TOPIC '...'` with the conclusion, limits, evidence and any correction. Preserve negative
   results. If a worker ended without publishing, recover its notes and release any live claim.
 - Integrate only reproducible work. Port selected scripts, outputs and findings together following
-  [the research map](../../../research/README.md). Run `python -m az.check --fix`, inspect the diff,
+  [the research map](../../../research/README.md). Run `"$SCIENCE" -m az.check --fix`, inspect the diff,
   commit locally on master. Keep run-specific scratch off master. Respect public push approval.
 - Refill freed slots as results arrive, without waiting for a round boundary. Add specific follow-ups
   via `idea` with parent topic IDs, changed assumption and a decisive test. Retire exhausted directions.

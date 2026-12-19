@@ -89,9 +89,9 @@ def plan(seed):
     log('equal-energy forecast', seed, digest(*d.values()))
 
 
-def trial(seed, d):
+def trial(seed, d, fork=None):
     eyes, task = d['o'], d['ids']
-    init, _ = restore(seed, data('fork', seed))
+    init, _ = restore(seed, data('fork', seed) if fork is None else fork)
     allfree = np.setdiff1d(np.arange(432), eyes)
     out = np.empty((2, 2, len(NAMES), 432), np.float32)
     base = np.empty((2, 432), np.float32)

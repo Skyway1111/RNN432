@@ -4,7 +4,7 @@ from hashlib import sha256
 
 import numpy as np
 
-from base import COUNT, START, data, digest, ROOT
+from base import COUNT, START, data, digest, path, ROOT, save
 
 SEEDS = range(START, START+COUNT)
 FROZEN = ('fork', 'pred', 'guess')
@@ -54,7 +54,17 @@ def check(stage):
 
 if __name__ == '__main__':
     mode = sys.argv[1]
-    if mode == 'freeze':
+    if mode == 'restore':
+        with np.load(ARCHIVE) as src:
+            for seed, fork, state in zip(src['seed'], src['fork'], src['rg']):
+                if path('fork', seed).exists():
+                    known = data('fork', seed)
+                    np.testing.assert_array_equal(fork, known['fork'])
+                    np.testing.assert_array_equal(state, known['rg'])
+                else:
+                    save('fork', seed, fork=fork, rg=state)
+        check(('fork',))
+    elif mode == 'freeze':
         check(FROZEN)
         from score import CRITERIA
         guesses = load('guess')

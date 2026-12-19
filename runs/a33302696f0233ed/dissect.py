@@ -43,6 +43,19 @@ def feedback(b):
     return allw, allw-acute[:,:,None]
 
 
+def compact(full):
+    """Keep final weights, per-start error energies through time, and full replay fingerprints."""
+    errors = []
+    hashes = []
+    for idx in range(len(full['w'])):
+        b = {k: v[idx] for k, v in full.items()}
+        hashes.append(digest(b['w'], b['base'], b['o']))
+        y = feedback(b)[1][..., R]
+        errors.append(((y-y[:,:,:1])**2).sum(-1))
+    return dict(w=full['w'][:,-1:], base=full['base'][:,-1:], o=full['o'],
+                errors=np.array(errors), hashes=np.array(hashes))
+
+
 def assess(b, seed):
     x, n, z = panel(seed)
     j = np.arange(len(z))
@@ -125,10 +138,18 @@ def report(b, effects):
                 ci(k+' R MSE gain vs zero', csq-err(k), csq)
         ci('P minus F KL / A', loss('P')-loss('F'), loss('A'), .10)
         ci('MSE free gain L vs sum', err('sum')-err('L'), err('sum'), 0 if scale == 1 else None)
+        print('KL/A within-start percentiles 10,50,90,99,max; count >1; KL of largest 5 as share; '
+              'pooled ratio excluding those five')
+        for key in ('L','P','J','C','F','F0','sum'):
+            kl = loss(key)
+            keep = np.argsort(kl)[:-5] if n > 5 else np.arange(n)
+            ratios = kl/loss('A')
+            print(key, *(f'{a:.6f}' for a in np.quantile(ratios,[.1,.5,.9,.99,1.])),
+                  (ratios>1).sum(), 1-kl[keep].sum()/kl.sum(), kl[keep].sum()/loss('A')[keep].sum())
         print('time R relative MSE vs C for', *ARMS)
         for j,t in enumerate(OBS[1:],1):
-            r = y[:,j,i]
-            gains = ((r-r[:,:1])**2).sum((0,2))/(r[:,0]**2).sum()
+            energy = b['errors'][:,j,i].sum(0)
+            gains = energy/energy[ARMS.index('A')]
             print(t, *(f'{a:.6f}' for a in gains))
         for num, s in enumerate(PANELS):
             z = effects[:,num,i,:,5].mean(0)
@@ -144,7 +165,7 @@ def main(mode):
         state = {k: data_.pop(k) for k in ('fork', 'rg')}
         b = data_
     else:
-        b = load('pressure', seeds)
+        b = compact(load('pressure', seeds))
         state = data('fork', seeds[0])
         if not dev:
             print('pressure digest', fingerprint('pressure'))
@@ -155,8 +176,8 @@ def main(mode):
                     for k in b:
                         np.testing.assert_array_equal(b[k], p[k])
     replay = train(seeds[0], state, b['o'][0], True)
-    for key, v in replay.items():
-        np.testing.assert_array_equal(v, b[key][0])
+    for key, v in compact({k:a[None] for k,a in replay.items()}).items():
+        np.testing.assert_array_equal(v[0], b[key][0])
     log('all pressure arms replay exactly', digest(*replay.values()))
     effects = collect(b)
     print('pressure panel digest', digest(effects))

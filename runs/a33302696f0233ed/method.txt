@@ -1,8 +1,10 @@
 Reversal edges   a33302696f0233ed   ledger plan #870
 Base db3c9b9f1f2324d6fb50f19ba692aa9c9252c2cb. Run from the repository root.
 Use the protocol SCIENCE interpreter. bash runs/a33302696f0233ed/run.sh audit
-recounts the principal endpoints from primary.npz and replays the first start.
-Replace audit by all to rebuild from initialization. Neither writes the ledger.
+recounts the principal endpoints and replays the first start of each test.
+Use replay to regenerate all primary forecasts, treatments and repeat suffixes
+from archived forks. Use all to rebuild from initialization. All three modes
+leave the ledger untouched.
 
 ARC 16×10, no biases. h_t = ReLU(R h_{t−1}+w x_t), h_0=0, z=O h_10.
 Flatten w, R, O row-major. x iid standard Gaussian. N labels the second-largest
@@ -96,3 +98,39 @@ recall divides correct predictions of both different choices by actual changes,
 precision by predicted changes. Pointwise intervals use the same 20000 paired
 start resamples (PCG64 1725100), conditional on all designs. No multiplicity
 adjustment. All primaries use +64, first suffix. Remaining tests are secondary.
+
+Equal-energy challenge
+The same 128 forks, untouched Torch suffix seed+3000, iid PCG64 1725200/1
+8192 each, paired draws 1725300. For H_OO's top eigenpairs (r_i,v_i), use
+directions v_1/√r_1 ± v_2/√r_2. Orient each component of the sum against g,
+orient the difference along g. These directions have equal ordinary length,
+are H-orthogonal, and both have H length √2. Multiply by a common factor so
+quadratic KL is .02 or the ordinary norm reaches the numerical forecast of
+the original O movement, whichever comes first. Use t/64 times this vector
+on O relative to each of the new N and Z shadow trajectories at steps 1..64.
+Forecast y by the same response recurrence and score gᵀ(x+y), (x+y)ᵀH(x+y)/2.
+The two rows of x are A and B in this table only. For each direction, allow
+the four greedy R coordinates for it or for its partner to adapt (match,
+swap). Common uses one set to minimize the sum of the two objectives. Natural
+uses primary S. Other controls release none, all, grad or gram. NormMatch and
+normSwap rescale actual compensation vectors to the smaller norm at scoring.
+Recovery of wrong answers uses the Z label in both teacher arms. Test whether
+both directions benefit per start. The audit replays N and Z on the first
+start and uses an independent four-entry implementation of match and swap.
+
+Feedback diagnostic
+The primary P and J results informed this last experiment. Same starts, fresh
+Torch suffix seed+8000. PCG64 1725400/1, 8192 rows each. Paired draws 1725500.
+Force s times N−Z on O vs stock Z for s=1 or .125. At each branch's own state
+use a,b defined above and u for the full stock Z state. With G(i,j) meaning
+J_iᵀ(p_j−e_Z), define D=G(a,a), C=G(b,b), P=G(a,b), J=G(b,a). The interaction
+I=C−P−J+D. L trains with C−I, M with P+I and V with J+I. All use local AdamW.
+For F substitute G(u,u)+J_bᵀ(p_b−p_u), a shared reference gradient plus
+distillation to stock Z. F0 uses J_u instead, equivalent in exact arithmetic
+to G(u,b). The imposed O path is unchanged. F and F0 alter both the response to O
+and the feedback from the unforced weights.
+The sum control adds two separately trained compensations at evaluation.
+Here Δα, ΔCE, Δaccuracy, KL and change use stock Z as baseline. The column
+disagreeC compares with the online clamp C. InsteadZ is the fraction of all
+rows where this arm keeps Z when C differs. InsteadC is matching C there.
+The diagnostic and the specificity challenge leave the primary tests intact.

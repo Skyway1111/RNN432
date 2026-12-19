@@ -4,7 +4,7 @@ import torch
 from torch.nn.functional import cross_entropy
 
 import field
-from base import PILOT, data, digest, draw, log, pack, params, prefix, restore, zoo
+from base import PILOT, data, digest, draw, log, pack, path, prefix, restore, store, zoo
 
 
 def derivatives(w):
@@ -39,6 +39,8 @@ def derivatives(w):
 
 
 def timings():
+    if not path('fork', PILOT).exists():
+        store(PILOT)
     b = data('fork', PILOT)
     w = b['fork'][0].astype(float)
     derivatives(w)

@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import torch
 
-from archive import load, SEEDS, fingerprint
+from archive import load, SEEDS
 from base import data, digest, draw, generator, log, PILOT, restore, vector, zoo
 from score import panel
 from specific import design, evaluate, FILE, METRICS, NAMES, STREAM, TEST, trial
@@ -85,16 +85,18 @@ def stats(d, results):
             print('panel', TEST[j], name, 'advantage vs swap',
                   (raw[:,:,2]-raw[:,:,1]).sum()/raw[:,:,0].sum())
 
-def replay(d):
+def replay(d, fork=None):
     a = {k: v[0] for k, v in d.items()}
     seed = int(a['seed'])
-    fresh = trial(seed, a)
+    if fork is None:
+        fork = data('fork', seed)
+    fresh = trial(seed, a, fork)
     np.testing.assert_array_equal(fresh['stock'], a['stock'])
     np.testing.assert_array_equal(fresh['w'], a['stock'][:,None,None,:]+a['disp'])
     assert np.max(d['gap']) < 1e-5
     # Independent implementation for matched and swapped releases.
     for i, k in enumerate('NZ'):
-        init, _ = restore(seed, data('fork', seed))
+        init, _ = restore(seed, fork)
         rng = generator(seed+STREAM)
         states = [[deepcopy(init), deepcopy(init)] for j in range(2)]
         for step in range(1, 65):
@@ -141,9 +143,7 @@ def recount():
     # The archive carries edits and forecast displacements for the panel recount.
     with np.load(ROOT/'primary.npz') as primary:
         first = {k: primary[k][0] for k in ('fork','rg')}
-    from base import save
-    save('fork', int(d['seed'][0]), **first)
-    replay(d)
+    replay(d, first)
     out = []
     for i, seed in enumerate(d['seed']):
         row = {k: a[i] for k,a in d.items()}

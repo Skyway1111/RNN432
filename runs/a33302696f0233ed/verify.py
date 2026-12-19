@@ -168,6 +168,32 @@ def main(dev=False, validate=False):
     log('independent native checks', len(rows), 'starts',
         'max abs vs score.py' if validate else 'archive only', max(err) if validate else '')
     v = {k: np.array([row[k] for row in results]) for k in results[0]}
+    delta = batch['Z'].astype(float)-batch['N']
+    hit = .5+.5*np.sign(delta)*np.sign(batch['d'])
+    r_hit = hit[:, R].mean(1)
+    o_hit = np.take_along_axis(hit, batch['O'], axis=1).mean(1)
+    comp = batch['C'].astype(float)-batch['Z']
+    np.put_along_axis(comp, batch['O'], 0., axis=1)
+    x, y = comp[:, R], batch['y'][:, R]
+    dot = (x*y).sum(1)
+    xx, yy = (x*x).sum(1), (y*y).sum(1)
+    print('native sign R and O, compensation cosine',
+          r_hit.mean(), o_hit.mean(), dot.sum()/np.sqrt(xx.sum()*yy.sum()))
+    print('native KL recovery C S grad rand mag',
+          *(1-v[k+'.kl'].sum()/v['A.kl'].sum() for k in ('C','S','grad','rand','mag')))
+    # Independently index the paired starts without the bootstrap count matrix.
+    idx = np.random.default_rng(1725100).integers(len(x), size=(20000,len(x)))
+    def boot(values):
+        return values[idx].mean(1)
+    for k, dist in (
+        ('A Δα', boot(v['A.alpha']-v['Z.alpha'])),
+        ('A ΔCE_Z', boot(v['A.ceZ']-v['Z.ceZ'])),
+        ('A changes', boot(v['A.chg'])),
+        ('C cosine', boot(dot)/np.sqrt(boot(xx)*boot(yy))),
+        ('S KL recovery', 1-boot(v['S.kl'])/boot(v['A.kl'])),
+        ('S−grad', boot(v['grad.kl']-v['S.kl'])/boot(v['A.kl'])),
+        ('joint recall', boot(v['joint'])/boot(v['A.chg']))):
+        print('native 95%', k, *np.quantile(dist,[.025,.975]))
     for arm in ('A', 'C', 'S', 'P', 'J', 'rand', 'mag', 'grad', 'B', 'mirror', 'e_L'):
         print('native', arm, 'mean Δα,ΔCE_Z,ΔaccN,ΔaccZ,KL,change', *(
             f'{(v[arm+"."+k]-v["Z."+k]).mean():.10f}'

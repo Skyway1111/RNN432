@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 from archive import load, SEEDS
-from arms import interventions, online, RELEASE, SIMPLE, snapshots
+from arms import interventions, online, RELEASE, SIMPLE
 from base import data, OBS, PILOT, R
 from score import CRITERIA, EVAL, PANEL, RIVALS
 from train import weights
@@ -176,6 +176,7 @@ class Report:
             print(k, cols([(g*f > 0).mean(), (g*obs > 0).mean(), sign(f, obs).mean(), count,
                            ratio(sq(obs), sq(d[:, R])), np.sqrt(sq(obs).mean())]))
         self.ci('O fraction of R squared motion', sq(pick(d, self.o)), sq(d[:, R]))
+        self.ci('O mean within-run energy share', sq(pick(d, self.o))/sq(d[:, R]))
         self.ci('Forecast O actual signed reversal', (pick(self.g*d, self.o)>0).mean(1))
         print('O count not forecast to oppose', (pick(self.g*self.d, self.o)<=0).sum())
         print('max B step relative error, clipped count, max equal norm gap',
@@ -248,6 +249,10 @@ class Report:
                     'add_K', 'post_ridge', 'pre_ridge', 'post_ridge4', 'post_ridgeK',
                     'cross_m', 'cross_s', 'cross_n', 'randomSign'):
             self.ci(key+' fraction KL removed', self.kl('A')-self.kl(key), self.kl('A'))
+        for key in ('A', 'rand', 'mag', 'grad', 'gram', 'S', 'C', 'add_pop', 'post_ridge'):
+            self.ci(key+' changed vs Z', self.v(key, 'chg'))
+            if key != 'A':
+                self.ci(key+' KL recovery', self.kl('A')-self.kl(key), self.kl('A'))
         print('Heterogeneity: quartiles (.05,.25,.50,.75,.95), range and count positive')
         for name in ('A', 'C', 'S', 'P', 'J', 'add_pop', 'add_H', 'post_ridge'):
             for j in ('alpha', 'ceZ', 'kl', 'chg'):
@@ -340,7 +345,8 @@ class Report:
                         self.ci('A '+j+' MSE gain f vs '+name,
                                 den-(obs-opts['f'])**2, den)
         print('Conditional pair predictions among switches vs Z. diff, call, detection recall/precision,')
-        print('both answers recall/precision, all rows both correct, only edited hit, only Z hit.')
+        print('both answers recall/precision, all rows both correct, edited hit, Z hit.')
+        print('nan when no changed pair was predicted, notably diagonal C and joint recovery.')
         for key in ('A','N','C','S'):
             for name in ('f','h','i','k','r','fork','n'):
                 name_ = f'pair_{key}_{name}'

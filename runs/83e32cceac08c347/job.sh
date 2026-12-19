@@ -11,9 +11,10 @@ shift 3
 log="$d/.cache/$tag.log"
 test ! -f "$log"
 call=(/usr/bin/time -a -o "$d/.cache/$dev.cost" -f "$tag %U %S %e %M %x" "$SCIENCE" -u "$d/$script.py" "$@")
+status=0
 if [[ $dev == cpu ]]; then
     export CUDA_VISIBLE_DEVICES=''
-    "${call[@]}" 2>&1 | tee "$log"
+    "${call[@]}" >"$log" 2>&1 || status=$?
 else
     [[ $dev == gpu ]]
     unset CUDA_VISIBLE_DEVICES
@@ -21,8 +22,8 @@ else
     available=$(((3890000 - spent)/1000))
     (( available > 0 ))
     start=$(date +%s%N)
-    status=0
-    flock -n "$RNN432_DB.gpu" timeout --kill-after=3 "$available" "${call[@]}" 2>&1 | tee "$log" || status=$?
+    flock -n "$RNN432_DB.gpu" timeout --kill-after=3 "$available" "${call[@]}" >"$log" 2>&1 || status=$?
     printf '%s %d %d\n' "$tag" "$((( $(date +%s%N)-start )/1000000+1))" "$status" | tee -a "$d/.cache/gpu.ms"
-    exit "$status"
 fi
+cat "$log"
+exit "$status"

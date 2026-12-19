@@ -34,8 +34,9 @@ def history(cut,mid,late,e):
                 u = jstat(e[key][:,ids,k,:5])
                 c = jstat(q)[:,:4].mean(0)
                 print(a,t,*np.round(np.r_[c,u.mean(),retention.mean(),hit.mean()],5))
-                if a in 'EWR' and t in (1024,1088,2048,8192,16384,32768,65536):
-                    line('  Q,retain',u,retention)
+                if a in 'EWR':
+                    line('  Q first 128',u)
+                    line('  retain all',retention)
     print('Untreated and paired native accuracy all ages. N absolute, others minus N')
     for v,ages,arms in ((cut,FIRST,'NEWP'),(mid,EARLY,FULL),(late,LATE,FULL)):
         for k,t in enumerate(ages):
@@ -61,6 +62,11 @@ def destination(late,repeat,q,e):
         line(a,*y[:,idx,:4].mean(1).T,r[:,0],r[:,3],r[:,4])
         print('  Nmodels, min/median/max accuracy, ties per sequence, active gates',
               y[:,idx,0].size,np.quantile(y[:,idx,0],[0,.5,1]).round(6),y[:,idx,4:].mean((0,1)).round(7))
+    print('Accuracy difference, old target with recent maximum, both old, six-correct')
+    for a,b in [('E','P'),('E','N'),('W','N'),('R','N')]:
+        z = y[:,ix(a),:3].mean(1)-y[:,ix(b),:3].mean(1)
+        six = q['leaders'][:,:,0].mean(-1)
+        line(a+' minus '+b,*z.T,six[:,ix(a)].mean(1)-six[:,ix(b)].mean(1))
     print('Directed effects A. J(S), J(M), J(O), J(Q), J(clip), J(Q on clean errors), J(wrong), signed loss six')
     lead = q['leaders']@BASIS.T/28
     for a in FULL[1:]:
@@ -133,6 +139,9 @@ def forecasts_report(late,q,e,pred,risk):
         x = j(pred['winner'][:,:,2],a)
         line(a,x,v,x-v,((x-v)**2,v*v),.5+.5*np.sign(x*v),.5+.5*np.sign(v))
         print(' slope',calibration(x,v))
+        teacher = j(pred['teacher'][:,:,2],a)
+        line(' sign gain vs positive, MSE gain vs teacher normalized to zero',
+             .5*(np.sign(x*v)-np.sign(v)),((v-teacher)**2-(v-x)**2,v*v))
     print('After the same early lesson, predict J(Q) on stream B from stream A at 8192. Mean, MSE ratio vs zero, sign, A/B sign agreement')
     bq = e['ct_spectra'][:,len(KEYS):,2]
     for a in REPEAT[1:]:

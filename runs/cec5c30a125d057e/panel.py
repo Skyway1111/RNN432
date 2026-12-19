@@ -8,7 +8,7 @@ from scipy.special import ndtr,logsumexp
 
 from az.impulse import pulse
 from model import HERE,RNG,parts
-from trial import AGES,collect,digest
+from trial import AGES,digest
 
 KEYS=('hit ce H C L lastH lastL pickMax pickThird confidence role Q absQ Tmse '
       'bias lastQ missed false hit1 hit2 hit3 hit4 hit5 hit6 hit7 hit8 hit9 hit10 '

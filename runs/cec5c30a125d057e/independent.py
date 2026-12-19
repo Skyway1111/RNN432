@@ -1,13 +1,12 @@
 """Independent recurrence and grading. No shared panel functions."""
 from concurrent.futures import ThreadPoolExecutor
-from time import process_time
 import sys
 import numpy as np
 import torch
 from torch.nn import functional as F
 
 from model import HERE, RNG
-from trial import digest,collect,AGES,MAIN,SWAPS
+from trial import digest,AGES,MAIN
 
 EXTRA=('N:0','U:0','H:0','P:0','N:1024','U:1024','H:1024','P:1024',
        *[a+':2048' for a in MAIN], 'NR:2048','UR:2048','Ncontext:2048',
@@ -130,7 +129,6 @@ def extra(check=False):
 def report():
     from report import Resample
     stock=read('stock')
-    data=read('raw8192')
     extra=read('extra')
     z=extra['paired']
     print('\nRepeat measurement on 32768 new rows per start [2457000+i,8192].',digest(extra))

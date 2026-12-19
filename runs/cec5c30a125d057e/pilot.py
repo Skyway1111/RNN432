@@ -2,9 +2,10 @@ from concurrent.futures import ThreadPoolExecutor
 from time import process_time
 import sys
 import numpy as np
-from model import (initial, prefix, choose, advance, batches, ARMS, RNG, AGE, actions,
+from model import (prefix, choose, advance, batches, RNG, AGE, actions,
                    evaluate_simple, HERE)
 
+ARMS='NUHRLGAI'
 SWAPS='mom v m row a out else col block inputs R norm gain scale tilt'.split()
 
 

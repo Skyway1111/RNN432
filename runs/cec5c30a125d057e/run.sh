@@ -9,35 +9,35 @@ export PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME="$PWD/$dir/.cache"
 export TMPDIR="$XDG_CACHE_HOME" TORCH_HOME="$XDG_CACHE_HOME/torch"
 mkdir -p "$TMPDIR"
 bash "$dir/build.sh"
-call() { "$SCIENCE" -u "$dir/$1.py" "${@:2}"; }
-report() {
+run_study() { "$SCIENCE" -u "$dir/$1.py" "${@:2}"; }
+show_report() {
     cat "$dir/record.txt"
-    call report
-    call pressure report
-    call window report
-    call independent report
+    run_study report
+    run_study pressure report
+    run_study window report
+    run_study independent report
     cat "$dir/checks.txt"
 }
 case "${1:-report}" in
-    report) report ;;
+    report) show_report ;;
     audit)
-        call verify check
-        call verify 0
-        call memory check
-        call panel check
-        call independent validate
-        call independent check
-        report ;;
+        run_study verify check
+        run_study verify 0
+        run_study memory check
+        run_study panel check
+        run_study independent validate
+        run_study independent check
+        show_report ;;
     reproduce)
-        call verify
+        run_study verify
         export RNN432_REPLAY=1
-        for ((i=0;i<160;i+=8)); do call trial "$i" "$((i+8))"; done
-        call pack check $(seq 0 8 160)
-        call memory check
-        call panel check
-        call stock "$(cat "$dir/stock-count.txt")" check
-        call window "$(cat "$dir/window-count.txt")" check
-        call independent check
-        report ;;
+        for ((i=0;i<160;i+=8)); do run_study trial "$i" "$((i+8))"; done
+        run_study pack check $(seq 0 8 160)
+        run_study memory check
+        run_study panel check
+        run_study stock "$(cat "$dir/stock-count.txt")" check
+        run_study window "$(cat "$dir/window-count.txt")" check
+        run_study independent check
+        show_report ;;
     *) echo 'Use report, audit or reproduce' >&2; exit 2 ;;
 esac

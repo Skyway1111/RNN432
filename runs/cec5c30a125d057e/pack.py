@@ -1,5 +1,4 @@
 """Preserve acquisition order and exact snapshots independent of job partition."""
-from pathlib import Path
 import sys
 import numpy as np
 from trial import AGES, HERE, digest

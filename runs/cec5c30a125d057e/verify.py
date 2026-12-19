@@ -8,7 +8,7 @@ import torch.nn.functional as F
 from model import AGE, ARMS, HERE, P, RNG, advance, batches, prefix, rows
 
 
-def untied(s,j,x,age):
+def untied(s,j,x,age,masks=None):
     w,m,v=torch.tensor(s,dtype=torch.float64)
     w.requires_grad_()
     a,r,o=w.split([16,256,160])
@@ -17,9 +17,13 @@ def untied(s,j,x,age):
     x=torch.tensor(x.T,dtype=w.dtype)
     y=x.argsort(dim=1,stable=True)[:,-2]
     h=torch.zeros((len(x),16),dtype=w.dtype)
-    for u in x[:,:9].T:
-        h=(h@r.T+u[:,None]*a).relu()
-    last=(h@r.T+x[:,9,None]*a).relu()
+    def gate(z,t,col=slice(None)):
+        if masks is None:
+            return z.relu()
+        return z.relu().detach()+(z-z.detach())*torch.tensor(masks[t,:,col])
+    for t,u in enumerate(x[:,:9].T):
+        h=gate(h@r.T+u[:,None]*a,t)
+    last=gate(h@r.T+x[:,9,None]*a,9)
     logits=last@o.T
     loss=F.cross_entropy(logits,y)
     z,g=x[:,:9].sort(dim=1,stable=True)
@@ -30,7 +34,7 @@ def untied(s,j,x,age):
     # Soft replacement conditional on prefix and last above S. Differentiate
     # only one new row in the last use, all other leaves are constants.
     term=r[j].detach().clone().requires_grad_()
-    unit=(h.detach()@term+x[:,9]*a[j].detach()).relu()
+    unit=gate(h.detach()@term+x[:,9]*a[j].detach(),9,j)
     scores=logits.detach()+(unit-last[:,j].detach())[:,None]*o[:,j].detach()
     q=F.one_hot(y,10).double()
     q[upper]=0
@@ -171,6 +175,42 @@ def start_checks():
             print('independent actual step trace replay',age,i,arms,'all 1024 updates')
 
 
+def outlier():
+    # FP32 recurrence with each FMA rounded to float32. Compare the derivative masks at fixed W.
+    from model import parts
+    age,i=4096,22
+    with np.load(HERE/'raw4096.npz') as z:
+        s,j=z['before'][i,0],z['j'][i]
+    x=batches(RNG([2446000+i,age]),1)
+    a,r,_=parts(s[0])
+    fp=np.zeros((1024,16),np.float32)
+    dp=fp.astype(float)
+    mask=[]
+    count=0
+    for step,u in enumerate(x[0]):
+        raw=u[:,None]*a
+        for k in range(16):
+            raw=(raw+fp[:,k,None].astype(float)*r[:,k]).astype(np.float32)
+        ideal=dp@r.astype(float).T+np.outer(u.astype(float),a)
+        different=np.argwhere((raw>0)!=(ideal>0))
+        for case,site in different:
+            print('gate check',age,i,'step,row,unit zero based',step,case,site,
+                  'FMA',raw[case,site],'FP64',ideal[case,site])
+            count+=1
+        mask.append(raw>0)
+        fp=raw.clip(0)
+        dp=ideal.clip(0)
+    other=untied(s,j,x[0],age,np.stack(mask))
+    corrected=[]
+    for a in 'NUPK':
+        g=np.empty(P,dtype='f')
+        state=s.copy()
+        advance(state,age,x,a,j,gradient=g)
+        corrected.append(abs(np.vstack([g,state])-other[a]).max(1))
+    print('changed gates',count,'derivative-only replay max errors g,w,m,v',np.max(corrected,0))
+    assert np.max(corrected,0)[0]<1e-5
+
+
 if __name__=='__main__':
     torch.set_num_threads(1)
     if len(sys.argv)==1:
@@ -178,5 +218,8 @@ if __name__=='__main__':
         quadrature()
     elif sys.argv[1]=='check':
         start_checks()
+        outlier()
+    elif sys.argv[1]=='outlier':
+        outlier()
     else:
         recompute(int(sys.argv[1]))

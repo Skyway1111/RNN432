@@ -35,7 +35,9 @@ def show(name,v,lo=None,hi=None):
         passed.append((name,ok))
         prefix = 'PASS' if ok else 'MISS'
         goal = (f' > {lo}' if lo is not None else '')+(f' < {hi}' if hi is not None else '')
-    print(f'{prefix} {name:<52} {p: .7f} [{a: .7f},{b: .7f}]{goal}')
+    missing = (~np.isfinite(v[1:])).sum()
+    bounds = f'undefined in {missing} resamples' if missing else f'{a: .7f},{b: .7f}'
+    print(f'{prefix} {name:<52} {p: .7f} [{bounds}]{goal}')
 
 
 def fmt(*values):
@@ -173,8 +175,8 @@ def causal(z,primary=True):
     for k,v in z.items():
         if k.startswith(('row/','edge/')):
             q = v.sum(0)
-            print(k,*q[[0,1,2,5,6]].astype(int),fmt(2*q[2]/(q[0]+q[1]),q[4]/q[3],q[6]/q[5],q[8]/q[7],
-                  q[16]/q[15] if len(q)>15 else np.nan))
+            error = fmt(q[16]/q[15]) if len(q)>15 else '-'
+            print(k,*q[[0,1,2,5,6]].astype(int),fmt(2*q[2]/(q[0]+q[1]),q[4]/q[3],q[6]/q[5],q[8]/q[7]),error)
     j = z['j']
     true = z['rank'].argmax(1)
     print('best threshold vs selected, best changes, most new wrong incl wrong-to-wrong',*(np.sum(j==u) for u in

@@ -121,12 +121,15 @@ class Chain:
             self.mates(grid=(32,self.n,1),block=(256,1,1),
                        args=[self.x,self.coin,self.mode,self.k,self.raw,self.mask])
 
-    def gradients(self):
+    def halves(self):
         tmp = th.empty(self.n,self.s,32,27,16,device='cuda')
         self.backward(grid=(32,self.n*self.s,1),block=(256,1,1),
                       args=[self.x,self.w,self.leg,tmp,self.a,self.s,self.k])
         p = tmp.sum(2)
-        g = th.cat((p[:,:,0],p[:,:,1:17].transpose(2,3).flatten(2),p[:,:,17:].flatten(2)),2)
+        return th.cat((p[:,:,0],p[:,:,1:17].transpose(2,3).flatten(2),p[:,:,17:].flatten(2)),2)
+
+    def gradients(self):
+        g = self.halves()
         first = g.index_select(1,self.src[0])
         m = (first+g.index_select(1,self.src[1]))*.5
         v = (first+g.index_select(1,self.src[2]))*.5 if self.fork else m

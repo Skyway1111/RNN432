@@ -151,3 +151,27 @@ condition on neither label (each has ceiling .5). Useful requires >.1
 strictly correct mass for EACH. The support-only template chooses the
 minimum everywhere if bilateral, and for sole p=+1 (class 0) or p=−1
 (class 1) chooses its side only if p y>max(0,p x), tying otherwise.
+
+Which pair moved?
+
+For each seed the contrast (Y00+Y11−Y01−Y10)/2 cancels every response
+additive in the two assignment identities. A zero can mean no changes
+or offsetting changes. Separately compare 00 against 01 and 11 against
+10. If two recipients have a_i d_i<0 for both i, each has both winners
+exactly when the two input signs differ. Their Y values disagree iff
+exactly one of the two sign pairs differs across models. Copy that
+single unit's a_i and d_i and both Y values exchange regardless of the
+recurrent matrix. Copying any R alone cannot change either Y under
+these assumptions. Nothing in this proof bounds error or tie mass.
+
+Use only the two frozen 4096 forecasts to predict the differing cell.
+Act on each pair where forecast Y differs. Call the predicted bilateral
+donor D and the other S even when wrong. If the forecast input signs
+differ at one cell, choose it. Otherwise maximize (Δa_i)²+(Δd_i)²/2,
+using the first on ties. At the trained endpoint exchange that unit's
+input and contrast keeping each output column mean fixed. Apply the
+same three entries of the weight change on the other unit or in reverse,
+and apply the same Euclidean norm along the donor's change in R. Check
+the effect on the exact Gaussian decisions, each measured in its own
+recipient. This intervention uses paired trained weights to determine
+edit size. It is not an initialization-only proposal for their values.

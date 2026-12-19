@@ -9,6 +9,9 @@ from geometry import check
 import controls
 import effects
 import projection
+import transplant
+import symmetry
+import policy
 
 
 def checks():
@@ -21,6 +24,7 @@ def checks():
     torch_update()
     controls.audit()
     verify_screen()
+    symmetry.audit()
     for g in STAGE:
         snap=load('train'+g)['snaps']
         cand=snap.reshape(-1,10)
@@ -32,6 +36,8 @@ def verify(parts):
     for name in parts:
         print('====',name,'====',flush=True)
         if name=='check': checks()
+        elif name=='transplant': transplant.all_groups()
+        elif name=='policy': policy.policy()
         elif name=='project': projection.project()
         elif name=='effects': effects.summarize()
         elif name=='replay':
@@ -43,5 +49,5 @@ def verify(parts):
 
 if __name__=='__main__':
     verify(sys.argv[1:] or ['check','replay',*['train'+g for g in STAGE],
-                           'project','effects',*['rep'+g for g in STAGE],
+                           'project','effects','transplant','policy',*['rep'+g for g in STAGE],
                            *['stock'+g for g in STAGE]])

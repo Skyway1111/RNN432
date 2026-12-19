@@ -1,4 +1,4 @@
-"""Selection, clinical controls on measurement, sign races, duration and decisions."""
+"""Selection, matched controls, sign races, duration and decisions."""
 import sys
 import numpy as np
 from sim import load, digest, supports, CONTRAST, WARM, LATE

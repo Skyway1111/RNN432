@@ -31,21 +31,22 @@ def design(seed,packs,horizon,block):
 
 
 class Forecast:
-    def __init__(self,n,seed,packs=2,block=8):
+    def __init__(self,n,seed,packs=2,block=8,methods=METHODS,steps=STEPS):
+        self.methods,self.steps=methods,steps
         self.mates,self.rows,self.batch = kernels()
         self.n,self.packs,self.block = n,packs,block
-        self.a = len(METHODS)
+        self.a = len(self.methods)
         self.draws = ['D','A','B','C','P','Q']
         self.k = len(self.draws)
         self.mode = asint([MODES.index(m) for m in self.draws])
         self.w = th.zeros(n,self.a,432,device='cuda')
         self.m,self.v = th.zeros_like(self.w),th.zeros_like(self.w)
         self.mask = asint(masks(DEV+781,n))
-        self.design = th.tensor(design(seed,packs,STEPS[-1],block),device='cuda')
+        self.design = th.tensor(design(seed,packs,self.steps[-1],block),device='cuda')
         self.x = th.empty(n*packs,self.k,512,10,device='cuda')
         self.t = th.zeros(1,dtype=th.long,device='cuda')
         legs,which = [],[]
-        for i,m in enumerate(METHODS):
+        for i,m in enumerate(self.methods):
             q = m[-1]
             legs.extend([(0,i),(self.draws.index(q) if q in self.draws else 0,i)])
             which.append(0 if m.startswith('s') else 1 if m.startswith('l') or m=='N' else 2)
@@ -53,11 +54,11 @@ class Forecast:
         self.which = asint(which)[None,:,None]
         self.factors = th.ones_like(self.w)
         self.mixed = th.zeros_like(self.w,dtype=th.bool)
-        for j,m in enumerate(METHODS):
+        for j,m in enumerate(self.methods):
             if m.startswith('o'): self.mixed[:,j,:272]=True
             if m.startswith('h'): self.mixed[:,j,272:]=True
-        self.row_scale = th.tensor([m.startswith('r') for m in METHODS],device='cuda')[None,:,None]
-        r = rates()[:STEPS[-1]].reshape(-1,block)
+        self.row_scale = th.tensor([m.startswith('r') for m in self.methods],device='cuda')[None,:,None]
+        r = rates()[:self.steps[-1]].reshape(-1,block)
         t = np.arange(1,len(r)+1)*block
         q = np.column_stack((r.astype(float).sum(1),1/(1-.9**t),1/np.sqrt(1-.999**t)))
         self.schedule = th.tensor(q,dtype=th.float32,device='cuda')
@@ -76,7 +77,7 @@ class Forecast:
         self.v.zero_()
         self.t.zero_()
         # If hidden states were fixed, a slot paired with probability p has this variance ratio.
-        for i,m in enumerate(METHODS):
+        for i,m in enumerate(self.methods):
             if m in ('N','lC'):
                 self.factors[:,i].fill_(1. if m=='N' else 8/9)
             if m in ('lP','lQ'):
@@ -119,11 +120,11 @@ class Forecast:
         self.reset(w,mask)
         history=[]
         start=0
-        for stop in STEPS:
+        for stop in self.steps:
             for _ in range((stop-start)//self.block): self.graph.replay()
             history.append(self.w.clone())
             start=stop
-        assert self.t.item()*self.block==STEPS[-1]
+        assert self.t.item()*self.block==self.steps[-1]
         return th.stack(history,2).cpu().numpy()
 
 

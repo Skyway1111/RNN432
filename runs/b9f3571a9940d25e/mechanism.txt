@@ -72,3 +72,30 @@ batches from the same starting state. Its agreement helps separate teacher
 effects from the instability of two stochastic trajectories. Agreement
 can also come from ties, default classes or failing to move, so report
 strict decisions, class frequencies, initial agreement and displacement.
+
+At paired trained states (exploratory)
+
+For any two corresponding quantities let bar mean their average and Δ
+their half-difference, ordered Y network then Z network. J refers to
+parameter derivatives at the actual two trained states. The paired
+descent contrast G and the model contribution M decompose exactly as
+
+   G = E[bar Jᵀ T] + E[ΔJᵀ D] + M
+   M = −E[ΔJᵀ bar P] − E[bar Jᵀ Δp].
+
+Here D,T are for the tested pair (hard or even) and P=p−u. The first term
+is direct teaching, the second is the change in responsiveness to their
+shared cue. M includes both the change in derivatives on the shared
+probability residual and the direct effect of the probabilities diverging.
+The term called gate in the output is the former, which includes all
+changes to the Jacobian, even ones that leave gate masks unchanged.
+At initialization only direct teaching contributes to G. The second
+source in M dotted with ΔW would equal minus symmetric KL/4 if
+bar J ΔW = Δz exactly, since
+
+   Δz · Δp = (KL(p_Y || p_Z) + KL(p_Z || p_Y))/4.
+
+The discrepancy tests this secant approximation after weighting by Δp.
+The population directions do not incorporate Adam moments or decay.
+They are measurements at ordinary paired states. Only the training
+interventions actually modify which gradients the networks receive.

@@ -115,9 +115,7 @@ def state(d, n, seed):
     return net, th.optim.AdamW(net.parameters(), lr=RATES[d], weight_decay=.001)
 
 
-def update(pair, lr, x, k, target):
-    net, opt = pair
-    opt.zero_grad(set_to_none=True)
+def backward(net, x, k, target):
     z = net[1](net[0](x[..., None])[1][0])
     if k[0] in 'AX':
         (-target*z).sum().div_(len(x)).backward()
@@ -125,30 +123,62 @@ def update(pair, lr, x, k, target):
         z.backward((z.detach().softmax(1)-1/x.size(1)-target)/len(x))
     else:
         th.nn.functional.cross_entropy(z, target).backward()
+
+
+def update(pair, lr, x, k, target):
+    net, opt = pair
+    opt.zero_grad(set_to_none=True)
+    backward(net, x, k, target)
     opt.param_groups[0]['lr'] = lr
     opt.step()
 
 
-def diagnostic(pair):
-    """Gradient, debiased EMA, raw RMS and preconditioned direction norms by matrix."""
-    net, opt = pair
-    norms = []
-    for p in net.parameters():
-        o = opt.state[p]
-        t = o['step'].item()
-        m = o['exp_avg']/(1-.9**t)
-        v = (o['exp_avg_sq']/(1-.999**t)).sqrt()
-        norms.append([a.norm().item() for a in (p.grad, m, v, m/(v+1e-8))])
-    return norms
+class Group:
+    """AdamW is elementwise. Share one optimizer clock across independent equal-rate trajectories."""
+
+    def __init__(self, labels, d, n, seed):
+        self.nets = {k:initialize(seed,(d,n)) for k in labels}
+        params = [p for net in self.nets.values() for p in net.parameters()]
+        self.sizes = [p.numel() for p in params]
+        self.w = th.nn.Parameter(th.nn.utils.parameters_to_vector(params).detach())
+        th.nn.utils.vector_to_parameters(self.w, params)
+        self.w.grad = th.zeros_like(self.w)
+        for p,g in zip(params,self.w.grad.split(self.sizes)):
+            p.grad = g.view_as(p)
+        self.opt = th.optim.AdamW([self.w],lr=RATES[d],weight_decay=.001)
+
+    def step(self, lr, x, fresh, q):
+        self.w.grad.zero_()
+        for k,net in self.nets.items():
+            backward(net, fresh if k.endswith('R') else x, k, q[k])
+        self.opt.param_groups[0]['lr'] = lr
+        self.opt.step()
+
+    def snapshot(self,t):
+        o = self.opt.state[self.w]
+        assert o['step'].item()==t
+        buffers = iter(zip(self.w.grad.split(self.sizes),o['exp_avg'].split(self.sizes),
+                           o['exp_avg_sq'].split(self.sizes)))
+        for k,net in self.nets.items():
+            norms = []
+            for p in net.parameters():
+                g,a,b = next(buffers)
+                assert p.grad.data_ptr()==g.data_ptr()
+                m = a.view_as(p)/(1-.9**t)
+                v = (b.view_as(p)/(1-.999**t)).sqrt()
+                norms.append([z.norm().item() for z in (p.grad,m,v,m/(v+1e-8))])
+            yield k,(flat(net),norms)
 
 
 def train(d, n, seed, stop=STEPS[-1]):
     rng, rep, coins, sham = [generator(seed+1_000_000*i) for i in range(1, 5)]
     eye = th.eye(n)
-    main = arms(n, 1)
-    states = {arm: state(d, n, seed) for arm in main}
-    initial = flat(states['HY'][0])
-    assert all(np.array_equal(flat(s[0]), initial) for s in states.values())
+    main = arms(n,2048)
+    aux = [k for k in arms(n,1) if k not in main]
+    groups = [Group(keys,d,n,seed) for keys in
+              (main,[k for k in aux if k[0].isupper()],[k for k in aux if k[0].islower()])]
+    initial = flat(groups[0].nets['HY'])
+    assert all(np.array_equal(flat(net),initial) for group in groups for net in group.nets.values())
     snaps = {('I', 0): initial}
     diagnostics = [np.zeros((3, 4))]
     counts = np.zeros((2, 5), np.int64)
@@ -162,22 +192,22 @@ def train(d, n, seed, stop=STEPS[-1]):
             if n == 10:
                 q['ER'] = (eye[z]+eye[zr])*.5
         else:
-            if t == 1024:
-                main = arms(n, t+1)
             y, z, yr, zr, _ = base(x, counts[0])
             q = dict(HY=y, HZ=z)
             if n == 10:
                 q.update(EY=(eye[y]+eye[yr])*.5, EZ=(eye[z]+eye[zr])*.5)
-        lr, other = rate(d, t), rate(20-d, t)
-        for arm in main:
-            update(states[arm], other if arm[0].islower() else lr,
-                   fresh if arm.endswith('R') else x, arm, q[arm])
+        lr = rate(d, t)
+        groups[0].step(lr,x,None,q)
+        if t < 1024:
+            groups[1].step(lr,x,fresh,q)
+            groups[2].step(rate(20-d,t),x,None,q)
         if t+1 in STEPS:
-            for arm in main:
-                net, opt = states[arm]
-                assert all(v['step'].item() == t+1 for v in opt.state.values())
-                snaps[arm, t+1] = flat(net)
-                diagnostics.append(diagnostic(states[arm]))
+            active = groups if t<1024 else groups[:1]
+            records = dict(item for group in active for item in group.snapshot(t+1))
+            for arm in arms(n,t+1):
+                w,norms = records[arm]
+                snaps[arm,t+1] = w
+                diagnostics.append(norms)
     assert list(snaps) == [k for k in keys(n) if k[1] <= stop]
     w = np.stack(list(snaps.values())).astype('f')
     g = np.array(diagnostics, dtype='f')

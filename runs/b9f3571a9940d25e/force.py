@@ -53,13 +53,16 @@ def orbit(n, seed, count):
     return np.concatenate(xs), np.concatenate(qs, axis=1)
 
 
-def gradient(weights, x, q):
+def forward(weights, x):
     wi, wh, wo = weights
     h = [np.zeros((len(x),len(wi)))]
     for v in x.T:
         h.append(np.maximum(h[-1] @ wh.T + v[:,None]*wi, 0))
-    p = softmax(h[-1] @ wo.T, axis=1)
-    target = np.concatenate([q,(p-1/p.shape[1])[None]])
+    return h, h[-1] @ wo.T
+
+
+def back(weights, x, h, target):
+    _, wh, wo = weights
     go = target.transpose(0,2,1) @ h[-1]
     g = target @ wo
     gi, gr = 0., 0.
@@ -70,7 +73,13 @@ def gradient(weights, x, q):
         if j:
             gr = gr + gt @ h[j]
             g = g @ wh
-    return np.concatenate([gi,gr.reshape(len(q)+1,-1),go.reshape(len(q)+1,-1)],1)
+    return np.concatenate([gi,gr.reshape(len(target),-1),go.reshape(len(target),-1)],1)
+
+
+def gradient(weights, x, q):
+    h, z = forward(weights,x)
+    p = softmax(z,axis=1)
+    return back(weights,x,h,np.concatenate([q,(p-1/p.shape[1])[None]]))
 
 
 def integrate(w, panel):

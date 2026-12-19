@@ -7,7 +7,7 @@ import torch as th
 
 from az import zoo
 from az.field import pack, terms
-from core import CELLS, BATCH, base, generator, rate, setup, state, targets, update
+from core import CELLS, BATCH, Group, base, generator, rate, setup, state, targets, update
 
 
 def labels(x):
@@ -84,6 +84,7 @@ def stock(d, n):
                                           zoo.flat(zoo.initialize(seed, (d,n))))
     g = generator(1478)
     k = state(d, n, 0)
+    grouped = Group(['HY','HZ'],d,n,0)
     ref = zoo.training(zoo.initialize(0, (d,n)))
     eye = th.eye(n)
     for t in range(128):
@@ -98,12 +99,18 @@ def stock(d, n):
         check = dict(HY=th.tensor(a),HZ=th.tensor(b),EY=(eye[a]+eye[ar])/2,
                      EZ=(eye[b]+eye[br])/2)[arm]
         update(k, rate(d,t), x, arm, target)
+        grouped.step(rate(d,t),x,None,dict(HY=target,HZ=z))
         zoo.update(ref,x,check)
         np.testing.assert_array_equal(zoo.flat(k[0]), zoo.flat(ref[0]))
+        np.testing.assert_array_equal(zoo.flat(grouped.nets['HY']), zoo.flat(ref[0]))
         for p, q in zip(k[0].parameters(), ref[0].parameters()):
             for name, v in k[1].state[p].items():
                 assert th.equal(v, ref[1].state[q][name])
-    print('stock archive initialization where available and mixed 128-step schedule, weights and moments exact',
+        for name in ('exp_avg','exp_avg_sq'):
+            actual = grouped.opt.state[grouped.w][name].view(2,-1)[0]
+            expected = th.cat([ref[1].state[q][name].flatten() for q in ref[0].parameters()])
+            assert th.equal(actual,expected)
+    print('stock archive initialization where available and mixed 128-step schedule, grouped and separate weights and moments exact',
           d,n,128*BATCH)
 
 
@@ -129,8 +136,42 @@ def signed(d,n):
     print('signed-source gradient vs independent log losses', d,n, largest)
 
 
+def dry_run():
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+    import audit
+    from core import CACHE, keys
+    from force import integrate, orbit
+    from forecast_report import evaluate
+    from az.field import unpack
+    from evaluate import main
+    from report import load, tests, tables
+
+    with TemporaryDirectory(dir=CACHE) as tmp:
+        root = Path(tmp)
+        for d,n in CELLS:
+            rows = np.stack([zoo.flat(zoo.initialize(j,(d,n))) for j in range(5)])
+            w = np.stack([[rows[(i+j)%5] for i in range(len(keys(n)))] for j in range(3)])
+            np.savez(root/f'weights{d}_{n}.npz', w=w, g=np.zeros((*w.shape[:2],3,4)))
+            a,b = [orbit(n,j,720) for j in (1,2)]
+            g = np.stack([[integrate(unpack(p,d,n),q) for q in (a,b)] for p in w[:,0]])
+            np.savez(root/f'force{d}_{n}.npz',g=g,w0=w[:,0],count=720)
+        dest = root/'dry.npz'
+        main(root,dest)
+        audit.FIRST = 0
+        audit.retain(dest,root/'sub.npz')
+        audit.recount(root,root/'sub.npz')
+        evaluate(root)
+        data = load(dest)
+        tests(data)
+        tables(data)
+
+
 if __name__ == '__main__':
     setup()
+    if 'dry' in sys.argv:
+        dry_run()
+        sys.exit(0)
     print('versions',sys.version.split()[0],th.__version__, np.__version__, scipy.__version__)
     for n in (3,10):
         source_check(n)

@@ -203,3 +203,21 @@ separation under random column signs. The origin is otherwise interior
 to their convex hull, hence there is a positive null vector. For m=16
 and d=9 this chance of positive nullity is 9949/32768. Initialization
 uses finite precision, and trained columns need not obey that law.
+
+Threshold formula
+
+Complete the missing preactivation s on the local cube by the same
+seven-corner rule, then keep just a + bu + cv + dw in its Walsh expansion.
+The two-switch difference in u,v for b,c positive is the length of the
+overlap of [x-b,x+b] and [-c,c] at x=a+dw. It is constant up to |b-c|
+then decreases one for one to zero at b+c. Differencing in w gives
+
+  Delta ReLU = -sign(abcd) times length of overlap between
+  [ ||a|-|d||, |a|+|d| ] and [ ||b|-|c||, |b|+|c| ].
+
+Changing the sign of any one argument flips the difference. Sum over
+receivers through O to forecast the missing correction. At 10 the true
+s has zero third difference, so the discarded terms are just the
+two-site prefix interactions. At 9 the completed s is also a forecast.
+This test uses the other seven states and weights alone. New panel
+1931002 also repeats the gate forecasts via direct Torch recurrence.

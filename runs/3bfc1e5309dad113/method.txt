@@ -18,9 +18,9 @@ j=q(E_H−E_L)v 1[r+w v>0]. For w>0, t=−r/w and c=max(M,t),
 For w<0 complement the gate, so negate g and subtract j from
 (L φ(M)+H φ(S))/(H+L). A zero w uses the constant active bit.
 Let k=u times g entrywise. N minus T descent F=∇D is the prefix mean of
-  O: (e_a−e_b) (r times g + w times j)^T
-  L: R receives k h_9^T, w receives u times j
-  B: backpropagate R^T k through h_9 ... h_1, accumulating into w,R.
+  O   (e_a−e_b) (r times g + w times j)^T
+  L   R receives k h_9^T, w receives u times j
+  B   backpropagate R^T k through h_9 ... h_1, accumulating into w,R.
 B and L are earlier and final uses of the tied weights. Their sum with O
 is exact before any optimizer scaling. T is the same projection as 6b57daa.
 
@@ -30,7 +30,7 @@ with probability 1/9 each, and conditional on a,b elsewhere the mean
 readout contrast is zero. Thus F_R has rank at most one, with factors
   sign(w_i) (O_{9i} − mean_{k<9} O_{ki})
   E[q c ([w_j M]_+ − [w_j S]_+)]/9
-using one-based positions; c=.5/H if M<0, .5/L if S>0, else 1.
+using one-based positions. Here c=.5/H if M<0, .5/L if S>0, else 1.
 This is a special case and a control. ARC initializes every matrix.
 
 Frozen response
@@ -40,10 +40,10 @@ Forecast the difference δ_t in parameters caused by constant source f
 from δ_0=m_0=0 along the actual rate η_t and decay .001,
   m_{t+1}=.9 m_t+.1(f−G δ_t)
   δ_{t+1}=(1−.001 η_t)δ_t+η_t P m_{t+1}.
-The first moment is in descent units. Its bias correction rounds to one.
+The first moment uses descent units. Its bias correction rounds to one.
 This drops moving gates, derivatives of J, minibatch noise, changes in the
-second moment and dependencies of f on the moving state. It is a response
-model, not the exact Adam derivative. Diagonalize P^.5 G P^.5=Q Λ Q^T.
+second moment and dependencies of f on the moving state. These approximations
+distinguish this response model from an exact derivative of Adam. Diagonalize P^.5 G P^.5=Q Λ Q^T.
 For λ use the same recursion in one dimension with unit f,P and G=λ,
 giving h_t(λ). For .1 η_0 λ≥3.8 retain the first step and replace later
 unstable modes by 1/λ. Counts reported. Then H_t=P^.5 Q h_t(Λ) Q^T P^.5
@@ -66,7 +66,7 @@ and the treatment endpoints are in snapshots.npz. Each row is w, R, O
 flattened in row-major order. No history beyond update 18432 was studied.
 The masks and signed predictions are recalculated from the fork.
 
-F uses 512 Sobol points per ordered high pair among the first nine,
+F uses 512 Sobol points per ordered leader pair among the first nine,
 scramble 973100, reversing the values for the other orientation.
 Ordered Gaussian quantiles m=U^(1/9), s=m V^(1/8), others uniform below s.
 Independent 36864-row unconditioned direct gradients 973101 and 8192-row
@@ -89,8 +89,8 @@ state divided by that path's norm. The same convention applies to pairs
 of low/high masks. P is fixed at the fork. Equal length at a common
 state does not imply equal Adam displacement on different trajectories.
 
-Masks retain N except on 16 shared R coordinates. Between bottom and
-top by the adjoint, compare largest instantaneous F_j² P_j, largest
+Masks retain N except on 16 shared R coordinates. Controls for the bottom and
+top adjoint sets use largest instantaneous F_j² P_j, largest
 |R|, largest |w_i| sd(O_old,i) |R_ij| / ||R_i||, fixed random, and
 shortened bottom/top at the smaller gradient norm. For high-record
 choices replace F in the response by grad E[p_a | v>M] on independently
@@ -106,3 +106,43 @@ alter noise and can change Adam's second moments. A separate intervention
 splits (Y−T)·z into two dot products with partial outputs O[:,S]h_10[S]
 for the positive- and negative-input final units selected at the fork,
 keeping both earlier and final gradient paths to each partial output.
+
+Scoring
+PCG64 973120/121, 4096 Gaussian prefixes each and one Gaussian last
+token sampled in each outer interval. Swap prefix leaders, retaining both
+last draws. R10 requires all four strict decisions against all classes,
+weighted by min(H,L). Pair only compares the two earlier leaders. H,L are
+strict conditional mean wins weighted by respective masses. old2H is
+choosing the old second on a high token. D uses q times half the sum of
+the four correct-pair margins, averaged over prefixes. I uses min(H,L)
+renormalized instead. normD divides D by the RMS centered quartet logits.
+Additional 8192 iid rows per panel 973122/123 for CE and accuracy, and
+973125/126 for changing token 9. The score code averages the two panels
+equally. Pairs of forecasts and measured signs receive half on any zero.
+
+For the alternative Gaussian calculation, split each half-line at all
+last-step ReLU thresholds of both orders. Within each interval each
+winner constraint is affine. Intersect the strict inequalities, sum
+Gaussian masses and divide by the branch mass. Joint high and low wins
+multiply conditional on the prefix, using the same suffix value for
+both orders in each branch. Only prefixes are sampled in this calculation.
+D uses the closed gate expression. Ties on intervals fail the strict test.
+Isolated endpoint ties have zero Gaussian mass.
+
+Bootstrap resamples starts 20000 times with PCG64 973124. Intervals
+are paired, pointwise and conditional on the shared panels and integration
+designs. Squared error gains pool sums over starts and coordinates.
+Factorial main effects average a path's N−T contrast over all assignments
+on the two other paths. Interactions near the end use T as zero.
+
+Reproduce with bash runs/3bfc1e5309dad113/run.sh audit or replace audit
+by all for training. The audit recalculates all forecasts, scores and
+comparisons, checks the archived forecast digests, and replays the
+first start from scratch. Exact training replay depends on the pinned
+CPU numerics. The shared ledger is not modified.
+
+Treatment horizons after the shared fork
+B,L,O factorial 2048 updates. Independent repeat and shared-edge D masks
+256. H masks 64. Conditional mean substitution and receiver signs 1024.
+Three gradient-length controls 256. Exact last-input decisions use 4096
+independent prefixes per PCG64 panel 973150 and 973151.

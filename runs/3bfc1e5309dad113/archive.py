@@ -61,19 +61,22 @@ def signfreeze():
 
 def pack():
     z={'seeds':SEEDS}
+    forecast=[]
     for stage in ('fork','pred','hpred','ppred','out','hout','swap','pol','dose'):
         rows=gather(stage)
         validate(stage,rows)
         for key,value in rows.items():
             if stage in ('fork','pred','hpred','ppred'):
-                assert digest(value)==(CACHE/f'{stage}.{key}.digest').read_text()
+                recorded=(CACHE/f'{stage}.{key}.digest').read_text()
+                assert digest(value)==recorded
+                forecast.append((stage,key,recorded))
             if not stage.endswith('pred'):
                 z[stage+'_'+key]=value
     np.testing.assert_array_equal(z['hout_probe'],z['out_probe'][:,:6,:6])
     np.testing.assert_array_equal(z['swap_probe'],z['out_probe'][:,:2,:z['swap_probe'].shape[2]])
     np.testing.assert_array_equal(z['pol_probe'],z['out_probe'][:,:2,:z['pol_probe'].shape[2]])
     np.testing.assert_array_equal(z['dose_probe'],z['out_probe'][:,:3,:z['dose_probe'].shape[2]])
-    np.savez_compressed(ARCHIVE,**z)
+    np.savez_compressed(ARCHIVE,forecast=np.array(forecast),**z)
     print('Archive bytes',ARCHIVE.stat().st_size)
 
 
@@ -81,6 +84,7 @@ def recover():
     with np.load(ARCHIVE) as f:
         z=dict(f)
     np.testing.assert_array_equal(z.pop('seeds'),SEEDS)
+    z.pop('forecast')
     for stage,keys in [('fork',('row','init','prev')),('out',('w','dose','probe')),('hout',('w','dose','probe')),('swap',('w','probe')),('pol',('w','probe')),('dose',('w','probe','dose'))]:
         values={k:z.pop(stage+'_'+k) for k in keys}
         validate(stage,values)
@@ -89,6 +93,18 @@ def recover():
     assert not z
 
 
+def verify_predictions():
+    with np.load(ARCHIVE) as f:
+        records=f['forecast']
+    for stage in ('fork','pred','hpred','ppred'):
+        rows=gather(stage)
+        validate(stage,rows)
+        found={key:digest(value) for key,value in rows.items()}
+        expected={k:v for name,k,v in records if name==stage}
+        assert found==expected,stage
+    print('All forecast digests identical to frozen pre-treatment records.')
+
+
 if __name__=='__main__':
     {'freeze':freeze,'sign':signfreeze,'pack':pack,'recover':recover,
-     'pred':lambda:[validate(k,gather(k)) for k in ('pred','hpred','ppred')]}[sys.argv[1]]()
+     'pred':verify_predictions}[sys.argv[1]]()

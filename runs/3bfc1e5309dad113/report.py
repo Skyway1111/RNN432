@@ -46,7 +46,7 @@ def line(name,x,cut=None,kind='>',den=None):
 
 
 def matrix(x):
-    return ' '.join(f'{v:.6f}' for v in x)
+    return ' '.join(f'{v:.6f}' if np.isfinite(v) else 'NA' for v in x)
 
 
 def gain(name,model,control,truth,cut=None):
@@ -66,7 +66,7 @@ def p1(f,p,o):
     pred=t[:,0]
     agree=signs(t,y[:,None])
     line('P1 H F',agree[:,0],.65)
-    print('rule   sign   cosine   relative MSE vs zero   |sign| on strongest 16 predicted motions')
+    print('rule   sign   cosine   relative MSE vs zero   sign on strongest 16 predicted motions')
     ids=np.argsort(-np.abs(t),axis=2)[:,:,:16]
     yo=np.take_along_axis(y[:,None],ids,axis=2)
     xp=np.take_along_axis(t,ids,axis=2)
@@ -251,7 +251,7 @@ def report(f,p,o,s):
     d=p2(p,o,z)
     model,base=p3(f,p,o,z)
     starts(f,p,o,s,sign,d,model,base)
-    print('Criteria (pointwise paired 95% limits, no joint coverage)')
+    print('Criteria (pointwise paired 95% limits, no joint coverage). NA where no repeat after 256.')
     for k,v in TESTS.items():
         print('PASS' if v else 'MISS',k)
 

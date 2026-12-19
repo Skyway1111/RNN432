@@ -82,6 +82,12 @@ def replay(w,ix,q,x):
         clean = (h@r.T)[:,:,None]+suffix[:,None]*wi
         true = (gate[:,:,0]>0) & (clean[:,:,0]<=0)
         v = mean((true*weights).sum(2)/weights.sum())
+        def opened_by_negative_edges(matrix):
+            change = (h-l).relu()@(-matrix).relu().T
+            off = clean[:,:,0]<=0
+            return mean(((off & (clean[:,:,0]+change>0))*weights).sum(2)/weights.sum())
+        other = r.clone()
+        other[I,j] = 0
         diff = []
         for sign in (1,-1):
             put = h+d.abs()[:,None]+sign*unit*d[:,None]
@@ -90,7 +96,8 @@ def replay(w,ix,q,x):
         orig = probe(w,ix,q)
         calc = dict(D=g0-g1,G0=g0,G1=g1,erase=g0-g1-reset(l)+reset(h),six=mean(ok[:,:,:3].all(2).all(1)),
                     LL=mean(ok[:,:,0]),LH=mean(ok[:,:,1]),HL=mean(ok[:,:,2]),HH=mean(ok[:,:,3]),
-                    V=v,L=L,J=J-L,zGain=G(out(gate))-g1)
+                    V=v,allV=opened_by_negative_edges(r),otherV=opened_by_negative_edges(other),
+                    L=L,J=J-L,zGain=G(out(gate))-g1)
         # Torch topk chooses among ties differently than first-index argmax.
         ei = th.tensor(x)
         scores = out(rnn(ei[...,None])[1][0])

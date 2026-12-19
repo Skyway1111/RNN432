@@ -128,8 +128,11 @@ def probe(w,ix,q,detail=True):
         return shut & (p[:,:,2]+d>0)
     def share(d):
         return mean(opened(d)@wt)
-    row.update(V=share(shift),nV=mean(opened(shift)[:,:,I]),otherV=share(all_shift-shift.clip(min=0)),
-               allV=share(all_shift),sourceV=share(delta),baseOff=mean(shut@wt),
+    # A sender with nonpositive input cannot increase when the ninth token rises.
+    all_v = share(all_shift)
+    other = share(all_shift-shift.clip(min=0)) if a[j]>0 else all_v
+    row.update(V=share(shift),nV=mean(opened(shift)[:,:,I]),otherV=other,
+               allV=all_v,sourceV=share(delta),baseOff=mean(shut@wt),
                focusOff=mean(shut[:,:,I]),fullOff=mean(shut[:,:,I].all(-1)))
     ph = p[:,:,2:]
     pa = ((abs(e0)[:,None]+ORDER*e0[:,None])@r.T)[:,:,None]

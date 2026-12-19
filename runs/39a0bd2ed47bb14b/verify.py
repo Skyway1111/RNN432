@@ -37,6 +37,9 @@ def forecasts_check(full):
 
 
 def endpoint(z,arms,combo,indices,sites):
+    others,all_v = [z['score'][:,:,:,list(z['fields']).index(k)] for k in ('otherV','allV')]
+    absent = z['meta'][:,:,list(z['names']).index('positive')]==0
+    assert np.all(others<=all_v) and np.all((others==all_v)|~absent[:,None,:])
     f = z['w'][indices]
     u = f if f.ndim==3 else f[:,:,-1]
     metrics = measure(u,sites[indices],panels(),arms,combo)

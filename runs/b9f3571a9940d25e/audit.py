@@ -12,10 +12,13 @@ from evaluate import load, PANELS, scoring_pairs, SIZES
 COLUMNS = ('sall','si','sr','so','c','f','f2','Yy','Zy','Zz','strict','Ytied','Ztied')
 
 
-def retain(source,path):
+def retain(source,path,extra=None):
     data = load(source)
-    np.savez_compressed(path, **{f'{d}_{n}_{p}':np.stack([cell[k] for k in COLUMNS])
-                                 for (d,n,t,p),cell in data.items() if t==512})
+    rows = {f'{d}_{n}_{p}':np.stack([cell[k] for k in COLUMNS])
+            for (d,n,t,p),cell in data.items() if t==512}
+    if extra is not None:
+        rows.update(dict(np.load(extra)))
+    np.savez_compressed(path, **rows)
 
 
 def agree(a,b):
@@ -35,16 +38,23 @@ def recount(root, ref):
             print('force',d,n,int(f['count']),f['g'].shape,sha256(f['g'].tobytes()+f['w0'].tobytes()).hexdigest())
             np.testing.assert_array_equal(w[:,0],f['w0'][:len(w)])
         ix = keys(n)
-        assignments = scoring_pairs(n,512)
+        extra = None
+        if n==3 and f'{d}_3_V' in tests:
+            extra = th.from_numpy(np.load(root/'odd.npz')[f'w{d}']).double()
+            assert len(extra)==tests[f'{d}_3_V'].shape[2]
         for j,seed in enumerate(PANELS):
             x = th.from_numpy(np.random.default_rng(seed+n).normal(size=(SIZES[512],n)))
             y,z,yr,_,_ = base(x)
             for i,row in enumerate(w):
+                assignments = scoring_pairs(n,512)
+                states = {k:row[ix.index((k,512))] for k in arms(n,512)}
+                if extra is not None and i<len(extra):
+                    assignments['V'] = 'VY','VZ'
+                    states['VY'],states['VZ'] = extra[i]
                 net = initialize(i+FIRST,(d,n)).double()
                 assert th.equal(th.nn.utils.parameters_to_vector(net.parameters()),row[0])
                 pairs = {}
-                for key in arms(n,512):
-                    state = row[ix.index((key,512))]
+                for key,state in states.items():
                     th.nn.utils.vector_to_parameters(state,net.parameters())
                     values = net[1](net[0](x[...,None])[0][:,-1])
                     choice = values.argmax(1)
@@ -77,6 +87,6 @@ def recount(root, ref):
 if __name__ == '__main__':
     setup()
     if sys.argv[1]=='retain':
-        retain(Path(sys.argv[2]),Path(sys.argv[3]))
+        retain(*map(Path,sys.argv[2:]))
     else:
         recount(Path(sys.argv[1]),Path(sys.argv[2]))

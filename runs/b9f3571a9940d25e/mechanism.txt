@@ -64,6 +64,104 @@ disjoint two-slot support within each pair, and centered source geometry.
 Only E removes all odd supervision exactly. K does so in expectation.
 M retains a weaker hard-pair cue with different conditional noise.
 
+Exact order matching at n=3
+
+In addition to matching the rowwise geometry of E, O preserves the
+covariance of every input-subset component of the full pair of centered
+labels. This statement concerns label projections before applying J.
+
+Here is a general identity. Let a index the largest |x| among n iid
+symmetric continuous inputs. Let u be uniform, v_j=e_j−u. Put
+D=−v_a/(n−1), O=sign(x_a)v_a/(n−1). At n=3 these are precisely the two
+shared sources tested above. For any subset S, the conditional means
+of D and O given the S inputs have identical second-moment MATRICES.
+The empty and full cases are immediate. For 0<k=|S|<n let j index the
+largest observed absolute input and q be its quantile under the absolute
+law raised to n−k. Conditional on S, j is the overall winner with
+probability q, otherwise the winner is uniform outside S. Put
+r=k/(n−k) and m=mean_{i in S} v_i. Then
+
+ (n−1) E[D|S] = −q v_j + (1−q) r m
+ (n−1) E[O|S] = sign(x_j) q v_j.
+
+The observed maximum quantile has CDF t^k. Thus E q=k/n and
+E q²=k/(2n−k). The index j is uniform on S independently of q.
+Subtract the outer products and average. Only the coefficient of m mᵀ
+remains, and it is zero since r E[(1−q)²] = 2 E[q(1−q)]. Orthogonality
+of distinct Hoeffding components implies that conditional second moments
+sum the covariance matrices of components supported within S. Subset
+inversion gives equality separately for EVERY component.
+
+At n=3 the unchanged T involves a product of two distinct independent
+signs, whereas D uses none and O one. This remains true under conditional
+averaging because rank by absolute value ignores signs. All cross moments
+of either shared source with T vanish component by component. The result
+therefore holds for the concatenated pair (D+T,D−T) vs (O+T,O−T).
+The sums of squared norms over subsets of sizes 1,2,3 respectively are
+
+        shared D or O      1/10    1/20    1/60
+        half-difference T  0       1/4     1/4
+        either label       1/10    3/10    4/15.
+
+Indeed E||E[D|S]||² for |S|=1,2 is 1/30 and 1/12. T survives conditioning
+on two positions only if the third is smallest in absolute value. That
+conditional probability is the smaller observed absolute quantile and
+its expected square is 1/6. Hence E||E[T|S]||²=1/12 for |S|=2.
+
+The location within each subspace changes. D_i conditional on x_i is
+1/6−t²/2, O_i is t|t|/3 with t=2Φ(x_i)−1. The first Hermite degree of
+D vanishes. In O it has squared norm (E max |x|)²/18 ≈ .0977 of .1
+one-input power. For three normals E max |x|=12 atan(1/√2)/π^(3/2)
+by integrating 6 x φ(x) (2Φ(x)−1)² over x>0 by parts. A linear cue is
+thus almost the entire additive component. This controls total power
+by subset, not its distribution over functions inside a given subset.
+
+Stronger n=3 sham V (exploratory). Multiply O by r(M) with M=max |x|
+and any measurable function r taking values ±1. The Gram matrix in
+each row stays fixed. Given absolute values the sign of the winner is
+fair and independent of the product of the first two signs. Hence the
+entire distribution of the signed pair is the same as O's. In the subset
+calculation the conditional mean of O just gains r evaluated at the
+largest observed magnitude, preserving every outer product. Taking
+r positive below m and negative above, where the truncated first moment
+of M at m is half the full moment, makes E[x·V]=E[M r(M)]/3=0. By
+exchangeability and centering this erases the entire linear projection.
+The shared source is still odd and retains exactly .1 additive power.
+Exact one-hot differences cannot be kept using a different pair of
+probability labels: q_Y−q_Z=e_Y−e_Z forces q_Y=e_Y and q_Z=e_Z.
+
+In fact, on every nonempty subset S let F_S flip all observed signs
+when r(max_{i in S}|x_i|) is negative. This is an involution preserving
+the observed input law. The conditional means of V±T at x_S equal those
+of O±T at F_S(x_S). To see this, the known winning sign in E[O|S] gains
+the factor r, an unobserved winning sign averages to zero, and E[T|S]
+is even under joint sign reversal. Thus the whole distribution of the
+conditional pair of means matches for each subset. This is equality in
+law, not pointwise equality as a function of the actual observed values.
+The maps for different subsets need not agree on common coordinates.
+
+V changes higher odd terms and also depends on scale. For a biasless
+ReLU network J(Rω)=R J(ω) almost surely. Conditional on unit direction ω
+in three dimensions, integrating the radial multiplier in this gradient
+is equivalent to replacing r by 2 F_chi4(m/max|ω|)−1: multiplying the
+chi3 density by R gives the chi4 density after normalization. This is
+an explicit directional attenuation. O versus V does not estimate the
+effect of an isolated linear component at fixed higher-degree gradient.
+
+There is an exact null for a useful reference family. Suppose that
+z_θ(x)−z_θ(−x)=A_θ x for every θ. One bias-free hidden ReLU layer
+satisfies this since ReLU(v)−ReLU(−v)=v. Then E[zᵀ V]=0 for every θ
+by oddness and zero linear projection, hence G_V vanishes wherever the
+derivative and expectation commute. G_O uses only O's linear projection.
+Ordinary recurrence can violate this restriction even at initialization.
+
+At n=10 the same exact control does not apply. For H the centered
+single-slot posterior is p(u)−1/n, p(u)=(n−1)(1−u) u^(n−2). The
+additive power is n²/(n−1) times its variance. Even and odd parts use
+half the sum or difference of integrals of p² and p(u)p(1−u), subtract
+1/n² for the even variance. Those integrals are (n−1)² B(2n−3,3) and
+(n−1)² B(n,n). The O additive power is .6 times the odd power there.
+
 For decisions, the two members of every pair get names Y and Z, even
 when edited. Agreement on errors conditions on the Y network missing
 the native runner-up. A stricter eligibility error excludes both native

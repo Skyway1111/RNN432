@@ -3,12 +3,15 @@ import json
 from pathlib import Path
 import sys
 
+import numpy as np
+
+from audit import COLUMNS
 from core import setup
-from report import interval,load,pick
+from report import interval
 
 LABELS = {'H':'Hard labels','E':'Even labels','K':'Hard coin','M':'Entropy match',
           'L':'Linear removed','A':'Teacher only','B':'Model + contrast',
-          'X':'Contrast only','O':'Shared odd cue','U':'Random sign'}
+          'X':'Contrast only','O':'Shared odd cue','V':'Odd, no linear','U':'Random sign'}
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -37,10 +40,11 @@ body{font-size:12px}.metric{display:block}.track{display:block;height:8px;margin
 <option value="4">Width 4</option><option value="16">Width 16</option></select></header>
 <div class="grid" id="plot"></div>
 <p id="detail" aria-live="polite">Select a bar for its paired 95% interval.</p>
-<p>Each bar runs from 0 to 100%. Lines show pointwise 95% bootstrap intervals over 40 starts.
+<p>Each bar runs from 0 to 100%. Lines show pointwise 95% bootstrap intervals over NSTART starts.
 Weight signs give half credit for zeros. Same error conditions on the first network missing
 the runner-up. Teacher only removes the model correction. Contrast only also removes the
-shared teacher. The hard coin chooses one reflection per training row.</p>
+shared teacher. The hard coin chooses one reflection per training row. At length three the
+hard labels are already even. Odd, no linear is an exploratory comparison.VCOUNT</p>
 <script>
 const data=DATA;
 const chart=document.getElementById('plot'), select=document.getElementById('width'),
@@ -73,13 +77,18 @@ select.onchange=draw; draw();
 
 if __name__ == '__main__':
     setup()
-    data = load(Path(sys.argv[1]))
+    data = dict(np.load(Path(sys.argv[1])))
+    count = data['4_3_H'].shape[-1]
+    v_count = data['4_3_V'].shape[-1]
     rows = {}
     for d in (None,4,16):
         block = []
         for n in (3,10):
-            for p in ('HABXOU' if n==3 else 'HEKMLABXOU'):
-                v = [interval(pick(data,n,p,k,d).mean(0)) for k in ('sall','c','f')]
+            for p in ('HOVUABX' if n==3 else 'HEKMLABXOU'):
+                a = np.mean([data[f'{width}_{n}_{p}'] for width in ((4,16) if d is None else (d,))],0)
+                v = [interval(a[COLUMNS.index(k)].mean(0)) for k in ('sall','c','f')]
                 block.append(dict(n=n,label=LABELS[p],v=v))
         rows[str(d or 'both')] = block
-    Path(sys.argv[2]).write_text(PAGE.replace('DATA',json.dumps(rows,separators=(',',':'))))
+    note = '' if count==v_count else f' That row uses {v_count} starts.'
+    page = PAGE.replace('NSTART',str(count)).replace('VCOUNT',note)
+    Path(sys.argv[2]).write_text(page.replace('DATA',json.dumps(rows,separators=(',',':'))))

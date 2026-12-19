@@ -39,6 +39,7 @@ def pick(data, n, p, key, d=None, t=512, rate=None):
 
 
 def tests(data):
+    family = []
     def m(n,p,key='sall',d=None,t=512,rate=None):
         return pick(data,n,p,key,d,t,rate)
 
@@ -46,10 +47,15 @@ def tests(data):
         return m(n,ab[0],key,t=t)-m(n,ab[1],key,t=t)
 
     def show(name,v,thr=None,greater=True,primary=True):
+        if not np.isfinite(v).all():
+            print(f'{name:40} undefined denominator on {np.sum(~np.isfinite(v))} panel/start pairs')
+            return
         a = v.mean(0)
         point,l,h = interval(a)
         marker = ''
         if thr is not None:
+            if primary:
+                family.append((name,(a-thr)*(1 if greater else -1)))
             ok = (l>thr if greater else h<thr) if primary else (point>thr if greater else point<thr)
             marker = ('>' if greater else '<')+f'{thr:.3f} '+('PASS' if ok else 'MISS')
         p0,p1 = v.mean(1)
@@ -72,6 +78,17 @@ def tests(data):
     show('P4 n10 O-U c',effect(10,'OU','c'),.10)
     show('P4 n3 O-U sall',effect(3,'OU'),.08)
 
+    if len(family)==18:
+        x = np.stack([v for _,v in family],1)
+        center = x.mean(0)
+        replicate = bootstrap(len(x))@x
+        se = replicate.std(0)
+        limit = np.quantile(np.max(np.abs(replicate-center)/np.maximum(se,1e-12),1),.95)
+        print('\nExploratory simultaneous sensitivity. Threshold clearance in predicted direction.')
+        print(f'95% max absolute centered bootstrap deviation / bootstrap SE across 18 endpoints = {limit:.4f}.')
+        for (name,_),mean,s in zip(family,center,se):
+            print(f'{name:40} {mean:+.6f} [{mean-limit*s:+.6f},{mean+limit*s:+.6f}]')
+
     print('\nSecondary. Point thresholds only.')
     for k in ('si','sr','so'):
         show(f'n10 E {k}',m(10,'E',k),.75,primary=False)
@@ -81,6 +98,13 @@ def tests(data):
         show(f'n10 {arm} f',m(10,arm,'f'),lim,primary=False)
     for k in ('sall','Yy'):
         show(f'n10 E-H 2048 {k}',effect(10,'EH',k,2048),0,k=='sall',False)
+
+    print('\nExploratory n3 common parity substitution. Matched order powers, predicted before scoring.')
+    for k in ('sall','c'):
+        show(f'n3 O-E {k}',effect(3,'OE',k),.05,True,False)
+    for d in (4,16):
+        for k in ('sall','si','sr','so','c','f','f2','move','new','Yscale','Yy','Zz'):
+            show(f'n3 O-E d{d} {k}',m(3,'O',k,d)-m(3,'E',k,d))
 
     print('\nAdditional contrasts. Exploratory and conditional on test inputs.')
     for n in (3,10):
@@ -103,6 +127,16 @@ def tests(data):
                 for k in ('sall','c','f'):
                     show(f'n{n} {p} d16-d4 rate {rate} {k}',
                          m(n,p,k,16,rate=rate)-m(n,p,k,4,rate=rate))
+    print('\nDo linear removal, entropy matching and random reflection close each gap?')
+    for p in 'HEKML':
+        for k in ('sall','si','sr','so','c','f','strict','newf'):
+            show(f'n10 {p} minus n3 H {k}',m(10,p,k)-m(3,'H',k))
+    print('\nTeacher preference in choices only. Positive gap means more Z than Y choices by the Z learner.')
+    for t in STEPS:
+        for n in (3,10):
+            for p in ('H' if n==3 else 'HE'):
+                show(f'n{n} {p} t{t} Zz-Zy',m(n,p,'Zz',t=t)-m(n,p,'Zy',t=t))
+                show(f'n{n} {p} t{t} Z q',m(n,p,'Zq',t=t))
     print('\nFull two-by-two-by-two decomposition at t512. Average over the other factors with equal cell weights.')
     for p in 'HE':
         for k in ('sall','si','sr','so','c','f'):
@@ -118,6 +152,11 @@ def tests(data):
 
 
 def tables(data):
+    print('\nDescriptive means skip undefined conditional ratios only. Zero denominator counts below.')
+    for key,cell in data.items():
+        bad = {k:int((~np.isfinite(a)).sum()) for k,a in cell.items() if not np.isfinite(a).all()}
+        if bad:
+            print(key,bad)
     def table(title,cols,which=lambda p,t:True, pooled=False):
         print('\n'+title)
         print('   d  n    t   p',' '.join(f'{k:>9s}' for k in cols))

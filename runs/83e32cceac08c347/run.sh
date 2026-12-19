@@ -34,6 +34,7 @@ case ${1:-audit} in
             check natural held 192
             check cost held 128
             check archive full
+            if [[ -f "$d/swapped.npz" ]]; then check restart all; fi
         fi
         ;;
     regenerate)

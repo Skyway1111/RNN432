@@ -11,7 +11,8 @@ sealed forecast file hashes, recomputes all primary bounds, reconstructs
 one full block from weights and replays the terminal decision fingerprints
 in independent C++. Full adds the NumPy fingerprints, an independent panel,
 all input-rotation forecasts, independent input-rotation scores on both
-the original and a fresh panel, timings and the archived plane check.
+the original and a fresh panel, timings, the archived plane check and the
+exploratory post-swap accuracy check.
 Regenerate is a new GPU acquisition in a clean checkout. It needs an
 assigned GPU and RNN432_DB. It uses the locked development coefficients,
 checks packed outputs bit for bit and fails on a busy GPU or exhausted
@@ -129,7 +130,12 @@ input, other weights, all moments and update count. Compare to the intact
 pair on a third native continuation. All signed statistics are indexed by
 the receiver, so following the donor reverses their sign. The slope uses
 the intact predicted contrast through the origin. Agreement compares
-each crossed model to its intact receiver vs its intact donor.
+each crossed model to its intact receiver vs its intact donor. restart.py
+checks the unexpected accuracy gain on 65536 new Gaussian sequences with
+independent scalar C++ inference. Near means at or below the median of
+the smaller adjacent gap to the true runner-up. Rank errors are shares
+of all rows. The independent leader test uses 128 new draws per old pair.
+The same 72 trained starts are used here, without a new intervention.
 
 Files
 

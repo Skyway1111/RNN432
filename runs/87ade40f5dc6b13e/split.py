@@ -1,11 +1,10 @@
 """Factorial confidence feedback by layer. KL routes K through h and L through the readout."""
-import re
-import resource
 import sys
 import time
 
 from train import Trainer, backward, vector
-from spec import A, CACHE, FIRST, HERE, PILOT, RATES, TEST, TIMES, digest
+from controls import gpu, pack
+from spec import A, CACHE, FIRST, HERE, PILOT, RATES, TIMES
 from az.zoo import initialize
 import numpy as np
 import torch as th
@@ -124,61 +123,6 @@ def pilot(tr):
     assert np.isfinite(w).all()
 
 
-def gpu(op):
-    start = time.monotonic()
-    th.backends.cudnn.deterministic = True
-    th.backends.cudnn.benchmark = False
-    th.cuda.set_per_process_memory_fraction(min(.8,6*2**30/th.cuda.get_device_properties(0).total_memory))
-    tr = Partition()
-    if op=='pilot':
-        pilot(tr)
-    else:
-        first,n = map(int,sys.argv[2:4])
-        for seed in range(first,first+n):
-            t = time.monotonic()
-            w,peak = tr.train(seed)
-            np.savez(CACHE/f'layer{seed}.npz',w=w,peak=peak)
-            print(f'partition seed={seed} digest={digest([w,peak])} paired to main wall={time.monotonic()-t:.3f}s')
-    th.cuda.synchronize()
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
-    mem = th.cuda.max_memory_reserved()/2**20
-    print(f'partition wall {time.monotonic()-start:.2f}s CPU {time.process_time():.2f}s RSS={rss:.1f}MiB cuda={mem:.1f}MiB')
-    assert rss < 4096 and mem < 8192
-
-
-def pack(n,path):
-    from score import FIELDS,panels,summarize
-    from az.field import unpack
-    from experiments.reversal import advance
-    panel = panels(TEST)
-    x = panel[1]
-    start = time.monotonic()
-    raw = np.empty((n,len(SPLIT),len(CHECKS),len(FIELDS)+3))
-    weights,peaks = [],[]
-    log = '\n'.join(f.read_text() for f in CACHE.glob('split*.log'))
-    hashes = dict(re.findall(r'partition seed=(\d+) digest=([a-f0-9]{64})',log))
-    for i,seed in enumerate(range(FIRST,FIRST+n)):
-        with np.load(CACHE/f'layer{seed}.npz') as data:
-            w,peak = data['w'],data['peak']
-        assert digest([w,peak])==hashes[str(seed)]
-        for j in range(len(SPLIT)):
-            for k,step in enumerate(CHECKS):
-                row = w[j,GRID.searchsorted(step)]
-                model = unpack(row.astype(float),16,10)
-                h = advance(model,np.zeros((len(x),16)),x)
-                stats = summarize(row,panel,step)
-                stats += [np.linalg.norm(model.Wh),np.linalg.norm(model.Wo),np.sqrt((h*h).mean())]
-                raw[i,j,k]=stats
-        weights.append(w)
-        peaks.append(peak)
-        if (i+1)%8==0:
-            print('Split CPU',i+1,'wall',time.monotonic()-start,'CPU',time.process_time())
-    np.savez_compressed(path/'split.npz',weights=np.stack(weights),peaks=np.stack(peaks),results=raw,
-                        seeds=np.arange(FIRST,FIRST+n),arms=SPLIT,times=GRID,checks=CHECKS,
-                        fields=FIELDS+['Wh','Wo','hRMS'])
-    print(f'Split CPU wall={time.monotonic()-start:.2f}s CPU={time.process_time():.2f}s')
-
-
 def report(path):
     from report import Pairs,Panel
     s = np.load(path/'scores.npz')
@@ -209,9 +153,9 @@ if __name__=='__main__':
     if op=='check':
         check()
     elif op=='pack':
-        pack(int(sys.argv[2]),HERE)
+        pack('split',SPLIT,FIRST,int(sys.argv[2]))
     elif op=='report':
         report(HERE)
     else:
         assert op in ('pilot','train')
-        gpu(op)
+        gpu('split',Partition,pilot)

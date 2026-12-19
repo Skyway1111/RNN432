@@ -18,6 +18,7 @@ check() {
     cpu forecast check
     cpu score check
     cpu split check
+    cpu rates check
 }
 report() {
     cpu archive
@@ -25,6 +26,7 @@ report() {
     cpu readout
     cpu release report
     cpu split report
+    cpu rates report
 }
 acquire() {
     check
@@ -46,6 +48,9 @@ acquire() {
     gpu split splitpilot pilot
     gpu split splitall train 828000 80
     cpu split pack 80
+    gpu rates ratespilot pilot
+    gpu rates ratesall train 828016 64 8192
+    cpu rates pack 64
 }
 case "${1:-audit}" in
     check) check ;;

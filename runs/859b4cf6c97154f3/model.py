@@ -1,6 +1,7 @@
 """CPU trainer and gate assays."""
 from ctypes import CDLL, c_int
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 from scipy.special import ndtr, logsumexp
@@ -11,14 +12,19 @@ P = 432
 F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
 RNG = np.random.default_rng
 step = CDLL(str(CACHE/"recurrent.so")).step
-step.argtypes = [F32, c_int, c_int, c_int, c_int, F32, c_int, c_int, F32, c_int]
+U16 = np.ctypeslib.ndpointer(dtype=np.uint16, flags="C_CONTIGUOUS")
+step.argtypes = [F32, c_int, c_int, c_int, c_int, F32, c_int, c_int, F32, c_int, U16, F32]
 step.restype = None
+
+
+_rng_lock = Lock()
 
 
 def init(seed):
     from az.zoo import initialize, flat
     s = np.zeros((3, P), np.float32)
-    s[0] = flat(initialize(seed))
+    with _rng_lock:  # torch.random.fork_rng changes process state.
+        s[0] = flat(initialize(seed))
     return s
 
 
@@ -30,11 +36,23 @@ def batches(rng, n, b=1024):
     return rng.standard_normal((n, 10, b), dtype=np.float32)
 
 
-def advance(s, t, x, mode=0, j=0, block=1, details=False):
+# Adjacent pairs are upper, lower. Frozen and yoked variants read the reference arrays.
+PAIRS = ("", "V", "B", "A", "F", "Y", "G", "I", "S", "R", "Z", "H", "J")
+NAMES = ["N"]+[a+b for a in PAIRS for b in "UD"]
+
+
+def advance(s, t, x, mode=0, j=0, block=1, details=False, mask=None, dose=None):
     n, l, b = x.shape
-    assert l == 10 and b%128==0 and s.shape == (3, P) and 0<=j<16 and 0<=mode<=17
+    assert l == 10 and b%128==0 and s.shape == (3, P) and 0<=j<16 and 0<=mode<len(NAMES)
     r = np.empty((n if details else 0, P+128), np.float32)
-    step(s, t, n, block, b, x, mode, int(j), r, int(details))
+    if mask is None:
+        assert mode not in (9,10,11,12)
+        mask = np.empty((n, b//16), np.uint16)
+    if dose is None:
+        assert mode not in (11,12,13,14,19,20,23,24)
+        dose = np.zeros(n, np.float32)
+    assert mask.shape==(n,b//16) and dose.shape==(n,)
+    step(s, t, n, block, b, x, mode, int(j), r, int(details), mask, dose)
     return r
 
 

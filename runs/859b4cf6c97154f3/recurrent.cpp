@@ -22,14 +22,15 @@ static inline V sf(V t) { return _ZGVeN16v_erfcf(t*scalar(.7071067811865475f))*s
 static inline float sum(V v) { return _mm512_reduce_add_ps(v); }
 
 struct Batch {
-    Tape x, h, adj;
+    Tape h, adj;
+    Block x[N];
     Block p[N], label, u, d, ia, ib, hs, hm;
 
     void inputs(const float *q,int stride,bool edit) {
         for(int k=0;k<B;++k) {
             V M=scalar(-1.e30f), S=M, a=scalar(0), b=a;
             for(int t=0;t<N;++t) {
-                V v=x[0][t][k]=_mm512_loadu_ps(q+t*stride+16*k);
+                V v=x[t][k]=_mm512_loadu_ps(q+t*stride+16*k);
                 if(t==9) {
                     label[k]=where(v>=M,a,where(v>=S,scalar(9),b));
                     if(edit) {
@@ -51,7 +52,7 @@ struct Batch {
     void forward(const W &w) {
         for(int t=0;t<N;++t) for(int i=0;i<D;++i) {
             Block z;
-            for(int k=0;k<B;++k) z[k]=x[0][t][k]*scalar(w.a[i]);
+            for(int k=0;k<B;++k) z[k]=x[t][k]*scalar(w.a[i]);
             if(t) for(int j=0;j<D;++j) {
                 V a=scalar(w.r[i][j]);
                 #pragma GCC unroll 8
@@ -94,16 +95,16 @@ struct Batch {
         for(int i=0;i<D;i+=2) {
             V ax=scalar(0), bx=ax;
             for(int k=0;k<B;++k) {
-                ax=_mm512_fmadd_ps(x[0][0][k],adj[i][0][k],ax);
-                bx=_mm512_fmadd_ps(x[0][0][k],adj[i+1][0][k],bx);
+                ax=_mm512_fmadd_ps(x[0][k],adj[i][0][k],ax);
+                bx=_mm512_fmadd_ps(x[0][k],adj[i+1][0][k],bx);
             }
             for(int j=0;j<D;j+=8) {
                 V s[8]={}, r[8]={};
                 for(int t=1;t<N;++t) for(int k=0;k<B;++k) {
                     V a=adj[i][t][k], b=adj[i+1][t][k];
                     if(!j) {
-                        ax=_mm512_fmadd_ps(x[0][t][k],a,ax);
-                        bx=_mm512_fmadd_ps(x[0][t][k],b,bx);
+                        ax=_mm512_fmadd_ps(x[t][k],a,ax);
+                        bx=_mm512_fmadd_ps(x[t][k],b,bx);
                     }
                     #pragma GCC unroll 8
                     for(int l=0;l<8;++l) {
@@ -126,7 +127,7 @@ struct Batch {
         }
     }
 
-    void credit(const W &w,int j,float *r,bool integrate) {
+    void credit(const W &w,int j,float *r,int kind,unsigned short *mask,bool integrate) {
         Block f[K];
         float col[16]={}, v=0;
         for(int i=0;i<N;++i) {
@@ -134,15 +135,18 @@ struct Batch {
             v+=col[i]/9;
         }
         for(int k=0;k<B;++k) {
-            V up=where(h[j][9][k]>scalar(0),u[k],scalar(0));
-            V down=where(h[j][9][k]>scalar(0),d[k],scalar(0));
+            __mmask16 gate=_mm512_cmp_ps_mask(h[j][9][k],scalar(0),_CMP_GT_OQ);
+            if(!kind) mask[k]=gate;
+            if(kind==5||kind==6) gate=mask[k];
+            V up=_mm512_maskz_mov_ps(gate,u[k]);
+            V down=_mm512_maskz_mov_ps(gate,d[k]);
             V ca=_mm512_permutexvar_ps(_mm512_cvttps_epi32(ia[k]),_mm512_loadu_ps(col));
             V cb=_mm512_permutexvar_ps(_mm512_cvttps_epi32(ib[k]),_mm512_loadu_ps(col));
             f[0][k]=up*ca;
             f[1][k]=-down*cb;
             f[2][k]=up*scalar(v);
             f[3][k]=-down*scalar(v);
-            f[4][k]=scalar(1);
+            f[4][k]=(kind==4||kind==7||kind==12||kind==13) ? _mm512_maskz_mov_ps(gate,scalar(1)) : scalar(1);
             if(integrate) {
                 V rz=scalar(0);
                 for(int l=0;l<D;++l) rz=_mm512_fmadd_ps(scalar(w.r[j][l]),h[l][8][k],rz);
@@ -169,51 +173,50 @@ static float norm(const float *x) {
     return std::sqrt(z);
 }
 
-static void modify(int mode,int j,const W &w,Removal &b,float *delta) {
+// Odd modes use the upper contrast, even modes the lower. See model.py for arms.
+static void modify(int mode,int j,const W &w,const Removal &b,float dose,float *delta) {
+    if(!mode) return;
+    int kind=(mode+1)/2;
+    bool upper=mode&1;
+    const auto raw=upper?b.u:b.d, binary=upper?b.vu:b.vd, integrated=upper?b.eu:b.ed;
     float v=0;
     for(int i=0;i<9;++i) v+=w.o[i][j]-w.o[9][j];
-    float nu=norm(b.u), nd=norm(b.d);
-    auto ratio=[](float a,float b){return b>0?a/b:0.f;};
-    float u=std::copysign(nu,v), d=-std::copysign(nd,v);
-    float nu0=ratio(u,norm(b.mean)), nd0=ratio(d,norm(b.mean));
-    float v1=ratio(nu,norm(b.vu)), v2=ratio(nd,norm(b.vd));
+    float sign=std::copysign(1.f,w.a[j]*v)*(upper?1:-1);
+    float nr=norm(raw), nb=norm(binary), nm=norm(b.mean);
     for(int i=0;i<D;++i) {
-        float x;
-        switch(mode) {
-        case 1: x=b.u[i]; break;
-        case 2: x=b.d[i]; break;
-        case 3: x=b.u[i]-b.vu[i]; break;
-        case 4: x=b.u[i]-nu0*b.mean[i]; break;
-        case 5: x=b.u[i]-u*(i==j); break;
-        case 6: x=b.eu[i]; break;
-        case 7: x=b.ed[i]; break;
-        case 8: x=nu0*b.mean[i]; break;
-        case 9: x=nd0*b.mean[i]; break;
-        case 10: x=ratio(nu,nd)*b.d[i]; break;
-        case 11: x=ratio(nd,nu)*b.u[i]; break;
-        case 12: x=b.u[i]-v1*b.vu[i]; break;
-        case 13: x=b.d[i]-b.vd[i]; break;
-        case 14: x=b.d[i]-nd0*b.mean[i]; break;
-        case 15: x=b.u[i]-b.eu[i]; break;
-        case 16: x=b.d[i]-b.ed[i]; break;
-        case 17: x=b.d[i]-v2*b.vd[i]; break;
-        default: x=0;
+        float self=(i==j)*sign;
+        float generic=nm>0?sign*b.mean[i]/nm:self;
+        float z=raw[i];
+        switch(kind) {
+        case 2: z-=binary[i]; break;
+        case 3: z-=nr*(nb>0?binary[i]/nb:generic); break;
+        case 4: z-=nr*generic; break;
+        case 6: z=dose*(nr>0?z/nr:generic); break;
+        case 7: z=dose*generic; break;
+        case 8: z=integrated[i]; break;
+        case 9: z-=nr*self; break;
+        case 10: z=-dose*generic; break;
+        case 11: z-=integrated[i]; break;
+        case 12: z=dose*(nm>0?b.mean[i]/nm:(i==j)); break;
+        case 13: z=norm(integrated)*generic; break;
         }
-        delta[i]=x;
+        delta[i]=z;
     }
 }
 
-static void gradient(Batch &batch,const W &w,int n,const float *x,int mode,int j,W &g,Removal &b,float *delta,bool all) {
+static void gradient(Batch &batch,const W &w,int n,const float *x,int mode,int j,W &g,Removal &b,
+                     float *delta,bool all,unsigned short *mask,float dose) {
+    const int kind=(mode+1)/2;
     for(int offset=0;offset<n;offset+=16*B) {
         batch.inputs(x+offset,n,mode||all);
         batch.forward(w);
         batch.backward(w,g);
-        if(mode||all) batch.credit(w,j,(float*)&b,all||mode==6||mode==7||mode==15||mode==16);
+        if(mode||all) batch.credit(w,j,(float*)&b,kind,mask+offset/16,kind==8||kind==11||kind==13||all);
     }
     for(int i=0;i<P;++i) ((float*)&g)[i]/=n;
     if(mode||all) {
         for(int i=0;i<K*D;++i) ((float*)&b)[i]/=n;
-        modify(mode,j,w,b,delta);
+        modify(mode,j,w,b,dose,delta);
         for(int i=0;i<D;++i) g.r[j][i]+=delta[i];
     }
 }
@@ -235,13 +238,13 @@ static void adam(int t,int block,Learner &s,const W &grad) {
 }
 
 extern "C" void step(Learner *s,int t,int count,int block,int n,const float *x,int mode,int j,
-                     float *trace,int details) {
+                     float *trace,int details,unsigned short *mask,const float *dose) {
     Batch batch;
     for(int k=0;k<count;++k) {
         W g={};
         Removal b={};
         float delta[D]={};
-        gradient(batch,s->w,n,x+k*n*N,mode,j,g,b,delta,details);
+        gradient(batch,s->w,n,x+k*n*N,mode,j,g,b,delta,details,mask+k*n/16,dose[k]);
         if(details) {
             std::copy_n((float*)&g,P,trace);
             std::copy_n((float*)&b,K*D,trace+P);

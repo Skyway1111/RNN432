@@ -1,60 +1,63 @@
-"""Exploratory pilots only. Cache is never used for held observations."""
+"""Development-only selection, forecast and controls."""
 from concurrent.futures import ThreadPoolExecutor
 import sys
 from time import process_time
 
 import numpy as np
-import torch
 
-from model import CACHE, RNG, prefix, advance, batches, candidates, gate
+from model import CACHE, RNG, NAMES, batches, gate
+from study import identify, forecast, fork
 
-torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
-MODES=range(18)
-TAPS=[1,16,64,256,1024]
+TAPS=(1,16,64,256,1024)
+DESIGNS=((1,128),(1,256),(1,512),(2,256),(4,256))
+
+
+def evaluate(w,x,j):
+    return np.stack([gate(m,x,j) for m in w.reshape(-1,432)]).reshape(*w.shape[:-1],9)
 
 
 def pilot(i):
-    # Distinct roots for weights, training and each evaluation panel.
-    s=prefix(2360100+i,2360200+i)
+    f=np.load(CACHE/f"dev{i}.npz")
+    s=f["s"]
     x=RNG(2360300+i).normal(size=(2048,10))
-    j=candidates(s[0],x).argmin()
+    j,e,k=identify(s[0],x)
+    assert j==f["j"]
     x=RNG(2360400+i).normal(size=(2048,10))
-    y=gate(s[0],x,j)
     q=batches(RNG(2360500+i),1024)
-    out=[]
-    rows=[]
-    for k in MODES:
-        z=s.copy()
-        stats=[]
-        last=0
-        line=[]
-        for t in TAPS:
-            r=advance(z,8192+last,q[last:t],k,j,details=True)
-            line.append(gate(z[0],x,j))
-            a=r[:,432:].reshape(-1,8,16)
-            norm=np.linalg.norm(a,axis=-1)
-            unit=a / np.maximum(norm[...,None],1e-20)
-            stats.append(np.r_[norm.mean(0), np.mean(unit[:,:2]*unit[:,4:5],0).sum(-1), z[0,j]])
-            last=t
-        out.append(line)
-        rows.append(stats)
-    np.savez(CACHE/f"dev{i}.npz",s=s,j=j,y=y,out=out,rows=rows)
+    for site in set([e,j]):
+        predicted=[]
+        for block,n in DESIGNS:
+            a=forecast(s,site,2360600+i,block,n)
+            predicted.append(evaluate(a,x,site))
+        z,rs,end,err,_=fork(s,site,q,list(range(len(NAMES))))
+        v=evaluate(z,x,site)
+        if site==j:
+            np.testing.assert_allclose(v[:3],f["out"][:3],atol=2e-7)
+        np.savez(CACHE/f"dev2{i}_{site}.npz",s=s,j=site,e=e,y=gate(s[0],x,site),
+                 z=v,p=predicted,r=rs,err=err,w=z[:3])
     return i
 
 
 def report(n):
-    files=[np.load(CACHE/f"dev{i}.npz") for i in range(n)]
-    s,j,y,z,r=[np.stack([f[k] for f in files]) for k in ("s","j","y","out","rows")]
-    print("cut", np.column_stack([j,y[:,1:]]).round(3))
-    for a,t in enumerate(TAPS):
-        v=z[:,:,a]
-        print("t",t,"mode qabs-vs-N, q-vs-j, excess, abs, RMSE, acc, CE, veto, beta, a, sign+, start u d norm, edit, cosine")
-        for k in MODES:
-            print(k, np.r_[(v[:,0,0]!=v[:,k,0]).mean(), (v[:,k,0]!=j).mean(),v[:,k,1:].mean(0), (v[:,k,8]>0).mean(),r[:,k,a,[0,1,7,8,9]].mean(0)].round(4))
-    for k in [0,1,2,3,4,10,11]:
-        print("mode",k,"excess",z[:,k,:,1].round(4),"final a",z[:,k,-1,8].round(4))
-    print("64 U-D",(z[:,1,2,1]-z[:,2,2,1]).round(4))
+    files=[np.load(k) for i in range(n) for k in CACHE.glob(f"dev2{i}_*.npz")]
+    s,j,e,y,z,r,fp=[np.stack([f[k] for f in files]) for k in ("s","j","e","y","z","r","p")]
+    pos=y[:,-1]>0
+    print("dose error",max(f["err"] for f in files))
+    for group in (pos,~pos):
+        if not group.any(): continue
+        print("a sign +",group is pos,sum(group))
+        for a,t in [(2,64),(4,1024)]:
+            v=z[group,:,a]
+            print("t",t,"mode rolechange qabs-vs-j, excess, abs, RMSE, acc, CE, veto, beta, a, edit")
+            for k,name in enumerate(NAMES[:v.shape[1]]):
+                print(f"{name:2}",np.r_[(v[:,0,0]!=v[:,k,0]).mean(), (v[:,k,0]!=j[group]).mean(),v[:,k,1:].mean(0), r[group,k,a,7].mean()].round(4))
+        for u,(a,t) in enumerate([(2,64),(4,1024)]):
+            truth=z[group,1,a,1]-z[group,2,a,1]
+            print("truth",t,truth.round(4))
+            for b,design in enumerate(DESIGNS):
+                fit=fp[group,b,1,u,1]-fp[group,b,2,u,1]
+                print(design,"RMSE/zero, sign, jacc",np.sqrt(np.mean((fit-truth)**2)/np.mean(truth**2)),
+                      (fit*truth>0).mean(),(fp[group,b,:,u,0]==z[group,:3,a,0]).mean())
 
 
 if __name__=="__main__":

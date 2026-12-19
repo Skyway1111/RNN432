@@ -120,7 +120,9 @@ def report(z,rep):
 
 def all_redraw(reps):
     local(load('polar'),load('noise'))
-    vals = [report(load('wedge'+str(i)),i) for i in range(reps)]
+    raw = [load('wedge'+str(i)) for i in range(reps)]
+    vals = [report(z,i) for i,z in enumerate(raw)]
+    local_motion(raw)
     n = min(map(len,vals))
     y = np.mean([v[:n] for v in vals],0)
     print('same starts, mean within-start before resampling',len(vals),'streams',n,'starts')
@@ -133,6 +135,31 @@ def all_redraw(reps):
             x = vals[0][:n,ix].astype(float)-vals[1][:n,ix]
             stat(f'{t} difference of Coin−Event effects across streams',x[:,0]-x[:,1])
             print('independent-future same-arm changes',np.sum(x!=0,0))
+
+
+def local_motion(zlist):
+    """Per-start fourth powers are noisy. Keep weak denominators and all episodes."""
+    n = min(len(z['seed']) for z in zlist)
+    f = load('polar')
+    m = cohort(n)
+    k,p = m['k'],m['p']
+    a = np.arange(n)
+    K = 2+3*k
+    w = m['state'][:,0]
+    for horizon in (1,8,64):
+        t = np.flatnonzero(TIMES==CUT+horizon)[0]
+        b2,b4 = coefficients(horizon)
+        u = np.stack([z['snaps'][:n,t,:2]-w[:,None] for z in zlist],2)
+        self = u[a,:,:,K]
+        for h,(j,sgn) in enumerate([(1-k,p),(3+k,np.ones(n))]):
+            d = u[a,:,:,j]*sgn[:,None,None]-f['lam'][:n,h,None,None]*self
+            second = (d**2).mean(2)
+            fourth = (d**4).mean(2)
+            forecast = b4*f['fourth'][:n,h]
+            print('moving-state raw powers',horizon,'AC'[h], 'Event second/fourth, frozen forecast fourth change',
+                  second[:,1].mean(),fourth[:,1].mean(),forecast.mean())
+            stat('actual Coin−Event second / mean Event second',second[:,0]-second[:,1],second[:,1])
+            stat('actual Coin−Event fourth / frozen contrast',fourth[:,0]-fourth[:,1],forecast)
 
 
 if __name__=='__main__':

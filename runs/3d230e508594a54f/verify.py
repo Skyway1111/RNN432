@@ -26,6 +26,8 @@ def check_redraw(nreps):
     check_rows(meta,rows,lambda i:prefix((meta['seed'][i],meta['start'][i])))
     check_rows(load('polar'),rows,lambda i:law.predict(take(meta,i)))
     check_rows(load('noise'),rows,lambda i:law.simulate(take(meta,i),4096))
+    print("frozen fourth moment convolution max error over 3 starts at 1,8,64",
+          np.max([law.dynamic_check(take(meta,i)) for i in rows],axis=0))
     for rep in range(nreps):
         z = load(f'wedge{rep}')
         cases = [0,len(z['seed'])//2,len(z['seed'])-1]
@@ -61,6 +63,9 @@ def check_pulse():
     for k,v in p.items():
         np.testing.assert_array_equal(f[k],v)
     idx = np.r_[0,np.flatnonzero(f['delta']!=0)[:2],n//2,n-1]
+    import blind
+    for k,v in blind.signs_hidden(take(p,idx)).items():
+        np.testing.assert_array_equal(v,load('blind')[k][idx])
     ref = ex.forecast_set(take(p,idx))
     for k,v in ref.items():
         np.testing.assert_array_equal(v,f[k][idx])
@@ -79,6 +84,7 @@ def check_pulse():
         np.testing.assert_array_equal(z['snaps'][0,:,-1],full[pulse.TIMES[pulse.TIMES<=limit],0])
         print('ordinary training exact',name)
         if name=='pulse':
+            audit.torch_path(take(p,0),take(z,0),ex.SIZE)
             end = z['snaps'][:,-1,:4]
             audit.check_choices(z,end,z['grid'][:,-1],48)
     c = load('controls')

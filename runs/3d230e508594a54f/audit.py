@@ -187,3 +187,35 @@ def check_choices(z,w,ref,stage):
     diff = max(abs(np.mean(q-draws,axis=0)).ravel())
     print('iid direct vs analytic, n×8192, max abs joint cell',len(w),diff)
     assert diff<.003
+
+
+def torch_path(row, raw, scale):
+    """Direct batched PyTorch AdamW through 128 updates, with an edit only to gradient zero."""
+    import torch
+    from common import B,rng,rates
+    from pulse import impulse,TIMES
+    gen = rng(row['seed'],41)
+    w = torch.nn.Parameter(torch.tensor(np.tile(row['start'],(5,1))))
+    optimizer = torch.optim.AdamW([w],lr=0.,weight_decay=.001)
+    boost = torch.from_numpy(impulse(row['sign'])*scale)
+    err = []
+    for t in range(128):
+        optimizer.param_groups[0]['lr'] = rates(t)
+        optimizer.zero_grad(set_to_none=True)
+        x,y = torch.from_numpy(gen.standard_normal((2,B)))
+        a = w[:,:2]
+        r = w[:,2:6].reshape(-1,2,2)
+        o = w[:,6:].reshape(-1,2,2)
+        prev = torch.relu(a[:,None]*x[:,None])
+        last = torch.relu(prev@r.transpose(1,2)+a[:,None]*y[:,None])
+        logits = last@o.transpose(1,2)
+        loss = torch.nn.functional.cross_entropy(logits.reshape(-1,2),(y<x).long().repeat(5))*5
+        loss.backward()
+        if t==0:
+            w.grad[:4] += boost
+        optimizer.step()
+        if t+1 in TIMES:
+            index = np.flatnonzero(TIMES==t+1)[0]
+            err.append(np.max(abs(raw['snaps'][index]-w.detach().numpy())))
+    print('autograd 5×128 W errors at 32,64,128',err)
+    assert max(err)<1e-10

@@ -177,3 +177,32 @@ def gather(n, count, dev=False):
 if __name__=='__main__':
     import sys
     gather(int(sys.argv[1]),int(sys.argv[2]),'--dev' in sys.argv)
+
+
+def dynamic_check(row):
+    """Independent frozen convolution. Conditional moments are multiplied one step at a time."""
+    import math
+    _,_,_,_,d,lam = parameters(row)
+    g = panel(row,64)
+    rate = rates(CUT+np.arange(64))
+    displacement = []
+    for length in (1,8,64):
+        coeff = .1*np.array([sum(.9**(t-s)*rate[t] for t in range(s,length))
+                            for s in range(length)])
+        moments = []
+        for masks in (SHIFT[:2],SHIFT[2:]):
+            result = np.zeros((5,2))
+            result[0] = 1
+            for weight,sample in zip(coeff,g):
+                residual = weight*(sample[None,:,1:]/d[1:]-sample[masks,:1]*lam/d[0])
+                local = [(residual**j).mean((0,1)) for j in range(5)]
+                result = np.stack([sum(math.comb(h,i)*result[h-i]*local[i] for i in range(h+1))
+                                   for h in range(5)])
+            moments.append(result)
+        delta = moments[0]-moments[1]
+        power = 6*lam**2/(d[0]*d[1:])**2
+        expected = power*((coeff**4)@shift(g[:length]**2))
+        assert np.allclose(delta[:4],0,atol=1e-13)
+        np.testing.assert_allclose(delta[4],expected,atol=1e-16,rtol=1e-10)
+        displacement.append(np.abs(delta[4]-expected))
+    return np.array(displacement)

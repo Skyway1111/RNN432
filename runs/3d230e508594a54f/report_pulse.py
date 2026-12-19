@@ -225,6 +225,8 @@ def review():
     print('P2 ordinary held starts n, endpoints',len(z['seed']),z['seed'][[0,-1]],digest(f),digest(z))
     print('contrast signed Same−Cross. Arms',ORDER,'input i, output j')
     exposure(z)
+    import blind
+    blind.report(f,z,load('blind'))
     dynamics(f,z)
     forecast(f,z,WARM)
     warm = endpoints(f,z,WARM)

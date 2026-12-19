@@ -102,6 +102,31 @@ Both approximate the distribution of the other nine inputs with selected histori
 The numerical wins leave that extrapolation unexplained.
 [ARC distinguishes quasi-Monte Carlo from mechanistic estimation](https://www.alignment.org/blog/on-cumulative-squared-error-for-mechanistic-estimators/).
 
+## How much does integrating one input buy?
+
+[Experiment](../../experiments/conditional_integral.py) · [Predictions](../../results/experiments/conditional_integral.npz) · [All comparisons](../../results/experiments/conditional_integral.txt)
+
+Given a history, let $p$ be its conditional success probability and $Z$ the weighted
+hit rate from eight points. Give each label band a point, then split by mass, with
+one independent uniform quantile per piece. Since $E[Z\mid\text{history}]=p$,
+replacing $Z$ by $p$ removes exactly $E[(Z-p)^2]/m$ from MSE for $m$ equally
+weighted histories. The remaining error comes from which histories we used.
+
+On 160 familiar starts with new randomized layouts, that penalty was .105 and
+.074 times full-budget iid MSE at noise .002 and .004. One draw per history
+would cost 2.32 and 2.25 iid units of error. These are fixed-history comparisons.
+At equal arithmetic caps the float64 sweep beat the eight points in all eight
+comparisons and a shifted lattice in four. Balancing the remaining inputs saved
+more, .197–.384 iid units over independent draws within the same 240 placements.
+Adding joint balance to marginal balance gave no resolved improvement.
+
+Use `python -m experiments.conditional_integral --verify-all` to replay the four layouts
+per start on direction 1 of the [line panel](lines.md), at 2.16–138.24M. The sweep
+pays 24,000 plus 720 per history and active operations. It stopped early in 73
+of 5,120 cases. The points get credit for prefix reuse. All intervals resample
+starts jointly over both scales and all caps within each comparison family.
+This development check leaves wall time and the outer approximation open.
+
 ## Reproduce
 
 The estimator needs a C++17 compiler with GNU vector extensions. From the repo root

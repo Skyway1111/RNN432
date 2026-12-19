@@ -125,20 +125,9 @@ def fourth(u):
     return y
 
 
-@lru_cache(40)
-def grid(n, seed=LAYOUT):
-    n = int(n)
-    if n < 1:
-        raise ValueError("positive level required")
-    eps = 0.1 / (n * LEVEL)
-    idx, u = coordinates(n, np.random.default_rng(seed))
+def fill_ranks(idx, u, f, d, v):
+    """Place the earlier leaders, the fourth value and the conditional lower order statistics."""
     h = np.arange(len(idx))
-    f = fourth(u[:, 0])
-    d = 1 - np.sqrt(1 - u[:, 1] ** (4 / 3))
-    v = (1 - d) * u[:, 2]
-    size = np.column_stack([v, d, 1 - d - v])
-    w = np.where(idx[:, 2] > 5, 1.0, 2.0) * u[:, 1] ** (1 / 3)
-    w /= w.sum()
     free = np.ones((len(h), 10), bool)
     free[h[:, None], idx] = False
     free = np.nonzero(free)[1].reshape(-1, 7)
@@ -154,6 +143,23 @@ def grid(n, seed=LAYOUT):
     x[h, free[:, 0]] = f
     lower = np.cumprod(u[:, 3:9] ** (1 / np.arange(6, 0, -1)), axis=1)
     x[h[:, None], free[:, 1:]] = f[:, None] * lower
+    return x
+
+
+@lru_cache(40)
+def grid(n, seed=LAYOUT):
+    n = int(n)
+    if n < 1:
+        raise ValueError("positive level required")
+    eps = 0.1 / (n * LEVEL)
+    idx, u = coordinates(n, np.random.default_rng(seed))
+    f = fourth(u[:, 0])
+    d = 1 - np.sqrt(1 - u[:, 1] ** (4 / 3))
+    v = (1 - d) * u[:, 2]
+    size = np.column_stack([v, d, 1 - d - v])
+    w = np.where(idx[:, 2] > 5, 1.0, 2.0) * u[:, 1] ** (1 / 3)
+    w /= w.sum()
+    x = fill_ranks(idx, u, f, d, v)
     return ndtri(x * (1 - eps)), idx, w, size, calibrate(idx, w, size, n), -ndtri(eps)
 
 

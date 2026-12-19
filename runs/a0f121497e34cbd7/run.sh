@@ -47,6 +47,7 @@ repair() {
         cpu "$script" "$1" repeat
     done
     cpu audit_repair "$1" 192
+    cpu audit_pairs "$1" 192
     cpu access "$1" audit
     cpu access "$1" repeat
     cpu access "$1" fresh

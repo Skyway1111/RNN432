@@ -17,6 +17,14 @@ def rho(x,y):
     return (standard(x)*standard(y)).sum(-1)
 
 
+def inversions(name,x,y):
+    i,j = np.triu_indices(len(x),1)
+    order = (x[i]-x[j])*(y[i]-y[j])
+    movement = abs(rankdata(x)-rankdata(y))
+    print('R10 order',name,'flips, ties in either, pairs, mean absolute rank change',
+          (order<0).sum(),(order==0).sum(),len(order),round(movement.mean(),5))
+
+
 class Results:
     def __init__(self,data):
         self.z = data
@@ -125,6 +133,8 @@ class Results:
             for name,u,v in [('weights',fe,ie),('optimizer',fe,ae),('shape',ad,ae),('C vs E',ac,ae),('data',n,ie)]:
                 self.show(field+' signed '+name,u-v)
                 self.show(field+' absolute '+name,abs(u-v))
+                if field=='R10':
+                    inversions('held out +65536 '+name,u,v)
             for name,u,v,threshold in [('optimizer',fe,ae,.08),('shape',ad,ae,.07),('data',n,ie,0)]:
                 test = ('>',threshold) if field=='R10' and threshold else ()
                 self.show(field+' weights distance minus '+name,changed-abs(u-v),*test)
@@ -231,6 +241,7 @@ class Results:
                         self.show(f'{arm}-{ref} H',self.delta(arm,ref,t,'H'))
                         self.show(f'{arm}-{ref} G',self.delta(arm,ref,t,'G'))
                         print('rank correlation',arm,ref,t,f'{rho(u,v):.6f}')
+                        inversions(f'{arm}-{ref} +{t}',u,v)
             for a,b in ('RZ','FR','mM','vV','bB'):
                 for t in (64,SHORT):
                     for f in ('R10','acc','Dloss'):
@@ -245,6 +256,7 @@ class Results:
                     self.test(a,b,t,field)
                 self.show(f'{t} {a}-{b} abs R10',abs(self.delta(a,b,t)))
                 self.rank(f'{t} {a}-{b} R10 rho',self.value(a,t),self.value(b,t))
+                inversions(f'{a}-{b} +{t}',self.value(a,t),self.value(b,t))
         print('Raw per-start R10, pooled test panels')
         cells = [('T',0),('N',0)]+[(a,t) for t in (SHORT,BASE) for a in END if (a,t) in INDEX]
         print('seed',*(f'{a}{t}' for a,t in cells))

@@ -43,6 +43,7 @@ run_step scores
 run_step branch_score
 run_step onset_score
 run_step pulse_score
+run_step bridge
 run_step time_score
 run_step long score
 run_step explain

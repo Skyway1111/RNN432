@@ -246,7 +246,7 @@ def audit(lo,hi):
     for i in range(lo,hi):
         for age in AGES:
             b,p,r,c = (read(key,i,age) for key in ('bank','pred','trial','clamp'))
-            observed = {k:float(v) for k,v in raw[seed(i,0),age].items() if v}
+            observed = {k:float(v) for k,v in raw[seed(i,0),age].items() if v and v!='NA'}
             frequency_check(b,p,age)
             recount(b,p,r,c,observed)
             compare(b,i,age,p)
@@ -281,7 +281,7 @@ def audit(lo,hi):
               'vs in-sample mean',fmt(s.avg(abs(y-y.mean()).mean(0))))
     target = ROOT/'audit.tsv' if (lo,hi)==(0,128) else CACHE/f'audit_{lo}_{hi}.tsv'
     with target.open('w') as f:
-        writer = csv.DictWriter(f,fieldnames=rows[-1].keys(),delimiter='\t',lineterminator='\n')
+        writer = csv.DictWriter(f,fieldnames=rows[-1].keys(),restval='NA',delimiter='\t',lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     print('audit CPU seconds',time.process_time()-t)
@@ -311,3 +311,30 @@ def continuity(i,age,original,bank,p):
     for arm in ('FP','FQ'):
         np.testing.assert_array_equal(native[arm][:,:T],independently[arm])
     print('Original optimizer N,A,half N and custom step FP,FQ exact',seed(i,0),age)
+
+
+def replay_extra(i):
+    """Regenerate the independent-stream checks and compare the public per-start data."""
+    import csv
+    import cross, curvature, phase, switches
+    from pulse import ROOT
+    def reference(name,age=None):
+        with (ROOT/(name+'.tsv')).open() as f:
+            return next(row for row in csv.DictReader(f,delimiter='\t')
+                        if int(row['seed'])==seed(i,0) and (age is None or int(row['age'])==age))
+    def same(result,target):
+        assert result.keys()==target.keys()
+        for k,v in result.items():
+            assert float(v)==float(target[k]),(i,k,v,target[k])
+    b = read('bank',i,4096)
+    d = cross.design(i,b)
+    assert digest(d)==digest(read('cross',i,4096))
+    raw = reference('cross')
+    same(cross.trial(i,b,d),raw)
+    same(curvature.audit(i,raw),reference('curvature'))
+    for age in AGES:
+        same(switches.audit_one(i,age),reference('switches',age))
+    with np.load(CACHE/'phase_0_128.npz') as f:
+        saved = {k:f[k][i] for k in ('angles','curves','neighbor')}
+    same(phase.measure(i,b,saved['angles'],saved['curves'],saved['neighbor']),reference('phase'))
+    print('Replayed cross, curvature, switch and dose checks exactly',seed(i,0))

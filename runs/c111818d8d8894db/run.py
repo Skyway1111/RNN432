@@ -104,6 +104,9 @@ def main():
         for i in sorted(set((args.lo,(args.lo+args.hi)//2,args.hi-1))):
             for phase in PHASES:
                 stage(phase,i,i+1,check=True)
+            if (args.lo,args.hi)==(0,COUNT):
+                from verify import replay_extra
+                replay_extra(i)
             print('bitwise replay OK',seed(i,0))
 
 

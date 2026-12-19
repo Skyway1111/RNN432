@@ -273,7 +273,7 @@ def report(lo,hi):
     with target.open('w') as f:
         print(*keys,sep='\t',file=f)
         for r in rows:
-            print(*(format(r[k],'.17g') if k in r else '' for k in keys),sep='\t',file=f)
+            print(*(format(r[k],'.17g') if k in r else 'NA' for k in keys),sep='\t',file=f)
     print('per-start rows and columns',len(rows),len(keys),'sha256',sha256(target.read_bytes()).hexdigest())
     summarize(rows)
     print('score CPU s',time.process_time()-t)

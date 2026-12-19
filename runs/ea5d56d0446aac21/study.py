@@ -9,7 +9,7 @@ from scipy.special import ndtr, ndtri
 
 HOME=Path(__file__).resolve().parent
 TMP=HOME/'.cache'
-AGES=[16384,4096,65536,8192,8192,8192]
+AGES=[16384,4096,65536,8192,8192,8192,32768]
 SRC=('e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz',
      '4d365a7be2985586d7537df6b116ee7b31a0d75f:runs/f82d2b974f008f2b/')
 METRICS=('G A switch hit wrong hw gain hg loss hl rank3 hr absent ha outside ho pair hp '
@@ -17,7 +17,9 @@ METRICS=('G A switch hit wrong hw gain hg loss hl rank3 hr absent ha outside ho 
          'anyhit otherwrong how othergain otherloss').split()
 assert len(METRICS)==36
 def sz(g): return (4,3) if g in (3,5) else (16,10)
-def key(g,i,j): return 5200000+(2000*g if g<4 else 9100+(g-4)*200)+i*10+j
+def key(g,i,j):
+    if g==6: return 5208000+6*i+j
+    return 5200000+(2000*g if g<4 else 9100+(g-4)*200)+i*10+j
 def rng(seed):
     assert 5200000<=seed<=5209999
     return np.random.Generator(np.random.PCG64(seed))
@@ -54,11 +56,11 @@ def raw(g):
             assert state.shape==(128,3,432)
             seeds=np.arange(2322000,2322128)
         else:
-            state=z['cut'][:,1]
+            state=z['cut'][:,2 if g==6 else 1]
             seeds=z['init']
             np.testing.assert_array_equal(state[...,d:d+d*d],state[...,-d*d:])
             state=state[...,:-d*d]
-            if g>=4: seeds,state=seeds[-8:],state[-8:]
+            if g in (4,5): seeds,state=seeds[-8:],state[-8:]
     assert (state[:,2]>=0).all()
     print('source',src,sha256(buf).hexdigest(),'init',seeds[[0,-1]],'age',AGES[g])
     return state.copy(),seeds.copy()

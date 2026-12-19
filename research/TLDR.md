@@ -63,6 +63,11 @@ groupings](findings/position.md) through a readout reset.
    [Withholding a comparison gradient](findings/readout.md#can-withholding-a-comparison-improve-later-accuracy)
    cost 5.42 accuracy points at release but gained 1.69 after 2,048 ordinary updates.
    A simpler threshold rule also worked.
+5. **Separate direction from winning.** Swap the earlier leaders and append either a
+   high or low final value. At warmup, the [interaction](findings/training.md#why-can-the-right-comparison-still-lose)
+   had the right sign on 91.8% of weighted cases, but only 17.7% got all four answers
+   right. That rose to 64.7%. Under three score normalizations, strengthening the
+   interaction alone accounted for 29–41% of the gain. The other margins also changed.
 
 ## Can we estimate accuracy faster than sampling?
 

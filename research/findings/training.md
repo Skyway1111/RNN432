@@ -36,6 +36,83 @@ Localizing the changes needs checkpoints close enough to join by low-loss paths
 
 See [the target split](teaching.md) for the part of accuracy that comes from updating the relative chances of the two prefix leaders.
 
+## Why can the right comparison still lose?
+
+[Calculation](../../experiments/quartet.py) · [Per-start measurements](../../results/experiments/quartet.npz) · [Intervals and controls](../../results/experiments/quartet.txt)
+
+Take a prefix of nine inputs. Its leaders have values $M>S$ at positions $a,b$.
+Either keep them in place or swap them ($s=+1,-1$). Give both orders the same
+high final input $H>M$ and low one $L<S$ ($t=+1,-1$). The answer is $a$ for
+$st=+1$ and $b$ otherwise. Write the four differences between their logits as
+
+$$z_a-z_b=m+s\,o+t\,v+st\,D.$$
+
+The interaction $D$ must be positive for all four choices to be correct.
+We can calculate it directly from the switches of the final ReLUs. For unit $i$
+let $r_i^s$ be its recurrent drive after each prefix order and $g_i$ its input
+weight. Let $I_i$ span $r_i^+,r_i^-$ and $J_i$ span $-g_i H,-g_i L$. Then
+
+$$D=\frac14\sum_i (O_{ai}-O_{bi})\,
+  \operatorname{sign}\!\left(g_i(r_i^+-r_i^-)\right)|I_i\cap J_i|.$$
+
+To see why, integrate the slope of ReLU between the two recurrent drives.
+Changing the last input changes that slope only between the two thresholds.
+Disjoint intervals contribute exactly zero. Subtracting the four logits directly
+can give spurious tiny signs, especially at 4,096 updates.
+
+| Updates | No overlap in any unit | $D>0$ | Right leader in all four | Right answer in all four |
+|---:|---:|---:|---:|---:|
+| 4,096 | 31.60% | 48.89% | 1.52% | 0.26% |
+| 8,192 | 9.00% | 72.84% | 5.67% | 2.52% |
+| 16,384 | 0.93% | 91.78% | 28.06% | 17.66% |
+| 65,536 | 0.07% | 97.72% | 59.12% | 46.39% |
+| 1,048,576 | 0.04% | 98.79% | 73.93% | 64.67% |
+
+These are [four-case tests](reversal.md) on 176 archived starts, with 8,192
+new Gaussian prefixes per start. Draw $H,L$ from their conditional Gaussian
+laws and weight each prefix by $\min(\Phi(-M),\Phi(S))$. The first 16 starts
+were used for development. A second independent input panel gave 91.76% and
+17.69% at warmup. The table measures joint success on this intervention.
+
+### What improves after warmup?
+
+Hold the other terms, the sum of the two logits and all rivals fixed. In each
+case let $J_{st}$ be the positive part of twice the largest outside logit
+minus $z_a+z_b$. The right leader beats the other leader and all outsiders
+strictly in all four cases precisely when
+
+$$D>T=\max_{s,t}\{J_{st}-st\,m-t\,o-s\,v\}.$$
+
+To separate an increase in $D$ from a decrease in $T$, divide both by the
+same positive scale at each age. Swap the normalized terms between checkpoints
+on the same inputs. Average the gain from changing $D$ first and changing it last.
+
+| Scale | Share from $D$ after warmup, joint 95% interval | Share from $D$ after 65,536 |
+|---|---:|---:|
+| Sum of absolute unit bounds, using $|I_i|$ in place of overlap | 29% [25, 33] | −8% |
+| RMS of centered logits in each quartet | 41% [34, 48] | −17% |
+| Same RMS pooled within a learner | 35% [27, 43] | −30% |
+| Raw logits | 122% | 171% |
+
+Raw scores grow in scale. Multiplying all logits by any positive factor
+preserves choices, yet changes the raw substitution. The normalized versions
+agree that less than half of the 47-point joint gain came from a stronger
+interaction. The precise share depends on the scale and which terms move together.
+Splitting the threshold into its four terms gives a further check. With local
+RMS and all 120 orders of exchanging five terms, 15.1 points come from $D$,
+9.8 from position, 10.2 from order, 5.8 from the high input alone and 6.1 from
+the other competitors. This decomposition alone cannot tell us which training updates caused the changes.
+
+**A misleading shortcut.** At the end, replacing each overlap by its maximum
+$|I_i|$ in $D$ alone yields 65.26% joint success, close to 64.67%. But 28.89%
+of individual joint outcomes change. Using a separate calibration panel for the
+mean overlap fraction of each unit gives 62.90% and changes 7.80% of outcomes.
+Neither substitution is equivalent to editing the actual gates.
+
+Run `python -m experiments.quartet --verify-all` to reproduce both panels,
+including the SIMD check of all labels and choices. The simultaneous intervals
+resample training starts 20,000 times over eleven registered quantities.
+
 ## Open
 - At 4,096 updates the running maximum already decodes with R² of .71–.86.
   Which connections turn that information into correct choices on 42–53% of inputs?

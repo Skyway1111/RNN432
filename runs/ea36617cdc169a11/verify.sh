@@ -52,4 +52,5 @@ run_step check_step real2048 real8192 sym2048 sym8192 onset
 if [[ "$mode" != scores ]]; then
     run_step replay natural real2048 real8192 sym2048 sym8192
     run_step pulse_replay
+    run_step divergence
 fi

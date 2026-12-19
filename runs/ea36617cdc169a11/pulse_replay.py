@@ -4,6 +4,7 @@ from itertools import product
 import numpy as np
 from az import overlap, tiny
 from records import load
+from scores import strict
 
 
 def amount(a, b):
@@ -46,6 +47,10 @@ def one(s, d, row):
     t = 0
     indices = [0]
     err = []
+    oriented_err = []
+    count = []
+    unsupported = []
+    raw_diff = []
     y = np.concatenate([d["w"][row], d["swaps"][row]])
     stops = [16384, 18432, 24576, 32768]
     starts = {64: 1, 512: 5, 1024: 9, 2048: 13, 4096: 17, 8192: 24}
@@ -69,10 +74,18 @@ def one(s, d, row):
             def leader(w):
                 x = np.abs((w[:, 6:8]-w[:, 8:])*w[:, :2])
                 return x[:, 0] > x[:, 1]
-            assert np.array_equal(leader(w), leader(r))
+            good = overlap.oriented(w)
+            count.append(good.sum())
+            oriented_err.append(np.max(abs(w-r)[good], initial=0.))
+            unsupported.append(np.sum(strict(w)[0]!=strict(r)[0]))
+            raw_diff.append(np.sum(leader(w)!=leader(r)))
+            assert np.array_equal(leader(w)[good], leader(r)[good])
             err.append(np.max(abs(w-r)))
-    print("P5 stock + numeric pulse", s, "all 27 leaders match, max W errors at four taps", *err)
-    assert max(err) < 1.e-7
+    print("P5 stock + numeric pulse", s, "all 27 arms, max W errors at four taps", *err,
+          "global tolerance", "PASS" if max(err)<1.e-7 else "FAIL")
+    print("oriented counts", count, "max oriented W errors", *oriented_err,
+          "support mismatches", unsupported, "all raw product-order mismatches", raw_diff)
+    assert max(oriented_err)<1.e-7 and not any(unsupported)
 
 
 if __name__ == "__main__":

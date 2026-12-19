@@ -41,6 +41,7 @@ if [[ $stage == all ]]; then
     run_cpu_analysis pack
     run_cpu_analysis archive 64
     run_cpu_analysis moment prepare
+    run_cpu_analysis choices prepare
     run_logged_job gpu clock_pilot aged pilot
     count=48
     run_logged_job gpu clock_train aged train 962010 "$count"
@@ -51,8 +52,9 @@ if [[ $stage != report ]]; then
     run_cpu_analysis first audit
     run_cpu_analysis audit
     run_cpu_analysis moment audit
+    run_cpu_analysis choices audit
     run_cpu_analysis aged audit
 fi
-for script in report moment aged archive; do
+for script in report moment aged archive choices; do
     run_cpu_analysis "$script" report
 done

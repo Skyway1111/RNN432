@@ -136,6 +136,14 @@ class Results:
         dot = lambda a,b: (a*b).sum(1)
         norm = lambda a: np.linalg.norm(a,axis=1)
         cos = lambda a,b: dot(a,b)/np.maximum(norm(a)*norm(b),1e-30)
+        print('Exponential coefficients under identical future gradients, no claim that future gradients match.')
+        print('schedule steps sumLR sumLR2 b1^steps b2^steps sumLRxb1^j sumLRxb2^j')
+        for schedule,seq in RATES.items():
+            for t in (64,SHORT,8192,BASE):
+                if t<=len(seq):
+                    eta = seq[:t].astype(float)
+                    k = np.arange(1,t+1)
+                    print(schedule,t,eta.sum(),eta@eta,.9**t,.999**t,eta@(.9**k),eta@(.999**k))
         print('Switch geometry, m and v from T or hard shadow G')
         for name,row in [('norm mT',norm(tm)),('norm mG',norm(gm)),('norm mG-mT',norm(gm-tm)),
                          ('cos(mT,mG)',cos(tm,gm)),('cos(mT-mG,d)',cos(tm-gm,d)),
@@ -206,6 +214,8 @@ class Results:
                     self.show(f'{t} {arm}-{ref} absolute R10',abs(u-v))
                     if t==SHORT:
                         self.show(f'{arm}-{ref} choice change',1-self.value(arm,t,'same'+s))
+                        wrong = self.value(arm,t,'bothwrong'+s)/(1-self.value(ref,t,'acc'))
+                        self.show(f'{arm} same choice given {ref} wrong',wrong)
                         self.show(f'{arm}-{ref} rank 1 share',self.delta(arm,ref,t,'rank1'))
                         self.show(f'{arm}-{ref} rank 3 share',self.delta(arm,ref,t,'rank3'))
                         self.show(f'{arm}-{ref} H',self.delta(arm,ref,t,'H'))

@@ -30,11 +30,12 @@ def residual(w,x):
 
 
 def simulate(data,rows,blind=False):
-    src = data['src'].astype(float)
-    w,tm,tv,gm,gv = src[:,:5].transpose(1,0,2)
+    w,tm,tv = data['src'][:,:3].astype(float).transpose(1,0,2)
     d,g,q = data['forces'].transpose(1,0,2)
     if blind:
-        gm = tm-d
+        gm,gv = tm-d,tv
+    else:
+        gm,gv = data['src'][:,3:5].astype(float).transpose(1,0,2)
     sample,var,cross = rows.transpose(1,0,2)
     block = np.zeros_like(tv)
     for j in BANK:
@@ -46,9 +47,10 @@ def simulate(data,rows,blind=False):
         return -float(RATES['C'][0])*(.001*w+(.9*m+.1*g)/(np.sqrt(.999*v+.001*q)+1e-8))
     delta = step(gm,tv)
     impact = np.stack([delta-step(gm,v) for v in approx],1)
-    norms = data['log'][:,[INDEX[a,1] for a in ('BC','MC')],3]
-    ratio = norms[:,0]/norms[:,1]
-    length_effect = (1-ratio)[:,None]*delta
+    length_effect = np.zeros_like(delta)
+    if not blind:
+        norms = data['log'][:,[INDEX[a,1] for a in ('BC','MC')],3]
+        length_effect = (1-norms[:,0]/norms[:,1])[:,None]*delta
     impact = np.concatenate([impact,length_effect[:,None],np.zeros_like(delta[:,None])],axis=1)
     components = np.stack([(impact[:,:,j]*d[:,None,j]).sum(2) for j in BANK],2)
     lead = step(gm,tv)-step(tm,tv)
@@ -100,7 +102,7 @@ def report(data,rows,banks):
     effect = stats.delta('MC','AC',1,'Dloss')
     components,lead = simulate(data,rows)
     pred = components.sum(2)
-    no_history,no_lead = simulate(data,rows,True)
+    no_history,no_lead = simulate(dict(src=data['src'][:,:3],forces=data['forces']),rows,True)
     blind = no_history[:,SOURCES.index('total')].sum(1)
     print('m and v responses at +1, Dloss. Banks Wi Wh old-O last-O')
     print('M-A forecast contributions',lead.mean(0),'without shadow',no_lead.mean(0))

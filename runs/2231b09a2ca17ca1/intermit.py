@@ -15,11 +15,11 @@ def lut():
 
 
 @cache
-def kernel4():
-    return kernel(__file__,'motion',(INT,INT,INT,F64,F64,F64,F64,F64),'-march=native','-ffast-math')
+def kernel4(correct=False):
+    return kernel(__file__,'motion',(INT,INT,INT,F64,F64,F64,F64,F64),'-march=native','-ffast-math','-DPUSH' if correct else '-UPUSH')
 
 
-def predict_mc(states,seed,arms=RULES,reps=48,block=48):
+def predict_mc(states,seed,arms=RULES,reps=48,block=48,correction=None):
     opts = settings(arms)
     opt = np.tile(opts,(len(states),1))
     src = np.repeat(states,len(arms),axis=0)
@@ -54,10 +54,12 @@ def predict_mc(states,seed,arms=RULES,reps=48,block=48):
         K = M*eta[:,None,None]
         upper = lambda x:x[:,[0,0,1],[0,1,1]]
         setup = np.ascontiguousarray(np.column_stack((S,S*centers.H0,upper(K),upper(C),opts[:,:4])))
+        if correction is not None:
+            setup=correction(setup,theta,J,F,D,L)
         # Shared Gaussian coordinates across arms, independent by start and replicate.
         eps = rng.normal(size=(len(states),reps,k,2))
         raw.fill(0)
-        kernel4()(k,len(src),reps,lut(),setup,np.repeat(eps,len(arms),axis=0),st,raw)
+        kernel4(correction is not None)(k,len(src),reps,lut(),setup,np.repeat(eps,len(arms),axis=0),st,raw)
         raw[:] /= reps*k
         V += (N*N*raw[:,3:5,None]).sum(1)
         return L,raw[:,[0,1,1,2]].reshape(-1,2,2),V
@@ -87,7 +89,8 @@ def predict_mc(states,seed,arms=RULES,reps=48,block=48):
     w,vt,d = [np.stack(q,axis=1) for q in zip(*out)]
     def shape(q):
         return q.reshape(len(states),len(arms),*q.shape[1:])
-    return dict(w=shape(w),error=shape(d[:,:,5:7]/(4*np.pi)),center2=shape(d[:,:,[0,2]]),
+    extra=dict(delta=shape(d[:,:,7:9])) if correction is not None else {}
+    return dict(**extra,w=shape(w),error=shape(d[:,:,5:7]/(4*np.pi)),center2=shape(d[:,:,[0,2]]),
                 v=shape(vt),clip=shape(d[:,:,9]))
 
 

@@ -38,6 +38,7 @@
 | [neurons](findings/neurons.md) | Every neuron is essential: silencing any one leaves 11–67% accuracy of 95.3%, and the 20 costliest links each cost 61–85 points cut. |
 | [noise](findings/noise.md) | W_hh is the fragile matrix: N(0, 0.002²) noise costs 2–11 points of accuracy, while W_hi and W_oh shrug it off. |
 | [orderings](findings/orderings.md) | At typical magnitudes the example model is exactly right on 3,627,397 of 3,628,800 orderings; nearly all its error comes from magnitudes. |
+| [orders](findings/orders.md) | Pairwise signals align negatively at four inputs and positively at five. Three-input signals still oppose each other at ten. |
 | [paths](findings/paths.md) | Changing the recurrent matrix’s teacher reversed the 32-weight model’s preference in 82.4% of paired trials at update 1,024. |
 | [records](findings/records.md) | In every 432-weight model the first new record promotes the old leader. A second high input adds little to its lead over the old runner-up. |
 | [rescue](findings/rescue.md) | Restoring four comparators moves the margin in the predicted direction on 99.98% of record swaps and overshoots on 82%. |

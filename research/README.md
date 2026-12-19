@@ -51,6 +51,7 @@
 | [overlap](findings/overlap.md) | Two boundaries and their fluctuations predicted the next 4,096 updates of all ten weights after the comparison formed. |
 | [paths](findings/paths.md) | Changing the recurrent matrix’s teacher reversed the 32-weight model’s preference in 82.4% of paired trials at update 1,024. |
 | [pulse](findings/pulse.md) | After one batch changed, a forecast got 90.8% of recurrent weight directions right over the next 15 updates in the 432-weight model. |
+| [readout](findings/readout.md) | A swap of two output columns creates a gradient that penalizes differences between the units. This explains much of their next 64 updates. |
 | [records](findings/records.md) | In every 432-weight model the first new record promotes the old leader. A second high input adds little to its lead over the old runner-up. |
 | [redirect](findings/redirect.md) | A calculation at update 4,096 predicted 84.1% of recurrent directions after a teacher switch. The initial gradient got 57.4%. |
 | [rescue](findings/rescue.md) | Restoring four comparators moves the margin in the predicted direction on 99.98% of record swaps and overshoots on 82%. |

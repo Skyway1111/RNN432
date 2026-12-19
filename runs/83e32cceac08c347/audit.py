@@ -1,6 +1,7 @@
 """No training or evaluation imports. Rebuild signals, spectra and repeated answer effects."""
 import ctypes as ct
 from functools import cache
+from hashlib import sha256
 from pathlib import Path
 from subprocess import run
 import sys
@@ -72,11 +73,14 @@ def imprint(s,idx):
     return .5*(s[...,0]-s[...,3])[:,idx].reshape(len(s),2,-1,3).mean(2).transpose(1,0,2)
 
 
-def analyze(a,b,pan):
+def analyze(a,b,pan,digest=None):
     x = pan[1]
     y = np.argpartition(x,-2,axis=1)[:,-2]
     wa = np.concatenate([a,b],1)
     v,c = check(wa,pan)
+    if digest is not None:
+        got = np.stack([np.frombuffer(sha256(row).digest(),dtype='u1') for row in c])
+        np.testing.assert_array_equal(got,digest)
     na = a.shape[1]
     s = spectra(v,v)
     a0,b0 = c[:,:na,:,0],c[:,na:,:,0]
@@ -93,7 +97,9 @@ def fixture():
     with source('A2') as a,source('B2') as b:
         wa,wb = a['w'][:,:,-1],b['w'][:,:,-1]
     start = process_time()
-    v,s,d,c,f = analyze(wa,wb,panels(dev=True))
+    with source('proof') as proof:
+        v,s,d,c,f = analyze(wa,wb,panels(dev=True),proof['digest'])
+    print('all clean and paired decisions exact',8*46*8192*3)
     print('368 models 8192 rows CPU s including build',process_time()-start)
     with source('scoreA2') as z,source('causal') as q:
         truth = np.stack([z['spec'][:,:,-1,0],z['spec'][:,:,-1,3],q['power'][:,:,0]],2)
@@ -116,6 +122,7 @@ def audit(n,new):
     with np.load(ROOT/'weights.npz') as z:
         a,b = z['a'][:n],z['b'][:n]
     with np.load(ROOT/'evidence.npz') as z:
+        digest = z['checks'][:n]
         ref = z['ct_spectra'][:n]
         compare = z['ct_agree'][:n]
         quality = z['ct_quality'][:n]
@@ -123,12 +130,13 @@ def audit(n,new):
     st = process_time()
     results = []
     for i in range(0,n,8):
-        v,s,d,c,fp = analyze(a[i:i+8],b[i:i+8],pan)
+        v,s,d,c,fp = analyze(a[i:i+8],b[i:i+8],pan,None if new else digest[i:i+8])
         ans = (c==pan[1].argsort(1)[:,-2]).mean(-1)
         results.append((s,d,ans,fp))
     s,d,q,f = [np.concatenate(t) for t in zip(*results)]
     print('cpu s',process_time()-st)
     if not new:
+        print('all clean and paired decisions exact',n*46*8192*3)
         print('maximum absolute error spectra, D, accuracy',
               np.max(abs(s-ref)),np.max(abs(d-compare)),np.max(abs(q-quality)))
         np.testing.assert_allclose(s,ref,atol=1e-9,rtol=0)

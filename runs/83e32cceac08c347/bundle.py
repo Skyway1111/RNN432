@@ -62,7 +62,7 @@ def pack(dev,n,folder):
     qq = gather('causalB','spec')
     ct = np.concatenate([np.stack([x[:,:,0],x[:,:,3],q['spec']],2),
                          np.stack([y[:,:,0],y[:,:,3],qq],2)],1)
-    extra = dict(ct_spectra=ct,ct_quality=late['task'][:,:,-1,0],ct_agree=d[:,:,:2],
+    extra = dict(checks=gather('proof','digest'),ct_spectra=ct,ct_quality=late['task'][:,:,-1,0],ct_agree=d[:,:,:2],
                  interaction=d,wheel=gather('wheel','wheel'),repeat_noise=gather('causalB','choice'))
     time = concat(dev,min(n,128),'time')
     extra.update(name_fields('time',time,('cut','a','b')))

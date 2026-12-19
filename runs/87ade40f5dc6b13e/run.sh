@@ -19,6 +19,7 @@ check() {
     cpu score check
     cpu split check
     cpu rates check
+    cpu switch check
 }
 report() {
     cpu archive
@@ -26,8 +27,10 @@ report() {
     cpu readout
     cpu release report
     cpu risk report
+    cpu risk parts
     cpu split report
     cpu rates report
+    cpu switch report
     cpu replicate report
     cpu orders report
 }
@@ -51,6 +54,8 @@ acquire() {
     cpu release pack
     cpu risk pilot
     cpu risk build
+    cpu risk split-pilot
+    cpu risk split
     cpu readout build
     cpu replicate pilot
     cpu replicate 828016 16 | tee "$d/.cache/cpu-all.log"
@@ -61,6 +66,9 @@ acquire() {
     gpu rates ratespilot pilot
     gpu rates ratesall train 828016 64 8192
     cpu rates pack 64
+    gpu switch switchpilot pilot
+    gpu switch switchall train 828000 80
+    cpu switch pack 80
 }
 case "${1:-audit}" in
     check) check ;;

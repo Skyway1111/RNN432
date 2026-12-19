@@ -119,7 +119,8 @@ correct class to the new example before any uniform replacement.
 K−N accuracy was +14.14 points (11.93–16.34). J missed the prediction of staying
 within five points of K, trailing by 6.02. This was an exploratory follow-up on
 known starts. The cost in natural log loss is substantial. The comparison ends
-one quarter of the way through warmup.
+one quarter of the way through warmup. A [separate intervention](moments.md)
+changes the noise in Adam while keeping the mean teaching signal fixed.
 
 Run `python -m experiments.utility_targets` with the [science interpreter](../../swarm/README.md).
 Intervals resample paired starts 10,000 times, conditional on shared evaluation draws.

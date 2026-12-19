@@ -1,0 +1,133 @@
+FP32 CPU AdamW B1024 range(846000, 846032) data +1M, rival indices +2M/+3M, coin +4M, steps (128, 256, 512, 1024, 2048, 4096)
+True mass 0.30863 noise 0.65 FP64 field design 846500+block
+Two independent panels 32768 iid PCG64 846100,846110 and 8192 quartets each, seed+1
+Paired start bootstrap 20000 resamples PCG64 846200, pointwise 95% limits
+Mean and covariance checked, squared noise 0.1795127293517445
+Pilot 0 four arms and moments bitwise stock through 128, L norm error 0.002219172913086821
+Pilot 1 four arms and moments bitwise stock through 128, L norm error 0.002011390733693009
+noisy second moment False forecast SHA256 563d9f989f1c2fd7e8df9b2220ac4698605e243108eeab8889e38bb4bb9f8acd
+noisy second moment True forecast SHA256 f143b1908e23587599de92cfe7797ef59b557d27208929c2204b175c36ad6c2b
+Worst relative step length error 0.004587063049777327
+Accuracy at (128, 256, 512, 1024, 2048, 4096)
+K [0.106615 0.129856 0.226656 0.319427 0.48547  0.621452]
+O [0.105883 0.125402 0.201949 0.303718 0.422046 0.578876]
+R [0.105902 0.125203 0.201786 0.303015 0.421801 0.58141 ]
+P [0.105844 0.125389 0.20153  0.302045 0.417459 0.583445]
+M [0.10677  0.13011  0.225984 0.322201 0.474206 0.61311 ]
+V [0.105762 0.125288 0.202117 0.303274 0.428257 0.59129 ]
+A [0.105837 0.125374 0.202205 0.303032 0.427718 0.589735]
+L [0.105488 0.1227   0.19967  0.304241 0.479713 0.628463]
+predK [0.106255 0.127675 0.211356 0.297909 0.399583 0.457218]
+predO [0.105654 0.124539 0.196687 0.29083  0.391036 0.455564]
+512 arm accuracy CE pair joint same_choice_O same_sign_O displacement_L2
+K 0.226656 2.257468 5.5e-05 0.0 0.750804 0.935619 1.198694
+O 0.201949 2.276468 8e-05 0.0 1.0 1.0 0.858243
+R 0.201786 2.276359 8.5e-05 0.0 0.942015 0.977069 0.859341
+P 0.20153 2.276377 7.9e-05 0.0 0.940699 0.97866 0.859173
+M 0.225984 2.257866 5.1e-05 0.0 0.755035 0.935836 1.198521
+V 0.202117 2.276367 6.6e-05 0.0 0.955947 0.983796 0.858417
+A 0.202205 2.276388 6.4e-05 0.0 0.958327 0.983796 0.85746
+L 0.19967 2.276911 2.8e-05 0.0 0.916518 0.977358 0.884565
+predK 0.211356 2.269508 5.4e-05 0.0 0.847654 0.955874 1.004001
+predO 0.196687 2.278618 7e-05 0.0 0.893256 0.963903 0.803516
+same O choice V-M                 0.200912 [ 0.178746,  0.224706]
+same O choice V-L                 0.039429 [ 0.030819,  0.048420]
+same O choice V-K                 0.205143 [ 0.181788,  0.229827]
+same O choice R-P                 0.001316 [-0.005201,  0.008527]
+same O sign V-M                   0.047960 [ 0.041160,  0.054760]
+same O sign V-L                   0.006438 [ 0.003906,  0.008898]
+accuracy K-O                      0.024708 [ 0.019880,  0.030094]
+accuracy K-M                      0.000673 [-0.000358,  0.001685]
+accuracy V-O                      0.000168 [-0.000436,  0.000759]
+accuracy K-V                      0.024539 [ 0.019725,  0.029834]
+accuracy M-O                      0.024035 [ 0.019563,  0.029097]
+accuracy A-V                      0.000088 [-0.000108,  0.000288]
+accuracy P-O                     -0.000419 [-0.001118,  0.000270]
+accuracy P-R                     -0.000256 [-0.000604,  0.000094]
+accuracy L-O                     -0.002279 [-0.004259, -0.000389]
+accuracy L-V                     -0.002447 [-0.004372, -0.000634]
+accuracy K-L                      0.026987 [ 0.021759,  0.033070]
+K-V minus half K-O                0.012186 [ 0.009766,  0.014812]
+K-O pair                         -0.000024 [-0.000095,  0.000040]
+K-O strict                        0.000000 [ 0.000000,  0.000000]
+forecast accuracy K-O             0.014669 [ 0.011480,  0.018719]
+accuracy absolute error           0.010567 [ 0.008471,  0.012839]
+absolute error minus other       -0.000700 [-0.004940,  0.003103]
+forecast accuracy direction       1.000000 [ 1.000000,  1.000000]
+other accuracy direction          1.000000 [ 1.000000,  1.000000]
+forecast K-O sign                 0.884983 [ 0.877025,  0.892795]
+sign minus other                  0.259476 [ 0.244936,  0.274016]
+cosine                            0.918535 [ 0.905193,  0.930002]
+relative error                    0.528342 [ 0.512734,  0.544334]
+Exploratory slowdown controls
+sign minus predK                  0.128617 [ 0.116392,  0.140987]
+power after predK                 0.537614 [ 0.520985,  0.554440]
+residual cosine predK             0.855788 [ 0.829144,  0.877710]
+sign minus predK interval         0.096933 [ 0.085214,  0.109158]
+power after predK interval        0.422744 [ 0.403707,  0.443113]
+residual cosine predK interval    0.811626 [ 0.779162,  0.838239]
+sign minus actual K               0.085069 [ 0.072483,  0.098886]
+power after actual K              0.338485 [ 0.325483,  0.351790]
+residual cosine actual K          0.737826 [ 0.693506,  0.776158]
+sign minus actual K-L             0.002749 [-0.009259,  0.015627]
+power after actual K-L            0.113060 [ 0.101499,  0.125913]
+residual cosine actual K-L        0.513149 [ 0.471707,  0.552255]
+panel K-O accuracy P-O accuracy same_O_choice V-M V-L R-P strict K-O
+0 0.025128 -0.000368 0.201775 0.039148 0.001501 0.0
+1 0.024287 -0.000469 0.200049 0.03971 0.001131 0.0
+4096 arm accuracy CE pair joint same_choice_O same_sign_O displacement_L2
+K 0.621452 1.809019 0.055483 0.019095 0.694251 0.761574 6.549591
+O 0.578876 1.850516 0.026523 0.007154 1.0 1.0 5.784167
+R 0.58141 1.85091 0.031326 0.008746 0.763632 0.861256 5.827004
+P 0.583445 1.843378 0.033916 0.009138 0.765999 0.858724 5.81913
+M 0.61311 1.827143 0.055066 0.016049 0.706029 0.777633 6.379066
+V 0.59129 1.837328 0.036716 0.010869 0.766215 0.854311 5.829634
+A 0.589735 1.839552 0.034802 0.010336 0.771364 0.854528 5.81169
+L 0.628463 1.807007 0.065197 0.021141 0.693887 0.761719 6.633975
+predK 0.457218 1.963731 0.017728 0.004342 0.540343 0.766276 5.604683
+predO 0.455564 1.98367 0.016352 0.00322 0.551538 0.764612 5.286614
+same O choice V-M                 0.060186 [ 0.035539,  0.084888]
+same O choice V-L                 0.072329 [ 0.050397,  0.095525]
+same O choice V-K                 0.071965 [ 0.047530,  0.097274]
+same O choice R-P                -0.002367 [-0.019668,  0.015260]
+same O sign V-M                   0.076678 [ 0.049986,  0.102071]
+same O sign V-L                   0.092593 [ 0.062645,  0.121094]
+accuracy K-O                      0.042577 [ 0.033116,  0.051748]
+accuracy K-M                      0.008343 [-0.005197,  0.020571]
+accuracy V-O                      0.012414 [ 0.003386,  0.021152]
+accuracy K-V                      0.030163 [ 0.018001,  0.042997]
+accuracy M-O                      0.034234 [ 0.021095,  0.048435]
+accuracy A-V                     -0.001555 [-0.006911,  0.003193]
+accuracy P-O                      0.004569 [-0.005180,  0.013730]
+accuracy P-R                      0.002035 [-0.004986,  0.009107]
+accuracy L-O                      0.049587 [ 0.039517,  0.059756]
+accuracy L-V                      0.037173 [ 0.025973,  0.049137]
+accuracy K-L                     -0.007010 [-0.013776, -0.000333]
+K-V minus half K-O                0.008874 [-0.000755,  0.018955]
+K-O pair                          0.028960 [ 0.017617,  0.041534]
+K-O strict                        0.011942 [ 0.007406,  0.016982]
+forecast accuracy K-O             0.001654 [-0.016141,  0.019395]
+accuracy absolute error           0.062347 [ 0.048351,  0.076863]
+absolute error minus other        0.038761 [ 0.024141,  0.054296]
+forecast accuracy direction       0.437500 [ 0.281250,  0.593750]
+other accuracy direction          0.906250 [ 0.781250,  1.000000]
+forecast K-O sign                 0.521340 [ 0.504123,  0.538556]
+sign minus other                  0.020038 [ 0.003472,  0.036386]
+cosine                            0.051141 [-0.003889,  0.106174]
+relative error                    1.196956 [ 1.138624,  1.260818]
+Exploratory slowdown controls
+sign minus predK                  0.031539 [ 0.016493,  0.047020]
+power after predK                 0.976441 [ 0.965029,  0.985991]
+residual cosine predK             0.083435 [ 0.035582,  0.131879]
+sign minus predK interval         0.033709 [ 0.018663,  0.049696]
+power after predK interval        0.968172 [ 0.949927,  0.982675]
+residual cosine predK interval    0.097846 [ 0.049531,  0.147043]
+sign minus actual K              -0.147208 [-0.167390, -0.126664]
+power after actual K              0.715571 [ 0.686269,  0.744222]
+residual cosine actual K         -0.013158 [-0.073048,  0.046842]
+sign minus actual K-L            -0.040292 [-0.081020,  0.000362]
+power after actual K-L            0.881417 [ 0.822332,  0.931350]
+residual cosine actual K-L        0.051630 [ 0.003561,  0.098689]
+panel K-O accuracy P-O accuracy same_O_choice V-M V-L R-P strict K-O
+0 0.042498 0.004791 0.060266 0.072971 -0.002315 0.012282
+1 0.042656 0.004347 0.060106 0.071686 -0.002419 0.011601

@@ -109,6 +109,7 @@ def main():
             "check",
             "report",
             "extra",
+            "rates",
             "all",
         ),
         nargs="?",
@@ -117,7 +118,8 @@ def main():
     parser.add_argument("--count", type=int, default=44)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--stop", type=int)
-    parser.add_argument("--repeats", type=int, default=12)
+    parser.add_argument("--repeats", type=int, default=8)
+    parser.add_argument("--rates", type=int, default=8)
     parser.add_argument("--horizon", type=int, choices=(2048, 4096), default=4096)
     args = parser.parse_args()
     phase = args.phase
@@ -156,8 +158,12 @@ def main():
     if phase in ("repeat", "all") and args.repeats:
         from controls import replay
 
-        jobs = [(s, args.horizon) for s in seeds[: args.repeats]]
+        jobs = [(s, args.horizon) for s in seeds[args.start : args.repeats]]
         repeats = stack(list(parallel(replay, jobs)))
+        if args.start:
+            first = load(CACHE / "repeat.npz")
+            assert all(len(v) == args.start for v in first.values())
+            repeats = {k: np.concatenate((first[k], v)) for k, v in repeats.items()}
         print("Repeat batches", args.repeats, args.horizon, digest(repeats), flush=True)
         save(CACHE / "repeat.npz", repeats)
     if phase in ("pack", "score", "saved", "all"):
@@ -201,7 +207,14 @@ def main():
 
         projected(CACHE)
         if args.repeats:
+            from crossover import diagnose
+
             alternative(CACHE)
+            diagnose(CACHE)
+    if phase in ("rates", "all") and args.rates:
+        from crossover import rates
+
+        rates(CACHE, args.rates)
 
 
 if __name__ == "__main__":

@@ -126,7 +126,7 @@ def batch_forecast(args):
     return rows
 
 
-def stock(seed, d, n, arm, limit, offset=1000000, mirror=False):
+def stock(seed, d, n, arm, limit, offset=1000000, mirror=False, peak=None):
     """Independent ungrouped optimizer, using the published scheduler."""
     net = initialize(seed, (d, n))
     if mirror:
@@ -135,7 +135,7 @@ def stock(seed, d, n, arm, limit, offset=1000000, mirror=False):
     data = torch.Generator().manual_seed(seed + offset)
     coins = torch.Generator().manual_seed(seed + 2000000)
     lr = (0.02 if d == 16 else 0.01) if arm == "L" else 0.04 / np.sqrt(d)
-    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.001)
+    opt = torch.optim.AdamW(net.parameters(), lr=lr if peak is None else peak, weight_decay=0.001)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda j: min(j / 2**14, 1) * max(0.01 ** (2 * j / 1048576), 0.01)
     )

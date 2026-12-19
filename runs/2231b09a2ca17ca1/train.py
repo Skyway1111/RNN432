@@ -48,6 +48,9 @@ def asint(a):
 def policy(arm):
     """m source, v source, length donor. Two letters split m and v."""
     spec,_,target = arm.partition('/')
+    if spec.endswith(('o','h')):
+        assert spec[:2] in ('DP','DQ')
+        spec = spec[:2]
     assert 1<=len(spec)<=2 and set(spec)<=set(MODES)
     return spec[0],spec[-1],target
 
@@ -82,6 +85,13 @@ class Chain:
         self.s = len(self.legs)
         self.src = th.tensor(self.split,device='cuda').T.contiguous()
         self.fork = any(m!=v for m,v,d in rules)
+        self.mix = None
+        if any(arm.endswith(('o','h')) for arm in arms):
+            take = np.ones((1,self.a,432),bool)
+            for j,arm in enumerate(arms):
+                if arm.endswith('o'): take[:,j,:272]=False
+                if arm.endswith('h'): take[:,j,272:]=False
+            self.mix = th.tensor(take,device='cuda')
         self.donor = None
         if donors:
             assert all(rules[i][2]=='' for _,i in donors)
@@ -120,6 +130,7 @@ class Chain:
         first = g.index_select(1,self.src[0])
         m = (first+g.index_select(1,self.src[1]))*.5
         v = (first+g.index_select(1,self.src[2]))*.5 if self.fork else m
+        if self.mix is not None: v = th.where(self.mix,v,m)
         return m,v
 
     def step(self):

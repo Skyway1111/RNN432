@@ -5,8 +5,10 @@ objects present, run bash runs/4602e6c39aead7bd/run.sh for an independent replay
 under .cache/replay. Append smoke for development-only checks. Linux x86-64,
 AVX-512, GCC and Clang, glibc libmvec. Native timings and resulting sample
 counts depend on hardware and load. Re-score the fixed observations directly
-with RUN_OUT=runs/4602e6c39aead7bd "$SCIENCE" runs/4602e6c39aead7bd/score.py
-after copying the npz archives to a scratch RUN_OUT if avoiding tracked writes.
+by copying the npz archives to a scratch directory and setting RUN_OUT to it
+for "$SCIENCE" runs/4602e6c39aead7bd/score.py. Use individual.py with no
+arguments in the same way for the additional per-model timings, after prepare.sh
+and with PYTHONPATH=.:$R:$R/.cache/old as in run.sh.
 
 Estimator entry point, independent of all archives and parent code
 
@@ -80,7 +82,7 @@ Reserve three shifts in both orientations and the anchor before beginning
 a face. Stop on insufficient remaining budget and normalize used faces
 separately by side. This can break positional balance and truncate contexts
 in a model-dependent way. Counter reconstruction checks the charge, which is
-an arithmetic convention, not a bound on machine instructions. The padding
+an arithmetic convention. Machine instruction counts differ. The padding
 sensitivity doubles geometry and adds 48 per striped matrix reduction.
 The full comparator gets floor(B/2880) iid draws without RNG or ranking charge.
 Also use actual spend, 2512 per first-sign collapsed draw after setup, and
@@ -108,8 +110,8 @@ order with losing chord extrapolation at exhaustion. drop omits extrapolation.
 full removes the cap. wide, unprojected, old_knots, old_roles and unselected
 change arithmetic precision, projection, knots, position/assignment rule or
 global index respectively. Test 12 other layouts 2183000..11 on j<64.
-plain and hinge are the pinned #1549 implementation with and without the
-split disabled respectively, from 97e73445619d98f94cfd9ddcd96807386e2cdd2e.
+plain disables the hinge split and hinge retains it. Both use #1549
+from 97e73445619d98f94cfd9ddcd96807386e2cdd2e.
 lattice is repository QMC. midpoint counts correct labels at median D.
 These last two are sampling controls only.
 
@@ -133,10 +135,19 @@ xoshiro256++ and libmvec Box-Muller, or with access to contiguous Gaussian
 inputs. Also test float32. Increase sample counts on median residual mismatch,
 round up to SIMD multiples and verify again on pilot models. Nine batch calls
 of 32 per cell. Warm uses cached geometry. Cold rebuilds it into a supplied
-buffer. Startup separately includes interpreter/import and first-call timings.
+buffer. Fresh-process startup measures imports, setup and first calls after Python starts.
 High cap timing uses only j=12 and seven repetitions, linear interpolation
 in sample count. Report exploratory cold, batch, verification, wide and high
 comparisons conditional on their measured rates.
+
+Extra sensitivity prompted by timing variation before first reference results.
+individual.py interleaves warm calls on every model at the locked paid counts
+(7 repetitions, order seed 2181001 and iid seed stream 2181002). For each model
+separately multiply the counts by median paired estimator/iid time and round
+up to SIMD multiples. Verify again on three independent repetitions. Also
+give iid the largest of the initial, matched and reverified counts. Condition
+these secondary intervals on observed counts. precision.py replays all changed
+work paths or absolute float32-vs-wide changes over .0001 independently.
 
 For reference fraction p over R rows let v=p(1-p)R/(R-1). Score (forecast-p)^2
 minus v/R, divide group mean by group mean v/n for n iid draws. Score empirical
@@ -165,4 +176,4 @@ pooled and ARC >=3, targets all six >=2. No primary overruns. P3 at .002
 7.2M requires median latency <.65 and pooled MSE <1.15 times plain. P4 there
 requires conditional MSE <.5 times fixed and <.85 times straight. Secondary
 prediction last-M finds >1.5 times the missed mass of smallest normalized
-leads at equal cost. All tests concern estimation, not the full ARC problem.
+leads at equal cost. Only accuracy estimation is tested here.

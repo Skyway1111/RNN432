@@ -97,6 +97,10 @@ perfect solver on overall agreement. The gain over additive is 21.32 points (19.
 requires more than predicting early weight directions. The [two-input analysis](basins.md)
 also gives a simpler forecast with no sampled training inputs.
 
+On 64 new starts, [balancing the leading positions](balanced.md) raised
+choice agreement from 48.46% to 62.95% and recent sign agreement from
+58.43% to 69.01% at 4,096.
+
 Reproduce with the [science interpreter](../../swarm/README.md) and
 `python -m experiments.formation`. Seeds 644000–644063, CPU float32 training, float64
 forecast and evaluation, first 16 repeated, all starts retained. Bootstrap intervals

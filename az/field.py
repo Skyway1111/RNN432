@@ -67,17 +67,20 @@ def grid(n, seed):
 
 
 def direction(w, design, part):
-    """Mean descent and a diagonal second moment using an independent uniform-class noise proxy."""
-    x, targets, uniform = design
+    """Mean descent and its square, optionally adding per-example noise from a reference target."""
+    x, targets, reference = design
     wi, wh, wo = w
     h = [np.zeros((len(x), len(wi)))]
     for token in x.T:
         h.append(np.maximum(h[-1] @ wh.T + token[:, None]*wi, 0))
     p = softmax(h[-1] @ wo.T, axis=-1)
     target = targets[part] - (p - 1/x.shape[1])
-    noise = uniform - p
-    back = np.stack([target, noise]) @ wo
-    grads = np.empty((2, len(x), len(wo), len(wi)))
+    if reference is None:
+        back = target[None] @ wo
+    else:
+        noise = reference-p
+        back = np.stack([target, noise]) @ wo
+    grads = np.empty((len(back), len(x), len(wo), len(wi)))
     for j in reversed(range(len(wo))):
         grads[:, :, j] = back * (h[j+1] > 0)
         if j:
@@ -88,6 +91,8 @@ def direction(w, design, part):
     gr = grads[0, :, 1:].reshape(-1, len(wi)).T @ prev[:, 1:].reshape(-1, len(wi))/len(x)
     go = target.T @ h[-1]/len(x)
     g = pack(W(ga, gr, go))
+    if reference is None:
+        return g, g*g
     ha = (gt[1] @ x[..., None])[..., 0]
     hr = gt[1] @ prev
     vo = (noise*noise).T @ (h[-1]**2)/len(x)

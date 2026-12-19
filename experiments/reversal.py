@@ -64,10 +64,14 @@ def wins(logits, target):
     return (chosen - other)[..., 0], (logits >= chosen).sum(-1) == 1
 
 
-def measure(w, q):
+def outcomes(w, q):
     h = advance(w, np.zeros((*q.prefix.shape[:-1], len(w.Wi))), q.prefix)
     final = advance(w, h[:, None], q.suffix[None])
-    margin, ok = wins(final @ w.Wo.T, q.target)
+    return wins(final @ w.Wo.T, q.target)
+
+
+def measure(w, q):
+    margin, ok = outcomes(w, q)
     pair = (margin > 0).all((0, 1))
     joint = ok.all((0, 1))
     assert (~joint | pair).all()

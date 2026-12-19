@@ -25,6 +25,7 @@
 | Doc | Summary |
 |---|---|
 | [additive](findings/additive.md) | All five 32-weight runs beat the single-input loss bound by update 1,024. Four 432-weight runs beat it by 4,096 and all five by 8,192. |
+| [balanced](findings/balanced.md) | From initialization, a forecast matched 63.0% of choices and 70.4% of the signs of weight changes caused by smoothing at update 4,096. |
 | [basins](findings/basins.md) | From initialization alone, 24 gradient calculations predicted the strict winner set after 16,384 updates in 957 of 1,024 new runs. |
 | [choices](findings/choices.md) | Perfect runner-up selection needs only pairwise scores. Matching the decisions of any final 432-weight model requires at least three inputs. |
 | [circuit](findings/circuit.md) | A six-neuron core (running max, increment, four phase-wheel comparators) drives ten satellites; the satellites carry the decision. |

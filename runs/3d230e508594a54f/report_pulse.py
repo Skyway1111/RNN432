@@ -145,3 +145,99 @@ def dynamics(f,z):
             if cut==4096:
                 race = abs(true[:,:,sl]-when(f['raceTime'][:,:,0,sl]))
                 stat(tag+' MAE gain vs isolated race',(race-y).mean((1,2)))
+
+
+def exposure(z):
+    origin = z['cut'][:,-1]
+    g = origin[:,1]/.1
+    energy = np.sum(g*g,axis=1)
+    print('native first gradient norm and ratio pulse/native, quantiles 0,.1,.5,.9,1')
+    print(np.quantile(np.sqrt(energy),[0,.1,.5,.9,1]),np.quantile(SIZE*np.sqrt(2/energy),[0,.1,.5,.9,1]))
+    before = z['cut'][:,:4]
+    excess = before[:,:,2]-origin[:,None,2]
+    idx = np.arange(4)
+    print('direct v contribution fraction .05, median, .95 on marked sites, all assignments')
+    for t,state in zip((512,2048),z['saved'].swapaxes(0,1)):
+        for sites0 in (idx//2,8+idx%2):
+            fraction = .999**(t-1)*excess[:,idx,sites0]/state[:,idx,2,sites0]
+            print(t,sites0,np.quantile(fraction,[.05,.5,.95]))
+    # Absolute upper bound on cumulative contribution of first-step m through fixed denominators.
+    t = np.arange(1,WARM)
+    terms = rates(t)*.1*.9**t*np.sqrt((1-.999**(1+t))/(.001*.999**t))/(1-.9**(1+t))
+    for ix,size in [(idx//2,SIZE),(8+idx%2,SIZE/np.sqrt(2))]:
+        u = size/np.sqrt(before[:,idx,2,ix]/.001)
+        print('pathwise direct m displacement bound',ix,terms.sum(),np.max(u)*terms.sum())
+
+
+def controls(f,core,z,moves):
+    print('controls and moved forecasts',digest(z),digest(moves))
+    where = np.searchsorted(f['seed'],z['seed'])
+    np.testing.assert_array_equal(f['seed'][where],z['seed'])
+    np.testing.assert_array_equal(z['seed'],moves['seed'])
+    np.testing.assert_array_equal(z['snaps'][:,:,:4],core['snaps'][where,:,:4])
+    np.testing.assert_array_equal(z['snaps'][:,:,-1],core['snaps'][where,:,-1])
+    print('matched distances max absolute discrepancy',z['norm_error'].max())
+    target = f['delta'][where]
+    sel = target!=0
+    print('target values',np.unique(target,return_counts=True))
+    w = z['snaps'][:,-1,:-1].reshape(len(where),-1,4,10)
+    y = supports(w)
+    obs = delta(y)
+    s = np.sign(target[sel])
+    signed = s[:,None]*obs[sel]
+    for h,(mode,scale) in enumerate(zip(MODES,SCALES)):
+        tag = f'{mode} s={scale}'
+        stat('signed '+tag,signed[:,h])
+        print('  individual names reproduced, raw Delta for forecast zeros',
+              (y[sel,h]==y[sel,0]).mean(),obs[~sel,h].mean() if (~sel).any() else 'n/a')
+        if h:
+            stat('full minus '+tag,signed[:,0]-signed[:,h])
+        if mode in ('m','v','square','common'):
+            stat('fraction of full '+tag,signed[:,h],signed[:,0])
+    field = supports(moves['move'])
+    ids = [MODES.index('move'+str(at)) for at in SHIFT]
+    truth = y[:,ids]
+    d = delta(field)
+    u = delta(truth)
+    print('history update time by marked prediction, truth, count exact')
+    for k,at in enumerate(SHIFT):
+        pos = np.flatnonzero(TIMES==at)[0]
+        offset = ids[k]*4
+        np.testing.assert_array_equal(z['snaps'][:,:pos+1,offset:offset+4],z['snaps'][:,:pos+1,:4])
+        print(at,(d[sel,k]*s).mean(),(u[sel,k]*s).mean(),(field[sel,k]==truth[sel,k]).mean())
+    stat('move 8192 minus 512, marked',s*(u[sel,2]-u[sel,0]))
+    stat('moved forecast all assignments', (field[sel]==truth[sel]).mean((1,2)))
+    error = np.mean((u[sel]-d[sel])**2,axis=1)
+    stat('moved forecast MSE',error)
+    for name,rival in [('initial',target[:,None]),('replacement',-target[:,None]),
+                       ('residual mix',target[:,None]*(1-2*.999**(np.array(SHIFT)-1))),
+                       ('zero',np.zeros((len(target),1)))]:
+        stat('MSE gain vs '+name,((u[sel]-rival[sel])**2).mean(1)-error)
+    for t in [32,64,512,2048,WARM]:
+        q = z['snaps'][:,np.flatnonzero(TIMES==t)[0],:-1].reshape(len(where),-1,4,10)
+        print('Linf W gap full vs v, m, square at',t,'median and max',
+              np.quantile(abs(q[:,1:4]-q[:,:1]).max((2,3)),[.5,1],axis=0))
+
+
+def review():
+    f,z = load('forecast'),load('pulse')
+    np.testing.assert_array_equal(z['seed'],f['seed'])
+    print('P2 ordinary held starts n, endpoints',len(z['seed']),z['seed'][[0,-1]],digest(f),digest(z))
+    print('contrast signed Same−Cross. Arms',ORDER,'input i, output j')
+    exposure(z)
+    dynamics(f,z)
+    forecast(f,z,WARM)
+    warm = endpoints(f,z,WARM)
+    controls(f,z,load('controls'),load('move'))
+    alt = load('alternate')
+    print('P2 independent future same pulse signs and assignments',len(alt['seed']),digest(alt))
+    p = take(f,slice(len(alt['seed'])))
+    np.testing.assert_array_equal(p['seed'],alt['seed'])
+    y = endpoints(p,alt,WARM,False)
+    q = endpoints(p,alt,END)
+    print('same support across independent futures',(y==warm[:len(y)]).mean(),
+          '32768 lost/gained',((y==0)&(q!=0)).sum(),((y!=0)&(q==0)).sum())
+
+
+if __name__=='__main__':
+    review()

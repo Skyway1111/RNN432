@@ -41,6 +41,7 @@
 | [orders](findings/orders.md) | Pairwise signals align negatively at four inputs and positively at five. Three-input signals still oppose each other at ten. |
 | [paths](findings/paths.md) | Changing the recurrent matrix’s teacher reversed the 32-weight model’s preference in 82.4% of paired trials at update 1,024. |
 | [records](findings/records.md) | In every 432-weight model the first new record promotes the old leader. A second high input adds little to its lead over the old runner-up. |
+| [redirect](findings/redirect.md) | A calculation at update 4,096 predicted 84.1% of recurrent directions after a teacher switch. The initial gradient got 57.4%. |
 | [rescue](findings/rescue.md) | Restoring four comparators moves the margin in the predicted direction on 99.98% of record swaps and overshoots on 82%. |
 | [reversal](findings/reversal.md) | After seven inputs, adding separate prefix and suffix scores for earlier positions caps accuracy at 90.71%. ARC’s example gets 95.33%. |
 | [scaling](findings/scaling.md) | A forecast picked small rescalings that switched the comparison in 156 of 244 tiny models. Equally sized nearby rescalings switched 25. |

@@ -64,5 +64,24 @@ def fetch(sizes=FILES):
             np.savez(DATA / FILES[size], **out)
 
 
+def snapshot(state):
+    """Flat weights, first moment and uncorrected second moment after at least one update."""
+    net, opt, _ = state
+    moments = [np.concatenate([opt.state[p][k].cpu().numpy().ravel() for p in net.parameters()])
+               for k in ("exp_avg", "exp_avg_sq")]
+    return np.stack([flat(net), *moments])
+
+
+def prefix(job, steps=4096):
+    """CPU training on the runner-up with a private Gaussian stream, ready to fork."""
+    seed, net = job
+    state = training(net)
+    rng = th.Generator().manual_seed(seed+1000000)
+    for _ in range(steps):
+        x = th.randn(1024, net[1].out_features, generator=rng)
+        update(state, x, x.sort(dim=1, stable=True).indices[:, -2])
+    return state, rng
+
+
 if __name__ == "__main__":
     fetch()

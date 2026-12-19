@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.linalg import eigh
 
-from az import field
+from az import field, jumps
 
 
 def jacobian(w, x):
@@ -103,3 +103,46 @@ def propagate(values, schedule, age, displacement=0., moment=0.):
         x = (1-.001*rate)*x-rate*m/(1-.9**(age+j))
         trajectory.append(x)
     return np.stack(trajectory)
+
+
+def pulse(values, schedule, age):
+    """Position response to a unit gradient at the first step only."""
+    x = m = np.zeros_like(values)
+    out = []
+    for j, rate in enumerate(schedule, 1):
+        m = .9*m+.1*(values*x+(j == 1))
+        x = x-rate*(m/(1-.9**(age+j))+.001*x)
+        out.append(x)
+    return np.stack(out)
+
+
+def variance(values, schedule, age):
+    """Position variance from independent unit-variance gradients at each update."""
+    xx = xm = mm = 0.
+    out = []
+    for t, rate in enumerate(schedule, age+1):
+        step, decay = rate/(1-.9**t), 1-.001*rate
+        post = .81*mm+.01+.1*values*(.1*values*xx+1.8*xm)
+        cross = .9*xm+.1*values*xx
+        xx = decay**2*xx+step**2*post-2*step*decay*cross
+        xm = decay*cross-step*post
+        mm = post
+        out.append(xx)
+    return np.stack(out)
+
+
+def stationary(a, noise):
+    """Momentum variance, mean gradient variance and covariance for 0 < ηλ < 38."""
+    u = noise/(19-.5*a)
+    return u, 9.5*a*u, -.5*a*u
+
+
+def pair_features(w, x):
+    """Gap between the leading two logits, their indices and the gap gradient."""
+    h = field.states(w, x)[0]
+    logits = h[-1] @ w.Wo.T
+    pair = (-logits).argsort(1, kind='stable')[:, :2]
+    first, second = np.take_along_axis(logits, pair, axis=1).T
+    unit = np.eye(len(w.Wo))
+    adj = unit[pair[:, 0]]-unit[pair[:, 1]]
+    return first-second, pair, jumps.rows(w, x, h, adj, h[1:] > 0)

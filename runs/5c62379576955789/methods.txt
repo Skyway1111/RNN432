@@ -265,3 +265,13 @@ space on 1931602. On cases where the resulting two networks disagree,
 score whether the difference favors the actual V+ answer over the
 V- answer, ties worth half. This tests assignment given the two
 candidates. It cannot tell whether the networks will disagree.
+
+Common-panel diagnostic
+
+For the H2 sensitivity analysis keep every observation in its original
+order and make 128 blocks of 1024 rows. In each bootstrap draw resample
+the starts with replacement and, independently, resample the 128 blocks
+with replacement, using the same blocks for all starts and arms. Rebuild
+each denominator from that draw. PCG64 1929000 for starts, 1929001 for
+blocks. The crossed resampling can overcount the start by panel interaction.
+Use it to detect sensitivity to holding test inputs fixed.

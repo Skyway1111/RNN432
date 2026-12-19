@@ -42,12 +42,12 @@ def forecast(seed,check):
     return save('estimate_lock',seed,check,pred=d,delta=estimates)
 
 
-def train(seed,check):
+def intervene(seed,offset,arms):
     row=load('fork',seed)['row']
     p=load('pred',seed)
     masks=th.from_numpy(p['masks'].reshape(-1,16,16))
     pre=th.tensor(p['pre'][R].reshape(16,16),dtype=th.float32)
-    rng=sample(seed,4)
+    rng=sample(seed,offset)
     x=[th.randn(BATCH,10,generator=rng) for _ in range(32)]
     ref=[]
     def run(arm,cols):
@@ -69,15 +69,20 @@ def train(seed,check):
                 initial=flat(net)
         return initial,flat(net)
     _,native=run(7,np.ones(432,bool))
-    final=np.zeros((2,len(ARMS),432))
-    for i,mask in enumerate(p['masks'][:2]):
-        for j,cols in enumerate(unlocked(mask)):
+    final=np.zeros(arms.shape)
+    for i,group in enumerate(arms):
+        for j,cols in enumerate(group):
             first,final[i,j]=run(8+i,cols)
             if j==0:
                 start=first
             np.testing.assert_array_equal(start,first)
             np.testing.assert_array_equal(native[~cols],final[i,j,~cols])
-    return save('lock',seed,check,native=native.astype('f'),final=final.astype('f'),probe=x[-1][0].numpy())
+    return dict(native=native.astype('f'),final=final.astype('f'),probe=x[-1][0].numpy())
+
+
+def train(seed,check):
+    arms=np.array([unlocked(mask) for mask in load('pred',seed)['masks'][:2]])
+    return save('lock',seed,check,**intervene(seed,4,arms))
 
 
 def evaluate(seed,check):

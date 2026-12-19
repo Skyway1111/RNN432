@@ -19,7 +19,7 @@ import score
 import train
 import velocity
 import verify
-from base import AT, DEV, START, POST, R, STOPS, digest, log, read, write
+from base import AT, DEV, digest, log, pack, prefix, read, write
 from replay import Native, labels
 from verify import neural
 
@@ -283,6 +283,10 @@ def confirm(raw,i):
 
     fork, masks, cut = [keep(stage,{k[len(stage)+1:]:v[i] for k,v in raw.items()
                                    if k.startswith(stage+"_")}) for stage in ("fork","mask","cut")]
+    model,stream = prefix(seed)
+    np.testing.assert_array_equal(pack(model),fork["fork"])
+    np.testing.assert_array_equal(stream.get_state().numpy(),fork["stream"])
+    log("prefix replay exact",seed)
     keep("mask",geometry.select(seed,fork["fork"]))
     replay.check_clamp(seed,fork,masks,cut)
     pred = keep("pred",forecast.design(seed,cut,masks))
@@ -306,6 +310,7 @@ def confirm(raw,i):
     keep("cross",dict(values=reliability.score(trial,other)))
     keep("score",score.score(*args,trial,other))
     verify.check_local(seed)
+    verify.check_contrast(seed)
     verify.check_mask(seed)
     verify.check_response(seed)
     log("checked every stage", seed)

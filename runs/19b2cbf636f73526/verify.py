@@ -98,6 +98,8 @@ def check_response(seed, independent=True):
         np.testing.assert_allclose(l, pred["L_"+name], rtol=1e-8, atol=1e-10)
         log("second order", seed, name, "independent gram", independent,
             float(abs(actual-target).max()), float(abs(l-pred["L_"+name]).max()))
+    half = second_order(p, h, y, m, POST[:64]*.5)[0]
+    np.testing.assert_allclose(half @ (h @ y)/(y @ h @ y),pred["L_half"],atol=1e-10,rtol=1e-8)
     check_scale(seed, masks, z, y, m, p, h, pred)
 
 
@@ -120,6 +122,22 @@ def check_scale(seed, masks, z, y, m, p, h, pred):
         torch.testing.assert_close(left, right, rtol=1e-10, atol=1e-10)
     log("transport permutation, scales 2^-2..2^2", seed, "max", abs(move-expected).max())
 
+
+
+def check_contrast(seed):
+    from geometry import contrast_panel
+    mask = read("mask",seed)
+    w = torch.tensor(read("fork",seed)["fork"][0],dtype=torch.float64,requires_grad=True)
+    for i,design in enumerate((1844000,1844001)):
+        x = torch.from_numpy(contrast_panel(design)[0])
+        w.grad = None
+        for block in x.split(4096):
+            n,z = labels(block)
+            val = neural(w,block)
+            (val.gather(1,n[:,None])-val.gather(1,z[:,None])).sum().backward()
+        got = w.grad.numpy()/len(x)
+        np.testing.assert_allclose(got,mask["g"][i],atol=1e-11,rtol=1e-9)
+        log("autograd switched gradient",seed,design,abs(got-mask["g"][i]).max())
 
 def check_mask(seed):
     mask = read("mask", seed)
@@ -158,7 +176,12 @@ def check_mask(seed):
 
 
 if __name__ == "__main__":
-    seed = int(sys.argv[1]) if len(sys.argv)>1 else DEV
-    check_local(seed)
-    check_mask(seed)
-    check_response(seed)
+    if len(sys.argv) == 3:
+        seeds = range(*map(int,sys.argv[1:]))
+    else:
+        seeds = [int(sys.argv[1]) if len(sys.argv)>1 else DEV]
+    check_local(seeds[0])
+    for seed in seeds:
+        check_contrast(seed)
+        check_mask(seed)
+        check_response(seed)

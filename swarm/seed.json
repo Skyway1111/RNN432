@@ -1,0 +1,20 @@
+{
+  "known": {
+    "sizes": "Shift reflection preserves both labels and Gaussian measure. At 10 weights two seeds stay at chance and never flip in the sample. Best 32 and 432 weight runs flip 0.98% and 4.73%. See research/findings/sizes.md.",
+    "emergence": "The five width-16 runs reach 73–77% near warmup end. Several core quantities already decode well. Seed 2 changes which decodes best. Checkpoint splices fail. No causal account of training yet. See research/findings/training.md.",
+    "circuit": "On the example, running-max and comparison probes fit well, but the six-unit core alone gets about chance accuracy. Routes give exact input votes conditional on gates. See research/findings/circuit.md and research/findings/votes.md.",
+    "interventions": "Recurrent noise dominates. Individual cuts show necessity, with large downstream changes. Distinguish destroying a computation from identifying its content. See research/findings/noise.md and research/findings/whatif.md.",
+    "estimation": "Local projection at sigma .002 beats iid in aggregate at eight budgets on 192 copies and again on 288 (ratios .473–.771). A cheaper secant wins on the benchmark. Position reassignment and doubled noise expose failures. See research/angles/race.md and results/experiments/race_local.txt.",
+    "controls": "Family lattice beats the earlier tie estimator. Treat QMC as a control. Check research/angles/tie.md and parked/README.md before reviving a method."
+  },
+  "idea": {
+    "tiny-basins": "Can signs and dead ReLU regions at initialization predict the 10-weight failures? Derive angular decision sectors exactly for all seeds, predict which gradient paths vanish and test a sign rescue against a norm-matched sham on new starts.",
+    "training-forecast": "Does early learning of input order precede suppression of the common offset? Predict the sign and size of a warmup schedule change on both metrics at fixed training steps. Pair fresh initializations, data and decay. Compare against extrapolating early accuracy.",
+    "portable-state": "Can a weight-derived state for the 32-weight median predict future decisions in the 432-weight recurrence? Match prefixes on the proposed state, vary discarded values and replay identical suffixes. Compare with a dimension-matched probe and report a minimal counterexample.",
+    "causal-rescue": "Do the example comparators mediate the effect of a new record? Predict which downstream logits move under a donor-prefix swap. Restore only the proposed message, compare to random equal-norm patches and test transfer to a distributed seed.",
+    "gap-control": "Does gate information improve over secant once placement bias is removed? Freeze position designs and fresh noise seeds. Compare paired conditional residuals and equal-work MSE by base at .002 and .004 with secant, frozen gates, lattice and iid.",
+    "offset-source": "Can one predict reflection flips by propagating the common-mode direction through exact gate crossings? Compare first offending gates and margin errors on 32 and 432 weights against a frozen-Jacobian control.",
+    "width-bridge": "Does cleanliness track task length or capacity? Vary width at fixed length and length at fixed width on matched training budgets. Predict which change first breaks state substitution before measuring.",
+    "joint-edits": "Do single-edge mechanistic predictions compose? Freeze synergistic and antagonistic edge-pair predictions on unseen networks. Compare signed interaction error with an additive baseline and a direct secant estimate."
+  }
+}

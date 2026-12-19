@@ -20,6 +20,12 @@ This is a candidate for the low-compute regime. A simpler interpolation has a lo
 the design depends on position assignments, and at twice the weight noise seven of eight settings lose.
 The [benchmarks](benchmarks.md) cover both versions, their controls and the separate rare-event challenge.
 
+## Run the research swarm
+
+[Start or resume five investigations](swarm/README.md) with one conductor.
+Run `python -m az.swarm init`, then `python -m az.swarm board --all` for the local evidence and queue.
+The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 32 and 432 weights.
+
 ## What is here
 - `web/` is the site. It opens from disk with no build step: `web/index.html` is the story, `web/explorer/` a 3-D
   sandbox for clicking any neuron or weight. `python -m web.build` regenerates `web/data.js` from `results/`;

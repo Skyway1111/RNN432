@@ -1,0 +1,4 @@
+interface:
+  display_name: "RNN432 Researcher"
+  short_description: "Run RNN432 mechanistic research as researcher"
+  default_prompt: "Use $rnn432-researcher to test my assigned RNN432 hypothesis."

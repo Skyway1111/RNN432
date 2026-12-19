@@ -3,9 +3,11 @@ __pycache__/
 data/cache/
 web/_shots/
 .claude/settings.local.json
-# the account and its scores are published; the process docs stay on disk, outside version control
 *.md
 !/README.md
 !/benchmarks.md
 !/research/**/*.md
 !/parked/**/*.md
+!/AGENTS.md
+!/.agents/skills/*/SKILL.md
+!/swarm/README.md

@@ -1,0 +1,4 @@
+interface:
+  display_name: "RNN432 Conductor"
+  short_description: "Run RNN432 mechanistic research as conductor"
+  default_prompt: "Use $rnn432-conductor to coordinate five independent RNN432 investigations."

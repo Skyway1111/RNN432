@@ -80,6 +80,8 @@ def report_pressure():
                 print(site,t,'obs, predicted, no momentum, stationary',obs.mean(),pred.mean(),direct.mean(),steady.mean())
                 estimate('signed observed / predicted',obs,pred)
                 if t==256:
+                    print('sensitivity, untrimmed median, clipped to ±.1 mean, positive fraction',
+                          np.median(obs),np.clip(obs,-.1,.1).mean(),(obs>0).mean())
                     for name,b in [('zero',0.),('no momentum',direct),('stationary',steady),('fitted constant',obs.mean())]:
                         estimate('MSE gain vs '+name,(obs-b)**2-(obs-pred)**2)
                     print('predicted quartile means (forecast, observed)',

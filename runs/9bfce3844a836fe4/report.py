@@ -116,6 +116,28 @@ def risks(meta,y,g):
         subgroup('32768 N−S '+tag,u,mask)
 
 
+def restoration_split(meta,z,y,g):
+    """Additive contributions to the net gap, stratified by realized warm support."""
+    print('Descriptive split after intervention. Warm group; n; +,− at 32768; contribution to full mean gap')
+    for a,b in [('N','S'),('T','IAC'),('IA','I'),('IC','I'),('Hi','Lo')]:
+        late=g[a]-g[b]
+        print(a,b)
+        for i,j in [(0,0),(1,0),(0,1),(1,1)]:
+            mask=(y[a]==i)&(y[b]==j)
+            print(' ',i,j,mask.sum(),int((late[mask]>0).sum()),int((late[mask]<0).sum()),
+                  round((late*mask).mean(),6))
+    w=oriented(z['warm'][:,:,0],meta)
+    print('Diagnostic among warm sole or tied. n; Y32768 by A<=0, (0,.55], >.55; median A,C')
+    for i,name in enumerate(NAMES):
+        if name not in ('N','R','S','T','IA','IC','I','IAC','Hi','Lo'):
+            continue
+        a=w[:,i,0]
+        closed=y[name]==0
+        subsets=[closed&(a<=0),closed&(a>0)&(a<=.55),closed&(a>.55)]
+        print(name,closed.sum(),[(int(g[name][m].sum()),int(m.sum())) for m in subsets],
+              np.median(w[closed,i,:2],axis=0))
+
+
 def oriented(w,meta):
     n=np.arange(len(w))
     k=meta['k']
@@ -254,6 +276,7 @@ def report(cached=False):
     summary_table('main',s,y,g)
     causal(y,g,'main')
     risks(meta,y,g)
+    restoration_split(meta,z,y,g)
     displacement(meta,z,NAMES,(y,g))
     transfers(meta,z,y,g)
     decisions(s)

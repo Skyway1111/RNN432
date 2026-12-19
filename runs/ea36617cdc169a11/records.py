@@ -1,6 +1,7 @@
 """Keep precommitted numeric forecasts separate from subsequent trajectories."""
 from hashlib import sha256
 from pathlib import Path
+import os
 import sys
 
 import numpy as np
@@ -9,6 +10,9 @@ from train import ROOT, TMP
 
 FOLDER = TMP if "--dev" in sys.argv else ROOT
 DEV = FOLDER == TMP
+if os.environ.get("SLOPE_REBUILD") == "1" and not DEV:
+    FOLDER = TMP / "rebuild"
+    FOLDER.mkdir(exist_ok=True)
 
 
 def digest(data):
@@ -45,3 +49,20 @@ def stats(w):
     x, y = xy(w)
     s = (np.abs(w[..., :2]*(w[..., 8:]-w[..., 6:8]))).sum(-1)
     return x+y, 1/(1+np.exp(-x-y)), x, y, s
+
+
+if __name__ == "__main__":
+    for p in sorted(ROOT.glob("*.npz")):
+        data = load(p.stem)
+        label = digest(data)
+        print(p.stem, "rows", len(data["seed"]), label)
+        if FOLDER != ROOT:
+            with np.load(p) as expected:
+                original = dict(expected)
+            if digest(original) != label:
+                for k, value in original.items():
+                    if value.dtype.kind == "f":
+                        np.testing.assert_allclose(data[k], value, rtol=1.e-7, atol=1.e-8)
+                    else:
+                        np.testing.assert_array_equal(data[k], value)
+                print(p.stem, "within tolerance but digest differs")

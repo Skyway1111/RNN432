@@ -41,7 +41,28 @@ def replay(kind,steps):
     assert max(rel)<.001
 
 
+def local():
+    from response import BRANCH,AGES,HORIZONS
+    src=load(ROOT/'prefix.npz')
+    d=load(ROOT/'local_obs.npz')
+    chain=Chain(512,tuple(reversed(BRANCH)))
+    for i,j in [(0,0),(5,1),(70,2),(124,3)]:
+        z=src['state'][i,j]
+        chain.start(np.repeat(z[None],512,0),AGES[j],TRAIN+1000+4*i+j,np.full(512,src['mask'][i]))
+        grid=[AGES[j]+k for k in HORIZONS]
+        out=chain.frames(grid)
+        u=out['w'][:,::-1].astype(float)-z[0]
+        expected=d['var'][i,j].transpose(1,0,2)
+        target=d['move'][i,j].transpose(1,0,2)
+        np.testing.assert_array_equal(out['x'][:,:,0,0],d['draw'][i,j].T)
+        np.testing.assert_allclose(u.var(0,ddof=1),expected,rtol=1.e-6,atol=1.e-23)
+        np.testing.assert_allclose(u.mean(0),target,rtol=1.e-6,atol=1.e-15)
+        print('local reversed, variance and mean via NumPy all arms and horizons',i,j,
+              np.max(abs(u.var(0,ddof=1)-expected)),np.max(abs(u.mean(0)-target)))
+
+
 if __name__=='__main__':
     replay('main',4096)
     replay('select',1024)
+    local()
     resources()

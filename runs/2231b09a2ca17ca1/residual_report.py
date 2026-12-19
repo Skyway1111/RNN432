@@ -22,7 +22,7 @@ def report():
         for k,t in enumerate(TAPS):
             print(t,np.r_[risk[:,:,j,k].mean(0),pred[:,:,j,k].mean(0),actual[:,:,j,k].mean(0),
                           approx[:,-1,j,k].mean(),z['simple'][:,:,j,k].mean()].round(10))
-    for subset in (slice(None),[0],[1]):
+    for subset in (slice(None),slice(0,1),slice(1,2)):
         print('suffix subset',subset)
         t=Table(n,BOOT+9)
         x=pred[:,:,:, -1]

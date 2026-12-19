@@ -4,9 +4,10 @@
 
 Mean squared error divided by random sampling’s MSE at equal mean arithmetic cost. Below 1 wins.
 The benchmark uses 32 independent copies of each of six networks, adding Gaussian noise of σ = 0.002
-to every weight. Each reference accuracy uses 2²⁴ float64 inputs.
+to every weight. Each standard reference uses 2²⁴ float64 inputs.
 
-[Integrating the last of three leaders](research/angles/rank.md) beats sampling at four budgets on the [standard suite](results/bench/rank_sigma0.002.json) and on fresh copies. At 230M operations the fixed outer rule loses on all six bases.
+- [Integrating the smaller rank gap](research/angles/gap.md) gives MSE ratios .275, .295, .266 and .278 at 0.9–7.2M operations on the [standard suite](results/bench/gap_sigma0.002.json). A cheaper variant skips a gate split. At 100M the method loses on fresh copies.
+- [Integrating the last of three leaders](research/angles/rank.md) beats sampling at four budgets on the [standard suite](results/bench/rank_sigma0.002.json) and on fresh copies. At 230M operations the fixed outer rule loses on all six bases.
 
 ### Competing gaps with local projection
 

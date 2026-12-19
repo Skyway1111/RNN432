@@ -1,0 +1,34 @@
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+initializations range(922000, 923024), data PCG64 seed+1000000, B=1024, CPU float64, steps=[0, 512, 1024, 1536, 16384]
+SHA256 forecast float64 9ae53105f7ec35da49e26590a314333ff87a5163e6ba42905fb0d406293efd50
+signed strict winners    0-only   both 1-only all-tie
+predicted +1 146 31 0 0
+predicted +0 2 648 1 0
+predicted -1 0 33 163 0
+correct 957 of 1024
+N=1024 mean, paired 95% percentile intervals (PCG64 seed 922, 10000 resamples)
+support, teacher            0.934570 [ 0.918945,  0.949219]
+both                        0.695312 [ 0.666016,  0.723633]
+lift over both              0.239258 [ 0.205078,  0.273438]
+input                       0.646484 [ 0.617188,  0.674805]
+lift over input             0.288086 [ 0.257812,  0.317383]
+q                           0.781250 [ 0.755859,  0.805688]
+lift over q                 0.153320 [ 0.128906,  0.177734]
+no feedback                 0.848633 [ 0.827148,  0.870117]
+lift over no feedback       0.085938 [ 0.065430,  0.106445]
+fixed R gradient            0.856445 [ 0.833984,  0.876953]
+lift over fixed R gradient  0.078125 [ 0.059570,  0.097656]
+observed q512               0.848633 [ 0.826172,  0.871094]
+lift over observed q512     0.085938 [ 0.065430,  0.106445]
+observed q1024              0.977539 [ 0.967773,  0.986328]
+lift over observed q1024   -0.042969 [-0.057617, -0.029297]
+R signs at 512              0.970459 [ 0.965088,  0.975586]
+persist initial signs       0.846436 [ 0.834961,  0.857910]
+R changes at 512            0.936523 [ 0.927246,  0.945312]
+initial descent signs       0.796143 [ 0.780273,  0.811768]
+R sign lift                 0.124023 [ 0.112549,  0.135742]
+R change lift               0.140381 [ 0.124756,  0.155762]
+tie mass                    0.191288 [ 0.173582,  0.209522]
+accuracy                    0.906364 [ 0.895422,  0.917031]
+all teacher correct 957 / 1024
+q false alarms teacher correct 162 / 214

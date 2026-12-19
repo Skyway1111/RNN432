@@ -1,0 +1,21 @@
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+torch range(260000, 260512), data PCG64 seed+1000000, B=1024, float64 AdamW through 16384
+predicted 0-only, both, 1-only vs observed strict winner support in the same order
+1 69 46 0
+0 5 262 4
+-1 0 58 68
+N=512 mean, paired 95% percentile intervals (PCG64 seed 432, 10000 resamples)
+sign rule                   0.779297 [ 0.742188,  0.814453]
+always both                 0.714844 [ 0.675781,  0.752002]
+lift                        0.064453 [ 0.005859,  0.123047]
+arm n two-sided tie_mass accuracy
+original 241 104 0.35704343 0.81994024
+target 241 238 0.00780556 0.99571177
+sham 241 74 0.43520138 0.79045793
+N=241 mean, paired 95% percentile intervals (PCG64 seed 432, 10000 resamples)
+closed by 2048              0.614108 [ 0.551867,  0.676349]
+closed at 2048              0.589212 [ 0.526971,  0.651452]
+two-sided target - sham     0.680498 [ 0.622407,  0.738589]
+tie target - sham          -0.427396 [-0.463970, -0.390585]
+accuracy target - sham      0.205254 [ 0.178394,  0.232060]
+one-sided endpoints checked 316

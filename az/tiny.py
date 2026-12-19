@@ -1,0 +1,100 @@
+"""Two-step ReLU training and an analytic approximation using the label term of the gradient."""
+import ctypes
+import subprocess
+import tempfile
+from functools import cache
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from az.model import W
+
+WARMUP = 2**14
+
+
+def initial(seed):
+    """Flat Wi, Wh, Wo as initialized by the ARC loop. Initialize before starting threads."""
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(seed)
+        model = torch.nn.Sequential(torch.nn.RNN(1, 2, bias=False, nonlinearity="relu", batch_first=True),
+                                    torch.nn.Linear(2, 2, bias=False))
+        return torch.nn.utils.parameters_to_vector(model.parameters()).detach().double().numpy()
+
+
+def unpack(w):
+    return W(w[:2], w[2:6].reshape(2, 2), w[6:].reshape(2, 2))
+
+
+@cache
+def _kernel():
+    with tempfile.TemporaryDirectory() as tmp:
+        lib = Path(tmp) / "tiny.so"
+        subprocess.run(["g++", "-O3", "-march=native", "-ffast-math", "-fopenmp-simd", "-fPIC", "-shared",
+                        Path(__file__).with_suffix(".cpp"), "-o", lib], check=True)
+        fn = ctypes.CDLL(str(lib)).train
+        array = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
+        fn.argtypes = [ctypes.c_int]*3 + [array]*3
+        fn.restype = None
+        return fn
+
+
+def train(starts, seed, steps=WARMUP):
+    """Run all arms on the same batches. Return (steps + 1, arms, 10), including initialization."""
+    starts = np.atleast_2d(starts)
+    if starts.ndim != 2 or starts.shape[1] != 10:
+        raise ValueError("expected ten parameters per model")
+    state = np.zeros((len(starts), 3, 10))
+    state[:, 0] = starts
+    path = np.empty((steps+1, len(starts), 10))
+    path[0] = starts
+    rng = np.random.default_rng(seed)
+    run = _kernel()
+    for t in range(0, steps, 512):
+        batch = rng.standard_normal((min(steps-t, 512), 2, 1024))
+        run(t, len(batch), len(starts), batch, state, path[t+1:t+1+len(batch)])
+    if not np.isfinite(path).all():
+        raise FloatingPointError("non-finite training trajectory")
+    return path
+
+
+def teacher(w, feedback=True):
+    """Exact population gradient of the linear term in binary cross-entropy, batched over models."""
+    a = w[:, :2]
+    d = w[:, 8:] - w[:, 6:8]
+    R = w[:, 2:6].reshape(-1, 2, 2)
+    s = np.array([[-1], [1]])
+    active = a[:, None] * s > 0
+    prev = np.maximum(a[:, None] * s, 0)
+    c = prev @ R.transpose(0, 2, 1)
+    r = np.hypot(a[:, None], c)
+    h = (c + s*a[:, None] > 0).astype(float)
+    f = np.sign(a[:, None]) * (1-2*h) / np.where(r > 0, r, 1)
+    da = f * a[:, None] + np.sqrt(2)*h
+    dc = np.sign(a[:, None]) + f*c - np.sqrt(2)*s*h
+    gd = (da*a[:, None] + dc*c).sum(1)
+    upstream = d[:, None] * dc
+    gR = upstream.transpose(0, 2, 1) @ prev
+    ga = d * da.sum(1)
+    if feedback:
+        ga += ((upstream @ R) * active * s).sum(1)
+    return np.column_stack([ga, gR.reshape(-1, 4), -gd, gd]) / (4*np.sqrt(2*np.pi))
+
+
+def forecast(w, steps=1536, block=64, feedback=True, freeze=False):
+    """Freeze the analytic gradient within each block, update moments, then move once."""
+    t = np.arange(steps)
+    lr = .04/np.sqrt(2) * np.minimum(t/WARMUP, 1) * np.maximum(.01**(2*t/2**20), .01)
+    m = v = 0
+    for start in range(0, steps, block):
+        end = min(start+block, steps)
+        g = teacher(w, feedback)
+        if freeze:
+            g[:, 2:6] = 0
+        b, c = .9**(end-start), .999**(end-start)
+        m = b*m + (1-b)*g
+        v = c*v + (1-c)*g*g
+        change = (m/(1-.9**end)) / (np.sqrt(v/(1-.999**end)) + 1e-8)
+        rate = lr[start:end].sum()
+        w = w*(1-.001*rate) - rate*change
+    return w

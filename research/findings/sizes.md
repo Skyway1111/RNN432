@@ -50,6 +50,8 @@ For s2 both classes win strictly at every saved step. This says nothing about un
 A training theory must predict the tie regions and sign of the surviving comparison. Comparing
 accuracy alone confounds what the optimizer learned with a convention at inference.
 
+[Predicting one-sided comparisons](basins.md) tests the sign of the surviving class on new training runs.
+
 ## Reproduce
 
 In the [science environment](../../swarm/README.md), run `python -m experiments.shift_reflection` and

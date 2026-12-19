@@ -24,6 +24,7 @@
 ### Findings
 | Doc | Summary |
 |---|---|
+| [basins](findings/basins.md) | From initialization alone, 24 gradient calculations predicted the strict winner set after 16,384 updates in 957 of 1,024 new runs. |
 | [circuit](findings/circuit.md) | A six-neuron core (running max, increment, four phase-wheel comparators) drives ten satellites; the satellites carry the decision. |
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
 | [linearity](findings/linearity.md) | Locally linear, not low-dimensional: patterns stay diverse with the input ordering fixed, and no natural coordinates linearize margins. |

@@ -16,6 +16,8 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/reopen.py" report
     "$SCIENCE" "$d/challenge.py"
     "$SCIENCE" "$d/overlap.py"
+    "$SCIENCE" "$d/formation.py"
+    "$SCIENCE" "$d/aperture.py" report
     "$SCIENCE" "$d/cap.py" report
     "$SCIENCE" "$d/early.py" report
     "$SCIENCE" "$d/graft.py" report
@@ -56,6 +58,8 @@ done
 cpu score_check score check
 cpu scores score 1700000 1280 active release
 cpu pack pack active release
+cpu aperture_check aperture check
+cpu aperture aperture collect
 cpu graft_check graft check
 cpu graft graft collect
 n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["sites"]))' "$d/earlycut.npz")

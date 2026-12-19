@@ -35,12 +35,22 @@ def dry(out):
         obs['values'] = z['values']
         obs['growth'] = z['growth'][...,narrow]
         obs['again'] = obs['growth'][:,:1]
+        obs['repeat32'] = active[:,0,-1]
         obs['log'] = old['log']
         np.savez(out/(stage+'.npz'),**obs)
     ready = Study(out,True,200)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         analyse(ready,True)
+        from challenge import paired,independent
+        from formation import timing,signs
+        from overlap import overlap,within
+        paired(ready,ready.current,True)
+        independent(ready)
+        timing(ready)
+        signs(ready)
+        overlap(ready,.35)
+        within(ready)
     print('Archive layout smoke only, 200 resamples, simulated release; rows',len(buf.getvalue().splitlines()))
 
 

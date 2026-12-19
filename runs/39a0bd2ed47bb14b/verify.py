@@ -99,6 +99,11 @@ def main():
     endpoint(d,cap.BRANCH,cap.PAIRED,ii,sites)
     test(native(d,cap.BRANCH,ii,sites))
     check(d['w'][:,0],load(HERE/'active.npz',['w'])['w'][:len(d['w']),0])
+    import aperture
+    saved = load(HERE/'aperture.npz')['data']
+    w,ix = aperture.inputs()
+    for i in ids:
+        check(saved[i],np.stack([aperture.metrics(t,ix[i]) for t in w[i]]))
     print('Native verification complete')
 
 

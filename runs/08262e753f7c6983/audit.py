@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from learn import FIRST, LENGTHS, TIMES, WIDTHS, arms, key, stock
 from measure import COLS, MAIN, ROWS, logits, panel
-from scipy.stats import truncnorm
+from scipy.stats import binom, truncnorm
 
 from az.field import unpack
 from az.model import W
@@ -88,6 +88,7 @@ def verify_panel(directory):
     cases = 0
     same = 0
     pairs = {}
+    discordant = []
     with np.load(directory / "states.npz") as states, np.load(directory / f"metrics{MAIN}.npz") as tab:
         for n in LENGTHS:
             target, views = independent(n, MAIN, ROWS)
@@ -109,6 +110,9 @@ def verify_panel(directory):
                             base = c.pop("base")
                             obs = {s: (base != y).mean() for s, y in c.items()}
                             change = base != c[f"D{max(3, n - 1)}"]
+                            for k in range(3, n):
+                                left, right = base != c[f"D{k}"], base != c[f"D{k + 1}"]
+                                discordant.append(((left & ~right).sum(), (left != right).sum()))
                             obs.update(acc=(base == target).mean(), wrong=(change & (base != target)).mean())
                             for label, value in obs.items():
                                 assert value == scores[i, COLS.index(label)], (name, t, i, label, value)
@@ -140,6 +144,15 @@ def verify_panel(directory):
         flush=True,
     )
 
+    falls, disagree = np.asarray(discordant).T
+    prob = binom.sf(falls - 1, disagree, 0.5)
+    print(
+        "Monotonicity check adjacent cuts. Comparisons, observed drops, minimum one-sided p, Bonferroni p",
+        len(prob),
+        (2 * falls > disagree).sum(),
+        prob.min(),
+        min(1, prob.min() * len(prob)),
+    )
     pairs = {k: np.stack(v) for k, v in pairs.items()}
     print("Supplementary crossed random effects, approximate pointwise normal 95%.")
     for d in WIDTHS:

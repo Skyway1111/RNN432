@@ -23,3 +23,4 @@ fi
 "$SCIENCE" "$d/verify.py"
 "$SCIENCE" "$d/witness.py"
 "$SCIENCE" "$d/patch.py" --report
+"$SCIENCE" "$d/patch_check.py"

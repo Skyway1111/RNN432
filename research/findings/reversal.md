@@ -78,3 +78,54 @@ At k = 7 the five 432-weight runs go from 0.7–2.3% all-four success at 2²² t
 and 56–85% at 2³⁰. ARC's separate example gets 85.3 ± 0.6%. The five final 32-weight models range
 from 41% to 96%. These are observed trajectories. The checkpoints alone cannot establish which
 training signals produced them.
+
+## Which connections reverse a choice?
+
+[Gate calculation and edits](../../experiments/reversal_gates.py) · [Per-unit contributions and controls](../../results/experiments/reversal_gates.txt)
+
+With one input left, let Δh be the hidden state for the first prefix order minus the second.
+For each last value take the slope g of ReLU between the two resulting preactivations, separately
+for each neuron. This is the fraction of the segment above zero. At identical endpoints use
+the active bit. Write W for the recurrence, O for the readout and w for the input weights.
+Then the contribution of the final use of edge j → i to I is exactly
+
+$$I_{ij}=(O_{ai}-O_{bi})(g_{Hi}-g_{Li}) W_{ij}\,\Delta h_j.$$
+
+Summing gives I. A gate active in both orders and on both branches transmits the same prefix
+difference twice, so it contributes zero. Positive wᵢ can only increase g from L to H,
+negative wᵢ can only decrease it. Terms cancel. This decomposition alone cannot price an edge cut
+that also changes the prefix state and gates.
+
+**Prediction from weights.** A ReLU changes by at most |wᵢ| times the last-input change, in the
+same direction for both prefix orders. The difference between those changes has the same bound.
+For a random pair of distinct prefix positions the mean squared readout contrast is 2k/(k−1)
+times its variance across those positions. Group neurons by the sign of wᵢ and choose the larger
+sum of wᵢ² times the variance of column i over prefix rows. This bound suggests which sign carries the larger share of I. It is
+unchanged by positive rescaling or permutation of hidden units.
+
+**Intervention.** Within each H or L branch, replace the chosen group's final activations by their
+mean across the two prefix orders. This erases information distinguishing the orders in that group.
+Predict a larger loss on H for a positive group and on L for a negative one. As a sham, rotate
+the same logit edit over the earlier positions, averaging all nonzero cyclic shifts. Each preserves
+the edit norm. Neither edit is guaranteed to occur on a natural input.
+
+| Model | Chosen sign | Share of mean I | Pair accuracy loss H / L, points | Sham H / L |
+|---|---|---|---|---|
+| Example | − | 99.1% | 3.9 / 86.6 | 3.7 / 18.3 |
+| 16×10 s0 | − | 81.3% | 17.8 / 54.1 | 11.8 / 21.3 |
+| s1 | − | 95.0% | 31.0 / 33.1 | 7.2 / 17.8 |
+| s2 | − | 98.6% | 18.2 / 69.1 | 7.8 / 18.3 |
+| s3 | − | 97.3% | −0.2 / 84.3 | 4.0 / 16.6 |
+| s4 | + | 59.4% | 42.9 / 11.8 | 10.9 / 22.0 |
+| 4×3 s1 | − | 102.2% | 43.0 / 35.2 | −3.0 / 3.0 |
+
+These rates average the two orders on 8,192 new prefixes weighted by min(H,L). The five 4×3
+and six 16×10 endpoints were already studied. The chosen sign supplies over half the mean I
+on all eleven, barely so on 4×3 s0. Opposing contributions can push a share above 100%.
+The directional edit prediction fails on 4×3 s1. Its predicted branch loses 7.7 ± 1.0 points
+less than the other. On 16×10 s1 the difference is only 2.1 ± 1.3 points and reverses after
+subtracting the sham. Readout variance alone chooses the same sign on all six 16×10 models.
+
+In 16×10 s2 between 2²⁶ and 2²⁷, the mean contributions of neurons 0 and 3 grow from −0.03
+and 0.19 to 5.70 and 3.91. Edge 0 → 3 becomes the largest positive term at 3.44. Earlier,
+the largest is 0 → 6 at 2.29. Predicting this recruitment from training remains open.

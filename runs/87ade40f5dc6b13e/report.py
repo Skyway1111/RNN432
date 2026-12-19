@@ -111,6 +111,27 @@ def field(w,forecast,show):
         show(name+' sign',agreement(v-seed,f[:,1:]-seed)[:,-1])
         show(name+' norm',l2(v-seed)[:,-1])
 
+    print('Exploratory speed rivals. Negative directions give one minus sign agreement.')
+    print('N movement and most recent increment from N forecast. Actual contrasts use extra matched training.')
+    move = fn[:,1:]-seed
+    velocity = np.diff(np.concatenate([seed,fn[:,1:]],axis=1),axis=1)
+    other = {'forecast N move':move,'forecast N increment':velocity,'forecast T-N':(ft-fn)[:,1:],
+             'actual T-N':t-n,'actual F-N':w['F'][:,ix]-n,'actual L-N':w['L'][:,ix]-n}
+    direction = n-seed
+    unit = direction/l2(direction)[...,None]
+    parallel = lambda v: (unit*v).sum(2,keepdims=True)*unit
+    residual = actual-parallel(actual)
+    estimate = prior-parallel(prior)
+    orthogonal = (estimate*residual).sum(2)/(l2(estimate)*l2(residual))
+    for j in [2,5]:
+        t0 = FORECAST[j]
+        for label,v in other.items():
+            agree = agreement(actual[:,j],v[:,j])
+            show(f'{t0} {label} sign',agree)
+            show(f'{t0} main minus {label}',hit[:,j]-agree)
+        show(f'{t0} orthogonal power fraction',(l2(residual[:,j])/l2(actual[:,j]))**2)
+        show(f'{t0} orthogonal cosine',orthogonal[:,j])
+
 
 def timing(p,show):
     print('Timing through 32768. R7/R9 and descriptive acc first of two, order and flip sustained. Median among uncensored.')

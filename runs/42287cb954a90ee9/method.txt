@@ -14,12 +14,16 @@ From this checkout, with SCIENCE as in swarm/README.md, run
 
   bash runs/42287cb954a90ee9/verify.sh
 
-Pass full for acquisition in a fresh private directory. The archive stores both forecasts
-and trajectories. seal.txt fixes the code, cuts and forecasts before any scored future.
-plan.txt records the initial hypothesis. Secondary P4 and P5 are in the ledger for this
-attempt and P6 in p6.txt. Thresholds in score.py and wedge.py are strict, pointwise,
-95% paired percentile bounds over 20,000 resamples of eligible starts. Correlated tests
-are not independent evidence. Use the reported point estimates, intervals and failures.
+Pass scores for a fast re-score, or full for acquisition in a fresh private directory.
+Default verification checks
+archived arrays, scores, independent derivations and selected replays. Full regeneration
+also compares every array for exact equality on the original stack. Changing floating
+point order can substantially change a free trajectory. The pre-outcome SHA256 files
+are seal.txt for P1–6, memory-seal.txt for P7 and transfer-seal.txt for P8.
+plan.txt records the initial hypothesis. P4 and P5 are in ledger #1787 and #1797.
+p6.txt through p8.txt specify separate cohorts. The threshold tests use strict,
+pointwise 95% paired percentile bounds over 20,000 resamples of eligible starts.
+Correlated tests share outcomes. Use the point estimates, intervals and failures.
 
 Coordinates
 ===========
@@ -177,6 +181,38 @@ at every draw. The forecast interpolates only by the analytic fraction of
 centered sign covariance moved at the cut. This ignores later changes to
 effective tie width and covariance. Those omissions are independently testable.
 
+Memory and transfer
+===================
+The primary ten-weight contrast across optimizer changes missed its bound. A diagnostic
+on those same outcomes found an unexplained increase in v early after the change to
+β1=.99. P7 and P8 are separate, prospective tests with new starts. They leave the
+original prediction unchanged.
+
+P7 at the cut replaces m by m+(γ−1)Jᵀ Lm. This preserves its tangent component,
+W and v. The direct restoring dynamics initialized with z=ν and r=Lm give
+
+  r' = β1 r+(1−β1)κ z,    z' = z−η G r'
+  b' = .999 b+.001 (κ Jᵀ z)²,    b(0)=0.
+
+The square is componentwise. Hold J, G and κ fixed for 256 steps. Add b(256)
+to the slow prediction of v then. For long forecasts approximate the pulse by
+adding b(256)/.999^256 to the initial raw v. This changes the forecast alone.
+An exploratory variant adds the curvature impulse integrated using Σ zzᵀ, encoded
+in m with factor (1−β1)/β1 so its unforced first-moment sum equals that impulse.
+There is no fitting to the new trajectories. The approximation neglects changes in
+frequency, damping and conditional gradient variance during the pulse.
+
+P8 crosses the two states produced by γ=0 and γ=2. At +256 swap v only, then
+continue ordinary updates of both moments under the chosen arm. For any response Y,
+let Yij use W and m from i and v from j. The measured contribution of the v swap is
+H=(Y00−Y02+Y20−Y22)/2. The companion effect of switching W and m at fixed v is
+(Y00−Y20+Y02−Y22)/2. Their sum is Y00−Y22 even with interaction. This is an average
+over the two chosen state pairs. It does not identify a unique mediation fraction.
+Forecast H using the difference between γ=0 and γ=2 predicted changes in W from
++256 to +4096 in the P7 preload calculation. The scalar control multiplies the
+recipient's v by the geometric mean of donor/recipient v across all ten cells.
+It has the additional information of the realized donor at +256.
+
 Array conventions
 =================
 cut.npz contains every ARC initialization, raw cut, seed and overlap mask. A native
@@ -199,6 +235,13 @@ sums. precision.py uses cross-products between the two independent streams to as
 conditional mean forecasts. This is separate from all predeclared tests. P6 stores S,
 the angular fractions R, width/weight forecasts hp/wp and the matched future states.
 The archived code fixes interpretation of every column.
+
+memory-cut.npz stores P7 seeds, prefix states, eligibility, deterministic forecasts
+for original, preload and drag, and the +256 pulse. memory-post.npz stores raw v
+in reduced coordinates at +256 and all endpoint states. Cases follow memory.CASES.
+transfer-cut.npz stores the analogous P8 prefixes and predicted H. transfer-post.npz
+stores states after exchange and at the endpoint, plus full and late sums. Within
+each LD or L block the order is 00, 02, 20, 22, scalar on 0, scalar on 2.
 
 Asymptotic implication of P6
 ============================

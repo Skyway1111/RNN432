@@ -32,7 +32,33 @@ def cut_check(w,ok):
               'mean error, tie mass',stats[m].mean(0),'tie-free',sum(stats[m,1]<1.e-13))
 
 
+def memory_check(folder):
+    import torch
+    from memory import initialize
+    from common import AGE
+    worst=0.
+    for name in ['memory','transfer']:
+        p=np.load(folder/(name+'-cut.npz'))
+        cut_check(p['cut'][:,0],p['ok'])
+        c=p['cut'][p['ok']]
+        revised=initialize(c)
+        for cut,variants in zip(c,revised):
+            w=torch.tensor(cut[0],requires_grad=True)
+            a=w[:2]
+            u=torch.tensor([[1.],[-1.]])
+            z=torch.relu(torch.relu(u*a)@w[2:6].reshape(2,2).T+u*a)@(w[8:]-w[6:8])
+            J=np.stack([torch.autograd.grad(t,w,retain_graph=True)[0].numpy() for t in z])
+            JD=J/(np.sqrt(cut[2]/(1-.999**AGE))+1.e-8)
+            component=J.T@np.linalg.solve(JD@J.T,JD@cut[1])
+            delta=variants[:4,1]-cut[1]
+            expected=np.array([-1,0,1,-2])[:,None]*component
+            worst=max(worst,abs(delta-expected).max())
+    print('P7 and P8 full ten-weight autograd of logit gaps at both ties, maximum momentum edit error',worst)
+    assert worst<1.e-13
+
+
 def independent(folder):
+    memory_check(folder)
     cp=np.load(folder/'cut.npz')
     pf=np.load(folder/'forecast.npz')
     postdata=np.load(folder/'future.npz')
@@ -86,8 +112,40 @@ def independent(folder):
     burst=np.load(folder/'bursts.npz')
     t=predict(folder,2,int(burst['rep']),window=float(burst['window']),
               seed0=2261001 if folder==HERE else 2279500)
-    np.testing.assert_array_equal(t['stats'],burst['stats'][:2])
-    print('Tie-process prediction exactly reproduced on two starts.')
+    delta=abs(t['stats']-burst['stats'][:2])
+    print('Subset batching versus original slow forecasts, max absolute stat difference',delta.max(),
+          'max error-rate difference by arm and control',delta[...,0].max(0))
+    # Keep the original slow-field batch and rerun only the first two stochastic continuations.
+    import ctypes as ct
+    from bursts import ARMS_D, ARMS_W
+    from common import F64, SIG, decode, geometry, library
+    cut=cp['state'][cp['ok']]
+    x,m,v,*_=decode(cut)
+    S,c,*_=geometry(x)
+    init=np.column_stack([S*(c-SIG),m,v])
+    trace=[]
+    forecast(np.repeat(cut,3,axis=0),np.tile([ARMS[a] for a in ARMS_D],(len(cut),1)),path=trace)
+    paths=np.ascontiguousarray(np.stack(trace,1).reshape(len(x),3,-1,41))
+    fn=library('bursts').simulate
+    fn.argtypes=[ct.c_int,ct.c_uint64,ct.c_int,F64,F64,ct.c_double,ct.c_int,ct.c_int,ct.c_int,ct.c_double,F64]
+    fn.restype=None
+    reps=int(burst['rep'])
+    target=burst['stats'][:2]
+    verify=np.zeros_like(target)
+    for i,seed in enumerate(burst['seeds'][:2]):
+        for j,name in enumerate(ARMS_W):
+            k,b,_=ARMS[name]
+            n=int(burst['controls'][j])
+            q=paths[i,j if j<3 else 0]
+            raw=np.zeros((reps,n,11))
+            key=int(np.random.default_rng([2261001 if folder==HERE else 2279500,int(seed),j]).bit_generator.random_raw())
+            fn(reps,key,len(q),q,init[i],b,512 if j==3 else 1024,n,k,float(burst['window']),raw)
+            raw/=2048
+            raw[...,3:5]-=raw[...,1:3]**2
+            verify[i,j,:n]=raw.mean(0)
+    print('Original slow-field batching, max absolute replay difference',abs(verify-target).max())
+    np.testing.assert_array_equal(verify,target)
+    print('Tie-process prediction exactly reproduced on two starts using full slow-field batch.')
 
 
 if __name__=='__main__':

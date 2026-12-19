@@ -10,7 +10,7 @@ dir="$archive"
 phase="${1:-check}"
 if [[ "$phase" == full ]]; then
     dir="$(mktemp -d "$archive/.cache/recheck.XXXXXXXX")"
-    cp "$archive/"{*.py,*.cpp,build.sh,plan.txt,p6.txt} "$dir"
+    cp "$archive/"{*.py,*.cpp,build.sh,plan.txt,p6.txt,p7.txt,p8.txt} "$dir"
 fi
 mkdir -p "$dir/.cache"
 export TMPDIR="$dir/.cache" XDG_CACHE_HOME="$dir/.cache"
@@ -24,17 +24,25 @@ if [[ "$phase" == lock ]]; then
     seal
     exit 0
 fi
-(cd "$archive" && sha256sum -c seal.txt)
-bash "$dir/build.sh" train moments bursts wedge
+(cd "$archive" && sha256sum -c seal.txt memory-seal.txt transfer-seal.txt outcomes.sha256)
+if [[ "$phase" == scores ]]; then
+    bash "$dir/build.sh" train
+else
+    bash "$dir/build.sh" train moments bursts wedge
+fi
 if [[ "$phase" == full ]]; then
     execute acquire prefix
     execute forecast
     execute bursts --rep 24
     execute wedge pre
+    execute memory pre
+    execute transfer pre
     seal
     execute acquire post
     execute wedge post
     execute precision post
+    execute memory post
+    execute transfer post
     "$SCIENCE" - "$archive" "$dir" <<'PY'
 import sys
 from pathlib import Path
@@ -51,8 +59,13 @@ fi
 execute score
 execute wedge score
 execute precision score
+execute memory score
+execute transfer score
+if [[ "$phase" == scores ]]; then exit 0; fi
 execute wedge test
 execute check_law --n 12
+execute check_prefix
 execute check_training --n 6
 execute replay --n 3
 execute audit
+execute diagnostics

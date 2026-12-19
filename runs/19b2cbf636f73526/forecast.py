@@ -28,7 +28,7 @@ def panel(t):
     return x, teachers.labels(x)["Z"]
 
 
-def evolve(initial, steps):
+def evolve(initial, steps, include_last=False):
     w, m, v = initial.astype(float)
     path = [w]
     for t, eta in enumerate(POST[:steps]):
@@ -37,7 +37,7 @@ def evolve(initial, steps):
         v = .999*v+.001*g*g
         age = RELEASE+t+1
         w = (1-.001*eta)*w - eta*(m/(1-.9**age))/(np.sqrt(v/(1-.999**age))+1e-8)
-        if t+1 in AT:
+        if t+1 in AT or (include_last and t+1 == steps):
             path.append(w)
     return np.stack(path)
 

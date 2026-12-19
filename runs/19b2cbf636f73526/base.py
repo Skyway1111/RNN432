@@ -68,6 +68,12 @@ def rng(seed):
     return torch.Generator().manual_seed(int(seed))
 
 
+def stream_seed(seed, offset):
+    value = int(seed)+(offset if seed < DEV else offset//100)
+    assert START <= value <= 1859999
+    return value
+
+
 def batch(stream):
     x = torch.randn(1024, 10, generator=stream)
     return x, teachers.batch(x)
@@ -75,7 +81,7 @@ def batch(stream):
 
 def prefix(seed, age=AGE):
     state = zoo.training(zoo.initialize(int(seed)))
-    stream = rng(seed+1000)
+    stream = rng(stream_seed(seed, 1000))
     for _ in range(age):
         x = torch.randn(1024, 10, generator=stream)
         zoo.update(state, x, x.sort(dim=1, stable=True).indices[:, -2])

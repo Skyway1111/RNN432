@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from base import (AGE, AT, POST, PRE, RELEASE, STOPS, batch, install, pack,
-                  read, restore, rng, views, write, zoo)
+                  read, restore, rng, stream_seed, views, write, zoo)
 
 SUBSETS = ("S", "D", "G", "U")
 FACTORS = ("Z", "W", "M", "V", "WM", "WV", "MV", "F")
@@ -21,7 +21,7 @@ REPEAT = ("Z", "W", "M", "V", "F")
 
 def clamp(seed, fork, masks):
     ref = restore(seed, fork["fork"], AGE)
-    stream = rng(seed+1000).set_state(torch.from_numpy(fork["stream"]))
+    stream = rng(stream_seed(seed, 1000)).set_state(torch.from_numpy(fork["stream"]))
     states = {a: deepcopy(ref) for a in ("N", "Z", "C", *SUBSETS)}
     r = {a: views(v)[1] for a, v in states.items()}
     o = masks["O"]-16
@@ -87,7 +87,7 @@ def start_states(cut, masks, design):
 def run(seed, cut, masks, design, repeat=False):
     starts = start_states(cut, masks, design)
     arms = REPEAT if repeat else ARMS
-    stream = rng(seed+(3000 if repeat else 2000))
+    stream = rng(stream_seed(seed, 3000 if repeat else 2000))
     ref = restore(seed, cut["Z"], RELEASE)
     states = {a: deepcopy(ref) for a in arms}
     for a in arms:

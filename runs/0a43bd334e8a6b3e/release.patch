@@ -1,0 +1,284 @@
+--- hinges.cc
++++ release.cc
+@@ -55,7 +55,7 @@
+         int bin = __builtin_popcount(mask ^ low[sign]);
+         return P[sign][bin] * x + Q[sign][bin] * y + a * z;
+     }
+-    Net(const double *p) {
++    __attribute__((noipa)) Net(const double *p) {
+         for (int i = 0; i < 16; i++) {
+             a[i] = p[i];
+             for (int j = 0; j < 16; j++) {
+@@ -92,12 +92,7 @@
+         if (spent() + cost > limit)
+             throw Overflow{};
+     }
+-    template <int N, int K = 1> inline void charge(unsigned mask) {
+-        int n = __builtin_popcount(mask);
+-        active += n;
+-        used += 16 + K * N * n;
+-        extra += K * N * (16 - n);
+-    }
++    template <int N, int K = 1> inline void charge(unsigned mask) { used += 16 + 16 * K * N; }
+ };
+ struct KnotList {
+     V g[NMAX];
+@@ -131,7 +126,8 @@
+     c += m[j + 2] * rot<j + 2>(h);                                                                      \
+     d += m[j + 3] * rot<j + 3>(h);
+     UPDATE(0)
+-        UPDATE(4) UPDATE(8) UPDATE(12)
++    UPDATE(4)
++        UPDATE(8) UPDATE(12)
+ #undef UPDATE
+             return (a + b) +
+         (c + d);
+@@ -213,7 +209,7 @@
+ }
+ struct Prefix {
+     V z[16];
+-    template <bool Last> inline void step(const V *old, const Net &net, V x, V *out) {
++    template <bool Last> __attribute__((noipa)) void step(const V *old, const Net &net, V x, V *out) {
+         V a[16];
+ #pragma GCC unroll 16
+         for (int i = 0; i < 16; i++)
+@@ -238,20 +234,16 @@
+         for (auto &v : z)
+             v = _mm512_max_ps(v, V{});
+         transpose(h[0], z);
+-        int used = 0;
++
+         for (int t = 3; t <= x.first; t++) {
+             auto *old = h[(t - 1) & 1];
+-            for (int j = 0; j < 16; j++)
+-                used += __builtin_popcount(positive(old[j]));
+             V A = _mm512_loadu_ps(x.x[t]);
+             if (t == x.first)
+                 step<true>(old, net, A, h[t & 1]);
+             else
+                 step<false>(old, net, A, h[t & 1]);
+         }
+-        cost.used += 16 * (32 * (x.first - 2) + used);
+-        cost.extra += 16 * (256 * (x.first - 2) - used);
+-        cost.active += used;
++        cost.used += 16 * 288 * (x.first - 2);
+         transpose(z, h[x.first & 1]);
+     }
+ };
+@@ -296,8 +288,7 @@
+             }
+         } else {
+             slope = project(diag, d, open);
+-            cost.used += N * __builtin_popcount(open);
+-            cost.extra += N * (16 - __builtin_popcount(open));
++            cost.used += N * 16;
+         }
+         int count = 0;
+         float l = u;
+@@ -317,25 +308,31 @@
+             cost.roots += n;
+             int ids[16];
+             int first = count;
+-            while (cross) {
+-                int g = pop(cross);
+-                float x = std::clamp(l - z[g] / d[g], l, r);
+-                int q = count++;
+-                while (q > first && x < out.x[q - 1]) {
+-                    out.x[q] = out.x[q - 1];
+-                    ids[q - first] = ids[q - first - 1];
+-                    q--;
+-                    cost.used++;
++            if (cross) {
++                V div = _mm512_maskz_div_ps(cross, z, d);
++                V where = (V{} + l) - div;
++#pragma GCC unroll 1
++                while (cross) {
++                    int g = pop(cross);
++                    float x = std::clamp(where[g], l, r);
++                    int q = count++;
++                    while (q > first && x < out.x[q - 1]) {
++                        out.x[q] = out.x[q - 1];
++                        ids[q - first] = ids[q - first - 1];
++                        q--;
++                        cost.used++;
++                    }
++                    ids[q - first] = g;
++                    out.x[q] = x;
+                 }
+-                ids[q - first] = g;
+-                out.x[q] = x;
+-            }
+-            for (int q = first; q < count; q++) {
+-                int g = ids[q - first];
+-                out.g[q] = input ? (N == 16 ? w.AR[g] : w.AO[g]) : std::abs(d[g]) * m[g];
+-                if constexpr (N == 16) {
+-                    out.basis[q] = g;
+-                    out.gain[q] = std::abs(d[g]);
++#pragma GCC unroll 1
++                for (int q = first; q < count; q++) {
++                    int g = ids[q - first];
++                    out.g[q] = input ? (N == 16 ? w.AR[g] : w.AO[g]) : std::abs(d[g]) * m[g];
++                    if constexpr (N == 16) {
++                        out.basis[q] = g;
++                        out.gain[q] = std::abs(d[g]);
++                    }
+                 }
+             }
+             if (p == in.n)
+@@ -390,33 +387,41 @@
+                 _mm512_mask_cmp_ps_mask((1u << q) - 1, z, y, _CMP_EQ_OQ)) &
+                1023;
+     }
++    inline void testband(float L, float R, V v, V t, int band, float a, float b) {
++        cost.used += 24;
++        if (b <= a)
++            return;
++        int q = band == 0 ? j : band == 1 ? k : i;
++        unsigned x = defeats(v, q), y = defeats(t, q);
++        if (x & y)
++            return;
++        unsigned both = x | y;
++        if (both) {
++            cost.used += __builtin_popcount(both) * 7;
++            auto gl = lane(v, q), gr = lane(t, q);
++            V dif = v - gl, other = gr - t;
++            V den = dif + other;
++            V found = V{} + L + (R - L) * _mm512_maskz_div_ps(both, dif, den);
++            do {
++                int g = pop(both);
++                float root = found[g];
++                if ((x >> g) & 1)
++                    a = max(a, root);
++                else
++                    b = min(b, root);
++            } while (both);
++        }
++        mass[band].add(a, b, cost);
++    }
++
+     inline void interval(float L, float R, V v, V t, int &band) {
+-        int labels[3]{j, k, i};
+-        float cut[4]{u, float(row.x[j]), float(row.x[i]), h};
+-        cost.pieces++;
++        float a = L;
+         while (band < 3) {
+-            float a = max(L, cut[band]), b = min(R, cut[band + 1]);
+-            cost.used += 24;
+-            if (a < b) {
+-                int q = labels[band];
+-                unsigned x = defeats(v, q), y = defeats(t, q);
+-                if (!(x & y)) {
+-                    unsigned bad = x | y;
+-                    cost.used += 7 * __builtin_popcount(bad);
+-                    while (bad) {
+-                        int g = pop(bad);
+-                        float d = v[g] - v[q];
+-                        float root = L + (R - L) * (d / (d + (t[q] - t[g])));
+-                        if (x >> g & 1)
+-                            a = max(a, root);
+-                        else
+-                            b = min(b, root);
+-                    }
+-                    mass[band].add(a, b, cost);
+-                }
+-            }
+-            if (R < cut[band + 1])
+-                break;
++            float next = band == 0 ? row.x[j] : band == 1 ? row.x[i] : h;
++            testband(L, R, v, t, band, a, min(R, next));
++            if (R < next)
++                return;
++            a = next;
+             ++band;
+         }
+     }
+@@ -424,6 +429,64 @@
+         for (auto &m : mass)
+             m.finish(cost);
+     }
++    inline void last(V z) {
++        V d = w.a;
++        unsigned open = positive(z) | (_mm512_cmp_ps_mask(z, V{}, _CMP_EQ_OQ) & positive(d));
++        cost.reserve(16 + 32 * 10, limit);
++        cost.charge<10>(open);
++        V start = project(w.DO, z, open);
++        V s = w.sO;
++        unsigned off = 65535u ^ open;
++        cost.used += 10 * __builtin_popcount(off);
++        cost.saved += 10 * __builtin_popcount(open);
++        while (off) {
++            int a = pop(off);
++            s -= w.a[a] * w.O[a];
++        }
++        V last = z + (h - u) * d;
++        unsigned cross = (positive(z) ^ positive(last)) & _mm512_cmp_ps_mask(last, V{}, _CMP_NEQ_OQ) &
++                         _mm512_cmp_ps_mask(z, V{}, _CMP_NEQ_OQ);
++        int n = __builtin_popcount(cross);
++        cost.reserve(33 + n * 15 + n * (n - 1) / 2, limit);
++        cost.used += 33 + n * 5;
++        cost.saved += n * 10;
++        cost.roots += n;
++        float x[17];
++        int ids[16];
++        int count = 0;
++        V div = _mm512_maskz_div_ps(cross, z, d);
++        V where = (V{} + u) - div;
++        while (cross) {
++            int g = pop(cross);
++            float e = std::clamp(where[g], u, h);
++            int q = count++;
++            while (q && e < x[q - 1]) {
++                x[q] = x[q - 1];
++                ids[q] = ids[q - 1];
++                q--;
++                cost.used++;
++            }
++            x[q] = e;
++            ids[q] = g;
++        }
++        x[count] = h;
++        cost.reserve(150 * (n + 3) + 80, limit);
++        int band = 0;
++        float l = u;
++        for (int p = 0; p <= n; p++) {
++            float r = x[p];
++            V end = start + (r - l) * s;
++            cost.used += 11;
++            interval(l, r, start, end, band);
++            if (p < n) {
++                s += w.AO[ids[p]];
++                cost.used += 10;
++            }
++            start = end;
++            l = r;
++        }
++        finish();
++    }
+     void exact(KnotList *lists, V arg, int first) {
+         V z = arg, s = w.a;
+         cost.reserve((k - first) * 288, limit);
+@@ -433,6 +496,8 @@
+             z = project(w.DR, z, mask) + w.a * float(row.x[t]);
+             cost.used += 16;
+         }
++        if (k == 9)
++            return last(z);
+         lists[0].n = 0;
+         lists[0].x[0] = h;
+         int a = 0;
+@@ -511,11 +576,11 @@
+                             double(cost.spent()),
+                             double(p),
+                             double(cost.extra),
+-                            double(cost.roots),
+-                            double(cost.pieces),
+-                            double(cost.active),
++                            0.,
++                            0.,
++                            0.,
+                             double(partial),
+-                            double(cost.saved),
++                            0.,
+                             den};
+         std::memcpy(output + FIELDS * b, d, sizeof(d));
+     }

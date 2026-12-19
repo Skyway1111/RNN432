@@ -328,3 +328,42 @@ replication PCG64 references. model_7p2M divides by the original full
 iid risk, model_spend by each rule's actual-work iid risk, model_delta
 subtracts each rule's normalized 7.2M loss from aligned. Conditional
 loss here averages over the 144 near-tie panels.
+
+Supplementary signed changes
+
+After the original and replication results, test constant accuracy offsets
+by scoring differences on a further 128 independent pairs per base, PCG64
+2299000+b, two 432-dimensional directions a,b per pair. Use the published
+rules unchanged, cost B each on two models plus a common subtraction.
+Compare b-a at each scale, then .004-.002 for each direction. Average
+those two squared radial errors within a pair. Every prediction and timing
+count is locked before these new observations. No reference values enter
+a predictor. No perturbations or errors are reused from the earlier tests.
+
+Each quartet uses the same 2^20 Gaussian rows from PCG64([2299100,b,j]).
+Save the joint histogram of the four correctness bits per half in order
+.002a, .002b, .004a, .004b from low to high. With D the signed difference
+of two bits, d its mean and v its sample variance, use (forecast-d)^2-v/R
+over v/floor(B/2880). The coupled iid control generates each input once.
+Actual-spend pairs use floor((cost_a+cost_b)/5760). Split_ratio instead
+uses a product against two reference halves. Signal_ratio divides by
+mean d^2-v/R, the corrected MSE for always predicting zero change.
+Use the same 20000-draw paired bootstrap with a quartet as the unit.
+Simultaneous bounds cover 3 changes x 4 caps x 4 contrasts against
+common-input iid, gap-time, rank-refinement and centerline. All others
+use pointwise intervals. Changes are exploratory, separate from P1-P4.
+
+Wall matching for changes uses native calls per pair on logical CPU 7.
+CPU 3 had disruptive scheduling delays in the new development smoke.
+Run area on both weights in a single call. couple.cc uses the same
+AVX-512 generator and recurrence as timing.py with shared inputs.
+Check both precisions against independent calls on the same seed.
+Shuffle pairs and methods with [2299300,b,g,n], g=0,1,2. Use 20 pairs
+per cell (direction a for radial), 3 rounds at 832*n,1744*n draws then
+two more stages of 3 at rescaled counts. Generator seeds are
+2299400+40*b+10*g+3*stage+round. After the first resize only increase
+counts. Pay the maximum including a final ratio adjustment. The
+change_time table shows final tested counts separately from paid counts.
+Intervals condition on those paid counts. Change predictions and work in
+changeN.npz have axes pair, quartet slot, cap, method. The methods are
+listed in change.py. Scores and times are in change*.tsv.

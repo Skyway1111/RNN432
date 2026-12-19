@@ -14,4 +14,4 @@ for s in gap.cc fair.cc; do
   git show 97e73445619d98f94cfd9ddcd96807386e2cdd2e:runs/8912e336ccf5da39/$s > tmp/$s
 done
 g++ -O3 -march=native -mprefer-vector-width=512 -ffp-contract=fast -std=c++17 -fPIC -shared tmp/fair.cc -o tmp/fair.so
-make -s all tmp/audit.so tmp/points.so
+make -s all tmp/audit.so tmp/points.so tmp/couple.so

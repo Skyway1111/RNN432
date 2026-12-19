@@ -9,3 +9,5 @@ tmp/audit.so: audit.cc sheet.cc lanes.h
 tmp/points.so: points.cc sheet.cc lanes.h
 	mkdir -p tmp
 	g++ $(FLAGS) $< -o $@
+tmp/couple.so: couple.cc tmp/gap/iid.cc
+	clang++ $(FLAGS) -Wno-unknown-pragmas $< -o $@ -lmvec

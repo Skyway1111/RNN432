@@ -25,10 +25,13 @@ function evaluate_panel() {
   science_run compare "${bases[@]}"
   science_run replicate predict "${bases[@]}"
   science_run split "${bases[@]}"
+  science_run change predict "${bases[@]}"
   science_run observe both "${bases[@]}"
   science_run conditional "${bases[@]}"
   science_run crossings "${bases[@]}" score
   science_run replicate observe "${bases[@]}"
+  science_run change observe "${bases[@]}"
+  science_run change_score
   science_run split_result "${bases[@]}" score
   science_run tail_check "${bases[@]}" score
   science_run score
@@ -47,6 +50,7 @@ case "${1:-full}" in
     science_run tail_check score
     science_run crossings score
     science_run split_result score
+    science_run change_score
     science_run score
     science_run timing_checks
     science_run discrete_time

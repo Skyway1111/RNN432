@@ -91,7 +91,7 @@ class PackedAdamW:
         w.addcdiv_(m,denom,value=-lr/(1-.9**(t+1)))
 
 
-def run(seed, size, horizons, end=None, verbose=False, packed=False):
+def run(seed, size, horizons, end=None, verbose=False, packed=False, peak=None):
     start = time.process_time()
     d, n = size
     net = zoo.initialize(seed, size)
@@ -99,6 +99,8 @@ def run(seed, size, horizons, end=None, verbose=False, packed=False):
         order = sorted(horizons,key=horizons.get,reverse=True)
         states = {k:(deepcopy(net),None,None) for k in order}
         opt = PackedAdamW(states,d)
+        if peak is not None:
+            opt.peak = peak
     else:
         states = {k: zoo.training(deepcopy(net)) for k in horizons}
     data, coin, repeat, random, sign = (rng(seed+i*1000000) for i in range(1, 6))

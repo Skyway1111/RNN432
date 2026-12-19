@@ -14,6 +14,8 @@ case "${1:-audit}" in
     audit)
         py verify
         py audit
+        py joint
+        py matched audit
         ;;
     primary)
         py audit --primary
@@ -23,8 +25,7 @@ case "${1:-audit}" in
         py collect forecast replay 0
         py collect main replay 0
         py target replay
-        py collect wide replay 0
-        py collect long replay 0
+        py replay
         ;;
     full)
         py verify
@@ -42,6 +43,8 @@ case "${1:-audit}" in
             py collect "$shape" join 14
         done
         py audit
+        py joint
+        py matched train
         ;;
     *) echo "Usage: bash $D/run.sh {audit|primary|replay|full}" >&2; exit 2;;
 esac

@@ -90,3 +90,13 @@ sets X,Y maximize the difference of sums of f_j d_j. Require both ||d_X|| and
 the analogous initial gradient norm between 95% and 100% of Y. Freeze masks,
 the linear and static substitutions and a fresh field forecast for each mask.
 Only predicted sizes are matched. The realized displacements are outcomes.
+
+Post hoc verification
+
+joint.cpp clips a common magnitude triangle by each of the eight networks
+obtained by changing the signs of the inputs. At each corner it requires
+either a strictly positive B,C comparison or both strict winning margins.
+Multiply by eight for the sign-orbit probability. Tiny masses are numerical.
+joint.py also checks three explicit witnesses with exact integer arithmetic.
+matched.py holds the d16 rate, batches and seeds fixed when changing width.
+The initialization distribution and number of parameters change with width.

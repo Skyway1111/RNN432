@@ -56,7 +56,7 @@ class Stats:
         data=np.stack(self.values,1)
         samples=np.empty((self.draws+1,len(self.values)))
         samples[0]=data.mean(0)
-        rng=np.random.default_rng([2227000,self.t])
+        rng=np.random.default_rng([getattr(self,"seed",2227000),self.t])
         for i in range(1,self.draws+1,512):
             size=min(512,self.draws+1-i)
             ix=rng.integers(self.n,size=(size,self.n))

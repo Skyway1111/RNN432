@@ -5,7 +5,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parent
 parts=[
-    ('small_report',''),('residual_report',''),('three_report',''),
+    ('marginal',''),('small_report',''),('residual_report',''),('three_report',''),
     ('local_report','report'),('edges',''),('tangent','report'),('spacings','report'),
     ('main_report',''),('work','report'),('crossing_report',''),('window_report',''),('window_function','report'),
     ('select_report',''),('routes','report'),('correlation','energy'),

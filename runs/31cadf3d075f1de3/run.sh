@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export TOPIC=marginal-release RUN=31cadf3d075f1de3
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+export PYTHONPATH=. CUDA_VISIBLE_DEVICES='' PYTHONDONTWRITEBYTECODE=1
+root="$PWD/runs/$RUN"
+cache="$root/.cache"
+export XDG_CACHE_HOME="$cache" TORCH_HOME="$cache/torch"
+mkdir -p "$cache"
+timed() {
+    local name=$1 script=$2
+    shift 2
+    /usr/bin/time -o "$cache/$name.time" -f "$name %U %S %M %e" "$SCIENCE" -u "$root/$script.py" "$@" | tee "$cache/$name.log"
+}
+chunk() {
+    local mode=$1 first=$2 count=$3
+    local last=$((first+count-1))
+    timed "$mode${first}a" pulse "$mode" $(seq "$first" 2 "$last") &
+    local job=$!
+    timed "$mode${first}b" pulse "$mode" $(seq "$((first+1))" 2 "$last")
+    wait "$job"
+}
+case "${1:-audit}" in
+    check) timed check check ;;
+    smoke) timed ray ray; timed smoke score smoke; timed gradient_check gradient check ;;
+    chunk) chunk train "$2" "$3" ;;
+    extra) chunk extra "$2" "$3" ;;
+    replay) timed replay pulse replay 785000 ;;
+    pack) timed pack score pack "$2"; timed extra_pack score extra "$3" ;;
+    score) timed score score study; timed gradient gradient ;;
+    audit) timed audit audit; timed report report ;;
+    *) echo "Unknown stage" >&2; exit 2 ;;
+esac

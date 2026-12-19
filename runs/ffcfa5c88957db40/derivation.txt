@@ -1,0 +1,263 @@
+Update coherence on the median of three Gaussian inputs
+======================================================
+
+Assignment and identifiability
+
+Let g and h be gradients of two independent 1024-example batches at a
+single incoming state (w,m,v). Use a fresh external fair sign γ. For signs
+d fixed before seeing the batches, two branches use either
+
+    (g+h)/2 ± γ d ⊙ (g−h)/2                  fixed exchange
+    (g+h)/2 ± γ d ⊙ |g−h|/2                  sorted exchange.
+
+Each coordinate uses a whole batch gradient for both Adam moments. At a
+shared state every pair of resulting (weight,m,v) triples is an exact
+permutation of the original two. This also fixes the absolute difference
+and its norm. In sorted exchange, conditional on both gradient vectors,
+each coordinate gets each candidate with probability 1/2 over γ. The
+forecast is allowed to know γ. Conditioning on γ alone would change
+the sorted marginal. There is no unconditional directed mean impulse.
+
+During routing each learner evaluates g,h at its own weights and keeps
+its own optimizer. At each new state, integrating out fresh γ,g,h gives
+the native per-coordinate law. The attained states and their marginal
+distributions can diverge. Complementary branches share both batches,
+then all recovery examples. To see what changes for a randomly trained
+learner, compare independent replicas including independent restoration
+streams. Reuse the two orientations only within a prefix cluster.
+
+Transport to a future comparison
+
+The label is the median position. For a<b fixed by the initialization
+index modulo three, compare the two learners on the same input. Write
+
+    D = P(minus chooses b, plus chooses a) − P(minus a, plus b)
+    U = sum of those two probabilities
+    V = all other disagreements.
+
+D is signed mass transported directly across one comparison, without
+changes through the third class. It can be small if flows cancel, even
+when U is large. Argmax ties use the first index. A smooth loss alone
+does not determine any of these changes.
+
+By homogeneity the input direction is uniform on S². Partition the six
+cube faces at the ordering of the two coordinates other than the
+largest in absolute value. These 12 triangles fix the true label. Clip
+each at every ReLU plane in the first model and all winner inequalities,
+then do the same for the second inside each winner cell. A triangle
+with unit vertices u,v,w has probability
+
+    |atan2(det(u,v,w), 1+u·v+v·w+w·u)| / (2π).
+
+Sum over triangles of each polygon. This common refinement gives the
+full true-label-by-two-decisions table up to FP64 error, including dead
+output regions. It uses no random evaluation examples.
+
+On a winning arc where M=z_a−z_b vanishes above the other class, the
+signed first-order mass change from a weight difference δw is G·δw,
+
+    G = ∑ ∫ ∇w M(x) dℓ / (4π ||∇x M||).
+
+Indeed the normal width swept out at x is ∇w M·δw / ||∇x M||. The margin
+is linear in x within a cell and its gradient in x is tangent to S² on
+the arc. Integrate with eight Gauss-Legendre points per arc. For U,
+take the absolute value before integrating. If the final state goes
+from zero to a single positive unit whose winner is b≠0, use a=0
+and M equal to minus the opening preactivation. If the penultimate
+state is identically zero this edge is x3=0 and has zero velocity.
+Exact sign changes of input weights or intersections of several ties
+can violate local differentiability. Geometric checks include
+independent numerical integration and actual ±1e−8 displacements.
+
+There is a second mechanism. A cone with only final unit j active
+always chooses argmax O[:,j], regardless of the size of that activation.
+If h2 is zero, the final state for fixed sign of x3 also lies on one
+ray. An ordering reversal of a column or reset ray can flip a whole
+positive-area region. No ordinary arc integral inside it sees the jump.
+We tag a common ray when both endpoints have just the same singleton
+active, or both have h2 zero with several final units and the same x3
+sign. Ray accounting uses this overlap, not the whole mass of either
+endpoint. Regions with at least one fully dead output are separate.
+
+For a ray with mass m, scores z, Jacobian J and predicted ordinary weight
+covariance T, set x=z_a−z_b, y=z_a−z_c and j,l their gradient rows. Set
+
+    v=jTjᵀ, β=lTjᵀ/v, u=lTlᵀ−β²v.
+
+Add m φ(x/√v) Φ((y−βx)/√u) j / √v to G. This is the signed response
+of the smoothed readout order at the tie, times the probability it beats
+the third score given a tie. We hold mass and covariance fixed here.
+Use the mean ordinary arc G over eight Gaussian perturbations with
+covariance T plus the six possible ray contributions at the mean.
+Finite-change forecasts below integrate both learners directly.
+
+Weight dynamics
+
+The simulation uses the ARC schedule and hard-label CE in FP64, with
+stock CPU Torch initialization and PCG64 Gaussian batches. A prediction
+starts at the actual cut. For each block of 16 updates use a new scrambled
+Sobol panel of 4096 Gaussian triples to estimate mean gradient μ, batch
+covariance C=Cov(example gradient)/1024, and curvature H. Within a block
+use μ+H(w−w_block), fixed C and H. The CE Hessian includes
+
+    E[Jᵀ(diag p−ppᵀ)J] + E[∑_k (p_k−y_k) ∇² z_k]
+       + ∑_g E[δ(u_g) (∂loss/∂h_g) b_g b_gᵀ].
+
+J is the logit Jacobian. The second term differentiates the shared
+weight products with fixed ReLU masks. In the third, b_g=∇w u_g at
+a gate preactivation u_g=0. Integrate over the current token at
+x_t=−R_i h_(t−1)/a_i with weight φ(x_t)/|a_i| using az.jumps on 1024
+rows. The first-token term is zero away from a_i=0. Clip eigenvalues
+of the step-scaled Hessian to [−.003,10] for numerical stability.
+This is an approximation, especially in a changing gate regime.
+
+Advance the mean AdamW state using μ for the first moment, μ²+diag C
+for the second. Write A=η/[(1−.9^t)(√vhat+ε)], B=−m ∂A/∂v, where
+t is the one-based optimizer age and m,v are post-update. For additive
+gradient noise ξ, propagate
+
+    δg = H δw + ξ
+    δm' = .9 δm + .1 δg
+    δv' = .999 δv + .002 μ ⊙ δg
+    δw' = (1−.001η)δw − A ⊙ δm' + B ⊙ δv'.
+
+The transpose recursion from the identity yields F_t, mapping a gradient
+at update t to the final weights. This approximation omits changes of C,
+fluctuations of squared centered noise and additional stochastic gate
+switches after the paths separate. Numerical quadrature, trajectory error
+and rare jumps can matter even at short horizons.
+
+For q_t=G F_t and complementary assignments, each linearized impulse to
+D has absolute value ≤ ∑_j |q_tj| |g_j−h_j|. Sorted routing with
+d_t=sign(q_t) attains this bound for every batch pair. Each impulse has
+mean zero over its fresh coin, so cross-time terms in expected D² vanish
+in the frozen linear system. This establishes optimality for that
+linearized signed contrast among complementary unbiased assignments.
+The signs need not maximize U, accuracy, specificity, or actual D² in
+a nonlinear trajectory. At the last step the adjoint reduces to the
+instantaneous Adam derivative. Earlier assignments see feedback.
+
+Under the Gaussian approximation Δ=g−h has covariance 2C. With σ_j=√C_jj,
+
+    k_j = E|Δ_j| = 2σ_j/√π
+    K_ij = E|Δ_i Δ_j| =
+        (4/π)σ_i σ_j [√(1−ρ²) + ρ asin(ρ)],   ρ=C_ij/(σ_i σ_j).
+
+For the identity, project a rotationally symmetric 2-D normal onto
+unit vectors at angle acos(ρ). The radius squared has mean two, and
+integrating |cos θ cos(θ−acos ρ)| over a full turn gives the bracket
+divided by π. The remaining factor two is the batch difference.
+
+At fixed signs, the paired gradient difference has covariance
+diag(d) 2C diag(d). For sorted signs replace 2C by K. Let T_d be the
+sum of transported difference covariances F_t V_t F_tᵀ through routing.
+Write P,R for the transported ordinary single-learner covariances from
+the assigned window and recovery. The common midpoint has approximate
+covariance P/2+R. Its cross-covariance with the paired difference is
+zero. Independent learners have difference covariance T_d/2+P+2R.
+This separates a complementary coupling effect from a change of the
+learner distribution. For the conditional signed forecast the paired
+mean is ∑_t γ_t F_t (d_t ⊙ k_t). Subtract the sum of the individual
+conditional-mean outer products from T_d for the residual covariance.
+Draw 32 scrambled Sobol Gaussian joint midpoint/difference pairs plus
+their negatives and integrate the two classifiers. This is the primary
+raw forecast. The one-step calculation uses the arc formula at the
+predicted next mean, with analytic Gaussian absolute projections for
+fixed signs and 256 Gaussian draws of the contrast for sorted signs.
+
+Arms and scopes
+
+N takes one native batch per branch. A is the sorted future rule. I
+sorts by the current signed boundary gradient with the descent sign.
+B sorts all coordinates together. P permutes A within input, recurrence
+and readout using a single permutation through time, chosen from 32 for
+nearest predicted terminal squared distance. K penalizes the other
+arcs' response while retaining ≥90% of the signed linear maximum at
+each update. C and L use fixed exchanges maximizing/minimizing q V qᵀ
+by binary coordinate search on the actual gradient covariance. CF uses
+the same search on output Gauss-Newton curvature. The search is local.
+Four panels cover N A I P B K C L. Their independent comparison averages
+all 24 cross-panel orientation pairs. The averaged-gradient control
+uses both batches as one batch of 2048, changing the marginal by design.
+
+First-panel controls also include W (plain terminal arcs), T (smallest
+1/16 positive top-two gaps at the predicted endpoint), M (hold the
+mid-window signs throughout), V (unconditional mean logit difference
+gradient at the cut), and frozen-start feedback G (Gauss-Newton), F
+(centered empirical Fisher), H (full Hessian), D (diagonal GN), R (one
+implicit ridge step on GN). Frozen controls get a 16384-row design,
+4096 for gate terms. One-step J uses the predicted next active boundary.
+Its local T uses a cut strip, P a random permutation of J, C,L,CF
+the corresponding local searches. The sign convention in local tables
+multiplies signed outcomes by γ. Unconditional D should average to zero.
+
+Let b_tj=|q_tj| k_tj. X flips the A assignment at the non-input site j
+maximizing ∑_t b_tj (∑_i b_ti−b_tj), a predicted loss of coherence.
+Y flips a different site in the same matrix closest in unfiltered RMS
+kick. Separately, e maximizes |G_j predicted δw_j| excluding inputs.
+Transfer just that terminal weight into the other branch. Compare with
+the strongest immediate G, largest actual displacement and a site
+matched on actual displacement in the same matrix. Such transfers
+can disrupt cancellations. For a distance control shrink each pair
+about its own midpoint to the smaller of its distance and the rival's.
+
+Two-site isolation
+
+For one singleton j let the chosen classes be a,b. All coordinates
+except O_aj,O_bj use an independent third batch. At these two entries
+use H (high/low or low/high with equal probability), L (both high or
+both low), N (same batch) or S (opposite batches). Here N is native
+only within the pair. It is independent of the remaining coordinates.
+At fixed state every joint law involving at most one of the two sites
+is identical across these four arms, including Adam states. This
+isolates the dependence of a particular pair, beyond the full-sign
+intervention. It still changes more than one joint moment.
+
+Use the adjoint q for the future signed column gap O_aj−O_bj. For H−L
+the predicted difference in expected squared complementary separation
+is −4∑ q_ta q_tb K_tab. For N−S replace −K by 2C. For a single learner
+divide both effects by four. The midpoint variance is the contribution
+from all other native coordinates plus recovery and one quarter of the
+N separation variance. A reversal of the column gap requires a midpoint
+within half the absolute separation of zero. Integrate the Gaussian
+prediction by 48-point Gauss-Legendre over |Z|≤8. This approximation
+ignores the third class. Measurements require the specified pair to
+exchange actual first place and separately integrate the overlap mass.
+
+Selection uses the largest predicted area times 2Φ(z)Φ(−z) over four
+singleton columns, z the top-two gap in predicted ordinary SDs. Compare
+the top 96 with the top 96 by current area/(.01+current gap), each with
+its own chosen column and pair, 24 fresh panels each. Preserve the
+overlap in the bootstrap. These conditional results do not estimate
+prevalence for ordinary random starts.
+
+Same-covariance challenge
+
+At a common state and actual candidate gradients, equal mixing of H,L
+or of N,S assigns all four pair choices uniformly. In the frozen linear
+response this gives the testable sum V_H+V_L=V_N+V_S for squared gap
+separations. Mixture of whole training runs does not mix afresh each step.
+
+A separate experiment on the 96 future-risk cases uses five independent
+batches. As before, the rest of the network uses one pool independently.
+Two pairs k=0,1 each give candidate gradients g,h for sites a,b. Set
+
+    x_k = |(g_a−h_a)(g_b−h_b)|,    z_k = (g_a+h_a)(g_b+h_b),
+    f = sign(z_0−z_1) x_1 / max(x_0,x_1),  zero if both x vanish.
+
+Use pair 0 for training. With probability (1±f)/2 use the same sorted
+direction at both sites, otherwise opposite, up to a common fair coin.
+The two policies have identical full one-coordinate laws. At given
+batch pairs their difference of E[G_a G_b] is x_0 f/2. Exchange the
+pairs and average. Since x_0 f is antisymmetric the difference is zero.
+For E[G_a² G_b²] the corresponding difference is x_0 f z_0/2. Averaging
+over pair order gives
+
+    E[min(x_0,x_1) |z_0−z_1|] / 4.
+
+Thus gradient covariance matches at every fixed state, while the
+dependence of squares changes. Third moments can differ. Adam step
+covariance need not match. Test the moment identity and the nonlinear
+step covariance by averaging over the two pair orders at each real
+state. The linear theory predicts equal squared gap displacements but
+does not imply equality of the two training paths or decisions.

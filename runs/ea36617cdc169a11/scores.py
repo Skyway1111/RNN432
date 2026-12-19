@@ -110,6 +110,15 @@ def natural():
           "positive tie mass",sum(k>0),"true mean tie mass",fmt(k.mean()))
     print("correct support, dominant, joint",sum(j==jhat),dom[ok].sum(),joint.sum(),
           "missed joint seeds",*seed[~joint])
+    bad=ok&~b["law_ok"]
+    rr=((t[:,2:6]-z[:,2:6])**2).sum(1)
+    print("birth fallback diagnostics among eventual opposing. fraction of R SSE",fmt(rr[bad].sum()/rr[ok].sum()))
+    print("seed, first observed eligible cut, f, predicted f, squared R error, predicted oriented")
+    for i in np.flatnonzero(bad):
+        Z=np.concatenate([w[i],d["state"][i,:,0]])
+        times=np.r_[p["cuts"],d["stops"]]
+        first_cut=min(times[np.array([o.eligible(W) for W in Z])],default=81920)
+        print(seed[i],first_cut,fmt([f[i],pred[i],rr[i]]),o.oriented(z[i]))
     a=Boot(len(seed),2395000)
     a.report("P1 birth joint accuracy",joint,gt=.90)
     a.report("birth support only",j==jhat)

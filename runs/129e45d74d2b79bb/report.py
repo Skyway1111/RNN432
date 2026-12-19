@@ -106,6 +106,28 @@ class Results:
         scalar = reference*(self.log(arm+'C',t,'path')/self.log('AC',t,'path')-1)
         return truth,pred,scalar
 
+    def late(self):
+        print('Matched 65536 natural updates, held-out ancillary rank tests')
+        for field in ('R10','H','L','middle','acc','rank1','rank3'):
+            fe,ie,ae,ad,ac = [self.value(a,BASE,field) for a in ('FE','IE','AE','AD','AC')]
+            n = self.value('N',0,field)
+            changed = abs(fe-ie)
+            for name,u,v in [('weights',fe,ie),('optimizer',fe,ae),('shape',ad,ae),('C vs E',ac,ae),('data',n,ie)]:
+                self.show(field+' signed '+name,u-v)
+                self.show(field+' absolute '+name,abs(u-v))
+            for name,u,v,threshold in [('optimizer',fe,ae,.08),('shape',ad,ae,.07),('data',n,ie,0)]:
+                test = ('>',threshold) if field=='R10' and threshold else ()
+                self.show(field+' weights distance minus '+name,changed-abs(u-v),*test)
+            if field=='R10':
+                m,a = self.rank('FE,AE rho',fe,ae,'>',.8)
+                w,b = self.rank('FE,IE rho',fe,ie)
+                self.emit('rho gap optimizer minus weights',m-w,a-b,'>',.35)
+                self.rank('AE,AD rho',ae,ad)
+                self.rank('N0,IE rho',n,ie)
+                self.rank('AC,AE rho',ac,ae)
+        for a in ('AC','AD','FE','IE','NC'):
+            self.show('different choices vs AE '+a,1-self.value(a,BASE,'sameE'))
+
     def histories(self):
         z = self.z
         src = z['src'].astype(float)
@@ -221,6 +243,9 @@ def report(data):
     r.histories()
     r.tables()
     r.controls()
+    if r.n>10:
+        late = Results({'seeds':data['seeds'][10:],'score':data['score'][10:]})
+        late.late()
     for i in range(2):
         print('Repeat on panel',i,'quartets',TEST+i,'iid',TEST+2+i)
         r.s = data['score'][:,i]
@@ -228,4 +253,4 @@ def report(data):
 
 
 if __name__=='__main__':
-    report(load() if len(sys.argv)==1 else gather(int(sys.argv[1])))
+    report(load() if sys.argv[1:] in ([],['report']) else gather(int(sys.argv[1])))

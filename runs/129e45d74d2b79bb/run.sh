@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the checkout root with the protocol interpreter and ledger.
+# Run at checkout root with the protocol interpreter and ledger.
 set -euo pipefail
 : "${SCIENCE:?}" "${RNN432_DB:?}"
 export TOPIC=reversal-memory RUN=129e45d74d2b79bb
@@ -15,33 +15,44 @@ run_cpu_analysis() {
 run_logged_job() {
     bash "$d/job.sh" "$@"
 }
-case "${1:-report}" in
-    report) run_cpu_analysis report ;;
-    audit)
-        run_cpu_analysis train check
-        run_cpu_analysis forecast check
-        run_cpu_analysis first audit
-        run_cpu_analysis audit
-        run_cpu_analysis report ;;
-    all)
-        # Only with a new GPU allocation in a clean cache. Adjust chunk sizes to the available lease.
-        run_cpu_analysis train check
-        run_cpu_analysis forecast check
-        run_cpu_analysis first check
-        run_cpu_analysis score check 8192 32768
-        run_logged_job gpu pilot train pilot
-        for offset in 0 8 16 24 32 40 48 56; do
-            first=$((962000+offset))
-            count=$((offset==56?2:8))
-            run_logged_job gpu "train$offset" train train "$first" "$count"
-            run_logged_job cpu "predict$offset" forecast "$first" "$count"
-            run_logged_job cpu "score$offset" score "$first" "$count" 8192 32768
-        done
-        run_logged_job gpu replay train replay 962000 1
-        run_logged_job gpu inputs first inputs
-        run_cpu_analysis pack
-        run_cpu_analysis first audit
-        run_cpu_analysis audit
-        run_cpu_analysis report ;;
+stage=${1:-report}
+case "$stage" in
+    report|audit|all) ;;
     *) echo 'Expected report, audit or all' >&2; exit 2 ;;
 esac
+if [[ $stage != report ]]; then
+    for script in train forecast first aged; do
+        run_cpu_analysis "$script" check
+    done
+fi
+if [[ $stage == all ]]; then
+    # Regeneration needs a GPU allocation, clean run cache, and archived commit 6b57daa.
+    run_cpu_analysis score check 8192 32768
+    run_logged_job gpu pilot train pilot
+    for offset in 0 8 16 24 32 40 48 56; do
+        first=$((962000+offset))
+        count=$((offset==56?2:8))
+        run_logged_job gpu "train$offset" train train "$first" "$count"
+        run_logged_job cpu "predict$offset" forecast "$first" "$count"
+        run_logged_job cpu "score$offset" score "$first" "$count" 8192 32768
+    done
+    run_logged_job gpu replay train replay 962000 1
+    run_logged_job gpu inputs first inputs
+    run_cpu_analysis pack
+    run_cpu_analysis archive 64
+    run_cpu_analysis moment prepare
+    run_logged_job gpu clock_pilot aged pilot
+    count=48
+    run_logged_job gpu clock_train aged train 962010 "$count"
+    run_logged_job gpu clock_replay aged replay 962010 1
+    run_cpu_analysis aged score "$count"
+fi
+if [[ $stage != report ]]; then
+    run_cpu_analysis first audit
+    run_cpu_analysis audit
+    run_cpu_analysis moment audit
+    run_cpu_analysis aged audit
+fi
+for script in report moment aged archive; do
+    run_cpu_analysis "$script" report
+done

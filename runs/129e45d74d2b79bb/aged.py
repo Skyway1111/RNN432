@@ -177,7 +177,7 @@ def report(z,aux):
     seeds = aux['seeds']
     positions = seeds-FIRST
     np.testing.assert_array_equal(z['seeds'][positions],seeds)
-    r = Results({'seeds':seeds,'score':z['score'][positions]})
+    r = Results({'seeds':seeds,'score':z['score'][positions],'log':z['log'][positions]})
     mean = aux['score'].mean(1)
     print('Clock held out',len(seeds),seeds[0],seeds[-1], 'A retained, R aged reset, F fresh reset, schedule C')
     print('X corrected R, Y amplified F, P corrected first 64 only, Q corrected after 64 only')

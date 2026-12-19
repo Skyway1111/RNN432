@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earlier and final credit in the 432-weight network</title>
+<style>
+:root{--ink:var(--foreground,#192a3b);--soft:var(--muted-foreground,#617487);--rule:var(--border,#d6dee5);--one:var(--chart-1,#006fb0);--two:var(--chart-2,#c05b18)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.44 var(--font-sans,system-ui)}
+main{max-width:800px;margin:auto}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px}
+button{background:transparent;color:var(--soft);border:1px solid var(--rule);border-radius:var(--radius,9px);font:inherit;font-size:13px;font-weight:550;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--background,white)}
+h2{font-size:17px;letter-spacing:-.3px;margin:0 0 4px}
+p{margin:0;color:var(--soft);font-size:12px}
+#legend{margin-top:10px;display:flex;gap:19px;font-size:12px;flex-wrap:wrap}
+#legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--one)}
+#legend span+span::before{border-radius:1px;background:var(--two)}
+svg{width:100%;height:258px;display:block;margin:4px 0}
+text{fill:var(--ink);font-family:var(--font-sans,system-ui);font-size:12px;font-variant-numeric:tabular-nums}
+text.label{font-weight:570;font-size:13px}text.tick{font-size:11px;fill:var(--soft)}
+footer{color:var(--soft);font-size:12px;border-top:1px solid var(--rule);padding-top:9px}
+@media(max-width:450px){button{padding:6px 9px;font-size:12px}text.label{font-size:12px}h2{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Outcome"><button data-key="R" aria-pressed="true">Reversals</button><button data-key="accuracy" aria-pressed="false">Accuracy</button><button data-key="cos" aria-pressed="false">Gradient alignment</button></nav>
+<h2 id="title"></h2><p id="sub"></p><div id="legend"></div>
+<svg role="img" id="plot" aria-labelledby="title sub"></svg>
+<footer id="note"></footer>
+</main>
+<script>
+const data={"R":[[[-2.0811,-2.7881,-1.406],[-2.1987,-2.882,-1.5609]],[[2.5758,2.121,3.0592],[2.5652,2.1243,3.0348]],[[0.2823,-0.2997,0.8444],[0.2052,-0.3775,0.772]]],"accuracy":[[[-0.9218,-1.469,-0.3672],[-1.0716,-1.6079,-0.5358]],[[3.1785,2.8053,3.5659],[3.4538,3.083,3.8319]],[[1.7689,1.3417,2.2141],[1.7653,1.3459,2.1999]]],"cos":[[[0.0735,0.0554,0.0919],[-0.0711,-0.0912,-0.0503]],[[0.0207,0.0038,0.0379],[-0.0881,-0.1073,-0.0685]],[[-0.2175,-0.2329,-0.2017],[-0.124,-0.1384,-0.109]],[[-0.1532,-0.1697,-0.1361],[-0.059,-0.0775,-0.04]],[[-0.3499,-0.369,-0.3304],[-0.0838,-0.1035,-0.0637]],[[-0.6069,-0.6281,-0.5852],[-0.0839,-0.1072,-0.0605]],[[-0.8207,-0.8364,-0.8041],[-0.0778,-0.108,-0.048]],[[-0.931,-0.939,-0.9222],[-0.0416,-0.0788,-0.0043]]]}, svg=document.querySelector('#plot');
+const by=id=>document.getElementById(id);
+const colors=['var(--one)','var(--two)'];
+const signed=(x,k=2)=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(k);
+let key='R';
+function el(tag,attrs,val=''){
+ const q=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs)) q.setAttribute(k,v);
+ if(val)q.textContent=val;svg.append(q);return q;
+}
+function line(x1,y1,x2,y2,color='var(--rule)',width=1){el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width})}
+function txt(x,y,val,anchor='start',kind='',color=''){let q=el('text',{x,y,'text-anchor':anchor,class:kind},val);if(color)q.style.fill=color}
+function marker(x,y,k,row){
+ const style={fill:colors[k]};
+ const q=k?el('rect',{x:x-4,y:y-4,width:8,height:8,rx:1,...style}):el('circle',{cx:x,cy:y,r:4.5,...style});
+ const t=document.createElementNS(svg.namespaceURI,'title'); t.textContent=signed(row[0],3)+' ['+signed(row[1],3)+', '+signed(row[2],3)+']'; q.append(t);
+}
+function draw(){
+ const w=svg.clientWidth,h=258,mobile=w<460,grad=key==='cos',rows=data[key];
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
+ by('title').textContent=grad?'Opposition accumulates over many updates':key==='R'?'Effect on strict four-way reversals':'Effect on ordinary accuracy';
+ by('sub').textContent=grad?'Cosine between summed earlier and final gradients':'Change in percentage points with matched gradient and step lengths';
+ by('legend').innerHTML=(grad?['Shared','Separate matrices']:['Original batches','New batches']).map(s=>'<span>'+s+'</span>').join('');
+ if(grad){
+  const x=i=>44+i*(w-63)/7,y=v=>12+(.2-v)*175;
+  for(const v of [0,-.25,-.5,-.75,-1]){line(43,y(v),w-8,y(v),v===0?'var(--soft)':'var(--rule)');txt(37,y(v)+4,signed(v),'end','tick')}
+  for(let j=0;j<2;j++){
+   rows.forEach((pair,i)=>{let r=pair[j];if(i)line(x(i-1),y(rows[i-1][j][0]),x(i),y(r[0]),colors[j],2);line(x(i),y(r[1]),x(i),y(r[2]),colors[j],2);marker(x(i),y(r[0]),j,r)});
+  }
+  rows.forEach((r,i)=>txt(x(i),239,String(2**i),'middle','tick'));
+  txt(w/2,255,'Updates per window','middle','tick');
+  by('note').textContent='The last 128 updates of the primary run, split into adjacent windows. Each point averages across windows and 192 training starts.';
+ }else{
+  const labels=mobile?['Cut earlier → final only','Cut earlier → final after reverse cut','Cut both directions together']:['Remove earlier updates from the final matrix only','Remove them after cutting the reverse direction','Remove both directions at once'];
+  const x=v=>14+(v+4)*(w-28)/8;
+  for(let i=0;i<3;i++){
+   const y0=19+71*i;
+   txt(0,y0,labels[i],'start','label');
+   for(let v=-4;v<=4;v+=2)line(x(v),y0+8,x(v),y0+52,v===0?'var(--soft)':'var(--rule)');
+   for(let j=0;j<2;j++){
+    const r=rows[i][j],y=y0+20+19*j;
+    line(x(r[1]),y,x(r[2]),y,colors[j],2);
+    for(let e of [r[1],r[2]])line(x(e),y-4,x(e),y+4,colors[j],1.5);
+    marker(x(r[0]),y,j,r);
+    const left=x(Math.max(...rows[i].map(a=>a[2])))+53>w;
+    txt(left?x(r[1])-8:x(r[2])+8,y+4,signed(r[0]),left?'end':'start','',colors[j]);
+   }
+  }
+  for(let v=-4;v<=4;v+=2)txt(x(v),234,signed(v,0),'middle','tick');
+  txt(14,253,'Worse','start','tick');txt(w-14,253,'Better','end','tick');
+  by('note').textContent='192 paired 432-weight starts, from step 8,192 through 12,288. Bars show pointwise 95% intervals. The second run reuses the starting weights and optimizer with fresh examples.';
+ }
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{key=b.dataset.key;document.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));draw()});
+new ResizeObserver(draw).observe(svg);draw();
+</script>
+</body></html>

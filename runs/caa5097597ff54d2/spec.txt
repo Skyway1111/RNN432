@@ -1,0 +1,73 @@
+#2117. Forward predictions at warmup, all 192 archived ordinary starts (#1800),
+first 96 development, second 96 withheld. Input weights only at 16384 updates,
+no optimizer information. The archive and aggregate result are familiar.
+Only the following forecasts, operational definitions and scores are frozen.
+
+G = E[(T - H + L) Q]/2. a,b index prefix maximum M and runner-up S.
+T is +1 above M, −1 below S and zero otherwise. H=P(above), L=P(below).
+Q is +1 for choosing a, −1 for b and zero otherwise. Perfect G=41/220.
+Each i gets PCG64 5110000+i, 16384 Gaussian prefixes with both orientations,
+one conditional normal suffix per stratum, weighted by probability, same by age.
+
+Comparison state
+Use prefix weights proportional to H L. For a fixed last value x, define
+D(x)=(h(x)-h'(x))/2 at the final hidden layer. Prime swaps M and S.
+The score contrast change along unit j is (O_aj-O_bj) D_j. D_j equals
+half the change of its recurrent input times the ReLU secant. Only a change
+in the secant can transmit the interaction between prefix order and suffix.
+R is the readout on the nine old slots centered across those rows.
+K=E[(e_a−e_b) (D(high)−D(low))' R']. Desired promotion acts as identity on
+the zero-sum address plane. cos=tr(K)/(sqrt(8) ||K||F) measures alignment.
+A matrix of rank r has cos ≤ sqrt(r/8), even with perfect alignment on
+its supported directions. This statistic also penalizes mistargeting.
+N=(sum v)^2/sum v² for v_j=|Wi_j| ||R_:j|| sqrt(P(T_j between low and high)).
+T_j is gate j's threshold. N measures distributed access to changing old scores.
+The other inputs are sqrt(max(41/220−G,0)), best positive threshold RMSE vs M
+(errors capped at 2), RMS order-independent high bias and mean negative-input
+contribution to the interaction. Normalize the last two by RMS a−b score
+across high, low and both orders. Hidden rescaling and permutation invariant.
+
+Learn a standardized affine map to the next state at each successive doubling.
+Ridge 4 on slopes, intercept unpenalized. Roll predictions through all six
+steps. Invert the first coordinate for predicted G. Predict the first sustained
+crossing of .75×41/220 on the grid by also fitting the next sustained indicator
+as a dependent variable. Average it with a Gaussian threshold on predicted G
+(SD .012 for first three horizons, .015 thereafter), clip and enforce monotone
+CDF by running maximum. Integrate over log2 times 15..20, all starts retained.
+
+Development inspected ~160 correlated summaries and variants of states, scales,
+penalties and link functions. Selected on development, including 8-fold CV by
+start index modulo 8. No inference from development scores. Strong rivals
+include age-only average level or gain, persistence, per-horizon regression on
+accuracy, current G, or all six of G, accuracy, CE, high/low/middle accuracy.
+Direct on all six mechanism features and ablations are separate challenges.
+
+Promotion errors
+x conditioned on last setting a new record by exchanging it with the maximum,
+PCG64 5111000+i, 2048 development and 8192 validation per start, all ages
+share x. Candidate order is descending prefix rank followed by position ten.
+Fit per age three binary logits for wrong, last given wrong, and b given
+wrong and earlier. Common fitted softmax over seven remaining older slots uses
+rank, gap, current score. All methods know the true ordering. Simple controls
+are warm persistence (best warm wrong on conditional test), age/rank frequencies,
+gaps+positions, and those plus current margins, winner and learner performance.
+Full adds current gate, tie, swap and position-pair features and the forecast
+G and timing (cross-fitted in development), with two gap interactions.
+Challenge with local features alone, progress alone and a simple per-pair control.
+P3 uses mean summed squared probability error on ten positions and on the nine
+wrong positions conditional on actual error. Pool observations within each
+bootstrap sample. Qualifying movements are wrong and different from warm,
+new mistakes are wrong after correct. Also score the unconditional modal slot.
+
+Primary
+P1 & P2 require lower 95% bound on relative reduction >.05 on six-horizon G
+gain MSE and on integrated timing Brier vs the best simple method for each.
+P3 requires both lower bounds >0. Resample 96 paired starts 20000 times,
+PCG64 5115000, reselect best simple in each draw, percentile pointwise intervals
+conditional on development. Upper bound below target is evidence against.
+No tuning on withheld outcomes. No generalization claim to unfamiliar cohorts.
+Additional probes are diagnostic. Repeat G by independent iid inputs with
+Torch, 131072 PCG64 5112000+i, and both choice scores by 8192 new H draws,
+5113000+i using frozen predictions. Compare nine strongest vs weakest of
+36 unordered address pairs by K contrast Kaa+Kbb−Kab−Kba, current H accuracy
+and raw input-weighted readout distances. Report late stalls and wrong choices.

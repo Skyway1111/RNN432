@@ -1,0 +1,105 @@
+device elapsed_s user_s system_s maxrss_KiB status job
+gpu 0.93 0.68 0.21 693112 0 .cache/env
+gpu 2.91 2.35 0.43 982068 0 pilot check
+gpu 30.12 16.27 0.82 1541092 0 pilot full
+cpu 3.66 2.30 1.34 733332 0 score
+gpu 19.45 18.05 0.91 1960404 0 pilot_pred
+gpu 13.00 4.74 0.93 1816256 0 check 16 4
+gpu 6.98 3.61 0.79 1857580 0 check 16
+gpu 41.79 3.36 0.83 1263272 0 acquire cut 16
+gpu 5.84 2.61 0.61 1261296 0 acquire cut 4
+gpu 18.65 2.52 0.67 1262368 0 acquire cut 16
+gpu 8.43 2.88 0.79 1566776 0 acquire pred 16
+gpu 3.28 1.82 0.68 1565708 0 acquire pred 4
+gpu 4.05 1.97 0.71 1566824 0 acquire pred 16
+gpu 134.31 2.75 1.26 1583992 0 acquire live 16 0
+cpu 2.32 1.55 0.73 768180 0 .cache/cheapaudit
+gpu 127.52 2.54 1.03 1586060 0 acquire live 16 64
+gpu 125.03 2.63 1.01 1585608 0 acquire live 16 128
+gpu 10.65 10.07 0.58 1296144 0 stationary 16
+gpu 14.55 10.99 0.89 1987532 0 extra
+gpu 23.80 23.04 0.72 1626588 0 grade score 16
+cpu 26.16 20.22 5.73 284996 0 .cache/blind-recount 16
+cpu 1.32 1.08 0.23 704400 0 grade merge 16
+gpu 9.00 1.91 0.62 1553012 0 acquire live 4 0
+cpu 2.03 1.76 0.25 780924 0 .cache/first
+cpu 2.00 1.71 0.25 806996 0 replay 16
+cpu 0.67 0.52 0.14 125464 0 recount 16 2 0 1
+gpu 9.26 2.11 0.69 1552480 0 acquire live 4 64
+gpu 9.11 2.02 0.68 1552140 0 acquire live 4 128
+gpu 2.59 1.96 0.58 1271824 0 stationary 4
+cpu 25.43 18.74 6.40 104276 0 recount 16 192 0
+gpu 11.21 10.38 0.74 1617080 0 grade score 4
+cpu 1.13 0.89 0.23 715852 0 grade merge 4
+cpu 1.58 1.31 0.24 805140 0 replay 4
+cpu 0.27 0.23 0.03 89068 0 recount 4 2 0 1
+cpu 9.68 8.92 0.68 90204 0 recount 4 192 0 1
+cpu 1.67 1.40 0.24 762752 0 .cache/second
+gpu 51.53 2.06 0.75 1566564 0 acquire live 16 0
+gpu 51.86 2.24 0.80 1566780 0 acquire live 16 64
+gpu 51.81 2.10 0.80 1566592 0 acquire live 16 128
+gpu 4.76 4.22 0.52 1285248 0 stationary 16
+gpu 11.74 10.99 0.69 1617592 0 grade score 16
+cpu 1.87 1.52 0.32 703880 0 grade merge 16
+gpu 3.74 2.17 0.60 1485588 0 transfer 16 check
+cpu 1.84 1.52 0.30 804020 0 replay 16
+cpu 0.47 0.33 0.13 108624 0 recount 16 2 0 1
+cpu 21.45 16.18 5.02 109420 0 recount 16 192 0 1
+cpu 3.22 2.84 0.34 808124 0 report
+gpu 98.00 4.22 1.01 1802520 0 transfer 16
+gpu 2.18 1.54 0.59 1468112 0 transfer 4 check
+gpu 6.64 2.61 0.70 1772208 0 transfer 4
+gpu 2.70 1.71 0.58 1476316 0 transfer 16 check
+cpu 1.87 1.57 0.27 794056 0 .cache/diag
+gpu 41.02 2.73 0.81 1801064 0 transfer 16
+gpu 28.30 4.36 0.84 1649856 0 window 64
+cpu 1.04 0.83 0.18 662392 0 .cache/jvpdoc
+cpu 0.98 0.79 0.18 686712 0 verify pack
+cpu 2.52 2.13 0.31 846980 0 verify 2
+gpu 78.55 8.08 1.06 1672176 0 window 192
+cpu 2.93 2.53 0.36 808108 0 diagnostics
+cpu 35.18 33.62 1.11 847412 0 verify 192
+gpu 6.40 4.45 0.79 1778584 0 devpanel
+gpu 26.24 25.25 0.87 1617368 0 grade score 16
+cpu 1.63 1.31 0.30 704972 0 grade merge 16
+gpu 12.58 11.76 0.74 1617148 0 grade score 4
+cpu 1.45 1.18 0.25 717960 0 grade merge 4
+gpu 12.37 11.58 0.70 1617472 0 grade score 16
+cpu 1.44 1.12 0.29 704744 0 grade merge 16
+cpu 3.78 3.56 0.18 95572 0 .cache/compact
+cpu 2.73 2.42 0.28 808484 0 report
+cpu 2.09 1.78 0.27 808060 0 diagnostics
+cpu 2.33 2.04 0.24 800516 0 report
+cpu 2.33 2.04 0.25 809168 0 diagnostics
+cpu 2.71 2.45 0.24 808672 0 report
+cpu 2.55 2.23 0.28 808716 0 diagnostics
+cpu 1.21 0.98 0.21 783572 0 .cache/figdata
+gpu 4.19 2.78 0.62 1578636 0 lag check
+gpu 78.70 3.67 0.95 1869632 0 lag
+cpu 2.21 1.95 0.24 807896 0 report
+cpu 2.29 2.03 0.24 881896 0 diagnostics
+cpu 2.46 2.16 0.28 848176 0 verify 2
+cpu 2.21 1.93 0.26 808268 0 report
+cpu 2.28 2.02 0.23 808656 0 diagnostics
+cpu 2.27 1.96 0.25 808684 0 report
+cpu 2.30 2.01 0.24 809212 0 diagnostics
+# clean archive 6eb674c
+cpu 2.60 2.31 0.26 808316 0 report
+cpu 2.53 2.22 0.28 800968 0 diagnostics
+cpu 1.95 1.65 0.27 806740 0 replay 16
+cpu 43.60 36.10 7.15 125660 0 recount 16 192 0 1
+cpu 1.54 1.30 0.23 805452 0 replay 4
+cpu 9.17 8.45 0.65 89080 0 recount 4 192 0 1
+cpu 1.59 1.34 0.22 804404 0 replay 16
+cpu 18.73 14.84 3.74 110428 0 recount 16 192 0 1
+cpu 29.35 28.18 0.91 848256 0 verify 192
+# clean archive 2647db58
+cpu 2.24 1.96 0.25 808076 0 report
+cpu 2.30 2.04 0.24 802080 0 diagnostics
+cpu 1.65 1.37 0.27 806560 0 replay 16
+cpu 43.66 35.88 7.25 125036 0 recount 16 192 0 1
+cpu 1.48 1.24 0.23 805188 0 replay 4
+cpu 9.39 8.68 0.63 89436 0 recount 4 192 0 1
+cpu 1.55 1.28 0.24 804236 0 replay 16
+cpu 19.02 14.81 4.08 108792 0 recount 16 192 0 1
+cpu 30.79 29.68 0.85 848060 0 verify 192

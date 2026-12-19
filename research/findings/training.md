@@ -3,7 +3,7 @@
 > Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer.
 > The five runs reach 73–77% accuracy at warmup’s end and gain another 14–22 points over the remaining 98% of training.
 
-[Forecasts from initialization](formation.md) · [Which comparison emerges at length two](basins.md)
+[Forecasts from initialization](formation.md) · [Changing the labels](utility.md) · [Which comparison emerges at length two](basins.md)
 
 ## Evidence
 Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 steps; LR warmup ends at 2^24. "Decode" = R² of reading the quantity linearly from all 16 neurons; "single" = best one-neuron fit ([role_probe](../../experiments/role_probe.py) method). Raw output: [core_emergence](../../results/experiments/core_emergence.txt).
@@ -30,9 +30,12 @@ Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 ste
 | Ordering-exact at mean magnitudes | .885→.992 | .921→.959 | .875→.999 | .923→.999 | .872→.979 |
 | Gaussian accuracy | .752→.910 | .744→.881 | .726→.949 | .765→.932 | .741→.890 |
 
-So phase 3 is a coordinated rewrite of recurrence and readout around a fixed input layer, not an added part. Localizing it needs checkpoints close enough to join by fair paths (dense retraining, [training-dynamics](../../parked/research/angles/training-dynamics.md)).
+Phase 3 changes the recurrence and readout together. The input layer moves less.
+Localizing the changes needs checkpoints close enough to join by low-loss paths
+([dense retraining](../../parked/research/angles/training-dynamics.md)).
 
 See [the target split](teaching.md) for the part of accuracy that comes from updating the relative chances of the two prefix leaders.
 
 ## Open
-- What gets phase 1 to 4–5× chance before any core quantity is readable.
+- At 4,096 updates the running maximum already decodes with R² of .71–.86.
+  Which connections turn that information into correct choices on 42–53% of inputs?

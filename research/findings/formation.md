@@ -23,6 +23,8 @@ The residual B = Y − 1/n − A has conditional mean zero given any single inpu
 independence. Its effect on a weight requires the corresponding derivative to combine
 information from different inputs. A can contain negative entries. This is an additive
 projection of the supervision. The network can still implement interactions.
+A [positive target with the same single-input probabilities](utility.md) lets us
+test whether those probabilities suffice to train the comparison.
 
 **First two angular components.** Let μ,ν be the first and second raw moments of the
 runner-up. Project onto Uᵢ and Qᵢ = Uᵢ² − mean(U²). Translation and permutation symmetry

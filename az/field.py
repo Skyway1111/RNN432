@@ -95,7 +95,7 @@ def direction(w, design, part):
     return g, g*g + proxy/1024
 
 
-def forecast(w, part, stops, seed=768990, block=8):
+def forecast(w, part, stops, seed=768990, block=8, design=grid):
     """Each block takes one direction from a new design and uses the sum of the scheduled rates."""
     d, n = len(w.Wi), len(w.Wo)
     if any(t%block or t <= 0 for t in stops) or sorted(set(stops)) != list(stops):
@@ -107,7 +107,7 @@ def forecast(w, part, stops, seed=768990, block=8):
     b, c = .9**block, .999**block
     rows = []
     for i in range(0, stops[-1], block):
-        g, v = direction(unpack(p, d, n), grid(n, seed+i//block), part)
+        g, v = direction(unpack(p, d, n), design(n, seed+i//block), part)
         mean = b*mean + (1-b)*g
         var = c*var + (1-c)*v
         step = (mean/(1-.9**(i+block))) / (np.sqrt(var/(1-.999**(i+block))) + 1e-8)

@@ -27,6 +27,22 @@ def flat(net):
     return th.nn.utils.parameters_to_vector(net.parameters()).detach().double().numpy()
 
 
+def training(net):
+    """State of the original AdamW loop. Copy the whole tuple to branch with both moments."""
+    opt = th.optim.AdamW(net.parameters(), lr=.04/np.sqrt(net[0].hidden_size), weight_decay=.001)
+    schedule = th.optim.lr_scheduler.LambdaLR(opt, lambda t: min(1., t/16384)*max(.01, .01**(2*t/2**20)))
+    return net, opt, schedule
+
+
+def update(state, x, labels):
+    net, opt, schedule = state
+    opt.zero_grad(set_to_none=True)
+    _, h = net[0](x[..., None])
+    th.nn.functional.cross_entropy(net[1](h[0]), labels).backward()
+    opt.step()
+    schedule.step()
+
+
 def checkpoint(seed: int, n: int, size=(16, 10)) -> W:
     """n counts training sequences. size is (hidden width, sequence length)."""
     with np.load(DATA / FILES[size]) as z:

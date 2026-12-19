@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from az.field import direction, forecast, grid, pack, unpack
-from az.zoo import checkpoint, flat, initialize
+from az.zoo import checkpoint, flat, initialize, training, update
 from experiments.reversal import advance
 
 SIZES = ((2, 2), (4, 3), (16, 10))
@@ -20,19 +20,13 @@ PARTS = ("label", "sum", "additive", "linear", "last")
 
 def train(args):
     net, seed = args
-    d, n = net[0].hidden_size, net[1].out_features
+    n = net[1].out_features
     rng = torch.Generator().manual_seed(seed)
-    opt = torch.optim.AdamW(net.parameters(), lr=.04/np.sqrt(d), weight_decay=.001)
-    schedule = torch.optim.lr_scheduler.LambdaLR(opt, lambda t: min(1., t/16384)*max(.01, .01**(2*t/2**20)))
+    state = training(net)
     snapshots = [flat(net)]
     for t in range(TIMES[-1]):
         x = torch.randn(1024, n, generator=rng)
-        y = x.argsort(-1)[:, -2]
-        opt.zero_grad(set_to_none=True)
-        _, h = net[0](x[..., None])
-        torch.nn.functional.cross_entropy(net[1](h[0]), y).backward()
-        opt.step()
-        schedule.step()
+        update(state, x, x.argsort(-1)[:, -2])
         if t+1 in TIMES:
             snapshots.append(flat(net))
     return np.stack(snapshots)

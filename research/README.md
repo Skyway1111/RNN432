@@ -42,6 +42,7 @@
 | [tail](findings/tail.md) | The tail sits at ties: where inputs tie, the logits are fixed but the label is not, so one forward pass gives every label's margin. |
 | [teaching](findings/teaching.md) | Revising the two earlier leaders accounts for 40.17 points of the 90-point gain from chance to perfect sorting at length ten. |
 | [training](findings/training.md) | Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer. |
+| [utility](findings/utility.md) | After 512 updates, preserving each input's label probabilities preserved 94.5% of weight directions at length ten and 72.9% at length three. |
 | [votes](findings/votes.md) | Per route the logits are exact sums of votes: each input votes for its own slot by its value, except the max, which votes against itself. |
 | [whatif](findings/whatif.md) | Accuracy hangs on a few recurrent weights into the comparators and the running max: a step of 0.02 on W_hh[7,2] costs 20 points. |
 

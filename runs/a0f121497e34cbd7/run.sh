@@ -47,6 +47,9 @@ repair() {
         cpu "$script" "$1" repeat
     done
     cpu audit_repair "$1" 192
+    cpu access "$1" audit
+    cpu access "$1" repeat
+    cpu access "$1" fresh
 }
 late() {
     for p in 0 1 2 3; do test -s "$d/late$p.npz"; done

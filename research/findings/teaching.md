@@ -73,3 +73,39 @@ when fixing the top three. This conditions on the network's choice. A predictive
 would have to supply that choice itself. To test whether training needs the signal,
 alter the targets while preserving their prefix averages and compare to a matched edit
 at a different position.
+
+## How much of the gain actually switches a choice?
+
+Let $q$ be +1 for choosing $a$, −1 for $b$ and zero for anyone else.
+Replace just the next input by an independent draw, keeping the prefix and
+all later inputs fixed. Denote the new contrast and choice by $\delta',q'$.
+Since the conditional mean of $\delta$ vanishes, the cross terms vanish too.
+
+$$E[\delta q]/2 = E[(\delta-\delta')(q-q')]/4.$$
+
+Count the signed contribution when $qq'=-1$ separately. This requires an
+actual switch between the two leaders. The rest involves one outside choice.
+
+| From 16,384 to 1,048,576 updates | 192 starts | 128 other starts |
+|---|---:|---:|
+| Accuracy gain, percentage points | 17.36 | 17.49 |
+| Pair contribution as a share of gain | 71.4% | 72.7% |
+| After randomizing the chosen position given its rank | 54.8% | 54.8% |
+| Switching between the leaders | 66.7% | 67.9% |
+| Previously giving the same leader twice ↔ switching | 38.3% | 38.8% |
+
+These are net changes in weighted contributions. An input can contribute
+at several arrivals. The direction can be negative. Redrawing the entire
+suffix instead gives 61.6% and 62.9% for switching. In a separate test
+counting each net fix once, change only the latest of the top three inputs.
+For 29.8% and 29.6% of the gain, the failing checkpoint picked the same
+leader twice and its successful counterpart got both right. The chosen
+counterfactual matters. These tests establish behavior, leaving the
+[training cause](training.md#does-earlier-credit-help-the-final-decision) open.
+
+A forecast from warmup tried to predict growth of the last pair contribution
+over six doublings of training. On 96 archived learners excluded from fitting,
+its mean squared error was 4.87 squared percentage points. A simple performance
+regression scored 4.87 and a direct fit on the same six features scored 4.64.
+Always predicting the first doubling identified more peak gains, 70 versus 66.
+See [revision-audit and revision-clock](../evidence.md#record-detection-and-comparison).

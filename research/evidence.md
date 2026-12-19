@@ -77,6 +77,9 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `decision-fidelity` | mixed | 923 → 1053 | `da647576` | A pairwise fit reproduces many answers but fewer than half of the network’s specific errors. |
 | `gate-rhythm` | mixed | 1096 → 1265 | `1663b34f` | Different lags rely on several signals. One leading recurrent pair misses most choices after a timing edit. |
 | `clock-persistence` | mixed | 1119 → 1299 | `7e2caa36` | Brief training on delay changes later behavior even as the units carrying the early signal change. |
+| `revision-clock` | mixed | 2117 → 2182 | `4a731336` | [Forecasting the last pair gain](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice) showed no advantage over a performance regression. |
+| `revision-audit` | supported | 2118 → 2188 | `eac884d3` | Switching earlier leaders contributed 67–68% of net improvement. Previously choosing the same leader twice accounts for 38–39%. |
+| `sharing-pressure` | mixed | 2116 → 2192 | `4d365a7b` | [Cutting earlier credit](findings/training.md#does-earlier-credit-help-the-final-decision) cost 2.08 points when last-step gradients reached the earlier copy and gained 2.58 otherwise. |
 
 ## How individual connections change
 
@@ -91,6 +94,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `first-repair` | mixed | 1266 → 1369 | `4b898355` | Given the future examples, the first changed ReLU is predictable in double precision. Transfer to float32 is weaker. |
 | `teacher-force` | mixed | 1324 → 1438 | `19284b4f` | A linear forecast after a teacher switch works for a few steps and then misses changing probabilities and gates. |
 | `update-coherence` | mixed | 1610 → 1743 | `336abd1c` | Coupled updates matter even when each weight has the same possible one-step outcomes. |
+| `crossing-origin` | supported | 2119 → 2180 | `4edab68a` | [Opposite threshold shifts](findings/whatif.md#which-thresholds-move-a-decision-boundary) moved slot selection 4.13 times as much as same-direction shifts. Positions predict much of the effect. |
 
 ## Estimating accuracy from the weights
 
@@ -108,38 +112,17 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `triangle-area` | supported | 1756 → 1974 | `3f841d90` | Integrating over two moving inputs helps near ties. Much of the low-budget gain on six bases is a mean offset. |
 | `closing-rivals` | supported | 1960 → 2086 | `73f14dd2` | Tracking every rival beats warm float32 sampling at seven budgets on six known networks. One budget transfers to 192 new networks at both noise levels. |
 | `centerline-transfer` | mixed | 1980 → 2100 | `6dcac19d` | Live integration lost on time. Sharing prefixes beat warm float32 iid at all four budgets on three cohorts. Equal-mass cuts stayed competitive. |
+| `conditional-payoff` | supported | 2121 → 2168 | `853d9295` | [Variation at fixed label](findings/variance.md) rose from 12% to 66% of variance removed by averaging the last of the three leaders. |
 
 ## Where the follow-up tests live
 
-Use `python -m az.swarm event` with these entries from the conductor’s `emergence` topic.
-
-| Question | Design and results |
-|---|---|
-| [Which way will early weights move?](findings/formation.md) | 194, 208, 229, 273 |
-| [How far can one-input clues go?](findings/utility.md) | 323, 333, 391, 409, 445, 513 |
-| [Which choices require interactions?](findings/choices.md) | 478, 484, 535, 545, 561 |
-| [How does gradient noise change the answer?](findings/moments.md) | 458, 459, 466, 520, 605 |
-| [Can we predict the effect of smoothing?](findings/balanced.md) | 579, 606, 609, 648, 654 |
-| [Which connections transmit the lesson?](findings/paths.md) | 704, 709, 735, 762, 775 |
-| [Why do connections move against their first gradient?](findings/redirect.md) | 790, 803, 817, 829, 871 |
-| [What can momentum predict?](findings/momentum.md) | 844, 873, 890, 943 |
-| [How do units learn position?](findings/position.md) | 952, 985, 991, 1029, 1058, 1061 |
-| [How does a change of batch propagate?](findings/pulse.md) | 982, 1012, 1018, 1024, 1037, 1269 |
-| [Which derivative changes matter?](findings/jumps.md) | 1083, 1103, 1125 |
-| [Which perturbations spread?](findings/spread.md) | 1188, 1189, 1211, 1281 |
-| [When do the two gates overlap?](findings/overlap.md) | 1636, 1644, 1654 |
-| [What triggers oscillations?](findings/stability.md) | 1828, 1846, 1879 |
-| [Can one pulse locate an incoming signal?](findings/gate_memory.md) | 1397, 1413 |
-| [Which unit becomes the receiver?](findings/assignment.md) | 1293, 1306, 1434, 1932 |
-| [What changes after exchanging the outputs?](findings/readout.md) | 1617, 1901, 2065, 2033, 2082 |
-| [Does the strongest edge do the most damage?](findings/assignment.md#does-the-largest-delayed-signal-deserve-special-protection) | 1764, 1823, 1896, 1945 |
-| [How does one weight affect another?](findings/connections.md) | 1504, 1596, 1941, 1985, 1994, 2068 |
-| [Where does training history survive?](findings/schedule.md) | 1867, 1946, 1958, 2073 |
+[Look up the conductor’s tests](registrations.md) by question and event number.
 
 ## Archive
 
 All original study commits are ancestors of `master`. The snapshot
-`4e8ea835422a721b4fe0a033e656652cdbd575b9` holds all study trees under `runs/`.
+`4e8ea835422a721b4fe0a033e656652cdbd575b9` holds the initial studies under `runs/`.
+`1a5296f83e429dc223bec3cfaaaeb83364aa6672` holds the five follow-ups on comparisons and variance.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

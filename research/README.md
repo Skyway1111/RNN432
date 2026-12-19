@@ -2,9 +2,7 @@
 
 > Start with the [TLDR](TLDR.md), then use the [experiment index](evidence.md) to find the test behind a claim.
 
-How does training build a runner-up detector? Which calculations in the learned weights
-determine its choices, failures and accuracy? See [notation](notation.md), [prior work](prior-work.md)
-and [benchmarks](../benchmarks.md).
+See [notation](notation.md), [prior work](prior-work.md) and [benchmarks](../benchmarks.md).
 
 - Put measurements in `findings/` and estimator ideas with a status in `angles/`. Link raw outputs.
 - Start each page with a title, a blank line and a quoted summary. Its first line becomes the index entry.
@@ -66,6 +64,7 @@ and [benchmarks](../benchmarks.md).
 | [teaching](findings/teaching.md) | Revising the two earlier leaders accounts for 40.17 points of the 90-point gain from chance to perfect sorting at length ten. |
 | [training](findings/training.md) | Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer. |
 | [utility](findings/utility.md) | After 512 updates, preserving each input's label probabilities preserved 94.5% of weight directions at length ten and 72.9% at length three. |
+| [variance](findings/variance.md) | In five clean zoo models, motion within a fixed label rose from 12% to 66% of the variance removed by integrating one input. |
 | [votes](findings/votes.md) | Per route the logits are exact sums of votes: each input votes for its own slot by its value, except the max, which votes against itself. |
 | [whatif](findings/whatif.md) | Accuracy hangs on a few recurrent weights into the comparators and the running max: a step of 0.02 on W_hh[7,2] costs 20 points. |
 
@@ -76,4 +75,5 @@ and [benchmarks](../benchmarks.md).
 | [evidence](evidence.md) | Find a result, its registered predictions, review and raw evidence by question. Start with the [TLDR](TLDR.md). |
 | [notation](notation.md) | Symbols and terms every research file uses without redefining them. |
 | [prior-work](prior-work.md) | ARC reports progress on the 432-weight model and identifies the missing causal account of the correlations. |
+| [registrations](registrations.md) | Use the original event numbers to find the predictions, measurements and checks behind each finding. |
 <!-- index:end -->

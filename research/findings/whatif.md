@@ -28,3 +28,28 @@ Why W_hh[7,2]: comparator 7 computes W_hh[7,2]·n2 − x_t with n2 ≈ the runni
 | Sampled smoothed accuracy gradient on 2^16 Gaussian inputs (not deductive) | 0.881 / 0.791 | 16 |
 
 Within W_hh the deductive predictors reach 0.96–0.98; within W_hi and W_oh, whose effects are tiny, 0.2–0.8. Within W_oh the curvature of the readout's optimum ranks them at 0.93–0.96 ([circuit.md](circuit.md)). The size of a step's effect follows from the same gradients through the noise model in [noise.md](noise.md).
+
+## Which thresholds move a decision boundary?
+
+Fix the other nine values and let $X$ vary above the fourth largest $U$.
+Its slot $t$ is the last arrival among the top three. At a boundary $b$
+between choosing $t$ and another slot, take the margin $m$ over that rival.
+For preactivation $z_i=r_i+a_i X$ define $g_i=a_i\,\partial m/\partial z_i$.
+Raise the threshold by $\delta_i$ at this use only, replacing $z_i$ by
+$z_i-a_i\delta_i$. For a transverse crossing with a locally fixed set of
+active gates, implicit differentiation gives
+
+$$\frac{\partial b}{\partial \delta_i}=\frac{g_i}{\sum_j g_j}.$$
+
+Multiply by $\phi(b)/\Phi(-U)$ at each exit, negate at each entry and sum.
+This predicts the slope of the probability of choosing $t$. Raise the
+threshold with the largest slope and lower the one with the smallest.
+
+At dose .01 the mean half-difference between opposite edits was .01532
+on 176 familiar starts. Moving both thresholds in the same direction,
+taking the better sign afterward, gave .00371. The effect was larger
+for opposite edits in every learner and on a second set of inputs.
+A fixed rule using just positions retained 89.2% of the effect and short
+secants picked comparably effective pairs. This tests a change to a single
+use before the final step. It measures selection of a slot, irrespective
+of accuracy. [crossing-origin](../evidence.md#how-individual-connections-change)

@@ -69,6 +69,12 @@ groupings](findings/position.md) through a readout reset.
    right. That rose to 64.7%. Under three score normalizations, strengthening the
    interaction alone accounted for 29–41% of the gain. The other margins also changed.
 
+[Redrawing one input](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice)
+shows that switching earlier leaders contributed 67–68% of postwarmup accuracy
+growth. Only 38–39% came from switching after previously giving the same answer
+twice. During training, [cutting earlier credit](findings/training.md#does-earlier-credit-help-the-final-decision)
+helped or hurt depending on where the last-step gradient went.
+
 ## Can we estimate accuracy faster than sampling?
 
 **Yes, on the tested CPU with precomputed grids.** Vary the last arrival among the three leaders.
@@ -82,3 +88,9 @@ in all 24 comparisons. Treat these cohorts as development data. Full surprise
 accounting remains open. The points count weighted hits. The interval method deduces
 one conditional probability but still uses representative histories for the other
 nine inputs. [The mechanistic part of ARC’s challenge remains open](angles/strata.md#what-does-this-establish-on-arcs-example).
+
+[Why does integration help?](findings/variance.md) Averaging one input removes
+almost the same absolute variance before and after training. The part arising
+within a fixed label grows from 12% to 66% of that variance on five clean zoo
+models. A changed response of the recurrent gates predicts individual switches
+better than treating prefix and last input as additive.

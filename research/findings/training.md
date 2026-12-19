@@ -113,6 +113,29 @@ Run `python -m experiments.quartet --verify-all` to reproduce both panels,
 including the SIMD check of all labels and choices. The simultaneous intervals
 resample training starts 20,000 times over eleven registered quantities.
 
+## Does earlier credit help the final decision?
+
+Give the last use of the recurrent matrix its own copy. Starting at update
+8,192, change which gradients reach each copy over the next 4,096 updates.
+If both receive both gradients they stay tied. When one direction is cut,
+the two copies can adapt to different roles. Measure strict four-way reversals.
+
+| Effect of cutting earlier credit to the last copy | Change, percentage points |
+|---|---:|
+| Last-step credit still reaches the earlier copy | −2.08 |
+| Last-step credit already withheld from the earlier copy | +2.58 |
+| Difference on 192 starts, 95% interval | +4.66 [3.73, 5.64] |
+| Difference after redrawing training batches | +4.76 [3.90, 5.68] |
+
+With both directions cut, matching gradient and step lengths to ordinary
+training raised reversals by just 0.28 points [−0.30, 0.84]. The forecast
+of over 2.5 points failed. Ordinary accuracy rose 1.77 points. Normalizing
+each batch changes which gradients Adam remembers. At length three the same
+split helped by 11.85 points at width four and gave −0.32 points at width
+16, where ordinary reversal was already 97.65%. This interaction depends
+on the intervention and stage of learning.
+See [sharing-pressure](../evidence.md#record-detection-and-comparison).
+
 ## Open
 - At 4,096 updates the running maximum already decodes with R² of .71–.86.
   Which connections turn that information into correct choices on 42–53% of inputs?

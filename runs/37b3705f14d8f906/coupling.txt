@@ -1,0 +1,16 @@
+Exploratory after unblinding P1–9. The n3 arm B has exactly zero expected
+force at fixed weights but its measured DZ is slightly negative. Test this
+anomaly with new suffixes, keeping the same 48 width-four prefixes. No
+independent replication of prefix selection. Draw paired batches A,B with
+identical X1,2 and independent last inputs, using Torch 2116800+i for the
+first batch and 2116900+i for the other last input. At both signs train
+with ordinary CE on A or B and the last-independent branch supplied with
+the triple computed on A or B. Compare average of AA and BB to average of
+AB and BA. All four get the same marginal batch laws. Crossed signals
+eliminate same-batch final-input correlations while leaving the common
+prefix intact. Compare live AdamW against freezing its denominator at the
+cut. Eval independent PCG64 2115800+i, 16384 rows, +128, same paired
+bootstrap and energy normalization. Expect the small negative same-stream
+DZ to repeat and weaken with crossed labels. Frozen P tests whether second
+moment adaptation is required. Report any inconsistency, no new threshold.
+Preflight on dev. Charge to same budget, only run all if timing fits.

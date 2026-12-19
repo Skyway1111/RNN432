@@ -55,6 +55,7 @@ run last "$here/terminal.py" "$mode"
 run endpoint "$here/endpoint.py" "$mode"
 run cross "$here/cross.py" "$mode"
 run cross-check "$here/cross_check.py" 0
+run coupling "$here/coupling.py" "$mode"
 if [ "$mode" = recount ]; then
     run terminal-columns "$here/last_check.py" $(seq 0 47)
     run parameter-basis "$here/verify.py" all $(seq 0 111)
@@ -63,4 +64,4 @@ if [ "$mode" = recount ]; then
 fi
 cat "$here/.cache/repro-verify.out" "$here/.cache/repro-secondary.out" \
     "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out" "$here/.cache/repro-last.out" "$here/.cache/repro-endpoint.out" \
-    "$here/.cache/repro-cross.out" "$here/.cache/repro-cross-check.out"
+    "$here/.cache/repro-cross.out" "$here/.cache/repro-cross-check.out" "$here/.cache/repro-coupling.out"

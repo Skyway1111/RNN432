@@ -11,12 +11,15 @@ tells it to a first-year student with figures computed live from those weights.
 ## Where it stands
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-The challenge remains open. [Tie projection](research/angles/tie.md) integrates the runner-up’s value exactly
-and uses a lattice-based approximation for the remaining inputs. It beats random sampling over a range of budgets,
-but the simpler family lattice wins all eleven direct comparisons. Giving every model the same reference
-sensitivities works about as well as using its own.
+[Competing gaps](research/angles/race.md) predicts how far apart two contenders must move before the
+circuit picks the right one. On noisy copies of ARC’s example it beats random sampling at all eight
+tested budgets, including a [256-copy replication](results/experiments/race_example.txt).
+Averaged across all six networks it wins at the first six. The first two also transfer to earlier
+checkpoints and twice the weight noise.
 
-The [benchmarks](benchmarks.md) include fresh perturbations and controls. The separate rare-event challenge remains open.
+This is a candidate for the low-compute regime. Some of the accuracy comes from cancellation between
+two approximation errors, and a simpler control predicts individual switches better. The
+[benchmarks](benchmarks.md) include the failures, controls and a separate rare-event challenge.
 
 ## What is here
 - `web/` is the site. It opens from disk with no build step: `web/index.html` is the story, `web/explorer/` a 3-D

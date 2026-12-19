@@ -1,0 +1,24 @@
+n=1 max change on doubling resolution, first copy per base 0.000175
+mode       conditional RMSE  projection RMSE   context RMSE   total RMSE
+frozen           0.259542        0.086118        0.015200        0.079337
+secant           0.063182        0.007524        0.015200        0.013769
+mean             0.073165        0.009511        0.015200        0.012592
+signed biases by base example s0 s1 s2 s3 s4
+projection [-0.00762 -0.00399 -0.00929 -0.00999 -0.0078  -0.00588]
+context [0.01342 0.01005 0.00694 0.00388 0.01819 0.00188]
+total [ 0.0058   0.00606 -0.00235 -0.00611  0.01039 -0.00401]
+n=8 max change on doubling resolution, first copy per base 0.000033
+mode       conditional RMSE  projection RMSE   context RMSE   total RMSE
+frozen           0.241687        0.073895        0.008572        0.069776
+secant           0.059787        0.005810        0.008572        0.005870
+mean             0.072308        0.008231        0.008572        0.008270
+signed biases by base example s0 s1 s2 s3 s4
+projection [-0.00697 -0.00456 -0.00573 -0.01369 -0.00505 -0.00503]
+context [ 0.00666  0.01061 -0.00635  0.00569  0.00682  0.00722]
+total [-0.0003   0.00606 -0.01208 -0.008    0.00177  0.00219]
+1 clean pair R2 for lower and upper tie [-13.858  -2.42 ]
+1 noisy pair R2 for lower and upper tie [-3.65  0.05]
+4 clean pair R2 for lower and upper tie [-1.474 -0.392]
+4 noisy pair R2 for lower and upper tie [0.128 0.675]
+8 clean pair R2 for lower and upper tie [-0.472  0.558]
+8 noisy pair R2 for lower and upper tie [0.653 0.866]

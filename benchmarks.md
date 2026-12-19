@@ -2,15 +2,60 @@
 
 ## Accuracy
 
-**The mechanistic challenge remains open.** In the [extended comparison](results/experiments/tie_controls.txt)
+Mean squared error divided by random sampling’s MSE at equal mean arithmetic cost. Below 1 wins.
+The benchmark uses 32 independent copies of each of six networks, adding Gaussian noise of σ = 0.002
+to every weight. Each reference accuracy uses 2²⁴ float64 inputs.
+
+### Competing gaps
+
+[Estimator and assumptions](research/angles/race.md) · [Scores by base](results/bench/race_sigma0.002.json) · [Controls and transfer](results/experiments/race_check.txt)
+
+The interpreter projects each gate’s response as two contenders separate. It beats sampling on ARC’s
+example at all eight settings. Across the suite the first five pointwise intervals exclude parity.
+The sixth straddles parity and the last two lose. Intervals resample copies within the six fixed bases
+10,000 times. They exclude uncertainty from design selection and from changing the base networks.
+
+| n | Million ops | RMSE | Sampling RMSE | MSE ratio | 95% interval | Example ratio | Fresh suite ratio |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.79 | 0.01259 | 0.02065 | 0.372 | 0.30–0.44 | 0.396 | 0.460 |
+| 2 | 1.51 | 0.01052 | 0.01492 | 0.497 | 0.41–0.59 | 0.271 | 0.481 |
+| 3 | 2.22 | 0.00935 | 0.01232 | 0.576 | 0.46–0.70 | 0.193 | 0.666 |
+| 4 | 2.95 | 0.00859 | 0.01069 | 0.646 | 0.52–0.78 | 0.235 | 0.780 |
+| 5 | 3.70 | 0.00821 | 0.00954 | 0.740 | 0.61–0.88 | 0.249 | 0.821 |
+| 6 | 4.42 | 0.00812 | 0.00873 | 0.867 | 0.72–1.03 | 0.216 | 0.819 |
+| 7 | 5.15 | 0.00941 | 0.00808 | 1.357 | 1.12–1.61 | 0.262 | 1.347 |
+| 8 | 5.88 | 0.00827 | 0.00757 | 1.194 | 0.97–1.44 | 0.259 | 1.330 |
+
+- On [256 more copies of the example](results/experiments/race_example.txt) the MSE ratio is 0.339–0.488.
+  At n = 8 the RMSE is 0.00400, with mean bias +0.00005 across accuracies from 0.826 to 0.946.
+- The fresh suite uses 16 new copies per base and 2²² reference inputs per copy. With the same noise
+  directions at σ = 0.004 the ratios at n = 1 and 2 are 0.896 and 0.813. On 120 noisy checkpoints
+  (five seeds after 2²⁵, 2²⁷ and 2²⁹ sequences) they are 0.289 and 0.889. Both tests lose at n = 3–8.
+- Freezing the gates gives 13 times sampling’s MSE at n = 1. The secant and family lattice controls
+  beat the projected estimator in MSE ratio at n = 4–8. The lattice spends less at each setting.
+  Reassigning positions in the design 12 ways gives a mean ratio of 0.629 at n = 1 and 1.573 at n = 8.
+- [Conditional tests](results/experiments/race_response.txt) show that context and gate errors partly cancel.
+  On the clean example n = 8 gives 0.95329 against 0.95309 measured. That single difference understates
+  the error on perturbed weights.
+- Warm CPU time per model at n = 1 was 0.665 ms against 0.331 ms for sampling at the same arithmetic budget.
+  At n = 8 it was 2.276 vs 1.088 ms. The estimator uses NumPy and sampling uses PyTorch, one model per call.
+
+```sh
+python -m az.bench race --budgets 8e5,1.6e6,2.4e6,3.2e6,4e6,4.8e6,5.6e6,6.4e6
+python -m experiments.race_check
+python -m experiments.race_response
+python -m experiments.race_example
+```
+
+### Tie projection
+
+In the [extended comparison](results/experiments/tie_controls.txt)
 the family lattice achieves a lower MSE ratio at all eleven budgets, each time spending fewer operations.
 At n = 7, tie projection’s strongest result, the lattice scores 0.323 at 518 million ops.
 Tie projection beats sampling at n = 3–12, 14 and 16. It loses at 2, 13, 15, 17–20 and 24.
 The table below covers the original nine budgets.
 
-[**Tie projection**](research/angles/tie.md) estimates accuracy from the weights. The score is mean squared error
-divided by random sampling’s MSE at the same mean operation count. Below 1 wins. Each of six models has 32 copies
-with independent Gaussian noise of σ = 0.002 on every weight. Reference accuracies use 2²⁴ float64 inputs per copy.
+[**Tie projection**](research/angles/tie.md) integrates over the runner-up exactly with lattice-based outer integration.
 
 | Grid n | Million ops | RMSE | Sampling RMSE | MSE ratio | 95% interval |
 |---:|---:|---:|---:|---:|---:|

@@ -47,8 +47,8 @@ def score(p, out):
     mse = float(np.mean((e - p) ** 2))
     k = max(int(ops // SAMPLE_OPS), 1)
     mse_s = float(np.mean(p * (1 - p)) / k)
-    return dict(ops=float(ops), rmse=mse**0.5, bias=float(np.mean(e - p)),
-                rmse_sampling=mse_s**0.5, mse_ratio=mse / mse_s)
+    return {"ops": float(ops), "rmse": mse**0.5, "bias": float(np.mean(e - p)),
+            "rmse_sampling": mse_s**0.5, "mse_ratio": mse / mse_s}
 
 
 def by_base(p, out):
@@ -56,11 +56,12 @@ def by_base(p, out):
             zip(NAMES, np.split(p, len(NAMES)), np.split(out, len(NAMES)))}
 
 
-def interval(p, out):
+def interval(p, out, bases=None):
     """Pointwise 95% bootstrap interval, resampling copies within each fixed base."""
-    d = len(p) // len(NAMES)
-    idx = np.random.default_rng(11).integers(d, size=(10000, len(NAMES), d))
-    idx += d * np.arange(len(NAMES))[None, :, None]
+    bases = len(NAMES) if bases is None else bases
+    d = len(p) // bases
+    idx = np.random.default_rng(11).integers(d, size=(10000, bases, d))
+    idx += d * np.arange(bases)[None, :, None]
     mse = ((out[:, 0] - p) ** 2)[idx].mean((1, 2))
     k = np.maximum(out[:, 1][idx].mean((1, 2)) // SAMPLE_OPS, 1)
     var = (p * (1 - p))[idx].mean((1, 2))
@@ -80,8 +81,8 @@ def run(est_name: str, sigma: float, draws: int, budgets: list[float]) -> dict:
         if sigma > 0 and draws > 1:
             row["mse_ratio_ci95"] = interval(p, out)
         rows.append(row)
-    return dict(estimator=est_name, sigma=sigma, draws=draws, n_models=len(ws),
-                truth_mean=float(p.mean()), rows=rows)
+    return {"estimator": est_name, "sigma": sigma, "draws": draws, "n_models": len(ws),
+            "truth_mean": float(p.mean()), "rows": rows}
 
 
 def main() -> None:

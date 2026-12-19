@@ -13,29 +13,23 @@ constexpr int SETUP=2048, GEOM=850, TIE=2766, SHIFT=464;
 inline unsigned ahead(V d,int q) {
     return (bits<_CMP_GT_OQ>(d) | (bits<_CMP_EQ_OQ>(d)&((1u<<q)-1))) & READ;
 }
+// Pack W_ij at column i XOR j. Two immediate shuffles select the matching h_j.
 constexpr int address(int i,int j){
-#if ROT == 1
-    return (i+j)&15;
-#elif ROT == 2
-    return i^j;
-#else
+#ifdef WIDE
     return j;
+#else
+    return i^j;
 #endif
 }
+#ifndef WIDE
 template<int k>
 inline V lane(V h) {
-#if ROT == 1
-    if constexpr (k==0) return h;
-    return _mm512_castsi512_ps(_mm512_alignr_epi32(_mm512_castps_si512(h),_mm512_castps_si512(h),k));
-#elif ROT == 2
     constexpr int x=k/4,y=k%4;
     if constexpr (x) h=_mm512_shuffle_f32x4(h,h,228^(x*85));
     if constexpr (y) h=_mm512_permute_ps(h,228^(y*85));
     return h;
-#else
-    return at(h,k);
-#endif
 }
+#endif
 template<int j>
 inline void stripe(const V *w,V h,V &a,V &b,V &c,V &d) {
 #ifdef WIDE

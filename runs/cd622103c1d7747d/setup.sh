@@ -14,4 +14,4 @@ copy a6194a12e2da979b02f6ba29a9e23af69183ba67 84b05bf86be40271 . refine.py sweep
 copy 144c9320f1f5ffa892745c7d0361045589662024 a0f121497e34cbd7 . ordinary.npz
 sha256sum "$d"/ordinary.npz
 make -s -C "$d"/old .cache/libflow.so .cache/place.so .cache/iid.so
-make -s -C "$(dirname "$0")" .cache/direct.so
+make -s -C "$(dirname "$0")" all

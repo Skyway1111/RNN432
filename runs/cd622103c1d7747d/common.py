@@ -3,12 +3,13 @@ from pathlib import Path
 import ctypes as ct
 import hashlib
 import numpy as np
+from line import CACHE, CAPS, P, I, fn
+import os
 
 ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / '.cache'
-CAPS = 900000 << np.arange(9)
+OUT = Path(os.environ.get('RUN_OUT', CACHE/'study'))
 STREAM = np.random.default_rng
-P, I, L = ct.c_void_p, ct.c_int, ct.c_uint64
+L = ct.c_uint64
 
 
 def sha(a):
@@ -42,13 +43,6 @@ def panel(root, j=0):
 def unpack(w):
     assert w.shape == (432,) and w.dtype == np.float64 and w.flags.c_contiguous
     return w[:16], w[16:272].reshape(16,16), w[272:].reshape(10,16)
-
-
-def fn(dll, name, args, result=None):
-    f = getattr(ct.CDLL(str(CACHE/(dll+'.so'))), name)
-    f.argtypes = args
-    f.restype = result
-    return f
 
 
 speed = fn('direct', 'speed', [P,P,I,P,I,I], I)
@@ -87,3 +81,22 @@ def draw(w, n, key):
 def old(w, cap, rays=False):
     import flow
     return flow.eval_set(w, *flow.geometry(flow.multiplicity(int(cap))), int(cap), rays=rays)
+
+NSTART = 192
+GROUPS = (0,1,2,3,4,5,6,7,8)
+NOISE = (0.,.002,.004,.002,.004,.002,.004,.002,.004)
+
+
+def group(g,dev=False):
+    if g==0:
+        return starts()
+    return panel(2340000 if dev else 2350000,(g-1)//2)[(g-1)%2]
+
+
+def digest(**data):
+    h=hashlib.sha256()
+    for key,a in sorted(data.items()):
+        x=np.ascontiguousarray(a)
+        h.update(f'{key} {x.shape} {x.dtype}'.encode())
+        h.update(x)
+    return h.hexdigest()

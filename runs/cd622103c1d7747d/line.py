@@ -1,7 +1,18 @@
 """Physical gap line. No score or sample inputs."""
 import numpy as np
 from functools import cache
-from common import I, P, fn
+from pathlib import Path
+import ctypes as ct
+
+CACHE = Path(__file__).resolve().parent / '.cache'
+I,P = ct.c_int,ct.c_void_p
+
+
+def fn(dll, name, args, result=None):
+    f = getattr(ct.CDLL(str(CACHE/(dll+'.so'))), name)
+    f.argtypes = args
+    f.restype = result
+    return f
 
 COUNTERS=('work','faces','tie','watch','shifts','split','same','layers','saved','signs','active','follow')
 
@@ -59,3 +70,25 @@ def schedule(k):
     if k==6:
         return rule(*FIRST,.06,.06,.5,3,0,.25)
     return rule(tied=.065,follow=.065,gain=.15)
+
+SEED=2341123
+
+
+@cache
+def geometry(k, seed=SEED, stratified=True):
+    return layout(MULT[k],seed,k>=4 and stratified)
+
+
+def estimate(weights, budget):
+    """Accuracy and charged operations for (Wi,Wh,Wo), or 432 contiguous weights."""
+    if isinstance(weights,np.ndarray) and weights.shape==(432,):
+        w=np.ascontiguousarray(weights,dtype=float)
+    else:
+        if tuple(map(np.shape,weights))!=((16,),(16,16),(10,16)):
+            raise ValueError('expected Wi, Wh and Wo for the 16 by 10 network')
+        w=np.concatenate([x.ravel() for x in weights],dtype=float)
+    k=int(np.searchsorted(CAPS,budget,side='right'))-1
+    if k<0:
+        raise ValueError('minimum budget 900000')
+    y,c,_=solve(w,geometry(k),schedule(k),CAPS[k])
+    return float(y),int(c[0])

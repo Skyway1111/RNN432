@@ -2,11 +2,8 @@
 #include "spin.h"
 
 namespace {
-#ifndef FACTOR
-#define FACTOR 2.
-#endif
-constexpr T slope=FACTOR;
-const T scaleZ=std::sqrt((slope*slope+T(1))*T(.5));
+constexpr T slope=2;
+constexpr T scaleZ=T(1.5811388300841898);
 enum Index { Work, Done, Tie, Watch, Shifts, Splits, Same, Steps, Saved, Signs, Active, More, Count };
 struct Point {
     V d;
@@ -103,7 +100,7 @@ struct Path {
         if (!l.lost && b.skip>=0) {
             ++c[Tie];
             T bound=b.tied*(!up && p<q?T(.5):T(1));
-            if (p!=9 && l.lead(q)>bound*l.range()) {
+            if (b.tied<0 || (p!=9 && l.lead(q)>bound*l.range())) {
                 if(out) out[1]=1;
                 return 1;
             }

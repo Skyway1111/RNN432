@@ -29,6 +29,7 @@
 | [circuit](findings/circuit.md) | A six-neuron core (running max, increment, four phase-wheel comparators) drives ten satellites; the satellites carry the decision. |
 | [dependence](findings/dependence.md) | By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Loss clears the cut limit later. |
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
+| [feedback](findings/feedback.md) | Removing an early gradient path changed the learned comparison in 142 of 258 predicted cases, versus 50 of 1,790 other starts. |
 | [formation](findings/formation.md) | Starting at initialization, a forecast got the direction of 90.2% of the 432 weight changes right at update 1,024 and 75.0% at 4,096. |
 | [linearity](findings/linearity.md) | Locally linear, not low-dimensional: patterns stay diverse with the input ordering fixed, and no natural coordinates linearize margins. |
 | [neurons](findings/neurons.md) | Every neuron is essential: silencing any one leaves 11–67% accuracy of 95.3%, and the 20 costliest links each cost 61–85 points cut. |

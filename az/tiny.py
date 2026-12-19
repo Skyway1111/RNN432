@@ -30,16 +30,25 @@ def _kernel():
                         Path(__file__).with_suffix(".cpp"), "-o", lib], check=True)
         fn = ctypes.CDLL(str(lib)).train
         array = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
-        fn.argtypes = [ctypes.c_int]*3 + [array]*3
+        fn.argtypes = [ctypes.c_int]*3 + [array]*3 + [np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")]
         fn.restype = None
         return fn
 
 
-def train(starts, seed, steps=WARMUP):
-    """Run all arms on the same batches. Return (steps + 1, arms, 10), including initialization."""
+def train(starts, seed, steps=WARMUP, release=None):
+    """Run on shared batches, returning (steps + 1, arms, 10) including initialization.
+
+    release[arm, unit] is the number of initial steps to detach the first use of that input weight.
+    """
     starts = np.atleast_2d(starts)
     if starts.ndim != 2 or starts.shape[1] != 10:
         raise ValueError("expected ten parameters per model")
+    if release is None:
+        release = np.zeros((len(starts), 2), dtype=np.int32)
+    else:
+        release = np.ascontiguousarray(release, dtype=np.int32)
+        if release.shape != (len(starts), 2) or (release < 0).any():
+            raise ValueError("expected a nonnegative release step per arm and unit")
     state = np.zeros((len(starts), 3, 10))
     state[:, 0] = starts
     path = np.empty((steps+1, len(starts), 10))
@@ -48,7 +57,7 @@ def train(starts, seed, steps=WARMUP):
     run = _kernel()
     for t in range(0, steps, 512):
         batch = rng.standard_normal((min(steps-t, 512), 2, 1024))
-        run(t, len(batch), len(starts), batch, state, path[t+1:t+1+len(batch)])
+        run(t, len(batch), len(starts), batch, state, path[t+1:t+1+len(batch)], release)
     if not np.isfinite(path).all():
         raise FloatingPointError("non-finite training trajectory")
     return path

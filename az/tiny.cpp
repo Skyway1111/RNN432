@@ -4,7 +4,7 @@
 // Two bias-free ReLU steps. Flat weights are Wi, Wh (row-major), Wo (row-major).
 constexpr int batch = 1024, weights = 10;
 
-extern "C" void gradient(const double *w, const double *x, double *g) {
+static void gradient(const double *w, const double *x, double *g, bool through0, bool through1) {
     const double d0 = w[8]-w[6], d1 = w[9]-w[7];
     double a0=0, a1=0, r00=0, r01=0, r10=0, r11=0, o0=0, o1=0;
     #pragma omp simd reduction(+:a0,a1,r00,r01,r10,r11,o0,o1)
@@ -24,8 +24,8 @@ extern "C" void gradient(const double *w, const double *x, double *g) {
         r01 += b0*h1;
         r10 += b1*h0;
         r11 += b1*h1;
-        a0 += b0*v + (h0>0 ? (b0*w[2] + b1*w[4])*u : 0.);
-        a1 += b1*v + (h1>0 ? (b0*w[3] + b1*w[5])*u : 0.);
+        a0 += b0*v + (through0 && h0>0 ? (b0*w[2] + b1*w[4])*u : 0.);
+        a1 += b1*v + (through1 && h1>0 ? (b0*w[3] + b1*w[5])*u : 0.);
     }
     double sum[] = {a0,a1,r00,r01,r10,r11,-o0,-o1,o0,o1};
     for (int i=0; i<weights; ++i) g[i] = sum[i]/batch;
@@ -33,7 +33,7 @@ extern "C" void gradient(const double *w, const double *x, double *g) {
 
 // state[arm, weight/moment1/moment2, parameter]. The first update has rate 0.
 extern "C" void train(int step, int steps, int arms, const double *data,
-                      double *state, double *out) {
+                      double *state, double *out, const int *release) {
     for (int j=0; j<steps; ++j, ++step, data+=2*batch) {
         const double lr = .04/std::sqrt(2.) * std::min(step/16384., 1.)
                         * std::max(std::pow(.01, 2.*step/1048576.), .01);
@@ -42,7 +42,7 @@ extern "C" void train(int step, int steps, int arms, const double *data,
         for (int arm=0; arm<arms; ++arm) {
             double *w = state+arm*3*weights, *m = w+weights, *v = m+weights;
             double g[weights];
-            gradient(w, data, g);
+            gradient(w, data, g, step >= release[2*arm], step >= release[2*arm+1]);
             for (int i=0; i<weights; ++i) {
                 m[i] = .9*m[i]+.1*g[i];
                 v[i] = .999*v[i]+.001*g[i]*g[i];

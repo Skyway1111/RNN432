@@ -1,0 +1,35 @@
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+torch max error, four arms 128 steps 943000 1.2212453270876722e-15
+torch max error, four arms 128 steps 943001 1.1102230246251565e-15
+torch max error, four arms 128 steps 943002 1.4432899320127035e-15
+CPU FP64 range(943000, 945048), data PCG64 seed+3100000 B=1024, detach first 1536 updates through h1
+flagged N 258 changed 142 both correct 141
+other N 1790 changed 50 both correct 1663
+N=2048 mean, paired 95% percentile intervals (PCG64 seed 943, 10000 resamples)
+correct baseline            0.931641 [ 0.920898,  0.942383]
+correct detached            0.910645 [ 0.897949,  0.922852]
+both correct                0.880859 [ 0.866699,  0.894531]
+any change                  0.093750 [ 0.081055,  0.106934]
+became bilateral            0.028809 [ 0.021484,  0.036133]
+became one-sided            0.064941 [ 0.054199,  0.075684]
+change in tie mass          0.022138 [ 0.013948,  0.030444]
+change in accuracy         -0.010372 [-0.015244, -0.005739]
+N=258 mean, paired 95% percentile intervals (PCG64 seed 944, 10000 resamples)
+switch on flagged           0.550388 [ 0.488372,  0.612403]
+exact switch                0.546512 [ 0.484496,  0.608527]
+N=1790 mean, paired 95% percentile intervals (PCG64 seed 945, 10000 resamples)
+switch on other             0.027933 [ 0.020670,  0.035754]
+predicted single sign change 257 by unit [130 127]
+also observed a switch 142 reproduced by target, other [134   3]
+ordered hits among all selected, target and other [143   3]
+N=257 mean, paired 95% percentile intervals (PCG64 seed 946, 10000 resamples)
+signed target               0.556420 [ 0.498054,  0.618677]
+signed other                0.011673 [ 0.000000,  0.027237]
+target minus other          0.544747 [ 0.482490,  0.607004]
+target changes support      0.560311 [ 0.501946,  0.622568]
+other changes support       0.015564 [ 0.003891,  0.031128]
+Exploratory forecasts, baseline correct, detached correct, both, flagged, correct switches
+None 1908 1865 1804 258 141
+quadratic 1954 1925 1858 268 147
+sector 1992 1938 1900 262 161
+radial 1978 1951 1897 267 161

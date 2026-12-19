@@ -1,7 +1,7 @@
 # Predicting which comparison the smallest network learns
 
 > From initialization alone, 24 gradient calculations predicted the strict winner set after 16,384 updates in 957 of 1,024 new runs.
-> The gradient through the first hidden state matters to this prediction. Whether it causes the forecast switches needs an intervention.
+> A separate intervention tests the gradient through the first hidden state.
 
 [Analytic field and training loop](../../az/tiny.py) · [CPU kernel](../../az/tiny.cpp) · [Exact scoring](../../experiments/tiny_sectors.py) · [ARC recipe](sizes.md)
 
@@ -88,9 +88,9 @@ keeping initial signs, and 93.65% of change directions versus 79.61% following t
 initial gradient. Intervals resample independent starts with all four edges together.
 
 The forecast gets 309/312 one-sided outcomes right, including the side. In 64 of its
-67 misses the network learns both sides despite a one-sided prediction. The controls
-remove paths from the forecast only. They cannot by themselves establish what would
-happen if training lost those paths.
+67 misses the network learns both sides despite a one-sided prediction. These controls
+remove paths from the forecast only. [Blocking a path in training](feedback.md) changes
+the learned comparison much more often for the predicted starts.
 
 [Rescaling a hidden unit](scaling.md) tests the forecast under edits that preserve all initial logits.
 

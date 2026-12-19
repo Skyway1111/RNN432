@@ -54,6 +54,12 @@ def pack(root,dest,mode):
         assert n==len(p["seed"])
         print("prefix agreement",verify_prefix(p),flush=True)
         save(dest,"prefix",p)
+        for col in "jk":
+            for h in (64,512):
+                a,b=names.index("T"+col),names.index(col+str(h))
+                at=PROBES[:-1]<=CUT+h
+                np.testing.assert_array_equal(raw["probes"][:,at,a],raw["probes"][:,at,b])
+        print("all pulses exact through restoration at sampled steps",flush=True)
         core=[names.index(m) for m in CORE]
         data.update(mom=raw["final"][:,core,1:],last=raw["last"])
     if mode=="route":

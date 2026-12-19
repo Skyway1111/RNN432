@@ -9,6 +9,31 @@ from pack import pack
 from independent import repeat,collect_alternate,scale
 
 
+def local_checks(z,data):
+    n=len(data["seed"])
+    i=np.arange(n)
+    a=z["arm"][:n]
+    k=z["k"][:n]
+    start=z["duo"][i,a,0]
+    trace=data["trace"].tolist()
+    first=lambda key:data["probes"][:,0,trace.index(key)]
+    native=first("N")
+    for key,u in (("j",1-k),("k",k)):
+        updated=first("T"+key)
+        relevant=np.zeros_like(native,dtype=bool)
+        relevant[i,6+u]=relevant[i,8+u]=True
+        np.testing.assert_array_equal(native[~relevant],updated[~relevant])
+        full=np.linalg.norm(native-start,axis=1)
+        edited=np.linalg.norm(updated-start,axis=1)
+        assert np.max(abs(np.linalg.norm(first("D"+key)-start,axis=1)-full))<1e-11
+        if "L"+key in trace:
+            assert np.max(abs(np.linalg.norm(first("L"+key)-start,axis=1)-edited))<1e-11
+        if "Q"+key in trace and "X"+key in trace:
+            err=abs((first("Q"+key)-native)+(first("X"+key)-updated)).max()
+            print("full first-step off-column exact, split sum discrepancy",key,err)
+            assert err<1e-11
+
+
 def count(root=HERE):
     z=dict(np.load(root/"prefix.npz"))
     for k,value in forecasts(z).items():
@@ -33,6 +58,7 @@ def count(root=HERE):
             np.testing.assert_array_equal(data["scale"],np.array([scale(seed) for seed in data["seed"]]))
             print("two randomized-scale counts",(data["random_y"]==p[:,None]).sum(0))
         if mode in ("main","alt"):
+            local_checks(z,data)
             a,b=[data["names"].tolist().index(t) for t in ("Tj","Tk")]
             positive=(y[:,a]==p)&(y[:,b]==0)
             print("ordered switch total/on T/remainder",positive.sum(),positive[z["T"][indices]].sum(),

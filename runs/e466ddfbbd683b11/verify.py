@@ -7,23 +7,22 @@ from az.model import W,integer_logits
 from check import labels
 from cube import Cube,split,panel
 from crossing import sample,case,inputs,truth,record
-from engine import SIGNS,start,angular,iid,evolve
-from study import CORE,SEED,key,digest,load,FORK,END,PULSE,TRUE,calib
+from engine import SIGNS
+from study import CORE,SEED,key,digest,load,FORK,END,calib
 import acute
 
 
-def contrast(d,pre,main):
+def stock(d,pre,i=0):
     # Independent Torch training on the identical row stream, ordinary and +/- H from own fork.
     from copy import deepcopy
-    data=np.random.default_rng(SEED+1000).standard_normal((END,1024,3),dtype=np.float32)
+    data=np.random.default_rng(SEED+i+1000).standard_normal((END,1024,3),dtype=np.float32)
     x=torch.from_numpy(data)
-    natural=(zoo.initialize(SEED,(d,3)),)
-    net=natural[0]
+    net=zoo.initialize(SEED+i,(d,3))
     optimizer=torch.optim.AdamW(net.parameters(),lr=.01,weight_decay=.001,foreach=False)
     schedule=torch.optim.lr_scheduler.LambdaLR(optimizer,lambda t:min(1.,t/16384)*max(.01,.01**(2*t/2**20)))
     arms={'base':(net,optimizer,schedule)}
     q=key(d)
-    mask=pre[q+'mask'][0,0].astype(int)
+    mask=pre[q+'mask'][i,0].astype(int)
     cue=calib('P','H')
     credit={}
     def derivative(net,t):
@@ -40,8 +39,7 @@ def contrast(d,pre,main):
     for t in range(END):
         y=torch.tensor(labels(data[t],'P')[0])
         if t==FORK:
-            print('d',d,'Torch t2048 max abs weight delta',
-                  abs(zoo.flat(net)-pre[q+'state'][0,0]).max())
+            at_fork=zoo.flat(net)
             for k in ('H+','H-'):
                 arms[k]=deepcopy(arms['base'])
         for arm,state in arms.items():
@@ -60,9 +58,16 @@ def contrast(d,pre,main):
                     v=g-a*((a*g).sum()/(a*a).sum())
                     assert v.norm()>1e-10
                     w[mask]+=v/v.norm()*(dose if arm=='H+' else -dose)
+    return np.stack([at_fork]+[zoo.flat(s[0]) for s in arms.values()]).astype(np.float32)
+
+
+def contrast(d,pre,main):
+    q=key(d)
+    rows=stock(d,pre)
+    print('d',d,'Torch t2048 max abs weight delta',abs(rows[0]-pre[q+'state'][0,0]).max())
     c=Cube(np.vstack([panel(s,2048) for s in (1790000,1790001)]),'P')
-    for arm,state in arms.items():
-        tr=zoo.flat(state[0])
+    for arm,weight in zip(('base','H+','H-'),rows[1:]):
+        tr=weight.astype(float)
         orig=main[q+arm][0,4 if arm=='base' else 2]
         tx,ty,ts=c.measure(c.forward(tr)[0])
         ox,oy,os=c.measure(c.forward(orig)[0])
@@ -157,6 +162,16 @@ def run():
     for k,v in zip(('prefix','primary','transfer'),(pre,main,extra)):
         print(k,len(v),digest(v))
     static(pre,main,extra)
+    restored=record(pre,main,extra,0,True)
+    exact=load('cross')
+    for k,v in restored.items():
+        np.testing.assert_array_equal(v,exact[k][0])
+    print('Strict16 first start including curvature identities exact.',digest(exact))
+    acute0=acute.audit(pre,main,1)
+    exact=load('acute')
+    for k,v in acute0.items():
+        np.testing.assert_array_equal(v,exact[k][:len(v)])
+    print('First-start acute edits and reciprocal symmetry replay exact.',digest(exact))
     bootstrap_check()
     certificates(main,extra)
     for d in CORE:

@@ -87,3 +87,34 @@ two panels of 1024 sets of four sorted half-normal draws, both prefix
 assignments, all 16 corners. The two marginal cube laws differ from the
 ordinary 3-draw Gaussian panel. No equivalence of their frequencies.
 
+Matched crossings
+-----------------
+Use half-normal quantiles. Let U>V be the prefix magnitudes and Z the
+last. When Z<U reflect it to U−Z. Conditional on the prefix, this
+preserves the uniform law. Given Z<U, the ratios Z/U and V/U are
+independent uniform. The probability V lies between Z and its reflection
+is E|1−2Z/U|=1/2. Thus last largest, no crossing and crossing each have
+probability 1/3. Given a crossing, let r=min(Z/U,1−Z/U). It has density
+4(1−2r) on (0,1/2), with V/U uniform on (r,1−r). Without crossing r has
+density 8r and V/U is uniform on the two remaining intervals. In either
+case U has density 3U². Regional.py implements this stratified sampler.
+On a crossing, S16 requires all four sign prefixes to switch correctly at
+both values. S counts every Gaussian cube with its true marginal weight.
+
+The independent cohort uses the same H masks for all 13 edits in one
+model. They were selected from that model's predicted ordinary weights.
+In addition to repeating H and D at the same relative dose, train M on
+the bottleneck across both cubes at once. X here permutes entire high
+cubes within the same prefix order. It preserves all the training rows
+but assigns different prefix values to the high cube. In contrast, the
+main experiment's X shuffled individual signs. U uses the mean of the
+two separate 8-corner bottleneck objectives. C uses only the lower and
+A only the higher cube, both with positive orientation. For B direct
+the step toward the lower cube's mean T. Projecting off their mean
+makes the high cube's first-order T change opposite at the same weights.
+All paired projections also remove the local step and minibatch CE
+directions as in D. See paired-plan.txt for predictions and ledger events
+for freezes. Selecting a candidate from forecast S or S16 uses no outcomes.
+It does require simulating every candidate, an expensive comparison.
+
+

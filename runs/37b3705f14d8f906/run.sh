@@ -34,6 +34,9 @@ case "${1:-all}" in
             wait "$a"
             wait "$b"
         done
+        run lock-terminal "$here/base.py" 48 terminal
+        diff -u <(grep "^locked " "$here/result.txt" | LC_ALL=C sort -u) \
+            <(grep -h "^locked " "$here"/.cache/repro-lock-*.out | LC_ALL=C sort -u)
         run replay "$here/run.py" replay 0
         mode=recount
         ;;
@@ -60,6 +63,10 @@ if [ "$mode" = recount ]; then
     run terminal-columns "$here/last_check.py" $(seq 0 47)
     run parameter-basis "$here/verify.py" all $(seq 0 111)
     run recount "$here/recount.py" "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out" "$here/.cache/repro-last.out"
+    run diagnostics "$here/diagnose.py"
+    run tails "$here/extreme.py" 76 57
+    run saturation "$here/saturation.py"
+    run saturation-check "$here/finite_check.py" "$here/.cache/repro-saturation.out"
     cat "$here/.cache/repro-recount.out"
 fi
 cat "$here/.cache/repro-verify.out" "$here/.cache/repro-secondary.out" \

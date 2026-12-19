@@ -196,3 +196,22 @@ This keeps positive semidefiniteness and matches all individual diagonal
 entries and the trace. The spectrum can change. In this experiment only
 R can leave N. The teaching force schedule does not vary across feedback
 rules. The intervention changes how a displacement affects future gradients.
+
+Post-score checks
+
+For the median B anomaly see coupling.txt. Coupling varies which last
+input supplies the auxiliary T, keeping the same two ordinary streams
+and matching both marginals. The old prefixes are shared. For the two
+largest logit misses, extreme.py differentiates all 128 ordinary updates
+with torch.func.jvp, including both moment arrays and the auxiliary loss.
+It separately runs the two live V treatments.
+
+saturation.py keeps the same H, ordinary training, model center and
+forcing schedule as the matched H derivative. Supply g_N ± (H d − f)
+to the two AdamW trajectories, with d their current weight half-difference.
+This preserves the feedback rule but recomputes both second moments at
+finite dose. Predict at w_N ± d. A weight almost unused by ordinary CE can
+have tiny stored v and still see a large force from the inactive absolute
+branch. Extrapolating its derivative to unit dose misses the squared
+force in v. Stock AdamW verifies this calculation for four starts.
+This is an exploratory diagnosis on already scored data.

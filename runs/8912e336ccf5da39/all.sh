@@ -22,3 +22,4 @@ pid=$!
 "$SCIENCE" "$R/probe.py" observe 1
 wait "$pid"
 "$SCIENCE" "$R/probe.py" score
+"$SCIENCE" "$R/misses.py"

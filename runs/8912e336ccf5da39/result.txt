@@ -1,3 +1,76 @@
+gap-budget 8912e336ccf5da39    Supported on the four registered budgets
+
+                         MSE / full-budget iid      MSE / iid at actual spend
+Million operations       0.9   1.8   3.6   7.2      0.9   1.8   3.6   7.2
+All six, sigma .002      .319  .325  .289  .292     .269  .318  .256  .274
+All six, sigma .004      .358  .364  .345  .351     .318  .362  .321  .339
+ARC example, .002        .191  .166  .124  .103     .164  .166  .113  .100
+ARC example, .004        .269  .220  .295  .260     .244  .219  .284  .258
+
+All 30,720 primary calls fit their caps. All 128 simultaneous upper limits were
+below 0.788. The four-cap mean risk relative to the original secant was .518
+[.495,.542] at .002 and .365 [.349,.382] at .004. The secant exceeded its
+nominal cap 4,401 times. See metrics.tsv for actual costs of every method.
+NA marks simultaneous intervals computed for the primary method alone.
+
+Tracing moving gates and rechecking weak winners matter. Across 7.2M contexts
+at .002, mean squared error in conditional winning probability was .001650 vs
+.003281 for straight interpolation with immediate tie acceptance. The ratio was
+.503 [.493,.513]. Freezing gates was much worse. With the same placements, one
+independent gap draw per orientation has expected MSE 1.026 times full-cap iid
+on the conditional subset, against .302 for integration. This compares the same
+contexts, with fewer forward operations for single draws.
+
+Plain skips the hinge scan and split. Its actual-spend ratio was lower at every
+primary budget on both scales. The split helped the four-cap mean full-budget
+ratio by 2.1% at .002 but hurt by 1.6% at .004. Adding curvature to straight
+interpolation without rechecking winners worsened all eight full-cap ratios.
+The global layout used five bits selected on development weights. All 12 fresh
+layout variants beat iid in pooled point estimates on the first 64 copies.
+
+Warm 7.2M wall per model was 1.080 ms vs 1.933 ms for NumPy secant and .486 ms for
+compiled iid including Gaussian draws. Calibration overshot gap time by 26% on
+this budget. The separate nine-block timing sweep brackets it with 3,752 and
+5,000 draws. The warm hardware comparison depends on implementation and load.
+Cold import, geometry, compilation and selection timings are included below.
+
+The standard benchmark charges 2880 per iid draw. Giving iid sparse recurrent
+and output products still left pooled full-cap ratios .392-.456 standard and
+.477-.500 stress. At 7.2M, s3 standard against sparse iid was .976 [.865,1.106].
+Performance at other training stages and much larger budgets is less reliable.
+On an exploratory extension the 100M ratios were 1.467 [1.262,1.684] standard
+and 1.236 [1.045,1.452] stress. The lattice control won there. At standard noise
+the loss concentrated in s1 and s3 without continuation cutoffs. At 2^22 and
+2^24 sequences results were uneven. At 2^27, 2^29, 2^30 all four pooled upper
+limits were below 1 on both scales. These are correlated ages of the same five
+runs. No claim about unseen training seeds or finite cumulative squared error.
+
+At 100M on the first 48 copies per base, standard s1 error due to conditional
+integration alone was 2.703 iid units. On s3 integration and placement errors
+reinforced each other, adding a cross term of 1.173 units. Among orientations
+deemed safe at the tie, a maximum at the last slot accounted for 7.6% of cases
+and 35.1% of missed mass across bases. At 7.2M the error rate among presumed
+safe wins fell from .05594 at 2^22 to .00413 at 2^30. A discriminating next test
+would recheck a fixed number of last-slot maxima vs the same number of smallest
+normalized leads, preserving the same arithmetic and testing independent weights.
+
+Development negatives retained for interpretation. A raw Gaussian-ray pilot
+truncated at 40 events gave an s2 error over .8. Increasing the event limit
+removed that artifact but left an upward bias. Dropping unfinished trajectories
+could bias estimates by over .10. The registered rule uses explicit fallbacks.
+Early development had a Python/native module-name collision, invalid residual
+pairing and exploratory counter shape mismatch. All were fixed before freezing.
+No held score or design was retuned. The direct NumPy replay matched all charges
+on 384 cases. A cold auto-build from only the three frozen estimator files matched
+240 estimates and charges bitwise, all bases, scales, caps and j=0,29,127,329,639.
+
+For all evidence run bash runs/8912e336ccf5da39/all.sh from the checkout.
+See method.txt for the estimator, cost and endpoint definitions. Numeric arrays
+in forecast.npz and truth0..5.npz are the raw primary evidence. Methods use the
+file order in forecast.npz. The sections below contain the original programs'
+stdout, including controls that failed and individual network results.
+
+Registered panel and verification
 gap-budget / 8912e336ccf5da39
 Registered tests #1380. All primary methods and scoring frozen at 35ab9366d5d16b015407b7aa5c7bf0ed53a55d4e.
 Forecasts 8e5bb2b2851247bf375aa530f35d84a9e59ab1b0, SHA256 1575be894abe4422608168f27a1da4f6db7f3000e0e82327411db14dd91ffde7.
@@ -365,3 +438,207 @@ Score user 28.13 sys 0.84 wall 29.17 RSS_KiB 772604
 f123bb52755664232b724c8c1c2f72a6f9dc7538956aa5b2dc6f0e4a8862540a  runs/8912e336ccf5da39/truth3.npz
 7066a162a96bc14520ba49a266c059a1085a48ebd43f2c822bdd66c3dcb41254  runs/8912e336ccf5da39/truth4.npz
 83b2cd56babf871c25bc8eb4a2f7b1f0a9a803b9be9c04f94c4b55ba72373e6d  runs/8912e336ccf5da39/truth5.npz
+
+Exploratory checks after primary scoring
+
+Source ec2f14ff7a2298ea9c384024c74514a7a54698d4, forecasts 4f0328b915e338a42082b6d1421c4da070182b1a.
+The same gap.py and gap.cc as the primary registration. Data checkpoints.npz
+SHA256 2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f.
+No new models fit or selected. Both scales use identical standard perturbations.
+
+Sparse iid used PCG64([2063200,b,j,s]) on the 7680 primary models. Charge 2048
+for setup, 48 sign step, then 32 per step plus 16 per active column for eight
+steps, then 10 per active final unit. Admit another draw only when its maximum
+2512 fits. Use realized stopped-stream squared errors corrected for reference
+variance. Do not condition Bernoulli variance on a data-dependent sample count.
+sparse.npz stores per-call charge, hits and samples for both baselines. Wall
+sweep 2063400 used nine randomized blocks of 96 models and compiled dense iid.
+Rows round each comparison size to a multiple of eight. Timing covers RNG.
+Sparse iid replayed. Verified first draws of each group against dense NumPy, maximum stream allocation 4608 wall 11.009
+Gap MSE / realized sparse iid MSE at primary per-model spend then at full cap, paired pointwise 95%
+Mean samples at primary spend then full cap 0.002 [[ 367.85  855.84 1549.94 3284.77]
+ [ 433.53  868.76 1739.28 3480.26]]
+Mean operations at primary spend then full cap 0.002 [[ 761880.2 1770323.4 3202073.3 6785578.6]
+ [ 898524.4 1798520.9 3598543.7 7198523.7]]
+0.002 example 0.251[0.219,0.288] 0.255[0.222,0.295] 0.162[0.136,0.194] 0.149[0.127,0.175] 0.297[0.259,0.341] 0.253[0.221,0.293] 0.180[0.150,0.215] 0.156[0.133,0.183]
+0.002 s0 0.454[0.391,0.527] 0.359[0.306,0.420] 0.218[0.187,0.254] 0.200[0.172,0.233] 0.561[0.483,0.651] 0.380[0.324,0.445] 0.253[0.217,0.293] 0.228[0.196,0.265]
+0.002 s1 0.482[0.406,0.574] 0.668[0.575,0.781] 0.457[0.391,0.538] 0.527[0.440,0.629] 0.545[0.458,0.650] 0.669[0.576,0.781] 0.475[0.403,0.563] 0.538[0.449,0.644]
+0.002 s2 0.231[0.197,0.270] 0.209[0.177,0.245] 0.175[0.151,0.203] 0.217[0.184,0.256] 0.278[0.239,0.324] 0.208[0.176,0.244] 0.197[0.171,0.228] 0.228[0.193,0.269]
+0.002 s3 0.137[0.119,0.159] 0.309[0.267,0.357] 0.263[0.228,0.303] 0.937[0.832,1.060] 0.161[0.139,0.188] 0.309[0.267,0.358] 0.305[0.263,0.352] 0.976[0.865,1.106]
+0.002 s4 0.324[0.279,0.374] 0.580[0.503,0.667] 0.531[0.458,0.617] 0.293[0.249,0.344] 0.417[0.359,0.481] 0.602[0.524,0.691] 0.643[0.555,0.747] 0.331[0.281,0.389]
+0.002 other5 0.363[0.336,0.392] 0.465[0.431,0.500] 0.366[0.338,0.395] 0.400[0.371,0.431] 0.439[0.406,0.474] 0.477[0.443,0.513] 0.415[0.383,0.448] 0.433[0.402,0.468]
+0.002 all 0.353[0.328,0.380] 0.446[0.416,0.478] 0.347[0.322,0.373] 0.377[0.351,0.405] 0.427[0.397,0.459] 0.456[0.426,0.488] 0.392[0.364,0.422] 0.407[0.379,0.438]
+Mean samples at primary spend then full cap 0.004 [[ 385.99  864.85 1624.92 3388.36]
+ [ 433.81  869.35 1740.43 3482.57]]
+Mean operations at primary spend then full cap 0.004 [[ 798491.6 1788667.1 3353487.5 6995275.9]
+ [ 898520.4 1798545.6 3598525.6 7198535. ]]
+0.004 example 0.331[0.285,0.384] 0.284[0.242,0.335] 0.421[0.358,0.493] 0.407[0.342,0.486] 0.363[0.314,0.420] 0.285[0.242,0.336] 0.440[0.375,0.517] 0.408[0.343,0.486]
+0.004 s0 0.505[0.437,0.586] 0.515[0.443,0.598] 0.372[0.317,0.437] 0.317[0.270,0.372] 0.615[0.530,0.715] 0.514[0.442,0.597] 0.411[0.349,0.481] 0.330[0.281,0.388]
+0.004 s1 0.539[0.462,0.631] 0.623[0.536,0.728] 0.526[0.447,0.621] 0.740[0.628,0.869] 0.576[0.495,0.670] 0.622[0.535,0.727] 0.531[0.451,0.626] 0.740[0.628,0.867]
+0.004 s2 0.410[0.350,0.480] 0.444[0.379,0.516] 0.487[0.415,0.573] 0.406[0.345,0.480] 0.451[0.387,0.525] 0.443[0.379,0.516] 0.500[0.425,0.588] 0.409[0.347,0.482]
+0.004 s3 0.346[0.296,0.404] 0.427[0.364,0.505] 0.411[0.358,0.474] 0.620[0.542,0.710] 0.384[0.328,0.450] 0.427[0.364,0.505] 0.437[0.381,0.503] 0.633[0.553,0.727]
+0.004 s4 0.367[0.313,0.428] 0.557[0.477,0.650] 0.456[0.391,0.532] 0.350[0.300,0.409] 0.425[0.361,0.497] 0.561[0.482,0.655] 0.523[0.447,0.612] 0.372[0.319,0.436]
+0.004 other5 0.447[0.415,0.481] 0.533[0.496,0.573] 0.447[0.416,0.481] 0.479[0.443,0.518] 0.507[0.471,0.545] 0.533[0.496,0.574] 0.482[0.448,0.518] 0.493[0.456,0.533]
+0.004 all 0.432[0.404,0.463] 0.500[0.467,0.534] 0.444[0.416,0.475] 0.471[0.439,0.507] 0.489[0.457,0.523] 0.500[0.467,0.536] 0.477[0.445,0.510] 0.484[0.450,0.520]
+Randomized interleaved wall blocks. Median [25%,75%] us per model, gap, plain, iid at five sizes.
+900000 iid rows 312 464 624 784 936 median 144.37 98.02 85.55 115.65 133.15 156.56 238.78 quartiles [[104.39  82.9   64.93  93.53 120.46 149.56 183.36]
+ [145.03 115.04  86.17 124.03 163.64 203.09 240.71]]
+0.002 gap risk / true iid at listed sizes 0.3188 0.474 0.6375 0.801 0.9563
+0.004 gap risk / true iid at listed sizes 0.3582 0.5327 0.7164 0.9001 1.0747
+1800000 iid rows 624 936 1248 1560 1872 median 236.21 194.34 122.26 178.93 237.59 337.94 355.19 quartiles [[230.49 189.56 119.11 175.72 234.82 297.06 344.98]
+ [301.11 211.73 159.8  235.76 309.83 379.88 460.82]]
+0.002 gap risk / true iid at listed sizes 0.3247 0.4871 0.6495 0.8118 0.9742
+0.004 gap risk / true iid at listed sizes 0.3639 0.5459 0.7278 0.9098 1.0917
+3600000 iid rows 1248 1872 2496 3128 3752 median 535.56 405.66 240.85 471.72 498.44 766.3 923.54 quartiles [[461.07 365.75 234.46 369.47 465.13 674.43 707.3 ]
+ [569.8  452.32 318.27 473.06 574.82 772.14 924.59]]
+0.002 gap risk / true iid at listed sizes 0.2883 0.4325 0.5766 0.7226 0.8668
+0.004 gap risk / true iid at listed sizes 0.3448 0.5172 0.6896 0.8643 1.0367
+7200000 iid rows 2496 3752 5000 6248 7504 median 1078.19 924.7 623.09 924.52 1225.86 1528.32 1816.37 quartiles [[1075.07  923.59  620.54  867.02 1114.26 1502.11 1813.39]
+ [1079.95  941.62  675.16  927.52 1228.99 1582.26 1830.47]]
+0.002 gap risk / true iid at listed sizes 0.2914 0.4381 0.5838 0.7295 0.8762
+0.004 gap risk / true iid at listed sizes 0.35 0.5262 0.7012 0.8762 1.0524
+
+Larger budgets, training ages and limits.tsv
+
+Panel 0 uses 96 new noisy copies per final base per scale at caps 14.4M,28.8M,
+57.6M,100M. Noise 2063000+b. Other panels use 24 copies of five zoo seeds each
+at training powers a=22,24,25,27,29,30, same directions 2063100+b across ages,
+caps .9M,1.8M,3.6M,7.2M. Reference PCG64([2063500,a,b,j,s]), independent 2^20
+for panel 0 and 2^19 otherwise. limits.npz contains forecasts, costs and cutoffs.
+limitref0,1.npz contain split reference counts. Pointwise paired bootstrap
+2063600 with 10000 draws. Each summary row gives full-budget ratios in three
+groups of four, gap then plain then family lattice. Per-base data in limits.tsv.
+Exploratory limits. a=0 denotes six final models with larger caps, others denote 5 zoo seeds and training power a
+sigma a copy_count p then full ratios and CIs for gap, plain, lattice. No proposed overruns.
+0.002 0 576 0.85579 0.404[0.336,0.482] 0.583[0.493,0.679] 0.847[0.731,0.979] 1.467[1.262,1.684] 0.442[0.376,0.518] 0.683[0.594,0.780] 1.111[0.990,1.246] 1.776[1.577,1.990] 0.502[0.445,0.563] 0.524[0.468,0.582] 0.505[0.446,0.568] 0.335[0.291,0.380]
+0.004 0 576 0.76493 0.491[0.423,0.564] 0.597[0.514,0.690] 0.909[0.781,1.052] 1.236[1.045,1.452] 0.512[0.447,0.582] 0.645[0.560,0.738] 1.012[0.882,1.156] 1.347[1.159,1.553] 0.406[0.358,0.456] 0.445[0.388,0.507] 0.352[0.311,0.394] 0.282[0.247,0.319]
+0.002 22 120 0.46418 1.264[1.136,1.391] 0.666[0.574,0.763] 0.415[0.343,0.495] 1.796[1.637,1.963] 1.255[1.125,1.386] 0.672[0.583,0.765] 0.430[0.355,0.514] 1.547[1.395,1.708] 0.621[0.511,0.745] 0.878[0.743,1.014] 0.672[0.541,0.817] 0.634[0.507,0.772]
+0.004 22 120 0.45266 1.310[1.102,1.531] 1.017[0.863,1.183] 0.421[0.332,0.520] 1.748[1.562,1.944] 1.301[1.093,1.521] 1.019[0.863,1.188] 0.426[0.337,0.526] 1.530[1.362,1.710] 0.549[0.424,0.682] 0.848[0.701,1.014] 0.826[0.667,0.998] 0.695[0.553,0.840]
+0.002 24 120 0.73575 1.397[1.251,1.553] 0.416[0.365,0.470] 1.097[0.995,1.198] 1.004[0.910,1.101] 1.450[1.300,1.610] 0.432[0.381,0.486] 1.156[1.051,1.260] 1.090[0.989,1.193] 1.292[1.115,1.481] 1.781[1.561,2.006] 1.080[0.916,1.256] 0.708[0.549,0.885]
+0.004 24 120 0.71171 1.288[1.080,1.506] 0.528[0.453,0.611] 0.931[0.794,1.073] 0.859[0.745,0.979] 1.317[1.104,1.537] 0.512[0.440,0.593] 0.981[0.838,1.127] 0.927[0.806,1.051] 1.400[1.187,1.623] 1.672[1.418,1.939] 1.088[0.895,1.304] 0.684[0.531,0.853]
+0.002 25 120 0.78311 0.741[0.666,0.819] 0.406[0.336,0.481] 0.495[0.435,0.560] 0.909[0.834,0.984] 0.754[0.678,0.832] 0.430[0.360,0.504] 0.515[0.454,0.580] 0.930[0.853,1.006] 0.526[0.417,0.648] 1.088[0.925,1.271] 1.880[1.651,2.122] 0.609[0.456,0.784]
+0.004 25 120 0.75544 0.629[0.530,0.737] 0.445[0.352,0.542] 0.475[0.388,0.571] 0.933[0.810,1.062] 0.642[0.542,0.753] 0.451[0.358,0.547] 0.492[0.402,0.591] 0.956[0.829,1.088] 0.535[0.426,0.652] 1.276[1.075,1.484] 1.299[1.073,1.538] 0.698[0.544,0.866]
+0.002 27 120 0.83993 0.293[0.237,0.352] 0.354[0.290,0.422] 0.597[0.494,0.713] 0.371[0.300,0.449] 0.276[0.223,0.333] 0.351[0.286,0.422] 0.628[0.518,0.750] 0.392[0.319,0.470] 0.586[0.432,0.763] 1.245[1.035,1.466] 1.173[0.947,1.416] 0.824[0.682,0.976]
+0.004 27 120 0.79187 0.372[0.278,0.474] 0.377[0.301,0.461] 0.449[0.363,0.543] 0.314[0.250,0.389] 0.371[0.277,0.472] 0.377[0.302,0.459] 0.462[0.375,0.561] 0.325[0.257,0.402] 0.748[0.572,0.947] 0.952[0.778,1.140] 1.113[0.899,1.335] 0.582[0.461,0.715]
+0.002 29 120 0.8471 0.353[0.266,0.451] 0.338[0.271,0.408] 0.431[0.315,0.562] 0.343[0.261,0.434] 0.374[0.283,0.479] 0.339[0.273,0.409] 0.444[0.327,0.577] 0.359[0.275,0.449] 0.877[0.663,1.111] 0.936[0.730,1.153] 1.157[0.880,1.457] 0.808[0.646,0.979]
+0.004 29 120 0.75797 0.354[0.265,0.456] 0.342[0.270,0.419] 0.357[0.261,0.467] 0.364[0.259,0.488] 0.354[0.266,0.456] 0.337[0.266,0.414] 0.358[0.263,0.468] 0.361[0.260,0.482] 0.598[0.460,0.744] 0.752[0.564,0.963] 0.826[0.635,1.033] 0.648[0.481,0.836]
+0.002 30 120 0.83878 0.307[0.220,0.414] 0.309[0.245,0.380] 0.330[0.247,0.421] 0.356[0.265,0.467] 0.314[0.228,0.423] 0.319[0.253,0.390] 0.334[0.251,0.426] 0.371[0.279,0.480] 0.851[0.636,1.092] 0.877[0.681,1.086] 1.116[0.832,1.435] 0.773[0.613,0.945]
+0.004 30 120 0.74216 0.343[0.259,0.439] 0.327[0.261,0.398] 0.414[0.320,0.516] 0.329[0.247,0.423] 0.343[0.261,0.438] 0.322[0.257,0.392] 0.414[0.318,0.517] 0.327[0.248,0.416] 0.515[0.388,0.654] 0.733[0.544,0.955] 0.817[0.617,1.038] 0.625[0.480,0.795]
+Replayed a full reference and four primary forecasts per scale and panel
+
+Diagnostic follow-up after observing the limits
+
+The ray hashes in rays.npz at 6f34732 were fixed before these new conditional
+panels, reproducing the locked aggregate forecasts exactly. Probe each panel's
+last cap, first 48 copies/base at 100M and all 24 at each training age. Two
+64-stratum halves via PCG64([2063700,a,b,j,s]), bootstrap 2063800. Raw split
+counts and group contributions in probe0,1.npz. All forecasts remained fixed.
+
+Let P1,P2 be independent iid reference halves and Q1,Q2 independent estimates
+of the exact gap integral averaged over the fixed contexts. For forecast Y,
+Ih=Y-Qh and Ch=Qh-Ph. Integration, placement and cross terms are I1 I2, C1 C2
+and I1 C2+I2 C1. Their sum is total squared error estimated by the half product.
+One independent D per oriented ray has expected squared error given by placement
+plus the sum of per-ray Bernoulli variances divided by rays squared. At each ray
+use the mean of the two conditional hit fractions minus their product for that
+variance. This diagnostic holds placements constant and does not price-match iid.
+
+Secure means the supplied weights clear the margin cutoff, even if the leader
+later loses. Missed mass sums conditional loss probabilities over those rays.
+The descriptive split by knot winners uses actual forward responses after the
+fact. It supplies no data to the forecast. M is largest and S second largest.
+Exploratory conditional decomposition. Sigma, training power (0=100M final), group, integration, placement, cross and total MSE in iid-cap units.
+Next expected single independent D per oriented ray / cap iid, integrated bias, placement bias, then integrated bias from secure, watched, loser and secure error rate
+0.002 0 example 0.256[0.171,0.372] 0.097[0.050,0.152] 0.111[0.003,0.223] 0.465[0.299,0.654] 1.159[1.107,1.214] 0.000401 0.000251 0.000385 0.000273 -0.000257 0.00124
+0.002 0 s0 0.154[0.107,0.208] 0.165[0.105,0.233] 0.144[0.054,0.239] 0.463[0.316,0.624] 0.938[0.875,1.007] 0.000464 0.000625 0.000753 0.000786 -0.001075 0.002762
+0.002 0 s1 2.703[1.688,3.891] 0.337[0.174,0.538] -0.062[-0.645,0.445] 2.978[2.017,4.175] 0.919[0.755,1.116] 0.003041 0.000115 0.001872 0.00176 -0.000591 0.006746
+0.002 0 s2 0.582[0.313,0.918] 0.348[0.250,0.454] -0.423[-0.671,-0.199] 0.508[0.279,0.801] 1.379[1.280,1.485] -0.00064 0.000704 0.00077 0.000326 -0.001736 0.002128
+0.002 0 s3 0.958[0.816,1.105] 0.458[0.354,0.573] 1.173[0.996,1.357] 2.589[2.248,2.938] 1.504[1.402,1.617] 0.001469 0.000985 0.000819 0.000694 -4.3e-05 0.002699
+0.002 0 s4 0.312[0.182,0.476] 0.187[0.120,0.263] -0.058[-0.256,0.122] 0.440[0.262,0.649] 0.932[0.865,1.007] 0.000468 -4.8e-05 0.000761 0.001078 -0.001371 0.003033
+0.002 0 other5 1.043[0.763,1.370] 0.276[0.221,0.338] 0.114[-0.054,0.269] 1.432[1.158,1.759] 1.053[0.998,1.113] 0.00096 0.000476 0.000995 0.000929 -0.000963 0.003393
+0.002 0 all 0.965[0.714,1.260] 0.258[0.209,0.314] 0.113[-0.039,0.253] 1.337[1.089,1.632] 1.063[1.013,1.118] 0.000867 0.000439 0.000893 0.00082 -0.000846 0.003017
+0.004 0 example 0.472[0.298,0.678] 0.169[0.102,0.245] 0.002[-0.177,0.195] 0.643[0.395,0.949] 0.966[0.873,1.070] -6.5e-05 -0.000161 0.00083 0.000477 -0.001372 0.002519
+0.004 0 s0 0.322[0.239,0.410] 0.171[0.091,0.262] -0.022[-0.206,0.145] 0.471[0.295,0.667] 0.753[0.675,0.842] -0.000196 0.000251 0.00169 0.00087 -0.002755 0.005544
+0.004 0 s1 2.410[1.646,3.272] 0.168[0.097,0.247] -0.346[-0.670,-0.039] 2.232[1.506,3.070] 0.609[0.531,0.697] 0.003142 -0.000228 0.002528 0.001567 -0.000954 0.008781
+0.004 0 s2 1.022[0.613,1.470] 0.266[0.186,0.352] -0.259[-0.559,0.023] 1.030[0.687,1.427] 1.073[0.985,1.162] -0.001004 0.000509 0.00118 0.000465 -0.002649 0.003295
+0.004 0 s3 0.489[0.385,0.603] 0.410[0.251,0.602] 0.568[0.312,0.853] 1.467[1.010,2.000] 1.307[1.144,1.500] 0.001012 0.000868 0.001258 0.00071 -0.000956 0.003838
+0.004 0 s4 0.721[0.263,1.305] 0.246[0.165,0.334] -0.360[-0.697,-0.092] 0.607[0.344,0.932] 0.821[0.737,0.913] 0.000333 -0.000163 0.001948 0.001106 -0.002721 0.006797
+0.004 0 other5 1.060[0.822,1.315] 0.234[0.192,0.279] -0.132[-0.264,-0.006] 1.161[0.941,1.404] 0.851[0.807,0.897] 0.000657 0.000247 0.001721 0.000944 -0.002007 0.005497
+0.004 0 all 0.988[0.780,1.217] 0.226[0.187,0.267] -0.116[-0.235,-0.003] 1.098[0.900,1.314] 0.865[0.824,0.908] 0.000537 0.000179 0.001572 0.000866 -0.001901 0.004979
+0.002 22 all 1.087[1.015,1.162] 0.546[0.475,0.617] 0.163[0.053,0.275] 1.797[1.637,1.966] 1.047[0.975,1.118] 0.009845 0.000939 0.012303 0.002443 -0.004901 0.055939
+0.004 22 all 1.207[1.111,1.309] 0.396[0.326,0.471] 0.146[0.017,0.277] 1.749[1.563,1.947] 0.878[0.808,0.953] 0.01026 0.000783 0.012334 0.002164 -0.004239 0.055073
+0.002 24 all 0.725[0.679,0.772] 0.286[0.241,0.335] -0.008[-0.086,0.069] 1.003[0.906,1.103] 0.981[0.935,1.031] 0.007226 0.00077 0.005205 0.001573 0.000448 0.017999
+0.004 24 all 0.611[0.556,0.666] 0.283[0.223,0.347] -0.035[-0.134,0.062] 0.860[0.746,0.979] 0.947[0.886,1.013] 0.006591 0.000771 0.005428 0.001582 -0.00042 0.018391
+0.002 25 all 0.397[0.364,0.431] 0.188[0.160,0.217] 0.324[0.277,0.372] 0.909[0.836,0.983] 0.889[0.860,0.919] 0.004688 0.001871 0.0035 0.001417 -0.000229 0.011516
+0.004 25 all 0.345[0.300,0.392] 0.275[0.222,0.332] 0.313[0.238,0.387] 0.933[0.810,1.061] 0.944[0.891,1.002] 0.004327 0.002048 0.003645 0.001456 -0.000775 0.011876
+0.002 27 all 0.412[0.351,0.477] 0.139[0.111,0.169] -0.180[-0.248,-0.114] 0.371[0.299,0.448] 0.950[0.919,0.983] 0.003592 -0.000304 0.002234 0.001237 0.000121 0.007671
+0.004 27 all 0.268[0.213,0.323] 0.211[0.163,0.265] -0.165[-0.243,-0.087] 0.314[0.251,0.386] 0.938[0.888,0.993] 0.002693 -0.000136 0.002287 0.001202 -0.000795 0.007467
+0.002 29 all 0.118[0.086,0.155] 0.208[0.157,0.261] 0.017[-0.042,0.077] 0.343[0.260,0.434] 1.006[0.953,1.060] 0.001622 0.000428 0.001218 0.00097 -0.000566 0.004222
+0.004 29 all 0.155[0.104,0.212] 0.261[0.192,0.345] -0.053[-0.156,0.042] 0.364[0.259,0.486] 0.901[0.829,0.986] 0.001118 -0.000218 0.001897 0.000998 -0.001777 0.006084
+0.002 30 all 0.139[0.095,0.186] 0.224[0.176,0.277] -0.007[-0.083,0.072] 0.356[0.265,0.470] 0.998[0.947,1.052] 0.001466 0.000372 0.001209 0.001006 -0.000749 0.004133
+0.004 30 all 0.148[0.104,0.197] 0.213[0.163,0.273] -0.031[-0.115,0.046] 0.330[0.247,0.423] 0.824[0.772,0.884] 0.001053 0.000135 0.002061 0.00097 -0.001979 0.006586
+Main 7.2M first 128/base. gap and single-D MSE vs full cap iid, then gap/single-D, all pointwise 95%
+0.002 0.302[0.268,0.337] 1.026[1.001,1.052] 0.294[0.262,0.327]
+0.004 0.375[0.330,0.422] 0.884[0.858,0.912] 0.424[0.377,0.475]
+Descriptive only. Secure tie winners. Size, mass of missed predictions, then percent of cases/percent of missed mass.
+Columns lead <2x threshold, >=4x, M before/after S on lower, M before/after S on upper, M last, S last, loses at knot2, knot3, either, only3, M wins at 3
+0.002 0 example 352818 437.578 31.8/48.8 35.7/11.5 38.3/30.4 33.2/42.2 13.5/18.5 15.0/9.0 9.0/26.5 13.0/34.6 0.1/40.5 0.0/11.7 0.1/46.9 0.0/6.4 0.0/0.7
+0.002 0 s0 309522 854.992 41.2/66.6 21.0/6.3 40.0/15.4 30.9/52.6 13.4/15.9 15.7/16.1 8.4/37.9 10.6/8.3 0.3/53.3 0.2/36.1 0.5/69.8 0.2/16.5 0.0/4.4
+0.002 0 s1 315265 2126.836 36.7/72.7 25.4/4.0 40.3/12.3 28.6/61.8 19.3/17.3 11.9/8.6 7.2/41.1 13.0/5.8 0.7/69.9 0.7/62.5 1.0/81.0 0.3/11.1 0.2/15.2
+0.002 0 s2 411049 874.836 17.2/31.3 54.7/38.7 35.1/22.3 28.0/49.0 20.2/10.5 16.8/18.2 4.0/21.0 10.3/4.0 0.2/34.3 0.0/7.7 0.2/35.5 0.0/1.2 0.0/1.2
+0.002 0 s3 344695 930.406 35.3/61.6 28.5/10.7 37.0/17.2 30.4/50.3 15.7/19.1 17.0/13.5 9.3/49.9 12.4/5.4 0.3/45.6 0.1/16.2 0.3/51.3 0.1/5.7 0.0/1.5
+0.002 0 s4 284998 864.359 45.0/72.3 18.5/7.9 44.2/21.6 27.9/34.6 15.8/14.2 12.2/29.6 8.5/20.5 15.1/9.1 0.3/54.1 0.3/41.5 0.5/69.7 0.2/15.6 0.1/20.2
+0.002 0 all 2018347 6089.008 33.5/62.4 32.0/11.4 38.8/17.5 29.8/51.7 16.5/16.0 14.9/14.8 7.6/35.1 12.3/8.3 0.3/54.4 0.2/37.2 0.4/64.3 0.1/9.9 0.0/9.3
+0.004 0 example 374374 943.234 24.8/47.4 44.9/16.7 34.5/21.8 33.6/51.4 16.2/16.8 15.6/10.0 9.0/30.3 11.5/16.9 0.3/50.4 0.1/23.9 0.3/57.0 0.1/6.5 0.0/7.2
+0.004 0 s0 346308 1920.008 27.3/62.2 37.0/7.5 35.1/17.2 32.0/41.3 15.2/12.9 17.7/28.7 9.3/28.2 9.2/4.3 0.7/64.7 0.5/47.7 1.0/79.5 0.3/14.8 0.2/21.9
+0.004 0 s1 327048 2871.812 26.2/64.4 39.0/7.2 36.2/16.3 29.9/43.2 19.2/26.1 14.6/14.3 8.7/27.4 10.8/6.2 0.9/66.5 1.0/64.1 1.4/82.0 0.4/15.5 0.4/27.1
+0.004 0 s2 406986 1341.062 13.7/35.2 62.4/32.8 34.2/18.0 28.4/48.2 20.0/11.6 17.4/22.1 4.2/14.7 10.7/2.6 0.3/48.5 0.2/27.0 0.4/54.9 0.1/6.3 0.1/14.3
+0.004 0 s3 372429 1429.422 26.7/55.3 39.7/11.4 35.9/16.5 31.1/46.8 15.9/21.5 17.0/15.3 9.1/41.2 11.6/4.3 0.4/56.1 0.2/27.8 0.5/62.4 0.1/6.3 0.1/9.7
+0.004 0 s4 325650 2213.445 31.3/64.8 31.4/6.4 38.3/16.2 28.7/29.6 17.2/11.1 15.8/43.2 9.3/15.2 13.2/4.3 0.8/62.4 0.8/58.9 1.2/82.4 0.4/20.0 0.5/38.4
+0.004 0 all 2152795 10718.984 24.6/57.7 43.1/11.7 35.6/17.2 30.6/41.9 17.3/17.4 16.4/23.6 8.2/25.5 11.1/5.7 0.5/60.3 0.4/47.0 0.8/73.4 0.2/13.2 0.2/22.8
+0.002 22 all 45132 2524.633 31.2/52.2 30.8/11.1 34.4/11.0 28.7/51.2 23.8/10.0 13.1/27.8 7.3/40.0 5.0/3.1 4.9/50.2 10.7/79.8 12.2/91.1 7.3/40.9 7.2/55.1
+0.004 22 all 45956 2530.945 29.7/54.4 33.0/11.2 34.2/11.1 28.3/50.0 23.6/10.4 13.9/28.5 7.8/38.5 5.1/3.7 4.7/50.3 10.4/79.7 11.9/90.5 7.2/40.3 7.3/57.0
+0.002 24 all 59339 1068.047 28.8/52.4 36.4/11.6 36.5/10.8 30.5/69.1 22.2/4.3 10.8/15.7 6.8/48.7 15.2/6.7 2.2/71.2 2.3/66.7 3.2/87.9 1.0/16.6 0.1/4.6
+0.004 24 all 60562 1113.781 26.5/54.2 39.4/12.1 35.7/10.4 30.8/66.1 21.7/6.0 11.8/17.5 7.2/47.6 14.6/6.0 2.2/70.6 2.4/66.3 3.2/87.3 1.0/16.6 0.2/7.0
+0.002 25 all 62360 718.117 28.6/51.1 36.2/15.2 36.5/4.8 29.0/76.8 22.7/4.2 11.8/14.1 6.4/62.7 15.5/1.1 1.3/72.8 1.3/68.1 1.8/86.7 0.5/13.9 0.1/5.9
+0.004 25 all 62984 747.969 25.8/50.1 40.4/15.8 35.5/6.4 29.4/69.4 22.2/7.3 12.9/16.9 6.5/56.7 14.4/1.5 1.3/71.0 1.3/64.8 1.9/85.4 0.6/14.3 0.2/12.0
+0.002 27 all 59761 458.422 32.9/64.4 33.4/10.0 37.7/10.0 30.6/62.5 20.0/20.2 11.7/7.2 6.7/47.2 13.1/4.6 0.8/65.3 0.8/61.3 1.2/80.6 0.4/15.3 0.2/10.6
+0.004 27 all 62842 469.242 27.2/57.1 39.7/13.4 35.8/13.0 30.7/49.6 19.9/24.6 13.6/12.8 7.0/36.2 12.1/5.6 0.8/62.3 0.8/57.2 1.2/78.5 0.4/16.2 0.3/21.7
+0.002 29 all 59204 249.984 34.8/66.1 30.1/12.6 38.6/11.6 29.3/61.2 18.4/13.5 13.8/13.7 7.4/43.9 13.2/6.0 0.5/68.7 0.3/44.3 0.6/75.6 0.1/6.9 0.1/7.1
+0.004 29 all 63978 389.219 25.5/59.9 41.5/10.1 35.4/14.3 30.0/42.6 18.8/19.2 15.7/23.9 7.8/27.0 11.8/5.0 0.7/64.2 0.5/48.9 1.0/77.6 0.3/13.4 0.3/26.3
+0.002 30 all 60031 248.086 33.6/66.9 31.4/11.0 37.9/12.7 29.5/58.3 18.0/14.3 14.6/14.7 7.5/42.4 12.5/5.2 0.5/67.7 0.3/42.2 0.6/74.5 0.1/6.9 0.1/7.6
+0.004 30 all 64231 423.008 24.3/60.3 43.2/9.8 34.7/15.1 30.3/42.1 18.6/17.9 16.4/24.9 8.0/26.5 11.4/4.8 0.8/63.8 0.6/49.6 1.0/78.5 0.3/14.7 0.3/28.6
+
+Supplemental cost and identity checks
+Sparse iid and extra timing user 24.05 sys 0.11 wall 24.35 RSS_KiB 131288
+Boundary forecasts user 100.64 sys 0.25 wall 101.37 RSS_KiB 749192
+Boundary scale 0 user 251.13 sys 0.09 wall 252.42 RSS_KiB 60152
+Boundary scale 1 user 229.70 sys 0.08 wall 230.96 RSS_KiB 60180
+Supplement score user 2.56 sys 0.13 wall 2.72 RSS_KiB 205180
+Diagnostic lock user 11.26 sys 0.07 wall 11.38 RSS_KiB 88756
+Diagnostic scale 0 user 209.97 sys 0.45 wall 211.57 RSS_KiB 356832
+Diagnostic scale 1 user 207.73 sys 0.43 wall 209.29 RSS_KiB 356712
+Diagnostic report user 0.47 sys 0.04 wall 0.51 RSS_KiB 126544
+Miss localization user 8.78 sys 0.11 wall 8.96 RSS_KiB 136528
+f9b4bfff779d1ce629293e153a1daaa5fd943b346fe8eaebe57fb304c7ade357  runs/8912e336ccf5da39/limits.npz
+3454caedac6b2cdd9c1a2df0e29142cc27a80e0b53a9619a99b38fba335be534  runs/8912e336ccf5da39/limitref0.npz
+b0049ca7294c326222dd2aad7424d5399d0f070158f57ef943faa075bccf8250  runs/8912e336ccf5da39/limitref1.npz
+f6a8426b772e0ec9f6cfe6904691a96ad23d8aa9f614bc170ddb4015ecff94a0  runs/8912e336ccf5da39/rays.npz
+0e8c264115ad71deb4901cea7550adb1a363c7c50e1853b34c3ce467a0b5a56b  runs/8912e336ccf5da39/probe0.npz
+253ee6e5e0d180ba27eb2518acd8490069ccf056145c22c211217b78ab35ae19  runs/8912e336ccf5da39/probe1.npz
+9d6346416333c3f50272a966cda0a3e5a1539ae3068a9131ff852cb0b1f010e4  runs/8912e336ccf5da39/sparse.npz
+
+Coverage and resources
+
+10,041,163,776 independent Gaussian reference rows and 2,396,528,640 conditional
+rows across all registered and exploratory panels, before audit repeats. The
+measured timed shells through final data validation used 3,580.29 CPU seconds,
+2,256.52 summed wall seconds, peak individual process RSS 785,072 KiB. Allow
+approximately 3,600 CPU seconds including initial setup and publication.
+CUDA hidden. At most two active compute threads, OpenBLAS one. Independent
+reference jobs in separate CPU processes. Final archive CRCs and numeric
+finiteness passed. Re-scoring from the raw records reproduced the primary
+output and all 832 primary table rows. All 1032 supplementary rows passed
+cost and interval checks. Remaining budget for stopped sparse iid was 144 to
+2510 operations, below the next draw's worst-case charge. No files outside
+this run changed in the checkout.

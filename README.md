@@ -3,8 +3,8 @@
 A 432-parameter recurrent network, taken apart. The Alignment Research Center trained a 16-neuron ReLU RNN to read
 ten numbers one at a time and point to the position of the second-largest, published its weights, and
 [asked whether anyone could explain them](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/).
-This repository holds an account of what every neuron and weight does, deduced from the weights, and a site that
-tells it to a first-year student with figures computed live from those weights.
+This repository tracks what we can explain about the computation and where it still breaks down. The site
+explains the findings to a first-year student with figures computed live from those weights.
 
 **The site:** https://skyway1111.github.io/RNN432/
 
@@ -31,7 +31,7 @@ The [benchmarks](benchmarks.md) cover both versions, their controls and the sepa
   runs its gate.
 - `experiments/` holds one script per measurement, each opening with the question it answers; `results/` holds their
   committed outputs, which every number on the site is read from.
-- `data/` holds the example model and the five sibling networks with their training checkpoints, as ARC released
+- `data/` holds the example model and training checkpoints for five seeds at each of three sizes, as ARC released
   them.
 
 ## Credits

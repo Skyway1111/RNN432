@@ -1,7 +1,7 @@
-"""The 2nd-argmax RNNs M_{16,10}: weights, forward pass, and the noisy-model suite.
+"""The 2nd-argmax RNNs: weights, forward pass, and the noisy-model suite.
 
-h_0 = 0, h_{t+1} = ReLU(Wh h_t + Wi x_t), logits = Wo h_10, x ~ N(0, I_10).
-Weights come from data/models.npz, converted from ARC's public bucket
+h_0 = 0, h_{t+1} = ReLU(Wh h_t + Wi x_t), logits = Wo h_n, x ~ N(0, I_n).
+Width 16 weights come from data/models.npz, converted from ARC's public bucket
 gs://arc-ml-public/alg/ (example = one_layer_16_hidden_94_acc_2nd_argmax.pth,
 sK = zoo/2nd_argmax_16_10_1073741824_K.pth).
 """
@@ -18,14 +18,14 @@ SAMPLE_OPS = N_IN * D_HID * (D_HID + 1) + N_IN * D_HID  # multiply-adds per forw
 
 
 class W(NamedTuple):
-    Wi: np.ndarray  # (16,)
-    Wh: np.ndarray  # (16, 16)
-    Wo: np.ndarray  # (10, 16)
+    Wi: np.ndarray  # (d,)
+    Wh: np.ndarray  # (d, d)
+    Wo: np.ndarray  # (n, d)
 
 
 def load(name: str) -> W:
-    z = np.load(DATA / "models.npz")
-    return W(z[f"{name}.Wi"], z[f"{name}.Wh"], z[f"{name}.Wo"])
+    with np.load(DATA / "models.npz") as z:
+        return W(z[f"{name}.Wi"], z[f"{name}.Wh"], z[f"{name}.Wo"])
 
 
 def noisy(w: W, sigma: float, k: int, seed: int) -> list[W]:
@@ -35,21 +35,25 @@ def noisy(w: W, sigma: float, k: int, seed: int) -> list[W]:
 
 
 def logits(ws: list[W], x: th.Tensor) -> th.Tensor:
-    """Logits (B, N, 10) of B models on inputs x (B, N, 10), batched on x's device."""
+    """Logits (B, N, n) of B models on inputs x (B, N, n), batched on x's device."""
     Wi, Wh, Wo = (th.tensor(np.stack(a), dtype=x.dtype, device=x.device) for a in zip(*ws))
-    h = th.zeros(*x.shape[:2], D_HID, dtype=x.dtype, device=x.device)
-    for t in range(N_IN):
+    if x.shape[-1] != Wo.shape[-2]:
+        raise ValueError("input length must match readout rows")
+    h = th.zeros(*x.shape[:2], Wi.shape[1], dtype=x.dtype, device=x.device)
+    for t in range(Wo.shape[-2]):
         h = th.relu(th.einsum("bnj,bij->bni", h, Wh) + x[..., t, None] * Wi[:, None])
     return th.einsum("bnj,bij->bni", h, Wo)
 
 
 def trace(w: W, x: th.Tensor, jacobian: bool = False):
-    """One model on x (N, 10): logits (N, 10), pre-activations (N, 10, 16), and d logits / dx (N, 10, 10) if asked."""
+    """One model on x (N, n): logits (N, n), pre-activations (N, n, d), and d logits / dx (N, n, n) if asked."""
     Wi, Wh, Wo = (th.tensor(a, dtype=x.dtype, device=x.device) for a in w)
-    h = th.zeros(len(x), D_HID, dtype=x.dtype, device=x.device)
-    J = th.zeros(len(x), D_HID, N_IN, dtype=x.dtype, device=x.device) if jacobian else None
+    if x.shape[-1] != len(Wo):
+        raise ValueError("input length must match readout rows")
+    h = th.zeros(len(x), len(Wi), dtype=x.dtype, device=x.device)
+    J = th.zeros(len(x), len(Wi), len(Wo), dtype=x.dtype, device=x.device) if jacobian else None
     pre = []
-    for t in range(N_IN):
+    for t in range(Wo.shape[-2]):
         z = h @ Wh.T + x[:, t, None] * Wi
         pre.append(z)
         on = (z > 0).to(x.dtype)
@@ -74,6 +78,6 @@ def accuracy(ws: list[W], n: int, seed: int, chunk: int = 2**20) -> np.ndarray:
     with th.no_grad():
         for start in range(0, n, chunk):
             m = min(chunk, n - start)
-            x = th.randn(len(ws), m, N_IN, generator=g, device=dev, dtype=th.float64)
+            x = th.randn(len(ws), m, len(ws[0].Wo), generator=g, device=dev, dtype=th.float64)
             hits += correct(ws, x).sum(1)
     return (hits / n).cpu().numpy()

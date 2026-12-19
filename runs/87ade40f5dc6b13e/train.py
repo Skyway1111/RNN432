@@ -188,7 +188,9 @@ class Trainer:
                 start_step, mode = 0,arm
             grid = dates(arm)
             i = grid.searchsorted(start_step)
-            rows,x,z = self.path(mode,grid[i:],forks if not i else {})
+            rows,x,z = self.path(mode,grid[i:],forks if not i else {},track=arm=="K")
+            if arm=='K':
+                target_distance = self.distance[0].clone()
             if arm=='N':
                 common = x
             np.testing.assert_array_equal(common[i:i+len(x)],x)
@@ -200,6 +202,7 @@ class Trainer:
                 print('NONFINITE',seed,arm,grid[1:][~np.isfinite(z)],flush=True)
             data[arm], peak[arm] = rows,z
             np.testing.assert_array_equal(data['N'][0],rows[0])
+        assert th.equal(target_distance,self.distance[0])
         data['peak'] = np.concatenate(list(peak.values()))
         data['distance'] = self.distance.cpu().numpy().copy()
         data['probes'] = common
@@ -268,7 +271,11 @@ def pilot(tr):
     np.testing.assert_array_equal(k,path)
     tr.restore(fork['K',4096])
     np.testing.assert_array_equal(k[grid>=4096],tr.path('K',grid[grid>=4096],{},False)[0])
-    print('Untracked K, tracked and forked continuation bit-identical at all pilot checkpoints')
+    guard = tr.distance[0].clone()
+    tr.restore(fork['K',4096])
+    tr.path('K',np.array([4096,4352]),{},False)
+    assert th.equal(guard,tr.distance[0])
+    print('Untracked K, tracked and forked continuation bit-identical at all pilot checkpoints; distance log preserved')
 
 
 def main():

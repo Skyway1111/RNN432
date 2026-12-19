@@ -1,0 +1,39 @@
+Supplement to frozen P1-P3, before reference truth.
+
+A low local MSE against a second interval solver establishes numerical
+agreement. To test a learned causal distinction, predict the effect of
+deleting a particular incoming hinge. Do not fit a gate index. Choose the
+positive input gain whose isolated unit-pulse thresholds at lags 1..9
+minimize mean squared distance to 1 (az.impulse.pulse). This is a candidate
+record detector. No learner exclusions, including diffuse detectors.
+
+On the latest of the top three arrivals X, replace this single activation
+with the chord of its positive part through the fourth U and H=4.5.
+By convexity the difference is nonnegative. Keep every downstream gate
+live. A same-size sham adds the same difference to a different coordinate,
+scaled to the same L2 effect on the next preactivation (or the final
+logits modulo their mean on the last arrival). Pick the other column with
+nearest norm on that map, tie by index. Inputs above H leave both edits
+off. Forecast by a separate FP64 interval integral on the frozen primary
+layouts. This supplemental intervention pays no cap and does not count
+toward P1-P3. Freeze all of its numerical forecasts before direct checks.
+
+Expect the chosen positive pulse threshold to fall closer to the earlier
+maximum A than to the other leader B on >60% of crossings. Expect deleting
+the hinge to lower accuracy by >.01 more than the matched deviation on
+the other column. Expect predicted target minus sham shifts across
+learners at n=8 to beat the constant grand-mean shift by >50% in corrected
+squared error. Report misses, models with the opposite response and the
+other n. Treat all as exploratory. Two primary clean ordinary cohorts
+separately. Report clean paired D and C as stress conditions. Direct
+same-input FP64 draws, PCG64([2437000,b,arm,half]), 2^18 rows total per
+learner. Freeze signs on the model, irrespective of the size of the true
+effect. This extension uses no new estimator choice.
+
+P3 local comparison at n=8 on primary directions 0 and 1 per start at
+both scales. Average squared errors on common completed rows, unweighted
+across those rows. Compare all full model estimates for the .85 test.
+Use 2432000+g for independent baseline truth on every model in g=0,1,2.
+Seed xoshiro256++ using random_raw(32) from PCG64([2432000+g,b,arm,j,half])
+for each of two halves. Use 2^21 rows total per model. Fresh NumPy PCG64
+for the paired signs and active audit, roots 2435100+g and 2435500+g.

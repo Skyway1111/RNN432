@@ -13,6 +13,7 @@ log="$d/.cache/$id.log"
 test ! -f "$log"
 if [[ $device == cpu ]]; then
     export CUDA_VISIBLE_DEVICES=''
+    export MALLOC_MMAP_THRESHOLD_=134217728 MALLOC_TRIM_THRESHOLD_=268435456
     /usr/bin/time -a -o "$d/.cache/cpu" -f "$id %U %S %e %M %x" "$SCIENCE" -u "$d/$script.py" "$@" 2>&1 | tee "$log"
 else
     [[ $device == gpu ]]

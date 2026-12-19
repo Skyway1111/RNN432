@@ -57,7 +57,7 @@ def design(n, kind, rng):
     return u.reshape(10, -1)
 
 
-def histories(n, kind, rng):
+def histories(n, kind, rng, *, top=TOP):
     u = design(n, kind, rng)
     idx = np.repeat(ROLES, n, axis=0)
     f = refine.fourth(u[0])
@@ -66,7 +66,7 @@ def histories(n, kind, rng):
     size = np.stack([v, d, 1 - v - d], 1)
     x = refine.fill_ranks(idx, u.T, f, d, v)
     perm = rng.permutation(len(x))
-    return ndtri(x[perm] * TOP), idx[perm], size[perm]
+    return ndtri(x[perm] * top), idx[perm], size[perm]
 
 
 def eight(pair, x, idx, q, rng):

@@ -114,3 +114,32 @@ both pooled ratios exceed one. At 230.4M every base loses and the mean errors ar
 Run `python -m experiments.rank_elimination` with the archived counts. Use `--check` for a short
 recount and `--recount` to regenerate and verify all counts. For the standard 32-copy suite use
 `python -m az.bench rank --budgets 9e5,1.8e6,3.6e6,7.2e6`.
+
+## Can we also integrate the size of the other nine inputs?
+
+[Experiment](../../experiments/radial.py) · [Measurements](../../results/experiments/radial.npz) · [Results](../../results/experiments/radial.txt)
+
+Let $X$ be the last arrival among the three leaders. Write the other nine inputs
+as $R\theta$, with $\|\theta\|=1$. Scaling by $1/R$ preserves every ReLU sign,
+logit ordering and true rank. For a fixed slot, before conditioning on ranks,
+$3X/R$ has a Student distribution with nine degrees of freedom. To put $X$ in
+the top three, truncate $X/R$ below the third-largest component of $\theta$.
+Use the same winning intervals with this density, proportional to $(1+t^2)^{-5}$.
+The substitution $t=\tan u$ gives a $\cos^8 u$ integral. Stopping at $t=5$
+omits less than $10^{-6}$ conditional probability since the cutoff is at most
+$1/\sqrt3$. The [kernel](../../az/estimators/refine.cpp) prices the changed CDF.
+
+Call the ordinary conditional probability $G$ and its angular average $A$.
+For independent histories within each placement, averaging the radius removes
+$E[(G-A)^2]/m$ from the variance of $m$ equally weighted terms. With
+[balanced histories](strata.md#how-much-does-integrating-one-input-buy), write
+$D=\bar G-\bar A$. The MSE reduction is $E[D^2]+2E[D(\bar A-p)]$ at true accuracy $p$.
+Both terms change. Before caps, the measured reduction in iid units fell from
+$.0437+.0021$ to $.0298-.0098$ on 184 familiar starts and new layouts.
+
+At 2.16–138.24M, averaging over the four caps and two noise scales, the balanced
+MSE ratio fell from .389 to .376. Only one of eight paired differences cleared
+the joint 95% band. The angular sweep used 88.6% of the cap versus 83.3% and
+lost seven comparisons at actual spend. Keep the simpler Gaussian calculation.
+Run `python -m experiments.radial --verify-all` to replay both and check the
+angular formula independently by integrating the Gaussian result over $R$.

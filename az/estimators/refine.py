@@ -15,7 +15,8 @@ PRIORITY = "DFDFZFD"
 AXES = "FDZY12345P"
 
 
-def sweep(w, x, idx, high=8.0, limit=2**48):
+def sweep(w, x, idx, high=8.0, limit=2**48, *, angular=False):
+    """Integrate winning intervals. For angular mass, scale each row by the norm excluding the varying slot."""
     a, r, o = (np.ascontiguousarray(v.T, np.float64) for v in w)
     if (a.shape, r.shape, o.shape) != ((16,), (16, 16), (16, 10)):
         raise ValueError("expected a 16 x 10 biasless ReLU RNN")
@@ -32,7 +33,7 @@ def sweep(w, x, idx, high=8.0, limit=2**48):
     fn = kernel(
         __file__,
         "sweep",
-        (INT, c_double, F64, F64, F64, F64, I32, c_long, F64),
+        (INT, c_double, F64, F64, F64, F64, I32, c_long, F64, INT),
         "-march=native",
         "-mprefer-vector-width=512",
         "-fno-math-errno",
@@ -47,6 +48,7 @@ def sweep(w, x, idx, high=8.0, limit=2**48):
         np.ascontiguousarray(idx, np.int32),
         int(limit),
         out,
+        int(angular),
     )
     return out
 

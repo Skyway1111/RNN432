@@ -59,6 +59,7 @@ struct Integral {
     const double *x;
     int i, j, k;
     long left;
+    bool angular;
     int dense = 0, roots = 0, pieces = 0, arcs = 0;
     double mass[3]{};
 
@@ -161,11 +162,19 @@ struct Integral {
         return (mask<30>(v, v[q]) & 1023u) | (mask<0>(v, v[q]) & ((1u << q) - 1));
     }
 
+    double tail(double t) const {
+        if (!angular)
+            return .5 * std::erfc(t * .7071067811865475244);
+        // Integrate cos(angle)^8 from atan(t) to pi/2, normalized over the half circle.
+        double c = 1. / (1. + t * t);
+        return (std::atan2(1., t) - t * c * (1. + c * (2. / 3. + c * (8. / 15. + c * 16. / 35.)))) /
+               3.14159265358979323846;
+    }
+
     void finish(double &m, double a, double b) {
-        charge(25);
+        charge(angular ? 45 : 25);
         ++arcs;
-        constexpr double inv = .7071067811865475244;
-        m += .5 * (std::erfc(a * inv) - std::erfc(b * inv));
+        m += tail(a) - tail(b);
     }
 
     void read(Vec &v, Vec &d, const List &ev, double bound) {
@@ -222,8 +231,8 @@ struct Integral {
             if (start < last)
                 finish(mass[a], start, last);
         }
-        charge(26);
-        double prob = .5 * (std::erfc(x[k] * .7071067811865475244) - std::erfc(bound * .7071067811865475244));
+        charge(angular ? 46 : 26);
+        double prob = tail(x[k]) - tail(bound);
         for (auto &m : mass)
             m /= prob;
     }
@@ -258,13 +267,13 @@ struct Integral {
 } // namespace
 
 extern "C" void sweep(int n, double bound, const double *a, const double *r, const double *o, const double *x,
-                      const int32_t *id, long budget, double *out) {
+                      const int32_t *id, long budget, double *out, int angular) {
     const Model w{a, r, o};
     List events, next;
     events.reserve(64);
     next.reserve(64);
     for (int h = 0; h < n; h++) {
-        Integral s{w, x + 10 * h, id[3 * h], id[3 * h + 1], id[3 * h + 2], budget};
+        Integral s{w, x + 10 * h, id[3 * h], id[3 * h + 1], id[3 * h + 2], budget, bool(angular)};
         try {
             s.solve(bound, events, next);
         } catch (int) {

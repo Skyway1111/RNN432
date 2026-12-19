@@ -78,6 +78,10 @@ def audit(data,x):
             analytic = delta[j,0]
             shadow.append(np.max(abs(actual-analytic)))
             alignment.append((actual@analytic)/max(1e-30,np.linalg.norm(actual)*np.linalg.norm(analytic)))
+            if shadow[-1]>1e-4:
+                k = np.argmax(abs(actual-analytic))
+                print('CPU substitution',data['seeds'][i],arm+'C','coordinate',k,
+                      'CPU/CUDA gradient',g[k],recorded[0,k],'predicted/actual step',analytic[k],actual[k])
     print('Input SHA256',digest((x,)),x.shape)
     print('Initial weights and all four forecast horizons regenerated from switch state',len(x))
     print('Direct CPU double vs CUDA FP32 max absolute gradient diff, AC FE IE NC KC',np.max(gradient_gap,0))
@@ -85,6 +89,8 @@ def audit(data,x):
     print('Independent CPU gradients, max absolute weight residual and min cosine 9 C arms',max(shadow),min(alignment))
     assert max(one)<1e-4
     print('CPU gradient substitution residual >1e-4',sum(v>1e-4 for v in shadow),'of',len(shadow))
+    for arm,errors in zip(ARMS,np.reshape(shadow,(len(x),-1)).T,strict=True):
+        print('Max gradient-substitution weight residual',arm+'C',errors.max())
 
 
 if __name__=='__main__':

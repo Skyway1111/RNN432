@@ -60,7 +60,7 @@ late() {
 }
 limits() {
     local script
-    for script in nullspace omitted filter interval; do
+    for script in nullspace omitted filter interval partners; do
         cpu "$script" main
         cpu "$script" repeat
     done
@@ -71,6 +71,7 @@ extras() {
     cpu future_report verify
     cpu window score
     cpu window score repeat
+    cpu figure
 }
 report() {
     cpu verify_file

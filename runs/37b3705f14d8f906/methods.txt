@@ -150,3 +150,37 @@ E[D1·D2] measures squared repeatable mean, including systematic effects
 that vary with the fork. Divide by mean squared response. For an indicator
 vector of ordered changes this is exactly F1 between continuations.
 Alignment, centered logits and ordered flips need not be equally stable.
+
+The last-slot falsifier
+
+In the control at ten steps swap both positions and output identities
+9 and 10 in T. At three steps use the sole triple of the median. Three
+known values give Y. For two quantiles u>v, probabilities are 1-u, v
+and u-v on the unknown position. One known u wins with 2u(1-u).
+The posterior squared norms for zero to three observations are 1/3,
+11/30, 1/2 and 1. Subtracting lower orders gives 4/15. For both lengths
+the last-slot triple integrates to zero when that slot is averaged out.
+The B term ignores it entirely. The linear term also gives zero by
+purity since each addend misses an input of the triple. Consequently
+V−B alone has the entire population teaching gradient at every weight.
+The B gradient need not vanish in the stochastic optimizer. This is
+an exact expectation identity and a finite training test of its limits.
+
+Forward crossings and exact cases
+
+endpoint.txt defines the exploratory split on 4096 examples per start.
+In each pair of networks decompose the hidden-state difference using
+the gate shared by both, carrying an entire branch's difference at its
+last gate change. Sum signed components of the gap between the two actual
+winners, divide by the sum of such gaps. The ratios can be negative or
+larger than one. Stable keeps the true midpoint for reconstruction or
+the ordinary midpoint for comparison against the predicted shift.
+Backward instead changes the learning rule. These are distinct contrasts.
+
+The exact check scales the entire FP64 weight vector to integers with
+a common power of two b and the row to integers with denominator c.
+At step t use integer R times previous h plus integer a times integer
+input times b^(t−1), then clip at zero. Logits have denominator c b^11.
+The minimum exact winning gap is printed as a float after the comparisons.
+Rows, starts and output labels there are zero-based. The first hit and
+first miss are selected for inspection and give no rate estimate.

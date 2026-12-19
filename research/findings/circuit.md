@@ -35,7 +35,7 @@ A probe fits each neuron against candidate quantities and finds roles without kn
 | s2 | 1 (new-record, R² 1.000) | 1.000 | 0.87 | 0.96 |
 | s3 | 4 (comparators, last input; no new-record) | 0.995 | 0.99 | 0.74 |
 
-So legibility at the single-neuron level is a property of this one model, not of the task. s2 relies on a running 2nd max instead of comparators ([training.md](training.md) shows when it switched).
+So legibility at the single-neuron level is a property of this one model, not of the task. In s2 the running 2nd max becomes easier to decode than “max − last”. Its [ability to reverse earlier choices](reversal.md) develops later.
 
 ## The phase wheel
 The top two singular directions of W_oh span a plane in state space; each position's readout row has an angle in it, and so does h_10. Two-impulse inputs are Keane's x_p = 2, x_q = 1, rest 0 ([prior-work.md](../prior-work.md)). Raw output: [readout_wheel](../../results/experiments/readout_wheel.txt).

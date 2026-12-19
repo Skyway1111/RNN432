@@ -1,7 +1,7 @@
 # How the circuit forms during training
 
-> The skeleton is done by 2^24 sequences, at about 75% accuracy; the last 14–22 points come over the remaining 98% of training.
-> All five zoo seeds go through the same three phases. So whatever explains the error set ([errors.md](errors.md)) was learned in phase 3, which is where to look.
+> Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer.
+> The five runs reach 73–77% accuracy at warmup’s end and gain another 14–22 points over the remaining 98% of training.
 
 ## Evidence
 Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 steps; LR warmup ends at 2^24. "Decode" = R² of reading the quantity linearly from all 16 neurons; "single" = best one-neuron fit ([role_probe](../../experiments/role_probe.py) method). Raw output: [core_emergence](../../results/experiments/core_emergence.txt).
@@ -15,7 +15,7 @@ Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 ste
 | 3 | Accuracy at 2^30 | 0.910 | 0.881 | 0.949 | 0.932 | 0.890 |
 | 3 | Largest change in core decode R² from 2^24 to 2^30 | .00 | .02 | .17 (switch) | .01 | .01 |
 
-- **Seed 2 switches strategy at 2^25:** "max − last" decode drops 0.97 → 0.80 while "2nd max" rises 0.68 → 0.91. It finishes as the best seed.
+- **Seed 2 changes what decodes best at 2^25.** "max − last" decode drops 0.97 → 0.80 while "2nd max" rises 0.68 → 0.91. Its accuracy when the last input sets a record only jumps later, from 40% at 2²⁶ to 77% at 2²⁷ ([reversal](reversal.md)).
 - **Single neurons sharpen through phase 3 in s0:** "max − last" 0.73 → 0.91 and "max\x[-2] − last" 0.59 → 0.86.
 
 ## What phase 3 changes

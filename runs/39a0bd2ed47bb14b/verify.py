@@ -104,8 +104,31 @@ def main():
     w,ix = aperture.inputs()
     for i in ids:
         check(saved[i],np.stack([aperture.metrics(t,ix[i]) for t in w[i]]))
+    import reset,signed
+    d = load(HERE/'reset.npz')
+    ii = np.arange(0,len(d['w']),64)
+    endpoint(d,reset.BRANCH,reset.CMP,ii,sites)
+    test(native(d,reset.BRANCH,ii,sites))
+    w,ix = signed.inputs()
+    data = load(HERE/'signed.npz')['data']
+    for i in ids:
+        check(data[i],np.stack([signed.one(t,ix[i],signed.P) for t in w[i]]))
     print('Native verification complete')
 
 
+def streams():
+    a,b = [],[]
+    for i in range(F,F+TOTAL,64):
+        def part(tag):
+            return load(CACHE/f'{tag}_{i}.npz',['x'])['x']
+        a.append(np.concatenate((part('active'),part('release')),1))
+        b.append(part('repeat'))
+    x,y = np.concatenate(a),np.concatenate(b)
+    assert x.shape==y.shape==(TOTAL,14,3,10)
+    assert ((x!=y).any(-1)).all()
+    print('Fresh vs repeated suffix samples, no equal aligned 10-tuples',x.shape,digest(x,y))
+    print('Sample means, sds, correlation',x.mean(),y.mean(),x.std(),y.std(),np.corrcoef(x.ravel(),y.ravel())[0,1])
+
+
 if __name__=='__main__':
-    main()
+    streams() if 'streams' in sys.argv else main()

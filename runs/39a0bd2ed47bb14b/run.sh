@@ -19,6 +19,8 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/formation.py"
     "$SCIENCE" "$d/aperture.py" report
     "$SCIENCE" "$d/cap.py" report
+    "$SCIENCE" "$d/reset.py" report
+    "$SCIENCE" "$d/signed.py" report
     "$SCIENCE" "$d/early.py" report
     "$SCIENCE" "$d/graft.py" report
     for path in "$d"/ie*.npz; do
@@ -55,6 +57,7 @@ gpu repeat acquire repeat,1700000,1280
 for i in 1700000 1700320 1700640 1700960; do
     gpu "release_$i" acquire "release,$i,320"
 done
+cpu streams verify streams
 cpu score_check score check
 cpu scores score 1700000 1280 active release
 cpu pack pack active release
@@ -62,6 +65,8 @@ cpu aperture_check aperture check
 cpu aperture aperture collect
 cpu graft_check graft check
 cpu graft graft collect
+cpu signed_check signed check
+cpu signed signed collect
 n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["sites"]))' "$d/earlycut.npz")
 cpu early_check early check
 gpu early_cut early earlycut "$n"
@@ -72,6 +77,10 @@ n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["w"]))
 cpu cap_check cap check
 gpu cap_train cap train "$n"
 cpu cap_score cap score "$n"
+n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["w"]))' "$d/reset.npz")
+cpu reset_check reset check
+gpu reset_train reset train "$n"
+cpu reset_score reset score "$n"
 gpu ie_check legacy check
 for path in "$d"/ie*.npz; do
     step=${path##*/ie}

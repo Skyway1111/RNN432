@@ -79,11 +79,11 @@ def batch(tr,first,src,sites):
     return pieces(parts)
 
 
-def train(n,replay):
+def train(n,replay,skip=0):
     tr = Capped(setup())
     ids = load(HERE/'pred.npz',['sites'])['sites']
     assert n%BLOCK==0 and 0<n<=640
-    for i in range(0,n,BLOCK):
+    for i in range(skip,n,BLOCK):
         start = time.monotonic()
         first = F+i
         ix = ids[i:i+BLOCK]
@@ -146,7 +146,7 @@ if __name__=='__main__':
     if arg=='check':
         preflight()
     elif arg=='train':
-        train(int(sys.argv[2]),'replay' in sys.argv)
+        train(int(sys.argv[2]),'replay' in sys.argv,BLOCK if 'rest' in sys.argv else 0)
     elif arg=='score':
         score(int(sys.argv[2]))
     else:

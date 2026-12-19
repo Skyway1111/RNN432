@@ -26,11 +26,11 @@ def preflight():
     print('Three coordinates reset in W and both moments for each archive start, no other changes')
 
 
-def train(n,replay):
+def train(n,replay,skip=0):
     assert n%BLOCK==0 and 0<n<=256
     tr = Trainer(setup(),GROUP,BRANCH)
     ids = load(HERE/'pred.npz',['sites'])['sites']
-    for i in range(0,n,BLOCK):
+    for i in range(skip,n,BLOCK):
         t = time.monotonic()
         first = F+i
         ix = ids[i:i+BLOCK]
@@ -88,7 +88,7 @@ if __name__=='__main__':
     if stage=='check':
         preflight()
     elif stage=='train':
-        train(int(sys.argv[2]),'replay' in sys.argv)
+        train(int(sys.argv[2]),'replay' in sys.argv,BLOCK if 'rest' in sys.argv else 0)
     elif stage=='score':
         score(int(sys.argv[2]))
     else:

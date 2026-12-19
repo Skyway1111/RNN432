@@ -109,3 +109,14 @@ The P control in the original 962048 cuDNN fork reconstructs the full gradient
 only on the selected entries. It measures divergence from numerical changes
 without intentional credit deletion. These paired old-case histories are
 illustrative and have no independent seed uncertainty.
+
+  reset.npz          Erase all three selected weights and Adam moments at
+                     t8192, retain the network and clock, train to t16384
+                     with the original paired inputs and nine arms.
+  signed.npz         Within-model acute changes to only the high ninth-token
+                     contribution on negative or positive selected weights
+                     when high activation exceeds low. Compare 10% and 100%
+                     of that shift, and the same standardized displacement
+                     on the next three rows. PCG64 1711060, 1024 prefixes.
+The reset tests regrowth in a previously learned network. It cannot identify
+the original symmetry-breaking event.

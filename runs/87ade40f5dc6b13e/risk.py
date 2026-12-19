@@ -111,8 +111,74 @@ def report():
                             show(name+' '+f,delta[:,k,m,i])
 
 
+def costs(z,y,rank):
+    r = A+.1*(1-A)
+    correct = z[np.arange(len(y)),y]
+    wrong = z[np.arange(10)!=y[:,None]].reshape(len(y),9)
+    group = logsumexp(wrong,axis=1)
+    # Factor the categorical prediction into truth mass and a conditional wrong distribution.
+    binary = (np.logaddexp(correct,group)-r*correct-(1-r)*group
+              +r*np.log(r)+(1-r)*np.log1p(-r))
+    spread = (1-r)*(group-np.log(9)-wrong.mean(1))
+    entropy = -r*np.log(r)-(1-r)*np.log((1-r)/9)
+    excess = logsumexp(centered(z,y,A),axis=1)-entropy
+    np.testing.assert_allclose(excess,binary+spread,atol=1e-12,rtol=0)
+    assert min(binary.min(),spread.min())>-1e-12
+    return np.array([[v.mean(),*(np.bincount(rank,weights=v)/len(y))] for v in (excess,binary,spread)])
+
+
+def partition(pilot):
+    w,_,s = load()
+    fit,truth = samples(TEST+50,16384)
+    x,y = samples(TEST+72+pilot,32768)
+    rank = (x>x[:,-1:]).sum(1).clip(max=2)
+    data = np.load(HERE/'risk.npz')
+    t = TIMES.searchsorted(65536)
+    storage = []
+    start = time.monotonic()
+    for i,seed in enumerate(data['seeds'][:1] if pilot else data['seeds']):
+        assert s['seeds'][i+32]==seed
+        row = []
+        for a in 'NKP':
+            j = STAGES.index((65536,a))
+            model = unpack(w[a][i+32,t].astype(float),16,10)
+            heads,info = fit_decoders(hidden(model,fit),np.eye(10)[truth])
+            np.testing.assert_allclose(info,data['fit'][i,j],atol=1e-10)
+            scale = data['scores'][i,j,1,1,0]
+            h = hidden(model,x)
+            row.append([costs(h@model.Wo.T*scale,y,rank),costs(h@heads[1].T,y,rank)])
+        storage.append(row)
+        if len(storage)%8==0:
+            print('loss decomposition through',seed,time.process_time())
+    if not pilot:
+        np.savez_compressed(HERE/'parts.npz',seeds=data['seeds'],arms=list('NKP'),methods=METHODS[1:],
+                            scores=storage,fields=['KL','binary','spread'],ranks=['all','H','mid','L'])
+    print('Rowwise KL split and original fit reproduction pass',np.shape(storage))
+    print(f'Loss decomposition wall={time.monotonic()-start:.3f}s CPU={time.process_time():.3f}s RSS={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024:.1f}MiB')
+
+
+def costs_report():
+    d = np.load(HERE/'parts.npz')
+    x = d['scores']
+    show = Pairs(len(x)).show
+    print('Exploratory 65536 soft loss in nats on 828172. KL = binary true allocation + conditional wrong spread cost.')
+    print('arm method quantity all H mid L')
+    for m,name in enumerate(d['methods']):
+        for j,f in enumerate(d['fields']):
+            for a,arm in enumerate(d['arms']):
+                print(arm,name,f,*(f'{v:.7f}' for v in x[:,a,m,j].mean(0)))
+            for other in [0,2]:
+                delta = x[:,1,m,j]-x[:,other,m,j]
+                for k,rank in enumerate(d['ranks']):
+                    show(f"K-{d['arms'][other]} {name} {f} {rank}",delta[:,k])
+
+
 if __name__=='__main__':
-    if sys.argv[1]=='report':
+    if sys.argv[1] in ('split-pilot','split'):
+        partition(sys.argv[1]=='split-pilot')
+    elif sys.argv[1]=='parts':
+        costs_report()
+    elif sys.argv[1]=='report':
         report()
     else:
         assert sys.argv[1] in ('pilot','build')

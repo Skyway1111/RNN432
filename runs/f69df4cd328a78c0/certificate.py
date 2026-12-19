@@ -14,7 +14,7 @@ from trial import BOOT, COPIES, HERE, NAMES, SIGMAS, inputs, weights
 
 ROOT = 8624208
 GROUPS = ("eligible", "O", "E", "W", "WE", "one", "oneO", "oneE", "oneW", "oneWE",
-          "oneTurn", "V", "Vpre", "VE")
+          "oneTurn", "V", "Vpre", "VE", "coincident")
 FIELDS = ("n", "O", "E", "single", "pre", "k=h", "W", "V", "bestIsFirst", "right", "fix",
           "break", "qFinal", "sham", "lever")
 
@@ -43,7 +43,9 @@ def certify(w, x, p, q, r):
         jump[at, unit[at]] = abs(v[at, t, unit[at]])
     distance = np.divide(-knot, vel, out=np.full_like(knot, np.inf), where=knot*vel < 0)
     distance[n, layer, unit] = np.inf
-    second = np.minimum(opp, radius+distance.min((1, 2)))
+    # At q=0 all initial Wi*x_q gates share the zero input root, up to roundoff.
+    coincident = (abs(roots) <= (1+32*np.finfo(float).eps)*radius[:, None]).sum(1) > 1
+    second = np.where(coincident, radius, np.minimum(opp, radius+distance.min((1, 2))))
     one = (radius < d) & (d < second)
     pick = lambda a: a[n, layer, unit]
     directional = d*np.einsum("ij,ij->i", slope, contrast)
@@ -55,7 +57,7 @@ def certify(w, x, p, q, r):
     layer_g = g[n, layer].copy()
     layer_g[n, unit] = -np.inf
     lever = (layer_g.argmax(1)-unit) % 16
-    return dict(one=one, first=first, wflag=wflag, exact=exact, d=d, h=h, z=z, state=state,
+    return dict(one=one, coincident=coincident & (radius < d), first=first, wflag=wflag, exact=exact, d=d, h=h, z=z, state=state,
                 dose=pick(u), j=pick(c), turn=turn, same=on & (best == first), lever=lever,
                 boundary=np.minimum(abs(radius-d), abs(second-d)))
 
@@ -107,7 +109,7 @@ def score(w, x, p, q, r, f):
         lever[a] = edited[np.arange(len(a)), f["lever"][a]]
     early = layer < p
     groups = np.stack([np.ones_like(e), old, e, alert, alert & e, one, one & old, one & e,
-                       one & alert, one & alert & e, one & (f["turn"] > 0), exact, exact & early, exact & e])
+                       one & alert, one & alert & e, one & (f["turn"] > 0), exact, exact & early, exact & e, f["coincident"]])
     fields = np.stack([np.ones(len(q)), old, e, one, early & one, k == f["h"], alert, exact,
                        f["same"], correct, after & ~correct, correct & ~after, after, sham, lever])
     return groups.astype(float) @ fields.T, err, e
@@ -201,7 +203,8 @@ def report():
     print("Exploratory exact case on new Gaussian inputs [", ROOT, ",i], unchanged weights. From center "
           "nearest root r=min |z/v|. Along its side the derivative jump at this unit is |v|. Propagate "
           "only that derivative jump through central masks to find the next possible root. Compare to "
-          "the nearest opposite-side root. If r<d<second, exactly one switch. For it the post-ReLU "
+          "the nearest opposite-side root. Count coincident roots (relative tolerance 32 times machine epsilon) as multiple. "
+          "If r<d<second, exactly one switch. For it the post-ReLU "
           "injection U at center produces the mean of both endpoint states, and by induction the mean "
           "logits. Thus always recovers E. Verified in float64 on all eligible rows. V requires one "
           "switch and the two single-site q-h lifts above folded q-h. No central winner or observed "
@@ -249,6 +252,15 @@ if __name__ == "__main__":
         w = noisy(load("example"), .002, 1, 8177948)[0]
         x = inputs(0, 318221)
         assert rational(w, x[3104])
+        case = inputs(48, ROOT)[[1697]]
+        s0 = load("s0")
+        g = certify(s0, case, *ranks(case))
+        assert g["coincident"][0] and not g["one"][0]
+        assert ranks(case)[1][0] == 0 and abs(case[0, 0]) < g["d"][0] and np.all(s0.Wi != 0)
+        score(s0, case, *ranks(case), g)
+        print("FAILED before correction: 09a6415 s0 clean [8624208,48] row 1697 eligible index 843. "
+              "Predicted single but 17 masks changed, including all 16 first gates at x0=0. "
+              "Now PASS retaining simultaneous roots as multiple, restarted all certificate blocks.")
         a = panel(w, x)
         assert a["maxerr"] < 1e-9
         print("PASS development witness, route count and mean logit checks. CPU_s peak_KiB",

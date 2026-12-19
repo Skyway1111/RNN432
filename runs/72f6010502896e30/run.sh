@@ -52,12 +52,14 @@ run direct_check summary "$mode"
 if [[ $mode != dev ]]; then
     run influence
     run gauge summary
+    make -s -C "$d" .cache/trace.so
+    run extreme
 fi
 run verify "$mode"
 run decision | tee "$RUN_OUT/decision.txt"
 if [[ $mode == quick ]]; then
     cmp "$d/decision.txt" "$RUN_OUT/decision.txt"
-    for f in risk joint broader clock challenge direct influence gauge; do
+    for f in risk joint broader clock challenge direct influence gauge extreme trace; do
         cmp "$d/$f.tsv" "$RUN_OUT/$f.tsv"
     done
 fi

@@ -246,3 +246,13 @@ the real-valued network function is invariant. No seeds reselected.
 
 checkpoint.py optionally memoizes observe.truth by W hash, N, seed and
 rerating flag. The direct full replay does not need this recovery wrapper.
+
+Numerical tail audit (post-selected)
+extreme.tsv checks the maximum k=8 line error per group against explicit
+ten-step FP64 evaluations and the direct FP32 bank kernel, 65536 new
+strata per label [2418500,g]. Also replay with rounded weights passed
+to FP64 and 32 equivalent representations [2418600+g,j]. trace.cc
+uses the locked solver to reconstruct each layer on the overall worst
+row and compares it to the same SIMD arithmetic run forward directly
+on the queried inputs. Layers and slots use zero-based indexing,
+layer 10 denotes logits. This describes a failure, not its frequency.

@@ -10,8 +10,8 @@ T_COUNT=128
 
 
 def cohort(label,root):
-    if label.startswith('ordinary'):
-        x=load(root/'ordinary_prefix.npz')
+    if label.startswith('ordinary') or label=='moreN':
+        x=load(root/('moreN_prefix.npz' if label=='moreN' else 'ordinary_prefix.npz'))
         idx=np.flatnonzero(role(x['state'][:,0],x)[0]>0)
     else:
         x=take(load(root/'screen.npz'),N)
@@ -95,20 +95,20 @@ def evaluate(label):
     x,idx=cohort(label,HERE)
     e=load(HERE/f'{label}_stop.npz')
     original=label.startswith('ordinary')
-    z=load(HERE/('ordinary.npz' if original else 'base.npz'))
+    z=load(HERE/('ordinary.npz' if original else 'base.npz')) if label!='moreN' else None
     names=ORD if original else list(BASE)
     name='NZ' if label.endswith('NZ') else 'N'
     role_id=names.index(name)
-    real=z['w'][idx,:,role_id]
-    np.testing.assert_array_equal(np.minimum(z['first'][idx,0,role_id],WARM+1),e['t'])
+    if z is not None:
+        real=z['w'][idx,:,role_id]
+        np.testing.assert_array_equal(np.minimum(z['first'][idx,0,role_id],WARM+1),e['t'])
     valid=e['t']<=WARM-512
     print('Transfer',label,'cut aligned',len(idx),'no event through warm',np.sum(e['t']>WARM),
           'late',np.sum((e['t']>WARM-512)&(e['t']<=WARM)),'complete',np.sum(valid))
     print('Digest',digest(*e.values()))
     ids=np.flatnonzero(valid)
     if not len(ids):return
-    print('All cut-aligned original trajectories: warm and late by availability')
-    for t in [13,-1]:
+    for t in ([13,-1] if z is not None else []):
         y=point(real[:,t])
         for flag in (True,False):
             if np.any(valid==flag):print(label,flag,GRID[t],np.sum(y[valid==flag,0]==0),np.sum(valid==flag),y[valid==flag,2].mean())
@@ -117,7 +117,7 @@ def evaluate(label):
     f=load(HERE/f'{label}_forecast.npz')
     print('Digest forecast and raw',digest(*f.values()),digest(*y.values()))
     np.testing.assert_array_equal(y['seed'],x['seed'])
-    if name=='N':
+    if name=='N' and z is not None:
         np.testing.assert_array_equal(y['warm'][:,0],real[ids,13])
         print('all immediate restores match native through 16384')
     origin=e['state'][ids,0]
@@ -156,6 +156,14 @@ def evaluate(label):
 if __name__=='__main__':
     mode=sys.argv[1]
     if mode!='evaluate':build();kernel_polar()
+    if mode=='more':
+        n=int(sys.argv[2])
+        assert 0<n<=512 and n%128==0
+        # Independent unselected starts, no horizon or response filtering before the A>0 screen.
+        jobs=[(s,tiny.initial(s),0,0) for s in range(1828256,1828256+n)]
+        store(TMP/'moreN_prefix.npz',stack(list(paired(prefix,jobs))))
+        prepare('moreN')
+        sys.exit()
     for label in sys.argv[2:] or LABELS:
         start=time.process_time()
         if mode=='prepare': prepare(label)
@@ -165,3 +173,11 @@ if __name__=='__main__':
         elif mode=='evaluate': evaluate(label)
         else:raise ValueError(mode)
         if mode!='evaluate':print(label,'CPU',time.process_time()-start,flush=True)
+    if mode=='evaluate' and (HERE/'moreN_out.npz').exists() and len(sys.argv)==2:
+        evaluate('moreN')
+        reports=[load(HERE/f'{lab}_out.npz') for lab in ['ordinaryN','moreN']]
+        paths=np.concatenate([q['warm'] for q in reports])
+        m=point(paths)
+        gap=(m[:,KEYS.index('d12'),0]==0)*1.-(m[:,0,0]==0)
+        stat('Pooled ordinaryN Y d12−f0',gap,.20)
+        stat('Pooled ordinaryN accuracy d12−f0',m[:,KEYS.index('d12'),2]-m[:,0,2])

@@ -15,6 +15,7 @@ show_report() {
     run_study report
     run_study pressure report
     run_study window report
+    run_study speed report
     run_study independent report
     cat "$dir/checks.txt"
 }
@@ -37,6 +38,7 @@ case "${1:-report}" in
         run_study panel check
         run_study stock "$(cat "$dir/stock-count.txt")" check
         run_study window "$(cat "$dir/window-count.txt")" check
+        run_study speed check
         run_study independent check
         show_report ;;
     *) echo 'Use report, audit or reproduce' >&2; exit 2 ;;

@@ -1,0 +1,57 @@
+16384 signed preference, then number changing detector across opposite treatments
+P 0.62500 [0.53906, 0.70703] 115
+S 0.05078 [-0.04297, 0.14062] 84
+A 0.51172 [0.42188, 0.59766] 98
+R -0.46094 [-0.53906, -0.37891] 99
+G 0.06641 [-0.02344, 0.15234] 89
+P minus S 0.57422 [0.44531, 0.70312]
+65536 signed preference, then number changing detector across opposite treatments
+P 0.62109 [0.53906, 0.69922] 111
+S 0.07422 [-0.01953, 0.16797] 86
+P minus S 0.54688 [0.42188, 0.67197]
+2048 leverage agrees, threshold error below .1 on eventual detector 93 16
+from initialization at 4096, balanced, iid and initial largest input vs detector at 65536 [77 70 31]
+age, hit counts for receiver, largest input, sender given receiver
+4096 [106 100  15]
+32768 [126 121  77]
+65536 [126 122 118]
+largest ninth ordinary hit, cut, sham [0.88551 0.38109 0.79321]
+ordinary and P, drop 0.56633 [0.52664, 0.60628] excess over sham 0.47515 [0.43689, 0.51348]
+largest last ordinary hit, cut, sham [0.7152  0.66344 0.63929]
+ordinary and P, drop 0.05819 [0.03944, 0.07794] excess over sham -0.01851 [-0.03689, 0.00059]
+iid ordinary hit, cut, sham [0.85655 0.82843 0.59713]
+ordinary and P, drop 0.02119 [0.01398, 0.02941] excess over sham -0.25019 [-0.26586, -0.23432]
+winner normalized assignments by swap, vs native at +1024
+output 0.26042 [0.20833, 0.31250]
+gain 0.01736 [0.00347, 0.03472]
+gain alone 0.01389 [0.00347, 0.02778]
+moments alone 0.02083 [0.00694, 0.03819]
+output accuracy change from complement -0.02248 [-0.02941, -0.01621]
+output accuracy change explicit -0.02254 [-0.02949, -0.01627]
+mean and maximum absolute FP32 accuracy discrepancy [0.000818 0.007324]
+0 gain, incoming, outgoing, pair, output power [0.      0.65365 0.01476 0.29253 0.     ]
+64 gain, incoming, outgoing, pair, output power [0.0253  0.32987 0.13955 0.23048 0.08644]
+256 gain, incoming, outgoing, pair, output power [0.02688 0.27558 0.2025  0.15959 0.11559]
+1024 gain, incoming, outgoing, pair, output power [0.02528 0.22336 0.25331 0.10004 0.13249]
+forecast pooled across raw and normalized treatments
+1024 forecast 0.82129 [0.78190, 0.85775] persistence 0.60156 [0.54460, 0.65723] gain 0.21973 [0.17220, 0.26986]
+4096 forecast 0.73242 [0.69661, 0.76758] persistence 0.64258 [0.61361, 0.67155] gain 0.08984 [0.04492, 0.13574]
+8192 forecast 0.60645 [0.56445, 0.64779] persistence 0.60645 [0.58398, 0.62956] gain 0.00000 [-0.05111, 0.05111]
+all forecast 0.72005 [0.69086, 0.74826] persistence 0.61686 [0.59635, 0.63748] gain 0.10319 [0.07682, 0.12977]
+alt normalized assignments by swap, vs native at +1024
+output 0.26736 [0.21528, 0.31944]
+gain 0.01736 [0.00347, 0.03472]
+gain alone 0.01389 [0.00347, 0.02778]
+moments alone 0.02083 [0.00694, 0.03819]
+output accuracy change from complement -0.02248 [-0.02941, -0.01621]
+output accuracy change explicit -0.02254 [-0.02949, -0.01627]
+mean and maximum absolute FP32 accuracy discrepancy [0.000818 0.007324]
+0 gain, incoming, outgoing, pair, output power [0.      0.65451 0.01562 0.28993 0.     ]
+64 gain, incoming, outgoing, pair, output power [0.02437 0.33427 0.13717 0.23173 0.08617]
+256 gain, incoming, outgoing, pair, output power [0.02606 0.27741 0.19722 0.16299 0.11666]
+1024 gain, incoming, outgoing, pair, output power [0.0257  0.22329 0.24972 0.09998 0.1354 ]
+forecast pooled across raw and normalized treatments
+1024 forecast 0.82227 [0.78320, 0.85840] persistence 0.60189 [0.54460, 0.65788] gain 0.22038 [0.17285, 0.27051]
+4096 forecast 0.73112 [0.69531, 0.76628] persistence 0.64062 [0.61165, 0.66960] gain 0.09049 [0.04557, 0.13639]
+8192 forecast 0.60807 [0.56608, 0.64941] persistence 0.60547 [0.58268, 0.62858] gain 0.00260 [-0.04851, 0.05372]
+all forecast 0.72049 [0.69140, 0.74859] persistence 0.61599 [0.59538, 0.63683] gain 0.10449 [0.07812, 0.13097]

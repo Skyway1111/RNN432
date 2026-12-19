@@ -22,9 +22,13 @@ def estimate(x,den=None):
         return np.full(3,np.nan)
     wt=weights(len(a))
     norm=len(a) if den is None else wt@b
-    with np.errstate(invalid='ignore',divide='ignore'):
-        boot=(wt@a)/norm
-    return np.r_[a.sum()/b.sum(),np.nanpercentile(boot,[2.5,97.5])]
+    num=wt@a
+    if den is not None:
+        valid=norm!=0
+        if not valid.all():
+            print('Undefined zero-denominator bootstrap draws',len(num)-valid.sum())
+            num,norm=num[valid],norm[valid]
+    return np.r_[a.sum()/b.sum(),np.percentile(num/norm,[2.5,97.5])]
 
 
 def row(name,x,criterion='',den=None):

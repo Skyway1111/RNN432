@@ -32,6 +32,9 @@ def stat(label, data, denom=None, unit=1., precision=6):
         sample = bootstrap(len(x))@x
     else:
         y = np.asarray(denom,float)
+        if y.sum()==0:
+            print(label,"undefined, zero total denominator",len(y))
+            return np.full(3,np.nan)
         point = x.sum()/y.sum()
         a,b = (bootstrap(len(x))@np.column_stack([x,y])).T
         sample = a[b!=0]/b[b!=0]

@@ -69,12 +69,15 @@ def trials(x, idx, size, gen, counts=8, curve=0., latin=False, top=ci.TOP):
     start = np.c_[np.zeros(nr), size[:, 0], 1-size[:, 2]]
     mass = (b-a)*size[row, band]
     jitter = gen.random(len(row))
-    if latin == "edge":
+    if latin in ("edge", "cell"):
         # Jitter away from the nearest label boundary. Separate cells that touch
         # the same edge from cells in the interior, then balance offsets per class.
         left = (serial == 0) & (band != 0)
         right = (serial+1 == c[row, band]) & (band != 2)
         group = 4*band + 2*left + right
+        if latin == "cell":
+            # No two points in one history enter the same permutation.
+            group = 16*group + serial
         perm = gen.permutation(len(group))
         order = perm[np.argsort(group[perm], kind="stable")]
         group_n = np.bincount(group)

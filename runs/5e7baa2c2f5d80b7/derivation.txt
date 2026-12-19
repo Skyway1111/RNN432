@@ -1,0 +1,102 @@
+Which gradient vanishes at 1?
+
+Take two iid standard normals x,y. At a pre-update state let p be the common sign
+of the two input weights. Relabel the smaller input weight in magnitude j, the other k.
+Put X=px, Y=py, A=p a_j, B=p a_k, D=p(O1j-O0j), E=p(O1k-O0k) and write
+R in order j,k as [[r,u],[v,w]]. The signed logit contrast is
+
+    Z = D [r [AX]+ + u [BX]+ + AY]+ + E [v [AX]+ + w [BX]+ + BY]+.
+
+The CE derivative with respect to Z is δ = sigmoid(Z) − 1[Y<X] almost surely.
+Input gradients below mean dL/dA = p dL/da_j. Positive gradient favors A decreasing.
+The prospective screen requires 0<A<=B and Z<=0 for all X,Y with Z<0 somewhere.
+The latter is checked on both half-planes by evaluating the homogeneous contrast
+at every gate root, at zero and in both axial directions, clearing denominators.
+On each linear piece the boundary values and tail slopes suffice. An independent
+rational sector split also gives the Gaussian tie and accuracy masses at warmup.
+
+Edit before the crossing
+
+For A,B>0 the first state is (A,B)[X]+. Adding (h,−hA/B) to either row of R
+preserves all second gates and logits on every input. In the other row use h to
+move v. A shift of magnitude .75 in either row has norm .75 hypot(1,A/B).
+At fixed weights gate-boundary derivatives use zero. For the row j edit only the
+input gradients change, by h(1,−A/B) D E_batch[δ [X]+ 1[j active]], as seen by
+differentiating both first-state coordinates. Exchange D,j for E,k for row k.
+The gradient difference is tangent to the circle in (A,B). There is no analogous
+nontrivial row edit that leaves preactivations unchanged for both signs of X when
+A<0<B. Reflecting A in the probes changes the function and is never used to train.
+
+Negative-side derivative at the crossing
+
+Hold B,D,E,u,v,w fixed and let A tend to zero from below. Gaussian domination
+permits the limit since the loss slope is bounded and gate derivatives grow at
+most linearly in |X|+|Y|. For r>=0 there are three regions.
+
+1. On Q={X<0,Y<0}, k is off in the limit, j is on, Z tends to zero, and
+   dZ/dA = D(Y+rX). With (-X,-Y)=ρ(cos θ,sin θ) split at θ=π/4. Integrating
+   ρ gives the Q contribution D κ (1−r), κ=(sqrt(2)−1)/(4 sqrt(2π)).
+2. On X<0,Y>0, Z tends to EBY and δ to sigmoid(EBY). The derivative is
+   −D(r|X|−Y)+ + EvX. Integrating the Gaussian X first gives
+       −D J(r) − Ev φ(0) I,
+       I = ∫₀∞ φ(y) sigmoid(EBy) dy,
+       J(r) = ∫₀∞ φ(y) sigmoid(EBy) [r φ(y/r)−y Φ(−y/r)] dy, J(0)=0.
+3. On X>0, j's first gate is off. Its direct route contributes
+       C = D E[δ₀ Y 1[X>0] 1[u>0 or (u=0 and Y<0)]],
+       Z₀ = DB[uX]+ + EB[Y+wX]+, δ₀ = sigmoid(Z₀) − 1[Y<X].
+
+Thus G(r) = D[κ(1−r)−J(r)] − Ev φ(0) I + C. For D≠0,
+
+    (G/D)' = −κ − ∫₀∞ φ(y) sigmoid(EBy) φ(y/r) dy < 0.
+
+There is one nonnegative root iff G(0)/D>=0. The sign change at 1 follows for Q
+alone. The total needs C−Evφ(0)I = D J(1) there. The normalized difference between
+two self-edge doses depends only on EB at fixed other edges. This is a limiting
+statement. At the finite cut, changing r also changes u by −Δr A/B. Probe forecasts
+use center neighbors and are challenged on the finite signed reflection in each arm.
+This approximation need not be uniform near u=0 or for small B.
+
+For u<0, C=0. Moving v by h with compensation in w moves G by −hEφ(0)I.
+If E≠0 this puts a root at any requested r by choosing h=G(r)/(Eφ(0)I). The
+negative-side formula is exact in the limit while the edit preserves the function
+on the positive side. At v=E=0, J=(hypot(1,r)−1)/(4 sqrt(2π)). The root is
+(sqrt(4+2sqrt(2))−sqrt(2))/2 ≈ .59945618369. At v=0,E<0 it lies strictly between
+that value and 1 because sigmoid(EBy) lies in (0,.5) on y>0. For the weak gradient
+at general E use sigmoid=1/2, I=1/4 and C=D/(4 sqrt(2π)) times sqrt(2), 1 or 0
+according as u is positive, zero or negative.
+
+For u<0 the positive-side limit instead is
+
+    G₊ = (D/2) ∫₀∞ φ(y)y sigmoid(EBy) dy + Ev E[X δ₀ 1[X>0,Y+wX>0]].
+
+Only the direct Y term survives at X<0 and only the k route at X>0. There is no
+r in G₊. When G₊>0>G, small gradient steps on either side push toward zero.
+The two-sided cusp permits repeated sign changes as other parameters evolve.
+
+Training is a further test
+
+With signed first moment m and batch gradient g, the next Adam numerator is
+.9m+.1g. Ignoring weight decay, the update points toward negative A iff g>−9m.
+A gradient sign, an adaptive step sign, a crossing, and a change of strict winner
+set are different events. Moments can preserve motion across several reversals.
+
+The blocked forecast keeps the actual clock and moments, then estimates the
+gradient via az.tiny.teacher plus az.tiny.confidence. Throughout a block it
+freezes this gradient, updates both moments by the block powers of beta, and
+takes one step with the summed rates. The blocks have size 1,4,16,32 ending
+at +16,+128,+512,+1536. The supplementary resolved forecast re-evaluates the
+field every step, splitting at both gate roots and the label in each half-plane.
+For signed angular contrast b=sign(Y−X)Z/ρ, tabulate the Rayleigh expectations
+of ρ sigmoid(ρb) and its square on a uniform grid in b/(1+|b|). Contracting with
+the signed logit slopes gives μ and ν, the first and raw second moments of a
+single example's gradient. For iid batches E[g²]=μ²+(ν−μ²)/1024 coordinatewise.
+This deterministic approximation omits correlations of future weights and moments.
+
+For persistent gradient transfer let Δ be the L or H minus center parameter edit.
+At each step evaluate a second gradient at the current weights plus Δ, advancing
+Δ by the common decoupled decay factor. Replace all or part of the center gradient
+for 1536 updates. Replacing all is identical in real arithmetic to training at L
+or H, then subtracting the decayed Δ while retaining the moments. The subtraction
+can change the function at restoration. Other transfers evaluate both gradients
+on their own paths. The ± shams move the local j gradient difference onto k with
+the same Euclidean length. Q and complement retain the batch denominator 1024.

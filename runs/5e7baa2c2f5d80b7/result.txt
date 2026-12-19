@@ -1,0 +1,715 @@
+tiny-threshold    5e7baa2c2f5d80b7    mixed
+Base 4f7122b4f3309b4e8e36c04fd3edb87776164c55. One prospective test and explicitly labeled diagnostics.
+Prior work c54e6bc (tiny-gauge), fbf31e6 (tiny-feedback), scaling.md and all archive outcomes are development only.
+
+Self-edge 1 is a zero of the newly active quadrant's limiting gradient. Even at a common,
+one-sided classifier it need not be a zero of the total gradient. See derivation.txt for
+the full formula, the .599456 special case and an edit to place the zero at any r>=0.
+
+Registered results
+H1 passed. On 794 eligible starts the Q signs both hold in 793 finite reflected pairs.
+The total gradient reverses on 430 (54.16%). Its full limit predicts 1581/1588 signs,
+the quadrant 1224. The gap is .2248 [.2072,.2424]. On the actual first update 777 pairs
+both crossed. Across all 794, the next population gradient differs in sign for 429 pairs,
+the next Adam movement for 43. The full formula plus the updated moments predicts that
+movement on 98.61% of arms, vs 93.89% for momentum alone. This uses the observed first batch.
+
+H2 passed. At warmup, r=.75 to 1.25 changes support for 5/794 [.00126,.01259], versus
+16 and 10 changes on the neighboring same-size intervals. The .25 to 1.75 comparison
+L,H moves the input at +256 by +.11357 [.10390,.12349] in the predicted orientation.
+It changes the final strict set for 27/794. Equal-distance V edits at fixed r=1 change
+it for 272/794, all in the direction of opening both winners at higher v.
+First-step gradient transfer alone gives 0 switches. Replacing that gradient by the
+same one on L,H retains 789/794 ordered results. Scalar step length alone gives 3 changes.
+Resetting moments but retaining the bias clock gives 216 switches, vs 28 with ordinary
+moments and the same first 256 adaptive step lengths as reset. Paired difference .2368
+[.2065,.2683]. The norm control leaves per-coordinate rates and later steps free.
+
+H3 failed all four point cutoffs. The blocked radial forecast gets 4172/6352 grid signs
+(.6568 vs .9310 always both). Its 268 prospective switches include 18 exact and 250 false
+alarms, vs 9/526 switches elsewhere. Lift .0501 [.0193,.0832]. Adjacent targets change
+22/514 vs 5 controls. Lift .0331 [.0175,.0506]. No retrospective removal of non-crossers.
+On H the input can change sign hundreds of times. Its last sign change occurs after
++4096 in 442 cases vs 23 on L. A good local gradient calculation does not ensure a good
+prediction of the winner set after a long adaptive trajectory.
+
+Additional tests
+Refining the time resolution and inserting gradient variance in the Adam second moment
+did not recover ordinary support. At full warmup L,H signed hit .6908 vs .9440 always
+both. Improvement over +4096 .0384 misses .15. The same deterministic integration on
+the reset arms gets .9805 vs .7028 always both, 199 exact among 213 predicted changes
+(216 observed). It also predicts H's excess of late input sign changes. These were added
+before scoring fresh warmup endpoints. No training claims beyond this 2x2 setting.
+
+The transfer experiment includes the first 128 predicted L,H changes, of which 9 were
+observed. Training for 1536 updates on translated gradients then removing the translation
+gives 127 joint matches, vs 124 changing j input gradients alone, 120 Q alone, 117 each
+equal-size other-input sham. Restricting to the 9 actual switches after the fact, the
+respective numbers are 8, 5, 1, 0 and 0. Local matching cannot equate subsequent paths.
+
+All L,H labels held to 65536 for the first 64 starts and first 64 forecast switches
+thereafter. The first 8 from each group held through 2^20, including one observed
+switch. These small prefixes cannot exclude late changes. Subsequent selection of all
+observed warmup switches, low-quality bilateral outcomes and numerical diagnoses is post hoc.
+
+Post hoc diagnostics
+22 of the 27 warm differences retain the ordered pair of labels at 65536. In all five
+exceptions H subsequently opened to both strict winners. Three H
+bilateral outcomes at warmup have about .25 tie mass and .87 accuracy. All three
+have zero ties at 32768. At T+16 and +256, predicted whole-gradient reversal raises
+opposite sign frequency by .3555 and .3303. The warm support-change lift is −.0074.
+
+At high contrast the fixed four-node angular rule can miss narrow bands. On the
+original H forecast endpoints the split-grid diagnostic reduces mean absolute CE
+gradient error .04419 to .000047. Recomputing every step this way still gives only
+359 correct strict sets instead of 335. Direct 128 and 320 node references differed
+by up to .00947, so a further angular split with 24/72 and 40/112 angular/radial
+nodes audited this estimate. The two split references agree in sign on all 794 and
+to .00000025 in absolute value. This concern is specific to high-contrast forecasts.
+The original first negative-side probe quadrature changes by less than 2e−13 at
+higher resolution.
+
+In H, adding independent synthetic gradient noise to the *other* self-edge Rkk in
+the refined forecast raises signed hits from 48 to 117 on the first 128 and 55 to
+121 on the next 128. All noise gives 119 and 120. Always both gives 121 and 119.
+The post hoc noise experiment has one trajectory per condition. It retains opposing
+readout-row signs but omits other covariances and non-Gaussianity. This motivates
+testing actual Rkk noise against matched stochastic controls on fresh starts.
+It establishes neither an advantage over the majority rule nor necessity in training.
+
+Protocol and replay
+Use the science interpreter, PYTHONPATH=. and the CPU variables below. From the
+repository root run python runs/5e7baa2c2f5d80b7/run.py for both support checks and
+the archived analyses. The --pilot flag rebuilds a four-start development test.
+The --full flag rebuilds the experiment and compares arrays on the same toolchain.
+For the fastest independent recount run python runs/5e7baa2c2f5d80b7/recount.py.
+
+Model ARC M(2,2), bias-free two ReLU steps, target index of min(x,y). Torch CPU
+initialization converted to float64, AdamW beta=.9,.999 eps 1e−8 decay .001.
+Schedule at zero-indexed t is .04/sqrt(2) min(t/16384,1) max(.01^(2t/1048576),.01).
+Fresh initializations 886000..902383 in order, independent PCG64(seed+3100000)
+Gaussian double batches (steps,2,1024), paired after the trigger, alternate suffix
+seed+4100000 after skipping the same prefix draws. Synthetic noise PCG64(seed+5100000).
+C++ -O3 -march=native -ffast-math -fopenmp-simd -fPIC -shared. Numerical sensitivity
+near the crossing is real. Even algebraically identical mean updates in two kernels
+can differ by 1.78 in final weights. The 128 no-noise support labels all agree.
+Both replay and stochastic conclusions apply only to this task, dtype and recipe.
+
+First t=1..2048 with common input sign p and only strict support p (+1 only class 0,
+−1 only class 1, 0 both, 2 all tied). Choose j of minimum |a|, ties first, require
+A=p a_j <= lr(t) p mhat_j/(sqrt(vhat_j)+eps), with the moments at t. The next
+batch is unseen. Count unsuccessful triggers and include failures to cross. Of 16384
+starts, 794 eligible, 15590 ineligible. All eligible starts entered main training.
+The results condition on eligibility. Minibatch 1 is the first update after this cut.
+Predicted strict support is the mean sign of the two input weights in the forecast.
+The registered blocked model predicts T+1536 signs from the cut. For adjacent edits
+choose the predicted change nearest center 1, then its nearest flat control, ties
+to smaller r. Neither interval depends on actual outcomes.
+
+Arms in archive order
+.25 .75 1.25 1.75 2.25 2.75 3.25 3.75 C U V- V+ IL IH GL GH ZL ZH JL JH SL SH
+C centers r at 1, U stays natural. L=.25 H=1.75. Each edit offsets its neighbor.
+V- and V+ change v by ±.75 from C at fixed r=1. I uses the common C gradient on
+the first step only at L,H. G starts at C using the L,H gradient for one step only.
+Z clears all first and second moments at L,H, keeping the bias clock. J uses ordinary
+L,H adaptive directions with lengths from the respective Z arms. S uses C directions
+with lengths from L,H. These length edits apply for 256 updates, with common decay.
+They match total adaptive step norms on the actual reference trajectories, leaving
+individual coordinate rates and steps after +256 free to differ.
+First-index ties. Rational sectors compute Gaussian tie mass and accuracy. Intervals
+use 10000 PCG64(902400) paired resamples by independent start, percentile 95%, no
+multiplicity adjustment. Point thresholds define pass/fail. The screening fraction
+uses a Wald interval. All-equal bootstrap intervals are degenerate. With zero events
+in 64 independent pairs the one-sided 95% binomial upper bound is 4.57%.
+
+Archive map
+evidence.npz log and meta rows (seed,t,j,p,flags), state (weight,m,v) at cut, pre
+batch gradients for first 12 arms, probe for L,H (Q,full,weak,Q finite,whole finite),
+vprobe for V (full,Q finite,whole finite), constants (B,D,E,u,v,w,intercept,root,G1),
+root=−1 if none, vshift for placing roots at .25,1,1.75. batch_probe at reflected
+weights, grad1 and after give population and batch slopes at the actual +1 weights.
+pred uses variants radial/weak/fixed/detached/zero/sector. guess stores radial inputs
+at +1,+16,+256,+1536. early stores actual +1,+16,+256 weights. final is warmup,
+post its L,H moments. events stores first exit, first return, last sign change as
+offsets (0 absent) and total transitions of A. sectors and alt_sectors have side,
+tie mass, accuracy. Weights are flat Wi, R row major, Wo row major throughout.
+supplement.npz has resolved and full-horizon forecasts, gradient-transfer experiments
+and preselected continuations. Diagnostics in diagnostics.npz select the union of
+the 27 L,H warm differences and three low-accuracy H bilateral cases for follow-up.
+followup.npz adds the split high-resolution audit and Rkk noise check.
+
+Checks and limitations
+Archive s0..4 and development 260000..260255 excluded. First 16 pilot starts had
+no triggers. Empty training smoke raised IndexError and received an explicit guard
+before the full pilot. No lost observations. The pilot, eight-start full repeat,
+alternate data, longer continuations, both exact sector checks and the archived
+report were run here. The complete --full rebuild is a reproduction command.
+
+Cost by GNU time including scientific checks, compiler subprocesses and the failed pilot,
+excluding coordination, editing and Git. 3282.89 CPU s of 3300, 1751.32 summed command
+wall s (some concurrent), peak single process 848896 KiB, at most two science commands
+concurrent. No GPU. All archives are raw NumPy arrays. Replaying every floating point
+trajectory exactly is toolchain dependent.
+
+Raw run output
+Python 3.12.16 NumPy 2.5.5 SciPy 1.18.1 Torch 2.11.0+cu128
+CPU x86_64 OMP 2 OpenBLAS 1 CUDA hidden ''
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+archive 5/5 initializations exact, max error over 128 stock steps 4.44e-16
+21 screen decisions vs every-step stock and exact rational sectors pass
+4 x 22 arms x 272 updates incl restoration. 12 ordinary arms bitwise vs stock.
+max abs error logits, affine gradient, matched edit norms, step length, torch gradient, weights [4.44089210e-16 1.38777878e-17 0.00000000e+00 5.90152927e-15
+ 1.38777878e-17 2.38786740e-10]
+isolated full root analytic/numeric, G(1) 0.599456183689829 0.5994561836898342 0.04131182578658007
+max absolute errors: Q limit, total limit vs A=-1e-11, weak vs teacher, Q and total finite quadrature
+rows 26 [2.84196972e-12 5.83860842e-11 5.87914786e-11 2.18575158e-16
+ 9.15933995e-16]
+Screen 4096 through 890095 eligible 211 digest 95f74f994a39be3a974f7508fd15ac564bca2e431c81cb3f119bf6db2b3c4706
+compute CPU 182.246 s
+Screen 4096 through 894191 eligible 200 digest 17d01eca4e9c14ef160e09b41881c0387bd3cf7bd6a27302a4a8b404837f8f7b
+compute CPU 170.733 s
+Screen 4096 through 898287 eligible 204 digest cc203ee7aed38e6d9895f03c34e7e19fc8c88a5ae293d815fda22549bdc3cb44
+compute CPU 173.512 s
+Screen 4096 through 902383 eligible 179 digest 43dac633a57a2f2fc4c820ef0376ded2c2fe43a7458c6f5b8d1b7ec5399dd13b
+compute CPU 173.017 s
+cuts N 794 sha256 log,state db861ddee868e1591ca97922eaef722f32ccb61c1b6f62c8ff836d91e933b012
+frozen forecast variants radial weak fixed detached zero sector clock + [1, 16, 256, 1536] blocks 100
+sha256 pred,guess,probe,constants 07caf820e7c11e01e1c16554e07a74bf1b4598e9db1abf2a34b201bba9653ecf
+radial predicted L,H differences 268 adjacent with both target and sham 514
+compute CPU 14.560 s
+max errors mean, raw second moment vs uncached 4/32-node reference [[6.92317315e-09 5.56207091e-08]
+ [6.60400820e-07 8.70265055e-06]]
+N 794 resolved weights sha256 f7d9294571f950d82ce96842606a6d037a20f733896f28f0e065e2b344dfedc0
+L,H predicted changes, rows deterministic / +variance; +1 +16 +256 +1536 +4096
+[[  5 394 307 359 422]
+ [  5 394 292 359 423]]
+resolve compute CPU 44.851 s
+warm forecast N 794 L,H match frozen variance +4096 bitwise. Forecast final, events digest d64c65dd7ab8126b04a7481a489a443842ca4986cdbe5f992640fba6c3547c3b CPU 54.874 s
+Predicted bilateral counts by signs L H ZL ZH V- V+ [715 297 662 453 206 794]
+train 0 64 N 64 max norm error 1.0030171138097899e-14 digest 3627fe0100bcfc18f10b74aacfe4582c4102322bcbb00713f18d4b3451ef4bad
+compute CPU 104.338 s
+train 64 128 N 64 max norm error 4.0609876572617054e-15 digest d71b5454c1f449f53e24ae5d10354fb13bfbdf2b563607e93b1ba64f828e213e
+compute CPU 108.847 s
+train 128 192 N 64 max norm error 4.021089017314239e-15 digest d24ac863b5828a982560c2f186318c01003028c781040208edca5d01686fd337
+compute CPU 107.846 s
+train 192 256 N 64 max norm error 5.30825383648903e-15 digest d1b6dcc36040eb46e0715713d965b0c4619c5554599c2e007875a1083c016867
+compute CPU 105.789 s
+train 256 320 N 64 max norm error 2.887273753415798e-14 digest ec8487b066569bc0206195c86fe9052dac56da170aa2e2b929e142f1ec0824c4
+compute CPU 87.253 s
+train 320 384 N 64 max norm error 7.91033905045424e-15 digest b0cd5cad0ef4727e871938451deb3c051aa6d07e5575cd45ed0bbaeb10acbe8d
+compute CPU 86.032 s
+train 384 448 N 64 max norm error 5.2388648974499574e-15 digest 5cd9decca65c1ea1d053a3705f2a6ba25ad5be7760e576ef4db0de95c5ab5447
+compute CPU 92.144 s
+train 448 512 N 64 max norm error 7.164407955784213e-15 digest 65f3385804e278b65aa5f2964867896949558ded96c37997dd8e87e3bf3f2e9a
+compute CPU 105.459 s
+train 512 576 N 64 max norm error 1.2496947920936918e-14 digest d35fadfb1db3466be28e5dee695f05c9079317fc6777c4aa93dc554557dfe0a0
+compute CPU 108.438 s
+train 576 640 N 64 max norm error 2.995347025969153e-14 digest 7f527de913a5afccc53f9dd4b312e6337d00dd7f3bdffc28bf07bfedb976b373
+compute CPU 100.419 s
+train 640 704 N 64 max norm error 1.0836817554427114e-14 digest ec91e186b94f829a1a26eb0f1263c55b81569a06e52b1c904e94663f286efbad
+compute CPU 98.191 s
+train 704 768 N 64 max norm error 1.6420892423596456e-14 digest 9f7a8ea7b57a59b14a315e80d70cac1485f0b38f025e456a660fe3be20a7e407
+compute CPU 105.529 s
+train 768 794 N 26 max norm error 1.0868042576994696e-14 digest 8026213634b4edf787df6470f941e4c469ef37e3ecd2d34f594bc7db2ccef8da
+compute CPU 37.217 s
+repeat 0 8 N 8 max norm error 9.289444213855802e-16 digest 159e3782ae2aa05b295c3e80cc43f11a711aafc024268e08b9addd7f11d7613f
+compute CPU 10.828 s
+alt 0 64 N 64 max norm error 9.943434964299058e-15 digest e78e7f07969063f7ea2457cd2ac8afe2cf728be7359d80735347c01d4e3ac911
+compute CPU 83.217 s
+repeat first 8 all snapshots, gradients, moments, signs, max step error bitwise
+alternate suffix 64 seed+4100000, 22 arms
+checks max |logit| diff, affine gradient error, distance spread [2.22044605e-15 1.11022302e-16 2.22044605e-16] step norm error 2.995347025969153e-14
+sha256 final, early, events d5a7871f77e144d7fe5977fc2df060e50a80e848d0c52adfcd524835a64d6eab
+isolated full root analytic/numeric, G(1) 0.599456183689829 0.5994561836898342 0.04131182578658007
+max absolute errors: Q limit, total limit vs A=-1e-11, weak vs teacher, Q and total finite quadrature
+rows 1588 [1.07727732e-08 1.03812227e-08 1.03806495e-08 3.33066907e-16
+ 1.94955163e-13]
+all warmup support exactly agrees by integer rays and rational sectors. All arrays finite.
+Transfer 14 arms 64 steps vs torch max abs 1.5543122344752192e-15
+transfer N 64 SHA256 15b9d570c15649e4db6c637287f662f64474777c70f2ca91c8ce23c4ccc72de7 CPU 54.375 s
+transfer N 64 SHA256 1d93cc15feb47bd9cc3621dee85b379d85f6b2526a13416e55801ca3780a308f CPU 53.930 s
+First 4 L,H warm weights AND moments bitwise vs stock
+continuation range(15, 17) N 128 SHA256 732c651a761768cd62500b9581a82eceee40bda98c5929b4217114a397ce2cc3 CPU 168.056 s
+continuation range(17, 21) N 16 SHA256 692efe2e68594836e81a2fd7f189955f48fd7cf2db054bfa92ae75628ecefe3f CPU 494.654 s
+warm forecast N 794 refinement mode 1 final and events digest 4473254959655af8533f6890ad8ed696ec9902b46bbe217b15df84fbe1e3683f CPU 15.364 s
+Predicted bilateral counts by signs [3] [309]
+warm forecast N 794 refinement mode 2 final and events digest e672871b9f561cd73eba680686c9e8ff4f97f1c8ede4c98bf4d579918cbb0cb0 CPU 11.493 s
+Predicted bilateral counts by signs [3] [315]
+warm forecast N 794 refinement mode 3 final and events digest 0aa39181c1f7bc5151dc4a1e15f154b36008805b9467c9a2f518a2cec140b91e CPU 11.999 s
+Predicted bilateral counts by signs [3] [286]
+Separate no-noise arithmetic vs split mean. Max final |weight| difference, support mismatches 1.7761138471020885 0
+Post hoc SHA256 fine,late,sampled,sampled_last 218afd65c3445c71c0e78879a74ebcaaf1c39d4598b531111067045c17e8791d
+
+Recount and full archived report
+N 794 strict bilateral counts [758 750 747 741 733 729 728 728 746 756 522 794 759 739 747 747 664 452
+ 764 740 745 746]
+L,H, grid changes 27 [16  5 10 24 32 35 34]
+predicted L,H switches, observed there, exact, unflagged switches 268 18 18 9
+predicted adjacent target N, changed there, changed sham 514 22 5
+radial signed grid hits 4172 / 6352
+Q signs both, full sign flips, limit hits, Q-only hits 793 430 1581 1224
+Paired start bootstrap, PCG64(902400), 10000 resamples, pointwise percentile 95%.
+Degenerate intervals describe these starts only. Point estimates define the registered thresholds.
+Screen independent initializations 16384 range 886000 902383
+Eligibility flags bit 1 yes, 2 both, 4 other side, 8 all tied. Counts [11512   790  3297     0   772     4     9]
+eligible 794/16384 fraction 0.048462 (Wald [0.045174,0.051750])
+p positive, j=0, D>0, E<0, u<0, opposite d, initial common closure 405 416 721 794 776 721 527
+Min p10 p50 p90 max
+step 43 172.3 430.5 907.9 1986
+A 5.06595e-07 2.3615e-05 0.000139985 0.000356076 0.00127055
+B 2.603e-05 0.136538 0.528367 1.11293 3.09328
+A/B 6.60365e-07 3.4775e-05 0.000292258 0.00138171 0.460887
+r0 -0.972612 -0.67342 -0.120821 0.573356 0.847178
+D -0.815275 0.0225249 0.375902 0.840591 1.31844
+E -4.2072 -1.77554 -0.766719 -0.16612 -0.00353166
+EB -9.29096 -1.71654 -0.329586 -0.0262511 -1.65687e-05
+v -1.32223 -0.591384 0.0644173 0.537136 0.92218
+u -1.18448 -0.706446 -0.449878 -0.137578 0.555755
+nonnegative G root 0.0184343 0.260893 0.763799 2.23256 59.3022
+G(1) -0.104395 -0.0526014 -0.0127579 0.028521 0.0821156
+|v shift for root 1| u<0 0.00184473 0.0789231 0.459652 1.52337 56.8117
+No nonnegative G root, in [.75,1.25], in [.25,1.75], G(1) positive 242 153 425 251
+
+H1. Reflected A at the cut, before training. Q=quadrant, G=whole CE.
+Count Q signs both right, whole flips, G hits, Q-only hits, weak hits, elements 793 430 1581 1224 1553 1588
+H1 Q both correct >.95                          0.998741 [ 0.996222,  1.000000] n=794
+H1 whole reverses <.85                          0.541562 [ 0.507557,  0.576826] n=794
+H1 G minus Q whole sign >.08                    0.224811 [ 0.207179,  0.242443] n=794
+H1 sgn(D) x true G_L-G_H >0                     0.061750 [ 0.058729,  0.064869] n=794
+G sign per arm                                  0.995592 [ 0.991814,  0.998741] n=794
+Q whole sign per arm                            0.770781 [ 0.753778,  0.788413] n=794
+weak whole sign per arm                         0.977960 [ 0.970403,  0.984887] n=794
+G both correctly signed                         0.991184 [ 0.983627,  0.997481] n=794
+G MAE                                           0.000439 [ 0.000281,  0.000620] n=794
+weak MAE                                        0.013644 [ 0.011566,  0.015903] n=794
+Q MAE for Q                                     0.000026 [ 0.000012,  0.000047] n=794
+Q MAE for whole                                 0.032258 [ 0.030920,  0.033652] n=794
+G error predicting whole L-H difference         0.000162 [ 0.000096,  0.000241] n=794
+weak error predicting whole L-H                 0.006272 [ 0.005664,  0.006907] n=794
+Q signs per arm on next batch Q                 0.969144 [ 0.960957,  0.977330] n=794
+G signs per arm on next batch whole             0.970403 [ 0.962217,  0.978589] n=794
+Q signs per arm on next batch whole             0.768262 [ 0.751259,  0.785264] n=794
+Q flips next batch                              0.938287 [ 0.921914,  0.954660] n=794
+whole flips next batch                          0.536524 [ 0.502519,  0.570529] n=794
+whole/L-H predicted sign monotonic              1.000000 [ 1.000000,  1.000000] n=794
+Normalized gradient jump (L-H)/D min p10 p50 p90 max
+full 0.0790333 0.121055 0.151184 0.159462 0.160186
+weak 0.160186 0.160186 0.160186 0.160186 0.160186
+Q 0.0619677 0.0619677 0.0619677 0.0619677 0.0619677
+observed 0.0790347 0.121072 0.151283 0.159686 0.202832
+Matched v edits, r=1 fixed. G=limit with center u,Rkk and v±.75
+v on full pair counts: opposite full signs, G hits, all entries 579 1585 1588
+v opposite whole signs                          0.729219 [ 0.697733,  0.759446] n=794
+v G signed per arm                              0.998111 [ 0.995592,  1.000000] n=794
+v G MAE                                         0.000517 [ 0.000330,  0.000731] n=794
+v Q mean magnitude                              0.000067 [ 0.000026,  0.000123] n=794
+v changes minus L-H changes                     0.187657 [ 0.139798,  0.234257] n=794
+u<0 v opposite signs                            0.722938 [ 0.690722,  0.753866] n=776
+u<0 center shift for root 1 <=.75               0.719072 [ 0.686856,  0.750000] n=776
+u<0 G sign agreement                            0.998067 [ 0.995490,  1.000000] n=776
+
+Observed training including missed crossings. X uses p*a_j, negative is across.
+first-batch pre L,H sign reversal, >1e-12 different 7 185 both across after 1 777 neither 13
+pre mean |L-H|                                  0.001182 [ 0.000449,  0.002156] n=794
+pre mean |Vminus-Vplus|                         0.042933 [ 0.039409,  0.046563] n=794
+pre different L,H                               0.232997 [ 0.204030,  0.263224] n=794
+pre different V                                 1.000000 [ 1.000000,  1.000000] n=794
+pre L,H gradient reversals                      0.008816 [ 0.002519,  0.016373] n=794
+pre V gradient reversals                        0.329975 [ 0.297229,  0.362720] n=794
+post1 actual Q reversals population             0.978589 [ 0.968514,  0.987406] n=794
+post1 whole reversals population                0.540302 [ 0.506297,  0.574307] n=794
+post1 whole reversals actual batch              0.536524 [ 0.502519,  0.571788] n=794
+second Adam opposite movement                   0.054156 [ 0.039043,  0.070529] n=794
+Adam override of batch gradient                 0.481738 [ 0.459068,  0.504408] n=794
+G predicts next batch sign                      0.961587 [ 0.950882,  0.971662] n=794
+Q predicts next batch sign                      0.768262 [ 0.751259,  0.785894] n=794
+G predicts second Adam direction                0.511335 [ 0.488035,  0.534005] n=794
+G+memory predicts second Adam direction         0.986146 [ 0.979219,  0.992443] n=794
+Q+memory predicts second Adam direction         0.938917 [ 0.923804,  0.953401] n=794
+m predicts second Adam direction                0.938917 [ 0.923804,  0.953401] n=794
+Post hoc subset both across at +1
+post1 Q correct for Q                           1.000000 [ 1.000000,  1.000000] n=777
+post1 G correct for whole                       0.995495 [ 0.991634,  0.998713] n=777
+post1 Q correct for whole                       0.774131 [ 0.756757,  0.791506] n=777
+post1 whole opposite                            0.548263 [ 0.513514,  0.583012] n=777
+post1 Adam opposite movement                    0.055341 [ 0.039897,  0.072072] n=777
+sgn(D) X_H-X_L at +1                            0.000002 [ 0.000001,  0.000003] n=794
+L across at 1                                   0.979849 [ 0.969773,  0.988665] n=794
+H across at 1                                   0.982368 [ 0.972292,  0.991184] n=794
+L,H opposite input signs at 1                   0.005038 [ 0.001259,  0.010076] n=794
+radial 8 signs at 1                             0.987248 [ 0.979219,  0.994332] n=794
+sgn(D) X_H-X_L at +16                           0.003346 [ 0.003157,  0.003552] n=794
+L across at 16                                  0.858942 [ 0.835013,  0.882872] n=794
+H across at 16                                  0.384131 [ 0.350126,  0.419395] n=794
+L,H opposite input signs at 16                  0.510076 [ 0.476071,  0.544081] n=794
+radial 8 signs at 16                            0.943955 [ 0.936713,  0.950882] n=794
+sgn(D) X_H-X_L at +256 >0 H2                    0.113570 [ 0.103901,  0.123489] n=794
+L across at 256                                 0.803526 [ 0.775819,  0.829975] n=794
+H across at 256                                 0.469773 [ 0.434509,  0.505038] n=794
+L,H opposite input signs at 256                 0.366499 [ 0.333722,  0.400504] n=794
+radial 8 signs at 256                           0.812657 [ 0.801008,  0.823835] n=794
+sgn(D) X_H-X_L at +warm                         1.053841 [ 0.916112,  1.199377] n=794
+L across at warm                                0.954660 [ 0.939547,  0.968514] n=794
+H across at warm                                0.929471 [ 0.910579,  0.947103] n=794
+L,H opposite input signs at warm                0.037783 [ 0.025189,  0.051637] n=794
+radial 8 signs at warm                          0.663098 [ 0.641999,  0.684194] n=794
+Transitions by arm. Any exit, any return, >2 transitions, total, last change after +1536, after +4096
+0.25 793 214 210 39056 144 23
+0.75 794 378 375 74656 241 68
+1.25 794 557 554 127421 354 307
+1.75 794 634 632 165708 474 442
+2.25 794 660 658 167708 540 531
+2.75 794 676 674 156516 578 564
+3.25 793 683 681 143551 597 582
+3.75 793 692 690 130480 606 593
+C 794 482 479 99080 298 169
+U 793 204 201 35350 119 24
+V- 763 762 623 126534 520 407
+V+ 794 146 146 15662 25 4
+IL 794 215 210 39043 143 23
+IH 794 634 632 165703 474 442
+GL 794 482 479 99313 298 167
+GH 794 482 479 99152 297 167
+ZL 786 187 151 4526 3 3
+ZH 790 621 542 27143 34 32
+JL 794 185 180 20208 110 15
+JH 794 606 603 123676 452 434
+SL 794 483 480 92497 296 163
+SH 794 482 479 98694 300 181
+
+H2. Warmup at 16384, all starts, no actual crossing required
+arm  only0 both only1 all-tie mean_tie mean_acc bilateral(tie>.01 or acc<.99) changed vs natural
+0.25  14 758 22 0 0.0285023 0.9864503 0 14
+0.75  19 750 25 0 0.0348047 0.9828464 0 14
+1.25  21 747 26 0 0.0371908 0.9814390 0 19
+1.75  23 741 30 0 0.0428454 0.9791177 3 23
+2.25  27 733 34 0 0.0489559 0.9760952 3 35
+2.75  28 729 37 0 0.0529274 0.9741159 8 39
+3.25  26 728 40 0 0.0568858 0.9736131 16 44
+3.75  29 728 37 0 0.0580245 0.9718597 19 44
+C     22 746 26 0 0.0379119 0.9808260 0 16
+U     19 756 19 0 0.0300749 0.9837817 0 0
+V-    135 522 137 0 0.2150518 0.8920930 0 236
+V+    0 794 0 0 0.0000000 0.9987732 0 38
+IL    14 759 21 0 0.0277430 0.9865871 0 13
+IH    24 739 31 0 0.0441333 0.9784930 2 27
+GL    22 747 25 0 0.0371061 0.9810037 0 15
+GH    22 747 25 0 0.0367861 0.9810136 0 15
+ZL    65 664 65 0 0.1027471 0.9475921 0 108
+ZH    170 452 172 0 0.2706393 0.8644037 1 308
+JL    11 764 19 0 0.0237241 0.9888245 0 14
+JH    22 740 32 0 0.0427198 0.9798974 0 28
+SL    21 745 28 0 0.0387685 0.9811205 0 17
+SH    21 746 27 0 0.0379388 0.9812878 0 16
+adjacent changes .25 through 3.75 [16  5 10 24 32 35 34]
+number of changes histogram [704  38  41   8   3   0   0   0]
+ordered L,H table rows L columns H. Order +1 0 -1 2
+1 12 2 0 0
+0 11 736 11 0
+-1 0 3 19 0
+2 0 0 0 0
+signed L,H change counts by sign(D), n, L both only, H both only, other change
+-1 73 0 2 0
+1 721 22 3 0
+H2 .75 to 1.25 switches <.20                    0.006297 [ 0.001259,  0.012594] n=794
+H2 excess over neighboring intervals <.05      -0.010076 [-0.017632, -0.003149] n=794
+.25 to .75                                      0.020151 [ 0.011335,  0.030227] n=794
+1.25 to 1.75                                    0.012594 [ 0.005038,  0.021411] n=794
+any adjacent grid switch                        0.113350 [ 0.091940,  0.136020] n=794
+L-H support change                              0.034005 [ 0.021411,  0.046599] n=794
+L-H both                                        0.021411 [ 0.008816,  0.034005] n=794
+sgn(D) x L-H both                               0.026448 [ 0.013854,  0.039043] n=794
+L-H tie                                        -0.014343 [-0.022554, -0.006441] n=794
+L-H accuracy                                    0.007333 [ 0.002940,  0.012033] n=794
+V- vs V+ change                                 0.342569 [ 0.308564,  0.376574] n=794
+L-H change minus V change                      -0.308564 [-0.342569, -0.274559] n=794
+L-H accuracy p=1                                0.011658 [ 0.003059,  0.020841] n=405
+L-H accuracy p=-1                               0.002830 [ 0.000512,  0.005421] n=389
+Gradient, moments, adaptive length controls. Ordered outcomes
+V change 272 exact 522 exact on observed L,H changes 5 of 27 joint same as C 521
+I change 28 exact 789 exact on observed L,H changes 25 of 27 joint same as C 764
+G change 0 exact 767 exact on observed L,H changes 0 of 27 joint same as C 793
+Z change 216 exact 492 exact on observed L,H changes 19 of 27 joint same as C 478
+J change 28 exact 770 exact on observed L,H changes 16 of 27 joint same as C 761
+S change 3 exact 765 exact on observed L,H changes 1 of 27 joint same as C 788
+V change                                        0.342569 [ 0.308564,  0.376574] n=794
+V exact L,H                                     0.657431 [ 0.623426,  0.691436] n=794
+V per-arm mismatch vs L,H                       0.181990 [ 0.163728,  0.200882] n=794
+I change                                        0.035264 [ 0.022670,  0.049118] n=794
+I exact L,H >.85                                0.993703 [ 0.987406,  0.998741] n=794
+I per-arm mismatch vs L,H                       0.003149 [ 0.000630,  0.006297] n=794
+G change <.05                                   0.000000 [ 0.000000,  0.000000] n=794
+G exact L,H                                     0.965995 [ 0.953401,  0.978589] n=794
+G per-arm mismatch vs L,H                       0.017003 [ 0.010705,  0.023300] n=794
+Z change                                        0.272040 [ 0.241814,  0.303526] n=794
+Z exact L,H                                     0.619647 [ 0.585642,  0.653652] n=794
+Z per-arm mismatch vs L,H                       0.252519 [ 0.227330,  0.277078] n=794
+J change                                        0.035264 [ 0.022670,  0.047859] n=794
+J exact L,H                                     0.969773 [ 0.957179,  0.981108] n=794
+J per-arm mismatch vs L,H                       0.017003 [ 0.010076,  0.024559] n=794
+S change <.05                                   0.003778 [ 0.000000,  0.008816] n=794
+S exact L,H                                     0.963476 [ 0.949622,  0.976071] n=794
+S per-arm mismatch vs L,H                       0.020151 [ 0.013224,  0.028338] n=794
+Z-J mismatch vs ordinary                        0.235516 [ 0.210327,  0.260076] n=794
+Z,J disagree per arm                            0.253149 [ 0.228589,  0.277708] n=794
+Z-J both                                       -0.244332 [-0.269521, -0.219773] n=794
+alt per-arm agreements                          0.984375 [ 0.975852,  0.991477] n=64
+alt L,H joint agreement                         0.953125 [ 0.890625,  1.000000] n=64
+alt L,H change                                  0.062500 [ 0.015625,  0.125000] n=64
+alt mismatches by arm [0 0 0 3 3 4 3 1 0 0 0 0 0 3 0 0 1 1 0 3 0 0]
+
+H3. Prospective signed forecasts from T including optimizer history
+predicted changes, observed there, exact, observed outside 268 18 18 9 / 794
+predicted direction, n, observed exact, other switches, stay both, stay p
+L both 257 16 0 239 2
+H both 11 2 0 9 0
+other 0 0 0 0 0
+H3 radial grid >.85                             0.656801 [ 0.635548,  0.677901] n=794
+radial all 8 exact                              0.328715 [ 0.295970,  0.361461] n=794
+L,H exact all                                   0.633501 [ 0.600756,  0.666247] n=794
+L,H predicted change                            0.337531 [ 0.304786,  0.371537] n=794
+L,H observed change                             0.034005 [ 0.021411,  0.046599] n=794
+H3 L,H exact on flagged >.25                    0.067164 [ 0.037313,  0.097015] n=268
+flagged change                                  0.067164 [ 0.037313,  0.097015] n=268
+unflagged change                                0.017110 [ 0.007605,  0.028517] n=526
+H3 change lift flagged vs unflagged >.15        0.050054 [ 0.019261,  0.083229] n=268,526 valid=10000
+predictor grid hits, L,H joint hit, changes flagged, exact changes, L,H exact on radial flags
+radial 4172 503 268 18 18
+weak 4855 615 100 18 162
+fixed 3802 396 195 8 48
+detached 3134 382 355 14 179
+zero 4491 525 196 16 84
+sector 5302 649 106 16 170
+initial signs 438 31 0 0 2
+always both 5914 736 0 0 248
+grid radial                                     0.656801 [ 0.635548,  0.677901] n=794
+grid weak                                       0.764326 [ 0.740239,  0.788098] n=794
+radial minus weak                              -0.107525 [-0.128149, -0.087059] n=794
+grid fixed                                      0.598552 [ 0.570529,  0.626417] n=794
+radial minus fixed                              0.058249 [ 0.038881,  0.078243] n=794
+grid detached                                   0.493388 [ 0.476543,  0.510390] n=794
+radial minus detached                           0.163413 [ 0.133029,  0.193325] n=794
+grid zero                                       0.707021 [ 0.682462,  0.731266] n=794
+radial minus zero                              -0.050220 [-0.067857, -0.032588] n=794
+grid sector                                     0.834698 [ 0.817065,  0.851700] n=794
+radial minus sector                            -0.177897 [-0.194270, -0.161996] n=794
+grid initial signs                              0.068955 [ 0.054156,  0.084698] n=794
+radial minus initial signs                      0.587846 [ 0.563287,  0.612248] n=794
+grid always both                                0.931045 [ 0.915302,  0.945844] n=794
+radial minus always both                       -0.274244 [-0.301952, -0.245907] n=794
+static G>0 predicts both, else original strict side. hits/2N, joint, flagged, exact changes
+Q 815 24 794 24
+whole 802 188 425 13
+weak 794 196 397 11
+target, sham grid indices [ 40 147 101  82  68  45  31] [141 141  87  68  45  32   0]
+N, exact signed, observed, sham 514 18 22 5
+target switch                                   0.042802 [ 0.025292,  0.060311] n=514
+control switch                                  0.009728 [ 0.001946,  0.019455] n=514
+H3 target-control >.12                          0.033074 [ 0.017510,  0.050584] n=514
+target exact direction                          0.035019 [ 0.019455,  0.052529] n=514
+V controls signed forecast
+V radial per-arm hit                            0.762594 [ 0.744962,  0.780227] n=794
+V radial flags                                  0.797229 [ 0.769490,  0.824937] n=794
+V radial joint exact                            0.531486 [ 0.497450,  0.566751] n=794
+zero-moment prediction for Z                    0.950882 [ 0.939547,  0.961587] n=794
+ordinary prediction for Z                       0.874055 [ 0.857683,  0.890428] n=794
+V lift                                          0.406327 [ 0.361610,  0.450453] n=633,161 valid=10000
+
+Exploratory prediction contrasts. Compare sign at +16/+256 to the actual warmup algorithm.
+L,H predicted full gradient reversal at cut 425 warm switches flagged, unflagged 13 14
+L,H +1 sign change lift                         0.004349 [-0.005250,  0.014371] n=425,369 valid=10000
+L,H +16 sign change lift                        0.355511 [ 0.289702,  0.421212] n=425,369 valid=10000
+L,H +256 sign change lift                       0.330298 [ 0.267828,  0.391126] n=425,369 valid=10000
+L,H warm algorithm change lift                 -0.007352 [-0.032119,  0.018042] n=425,369 valid=10000
+L,H warm changes after +1 both across, neither, and split
+2 24 / 777
+0 1 / 13
+1 2 / 4
+V-,V+ predicted full gradient reversal at cut 576 warm switches flagged, unflagged 223 49
+V-,V+ +1 sign change lift                       0.092651 [ 0.046334,  0.137542] n=576,218 valid=10000
+V-,V+ +16 sign change lift                      0.257805 [ 0.182396,  0.330906] n=576,218 valid=10000
+V-,V+ +256 sign change lift                     0.223624 [ 0.156271,  0.292925] n=576,218 valid=10000
+V-,V+ warm algorithm change lift                0.162382 [ 0.093082,  0.229319] n=576,218 valid=10000
+V-,V+ warm changes after +1 both across, neither, and split
+2 212 / 685
+0 0 / 1
+1 60 / 108
+All E<0. A smaller at V+ is the negative-side fixed-neighbor prediction.
+V- A minus V+ A at +16                          0.008903 [ 0.008220,  0.009618] n=794
+V- A minus V+ A at +256                         0.350699 [ 0.330663,  0.370233] n=794
+V+ minus V- both                                0.342569 [ 0.308564,  0.376574] n=794
+Z - J change                                    0.236776 [ 0.206549,  0.268262] n=794
+Z - main change                                 0.238035 [ 0.207777,  0.269521] n=794
+Z - J bilateral L                              -0.125945 [-0.149874, -0.102015] n=794
+Z - J bilateral H                              -0.362720 [-0.396725, -0.328715] n=794
+Limit sign failures, seed, L/H index, A/B, u, predicted and actual
+Q 901023 1 0.4608874446610761 -0.6635609423577238 -0.004478035968357765 0.001489693479090318
+G 886363 0 0.0584778940949787 -0.46880060214819635 -0.0018019404210467445 0.001734004095662451
+G 890329 0 0.0004073491451851719 -0.0013155352445479852 0.02221019329102927 -0.0020130784916926707
+G 893145 0 0.0008718305545489478 -0.05515846093792247 -0.0004056581167947576 0.0006962215089068755
+G 893301 0 0.1798168221882805 0.19464727092324222 -0.006415999747626264 0.0052149325345167905
+G 895206 0 0.008324090766593444 -0.042955134121976 -0.009927066472103768 0.007605979129594551
+G 896983 0 0.0002473084662844869 -0.000735106132366041 0.012894207087786214 -0.0037183547381036564
+G 899227 0 0.0009723645882196762 -0.0019362934049802511 0.028516206261530293 -0.002538327976959534
+Supplementary endpoints SHA256 resolved, tr_warm, short and full checkpoints 20fecc5490687b9abf8ae02ad7a9a474f1acf3244dbfc4fa1357232b7397d7b2
+
+Supplement: Euler integration at single updates. Actual m,v at T. 4 nodes per gate AND label interval, radial logistic moments. Second source mean^2 vs mean^2+Var/1024.
+predictor    signed hits, all 8, L-H flagged, exact changes, adj flagged, exact changes, sham changes
+blocked 4172 261 268 18 514 18 5
+mean1536 2944 174 359 18 511 15 5
+mean4096 3026 172 422 20 556 16 3
+variance1536 2932 173 359 18 501 14 4
+variance4096 3011 175 423 21 554 19 3
+blocked signed                                  0.656801 [ 0.635548,  0.677901] n=794
+mean1536 signed                                 0.463476 [ 0.439232,  0.487878] n=794
+mean1536 minus blocked                         -0.193325 [-0.208438, -0.178684] n=794
+mean4096 signed                                 0.476385 [ 0.453558,  0.499370] n=794
+mean4096 minus blocked                         -0.180416 [-0.195372, -0.165928] n=794
+variance1536 signed                             0.461587 [ 0.437028,  0.485831] n=794
+variance1536 minus blocked                     -0.195214 [-0.210485, -0.180101] n=794
+variance4096 signed                             0.474024 [ 0.450882,  0.497166] n=794
+variance4096 minus blocked                     -0.182777 [-0.197890, -0.167979] n=794
+variance minus mean at 4096                    -0.002361 [-0.004565, -0.000157] n=794
+
+Supplement: propagated variance field to the actual warmup horizon. L,H,ZL,ZH,V-,V+
+signed input hits, forecast strict hits by arm [747 350 784 773 476 794] [747 335 784 774 492 794]
+last change >4096 observed, predicted, TP [ 23 442   3  32 407   4] [ 59 452   0   2 409  17] [ 10 407   0   1 317   4]
+L,H changes flagged, actual, exact changes, reverse changes 430 27 21 0
+ZL,ZH changes flagged, actual, exact changes, reverse changes 213 216 199 0
+V-,V+ changes flagged, actual, exact changes, reverse changes 588 272 271 0
+warm vs +4096 signed lift L,H >.15              0.038413 [ 0.028967,  0.047859] n=794
+late rate H-L                                   0.527708 [ 0.492443,  0.562972] n=794
+late signed prediction L,H                      0.910579 [ 0.894836,  0.925693] n=794
+L,H signs                                       0.690806 [ 0.670655,  0.710327] n=794
+L,H strict                                      0.681360 [ 0.661209,  0.700882] n=794
+L,H always bilateral                            0.943955 [ 0.928841,  0.957809] n=794
+L,H signs minus always bilateral               -0.253149 [-0.280227, -0.225441] n=794
+ZL,ZH signs                                     0.980479 [ 0.973552,  0.986776] n=794
+ZL,ZH strict                                    0.981108 [ 0.974181,  0.987406] n=794
+ZL,ZH always bilateral                          0.702771 [ 0.676322,  0.729219] n=794
+ZL,ZH signs minus always bilateral              0.277708 [ 0.250630,  0.304156] n=794
+V-,V+ signs                                     0.799748 [ 0.782746,  0.817380] n=794
+V-,V+ strict                                    0.809824 [ 0.792821,  0.827456] n=794
+V-,V+ always bilateral                          0.828715 [ 0.811713,  0.845718] n=794
+V-,V+ signs minus always bilateral             -0.028967 [-0.058564,  0.001259] n=794
+
+Transfer of edited gradients at C for 1536 steps, then ordinary. Preselected radial L,H changes, 128 of which observed changes 9
+Ordered matches with actual L,H both, each arm, switch count, signed forecast hits, ordered matches on observed changes (post hoc)
+all 127 255 8 8 8
+j 124 250 7 5 5
+quadrant 120 248 1 1 1
+complement 122 249 4 3 3
+all-but-j 121 249 2 2 2
+other+ 117 245 2 0 0
+other- 117 245 2 0 0
+all joint                                       0.992188 [ 0.976562,  1.000000] n=128
+j joint                                         0.968750 [ 0.937500,  0.992188] n=128
+quadrant joint                                  0.937500 [ 0.890625,  0.976562] n=128
+complement joint                                0.953125 [ 0.914062,  0.984375] n=128
+all-but-j joint                                 0.945312 [ 0.906250,  0.984375] n=128
+other+ joint                                    0.914062 [ 0.859375,  0.960938] n=128
+other- joint                                    0.914062 [ 0.859375,  0.960938] n=128
+j joint minus quadrant                          0.031250 [ 0.007812,  0.062500] n=128
+j joint minus complement                        0.015625 [ 0.000000,  0.039062] n=128
+j joint minus all-but-j                         0.023438 [-0.007812,  0.062500] n=128
+j joint minus other+                            0.054688 [ 0.015625,  0.093750] n=128
+j joint minus other-                            0.054688 [ 0.015625,  0.093750] n=128
+
+Long continuations. N, 2-arm label changes from warmup, pairs switching L,H there, L,H warm switches retained with side / warm switches
+first 32768 64 0 1 1 / 1
+first 65536 64 0 1 1 / 1
+first 131072 8 0 1 1 / 1
+first 262144 8 0 1 1 / 1
+first 524288 8 0 1 1 / 1
+first 1048576 8 0 1 1 / 1
+first per-arm change by 65536                   0.000000 [ 0.000000,  0.000000] n=64
+radial flagged after first 32768 64 0 3 3 / 3
+radial flagged after first 65536 64 0 3 3 / 3
+radial flagged after first 131072 8 0 0 0 / 0
+radial flagged after first 262144 8 0 0 0 / 0
+radial flagged after first 524288 8 0 0 0 / 0
+radial flagged after first 1048576 8 0 0 0 / 0
+radial flagged after first per-arm change by 65536  0.000000 [ 0.000000,  0.000000] n=64
+Seeds with any late support changes at these checkpoints
+
+Post hoc numerical and noise audit. All H endpoints, same forecast optimizer and clock.
+On observed L,H warm switches ONLY. Number retaining both labels at 32768 and 65536 [23 22] of 27
+exceptions [893003 893780 897212 898108 901343]
+H both with ties>.01 or accuracy<.99 at warmup. Postselected. Seed, [side,tie,acc] at 16384,32768,65536
+886702 [0.0, 0.25080759050434165, 0.8721057704328534] [[0.0, 0.0, 0.9998179022654288], [0.0, 0.0, 0.999100105083229]]
+895206 [0.0, 0.25043157102906655, 0.8737382333442629] [[0.0, 0.0, 0.998343254615627], [0.0, 0.0, 0.9990867092156834]]
+897038 [0.0, 0.2504007508940761, 0.8741297410939679] [[0.0, 0.0, 0.9993900271391148], [0.0, 0.0, 0.99913459863219]]
+Gradient at coarse H endpoint. Direct polar 128 vs 320 GL mean/max discrepancy 0.0002196013731985124 0.009465336613798447
+uniform 4 nodes abs gradient error              0.044193 [ 0.036804,  0.052410] n=794
+split near logit roots abs gradient error       0.000047 [ 0.000039,  0.000057] n=794
+uniform sign hit                                0.759446 [ 0.729219,  0.789673] n=794
+split sign hit                                  1.000000 [ 1.000000,  1.000000] n=794
+Refinement on high-slope sectors: name, predicted both by input signs, hits, strict hits, late exits
+uniform 297 350 335 452
+both halves 309 358 359 439
+X<0 315 368 369 452
+X>0 286 337 329 433
+Synthetic independent Gaussian gradient fluctuations, one draw per start, opposite readout rows.
+First 128 H, actual both 121 actual late 76
+Coordinates, strict both, strict hits, last change after +4096
+mean 41 48 74
+all 112 119 71
+j 91 98 72
+k 42 49 75
+row j 42 49 75
+row k 110 117 74
+v 70 77 78
+read j 40 47 73
+read k 42 49 74
+minus j 111 118 73
+minus v 113 120 70
+minus row k 94 101 70
+minus read j 116 123 73
+all vs mean                                     0.554688 [ 0.460938,  0.648438] n=128
+all vs j                                        0.164062 [ 0.085938,  0.242188] n=128
+all vs k                                        0.546875 [ 0.453125,  0.640625] n=128
+all vs row j                                    0.546875 [ 0.453125,  0.640625] n=128
+all vs row k                                    0.015625 [-0.039062,  0.070312] n=128
+all vs v                                        0.328125 [ 0.234375,  0.421875] n=128
+all vs read j                                   0.562500 [ 0.468750,  0.656250] n=128
+all vs read k                                   0.546875 [ 0.453125,  0.640625] n=128
+removal cost j                                  0.007812 [-0.046875,  0.062500] n=128
+removal cost v                                 -0.007812 [-0.062500,  0.039062] n=128
+removal cost row k                              0.140625 [ 0.062500,  0.218750] n=128
+removal cost read j                            -0.031250 [-0.062500, -0.007812] n=128
+noise all vs always bilateral                  -0.015625 [-0.078125,  0.046875] n=128
+High self-edge missed one-sided outcomes vs false alarms under all coordinate noise 0 9
+
+Post hoc quadrature cross-check. At each original H forecast endpoint, insert logit roots
+and nearby boundaries. Compare direct 24/72 to 40/112 angular/radial rules.
+lower order MAE, max, signs correct 1.0381770851335709e-08 2.485877798330538e-07 794
+unsplit 320 MAE, max, signs correct 4.743029382164188e-06 0.00023698769621049998 794
+forecast GL4 MAE, max, signs correct 0.044192839254407 1.1972086517367502 603
+near-root GL4 MAE, max, signs correct 4.690207772849169e-05 0.0023787854776049916 794
+Common controls reproduce first panel. Self noise is Rkk on the other unit.
+Panel 0 N 128 actual both 121
+Correct strict sets. Mean, all, Rkk, all except Rkk, full k row [ 48 119 117 112 117]
+Rkk alone vs mean                               0.539062 [ 0.453125,  0.625000] n=128
+all vs omitting Rkk                             0.054688 [-0.007812,  0.125000] n=128
+row k vs Rkk alone                              0.000000 [-0.054688,  0.054688] n=128
+all vs always both                             -0.015625 [-0.078125,  0.046875] n=128
+Panel 128 N 128 actual both 119
+Correct strict sets. Mean, all, Rkk, all except Rkk, full k row [ 55 120 121 111 119]
+Rkk alone vs mean                               0.515625 [ 0.429688,  0.601562] n=128
+all vs omitting Rkk                             0.070312 [ 0.015625,  0.132812] n=128
+row k vs Rkk alone                             -0.015625 [-0.062500,  0.023438] n=128
+all vs always both                              0.007812 [-0.054688,  0.070312] n=128
+
+Independent integrity checks and SHA256 of committed array files
+Recount. All arrays finite, ledger digests match blocked, resolved and horizon forecasts.
+Exact support changes across .75-1.25 and neighbors, L/H, V,I,G,Z,J,S: [  5  16  10  27 272  28   0 216  28   3]
+128 short and 16 full continuations exact at all stored times. Observed-switch exceptions by step
+893003 [0, 1] [[0, 0], [0, 0]]
+893780 [0, -1] [[0, 0], [0, 0]]
+897212 [0, -1] [[0, 0], [0, 0]]
+898108 [0, 1] [[0, 1], [0, 0]]
+901343 [0, -1] [[0, 0], [0, 0]]
+8c48dde1ab85c691cba0015596cf97f5840dbf950f57c05112a73e8097c3421d  diagnostics.npz
+4bde441c8bb8bbede6e7d4efb63c28692d70f06f02ee005deb173aa581677fb5  evidence.npz
+c9c092f46d7aa722c5aa5cab9c69fa075289019d99d06a00c41e7954e4ec62fe  followup.npz
+6010bd4f6af78f74e18c49ba18755cba0657b2882c48570caca313393eecf8cd  supplement.npz

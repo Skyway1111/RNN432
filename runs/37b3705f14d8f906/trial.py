@@ -8,7 +8,7 @@ from flow import Point, inputs, inv, project, step
 from lesson import triple
 from predict import STOPS
 
-ARMS = ("V","I","E","A","R","O","F","H9","S","Q","C","T","M","M10","M9","X","B","K","U")
+ARMS = ("V","I","E","A","R","O","F","H9","S","Q","C","T","M","M10","M9","X","B","K","U","TF","TH","J","Jn")
 REP = ("V","C","M")
 RELEASE = ("V","C")
 LATE = (144,256)
@@ -33,10 +33,18 @@ def edit(name,b,y,T,ref,P,coin,baseline,mean):
         return g,mean
     if name in ("I","E","B","K","T"):
         return g,b.force(T,name)
-    if name in ("F","H9"):
-        f,last = b.force(T,split=True)
+    if name in ("F","H9","TF","TH","J","Jn"):
+        f,last = b.force(T,"T" if name[0]=="T" else "V",split=True)
         out = np.zeros_like(f)
-        out[R] = last if name=="F" else f[R]-last
+        old = f[R]-last
+        if name[0]=="J":
+            out[R] = last-old
+            if name=="Jn":
+                size = (P*out)@out
+                if size>0:
+                    out *= np.sqrt(((P[R]*f[R])@f[R])/size)
+        else:
+            out[R] = last if name in ("F","TF") else old
         return g,out
     f = b.force(T,masks=m)
     if name in ("A","R","O"):

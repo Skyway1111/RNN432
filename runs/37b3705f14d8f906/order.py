@@ -8,7 +8,7 @@ from base import DEN, answer, center, dot, normal, read, seed, write
 from flow import matrices
 from lesson import triple
 from predict import NAMES
-from score import COUNT, Target, comparison, forward, plusminus, scores, split, types
+from score import COUNT, Target, comparison, forward, plusminus, scores, split
 
 I,J = np.triu_indices(10,1)
 IJ = np.stack(np.triu_indices(8,1),axis=1)

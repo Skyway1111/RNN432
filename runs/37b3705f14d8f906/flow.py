@@ -3,7 +3,7 @@ import numpy as np
 from scipy.special import ndtr, softmax
 
 from az.field import pack, unpack
-from base import AGE, A, R, O, UNIT, answer, seed
+from base import AGE, UNIT, answer, seed
 from lesson import triple
 
 
@@ -11,12 +11,12 @@ def matrices(w):
     return unpack(w,16,10)
 
 
-def rates(n):
-    t = np.arange(AGE, AGE+n)
-    return .01*np.minimum(1.,t/16384)*np.maximum(.01,.01**(2*t/2**20))
+def rate(t,age=AGE):
+    k = age+t
+    return .01*min(1.,k/16384)*max(.01,.01**(2*k/2**20))
 
 
-ETA = rates(1024)
+ETA = np.array([rate(t) for t in range(1024)])
 
 
 def inputs(i,stream,n):
@@ -28,16 +28,17 @@ def inputs(i,stream,n):
         yield x,UNIT[answer(x)]
 
 
-def inv(v,t):
-    return 1/(np.sqrt(v/(1-.999**(AGE+t)))+1e-8)
+def inv(v,t,age=AGE):
+    return 1/(np.sqrt(v/(1-.999**(age+t)))+1e-8)
 
 
-def step(state,g,t):
+def step(state,g,t,age=AGE):
     w,m,v = state
     m = .9*m+.1*g
     v = .999*v+.001*g*g
-    p = inv(v,t+1)
-    w = (1-.001*ETA[t])*w-ETA[t]*p*m/(1-.9**(AGE+t+1))
+    p = inv(v,t+1,age)
+    eta = rate(t,age)
+    w = (1-.001*eta)*w-eta*p*m/(1-.9**(age+t+1))
     return np.stack((w,m,v))
 
 
@@ -121,8 +122,13 @@ class Point:
             v,k = .5*self.s,.5
         else:
             assert which=="V"
-            v,k = .5*abs(self.s),masks[9]-.5
+            v = .5*abs(self.s)
+            k = .5*np.sign(self.s) if masks is self.masks else masks[9]-.5
         return self.back(b*k,T.T@v,masks,da,split)
+
+    def linear_mean(self,T):
+        b = self.h[9]@self.r.T
+        return self.back(.5*(T@self.o),.5*T.T@b,self.masks,np.zeros(16),True)
 
     def product(self,d,y,smooth=True):
         """Hessian times d. With smooth=False retain only probability feedback."""

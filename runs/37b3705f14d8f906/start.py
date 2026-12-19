@@ -1,6 +1,5 @@
 """Native ARC prefix and immutable branch point."""
 import os
-from pathlib import Path
 from time import process_time
 import sys
 
@@ -13,13 +12,15 @@ torch.set_num_threads(1)
 torch.set_num_interop_threads(1)
 
 
-def prefix(seed, data, end=4096):
+def prefix(seed, data, end=4096, early=None):
     state = zoo.training(zoo.initialize(seed))
     stream = torch.Generator().manual_seed(data)
-    for _ in range(end):
+    for t in range(end):
         x = torch.randn((1024,10), generator=stream)
         y = x.sort(dim=1,stable=True).indices[:, -2]
         zoo.update(state, x, y)
+        if early is not None and t+1==1024:
+            early['early'] = zoo.snapshot(state)
     return zoo.snapshot(state)
 
 
@@ -35,4 +36,6 @@ if __name__ == "__main__":
     else:
         from base import write, seed
         for i in map(int,sys.argv[1:]):
-            write("start", i, state=prefix(seed(i,0),seed(i,1)))
+            checkpoints = {}
+            final = prefix(seed(i,0),seed(i,1),early=checkpoints)
+            write("start",i,state=final,**checkpoints)

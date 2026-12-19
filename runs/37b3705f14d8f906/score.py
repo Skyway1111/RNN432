@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 from base import A, R, O, DEN, END, answer, center, dot, normal, read, seed, write
-from flow import matrices
+from flow import matrices,inv
 from lesson import triple
 from predict import STOPS, NAMES, GROUPS
 from trial import ARMS, REP, RELEASE, LATE
@@ -42,7 +42,8 @@ def plusminus(m,d):
 def measures(w,x,T,y):
     z,ctrl = forward(w,x,True)
     a = z.argmax(1)
-    den = np.sqrt(dot(center(z),center(z)).mean())
+    proj = center(z)
+    den = np.sqrt(dot(proj,proj).mean())
     val = dot(z-ctrl,T).mean()/DEN
     return z,np.array([val/den,val,dot(T,z).mean()/DEN/den,np.mean(a==y),
                        T[np.arange(len(x)),a].mean()/DEN,den])
@@ -98,14 +99,16 @@ def comparison(stats,key,target,z):
 
 def evaluate(i,stream=2):
     stats = {}
-    snap = read("start",i)["state"][0]
+    snap,_,v0 = read("start",i)["state"]
+    raw = inv(v0,0)*read("prior",i)["mean"][2]
+    raw *= .001/np.linalg.norm(raw)
     pred = read(f"matched{stream}_",i)
     obs = read(f"trial{stream}_",i)
     n = COUNT if stream==2 else SHORT
     x = normal(seed(i,5 if stream==2 else 9),n)
     y,T = answer(x),triple(x)
     stats["Tenergy"] = dot(T,T).mean()
-    initial,info = measures(snap,x,T,y)
+    _,info = measures(snap,x,T,y)
     record(stats,"start",info)
     arms = ARMS if stream==2 else REP
     for k,t in enumerate(STOPS):
@@ -146,6 +149,14 @@ def evaluate(i,stream=2):
                     comparison(stats,name+"clamp"+a+"/smooth",Target(z[a],Y),rel["smooth"])
         if stream!=2 or t!=END:
             continue
+        comparison(stats,name+"unseen/rawFirst",v,scores(plusminus(snap,raw),X))
+        for a in ("blind","first","smooth","scalar","project","H"):
+            vhat = center(split(rel[a])[1])
+            energy = np.sum(vhat*vhat)
+            gain = np.sum(vhat*v.d)/energy if energy else 0.
+            scale = np.sqrt(v.power/energy) if energy else 0.
+            comparison(stats,name+"norm/"+a,v,plusminus(zN,vhat*scale))
+            comparison(stats,name+"ols/"+a,v,plusminus(zN,vhat*gain))
         for a in GROUPS:
             arr = scores(plusminus(N,delta[a]),X)
             comparison(stats,name+"routeH/"+a,v,arr)

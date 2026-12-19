@@ -1,6 +1,6 @@
 """A tied Jacobian constrains the sum of two partial teaching forces."""
 import numpy as np
-from base import D,R,dot
+from base import R,dot
 from flow import Point
 from lesson import triple
 

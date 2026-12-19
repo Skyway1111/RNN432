@@ -1,6 +1,5 @@
 """Blind mean forecast, then conditional derivatives along the ordinary suffix alone."""
 from functools import lru_cache
-from time import process_time
 import sys
 
 import numpy as np
@@ -24,14 +23,14 @@ def design(s,k):
 
 
 @lru_cache(4)
-def force_data(i):
-    x = design(panel(i,1),16)
+def force_data(s,k):
+    x = design(s,k)
     return x,triple(x)
 
 
-def mean_force(w,i):
-    x,T = force_data(-1 if i<0 else 0)
-    f = np.zeros((4,D))
+def mean_force(w,i,early=False):
+    x,T = force_data(panel(i,4 if early else 1),14 if early else 16)
+    f = np.zeros((6,D))
     for k in range(0,len(x),2048):
         p = Point(w,x[k:k+2048])
         t = T[k:k+2048]
@@ -40,6 +39,9 @@ def mean_force(w,i):
         f[1,R] += r
         f[2] += p.force(t,"V")
         f[3] += p.force(t,"B")
+        lin,direct = p.linear_mean(t)
+        f[4] += lin
+        f[5,R] += direct
     return f*(2048/len(x))
 
 
@@ -47,7 +49,12 @@ def prior(i):
     state = read("start",i)["state"]
     w,m,v = state
     p = inv(v,0)
-    H = response.curvature(matrices(w),design(panel(i,2),12))[0]
+    H,K = response.curvature(matrices(w),design(panel(i,2),12))
+    root = np.sqrt(np.outer(p,p))
+    eig,vectors = np.linalg.eigh(H*root)
+    stability = eig[-1]*max(ETA[:END])
+    if stability>36:
+        H = (vectors*np.minimum(eig,36/max(ETA[:END])))@vectors.T/root
     mean = mean_force(w,i)
     y = np.zeros(D)
     q = np.zeros(D)
@@ -57,8 +64,7 @@ def prior(i):
         y = (1-.001*eta)*y-eta*p*q/(1-.9**(AGE+t+1))
         if t+1 in STOPS:
             curves.append(y)
-    e = np.linalg.eigvalsh(H*np.sqrt(np.outer(p,p)))[-1]
-    write("prior",i,H=H,mean=mean,blind=np.array(curves),stability=e*max(ETA[:END]))
+    write("prior",i,H=H,K=K,mean=mean,blind=np.array(curves),stability=stability)
 
 
 def masks_jump(a,y,d):
@@ -81,7 +87,7 @@ def matched(i,stream=2):
     pre = read("prior",i)
     H,mean = pre["H"],pre["mean"][0]
     d = np.zeros((3,len(NAMES)+len(GROUPS),D))
-    history,weights,forces = [],[],[]
+    history,weights,forces,parts,gradients = [],[],[],[],[]
     for t,(x,y) in enumerate(inputs(i,stream,END)):
         a = Point(state[0],x)
         T = triple(x)
@@ -107,6 +113,8 @@ def matched(i,stream=2):
         by[4,R] -= f[R]-last
         d = tangent(d,g,dg,nxt,t)
         forces.append(f)
+        parts.append(last)
+        gradients.append(g)
         state = nxt
         if t+1 in STOPS:
             out = d[0].copy()
@@ -117,7 +125,8 @@ def matched(i,stream=2):
             np.testing.assert_allclose(out[-4],out[-2:].sum(0),atol=2e-10)
             history.append(out)
             weights.append(state.copy())
-    write(f"matched{stream}_",i,w=np.stack(weights),d=np.stack(history),f=np.stack(forces))
+    write(f"matched{stream}_",i,w=np.stack(weights),d=np.stack(history),f=np.stack(forces),
+          last=np.stack(parts),g=np.stack(gradients))
 
 
 if __name__=="__main__":

@@ -79,6 +79,10 @@ def batch(g):
     return x, x.argsort(-1)[:, -2]
 
 
+def draws_for_edits(x, g):
+    return th.rand(len(x), 11, dtype=th.float64, generator=g)
+
+
 def edits(x, y, g):
     """Return each centered teacher minus T, using the same permutation within a row."""
     u = th.special.ndtr(x)
@@ -86,7 +90,7 @@ def edits(x, y, g):
     a = (10/9)*(p-p.mean(1, keepdim=True))
     t = th.full_like(x, -.1).scatter_(1, y[:, None], .9)
     b = t-a
-    draws = th.rand(len(x), 11, dtype=th.float64, generator=g)
+    draws = draws_for_edits(x, g)
     perm = draws[:, :10].argsort(1)
     pb = b.gather(1, perm)
     k = (sqrt(RATIO)-1)*t
@@ -150,15 +154,17 @@ def train(seed, stop=6144, extra=False):
                 else:
                     failed[arm] = (step, 'source failed')
         x, y = batch(streams[0])
-        if step < 4096:
+        if extra and step < 2048:
+            draws_for_edits(x, streams[2])
+        elif step < 4096:
             t, a, changes = edits(x, y, streams[2])
-            if extra and step >= 2048:
+            if extra:
                 valid = {k: .18*(t+changes[k])-t for k in 'MCAK'}
                 if step % 64 == 0:
                     audit_row = audit(t, a, valid)
                     assert (audit_row[:, 7] > 0).all()
                     checks.append(audit_row)
-            elif not extra and step % 64 == 0:
+            elif step % 64 == 0:
                 checks.append(audit(t, a, changes))
         for arm in list(states):
             if arm not in counts:

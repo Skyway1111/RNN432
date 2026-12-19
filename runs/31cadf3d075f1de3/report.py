@@ -18,6 +18,8 @@ def resamples(n):
 
 
 def interval(v):
+    if len(v) == 1:
+        return v[0], np.nan, np.nan
     return (v.mean(), *np.quantile(resamples(len(v)) @ v, [.025, .975]))
 
 
@@ -159,7 +161,7 @@ def safety(path, arms):
         trainers = raw['arms']
         print('\nHealth', path, 'first/last seed', seeds[0], seeds[-1])
         print('Tripped guard before applying update. Count / started, Wilson 95%, first/median/last step, '
-              'mean CE and signed loss on stopping batches. Remaining peaks over completed checkpoint intervals only.')
+              'mean CE and signed loss on stopping batches. Peaks and batch counts cover completed intervals only.')
         print('arm stops n lower upper first median last stop_CE stop_loss peak_grad peak_logit min_objective negative_batches peak_weight')
         total = 0
         for j, arm in enumerate(trainers):
@@ -182,6 +184,14 @@ def safety(path, arms):
         print('Stopped attempts: seed arm first_failed_update max_abs_logit CE signed_loss grad2')
         for i, j in zip(*np.nonzero(failure[..., 0])):
             print(seeds[i], trainers[j], fmt(failure[i, j]))
+        for j, name in enumerate(trainers):
+            when = failure[:, j, 0]
+            fail = when > 0
+            if fail.any():
+                release = arms[name][2]
+                print('Tripped during pulse', name, (fail & (when <= release)).sum(), 'after release',
+                      (when > release).sum(), 'on restored updates', (when[when > release]-release).astype(int).tolist())
+                print('Completed without a stop', name, seeds[~fail].tolist())
         audit = raw['audits']
         print('Target audits every 64th batch starting with first, rows per teacher',
               audit.shape[0]*audit.shape[1]*p.BATCH, '. Same designs generated even after a fork stops.')
@@ -238,11 +248,21 @@ def common_gradients():
     print('t arm natural_norm edit_norm added_noise_norm mean_edit_norm mean_force_norm '
           'mean_force_cosine edit_noise_dot')
     with np.load(ROOT/'grad.npz') as raw:
-        table = raw['values'].mean(0)
+        values = raw['values']
+        table = values.mean(0)
+        weights = resamples(len(values))
         for k, t in enumerate(raw['dates']):
             for j, name in enumerate(raw['arms']):
                 x = table[k, j]
                 print(t, name, fmt([*np.sqrt(x[:5]), *x[5:]]))
+        print('edit RMS / natural RMS with paired intervals, pooling squares')
+        for k, t in enumerate(raw['dates']):
+            for j, name in enumerate(raw['arms']):
+                u = values[:, k, j, :2]
+                means = weights @ u
+                relative = np.sqrt(means[:, 1] / means[:, 0])
+                print(t, name, fmt([np.sqrt(u[:, 1].sum()/u[:, 0].sum()),
+                                    *np.quantile(relative, [.025, .975])]))
 
 
 def mirror(g):
@@ -260,6 +280,10 @@ def mirror(g):
     print('Peak logit and gradient, per X,G and pulse then release', h[:, :, [3,2]].max(0))
     med = np.median(diag[:, :, 0])
     print('PASS' if med < .6 else 'MISS', 'median alpha <.6', med)
+    print('At 512 on each arm, agreement with N on displacement signs and choices, pointwise intervals.')
+    for arm in ('R', 'M', 'A', 'S', 'D', 'C', 'F', 'K'):
+        print('early', arm, len(g[arm, 512]['sign']),
+              fmt([*interval(g[arm, 512]['sign']), *interval(g[arm, 512]['agree'])]))
     for j, (t, ref) in enumerate([(512,'M'), (1024,'E')]):
         k = 3*j
         delta = w[:, k]-init
@@ -267,6 +291,8 @@ def mirror(g):
         for i, row in enumerate([x, y]):
             for field in ('agree', 'wrongAgree', 'acc', 'order'):
                 row[field] = values[:, k+i+1, fields.index(field)]
+            if t == 512:
+                print('early', ('X', 'G')[i], n, fmt([*interval(row['sign']), *interval(row['agree'])]))
         for field in ('sign', 'cosWh', 'agree', 'wrongAgree', 'acc', 'order'):
             base = g[ref, t][field][:n]
             print(f'{t} {ref}, X, G {field} means', fmt([base.mean(), x[field].mean(), y[field].mean()]))
@@ -304,7 +330,7 @@ if __name__ == '__main__':
     print('Matched M16,10 torch CPU starts', count, 'exploratory follow-up', sub)
     print('Each contrast gives mean and paired training-seed bootstrap 2.5% / 97.5% quantiles,')
     print('20000 PCG64(785102) resamples, pointwise conditional on common held-out inputs.')
-    print('Unavailable contrasts describe surviving pairs only. No success credited with missing endpoints.')
+    print('Unavailable contrasts describe surviving pairs only. One pair has no interval. No success credited with missing endpoints.')
     predictions(values, sub)
     safety('data.npz', p.ARMS)
     safety('extradata.npz', p.EXTRA)

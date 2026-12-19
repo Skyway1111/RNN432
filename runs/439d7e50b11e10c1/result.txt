@@ -1,0 +1,997 @@
+memory-rank 439d7e50b11e10c1   base f8c1ec11f4931f59763e7967cc2545ec6df5f40d
+Run at the repository root with PYTHONPATH=. "$SCIENCE" runs/439d7e50b11e10c1/run.py
+Optional arguments are stage names. Requires g++ with C++20. CPU only, OMP2 BLAS1.
+
+SCOPE  All M16,10 weights and archived trajectories are development, including
+the six prefixes in f4d9596. New samples test fixed networks. The target here is
+the network's first-argmax class, including mistakes. The task is second argmax.
+h0=0, h'=ReLU(Wh h + Wi x), logits=Wo h10. Slots 0..9. No model exclusions.
+Outside the integer proofs calculations are float64. Intersect winner intervals
+over the complete last-token line, then subtract normal CDF endpoints. No z grid
+in evaluation. D is disagreement under the SAME z, including identity of errors.
+Rates in percent, differences in percentage points. ± 1.96 paired SE across
+independent input rows or groups. Ratios use influence functions. Brackets give
+pointwise Wilson 95%. Sampling uncertainty excludes weight and numerical error.
+
+REGISTERED  H1 certify the six anchors at all cuts. H2 cut-nine example D2
+5..7%, all >4%, order retains >25%, D>.1 pairs supply >50%. Frozen gates on
+example overpredict by >50% and lose MAE to zero. Refreshing prefix gates
+halves MAE. Top-two K1 bound >2% on example, >1% even with order. K2 >.3%
+on all without order. H3 all median cut-nine counts <=2 at sigma>=.01, cut-six
+full fraction <40%. Example median <=2 lower modes at D>=.001 at both cuts.
+H4 after warmup D2 falls and its variance share rises in >=4/5 zoo runs.
+Predict >2/3 of s2 26→27 gain from lower conditional bias squared. Point
+thresholds. Repeats +1000. No tuning. Smoke 732000 excluded. A second smoke
+on example used 1024 registered pairs per cut, 256 calibration and 64 groups.
+These draws were skipped before generating the full first sample sizes. The
+repeat has no overlap with the smoke. No numerical assertion failures.
+
+Python 3.12.16 NumPy 2.5.5 SciPy 1.18.1 Torch 2.11.0+cu128 g++ 16.2.1
+models.npz SHA256 9adb82451deb9eb8e505f2d528055e555e3ca6355f21f8653c62c06a413aedf7
+checkpoints.npz SHA256 2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+example SHA256(Wi,Wh,Wo LE f64) f8d3dc132faf534307ece33a56b9b3d8238975e4d7e59936ab2c5304c7fd2622
+s0 SHA256(Wi,Wh,Wo LE f64) e91e0818438c27f7128023f4b9652404921645b703995eb2576dd599ac565e4b
+s1 SHA256(Wi,Wh,Wo LE f64) a5e1eed5d90f0ed00ac40280e83a052b4e4b9f84c6c6eb423b764446fc916a25
+s2 SHA256(Wi,Wh,Wo LE f64) ca5362c9dd6cca257a52a0d2de40110154fe4ce49a39e4dad1c1482395cb6b58
+s3 SHA256(Wi,Wh,Wo LE f64) 4a4ffc6ef06409ab3197264191227dfd54b380e5c64a461a23fe56c6c1ffefaa
+s4 SHA256(Wi,Wh,Wo LE f64) 46b37a938383ab12349268da0a918a888eb647a56d07023e1edd007f20137e0d
+
+STAGE checks
+Excluded smoke 732000 all six. Replayed all 9 anchor switches within bounds. 50688 Torch direct/linear argmax comparisons PASS. 240 long-double pair-intersection curves max disagreement=9.44e-15. All set partitions and coverage checked. Replay and task PASS.
+Gauge/permutation max D=6.32e-13. Centered mass slope error/(1+pred) max=2.6e-07. 16-bin exhaustive uniform/warped checks PASS.
+Cumulative cost after checks 2.31 CPU s, 2.22 wall s, peak 603240 KiB
+
+STAGE exact
+
+EXACT  Scale each integer prefix and z by 1/max|prefix|. Positive homogeneity
+preserves answers. proof.py clips class intervals at the center. For each of nine
+disjoint brackets, direct integer checks at both endpoints on all 512 vertices
+certify strict routes, order and endpoint winners. Induct on layers to extend
+the fixed signs across the prism, where logits are linear. At each vertex also
+check that the moving tie beats all outsiders. This is affine after substitution
+z=R_i u, since the slope difference is constant and nonzero. Interpolate from
+the vertices, then between the tie and either endpoint. Endpoint winners alone
+would be insufficient. Every pair of prefixes in the cube disagrees between any
+two different corresponding roots, with the same input ranks. The brackets are
+in [-1,1]. Thus D >= ||R du||_1/6 >= c ||du||_inf, c=1/(6 max|inv(R)|).
+The root rows come from finite differences with exact rational inverse and
+determinant. Printed determinants and constants are rounded.
+
+At any cut t=1..9 fix coordinates t+1..9 and share all later inputs. The t
+columns are independent. Any exact deterministic state must separate the whole
+open t-cube. Assuming the encoder is continuous in its d real coordinates and
+the other tags are constant on some open subcube, invariance of domain gives
+d>=t (pad with zeros to t). Keeping the t raw inputs attains this. No decoder
+regularity needed. With tags fixed on the entire certified cube, Borsuk-Ulam
+on its boundary forces equal states at opposite points for d<t. Hence worst
+conditional error >= c*radius by triangle inequality, for z Gaussian after
+the specified fixed continuation. This says little about mean error.
+
+Each distinction persists on an open set of continuations. For joint a.e.
+exactness Fubini then implies injectivity on a full-measure set of prefixes.
+That still excludes a lower-dimensional encoder affine on an open patch with
+constant tags (slice along its kernel). Invariance of domain alone does not
+cover a.e. injectivity, discontinuous encodings, tags with no fixed patch,
+finite input sets or approximation. The proof concerns exact real arithmetic.
+
+In fact a single continuous real encoder at a single cut can be injective a.e.
+without other regularity. Map coordinates by Phi into the unit cube. Remove
+open neighborhoods of every rational on each axis, shrinking in n so their
+total length tends to zero. The nested remaining compact products K_n have
+full-measure union. Partition K_n into finitely many separated pieces of
+diameter <1/n by rational cuts. Starting with a constant continuous function,
+modify it uniformly by <e_n to distinct constants on those pieces. Refine the
+partition until oscillations are <e_n/3, then interpolate in disjoint small
+neighborhoods with continuous distance weights. Choose each next e below
+half the last and one eighth of the minimum current separation of constants.
+The uniform limit separates every distinct pair in the union. On each K_n
+it has continuous inverse onto K_n, hence a measurable decoder on the union.
+No such qualifier is needed for the exact all-real lower bound.
+
+example prefix=[7, 13, -28, -77, 12, -109, -115, -38, 11] scale=115 512 corners PASS rank=9 det=-8.35485e-06 radius=5.3074e-07 c=9.99348e-05 c*radius=5.30394e-11 cuts=1..9
+  8>4@-0.999386416 4>8@0.0981688189 8>9@0.106341508 9>8@0.11387417 8>0@0.115224286 0>1@0.126461334 1>0@0.247002034 0>1@0.866095015 1>4@0.940232548
+s0 prefix=[23, -35, 25, -110, 31, 26, -82, -61, 27] scale=110 512 corners PASS rank=9 det=-0.1374989 radius=3.55114e-05 c=0.000237705 c*radius=8.44124e-09 cuts=1..9
+  5>8@-0.394818216 8>9@0.252990483 9>8@0.258997955 8>2@0.304087766 2>8@0.320754276 8>4@0.349108577 4>8@0.413289259 8>2@0.62959742 2>0@0.982056051
+s1 prefix=[2, -34, -36, -44, -5, -3, 3, -6, 1] scale=44 512 corners PASS rank=9 det=-0.02662683 radius=2.21946e-05 c=0.000278496 c*radius=6.18111e-09 cuts=1..9
+  7>8@-0.99930712 8>0@-0.710572747 0>6@-0.0974250868 6>9@0.0364288111 9>6@0.0603313689 6>8@0.728153406 8>6@0.779325579 6>0@0.824996526 0>2@0.902078748
+s2 prefix=[-78, 2, -116, 3, -51, -82, -107, 5, -91] scale=116 512 corners PASS rank=9 det=+1.444491e-05 radius=1.31541e-07 c=0.000257102 c*radius=3.38195e-11 cuts=1..9
+  3>0@-0.995941202 0>3@-0.971289428 3>2@-0.00138263424 2>1@0.0144138009 1>3@0.0144165702 3>0@0.0287890963 0>9@0.0300742539 9>0@0.0420265082 0>7@0.103384708
+s3 prefix=[-143, 25, -77, 14, -50, -79, 13, -25, -121] scale=143 512 corners PASS rank=9 det=+0.004823371 radius=1.36582e-05 c=0.000584475 c*radius=7.98289e-09 cuts=1..9
+  3>6@-0.756076141 6>3@-0.626707858 3>6@-0.131148335 6>3@0.0438693903 3>9@0.0933381797 9>6@0.178180199 6>1@0.207626242 1>6@0.315386956 6>1@0.504503285
+s4 prefix=[-109, 53, -21, 47, 56, -13, 54, 14, 57] scale=109 512 corners PASS rank=9 det=+1.098223 radius=5.59956e-07 c=0.000895563 c*radius=5.01475e-10 cuts=1..9
+  6>4@-0.55758356 4>6@-0.54941816 6>1@0.153138229 1>3@0.499138816 3>8@0.513182548 8>9@0.513195674 9>8@0.514486028 8>6@0.525897179 6>8@0.66066178
+Cumulative cost after exact 3.55 CPU s, 3.47 wall s, peak 633292 KiB
+
+STAGE primary
+
+PAIRS  At t=3,6,9 preserve prefix top k and positions. Replace the other
+coordinates by independent normals truncated below kth. For +order sort into
+the original lower ranks. Both arms have original marginals. Shared Gaussian
+tokens through step nine. True task and identical replay D=0. In frozen controls
+evaluate the second input on the original route at each z, then allow either
+the first nine masks or only the last mask to update. MAE predicts D per pair.
+Extra controls use the calibration median or a weighted class-change check
+at the conditional median of each of the three true task branches.
+L/M/H means z below second, between, above maximum. Either lower means one
+of the changed choices is outside {max,second,last}.
+
+CODES  Given top two, optionally order too, draw eight iid residual prefixes.
+A K-state message chosen before z partitions these eight. Integrate nonplurality
+within each cell over z, minimize total over all partitions into <=K cells.
+This empirical optimum is a lower bound IN EXPECTATION on every such encoder
+and decoder. Upper estimates choose the closest of the fitted plurality curves
+on each of eight fresh residuals, with the same random dictionary available to
+both ends. No computational budget for encoders. Conditional sampling cost is
+not a claim about speed.
+
+HISTORIES  Given top two and z, the task is deterministic. Let p be the law
+of the model class conditionally, y the one-hot target. Half the mean squared one-hot
+error E is the misclassification rate. V = mean
+(1-||p||²)/2 = mean D2/2. B = mean ||p-y||²/2 = E-V. Archive associations only.
+
+SPECTRA  Each strict switch contributes a row phi(z) dz/du, from implicit
+differentiation of the winning-pair margin along its route. D has first-order
+change sum of absolute row projections. For spectra stack rows over m anchors
+divided by sqrt(m). Raw omits phi. Count singular values >=.01. For lower-only
+directions project out top two inputs, recompute right singular vectors. Compare
++/− min(.05,(second-third)/2) in each direction to a random orthobasis and
+the third-rank axis. Average actual D over 24 fresh anchors at cut six. No
+anchors needed at nine. The number above .001 depends on basis and tolerance.
+
+PAIRS t=9 N=65536 PCG64 x=732019 redraw=732110+k cal=732120 Ncal=8192
+example D2 5.759±0.134 order 4.860±0.125 order/D2 84.38±1.71% task error 4.703±0.092 D2/(2err) 61.23±0.84%
+  >.10 5833/65536=8.90[8.68,9.12] share 83.47±0.44% <=.001 3615/65536=5.52[5.34,5.69] p50/p90/p99 [ 0.6738  7.5763 89.6836]
+  Explore shares low/middle/high and either lower 82.64±0.46 7.05±0.19 10.31±0.36 66.96±0.99
+  Dhat frozen=21.115±0.266 frozen/D=366.63±8.54% newPrefix=6.692±0.145 newLast=21.880±0.269 calibration=5.722
+  MAE zero,cal,frozen,newPrefix,newLast 5.759±0.134 8.646±0.116 18.685±0.252 1.875±0.079 19.269±0.253 frozen-zero 12.925±0.273 newPrefix/frozen 10.04±0.43%
+  Explore MAE calibration median,three branch probes,three−newPrefix 5.431±0.133 1.527±0.029 -0.349±0.082
+  Explore equal-prefix-masks 1389/65536=2.12[2.01,2.23] their D 1.584±0.365 share 0.58±0.14%
+   D3 3.134±0.095 D8 0.404±0.026
+s0 D2 11.864±0.193 order 9.387±0.175 order/D2 79.12±1.24% task error 9.085±0.129 D2/(2err) 65.29±0.67%
+  >.10 11234/65536=17.14[16.86,17.43] share 86.17±0.28% <=.001 938/65536=1.43[1.34,1.53] p50/p90/p99 [ 1.7191 59.0587 97.6454]
+  Explore shares low/middle/high and either lower 80.24±0.35 6.34±0.12 13.42±0.28 57.59±0.82
+  Dhat frozen=42.656±0.338 frozen/D=359.55±5.76% newPrefix=12.398±0.194 newLast=42.491±0.335 calibration=12.102
+  MAE zero,cal,frozen,newPrefix,newLast 11.864±0.193 16.563±0.146 34.394±0.319 0.899±0.029 34.258±0.316 frozen-zero 22.530±0.387 newPrefix/frozen 2.61±0.09%
+  Explore MAE calibration median,three branch probes,three−newPrefix 11.047±0.190 2.573±0.036 1.675±0.044
+  Explore equal-prefix-masks 3084/65536=4.71[4.55,4.87] their D 7.473±0.705 share 2.96±0.29%
+   D3 6.935±0.146 D8 1.133±0.053
+s1 D2 15.181±0.216 order 10.971±0.187 order/D2 72.27±1.08% task error 12.055±0.145 D2/(2err) 62.97±0.55%
+  >.10 15713/65536=23.98[23.65,24.30] share 89.68±0.20% <=.001 833/65536=1.27[1.19,1.36] p50/p90/p99 [ 1.9822 74.605  98.3359]
+  Explore shares low/middle/high and either lower 80.38±0.32 3.73±0.07 15.89±0.28 68.31±0.67
+  Dhat frozen=38.088±0.329 frozen/D=250.90±3.54% newPrefix=15.355±0.216 newLast=40.782±0.331 calibration=15.038
+  MAE zero,cal,frozen,newPrefix,newLast 15.181±0.216 20.080±0.152 29.325±0.300 1.701±0.061 31.517±0.305 frozen-zero 14.144±0.375 newPrefix/frozen 5.80±0.21%
+  Explore MAE calibration median,three branch probes,three−newPrefix 14.260±0.212 2.693±0.041 0.992±0.069
+  Explore equal-prefix-masks 2406/65536=3.67[3.53,3.82] their D 7.116±0.786 share 1.72±0.20%
+   D3 9.139±0.168 D8 1.568±0.064
+s2 D2 7.209±0.147 order 6.003±0.135 order/D2 83.27±1.51% task error 5.198±0.095 D2/(2err) 69.35±0.74%
+  >.10 7984/65536=12.18[11.93,12.44] share 85.20±0.36% <=.001 3663/65536=5.59[5.42,5.77] p50/p90/p99 [ 0.8776 16.2098 92.1606]
+  Explore shares low/middle/high and either lower 81.07±0.46 6.20±0.14 12.73±0.40 69.62±0.82
+  Dhat frozen=26.426±0.288 frozen/D=366.55±7.56% newPrefix=8.118±0.155 newLast=30.553±0.299 calibration=7.210
+  MAE zero,cal,frozen,newPrefix,newLast 7.209±0.147 10.568±0.122 23.272±0.272 1.759±0.068 27.088±0.284 frozen-zero 16.063±0.301 newPrefix/frozen 7.56±0.30%
+  Explore MAE calibration median,three branch probes,three−newPrefix 6.812±0.145 2.114±0.038 0.355±0.075
+  Explore equal-prefix-masks 649/65536=0.99[0.92,1.07] their D 3.122±0.907 share 0.43±0.13%
+   D3 4.277±0.110 D8 0.559±0.030
+s3 D2 8.410±0.157 order 7.064±0.148 order/D2 84.00±1.40% task error 6.790±0.107 D2/(2err) 61.93±0.68%
+  >.10 8418/65536=12.84[12.59,13.10] share 81.94±0.40% <=.001 1165/65536=1.78[1.68,1.88] p50/p90/p99 [ 1.4199 18.3431 93.9224]
+  Explore shares low/middle/high and either lower 78.51±0.42 9.08±0.18 12.41±0.30 59.46±0.89
+  Dhat frozen=27.257±0.295 frozen/D=324.11±6.13% newPrefix=8.583±0.158 newLast=27.714±0.291 calibration=8.636
+  MAE zero,cal,frozen,newPrefix,newLast 8.410±0.157 11.802±0.129 23.146±0.276 0.920±0.046 23.546±0.272 frozen-zero 14.736±0.307 newPrefix/frozen 3.98±0.20%
+  Explore MAE calibration median,three branch probes,three−newPrefix 7.694±0.155 2.538±0.040 1.617±0.057
+  Explore equal-prefix-masks 741/65536=1.13[1.05,1.21] their D 8.005±1.195 share 1.08±0.18%
+   D3 5.152±0.120 D8 0.689±0.033
+s4 D2 14.277±0.214 order 10.943±0.192 order/D2 76.65±1.17% task error 11.104±0.142 D2/(2err) 64.29±0.61%
+  >.10 13613/65536=20.77[20.46,21.08] share 89.20±0.22% <=.001 928/65536=1.42[1.33,1.51] p50/p90/p99 [ 1.753  74.1508 98.0699]
+  Explore shares low/middle/high and either lower 82.27±0.30 4.09±0.07 13.64±0.26 63.92±0.74
+  Dhat frozen=44.121±0.343 frozen/D=309.03±4.55% newPrefix=14.401±0.214 newLast=44.029±0.339 calibration=14.314
+  MAE zero,cal,frozen,newPrefix,newLast 14.277±0.214 19.678±0.152 34.435±0.320 0.487±0.025 34.372±0.317 frozen-zero 20.158±0.404 newPrefix/frozen 1.41±0.07%
+  Explore MAE calibration median,three branch probes,three−newPrefix 13.460±0.211 2.388±0.035 1.901±0.039
+  Explore equal-prefix-masks 4584/65536=6.99[6.80,7.19] their D 7.182±0.573 share 3.52±0.29%
+   D3 7.806±0.158 D8 1.270±0.055
+PAIRS t=6 N=65536 PCG64 x=732016 redraw=732080+k
+example D2 2.853±0.092 order 2.418±0.085
+   D3 1.394±0.060
+s0 D2 7.066±0.149 order 5.705±0.135
+   D3 4.399±0.115
+s1 D2 8.828±0.167 order 6.831±0.147
+   D3 5.152±0.125
+s2 D2 4.064±0.109 order 3.365±0.099
+   D3 2.129±0.075
+s3 D2 5.036±0.121 order 4.181±0.111
+   D3 2.759±0.086
+s4 D2 8.372±0.167 order 6.772±0.152
+   D3 4.576±0.119
+PAIRS t=3 N=65536 PCG64 x=732013 redraw=732050+k
+example D2 0.696±0.040 order 0.696±0.040
+   D3 0.000±0.000
+s0 D2 2.698±0.089 order 2.698±0.089
+   D3 0.000±0.000
+s1 D2 3.097±0.098 order 3.097±0.098
+   D3 0.000±0.000
+s2 D2 1.041±0.050 order 1.041±0.050
+   D3 0.000±0.000
+s3 D2 1.464±0.059 order 1.464±0.059
+   D3 0.000±0.000
+s4 D2 2.742±0.091 order 2.742±0.091
+   D3 0.000±0.000
+CODES t=9 PCG64=732130 independent groups=8192, each 8 train + 8 test.
+K=1,2,4 cells. Lower via optimal empirical partition. Upper via test nearest plurality. Known task decoder also feasible for every K.
+  top2
+example lower 3.366±0.133 0.915±0.052 0.206±0.013 upper 3.681±0.151 2.821±0.112 2.436±0.100 task 4.779±0.196
+s0 lower 6.855±0.201 1.987±0.077 0.435±0.017 upper 7.699±0.235 5.402±0.150 4.725±0.139 task 9.046±0.254
+s1 lower 8.906±0.229 2.838±0.102 0.516±0.019 upper 10.053±0.276 7.018±0.188 5.888±0.163 task 12.182±0.296
+s2 lower 4.068±0.141 1.141±0.062 0.248±0.019 upper 4.425±0.164 3.520±0.127 3.017±0.112 task 5.280±0.199
+s3 lower 4.894±0.154 1.481±0.062 0.381±0.016 upper 5.464±0.181 4.255±0.129 3.723±0.119 task 6.879±0.222
+s4 lower 8.269±0.215 2.405±0.090 0.442±0.017 upper 9.081±0.249 6.398±0.169 5.494±0.153 task 11.052±0.276
+  top2 and full order
+example lower 2.990±0.132 0.548±0.032 0.129±0.008 upper 3.330±0.153 1.850±0.085 1.568±0.079 task 4.879±0.213
+s0 lower 5.744±0.190 1.111±0.049 0.250±0.009 upper 6.500±0.231 3.251±0.122 2.655±0.107 task 9.070±0.295
+s1 lower 6.570±0.207 1.411±0.061 0.295±0.012 upper 7.509±0.250 3.792±0.137 3.021±0.115 task 11.924±0.358
+s2 lower 3.541±0.139 0.721±0.042 0.153±0.011 upper 3.996±0.159 2.421±0.103 2.042±0.092 task 5.404±0.224
+s3 lower 4.144±0.150 0.905±0.039 0.230±0.009 upper 4.748±0.177 2.779±0.103 2.355±0.095 task 6.987±0.247
+s4 lower 6.719±0.213 1.189±0.054 0.253±0.010 upper 7.750±0.265 3.462±0.129 2.806±0.113 task 11.010±0.331
+HISTORIES t=9 PCG64=732160 N=32768 all zoo checkpoints shared inputs.
+model log2seq (init=0), task error E, D2, variance V=D2/2, bias^2 B=E-V, V/E %, explore D2 ordered, non-top2 intrusion D, D on L/M/H (unconditional contributions)
+s0 0 91.03±0.17 30.64±0.25 15.32±0.12 75.71±0.22 16.83±0.14 19.47±0.21 29.71±0.24 24.51±0.20 3.36±0.07 2.77±0.06
+s0 20 76.39±0.31 32.69±0.42 16.34±0.21 60.05±0.40 21.39±0.30 22.58±0.36 15.89±0.35 26.30±0.38 3.16±0.05 3.23±0.05
+s0 21 68.45±0.34 40.54±0.43 20.27±0.21 48.18±0.40 29.61±0.34 30.29±0.40 21.73±0.39 34.71±0.40 3.85±0.05 1.98±0.04
+s0 22 58.03±0.35 46.98±0.45 23.49±0.23 34.54±0.34 40.48±0.38 35.81±0.43 27.45±0.43 38.54±0.41 4.70±0.07 3.74±0.05
+s0 23 31.62±0.30 33.14±0.40 16.57±0.20 15.05±0.23 52.41±0.49 24.38±0.36 20.03±0.36 27.71±0.38 1.38±0.02 4.05±0.06
+s0 24 25.14±0.28 28.07±0.38 14.03±0.19 11.10±0.21 55.83±0.58 19.94±0.34 17.23±0.34 23.01±0.36 1.38±0.02 3.67±0.06
+s0 25 25.17±0.29 24.65±0.37 12.33±0.18 12.85±0.23 48.97±0.60 17.63±0.32 14.66±0.31 21.00±0.35 0.49±0.02 3.17±0.06
+s0 26 21.20±0.26 24.93±0.38 12.46±0.19 8.74±0.19 58.79±0.64 17.84±0.33 15.23±0.33 20.26±0.36 1.44±0.02 3.23±0.06
+s0 27 17.94±0.25 20.91±0.35 10.45±0.17 7.49±0.18 58.25±0.69 15.00±0.30 14.17±0.31 17.43±0.34 0.77±0.01 2.70±0.06
+s0 28 12.49±0.22 15.13±0.30 7.57±0.15 4.92±0.15 60.58±0.84 11.59±0.27 9.53±0.26 12.27±0.29 0.75±0.01 2.11±0.05
+s0 29 9.81±0.19 12.56±0.28 6.28±0.14 3.53±0.12 63.99±0.93 10.07±0.25 7.25±0.23 10.08±0.27 0.82±0.01 1.66±0.04
+s0 30 9.29±0.18 12.05±0.27 6.03±0.14 3.26±0.12 64.89±0.94 9.73±0.25 7.00±0.23 9.70±0.26 0.75±0.01 1.61±0.04
+  s0 24->30 gain 15.851±0.275 D2 decrease 16.014±0.410 V/E increase 9.067±1.018 bias^2 decrease 7.844±0.212 share of gain 49.49±0.99% intrusion decrease 10.235±0.350
+s1 0 87.72±0.21 29.90±0.26 14.95±0.13 72.77±0.25 17.04±0.15 18.37±0.21 27.60±0.25 20.45±0.20 4.63±0.07 4.83±0.08
+s1 20 74.08±0.32 37.29±0.44 18.65±0.22 55.43±0.41 25.17±0.33 24.17±0.38 19.37±0.38 31.15±0.41 3.66±0.06 2.48±0.04
+s1 21 59.65±0.34 46.43±0.44 23.22±0.22 36.44±0.36 38.92±0.39 34.77±0.42 23.84±0.40 38.28±0.40 4.26±0.06 3.89±0.06
+s1 22 46.71±0.32 43.70±0.41 21.85±0.21 24.86±0.28 46.78±0.39 32.25±0.38 26.28±0.40 36.00±0.38 3.23±0.04 4.48±0.07
+s1 23 38.17±0.31 38.69±0.42 19.35±0.21 18.82±0.23 50.68±0.41 27.87±0.37 26.29±0.40 32.28±0.38 2.08±0.03 4.33±0.07
+s1 24 25.86±0.27 30.58±0.38 15.29±0.19 10.58±0.19 59.11±0.51 22.06±0.33 19.04±0.34 24.92±0.36 1.46±0.02 4.19±0.07
+s1 25 21.35±0.28 21.16±0.34 10.58±0.17 10.77±0.22 49.56±0.65 14.98±0.29 12.84±0.29 17.79±0.33 0.55±0.01 2.82±0.06
+s1 26 18.28±0.25 21.50±0.35 10.75±0.17 7.53±0.16 58.82±0.62 14.85±0.30 14.62±0.32 17.81±0.33 0.82±0.01 2.87±0.06
+s1 27 18.46±0.25 21.52±0.35 10.76±0.18 7.70±0.17 58.29±0.66 14.51±0.29 14.01±0.31 18.23±0.33 0.69±0.01 2.59±0.06
+s1 28 13.68±0.22 17.29±0.32 8.65±0.16 5.04±0.13 63.19±0.72 12.18±0.28 11.54±0.29 14.00±0.31 0.70±0.01 2.60±0.06
+s1 29 12.41±0.21 15.63±0.31 7.82±0.15 4.59±0.13 63.00±0.75 11.25±0.27 10.68±0.27 12.65±0.29 0.55±0.01 2.44±0.05
+s1 30 12.27±0.21 15.41±0.31 7.71±0.15 4.57±0.13 62.78±0.78 11.17±0.27 10.60±0.27 12.43±0.29 0.56±0.01 2.41±0.05
+  s1 24->30 gain 13.589±0.262 D2 decrease 15.166±0.405 V/E increase 3.664±0.840 bias^2 decrease 6.006±0.190 share of gain 44.20±1.08% intrusion decrease 8.435±0.363
+s2 0 86.76±0.14 38.80±0.28 19.40±0.14 67.36±0.21 22.36±0.17 21.66±0.20 33.73±0.26 32.91±0.26 3.24±0.06 2.65±0.06
+s2 20 72.78±0.34 29.45±0.41 14.73±0.21 58.06±0.41 20.23±0.31 21.33±0.36 15.51±0.35 23.64±0.38 3.05±0.05 2.76±0.04
+s2 21 63.75±0.35 43.48±0.44 21.74±0.22 42.01±0.38 34.10±0.36 31.74±0.41 24.40±0.41 35.84±0.40 4.47±0.06 3.17±0.05
+s2 22 56.00±0.33 49.17±0.43 24.59±0.22 31.41±0.31 43.90±0.36 37.76±0.41 29.72±0.43 40.70±0.40 4.83±0.07 3.65±0.05
+s2 23 41.90±0.30 42.77±0.40 21.39±0.20 20.51±0.26 51.04±0.42 31.56±0.37 24.59±0.38 35.70±0.38 2.43±0.03 4.64±0.07
+s2 24 27.63±0.27 29.68±0.39 14.84±0.19 12.79±0.19 53.70±0.50 21.47±0.34 20.19±0.36 24.23±0.36 1.37±0.02 4.07±0.07
+s2 25 20.86±0.24 21.00±0.33 10.50±0.17 10.36±0.18 50.33±0.60 16.95±0.30 10.44±0.26 16.79±0.31 0.90±0.01 3.31±0.06
+s2 26 16.74±0.20 18.58±0.31 9.29±0.15 7.45±0.13 55.50±0.59 15.06±0.28 8.76±0.24 14.41±0.28 0.89±0.01 3.27±0.06
+s2 27 10.49±0.18 13.92±0.28 6.96±0.14 3.53±0.10 66.36±0.72 11.27±0.25 9.38±0.25 11.01±0.27 0.90±0.01 2.00±0.05
+s2 28 6.87±0.16 9.38±0.24 4.69±0.12 2.18±0.09 68.25±0.99 7.82±0.22 6.34±0.21 7.65±0.23 0.60±0.01 1.12±0.04
+s2 29 5.44±0.14 7.57±0.21 3.79±0.11 1.65±0.07 69.59±1.01 6.43±0.20 5.28±0.19 6.20±0.20 0.39±0.01 0.98±0.04
+s2 30 5.29±0.14 7.35±0.21 3.67±0.10 1.61±0.07 69.52±1.04 6.21±0.19 5.14±0.19 5.95±0.20 0.46±0.01 0.94±0.04
+  s2 24->30 gain 22.345±0.266 D2 decrease 22.326±0.401 V/E increase 15.824±1.080 bias^2 decrease 11.182±0.191 share of gain 50.04±0.64% intrusion decrease 15.054±0.371
+  s2 26->27 gain 6.250±0.179 D2 decrease 4.660±0.305 V/E increase 10.858±0.760 bias^2 decrease 3.920±0.120 share of gain 62.72±1.79% intrusion decrease -0.626±0.260
+s3 0 87.76±0.23 26.69±0.26 13.35±0.13 74.42±0.24 15.21±0.14 15.76±0.18 26.22±0.25 24.53±0.23 1.47±0.04 0.69±0.03
+s3 20 73.76±0.34 24.75±0.35 12.37±0.17 61.39±0.41 16.78±0.26 17.52±0.30 10.02±0.27 20.24±0.34 3.09±0.04 1.42±0.03
+s3 21 62.98±0.34 43.39±0.41 21.69±0.21 41.29±0.37 34.44±0.35 33.36±0.39 22.32±0.38 36.80±0.39 4.35±0.06 2.24±0.04
+s3 22 54.60±0.32 48.95±0.41 24.48±0.20 30.12±0.29 44.83±0.35 35.87±0.39 29.94±0.39 40.57±0.37 4.79±0.07 3.60±0.05
+s3 23 30.96±0.28 33.88±0.38 16.94±0.19 14.03±0.20 54.70±0.45 25.07±0.34 20.94±0.35 27.91±0.36 2.24±0.04 3.73±0.06
+s3 24 23.70±0.27 28.24±0.37 14.12±0.18 9.58±0.18 59.58±0.52 19.89±0.32 18.95±0.34 23.17±0.35 1.64±0.02 3.43±0.06
+s3 25 17.35±0.23 21.07±0.33 10.53±0.17 6.81±0.14 60.73±0.58 15.96±0.29 14.57±0.30 16.79±0.32 1.68±0.02 2.60±0.05
+s3 26 11.26±0.19 14.24±0.28 7.12±0.14 4.14±0.11 63.22±0.75 11.47±0.26 9.12±0.25 11.50±0.27 1.02±0.02 1.71±0.04
+s3 27 9.54±0.18 11.39±0.26 5.70±0.13 3.84±0.12 59.71±0.89 9.52±0.24 7.10±0.23 9.27±0.25 0.77±0.01 1.36±0.03
+s3 28 7.81±0.16 9.70±0.24 4.85±0.12 2.96±0.10 62.05±0.94 8.00±0.22 5.89±0.21 7.61±0.23 0.88±0.01 1.21±0.03
+s3 29 7.11±0.15 8.86±0.23 4.43±0.11 2.68±0.09 62.29±0.96 7.36±0.21 5.14±0.20 6.99±0.22 0.76±0.01 1.11±0.03
+s3 30 7.02±0.15 8.75±0.23 4.37±0.11 2.65±0.09 62.31±0.96 7.20±0.21 5.23±0.20 6.89±0.22 0.78±0.01 1.08±0.03
+  s3 24->30 gain 16.685±0.260 D2 decrease 19.498±0.383 V/E increase 2.727±1.004 bias^2 decrease 6.936±0.175 share of gain 41.57±0.77% intrusion decrease 13.722±0.357
+s4 0 90.01±0.18 8.20±0.08 4.10±0.04 85.91±0.18 4.55±0.04 4.96±0.05 7.98±0.08 8.14±0.08 0.06±0.01 0.00±0.00
+s4 20 74.34±0.33 28.50±0.38 14.25±0.19 60.09±0.41 19.17±0.29 19.22±0.33 11.32±0.30 23.29±0.37 2.99±0.04 2.22±0.04
+s4 21 60.96±0.34 45.27±0.44 22.64±0.22 38.32±0.36 37.14±0.37 33.52±0.41 23.88±0.41 37.05±0.40 4.59±0.07 3.63±0.05
+s4 22 50.76±0.34 45.38±0.45 22.69±0.22 28.07±0.29 44.70±0.38 33.94±0.41 29.76±0.44 36.51±0.40 4.60±0.07 4.27±0.06
+s4 23 29.92±0.29 33.57±0.40 16.79±0.20 13.13±0.22 56.11±0.51 24.00±0.36 21.64±0.37 27.26±0.38 2.32±0.03 4.00±0.07
+s4 24 26.24±0.29 30.30±0.40 15.15±0.20 11.10±0.21 57.72±0.58 20.90±0.35 19.18±0.36 25.95±0.38 0.99±0.01 3.36±0.06
+s4 25 19.25±0.26 23.55±0.36 11.77±0.18 7.48±0.18 61.15±0.68 16.08±0.31 14.23±0.31 19.72±0.35 1.01±0.01 2.82±0.06
+s4 26 18.17±0.26 21.61±0.36 10.80±0.18 7.37±0.17 59.45±0.68 15.40±0.31 15.12±0.32 18.33±0.34 0.81±0.01 2.47±0.06
+s4 27 15.05±0.23 17.99±0.34 8.99±0.17 6.05±0.16 59.78±0.79 12.98±0.29 12.04±0.30 14.66±0.32 1.14±0.01 2.19±0.05
+s4 28 12.74±0.21 16.08±0.32 8.04±0.16 4.70±0.14 63.12±0.81 11.94±0.28 10.85±0.28 13.41±0.31 0.54±0.01 2.13±0.05
+s4 29 11.45±0.20 14.97±0.31 7.48±0.16 3.97±0.13 65.33±0.85 11.45±0.28 9.34±0.26 12.39±0.30 0.63±0.01 1.94±0.05
+s4 30 11.36±0.20 14.68±0.31 7.34±0.15 4.02±0.13 64.60±0.86 11.10±0.27 9.39±0.27 12.16±0.30 0.58±0.01 1.94±0.05
+  s4 24->30 gain 14.883±0.274 D2 decrease 15.615±0.427 V/E increase 6.885±0.911 bias^2 decrease 7.075±0.207 share of gain 47.54±1.07% intrusion decrease 9.788±0.379
+SPECTRA t=9 n=4096 PCG64=732149, fit/test anchors=1/1
+example median #sigma>=.01 2.0 hist [  22  240 3422  369   36    7    0    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 85/4096=2.08[1.68,2.56]
+  median sigma 0.294 0.128 4.33e-18 6.78e-29 0 0 0 0 0 switch count p50,p99,max [ 5.  9. 11.]
+  lower median sigma 0.0181 0.00141 3.85e-19 1.18e-29 0 0 0 median #finite>=.001 1.0 hist [1374 2113  478   93   28    8    2    0]
+  lower mean D % linear 2.299±0.838 0.101±0.081 0.006±0.002 0.001±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 2.368±0.335 0.301±0.111 0.043±0.023 0.043±0.045 0.003±0.001 0.003±0.001 0.033±0.033
+  lower median D % actual [0.1696 0.018  0.     0.     0.     0.     0.    ] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 1.0 mean D random,third,first-random,first-third 0.736±0.141 2.332±0.338 1.632±0.248 0.036±0.126
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 131/4096=3.20[2.70,3.78]
+s0 median #sigma>=.01 2.0 hist [  29  186 3089  682   95   12    1    2    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 327/4096=7.98[7.19,8.85]
+  median sigma 0.288 0.134 2.72e-14 1.78e-18 8e-36 3.38e-232 0 0 0 switch count p50,p99,max [ 6. 10. 13.]
+  lower median sigma 0.032 0.0047 1.8e-14 2.44e-19 2.97e-36 7.63e-233 0 median #finite>=.001 1.0 hist [ 664 2106 1010  185   59   38   24   10]
+  lower mean D % linear 4.060±1.225 0.125±0.014 0.016±0.002 0.003±0.001 0.001±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 3.769±0.436 0.749±0.187 0.400±0.144 0.129±0.076 0.077±0.060 0.043±0.040 0.128±0.084
+  lower median D % actual [0.3285 0.0539 0.     0.     0.     0.     0.    ] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 4.0 mean D random,third,first-random,first-third 1.433±0.215 4.049±0.467 2.336±0.294 -0.280±0.227
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 316/4096=7.71[6.94,8.57]
+s1 median #sigma>=.01 2.0 hist [  34  157 2755  985  152   12    0    1    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 121/4096=2.95[2.48,3.52]
+  median sigma 0.285 0.139 6.45e-10 2.14e-18 2.65e-30 0 0 0 0 switch count p50,p99,max [ 5.  9. 11.]
+  lower median sigma 0.0278 0.00488 3.82e-10 4.33e-19 1.78e-30 0 0 median #finite>=.001 1.0 hist [ 603 1978 1033  301   89   50   30   12]
+  lower mean D % linear 7.175±2.376 0.134±0.013 0.022±0.002 0.004±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 5.045±0.509 0.880±0.195 0.449±0.154 0.265±0.121 0.149±0.080 0.088±0.073 0.170±0.094
+  lower median D % actual [0.3059 0.0585 0.003  0.     0.     0.     0.    ] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.924±0.244 4.796±0.509 3.121±0.356 0.249±0.249
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 482/4096=11.77[10.82,12.79]
+s2 median #sigma>=.01 2.0 hist [  25  144 3131  701   89    5    1    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 165/4096=4.03[3.47,4.67]
+  median sigma 0.27 0.141 4.68e-18 2.11e-94 0 0 0 0 0 switch count p50,p99,max [ 5. 10. 12.]
+  lower median sigma 0.0246 0.000592 6.72e-19 3.01e-95 0 0 0 median #finite>=.001 1.0 hist [1169 2231  491  121   44   20   10   10]
+  lower mean D % linear 3.116±1.101 0.071±0.018 0.007±0.003 0.001±0.002 0.001±0.001 0.000±0.000 0.000±0.000
+  lower mean D % actual 2.950±0.368 0.387±0.123 0.186±0.095 0.077±0.067 0.011±0.004 0.012±0.006 0.059±0.056
+  lower median D % actual [2.161e-01 8.600e-03 2.000e-04 0.000e+00 0.000e+00 0.000e+00 0.000e+00] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 2.0 mean D random,third,first-random,first-third 1.004±0.163 3.101±0.390 1.946±0.259 -0.151±0.170
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 205/4096=5.00[4.38,5.72]
+s3 median #sigma>=.01 2.0 hist [  38  337 3136  501   72    9    2    1    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 683/4096=16.67[15.56,17.85]
+  median sigma 0.299 0.124 6.46e-18 7.12e-19 7.12e-35 2.7e-248 0 0 0 switch count p50,p99,max [ 7. 11. 14.]
+  lower median sigma 0.0277 0.00514 1.03e-18 1.39e-19 2.1e-35 1.34e-247 0 median #finite>=.001 1.0 hist [ 698 1952 1042  279   75   30   14    6]
+  lower mean D % linear 3.944±1.244 0.153±0.035 0.016±0.004 0.002±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 3.072±0.383 0.588±0.147 0.287±0.112 0.058±0.041 0.030±0.024 0.023±0.026 0.015±0.006
+  lower median D % actual [0.2829 0.0612 0.     0.     0.     0.     0.    ] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.148±0.182 3.456±0.422 1.925±0.255 -0.383±0.189
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 404/4096=9.86[8.99,10.81]
+s4 median #sigma>=.01 2.0 hist [  17  164 3056  769   85    5    0    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 398/4096=9.72[8.85,10.66]
+  median sigma 0.297 0.13 2.38e-12 1.47e-18 5.07e-36 1.11e-149 0 0 0 switch count p50,p99,max [ 6. 10. 15.]
+  lower median sigma 0.027 0.00458 1.51e-12 2.59e-19 2.99e-36 1.05e-149 0 median #finite>=.001 1.0 hist [ 782 2090  917  198   52   26   20   11]
+  lower mean D % linear 5.417±2.082 0.138±0.077 0.015±0.002 0.002±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 4.600±0.494 0.678±0.175 0.301±0.130 0.237±0.114 0.140±0.083 0.065±0.042 0.093±0.070
+  lower median D % actual [0.2772 0.0521 0.     0.     0.     0.     0.    ] fractions clipped 863/4096=21.07[19.85,22.35]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.644±0.220 4.673±0.507 2.955±0.349 -0.074±0.256
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 307/4096=7.50[6.73,8.34]
+SPECTRA t=6 n=4096 PCG64=732146, fit/test anchors=24/24
+example median #sigma>=.01 2.0 hist [   0  185 2240 1355  252   52   12] full 12/4096=0.29[0.17,0.51] raw full rel1e-10 4090/4096=99.85[99.68,99.93]
+  median sigma 0.332 0.172 0.00637 0.000726 0.000252 7.63e-05 switch count p50,p99,max [ 5.  9. 14.]
+  lower median sigma 0.025 0.00164 0.000506 0.00016 median #finite>=.001 1.0 hist [1686 1484  575  223  128]
+  lower mean D % linear 1.086±0.213 0.073±0.015 0.016±0.002 0.005±0.001
+  lower mean D % actual 1.021±0.118 0.178±0.028 0.058±0.008 0.030±0.005
+  lower median D % actual [0.1316 0.0192 0.0075 0.0029] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 1.0 mean D random,third,first-random,first-third 0.480±0.061 0.995±0.119 0.541±0.067 0.026±0.023
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 351/4096=8.57[7.75,9.47]
+s0 median #sigma>=.01 3.0 hist [   0   62 1197 1744  818  200   75] full 75/4096=1.83[1.46,2.29] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.533 0.178 0.0209 0.00434 0.00166 0.000809 switch count p50,p99,max [ 6. 10. 15.]
+  lower median sigma 0.065 0.0094 0.00287 0.00122 median #finite>=.001 2.0 hist [ 645 1301  958  576  616]
+  lower mean D % linear 1.849±0.286 0.166±0.011 0.052±0.003 0.021±0.001
+  lower mean D % actual 1.808±0.163 0.509±0.064 0.212±0.026 0.120±0.018
+  lower median D % actual [0.3684 0.1055 0.045  0.0243] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 0.911±0.089 1.627±0.164 0.896±0.093 0.181±0.078
+  Explore #finite median thresholds .0001/.001/.01 4.0 2.0 0.0 P(>=3 at .001) 1192/4096=29.10[27.73,30.51]
+s1 median #sigma>=.01 3.0 hist [   0   68  855 1475 1108  468  122] full 122/4096=2.98[2.50,3.54] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.918 0.194 0.0318 0.00734 0.00276 0.00126 switch count p50,p99,max [ 5.  9. 13.]
+  lower median sigma 0.109 0.0151 0.00468 0.00195 median #finite>=.001 2.0 hist [555 950 866 730 995]
+  lower mean D % linear 2.823±0.393 0.261±0.023 0.074±0.005 0.030±0.001
+  lower mean D % actual 2.145±0.157 0.682±0.056 0.280±0.025 0.156±0.015
+  lower median D % actual [0.45   0.1544 0.0789 0.0429] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 4.0 mean D random,third,first-random,first-third 1.121±0.081 1.962±0.152 1.025±0.090 0.184±0.066
+  Explore #finite median thresholds .0001/.001/.01 4.0 2.0 0.0 P(>=3 at .001) 1725/4096=42.11[40.61,43.63]
+s2 median #sigma>=.01 3.0 hist [   1   99 1290 1857  670  111   68] full 68/4096=1.66[1.31,2.10] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.871 0.18 0.0188 0.00245 0.000659 0.00022 switch count p50,p99,max [ 5. 10. 14.]
+  lower median sigma 0.0616 0.00551 0.00121 0.000396 median #finite>=.001 1.0 hist [1061 1469  873  394  299]
+  lower mean D % linear 1.670±0.604 0.116±0.009 0.030±0.003 0.011±0.001
+  lower mean D % actual 1.197±0.130 0.303±0.048 0.104±0.015 0.052±0.007
+  lower median D % actual [0.2518 0.0574 0.0204 0.0087] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 2.0 mean D random,third,first-random,first-third 0.572±0.062 1.141±0.130 0.625±0.082 0.056±0.050
+  Explore #finite median thresholds .0001/.001/.01 3.0 1.0 0.0 P(>=3 at .001) 693/4096=16.92[15.80,18.10]
+s3 median #sigma>=.01 3.0 hist [   1  126 1497 1563  687  183   39] full 39/4096=0.95[0.70,1.30] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.725 0.182 0.0158 0.00281 0.000939 0.000334 switch count p50,p99,max [ 7. 11. 16.]
+  lower median sigma 0.0544 0.00665 0.00204 0.000767 median #finite>=.001 1.0 hist [ 960 1261  951  569  355]
+  lower mean D % linear 1.561±0.243 0.165±0.013 0.044±0.003 0.014±0.001
+  lower mean D % actual 1.392±0.156 0.361±0.047 0.125±0.012 0.062±0.008
+  lower median D % actual [0.2695 0.0792 0.0327 0.0156] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 0.676±0.080 1.342±0.155 0.716±0.089 0.051±0.044
+  Explore #finite median thresholds .0001/.001/.01 4.0 1.0 0.0 P(>=3 at .001) 924/4096=22.56[21.30,23.86]
+s4 median #sigma>=.01 3.0 hist [   0  108 1359 1611  724  247   47] full 47/4096=1.15[0.86,1.52] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.423 0.173 0.0176 0.00374 0.00172 0.000883 switch count p50,p99,max [ 6. 11. 15.]
+  lower median sigma 0.0571 0.00731 0.00268 0.00135 median #finite>=.001 1.0 hist [ 926 1257  698  508  707]
+  lower mean D % linear 2.525±0.425 0.187±0.025 0.051±0.003 0.021±0.001
+  lower mean D % actual 2.313±0.224 0.518±0.073 0.228±0.049 0.136±0.026
+  lower median D % actual [0.283  0.0853 0.0419 0.0246] fractions clipped 750/4096=18.31[17.16,19.52]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.151±0.126 2.159±0.228 1.162±0.128 0.154±0.078
+  Explore #finite median thresholds .0001/.001/.01 4.0 1.0 0.0 P(>=3 at .001) 1215/4096=29.66[28.28,31.08]
+Cumulative cost after primary 59.05 CPU s, 59.21 wall s, peak 743584 KiB
+
+STAGE geometry
+
+EXPLORATORY  At the same dyadic nine-token samples, local.py uses integer
+knot winners and extreme slopes, recursively checking the intersection of
+endpoint leaders in each slab. A third leader splits the search. All gates,
+knot winners, rays, ties and cap exclusions checked. Thus near this prefix the
+winner sequence is fixed with simple switches. The exact local dimension on
+|z|<=B equals the rank of roots there. Independent rows suffice to reconstruct
+the entire sequence. Restrict to a nonsingular coordinate minor for necessity.
+The B=4 omission costs <=2 Phi(-4)=.006335% locally. No common global chart.
+
+EXPLORATORY exact dyadic local dimension t9 same PCG64=732149 n=4096.
+Histogram ranks 0..9 for |z|<B. Strict upper-envelope checks include both rays.
+example B=2 [  96  793 2821  335   41    5    4    1    0    0] P(rank<=2) 3710/4096=90.58[89.64,91.43] P(rank=9) 0/4096=0.00[0.00,0.09]
+example B=3 [  29  171 3360  458   59   12    5    2    0    0] P(rank<=2) 3560/4096=86.91[85.85,87.91] P(rank=9) 0/4096=0.00[0.00,0.09]
+example B=4 [  21  116 3332  515   87   18    5    2    0    0] P(rank<=2) 3469/4096=84.69[83.56,85.76] P(rank=9) 0/4096=0.00[0.00,0.09]
+example B=8 [  12   98 2913  832  184   38   16    3    0    0] P(rank<=2) 3023/4096=73.80[72.44,75.13] P(rank=9) 0/4096=0.00[0.00,0.09]
+example B=inf [   0    3   81  443 1052 1077  851  340  164   85] P(rank<=2) 84/4096=2.05[1.66,2.53] P(rank=9) 85/4096=2.08[1.68,2.56]
+  Where full, least B for rank9 min,median,p95 [  10.78218  168.10898 1126.66798] log10 Gaussian outside [-2.63790000e+01 -6.13904100e+03 -2.75645673e+05]
+s0 B=2 [  93  738 2633  498  106   21    7    0    0    0] P(rank<=2) 3464/4096=84.57[83.43,85.64] P(rank=9) 0/4096=0.00[0.00,0.09]
+s0 B=3 [  31  121 3017  687  178   47   13    1    1    0] P(rank<=2) 3169/4096=77.37[76.06,78.62] P(rank=9) 0/4096=0.00[0.00,0.09]
+s0 B=4 [  25   71 2866  768  262   75   22    5    1    1] P(rank<=2) 2962/4096=72.31[70.92,73.66] P(rank=9) 1/4096=0.02[0.00,0.14]
+s0 B=8 [   8   43 1988  979  585  299  120   49   20    5] P(rank<=2) 2039/4096=49.78[48.25,51.31] P(rank=9) 5/4096=0.12[0.05,0.29]
+s0 B=inf [   0    2    9   73  383 1042 1015  782  463  327] P(rank<=2) 11/4096=0.27[0.15,0.48] P(rank=9) 327/4096=7.98[7.19,8.85]
+  Where full, least B for rank9 min,median,p95 [ 3.99684 24.47105 51.72404] log10 Gaussian outside [  -4.193 -131.522 -582.763]
+s1 B=2 [  81  735 2370  763  131   14    1    1    0    0] P(rank<=2) 3186/4096=77.78[76.48,79.03] P(rank=9) 0/4096=0.00[0.00,0.09]
+s1 B=3 [  34   93 2573 1097  253   43    2    0    1    0] P(rank<=2) 2700/4096=65.92[64.45,67.35] P(rank=9) 0/4096=0.00[0.00,0.09]
+s1 B=4 [  30   46 2405 1178  343   81    8    3    2    0] P(rank<=2) 2481/4096=60.57[59.07,62.06] P(rank=9) 0/4096=0.00[0.00,0.09]
+s1 B=8 [  14   35 1745 1171  576  297  172   59   20    7] P(rank<=2) 1794/4096=43.80[42.29,45.32] P(rank=9) 7/4096=0.17[0.08,0.35]
+s1 B=inf [   0    2   48  251  790 1074  946  622  242  121] P(rank<=2) 50/4096=1.22[0.93,1.61] P(rank=9) 121/4096=2.95[2.48,3.52]
+  Where full, least B for rank9 min,median,p95 [ 5.32404 16.29865 27.3038 ] log10 Gaussian outside [  -6.994  -58.996 -163.418]
+s2 B=2 [  85  709 2488  704   82   24    2    1    1    0] P(rank<=2) 3282/4096=80.13[78.88,81.32] P(rank=9) 0/4096=0.00[0.00,0.09]
+s2 B=3 [  27   80 2967  859  120   35    5    2    1    0] P(rank<=2) 3074/4096=75.05[73.70,76.35] P(rank=9) 0/4096=0.00[0.00,0.09]
+s2 B=4 [  24   30 2948  886  154   44    6    3    1    0] P(rank<=2) 3002/4096=73.29[71.91,74.62] P(rank=9) 0/4096=0.00[0.00,0.09]
+s2 B=8 [  14   28 2652  991  304   71   22    9    4    1] P(rank<=2) 2694/4096=65.77[64.30,67.21] P(rank=9) 1/4096=0.02[0.00,0.14]
+s2 B=inf [   0    3    8   75  756 1209  912  599  369  165] P(rank<=2) 11/4096=0.27[0.15,0.48] P(rank=9) 165/4096=4.03[3.47,4.67]
+  Where full, least B for rank9 min,median,p95 [  5.72945 121.81361 698.90249] log10 Gaussian outside [-7.99700000e+00 -3.22433500e+03 -1.06071702e+05]
+s3 B=2 [ 136  867 2649  358   73   10    1    2    0    0] P(rank<=2) 3652/4096=89.16[88.17,90.08] P(rank=9) 0/4096=0.00[0.00,0.09]
+s3 B=3 [  47  285 3108  528  105   19    2    2    0    0] P(rank<=2) 3440/4096=83.98[82.83,85.08] P(rank=9) 0/4096=0.00[0.00,0.09]
+s3 B=4 [  35  226 3067  602  130   26    8    2    0    0] P(rank<=2) 3328/4096=81.25[80.03,82.42] P(rank=9) 0/4096=0.00[0.00,0.09]
+s3 B=8 [  24  184 2690  899  210   63   20    5    1    0] P(rank<=2) 2898/4096=70.75[69.34,72.13] P(rank=9) 0/4096=0.00[0.00,0.09]
+s3 B=inf [  0   0  35 141 387 504 832 766 748 683] P(rank<=2) 35/4096=0.85[0.62,1.19] P(rank=9) 683/4096=16.67[15.56,17.85]
+  Where full, least B for rank9 min,median,p95 [  8.34357 270.87082 844.27166] log10 Gaussian outside [-1.61420000e+01 -1.59348410e+04 -1.54784414e+05]
+s4 B=2 [  67  720 2671  526  106    6    0    0    0    0] P(rank<=2) 3458/4096=84.42[83.28,85.50] P(rank=9) 0/4096=0.00[0.00,0.09]
+s4 B=3 [  16   83 2966  808  208   14    1    0    0    0] P(rank<=2) 3065/4096=74.83[73.48,76.13] P(rank=9) 0/4096=0.00[0.00,0.09]
+s4 B=4 [  14   34 2797  909  311   24    6    1    0    0] P(rank<=2) 2845/4096=69.46[68.03,70.85] P(rank=9) 0/4096=0.00[0.00,0.09]
+s4 B=8 [   6   17 1817 1138  654  314   99   39   10    2] P(rank<=2) 1840/4096=44.92[43.40,46.45] P(rank=9) 2/4096=0.05[0.01,0.18]
+s4 B=inf [   0    0    0  106  365  767 1016  920  524  398] P(rank<=2) 0/4096=0.00[0.00,0.09] P(rank=9) 398/4096=9.72[8.85,10.66]
+  Where full, least B for rank9 min,median,p95 [ 7.922   28.77603 50.58391] log10 Gaussian outside [ -14.631 -181.369 -557.424]
+Cumulative cost after geometry 103.27 CPU s, 103.65 wall s, peak 743584 KiB
+
+STAGE extra
+
+EXPLORATORY  The relaxed K-label decoder may choose the message after seeing z.
+Its 128-draw empirical error integrates the votes outside the top K labels.
+Upper uses only K greedy training medoids chosen by integrated disagreement.
+
+Training decomposition uses common inputs across checkpoints. In CDF variables
+the true segment lengths L,M,H have Dirichlet(8,1,1) law. One optimal cut drops
+their minimum. For 0<=u<=1/3 the survival is (1-2u)^9 - 9u^8 + 26u^9.
+The nested projection differences depend on the specified order of relaxations.
+
+EXPLORATORY finite code K=1,2,4,8 PCG64=732200 N=4096 independent groups of 128. Oracle lower sees z before choosing. Upper 64 train medoids, 64 test.
+  top2
+example lower 3.366±0.147 0.974±0.050 0.170±0.017 0.000±0.000 upper 3.419±0.155 2.440±0.087 1.816±0.062 1.516±0.051
+s0 lower 7.226±0.236 2.122±0.066 0.475±0.027 0.001±0.001 upper 7.286±0.245 4.614±0.114 3.371±0.079 2.613±0.062
+s1 lower 9.248±0.269 3.286±0.109 0.725±0.039 0.010±0.002 upper 9.268±0.277 5.757±0.146 3.912±0.092 2.909±0.065
+s2 lower 4.156±0.152 1.393±0.065 0.240±0.017 0.000±0.000 upper 4.190±0.160 3.113±0.102 2.358±0.073 1.936±0.059
+s3 lower 5.090±0.178 1.564±0.057 0.294±0.018 0.000±0.000 upper 5.156±0.185 3.784±0.103 2.892±0.072 2.381±0.059
+s4 lower 8.489±0.233 2.659±0.077 0.500±0.027 0.001±0.001 upper 8.534±0.241 5.141±0.119 3.479±0.078 2.660±0.061
+  top2 and order
+example lower 2.863±0.137 0.158±0.020 0.000±0.000 0.000±0.000 upper 2.905±0.143 1.152±0.056 0.736±0.033 0.573±0.027
+s0 lower 6.054±0.234 0.478±0.044 0.001±0.001 0.000±0.000 upper 6.166±0.246 2.184±0.089 1.276±0.043 0.959±0.033
+s1 lower 7.090±0.266 0.790±0.063 0.004±0.001 0.000±0.000 upper 7.197±0.277 2.610±0.101 1.478±0.047 1.102±0.035
+s2 lower 3.633±0.149 0.252±0.029 0.004±0.002 0.000±0.000 upper 3.667±0.155 1.595±0.069 1.019±0.043 0.766±0.033
+s3 lower 4.293±0.166 0.310±0.030 0.002±0.002 0.000±0.000 upper 4.326±0.172 1.888±0.074 1.234±0.043 0.942±0.033
+s4 lower 6.988±0.264 0.604±0.055 0.002±0.001 0.000±0.000 upper 7.063±0.275 2.249±0.098 1.227±0.043 0.921±0.033
+EXPLORATORY PCG64=732201 n=65536. Ideal task best one-cut D 4.996±0.035 analytic=4.9992379%
+s2 26→27 decreases by branch (L/M/H), unconditional pp, paired.
+  E,V,B decreases 6.171±0.126 2.219±0.108 3.952±0.085 B share 64.05±1.29%
+  L E,V,B 2.540±0.122 1.587±0.102 0.953±0.074 wrong-role second/new/max/lower 0.000±0.000 0.015±0.006 3.429±0.096 -0.903±0.097
+  M E,V,B -0.085±0.008 -0.005±0.005 -0.079±0.007 wrong-role second/new/max/lower -0.128±0.008 0.000±0.000 0.093±0.006 -0.049±0.006
+  H E,V,B 3.715±0.045 0.637±0.022 3.078±0.045 wrong-role second/new/max/lower 3.440±0.042 0.037±0.001 0.000±0.000 0.238±0.019
+Nested approximation, repeated on development archive. E = move cuts + change old IDs + free tags + residual (arbitrary k=2). Then D(k=1),D(k=1)-D(k=2).
+s0 0 90.99±0.13 10.53±0.13 66.88±0.22 6.21±0.06 7.37±0.07 14.52±0.12 7.16±0.06
+s0 20 76.70±0.26 61.25±0.28 13.96±0.19 1.45±0.03 0.04±0.00 1.48±0.03 1.45±0.03
+s0 21 68.68±0.28 48.59±0.27 18.16±0.21 1.86±0.04 0.08±0.01 1.93±0.04 1.86±0.04
+s0 22 57.97±0.29 35.89±0.25 20.24±0.25 1.52±0.03 0.32±0.01 1.84±0.04 1.52±0.03
+s0 23 31.30±0.26 14.44±0.17 15.21±0.20 0.51±0.02 1.14±0.02 6.13±0.04 5.00±0.04
+s0 24 24.90±0.24 11.22±0.16 12.35±0.19 0.41±0.02 0.93±0.02 5.87±0.04 4.94±0.04
+s0 25 24.88±0.24 12.60±0.17 11.15±0.17 0.32±0.01 0.81±0.02 6.45±0.04 5.64±0.04
+s0 26 21.03±0.23 9.04±0.15 10.93±0.18 0.35±0.01 0.71±0.01 5.60±0.04 4.89±0.03
+s0 27 17.29±0.21 7.26±0.13 9.11±0.17 0.27±0.01 0.65±0.01 5.93±0.04 5.27±0.04
+s0 28 12.20±0.18 5.72±0.12 5.60±0.14 0.29±0.01 0.59±0.01 5.75±0.04 5.16±0.04
+s0 29 9.53±0.16 4.64±0.10 4.14±0.12 0.26±0.01 0.49±0.01 5.48±0.04 4.99±0.04
+s0 30 8.97±0.16 4.28±0.10 3.98±0.12 0.23±0.01 0.47±0.01 5.51±0.04 5.03±0.04
+  s0 24->30 decreases 15.937±0.247 6.938±0.164 8.365±0.194 0.179±0.019 0.455±0.019 0.365±0.031 -0.090±0.025
+s1 0 87.86±0.15 16.88±0.17 60.27±0.27 6.82±0.07 3.90±0.05 12.74±0.11 8.85±0.08
+s1 20 74.14±0.27 56.23±0.28 16.71±0.21 1.18±0.03 0.03±0.00 1.21±0.03 1.18±0.03
+s1 21 59.35±0.29 40.33±0.27 17.02±0.23 1.77±0.03 0.24±0.01 2.01±0.04 1.77±0.03
+s1 22 46.73±0.27 24.47±0.21 19.44±0.22 1.50±0.03 1.31±0.02 5.84±0.05 4.53±0.04
+s1 23 38.19±0.26 14.69±0.16 21.52±0.23 0.62±0.02 1.36±0.02 7.09±0.05 5.74±0.04
+s1 24 25.47±0.24 10.40±0.14 12.53±0.19 0.87±0.02 1.67±0.02 6.87±0.05 5.20±0.04
+s1 25 21.12±0.23 10.28±0.16 9.43±0.16 0.46±0.02 0.95±0.02 6.42±0.04 5.46±0.04
+s1 26 18.23±0.22 7.17±0.12 9.69±0.17 0.41±0.02 0.96±0.02 6.25±0.04 5.28±0.04
+s1 27 18.42±0.22 7.80±0.13 9.36±0.17 0.40±0.02 0.87±0.02 6.24±0.04 5.37±0.04
+s1 28 13.46±0.19 4.88±0.10 7.48±0.16 0.27±0.01 0.83±0.01 5.74±0.04 4.91±0.03
+s1 29 12.18±0.18 4.28±0.09 6.81±0.15 0.27±0.01 0.82±0.01 5.81±0.04 4.99±0.03
+s1 30 11.99±0.18 4.27±0.10 6.70±0.15 0.25±0.01 0.77±0.01 5.72±0.04 4.95±0.03
+  s1 24->30 decreases 13.480±0.241 6.126±0.142 5.831±0.200 0.625±0.026 0.899±0.026 1.154±0.041 0.255±0.031
+s2 0 86.67±0.11 23.41±0.12 38.99±0.18 16.05±0.05 8.22±0.05 24.63±0.08 16.40±0.05
+s2 20 72.85±0.28 57.76±0.28 13.98±0.19 1.07±0.03 0.03±0.00 1.11±0.03 1.07±0.03
+s2 21 63.60±0.29 44.00±0.27 17.78±0.23 1.74±0.03 0.08±0.01 1.83±0.04 1.74±0.03
+s2 22 55.92±0.29 33.09±0.24 20.18±0.25 2.15±0.03 0.49±0.02 2.64±0.04 2.15±0.03
+s2 23 42.05±0.26 19.66±0.19 19.21±0.21 1.34±0.03 1.85±0.03 7.13±0.05 5.28±0.04
+s2 24 27.18±0.23 10.73±0.14 14.11±0.19 0.81±0.02 1.53±0.02 6.35±0.05 4.82±0.04
+s2 25 20.84±0.20 9.66±0.14 8.80±0.14 0.86±0.02 1.52±0.02 6.16±0.05 4.64±0.04
+s2 26 16.50±0.17 7.17±0.11 6.91±0.12 0.85±0.02 1.58±0.02 6.12±0.05 4.54±0.04
+s2 27 10.35±0.16 3.45±0.07 5.31±0.13 0.52±0.02 1.07±0.02 5.78±0.04 4.70±0.04
+s2 28 6.75±0.14 2.50±0.07 3.47±0.11 0.31±0.01 0.48±0.01 5.44±0.04 4.97±0.04
+s2 29 5.36±0.12 1.80±0.05 2.79±0.10 0.30±0.01 0.47±0.01 5.54±0.04 5.07±0.04
+s2 30 5.24±0.12 1.73±0.05 2.76±0.10 0.30±0.01 0.45±0.01 5.44±0.04 4.99±0.04
+  s2 24->30 decreases 21.937±0.235 9.005±0.141 11.349±0.197 0.508±0.026 1.075±0.025 0.910±0.040 -0.165±0.030
+  s2 26->27 decreases 6.150±0.167 3.717±0.112 1.601±0.136 0.326±0.027 0.506±0.025 0.343±0.038 -0.163±0.030
+s3 0 87.88±0.17 15.34±0.19 54.49±0.23 15.51±0.06 2.54±0.03 18.18±0.08 15.64±0.06
+s3 20 74.00±0.27 59.04±0.26 13.11±0.14 1.80±0.04 0.06±0.01 1.86±0.04 1.80±0.04
+s3 21 62.98±0.29 42.85±0.26 17.12±0.21 2.74±0.04 0.27±0.01 3.01±0.05 2.74±0.04
+s3 22 54.69±0.27 31.58±0.22 18.88±0.23 3.28±0.04 0.95±0.02 4.23±0.06 3.28±0.04
+s3 23 30.91±0.25 14.10±0.15 14.54±0.20 0.97±0.03 1.31±0.02 6.19±0.05 4.89±0.04
+s3 24 23.55±0.23 9.06±0.13 12.29±0.19 0.84±0.02 1.36±0.02 6.73±0.05 5.37±0.04
+s3 25 17.21±0.20 6.67±0.10 8.67±0.17 0.79±0.02 1.07±0.02 5.72±0.05 4.65±0.04
+s3 26 11.18±0.17 4.40±0.08 5.61±0.14 0.44±0.02 0.73±0.02 5.78±0.04 5.05±0.04
+s3 27 9.24±0.16 4.11±0.08 4.32±0.12 0.27±0.01 0.54±0.02 5.45±0.04 4.91±0.04
+s3 28 7.67±0.14 3.40±0.08 3.51±0.11 0.24±0.01 0.51±0.01 5.25±0.04 4.74±0.04
+s3 29 6.99±0.14 3.24±0.07 3.02±0.10 0.24±0.01 0.49±0.01 5.33±0.04 4.84±0.04
+s3 30 6.86±0.13 3.09±0.07 3.05±0.10 0.24±0.01 0.48±0.01 5.32±0.04 4.84±0.04
+  s3 24->30 decreases 16.689±0.234 5.968±0.130 9.243±0.199 0.600±0.026 0.879±0.025 1.410±0.042 0.531±0.032
+s4 0 89.87±0.13 11.55±0.14 71.99±0.19 6.14±0.06 0.19±0.01 6.33±0.06 6.14±0.06
+s4 20 74.43±0.27 59.96±0.27 12.95±0.16 1.47±0.03 0.06±0.01 1.53±0.04 1.47±0.03
+s4 21 60.84±0.29 41.98±0.27 16.62±0.23 1.87±0.03 0.36±0.01 2.23±0.04 1.87±0.03
+s4 22 50.60±0.28 27.70±0.22 20.44±0.26 1.95±0.04 0.50±0.02 2.45±0.04 1.95±0.04
+s4 23 29.62±0.25 12.98±0.16 15.07±0.21 0.64±0.02 0.93±0.02 5.22±0.04 4.29±0.04
+s4 24 26.03±0.25 11.09±0.16 13.47±0.20 0.47±0.02 1.00±0.02 6.46±0.04 5.46±0.04
+s4 25 18.90±0.23 8.28±0.14 9.39±0.17 0.38±0.02 0.86±0.02 6.03±0.04 5.17±0.04
+s4 26 17.67±0.22 7.04±0.13 9.59±0.18 0.31±0.01 0.74±0.02 6.04±0.04 5.30±0.04
+s4 27 14.55±0.20 6.50±0.12 7.21±0.16 0.25±0.01 0.59±0.01 5.21±0.04 4.62±0.03
+s4 28 12.36±0.19 5.06±0.11 6.50±0.15 0.21±0.01 0.59±0.01 5.84±0.04 5.25±0.03
+s4 29 11.14±0.18 4.84±0.11 5.55±0.14 0.20±0.01 0.55±0.01 5.68±0.04 5.13±0.03
+s4 30 11.05±0.18 4.77±0.11 5.56±0.14 0.19±0.01 0.54±0.01 5.71±0.04 5.17±0.03
+  s4 24->30 decreases 14.984±0.253 6.323±0.164 7.914±0.205 0.287±0.020 0.460±0.020 0.752±0.032 0.292±0.025
+Cumulative cost after extra 129.35 CPU s, 129.82 wall s, peak 743584 KiB
+
+STAGE encoding
+
+EXPLORATORY  Approximate the whole response at cut nine, before seeing z.
+Allow arbitrary prefix computation. Cost is message bits only. Use u=Phi(z).
+In each interval assign the label with the most mass. Dynamic programming
+maximizes total agreement over partitions. Scores at fixed labels are piecewise
+linear in ordered cuts, so a continuous optimum uses switch locations or
+endpoints. On a grid it suffices to include both neighbors of each switch.
+Equal cuts permitted. Baselines keep true labels second/9/max or arbitrary
+earlier/9/earlier. The encoder may run the full prefix recurrence.
+
+EXPLORATORY cut-nine encoders PCG64=732202 n=65536. q bits for CDF grid resolution.
+k=0..5 interior cuts, free class tags. Also k=2 fitted task labels, old/9/old, actual sorted task at grid precision, k2 task error.
+  q 4 packed bits k=0..5 4 11 18 24 29 35 old/9/old 14
+  q 6 packed bits k=0..5 4 13 22 29 37 44 old/9/old 18
+  q 8 packed bits k=0..5 4 15 25 35 45 54 old/9/old 22
+  q 10 packed bits k=0..5 4 17 29 41 53 64 old/9/old 26
+  q 12 packed bits k=0..5 4 19 33 47 61 74 old/9/old 30
+example real 19.8778±0.0945 5.3282±0.0378 0.2320±0.0090 0.0242±0.0022 0.0039±0.0008 0.0008±0.0003 2.7827±0.0970 0.4011±0.0164 4.718±0.113 4.759±0.115
+  P(k2 D>.001) 8102/65536=12.36[12.11,12.62] D(task labels)−D(free) 2.551±0.095
+example 4 19.8778±0.0945 6.3104±0.0371 3.1158±0.0127 3.0373±0.0103 3.0349±0.0102 3.0348±0.0102 5.5521±0.0952 3.2640±0.0181 6.815±0.112 6.798±0.113
+example 6 19.8778±0.0945 5.5577±0.0376 0.9703±0.0091 0.8224±0.0035 0.8106±0.0029 0.8090±0.0028 3.4919±0.0964 1.1353±0.0163 5.035±0.113 5.062±0.114
+example 8 19.8778±0.0945 5.3862±0.0378 0.4152±0.0090 0.2274±0.0023 0.2101±0.0011 0.2076±0.0008 2.9585±0.0969 0.5833±0.0163 4.749±0.113 4.784±0.115
+  P(k2 D>.001) 57027/65536=87.02[86.76,87.27] D(task labels)−D(free) 2.543±0.094
+example 10 19.8778±0.0945 5.3428±0.0378 0.2778±0.0090 0.0755±0.0022 0.0561±0.0008 0.0532±0.0004 2.8266±0.0970 0.4466±0.0164 4.721±0.113 4.759±0.115
+example 12 19.8778±0.0945 5.3319±0.0378 0.2435±0.0090 0.0371±0.0022 0.0170±0.0008 0.0140±0.0003 2.7937±0.0970 0.4125±0.0164 4.718±0.113 4.758±0.115
+s0 real 18.7902±0.0933 5.5285±0.0383 0.4736±0.0113 0.0712±0.0034 0.0104±0.0010 0.0016±0.0003 4.5915±0.1208 0.7078±0.0191 8.960±0.160 9.002±0.161
+  P(k2 D>.001) 14757/65536=22.52[22.20,22.84] D(task labels)−D(free) 4.118±0.119
+s0 4 18.7902±0.0933 6.5069±0.0377 3.2907±0.0140 3.1702±0.0113 3.1628±0.0111 3.1626±0.0111 7.1169±0.1186 3.4923±0.0200 10.620±0.158 10.577±0.159
+s0 6 18.7902±0.0933 5.7635±0.0382 1.1965±0.0112 0.9038±0.0045 0.8700±0.0033 0.8672±0.0031 5.2344±0.1202 1.4254±0.0188 9.149±0.160 9.163±0.161
+s0 8 18.7902±0.0933 5.5878±0.0383 0.6542±0.0112 0.2845±0.0035 0.2330±0.0013 0.2265±0.0009 4.7517±0.1207 0.8868±0.0190 8.975±0.160 9.008±0.161
+  P(k2 D>.001) 58351/65536=89.04[88.80,89.27] D(task labels)−D(free) 4.097±0.119
+s0 10 18.7902±0.0933 5.5435±0.0383 0.5188±0.0113 0.1253±0.0034 0.0671±0.0010 0.0590±0.0004 4.6316±0.1208 0.7526±0.0191 8.961±0.160 9.001±0.161
+s0 12 18.7902±0.0933 5.5323±0.0383 0.4849±0.0113 0.0849±0.0034 0.0248±0.0010 0.0162±0.0003 4.6015±0.1208 0.7190±0.0191 8.960±0.160 9.002±0.161
+s1 real 18.4561±0.0940 5.7281±0.0388 0.7662±0.0137 0.0877±0.0038 0.0115±0.0011 0.0014±0.0003 7.7063±0.1512 1.0094±0.0215 11.953±0.181 11.993±0.182
+  P(k2 D>.001) 22258/65536=33.96[33.60,34.33] D(task labels)−D(free) 6.940±0.149
+s1 4 18.4561±0.0940 6.7473±0.0386 3.5294±0.0154 3.3341±0.0118 3.3260±0.0116 3.3257±0.0116 9.8710±0.1482 3.7442±0.0219 13.557±0.179 13.475±0.180
+s1 6 18.4561±0.0940 5.9819±0.0387 1.4632±0.0134 0.9655±0.0048 0.9233±0.0035 0.9193±0.0033 8.2472±0.1504 1.6984±0.0210 12.146±0.180 12.128±0.182
+s1 8 18.4561±0.0940 5.7928±0.0388 0.9395±0.0136 0.3126±0.0039 0.2474±0.0014 0.2396±0.0009 7.8405±0.1510 1.1803±0.0213 11.968±0.181 11.988±0.182
+  P(k2 D>.001) 59587/65536=90.92[90.70,91.14] D(task labels)−D(free) 6.901±0.149
+s1 10 18.4561±0.0940 5.7444±0.0388 0.8093±0.0137 0.1443±0.0038 0.0712±0.0012 0.0619±0.0004 7.7398±0.1512 1.0519±0.0214 11.954±0.181 11.987±0.182
+s1 12 18.4561±0.0940 5.7322±0.0388 0.7769±0.0137 0.1020±0.0038 0.0266±0.0011 0.0167±0.0004 7.7147±0.1512 1.0200±0.0214 11.953±0.181 11.991±0.182
+s2 real 19.7816±0.0963 5.4448±0.0403 0.4428±0.0126 0.0529±0.0034 0.0085±0.0011 0.0017±0.0004 3.4988±0.1075 0.7319±0.0226 5.173±0.120 5.245±0.123
+  P(k2 D>.001) 14829/65536=22.63[22.31,22.95] D(task labels)−D(free) 3.056±0.103
+s2 4 19.7816±0.0963 6.4356±0.0396 3.2417±0.0149 3.0975±0.0108 3.0892±0.0106 3.0886±0.0105 6.1815±0.1056 3.5006±0.0232 7.372±0.118 7.372±0.121
+s2 6 19.7816±0.0963 5.6877±0.0401 1.1547±0.0125 0.8809±0.0044 0.8555±0.0032 0.8527±0.0030 4.1737±0.1069 1.4359±0.0224 5.555±0.119 5.624±0.122
+s2 8 19.7816±0.0963 5.5074±0.0402 0.6193±0.0125 0.2660±0.0035 0.2278±0.0014 0.2225±0.0009 3.6652±0.1073 0.9063±0.0225 5.223±0.120 5.292±0.122
+  P(k2 D>.001) 58416/65536=89.14[88.90,89.37] D(task labels)−D(free) 3.046±0.103
+s2 10 19.7816±0.0963 5.4605±0.0402 0.4868±0.0125 0.1067±0.0034 0.0640±0.0012 0.0576±0.0005 3.5402±0.1074 0.7753±0.0226 5.177±0.120 5.246±0.123
+s2 12 19.7816±0.0963 5.4487±0.0403 0.4538±0.0126 0.0664±0.0034 0.0224±0.0011 0.0158±0.0004 3.5091±0.1075 0.7427±0.0226 5.173±0.120 5.244±0.123
+s3 real 19.4794±0.0960 5.3279±0.0408 0.4799±0.0145 0.0713±0.0048 0.0106±0.0015 0.0013±0.0005 3.7359±0.1095 0.7121±0.0217 6.783±0.133 6.877±0.135
+  P(k2 D>.001) 10746/65536=16.40[16.12,16.68] D(task labels)−D(free) 3.256±0.105
+s3 4 19.4794±0.0960 6.3640±0.0400 3.2333±0.0166 3.0612±0.0118 3.0397±0.0112 3.0381±0.0111 6.3284±0.1075 3.4221±0.0224 8.431±0.131 8.448±0.133
+s3 6 19.4794±0.0960 5.5748±0.0406 1.1927±0.0144 0.8684±0.0056 0.8248±0.0034 0.8193±0.0031 4.4028±0.1089 1.4144±0.0214 6.963±0.133 7.036±0.135
+s3 8 19.4794±0.0960 5.3891±0.0407 0.6591±0.0144 0.2743±0.0049 0.2188±0.0017 0.2108±0.0009 3.9030±0.1093 0.8886±0.0216 6.797±0.133 6.884±0.135
+  P(k2 D>.001) 56440/65536=86.12[85.85,86.38] D(task labels)−D(free) 3.244±0.105
+s3 10 19.4794±0.0960 5.3432±0.0408 0.5247±0.0144 0.1224±0.0048 0.0631±0.0015 0.0541±0.0005 3.7776±0.1094 0.7562±0.0217 6.784±0.133 6.876±0.135
+s3 12 19.4794±0.0960 5.3318±0.0408 0.4911±0.0145 0.0841±0.0048 0.0238±0.0015 0.0146±0.0005 3.7463±0.1094 0.7231±0.0217 6.783±0.133 6.877±0.135
+s4 real 18.6062±0.0929 5.7402±0.0377 0.5446±0.0116 0.0622±0.0029 0.0041±0.0007 0.0003±0.0001 6.2431±0.1412 0.7354±0.0187 10.912±0.177 10.944±0.179
+  P(k2 D>.001) 16374/65536=24.98[24.65,25.32] D(task labels)−D(free) 5.699±0.139
+s4 4 18.6062±0.0929 6.7085±0.0373 3.3954±0.0140 3.2555±0.0112 3.2501±0.0111 3.2499±0.0110 8.6481±0.1385 3.5701±0.0196 12.549±0.176 12.488±0.176
+s4 6 18.6062±0.0929 5.9782±0.0376 1.2707±0.0114 0.9134±0.0041 0.8847±0.0032 0.8831±0.0031 6.8501±0.1404 1.4587±0.0184 11.086±0.177 11.101±0.178
+s4 8 18.6062±0.0929 5.8005±0.0377 0.7257±0.0115 0.2793±0.0030 0.2311±0.0011 0.2283±0.0008 6.3942±0.1410 0.9157±0.0186 10.925±0.177 10.952±0.179
+  P(k2 D>.001) 59049/65536=90.10[89.87,90.33] D(task labels)−D(free) 5.669±0.139
+s4 10 18.6062±0.0929 5.7555±0.0377 0.5897±0.0116 0.1169±0.0029 0.0617±0.0007 0.0582±0.0002 6.2808±0.1411 0.7803±0.0187 10.913±0.177 10.943±0.179
+s4 12 18.6062±0.0929 5.7440±0.0377 0.5559±0.0116 0.0760±0.0029 0.0187±0.0007 0.0150±0.0001 6.2525±0.1412 0.7466±0.0187 10.912±0.177 10.944±0.179
+
+FROZEN FOLLOW-UP  Two cuts a<=b on 0..256 and three labels give 33153*1000
+words. Rank via b*(b+1)/2+a. Test loss <1% and positive gap to the empirical
+K=2 lower bound with top two AND order. For 12 simultaneous one-sided bounds
+use Maurer & Pontil 2009 Thm 4 (https://arxiv.org/abs/0907.3740). Penalty
+sqrt(2 s² log(2m/.05)/n)+7 range log(2m/.05)/(3(n-1)), m=12, group sample
+variance s², range 1 for risk and 2 for gaps. Separate m=6 family for 22 bits.
+
+FRESH comparison PCG64=732203 groups=131072 x 8. K=2 with exact top two and order vs 25 bits.
+Normal 95% paired estimates. Simultaneous one-sided 95% empirical Bernstein for six code losses and six gaps (MC only).
+example K1 LB 2.8077±0.0313 K2 LB 0.5069±0.0075 25-bit 0.4108±0.0041 gap 0.0961±0.0064 risk UB=0.4291 gap LB=0.0626
+s0 K1 LB 5.6611±0.0472 K2 LB 1.0900±0.0119 25-bit 0.6525±0.0054 gap 0.4375±0.0112 risk UB=0.6731 gap LB=0.3954
+s1 K1 LB 6.6719±0.0524 K2 LB 1.4050±0.0152 25-bit 0.9425±0.0071 gap 0.4625±0.0146 risk UB=0.9663 gap LB=0.4144
+s2 K1 LB 3.4896±0.0336 K2 LB 0.6902±0.0092 25-bit 0.6270±0.0062 gap 0.0632±0.0084 risk UB=0.6492 gap LB=0.0262
+s3 K1 LB 4.1495±0.0375 K2 LB 0.8906±0.0099 25-bit 0.6605±0.0068 gap 0.2302±0.0089 risk UB=0.6836 gap LB=0.1923
+s4 K1 LB 6.6742±0.0533 K2 LB 1.1973±0.0136 25-bit 0.7262±0.0059 gap 0.4711±0.0129 risk UB=0.7477 gap LB=0.4261
+
+EXPLORATORY  Let A be all responses or those with >=3 labels of mass >=.01.
+If code error <=r on mass q inside A, same-message pairs from that mass, at
+least q²/K by Cauchy-Schwarz, have D<=2r by triangle inequality. Thus for
+every K-state encoder without side information,
+P(error>r) >= P(A)-sqrt(K P(both in A and D<=2r)).
+Integrate the best nonnegative lower bound at right endpoints. One-sided
+Clopper-Pearson with Bonferroni across both kinds of counts, radii and models.
+These are sampling bounds conditional on the numeric integration.
+
+EXPLORATORY PCG64=732204 n=1048576 independent prefix pairs, unrestricted finite-state lower.
+Simultaneous 95% one-sided binomial inversion, all/subset, 105 radii 2^(j/8) j=-112..-8 and six models.
+example subset 863517 LCB=0.82204 collisions [r=1/512,1/128,1/32,1/8] [[26, 243, 5298, 68854], [6, 100, 2599, 44566]]
+  risk LB % for b=4..16 [5.2427e+00 3.6442e+00 2.6325e+00 1.9332e+00 1.4215e+00 1.0320e+00
+ 7.2830e-01 4.9180e-01 3.0550e-01 1.7820e-01 8.7100e-02 2.6600e-02
+ 6.0000e-04] min bits at target 5/1/.5/.1% 5 10 11 14
+s0 subset 816417 LCB=0.77699 collisions [r=1/512,1/128,1/32,1/8] [[29, 261, 5913, 70475], [2, 73, 2387, 40335]]
+  risk LB % for b=4..16 [5.0879 3.5358 2.5485 1.8682 1.373  1.0013 0.7095 0.4869 0.3196 0.1992
+ 0.1085 0.038  0.    ] min bits at target 5/1/.5/.1% 5 10 11 15
+s1 subset 750342 LCB=0.71384 collisions [r=1/512,1/128,1/32,1/8] [[21, 264, 5885, 70765], [3, 62, 1771, 33084]]
+  risk LB % for b=4..16 [5.097  3.5595 2.5865 1.9022 1.401  1.0226 0.7223 0.4902 0.3014 0.1679
+ 0.0747 0.0132 0.    ] min bits at target 5/1/.5/.1% 5 10 11 14
+s2 subset 861574 LCB=0.82018 collisions [r=1/512,1/128,1/32,1/8] [[31, 259, 5390, 68732], [6, 85, 2525, 44048]]
+  risk LB % for b=4..16 [5.2170e+00 3.6265e+00 2.6250e+00 1.9341e+00 1.4246e+00 1.0371e+00
+ 7.3600e-01 4.9810e-01 3.1250e-01 1.7860e-01 8.2000e-02 2.4900e-02
+ 3.0000e-04] min bits at target 5/1/.5/.1% 5 10 11 14
+s3 subset 806597 LCB=0.76760 collisions [r=1/512,1/128,1/32,1/8] [[54, 308, 5468, 68721], [4, 86, 2117, 37888]]
+  risk LB % for b=4..16 [5.2157 3.6164 2.6041 1.8983 1.3806 0.9851 0.6741 0.4334 0.2659 0.1573
+ 0.0818 0.0253 0.    ] min bits at target 5/1/.5/.1% 5 9 11 14
+s4 subset 801848 LCB=0.76306 collisions [r=1/512,1/128,1/32,1/8] [[13, 237, 5960, 71014], [2, 71, 2248, 38730]]
+  risk LB % for b=4..16 [5.0699e+00 3.5329e+00 2.5612e+00 1.8857e+00 1.3926e+00 1.0224e+00
+ 7.2800e-01 4.9810e-01 3.1910e-01 1.8380e-01 9.8700e-02 4.1500e-02
+ 3.0000e-04] min bits at target 5/1/.5/.1% 5 10 11 14
+
+EXPLORATORY  A mixed code picks the lowest-loss response from three nested
+grids. Use uniform probabilities or p_j=1-(1-j/G)^2. With G bins the two old
+labels around 9 use <=81 binom(G+2,2) words. k strict changes with free tags
+use 10*9^k binom(G-1,k). Merge empty/repeated segments. A fresh literal 22-bit
+test uses simpler indexing, allowing unused words. The first two families
+store ordered pairs with repetition. The third stores three strict interior
+cuts from seven and four decimal class labels. The decoder sees only the word
+and z. Confirm the same errors by a separate direct z draw per prefix.
+
+EXPLORATORY adaptive vocabulary PCG64=732205 n=131072. Loss % on uniform vs upper-refined grids.
+  b=20 states<=1020745 bins(old,free2,free3) 128 16 8
+  b=22 states<=3319993 bins(old,free2,free3) 256 32 8
+  b=24 states<=15583681 bins(old,free2,free3) 512 64 16
+  b=32 states<=3431919601 bins(old,free2,free3) 8192 1024 64
+example 20 0.6217±0.0061 0.5256±0.0067 0.0962±0.0024
+example 22 0.4193±0.0056 0.3746±0.0063 0.0447±0.0019
+example 24 0.2850±0.0043 0.2652±0.0047 0.0198±0.0015
+example 32 0.1173±0.0024 0.1089±0.0024 0.0084±0.0007
+s0 20 0.8869±0.0080 0.7781±0.0083 0.1088±0.0025
+s0 22 0.6748±0.0076 0.6193±0.0078 0.0555±0.0018
+s0 24 0.5154±0.0062 0.4743±0.0061 0.0412±0.0018
+s0 32 0.2467±0.0034 0.2154±0.0032 0.0313±0.0010
+s1 20 1.1491±0.0095 1.0573±0.0099 0.0919±0.0028
+s1 22 0.9501±0.0092 0.9064±0.0095 0.0437±0.0022
+s1 24 0.7625±0.0074 0.7183±0.0074 0.0443±0.0023
+s1 32 0.3732±0.0040 0.3198±0.0038 0.0534±0.0014
+s2 20 0.8283±0.0080 0.7671±0.0095 0.0611±0.0035
+s2 22 0.6241±0.0075 0.6099±0.0089 0.0141±0.0030
+s2 24 0.4611±0.0058 0.4569±0.0065 0.0041±0.0022
+s2 32 0.2274±0.0034 0.2105±0.0034 0.0169±0.0010
+s3 20 0.8586±0.0089 0.7792±0.0101 0.0794±0.0034
+s3 22 0.6513±0.0085 0.6233±0.0096 0.0280±0.0030
+s3 24 0.4768±0.0067 0.4575±0.0073 0.0193±0.0023
+s3 32 0.2138±0.0041 0.1953±0.0041 0.0184±0.0010
+s4 20 0.9380±0.0081 0.8306±0.0084 0.1074±0.0023
+s4 22 0.7337±0.0078 0.6802±0.0080 0.0534±0.0018
+s4 24 0.5709±0.0063 0.5261±0.0063 0.0448±0.0019
+s4 32 0.2693±0.0033 0.2277±0.0031 0.0416±0.0011
+FRESH 22-bit test PCG64=732206 n=262144 states<=3596393. Exact integrated mass in float64, independent z direct check per prefix. Simultaneous one-sided 95% risk UB over 6.
+example D 0.3735±0.0044 UB=0.3857 counts old/free2/free3 [255372   5807    965] iid D 982/262144=0.37[0.35,0.40] same on model errors 11856/12416=95.49[95.11,95.84]
+s0 D 0.6221±0.0055 UB=0.6364 counts old/free2/free3 [250658   9323   2163] iid D 1654/262144=0.63[0.60,0.66] same on model errors 22754/23678=96.10[95.84,96.34]
+s1 D 0.9124±0.0068 UB=0.9288 counts old/free2/free3 [250840   7811   3493] iid D 2371/262144=0.90[0.87,0.94] same on model errors 30173/31594=95.50[95.27,95.73]
+s2 D 0.6028±0.0063 UB=0.6182 counts old/free2/free3 [252588   7809   1747] iid D 1524/262144=0.58[0.55,0.61] same on model errors 12551/13388=93.75[93.33,94.15]
+s3 D 0.6199±0.0068 UB=0.6363 counts old/free2/free3 [250598   9074   2472] iid D 1631/262144=0.62[0.59,0.65] same on model errors 16823/17727=94.90[94.57,95.21]
+s4 D 0.6796±0.0057 UB=0.6940 counts old/free2/free3 [252881   6743   2520] iid D 1814/262144=0.69[0.66,0.72] same on model errors 28107/29134=96.47[96.26,96.68]
+Cumulative cost after encoding 211.69 CPU s, 212.48 wall s, peak 845616 KiB
+
+STAGE compare
+
+FROZEN FOLLOW-UP  Same paired test on new groups, now with the literal 22-bit
+word. Sampling bounds across this family of 12. Controls have the same refined
+256-bin grid for sorted task or old/9/old. The free 25-bit control is uniform.
+The encoder sees only the response curve obtainable from Wh h9 and weights.
+
+FRESH comparison PCG64=732207 groups=131072 x 8. K=2 with exact top two and order vs 22 bits.
+Normal 95% paired estimates. Simultaneous one-sided 95% empirical Bernstein for six code losses and six gaps (MC only).
+example K1 LB 2.8141±0.0314 K2 LB 0.5033±0.0074 22-bit 0.3726±0.0041 gap 0.1307±0.0062 risk UB=0.3909 gap LB=0.0977
+  D(sorted22,old22,free25), then paired excess vs mixed22 4.7020±0.0545 0.5274±0.0073 0.4108±0.0041 4.3295±0.0526 0.1549±0.0042 0.0383±0.0010
+s0 K1 LB 5.6837±0.0475 K2 LB 1.0914±0.0118 22-bit 0.6187±0.0054 gap 0.4728±0.0109 risk UB=0.6393 gap LB=0.4312
+  D(sorted22,old22,free25), then paired excess vs mixed22 8.9884±0.0766 0.8275±0.0082 0.6497±0.0053 8.3698±0.0753 0.2089±0.0042 0.0311±0.0011
+s1 K1 LB 6.6377±0.0521 K2 LB 1.3974±0.0150 22-bit 0.9094±0.0070 gap 0.4880±0.0143 risk UB=0.9329 gap LB=0.4405
+  D(sorted22,old22,free25), then paired excess vs mixed22 11.9071±0.0924 1.1452±0.0095 0.9455±0.0072 10.9977±0.0915 0.2358±0.0043 0.0361±0.0014
+s2 K1 LB 3.4977±0.0337 K2 LB 0.6848±0.0091 22-bit 0.6042±0.0063 gap 0.0806±0.0078 risk UB=0.6265 gap LB=0.0446
+  D(sorted22,old22,free25), then paired excess vs mixed22 5.1868±0.0552 0.8630±0.0102 0.6294±0.0064 4.5826±0.0522 0.2587±0.0054 0.0251±0.0014
+s3 K1 LB 4.1266±0.0373 K2 LB 0.8819±0.0098 22-bit 0.6165±0.0066 gap 0.2654±0.0084 risk UB=0.6392 gap LB=0.2284
+  D(sorted22,old22,free25), then paired excess vs mixed22 6.7974±0.0629 0.8410±0.0093 0.6549±0.0068 6.1809±0.0600 0.2245±0.0042 0.0385±0.0013
+s4 K1 LB 6.6660±0.0530 K2 LB 1.1882±0.0133 22-bit 0.6835±0.0059 gap 0.5047±0.0124 risk UB=0.7050 gap LB=0.4605
+  D(sorted22,old22,free25), then paired excess vs mixed22 11.0353±0.0870 0.8611±0.0083 0.7258±0.0059 10.3517±0.0858 0.1775±0.0037 0.0422±0.0011
+Cumulative cost after compare 257.85 CPU s, 258.80 wall s, peak 845616 KiB
+
+STAGE repeat
+PAIRS t=9 N=65536 PCG64 x=733019 redraw=733110+k cal=733120 Ncal=8192
+example D2 5.867±0.135 order 4.872±0.125 order/D2 83.04±1.69% task error 4.745±0.092 D2/(2err) 61.82±0.85%
+  >.10 5864/65536=8.95[8.73,9.17] share 83.87±0.43% <=.001 3552/65536=5.42[5.25,5.60] p50/p90/p99 [ 0.6757  7.5359 90.2202]
+  Explore shares low/middle/high and either lower 83.11±0.45 6.91±0.19 9.98±0.35 67.33±0.98
+  Dhat frozen=21.126±0.266 frozen/D=360.10±8.38% newPrefix=6.682±0.144 newLast=21.901±0.269 calibration=5.885
+  MAE zero,cal,frozen,newPrefix,newLast 5.867±0.135 8.881±0.117 18.771±0.252 1.824±0.077 19.410±0.254 frozen-zero 12.905±0.274 newPrefix/frozen 9.72±0.41%
+  Explore MAE calibration median,three branch probes,three−newPrefix 5.535±0.135 1.511±0.029 -0.313±0.080
+  Explore equal-prefix-masks 1287/65536=1.96[1.86,2.07] their D 1.496±0.377 share 0.50±0.13%
+   D3 3.119±0.095 D8 0.378±0.025
+s0 D2 11.499±0.189 order 9.367±0.175 order/D2 81.46±1.29% task error 8.881±0.127 D2/(2err) 64.74±0.68%
+  >.10 11122/65536=16.97[16.69,17.26] share 85.66±0.30% <=.001 911/65536=1.39[1.30,1.48] p50/p90/p99 [ 1.7118 55.3073 97.1832]
+  Explore shares low/middle/high and either lower 79.60±0.37 6.54±0.12 13.86±0.30 56.65±0.84
+  Dhat frozen=42.833±0.338 frozen/D=372.50±6.05% newPrefix=12.021±0.190 newLast=42.732±0.335 calibration=11.961
+  MAE zero,cal,frozen,newPrefix,newLast 11.499±0.189 16.126±0.143 34.933±0.320 0.883±0.028 34.848±0.317 frozen-zero 23.434±0.386 newPrefix/frozen 2.53±0.08%
+  Explore MAE calibration median,three branch probes,three−newPrefix 10.678±0.186 2.594±0.035 1.711±0.043
+  Explore equal-prefix-masks 3111/65536=4.75[4.59,4.91] their D 7.036±0.675 share 2.90±0.29%
+   D3 6.969±0.146 D8 1.092±0.051
+s1 D2 15.047±0.215 order 10.912±0.186 order/D2 72.52±1.09% task error 11.951±0.144 D2/(2err) 62.95±0.55%
+  >.10 15636/65536=23.86[23.53,24.19] share 89.49±0.21% <=.001 774/65536=1.18[1.10,1.27] p50/p90/p99 [ 1.9826 74.2091 98.1005]
+  Explore shares low/middle/high and either lower 80.30±0.32 3.73±0.07 15.97±0.28 68.38±0.67
+  Dhat frozen=37.932±0.328 frozen/D=252.09±3.58% newPrefix=15.241±0.214 newLast=40.584±0.331 calibration=15.164
+  MAE zero,cal,frozen,newPrefix,newLast 15.047±0.215 20.030±0.150 29.419±0.301 1.709±0.061 31.556±0.305 frozen-zero 14.372±0.375 newPrefix/frozen 5.81±0.21%
+  Explore MAE calibration median,three branch probes,three−newPrefix 14.129±0.210 2.702±0.041 0.994±0.069
+  Explore equal-prefix-masks 2388/65536=3.64[3.50,3.79] their D 6.971±0.775 share 1.69±0.20%
+   D3 9.112±0.167 D8 1.492±0.061
+s2 D2 7.310±0.148 order 6.087±0.136 order/D2 83.27±1.49% task error 5.249±0.096 D2/(2err) 69.63±0.74%
+  >.10 8047/65536=12.28[12.03,12.53] share 85.54±0.35% <=.001 3714/65536=5.67[5.49,5.85] p50/p90/p99 [ 0.8696 16.8898 92.4204]
+  Explore shares low/middle/high and either lower 81.53±0.45 6.13±0.14 12.34±0.39 69.26±0.84
+  Dhat frozen=26.419±0.288 frozen/D=361.40±7.45% newPrefix=8.160±0.156 newLast=30.549±0.300 calibration=7.355
+  MAE zero,cal,frozen,newPrefix,newLast 7.310±0.148 10.778±0.123 23.296±0.272 1.775±0.069 27.207±0.285 frozen-zero 15.985±0.301 newPrefix/frozen 7.62±0.30%
+  Explore MAE calibration median,three branch probes,three−newPrefix 6.915±0.147 2.133±0.039 0.358±0.076
+  Explore equal-prefix-masks 665/65536=1.01[0.94,1.09] their D 2.670±0.797 share 0.37±0.11%
+   D3 4.278±0.110 D8 0.528±0.028
+s3 D2 8.477±0.158 order 7.076±0.148 order/D2 83.46±1.37% task error 6.768±0.107 D2/(2err) 62.63±0.68%
+  >.10 8474/65536=12.93[12.68,13.19] share 82.00±0.40% <=.001 1113/65536=1.70[1.60,1.80] p50/p90/p99 [ 1.4166 19.3458 94.1448]
+  Explore shares low/middle/high and either lower 78.66±0.42 9.10±0.18 12.23±0.30 59.21±0.89
+  Dhat frozen=27.312±0.295 frozen/D=322.18±6.06% newPrefix=8.622±0.158 newLast=27.837±0.292 calibration=8.294
+  MAE zero,cal,frozen,newPrefix,newLast 8.477±0.158 11.593±0.131 23.134±0.276 0.843±0.043 23.621±0.273 frozen-zero 14.657±0.308 newPrefix/frozen 3.64±0.19%
+  Explore MAE calibration median,three branch probes,three−newPrefix 7.758±0.156 2.574±0.041 1.731±0.055
+  Explore equal-prefix-masks 722/65536=1.10[1.02,1.18] their D 8.048±1.252 share 1.05±0.18%
+   D3 5.078±0.119 D8 0.689±0.034
+s4 D2 14.391±0.215 order 10.939±0.192 order/D2 76.01±1.16% task error 11.107±0.142 D2/(2err) 64.78±0.61%
+  >.10 13708/65536=20.92[20.61,21.23] share 89.32±0.21% <=.001 852/65536=1.30[1.22,1.39] p50/p90/p99 [ 1.7525 74.3293 97.9846]
+  Explore shares low/middle/high and either lower 82.65±0.30 4.03±0.07 13.32±0.26 62.68±0.75
+  Dhat frozen=44.178±0.343 frozen/D=306.98±4.50% newPrefix=14.545±0.215 newLast=44.041±0.339 calibration=14.236
+  MAE zero,cal,frozen,newPrefix,newLast 14.391±0.215 19.716±0.153 34.533±0.320 0.491±0.025 34.463±0.317 frozen-zero 20.142±0.404 newPrefix/frozen 1.42±0.07%
+  Explore MAE calibration median,three branch probes,three−newPrefix 13.568±0.211 2.406±0.035 1.915±0.040
+  Explore equal-prefix-masks 4543/65536=6.93[6.74,7.13] their D 7.783±0.603 share 3.75±0.31%
+   D3 7.863±0.158 D8 1.223±0.054
+PAIRS t=6 N=65536 PCG64 x=733016 redraw=733080+k
+example D2 2.892±0.093 order 2.425±0.084
+   D3 1.386±0.060
+s0 D2 7.192±0.151 order 5.621±0.134
+   D3 4.394±0.115
+s1 D2 8.788±0.166 order 6.892±0.148
+   D3 5.269±0.127
+s2 D2 4.039±0.109 order 3.356±0.100
+   D3 2.109±0.074
+s3 D2 4.982±0.121 order 4.139±0.110
+   D3 2.767±0.086
+s4 D2 8.245±0.166 order 6.806±0.152
+   D3 4.474±0.118
+PAIRS t=3 N=65536 PCG64 x=733013 redraw=733050+k
+example D2 0.725±0.042 order 0.725±0.042
+   D3 0.000±0.000
+s0 D2 2.732±0.090 order 2.732±0.090
+   D3 0.000±0.000
+s1 D2 3.133±0.098 order 3.133±0.098
+   D3 0.000±0.000
+s2 D2 1.056±0.050 order 1.056±0.050
+   D3 0.000±0.000
+s3 D2 1.518±0.061 order 1.518±0.061
+   D3 0.000±0.000
+s4 D2 2.819±0.093 order 2.819±0.093
+   D3 0.000±0.000
+CODES t=9 PCG64=733130 independent groups=8192, each 8 train + 8 test.
+K=1,2,4 cells. Lower via optimal empirical partition. Upper via test nearest plurality. Known task decoder also feasible for every K.
+  top2
+example lower 3.321±0.133 0.861±0.048 0.197±0.012 upper 3.690±0.155 2.722±0.106 2.378±0.097 task 4.841±0.208
+s0 lower 6.912±0.196 1.959±0.073 0.423±0.014 upper 7.777±0.234 5.525±0.154 4.789±0.139 task 9.128±0.253
+s1 lower 8.929±0.230 2.775±0.101 0.514±0.020 upper 9.917±0.272 6.855±0.184 5.770±0.162 task 12.231±0.300
+s2 lower 4.078±0.144 1.130±0.063 0.246±0.020 upper 4.571±0.165 3.591±0.127 3.115±0.114 task 5.317±0.201
+s3 lower 4.891±0.155 1.444±0.060 0.370±0.015 upper 5.486±0.178 4.259±0.129 3.726±0.117 task 6.982±0.232
+s4 lower 8.384±0.216 2.401±0.088 0.436±0.015 upper 9.201±0.257 6.468±0.174 5.428±0.153 task 11.128±0.278
+  top2 and full order
+example lower 2.822±0.126 0.520±0.030 0.121±0.007 upper 3.129±0.146 1.840±0.087 1.565±0.081 task 4.818±0.223
+s0 lower 5.733±0.190 1.093±0.046 0.257±0.009 upper 6.524±0.231 3.213±0.117 2.669±0.107 task 9.230±0.303
+s1 lower 6.880±0.213 1.428±0.062 0.286±0.011 upper 7.766±0.261 3.719±0.132 2.948±0.110 task 12.331±0.368
+s2 lower 3.526±0.135 0.697±0.036 0.150±0.009 upper 4.006±0.162 2.377±0.099 2.003±0.090 task 5.384±0.226
+s3 lower 4.140±0.151 0.903±0.041 0.235±0.010 upper 4.725±0.179 2.840±0.109 2.410±0.098 task 6.989±0.255
+s4 lower 6.667±0.214 1.199±0.055 0.246±0.009 upper 7.665±0.261 3.374±0.123 2.720±0.108 task 11.036±0.333
+HISTORIES t=9 PCG64=733160 N=32768 all zoo checkpoints shared inputs.
+model log2seq (init=0), task error E, D2, variance V=D2/2, bias^2 B=E-V, V/E %, explore D2 ordered, non-top2 intrusion D, D on L/M/H (unconditional contributions)
+s0 0 90.96±0.17 30.56±0.25 15.28±0.12 75.68±0.22 16.80±0.14 19.69±0.21 29.64±0.24 24.39±0.20 3.47±0.07 2.70±0.06
+s0 20 76.18±0.31 32.60±0.42 16.30±0.21 59.88±0.40 21.40±0.30 23.46±0.37 16.07±0.35 26.29±0.38 3.15±0.05 3.16±0.05
+s0 21 68.43±0.34 40.56±0.43 20.28±0.21 48.15±0.40 29.64±0.34 30.27±0.40 21.61±0.39 34.76±0.40 3.88±0.05 1.92±0.04
+s0 22 57.81±0.35 47.53±0.45 23.77±0.23 34.04±0.34 41.11±0.38 36.65±0.43 27.80±0.43 39.07±0.41 4.77±0.07 3.69±0.05
+s0 23 31.36±0.30 32.89±0.40 16.44±0.20 14.91±0.23 52.44±0.49 24.41±0.36 19.95±0.36 27.58±0.38 1.37±0.02 3.93±0.06
+s0 24 24.96±0.28 27.92±0.38 13.96±0.19 11.00±0.21 55.94±0.59 19.92±0.33 17.22±0.34 22.93±0.37 1.39±0.02 3.60±0.06
+s0 25 24.70±0.29 24.42±0.37 12.21±0.18 12.49±0.23 49.43±0.60 17.43±0.32 14.47±0.31 20.85±0.35 0.48±0.02 3.08±0.06
+s0 26 20.93±0.26 24.82±0.38 12.41±0.19 8.52±0.18 59.28±0.64 17.42±0.33 15.25±0.33 20.20±0.36 1.46±0.02 3.16±0.06
+s0 27 17.43±0.25 20.28±0.34 10.14±0.17 7.29±0.17 58.17±0.70 14.63±0.30 13.64±0.31 16.87±0.33 0.78±0.01 2.64±0.06
+s0 28 12.22±0.21 15.06±0.30 7.53±0.15 4.69±0.14 61.64±0.84 11.76±0.27 9.30±0.26 12.26±0.29 0.75±0.01 2.05±0.05
+s0 29 9.53±0.19 12.37±0.28 6.19±0.14 3.35±0.12 64.89±0.93 9.79±0.25 6.91±0.23 9.93±0.27 0.83±0.01 1.62±0.04
+s0 30 9.12±0.18 11.95±0.27 5.98±0.14 3.15±0.11 65.51±0.95 9.44±0.25 6.83±0.23 9.61±0.26 0.76±0.01 1.57±0.04
+  s0 24->30 gain 15.835±0.278 D2 decrease 15.970±0.411 V/E increase 9.568±1.036 bias^2 decrease 7.850±0.215 share of gain 49.57±1.00% intrusion decrease 10.390±0.349
+s1 0 87.70±0.21 29.67±0.26 14.83±0.13 72.87±0.25 16.91±0.15 18.48±0.21 27.31±0.25 20.24±0.20 4.72±0.08 4.71±0.08
+s1 20 73.90±0.32 37.48±0.44 18.74±0.22 55.16±0.41 25.36±0.33 24.39±0.39 19.48±0.38 31.35±0.41 3.73±0.06 2.41±0.04
+s1 21 59.41±0.34 46.42±0.44 23.21±0.22 36.20±0.36 39.07±0.39 35.11±0.42 23.75±0.40 38.30±0.40 4.29±0.06 3.84±0.05
+s1 22 46.67±0.33 43.67±0.41 21.83±0.21 24.84±0.28 46.78±0.39 32.30±0.38 26.05±0.40 35.93±0.38 3.28±0.04 4.46±0.07
+s1 23 37.98±0.31 38.59±0.42 19.30±0.21 18.69±0.23 50.80±0.40 28.09±0.38 26.46±0.41 32.27±0.38 2.09±0.03 4.24±0.07
+s1 24 25.82±0.27 30.58±0.38 15.29±0.19 10.53±0.19 59.22±0.51 22.03±0.33 19.16±0.34 24.98±0.36 1.47±0.02 4.13±0.07
+s1 25 21.16±0.28 21.13±0.34 10.57±0.17 10.59±0.22 49.94±0.65 14.93±0.29 12.97±0.30 17.79±0.33 0.55±0.01 2.78±0.06
+s1 26 18.38±0.25 21.70±0.35 10.85±0.18 7.53±0.16 59.03±0.62 14.93±0.30 14.63±0.31 18.04±0.33 0.81±0.01 2.86±0.06
+s1 27 18.66±0.25 21.66±0.35 10.83±0.18 7.83±0.18 58.05±0.67 14.57±0.29 14.18±0.31 18.39±0.34 0.69±0.01 2.58±0.06
+s1 28 13.50±0.21 17.06±0.32 8.53±0.16 4.96±0.13 63.22±0.74 12.14±0.28 11.41±0.28 13.82±0.31 0.69±0.01 2.55±0.06
+s1 29 12.28±0.21 15.56±0.31 7.78±0.15 4.50±0.12 63.34±0.76 11.36±0.27 10.57±0.27 12.60±0.29 0.54±0.01 2.41±0.05
+s1 30 12.05±0.20 15.20±0.30 7.60±0.15 4.45±0.13 63.09±0.78 11.13±0.27 10.41±0.27 12.23±0.29 0.55±0.01 2.42±0.06
+  s1 24->30 gain 13.770±0.263 D2 decrease 15.379±0.409 V/E increase 3.863±0.855 bias^2 decrease 6.081±0.191 share of gain 44.16±1.07% intrusion decrease 8.750±0.370
+s2 0 86.66±0.14 38.93±0.28 19.46±0.14 67.19±0.21 22.46±0.17 21.96±0.21 33.84±0.26 33.06±0.26 3.25±0.07 2.62±0.06
+s2 20 72.51±0.35 29.58±0.41 14.79±0.21 57.73±0.42 20.39±0.31 21.26±0.36 15.66±0.35 23.80±0.38 3.05±0.05 2.73±0.04
+s2 21 63.24±0.35 43.31±0.44 21.66±0.22 41.58±0.38 34.25±0.36 32.20±0.41 24.21±0.41 35.75±0.40 4.47±0.06 3.10±0.05
+s2 22 55.74±0.33 49.33±0.43 24.66±0.22 31.07±0.31 44.25±0.36 37.89±0.41 29.97±0.43 40.84±0.40 4.91±0.07 3.58±0.05
+s2 23 41.74±0.30 42.69±0.41 21.35±0.20 20.39±0.26 51.15±0.42 31.51±0.37 24.57±0.38 35.64±0.38 2.45±0.03 4.60±0.07
+s2 24 27.33±0.27 29.17±0.38 14.59±0.19 12.75±0.19 53.36±0.51 21.25±0.34 19.83±0.35 23.88±0.35 1.35±0.02 3.94±0.07
+s2 25 21.03±0.24 20.91±0.33 10.45±0.17 10.57±0.18 49.72±0.60 17.02±0.30 10.30±0.26 16.77±0.31 0.89±0.01 3.25±0.06
+s2 26 16.53±0.20 18.19±0.31 9.10±0.15 7.43±0.13 55.04±0.60 14.97±0.28 8.64±0.24 14.09±0.28 0.88±0.01 3.22±0.06
+s2 27 10.39±0.18 13.68±0.28 6.84±0.14 3.55±0.10 65.84±0.75 10.98±0.25 9.32±0.25 10.85±0.26 0.90±0.01 1.94±0.05
+s2 28 6.76±0.16 9.22±0.23 4.61±0.12 2.15±0.09 68.15±1.00 7.73±0.22 6.17±0.21 7.48±0.22 0.61±0.01 1.13±0.04
+s2 29 5.45±0.14 7.57±0.21 3.79±0.11 1.66±0.07 69.52±1.01 6.44±0.20 5.24±0.19 6.20±0.20 0.39±0.01 0.98±0.04
+s2 30 5.30±0.14 7.27±0.21 3.63±0.10 1.67±0.08 68.52±1.07 6.27±0.20 5.07±0.19 5.89±0.20 0.45±0.01 0.92±0.04
+  s2 24->30 gain 22.028±0.266 D2 decrease 21.902±0.399 V/E increase 15.158±1.115 bias^2 decrease 11.077±0.192 share of gain 50.29±0.65% intrusion decrease 14.764±0.369
+  s2 26->27 gain 6.135±0.179 D2 decrease 4.509±0.305 V/E increase 10.797±0.770 bias^2 decrease 3.880±0.119 share of gain 63.25±1.82% intrusion decrease -0.681±0.258
+s3 0 87.89±0.23 26.70±0.26 13.35±0.13 74.54±0.24 15.19±0.14 16.07±0.18 26.27±0.26 24.50±0.23 1.52±0.05 0.69±0.03
+s3 20 73.50±0.34 24.52±0.35 12.26±0.17 61.24±0.41 16.68±0.26 17.29±0.30 10.07±0.27 20.02±0.34 3.09±0.04 1.40±0.03
+s3 21 62.71±0.34 43.38±0.41 21.69±0.21 41.02±0.37 34.59±0.35 33.32±0.39 22.03±0.38 36.80±0.39 4.40±0.06 2.17±0.04
+s3 22 54.31±0.32 48.75±0.41 24.37±0.20 29.93±0.29 44.88±0.35 36.12±0.39 29.80±0.39 40.37±0.37 4.82±0.07 3.56±0.05
+s3 23 30.71±0.28 33.68±0.38 16.84±0.19 13.87±0.20 54.84±0.45 25.17±0.34 20.89±0.35 27.81±0.36 2.24±0.04 3.63±0.06
+s3 24 23.81±0.27 28.42±0.37 14.21±0.18 9.60±0.18 59.67±0.53 20.03±0.32 19.02±0.34 23.43±0.35 1.64±0.02 3.35±0.06
+s3 25 17.25±0.23 20.91±0.33 10.45±0.17 6.80±0.14 60.59±0.59 16.12±0.30 14.46±0.30 16.68±0.32 1.67±0.02 2.55±0.05
+s3 26 11.06±0.19 13.97±0.28 6.99±0.14 4.07±0.11 63.17±0.75 11.62±0.26 8.96±0.25 11.29±0.27 1.00±0.02 1.68±0.04
+s3 27 9.29±0.18 11.20±0.26 5.60±0.13 3.69±0.12 60.26±0.89 9.38±0.24 6.92±0.23 9.13±0.25 0.76±0.01 1.31±0.03
+s3 28 7.65±0.16 9.47±0.24 4.73±0.12 2.92±0.10 61.86±0.94 7.78±0.22 5.74±0.21 7.43±0.23 0.87±0.01 1.17±0.03
+s3 29 6.95±0.15 8.68±0.23 4.34±0.11 2.61±0.09 62.45±0.94 7.16±0.21 4.98±0.19 6.85±0.22 0.76±0.01 1.08±0.03
+s3 30 6.92±0.15 8.67±0.23 4.33±0.11 2.59±0.09 62.59±0.96 7.12±0.21 5.14±0.20 6.85±0.22 0.77±0.01 1.05±0.03
+  s3 24->30 gain 16.887±0.262 D2 decrease 19.750±0.384 V/E increase 2.921±1.006 bias^2 decrease 7.012±0.178 share of gain 41.52±0.78% intrusion decrease 13.884±0.357
+s4 0 89.84±0.18 8.16±0.08 4.08±0.04 85.77±0.18 4.54±0.04 4.98±0.05 7.95±0.08 8.10±0.08 0.06±0.01 0.00±0.00
+s4 20 74.10±0.33 27.86±0.38 13.93±0.19 60.17±0.41 18.80±0.28 19.04±0.33 11.17±0.29 22.66±0.37 3.02±0.04 2.17±0.04
+s4 21 60.63±0.34 45.54±0.44 22.77±0.22 37.86±0.36 37.56±0.38 33.66±0.41 24.07±0.41 37.28±0.40 4.68±0.07 3.58±0.05
+s4 22 50.41±0.34 45.36±0.45 22.68±0.22 27.73±0.29 44.99±0.38 33.87±0.41 29.66±0.44 36.47±0.40 4.68±0.07 4.21±0.06
+s4 23 29.50±0.29 33.28±0.40 16.64±0.20 12.86±0.21 56.41±0.51 23.79±0.36 21.59±0.37 27.03±0.38 2.34±0.03 3.91±0.06
+s4 24 25.96±0.29 29.85±0.40 14.92±0.20 11.03±0.21 57.49±0.58 20.65±0.34 18.79±0.35 25.60±0.38 0.99±0.01 3.25±0.06
+s4 25 18.78±0.26 23.13±0.36 11.56±0.18 7.22±0.18 61.56±0.68 15.67±0.31 14.03±0.31 19.39±0.35 1.01±0.01 2.73±0.06
+s4 26 17.61±0.25 21.07±0.35 10.53±0.18 7.08±0.17 59.80±0.69 15.21±0.31 14.67±0.32 17.86±0.34 0.81±0.01 2.39±0.05
+s4 27 14.55±0.23 17.16±0.33 8.58±0.16 5.98±0.16 58.95±0.81 12.66±0.29 11.44±0.29 13.89±0.32 1.14±0.01 2.12±0.05
+s4 28 12.40±0.21 15.50±0.31 7.75±0.16 4.65±0.14 62.52±0.82 11.81±0.28 10.29±0.28 12.89±0.30 0.55±0.01 2.06±0.05
+s4 29 11.15±0.20 14.46±0.31 7.23±0.15 3.92±0.13 64.86±0.87 11.18±0.28 8.79±0.26 11.96±0.30 0.63±0.01 1.87±0.05
+s4 30 11.04±0.20 14.21±0.30 7.10±0.15 3.93±0.13 64.36±0.87 11.15±0.27 8.90±0.26 11.76±0.29 0.58±0.01 1.87±0.05
+  s4 24->30 gain 14.917±0.276 D2 decrease 15.637±0.426 V/E increase 6.865±0.923 bias^2 decrease 7.099±0.208 share of gain 47.59±1.07% intrusion decrease 9.895±0.373
+SPECTRA t=9 n=4096 PCG64=733149, fit/test anchors=1/1
+example median #sigma>=.01 2.0 hist [  26  207 3428  384   48    3    0    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 67/4096=1.64[1.29,2.07]
+  median sigma 0.299 0.128 4.66e-18 1.1e-21 0 0 0 0 0 switch count p50,p99,max [ 5.  9. 12.]
+  lower median sigma 0.0176 0.00144 3.81e-19 1.1e-22 0 0 0 median #finite>=.001 1.0 hist [1386 2131  442   99   22    8    7    1]
+  lower mean D % linear 1.998±0.671 0.052±0.008 0.005±0.002 0.001±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 2.443±0.345 0.244±0.084 0.081±0.054 0.013±0.006 0.008±0.006 0.005±0.003 0.013±0.011
+  lower median D % actual [0.1671 0.0172 0.     0.     0.     0.     0.    ] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 1.0 mean D random,third,first-random,first-third 0.771±0.142 2.419±0.352 1.672±0.249 0.024±0.082
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 137/4096=3.34[2.84,3.94]
+s0 median #sigma>=.01 2.0 hist [  30  159 3113  650  126   13    4    1    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 333/4096=8.13[7.33,9.01]
+  median sigma 0.293 0.135 2.24e-14 1.78e-18 2.75e-34 1.25e-226 0 0 0 switch count p50,p99,max [ 6. 11. 13.]
+  lower median sigma 0.0338 0.00467 1.66e-14 2.75e-19 9.25e-35 3.73e-227 0 median #finite>=.001 1.0 hist [ 622 2160  975  206   75   32   19    7]
+  lower mean D % linear 3.329±0.772 0.138±0.032 0.018±0.002 0.003±0.001 0.001±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 4.031±0.457 0.528±0.146 0.387±0.142 0.161±0.082 0.070±0.047 0.060±0.048 0.122±0.073
+  lower median D % actual [0.3404 0.0537 0.     0.     0.     0.     0.    ] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 4.0 mean D random,third,first-random,first-third 1.434±0.195 4.135±0.475 2.597±0.326 -0.104±0.262
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 339/4096=8.28[7.47,9.16]
+s1 median #sigma>=.01 2.0 hist [  21  132 2772  992  154   20    4    0    1    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 120/4096=2.93[2.46,3.49]
+  median sigma 0.289 0.144 5.1e-08 2.94e-18 2.14e-26 0 0 0 0 switch count p50,p99,max [ 5.  9. 12.]
+  lower median sigma 0.0287 0.00511 2.75e-08 5.14e-19 8.6e-27 0 0 median #finite>=.001 1.0 hist [ 545 1983 1063  323   81   50   30   21]
+  lower mean D % linear 5.829±2.016 0.157±0.018 0.026±0.004 0.004±0.001 0.001±0.001 0.000±0.000 0.000±0.000
+  lower mean D % actual 4.793±0.486 1.105±0.226 0.597±0.176 0.296±0.119 0.122±0.071 0.101±0.067 0.154±0.087
+  lower median D % actual [0.3099 0.0625 0.0044 0.     0.     0.     0.    ] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.884±0.242 4.959±0.513 2.909±0.340 -0.166±0.276
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 505/4096=12.33[11.36,13.37]
+s2 median #sigma>=.01 2.0 hist [  19  129 3113  731   96    6    2    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 168/4096=4.10[3.54,4.75]
+  median sigma 0.276 0.14 4.98e-18 3.09e-94 0 0 0 0 0 switch count p50,p99,max [ 5. 10. 12.]
+  lower median sigma 0.0246 0.000601 7.18e-19 4.28e-95 0 0 0 median #finite>=.001 1.0 hist [1116 2265  506  129   48   15   10    7]
+  lower mean D % linear 21.952±38.008 0.109±0.054 0.009±0.008 0.003±0.004 0.001±0.002 0.000±0.000 0.000±0.000
+  lower mean D % actual 3.109±0.379 0.526±0.152 0.130±0.065 0.058±0.054 0.011±0.005 0.011±0.009 0.037±0.040
+  lower median D % actual [2.246e-01 9.300e-03 2.000e-04 0.000e+00 0.000e+00 0.000e+00 0.000e+00] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 2.0 mean D random,third,first-random,first-third 1.076±0.167 3.069±0.387 2.032±0.259 0.040±0.162
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 209/4096=5.10[4.47,5.82]
+s3 median #sigma>=.01 2.0 hist [  30  317 3094  539  104   12    0    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 691/4096=16.87[15.75,18.05]
+  median sigma 0.304 0.124 7.46e-18 6.95e-19 7.93e-35 1.49e-297 0 0 0 switch count p50,p99,max [ 7. 11. 15.]
+  lower median sigma 0.0275 0.00539 9.94e-19 1.36e-19 2.18e-35 5.57e-299 0 median #finite>=.001 1.0 hist [ 661 1913 1117  285   79   25   14    2]
+  lower mean D % linear 3.648±1.139 0.145±0.017 0.016±0.002 0.002±0.001 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 3.284±0.399 0.580±0.148 0.219±0.099 0.036±0.027 0.014±0.008 0.013±0.009 0.018±0.011
+  lower median D % actual [0.2865 0.0628 0.     0.     0.     0.     0.    ] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.254±0.194 3.480±0.426 2.030±0.261 -0.196±0.188
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 405/4096=9.89[9.01,10.84]
+s4 median #sigma>=.01 2.0 hist [  13  135 3051  789   96   11    1    0    0    0] full 0/4096=0.00[0.00,0.09] raw full rel1e-10 422/4096=10.30[9.41,11.27]
+  median sigma 0.299 0.133 1.06e-11 1.92e-18 1.73e-34 8.04e-132 0 0 0 switch count p50,p99,max [ 6. 11. 12.]
+  lower median sigma 0.0262 0.00473 5.49e-12 3.39e-19 8.31e-35 3.29e-132 0 median #finite>=.001 1.0 hist [ 800 2081  900  192   67   33   12   11]
+  lower mean D % linear 8.201±3.345 0.109±0.014 0.016±0.002 0.002±0.000 0.000±0.000 0.000±0.000 0.000±0.000
+  lower mean D % actual 4.936±0.519 0.848±0.208 0.354±0.132 0.205±0.095 0.081±0.055 0.071±0.059 0.137±0.082
+  lower median D % actual [2.668e-01 5.330e-02 2.000e-04 0.000e+00 0.000e+00 0.000e+00 0.000e+00] fractions clipped 921/4096=22.49[21.23,23.79]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.955±0.257 4.928±0.530 2.981±0.354 0.008±0.261
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 315/4096=7.69[6.91,8.55]
+SPECTRA t=6 n=4096 PCG64=733146, fit/test anchors=24/24
+example median #sigma>=.01 2.0 hist [   3  201 2187 1358  284   48   15] full 15/4096=0.37[0.22,0.60] raw full rel1e-10 4092/4096=99.90[99.75,99.96]
+  median sigma 0.339 0.171 0.00689 0.000796 0.000269 8.12e-05 switch count p50,p99,max [ 5.  9. 15.]
+  lower median sigma 0.0271 0.00181 0.000537 0.000171 median #finite>=.001 1.0 hist [1672 1465  583  235  141]
+  lower mean D % linear 1.414±0.405 0.072±0.010 0.016±0.002 0.005±0.001
+  lower mean D % actual 1.051±0.125 0.162±0.020 0.059±0.010 0.029±0.004
+  lower median D % actual [0.1383 0.0225 0.0084 0.0032] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 1.0 mean D random,third,first-random,first-third 0.482±0.063 1.021±0.125 0.569±0.074 0.029±0.017
+  Explore #finite median thresholds .0001/.001/.01 2.0 1.0 0.0 P(>=3 at .001) 376/4096=9.18[8.33,10.10]
+s0 median #sigma>=.01 3.0 hist [   5   67 1200 1732  806  230   56] full 56/4096=1.37[1.05,1.77] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.557 0.18 0.02 0.00447 0.00172 0.000847 switch count p50,p99,max [ 6. 10. 14.]
+  lower median sigma 0.0679 0.00938 0.0029 0.00127 median #finite>=.001 2.0 hist [ 625 1343  922  591  615]
+  lower mean D % linear 2.189±0.440 0.174±0.012 0.051±0.003 0.021±0.001
+  lower mean D % actual 1.949±0.176 0.464±0.050 0.201±0.029 0.129±0.027
+  lower median D % actual [0.3748 0.1042 0.0452 0.0242] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 0.943±0.087 1.769±0.179 1.006±0.106 0.180±0.080
+  Explore #finite median thresholds .0001/.001/.01 4.0 2.0 0.0 P(>=3 at .001) 1206/4096=29.44[28.07,30.86]
+s1 median #sigma>=.01 3.0 hist [   1   64  911 1439 1068  478  135] full 135/4096=3.30[2.79,3.89] raw full rel1e-10 4095/4096=99.98[99.86,100.00]
+  median sigma 0.888 0.192 0.0317 0.00733 0.00286 0.00127 switch count p50,p99,max [ 5.  9. 13.]
+  lower median sigma 0.101 0.0147 0.00487 0.00202 median #finite>=.001 2.0 hist [ 557  920  821  753 1045]
+  lower mean D % linear 2.757±0.338 0.258±0.020 0.079±0.004 0.032±0.001
+  lower mean D % actual 2.329±0.159 0.626±0.050 0.274±0.025 0.158±0.022
+  lower median D % actual [0.4641 0.1541 0.0814 0.0453] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 4.0 mean D random,third,first-random,first-third 1.173±0.080 2.097±0.155 1.156±0.091 0.233±0.063
+  Explore #finite median thresholds .0001/.001/.01 4.0 2.0 0.0 P(>=3 at .001) 1798/4096=43.90[42.38,45.42]
+s2 median #sigma>=.01 3.0 hist [   3  108 1360 1743  680  127   75] full 75/4096=1.83[1.46,2.29] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.896 0.178 0.0191 0.00255 0.000697 0.000232 switch count p50,p99,max [ 5. 10. 14.]
+  lower median sigma 0.0645 0.00584 0.00127 0.000417 median #finite>=.001 1.0 hist [1101 1471  855  380  289]
+  lower mean D % linear 1.592±0.387 0.121±0.010 0.032±0.003 0.011±0.001
+  lower mean D % actual 1.250±0.140 0.277±0.046 0.096±0.009 0.052±0.006
+  lower median D % actual [0.2333 0.0587 0.0207 0.0093] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 2.0 mean D random,third,first-random,first-third 0.606±0.073 1.204±0.142 0.643±0.077 0.045±0.054
+  Explore #finite median thresholds .0001/.001/.01 3.0 1.0 0.0 P(>=3 at .001) 669/4096=16.33[15.23,17.50]
+s3 median #sigma>=.01 3.0 hist [   4  145 1466 1574  687  165   55] full 55/4096=1.34[1.03,1.74] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.827 0.182 0.0164 0.00287 0.000958 0.000348 switch count p50,p99,max [ 7. 11. 16.]
+  lower median sigma 0.0611 0.00685 0.00205 0.000786 median #finite>=.001 1.0 hist [ 916 1298  938  529  415]
+  lower mean D % linear 1.661±0.269 0.183±0.021 0.046±0.004 0.015±0.001
+  lower mean D % actual 1.391±0.149 0.387±0.045 0.136±0.014 0.065±0.008
+  lower median D % actual [0.2733 0.0814 0.032  0.0155] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 0.704±0.082 1.387±0.152 0.688±0.083 0.004±0.052
+  Explore #finite median thresholds .0001/.001/.01 4.0 1.0 0.0 P(>=3 at .001) 944/4096=23.05[21.78,24.36]
+s4 median #sigma>=.01 3.0 hist [   2  120 1451 1550  708  219   46] full 46/4096=1.12[0.84,1.49] raw full rel1e-10 4096/4096=100.00[99.91,100.00]
+  median sigma 0.444 0.172 0.0163 0.00378 0.00173 0.000894 switch count p50,p99,max [ 6. 11. 17.]
+  lower median sigma 0.0582 0.00715 0.00267 0.00134 median #finite>=.001 1.0 hist [ 919 1215  789  521  652]
+  lower mean D % linear 2.694±0.479 0.182±0.023 0.047±0.002 0.021±0.001
+  lower mean D % actual 2.209±0.211 0.509±0.071 0.213±0.028 0.147±0.025
+  lower median D % actual [0.2889 0.0862 0.0429 0.0255] fractions clipped 744/4096=18.16[17.01,19.37]
+  random median #finite>=.001 3.0 mean D random,third,first-random,first-third 1.148±0.117 2.025±0.208 1.061±0.121 0.184±0.086
+  Explore #finite median thresholds .0001/.001/.01 4.0 1.0 0.0 P(>=3 at .001) 1173/4096=28.64[27.27,30.04]
+Cumulative cost after repeat 319.61 CPU s, 320.82 wall s, peak 845616 KiB
+External process time incl compiler/exit 318.35 user CPU s, 1.44 system CPU s, 321.02 wall s, max RSS 845616 KiB

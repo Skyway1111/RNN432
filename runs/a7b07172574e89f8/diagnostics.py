@@ -36,6 +36,7 @@ def incidence(base,blind,obs):
             for k,name in enumerate(('adverse','weak','near L*','near L* weak','between L* and 0 weak')):
                 panel.value(group+' '+origin+' '+name,data[:,k],mask)
     score=decisions(blind['w'],base['p'][u])
+    minority('U at W',panel,score)
     for name,mask in [('all',np.ones(len(u[u]),bool)),('aligned',aligned),('no new entry',~entered),
                       ('aligned entered',aligned&entered),('aligned no entrance',aligned&~entered),('S',v[u])]:
         print('U',name,'n',mask.sum(),'mean',score[mask].mean(0))

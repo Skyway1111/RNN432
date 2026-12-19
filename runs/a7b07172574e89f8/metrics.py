@@ -114,6 +114,14 @@ def decisions(w,p):
 def compare(w,v,p):
     return np.array([geometry.changes(x,y) for x,y in zip(regions(w,p),regions(v,p))]).reshape(*w.shape[:-1],len(CHANGE))
 
+def minority(label,panel,sc):
+    m=np.minimum(sc[:,9],sc[:,10])
+    both=sc[:,0]>0
+    panel.value(label+' mean smaller strict region',m)
+    if both.any():
+        quantiles(label+' smaller strict region given both',m[both])
+        panel.value(label+' mass <.001 given both',m<.001,both)
+
 def edits_table(label,panel,w,v,p,extra=False):
     """Report the full transition between two arms and both fixed tie conventions."""
     a=decisions(w,p)
@@ -121,6 +129,9 @@ def edits_table(label,panel,w,v,p,extra=False):
     change=compare(w,v,p)
     print(label,'mean scores before/after',a.mean(0),b.mean(0))
     print('transition',change.mean(0))
+    if extra:
+        minority('before',panel,a)
+        minority('after',panel,b)
     names=[0,1,2,3,4,9,10] if extra else [0,1,2]
     for j in names:
         panel.value('delta '+SCORE[j],b[:,j]-a[:,j])

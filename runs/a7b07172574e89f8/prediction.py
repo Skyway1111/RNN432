@@ -144,6 +144,13 @@ def score(base,obs,fc):
     bound('P2 Y late gap',r,'>',0.)
     npanel.value('Sustain but not both at H',good&(f[:,7]==0))
     npanel.value('Both at H without sustain',~good&(f[:,7]>0))
+    npanel.value('ever lose positive D after a 64-state D>0 run',f[:,21]<=H,f[:,11]<=H)
+    poles=np.repeat(base['p'][base['take']],2)
+    complete=decisions(obs['w'][:,:,9].reshape(-1,8),poles)
+    np.testing.assert_array_equal(f[good,8],complete[good,0])
+    for key,valid in [('L-first',left&good),('D-first',right&good)]:
+        print(key,'mean scores at 64th negative state',complete[valid].mean(0))
+        minority(key+' at 64th negative',Panel(npanel.group[valid]),complete[valid])
     npanel.value('D positive earlier than sustained negative A',f[:,2]<f[:,3],good)
     npanel.value('L above 1 earlier than sustained negative A',f[:,1]<f[:,3],good)
     npanel.value('signs wrong for weak local formula at first L/D or earlier event',f[:,16]>0)

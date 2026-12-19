@@ -23,6 +23,7 @@ else
     score) file=score ;;
     complete) file=complete ;;
     outer) file=outer ;;
+    pricing) file=pricing ;;
     probe|probecheck) file=probe ;;
     reuse|reusecheck) file=reuse ;;
     *) file=panel ;;

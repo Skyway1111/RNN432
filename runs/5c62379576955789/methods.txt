@@ -168,3 +168,38 @@ above. Tilt is (I9-I10) divided by RMS centered T alone, computed by
 quadrature. Its correlations use the native responses and the difference
 between the two slot-specific teaching effects, with fixed-panel paired
 resampling. A student fitted to a native learner is required at each age.
+
+A constraint and an escape through the readout
+
+At t=10, Delta s is zero for every receiver. Since h=s+ReLU(-s),
+Delta h = Delta ReLU(-s). A positive mixed difference requires a positive
+ReLU(-s) on some plus corner. There h=0. Subtracting any positive amount
+times chi would make it negative. Exchange signs for a negative difference.
+Thus the feasible edit above must be zero, exactly, on the last input.
+
+This obstruction is to preserving every lower hidden term. To preserve
+the output contrasts let A consist of the first nine rows of O minus
+the tenth. Find n>0 with A n=0. Add a common offset lambda n to the edited
+h across all eight corners. Choose the maximum of zero and the largest
+negative deficit divided by the corresponding entry of n. This gives
+nonnegative states, identical edited logit contrasts, and changes only
+the constant term among lower hidden coefficients. It need not be a
+state the original network could reach. Norms are in native units.
+
+For a positive certificate with printed indices J, set n=1 outside J,
+n_J=1+y and solve A_J y = -A 1. For a separator solve A_J^T v=1 and
+check v^T A>0, which forbids even a nonzero nonnegative null vector.
+Enumeration selects a basis numerically. Both checks use rational
+arithmetic on the stored weights. The edited activations are evaluated
+numerically, with errors and actual answer mismatches recorded.
+
+For m independent continuous centrally symmetric columns in R^d, signs
+of their inner products with v take as many patterns as the regions of
+the central hyperplane arrangement. Adding a hyperplane splits as many
+regions as induced on it, so r(m,d)=r(m-1,d)+r(m-1,d-1), with r(1,d)
+and r(m,1) both 2. In general position the result is twice the sum of
+binom(m-1,j) from j=0 to d-1. Divide by 2^m for the chance of strict
+separation under random column signs. The origin is otherwise interior
+to their convex hull, hence there is a positive null vector. For m=16
+and d=9 this chance of positive nullity is 9949/32768. Initialization
+uses finite precision, and trained columns need not obey that law.

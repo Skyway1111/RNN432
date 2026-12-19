@@ -70,15 +70,21 @@ def audit(n):
     assert peak.max()<.005
     extra = data(HERE/'extra.npz')
     grid = data(HERE/'grid16x10.npz')
+    lag = data(HERE/'lag.npz')
     for i in range(n):
         panel = sample(16,i,0)
         for k,v in enumerate((first['early'][i],checks['c'][i])):
             counts = forecast(v,extra['w'][i],16,panel)
             want = extra['out'][i,1,k][:,[1,3,9,8]]
             np.testing.assert_array_equal(counts,want)
+        if i<len(lag['first16']):
+            for j,v in enumerate(lag['first16'][i]):
+                m,_ = decision(v,16,'M',panel)
+                np.testing.assert_allclose(m,lag['scores'][i,j,[0,1,4,5]],atol=1e-12,rtol=1e-12)
         for j in (0,2,3,4,5,6,7,8,9,12,13,18):
             m,_ = decision(grid['w'][i,j],16,'M',panel)
             np.testing.assert_allclose(m,grid['scores'][i,j,[0,1,4,5]],atol=1e-12,rtol=1e-12)
+    print('All timing controls independently matched',min(n,16))
     print('Independent +32 changed mistakes J/C and 12 redraw routes matched',n)
 
 

@@ -46,7 +46,7 @@ def graded(s):
         curve = (np.arange(1,5)[:,None]/4)**2*old
         for j,e in enumerate(response):
             print('k',.125*(j+1),fmt(e),'quadratic',fmt(curve[j]),'residual',fmt(e-curve[j]))
-        print('Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint',
+        print('RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint',
               *(fmt(np.sqrt(np.mean((response-est)**2,0))) for est in (curve,0,old)))
     print('R interaction new suffix',fmt(b@(col('M')-col('A')-col('B')+col('N'))),
           'step-only',fmt(b@(col('L')-col('a')-col('b')+col('N'))))
@@ -88,6 +88,32 @@ def ties(s):
     print(*(fmt(s.b@v) for v in z.T))
 
 
+def switching(s):
+    from lag import BLOCKS
+    z = data(HERE/'lag.npz')
+    print('\nExploratory reversal of sharing direction, 16x10 same second suffix',digest(*z.values()))
+    print('Maximum gradient and step norm match error',z['error'])
+    def square(beta):
+        t = np.array(BLOCKS,float)
+        return 1-4*beta*(1-beta**t)/(t*(1-beta*beta)*(1+beta**t))
+    for metric in ('R','accuracy'):
+        col = z['scores'][:,:,METRICS.index(metric)]
+        time = s.b@col
+        steady = .5*(time[:,2]+time[:,3])-time[:,1]
+        old = s.b@(.5*(s.col('A',metric)+s.col('B',metric))-s.col('H',metric))
+        observations = .5*(time[:,4::2]+time[:,5::2])-time[:,1,None]
+        print(metric,'fixed orientations minus H on redraw',fmt(steady))
+        print('block length, positive-first minus H, negative-first minus H, mean, beta=.9 forecast, mean minus fixed')
+        for j,block in enumerate(BLOCKS):
+            print(block,*(fmt(time[:,k]-time[:,1]) for k in (4+2*j,5+2*j)),
+                  fmt(observations[:,j]),fmt(old*square(.9)[j]),fmt(observations[:,j]-steady))
+        print('Alternating every update minus every 8',fmt(observations[:,0]-observations[:,1]),
+              'reduction in distance to H vs fixed endpoint',fmt(abs(observations[:,0]-steady)-abs(observations[:,0])))
+        print('RMSE across six means vs first static effect scaled by beta=.9, beta=.999, zero or full')
+        for name,scale in [('momentum',square(.9)),('variance',square(.999)),('zero',0),('full',1)]:
+            print(name,fmt(np.sqrt(np.mean((observations-old[:,None]*scale)**2,axis=1))))
+
+
 if __name__=='__main__':
     rng = np.random.default_rng(BASE+7000)
     b,c = samples(rng),samples(rng)
@@ -97,3 +123,4 @@ if __name__=='__main__':
         graded(s)
     ties(Study(MODELS[1],c))
     windows(b)
+    switching(big)

@@ -8,8 +8,7 @@ Removing earlier credit from the final matrix cost 2.08 percentage points of str
 reversals when the final credit still reached the earlier matrix. The same removal
 gained 2.58 points with that reverse link already cut. Difference 4.66 [3.73,5.64].
 On independent training batches these were −2.20, +2.57 and +4.76 [3.90,5.68].
-Direction matters. Treating the size of an opposing gradient as the cost of sharing
-would give the wrong conclusion.
+The direction of the effect depends on the reciprocal update.
 
 Primary endpoint
 192 fresh 16x10 starts, fork 8192, +4096 steps. Ordinary R .08335, separate
@@ -44,8 +43,8 @@ matrices the latter was −.042. A shared model requires only e+f to be small.
 For A=sum e and B=sum f, ||A+B||²/(||A||²+||B||²) was .073 shared vs .958 split.
 The shared sum equals sum of the updated first moments plus 9 times the net
 first-moment change. Across starts this identity held to relative error 9.43e−7.
-Exploratory exact replay: hold the endpoint weights fixed and use the same batches.
-Cosine +.103, contrary to expecting a negative static signal. Hold the average
+In an exploratory exact replay, fixing the endpoint weights on the same batches
+gave cosine +.103. I had expected a negative static signal. Hold the average
 weights fixed and it is −.374. On the actual weight path give the same batches in
 reverse order, −.836. Use fresh batches on that path, −.571. These are gradient
 measurements along a recorded path. No retraining with a reversed sequence.
@@ -62,14 +61,14 @@ step. At +32, changed wrong-answer F1 on J was .725 [.705,.744], 37411 exact
 of 50871 real changes and 52329 predicted. Uniform .370, scalar ridge .307,
 frozen-weight teacher .036, transferred gradients without feedback .130.
 At +128 full F1 was .615. At a 32768 fork centered logit MSE exceeded predicting
-zero by +128. This is conditional on seeing the native path, not a blind forecast.
-Exploratory cross-block test at +32: predicting J with full/block-only feedback
-gave .725/.449. For C the order reversed, .446/.762. A per-input scalar matched
+zero by +128. These predictions require the observed native path.
+In the exploratory +32 comparison, predicting J with full or block-only feedback
+gave .725 or .449. For C the order reversed, .446/.762. A per-input scalar matched
 to the true curvature along its own direction gave .515 on J. Keeping only the
 strongest pair gave .390 vs .466 for uniform directions with the true trace,
 missing the exploratory pair ordering.
 
-Independent suffix, exploratory
+Independent suffix and timing, exploratory
 At fixed mean sharing .5, E gets e+(.5+k)f and F gets f+(.5−k)e. Before rescaling,
 their inner product with (e,f) is ||e||²+||f||²+<e,f> for all k. At a common
 state, the same cancellation holds under a common symmetric preconditioner.
@@ -79,7 +78,15 @@ were −.00011, −.00386, −.01346, −.02350. Forecasting by the original end
 gap times (2k)² gave RMSE .00121 on these four means vs .01368 for zero and
 .01573 for the old constant gap. The penalty remained with step-only matching
 (−.03148 at .5). There was no clear 4x3 penalty. The redraw reuses the starts.
-This is an exploratory response curve, not an independently established law.
+On these same second-suffix trials, alternate between A and B for equal numbers
+of updates. A fixed orientation (average of A and B) cost .02350 R versus H.
+Switching every update cost .00609, every 8 cost .02035, every 2048 cost .02399.
+Thus the time spent with a single direction matters, even at identical counts.
+A square wave filtered through Adam's .9 momentum and squared predicted just
+.00132 cost at 8. Its six-point RMSE .00908 exceeded .00720 for constant full cost.
+The response curve still needs testing on fresh starts. Next, randomize the
+phase and match the applied work against the current CE gradient to check whether
+the short-period effect reflects optimizer oscillations or loss of reciprocity.
 
 Design and limits
 ARC initialization and schedule in plan.txt. FP32 Gaussian hard-label training,
@@ -104,8 +111,8 @@ input and readout weights. E and F also copy the opposite matrix. C combines
 their learned matrices. V replays N's partial gradients without feedback and
 became unstable (primary CE 1.36e9), retained as an open-loop control.
 In the second suffix a,b,h are step-only A,B,H. Signed 1,2,3 denote k times
-eight. s25..s99 are symmetric shares. These contrasts are policies, not pure
-path deletions holding future states fixed. No per-arm choice selection.
+eight. s25..s99 are symmetric shares. These policies alter the subsequent
+training trajectory. No per-arm choice selection.
 
 Checks and exception
 All 192 primary 13-arm paths replayed bitwise through +4096, including pressure,
@@ -116,14 +123,14 @@ NumPy counts for 8 primary arms and the +32 forecasts on 192 starts per size,
 plus 12 redraw routes and both J/C wrong-answer counts on 16x10. In 16x10 max
 relative raw and step matching error <2.7e−7 before weight rounding, actual
 FP32 subtraction up to .000523. No unmatched nonzero blocks.
-One development-only seed error: two 4x3 pilot assays used Gaussian probe keys
+Two 4x3 development assays mistakenly used Gaussian probe seeds
 5140000..5140031 above the assigned range. Discarded those iid scores and
 repeated with 5139400..5139431. Original pilot weights were identical. No model
 starts, training, registered scores or repeat panels outside the assigned range.
 All 27 held score bundles reproduced bitwise after the guard was added.
-No failed numerical assertions. Timing and resources below include development.
+All numerical assertions passed. The resource counts include development.
 RNN432 sharing-pressure f82d2b974f008f2b | #2116 and #2132 | 95% paired percentile, 20000 draws, no multiplicity correction
-Effects absolute, not percent. Primary 16x10, age 8192+4096 unless marked. Positive R and accuracy are improvements. Lower CE is better.
+Effects are absolute fractions. Primary 16x10, age 8192+4096 unless marked. Positive R and accuracy are improvements. Lower CE is better.
 MISS P1 R M-N >0.025 +0.002823 [-0.002997,+0.008444]
 PASS P1 R U-N >0 +0.010239 [+0.004669,+0.015572]
 PASS P2 R M-D >0 +0.016466 [+0.011492,+0.021677]
@@ -661,13 +668,13 @@ k 0.125 -0.000109 [-0.002409,+0.002262] quadratic -0.001443 [-0.001751,-0.001146
 k 0.25 -0.003861 [-0.006265,-0.001459] quadratic -0.005771 [-0.007005,-0.004583] residual +0.001910 [-0.000401,+0.004250]
 k 0.375 -0.013463 [-0.017317,-0.009814] quadratic -0.012985 [-0.015761,-0.010313] residual -0.000478 [-0.003568,+0.002567]
 k 0.5 -0.023502 [-0.028115,-0.019038] quadratic -0.023085 [-0.028019,-0.018333] residual -0.000417 [-0.003900,+0.002982]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.001207 [+0.000723,+0.003264] +0.013680 [+0.010908,+0.016657] +0.015734 [+0.012100,+0.019652]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.001207 [+0.000723,+0.003264] +0.013680 [+0.010908,+0.016657] +0.015734 [+0.012100,+0.019652]
 accuracy asymmetry relative to H, previous endpoint -0.027374 [-0.031334,-0.023347] step only endpoint vs step-only h -0.033500 [-0.037198,-0.029812]
 k 0.125 -0.000954 [-0.002961,+0.001039] quadratic -0.001711 [-0.001958,-0.001459] residual +0.000757 [-0.001246,+0.002763]
 k 0.25 -0.005688 [-0.008104,-0.003235] quadratic -0.006844 [-0.007833,-0.005837] residual +0.001156 [-0.001227,+0.003608]
 k 0.375 -0.014928 [-0.017693,-0.012126] quadratic -0.015398 [-0.017625,-0.013133] residual +0.000470 [-0.002398,+0.003346]
 k 0.5 -0.028079 [-0.031899,-0.024230] quadratic -0.027374 [-0.031334,-0.023347] residual -0.000705 [-0.004549,+0.003205]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.000810 [+0.000510,+0.003143] +0.016160 [+0.013840,+0.018536] +0.018192 [+0.014931,+0.021602]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.000810 [+0.000510,+0.003143] +0.016160 [+0.013840,+0.018536] +0.018192 [+0.014931,+0.021602]
 R interaction new suffix +0.047640 [+0.038958,+0.056815] step-only +0.047591 [+0.038246,+0.057520]
 
 Independent suffix 4x3 0ca986b6682af54b67002de63ec83441faaa48474c472ba09f35f551ce273f8c max match error [2.7381884e-07 2.9348442e-07]
@@ -706,13 +713,13 @@ k 0.125 +0.000596 [-0.006570,+0.008210] quadratic +0.000009 [-0.000604,+0.000615
 k 0.25 +0.001526 [-0.008878,+0.014476] quadratic +0.000035 [-0.002416,+0.002461] residual +0.001490 [-0.008534,+0.013422]
 k 0.375 +0.004490 [-0.005659,+0.017275] quadratic +0.000079 [-0.005436,+0.005537] residual +0.004411 [-0.004493,+0.014982]
 k 0.5 +0.004984 [-0.005217,+0.018403] quadratic +0.000141 [-0.009665,+0.009844] residual +0.004843 [-0.006016,+0.016858]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.003372 [+0.001315,+0.013094] +0.003453 [+0.001187,+0.014744] +0.003335 [+0.001421,+0.014054]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.003372 [+0.001315,+0.013094] +0.003453 [+0.001187,+0.014744] +0.003335 [+0.001421,+0.014054]
 accuracy asymmetry relative to H, previous endpoint +0.000068 [-0.001850,+0.002007] step only endpoint vs step-only h +0.000663 [-0.000401,+0.001854]
 k 0.125 -0.000110 [-0.001463,+0.001189] quadratic +0.000004 [-0.000116,+0.000125] residual -0.000114 [-0.001491,+0.001195]
 k 0.25 +0.000068 [-0.001625,+0.001690] quadratic +0.000017 [-0.000463,+0.000502] residual +0.000051 [-0.001663,+0.001679]
 k 0.375 +0.000221 [-0.001373,+0.001765] quadratic +0.000038 [-0.001041,+0.001129] residual +0.000183 [-0.001478,+0.001863]
 k 0.5 +0.001318 [-0.000267,+0.003085] quadratic +0.000068 [-0.001850,+0.002007] residual +0.001250 [-0.000947,+0.003536]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.000635 [+0.000275,+0.002121] +0.000671 [+0.000300,+0.001920] +0.000636 [+0.000360,+0.002694]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.000635 [+0.000275,+0.002121] +0.000671 [+0.000300,+0.001920] +0.000636 [+0.000360,+0.002694]
 R interaction new suffix -0.092640 [-0.121539,-0.065567] step-only -0.106907 [-0.135144,-0.080238]
 
 Independent suffix 16x3 e33c0e3ac70b94e0f45633fe97d84c07d769b855d26bb81f8db4193aaabd672a max match error [2.6267665e-07 2.5287582e-07]
@@ -751,13 +758,13 @@ k 0.125 -0.000424 [-0.001373,+0.000548] quadratic -0.000375 [-0.000486,-0.000265
 k 0.25 -0.000688 [-0.001876,+0.000486] quadratic -0.001500 [-0.001943,-0.001059] residual +0.000812 [-0.000444,+0.002039]
 k 0.375 -0.002894 [-0.004309,-0.001524] quadratic -0.003374 [-0.004371,-0.002382] residual +0.000480 [-0.001291,+0.002194]
 k 0.5 -0.005282 [-0.006901,-0.003654] quadratic -0.005999 [-0.007771,-0.004235] residual +0.000717 [-0.001689,+0.003124]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.000593 [+0.000296,+0.002069] +0.003038 [+0.002114,+0.004059] +0.004166 [+0.002652,+0.006018]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.000593 [+0.000296,+0.002069] +0.003038 [+0.002114,+0.004059] +0.004166 [+0.002652,+0.006018]
 accuracy asymmetry relative to H, previous endpoint -0.002569 [-0.002998,-0.002146] step only endpoint vs step-only h -0.002241 [-0.002628,-0.001855]
 k 0.125 -0.000011 [-0.000291,+0.000272] quadratic -0.000161 [-0.000187,-0.000134] residual +0.000149 [-0.000129,+0.000428]
 k 0.25 -0.000202 [-0.000511,+0.000105] quadratic -0.000642 [-0.000749,-0.000537] residual +0.000440 [+0.000123,+0.000755]
 k 0.375 -0.000913 [-0.001291,-0.000539] quadratic -0.001445 [-0.001686,-0.001207] residual +0.000532 [+0.000109,+0.000951]
 k 0.5 -0.002167 [-0.002624,-0.001726] quadratic -0.002569 [-0.002998,-0.002146] residual +0.000402 [-0.000187,+0.000985]
-Across four aggregate contrasts: RMSE quadratic, zero, constant old endpoint +0.000406 [+0.000161,+0.000753] +0.001180 [+0.000935,+0.001451] +0.001939 [+0.001542,+0.002371]
+RMSE across four aggregate contrasts for quadratic, zero, constant old endpoint +0.000406 [+0.000161,+0.000753] +0.001180 [+0.000935,+0.001451] +0.001939 [+0.001542,+0.002371]
 R interaction new suffix +0.011341 [+0.008184,+0.014467] step-only +0.011910 [+0.009091,+0.014713]
 Exploratory 4x3 mass with any top tie across eight corners, contribution to M-N from those and from no ties
 +0.205506 [+0.159382,+0.254218] +0.021671 [+0.006609,+0.038450] +0.096781 [+0.076997,+0.118249]
@@ -805,3 +812,34 @@ M reverse mean +0.214042 [+0.182548,+0.244974] +1.117102 [+1.097547,+1.136595]
 M same mean minus moving +0.255630 [+0.210145,+0.299794] endpoint minus moving -0.041628 [-0.094875,+0.011792]
 M fresh mean minus moving +0.215244 [+0.178053,+0.252089] endpoint minus moving +0.006055 [-0.045059,+0.056110]
 Peak relative error of summed Adam momentum identity 9.429741931703949e-07
+
+Exploratory reversal of sharing direction, 16x10 same second suffix 83ad62a190579e4eb2a35386508a19821f2c3dad0ca939009426c271db984fc4
+Maximum gradient and step norm match error [2.6575680e-07 2.5213888e-07]
+R fixed orientations minus H on redraw -0.023502 [-0.028115,-0.019038]
+block length, positive-first minus H, negative-first minus H, mean, beta=.9 forecast, mean minus fixed
+1 -0.006679 [-0.009893,-0.003549] -0.005492 [-0.008178,-0.002856] -0.006085 [-0.008744,-0.003522] -0.000064 [-0.000078,-0.000051] +0.017417 [+0.013649,+0.021425]
+8 -0.020795 [-0.025156,-0.016553] -0.019900 [-0.024065,-0.015840] -0.020347 [-0.024385,-0.016445] -0.001316 [-0.001598,-0.001045] +0.003155 [+0.000782,+0.005616]
+32 -0.017545 [-0.021306,-0.013822] -0.021639 [-0.025671,-0.017829] -0.019592 [-0.023220,-0.016065] -0.010324 [-0.012530,-0.008199] +0.003910 [+0.001863,+0.006057]
+128 -0.022304 [-0.027016,-0.017864] -0.022948 [-0.027449,-0.018577] -0.022626 [-0.027013,-0.018447] -0.019668 [-0.023871,-0.015620] +0.000876 [-0.000988,+0.002748]
+512 -0.021257 [-0.025732,-0.016949] -0.022672 [-0.027100,-0.018406] -0.021965 [-0.026193,-0.017908] -0.022231 [-0.026982,-0.017655] +0.001538 [-0.000004,+0.003108]
+2048 -0.025741 [-0.030442,-0.021217] -0.022232 [-0.026779,-0.017813] -0.023987 [-0.028440,-0.019705] -0.022872 [-0.027760,-0.018164] -0.000484 [-0.001900,+0.000905]
+Alternating every update minus every 8 +0.014262 [+0.011287,+0.017419] reduction in distance to H vs fixed endpoint +0.011331 [+0.006694,+0.016278]
+RMSE across six means vs first static effect scaled by beta=.9, beta=.999, zero or full
+momentum +0.009077 [+0.007242,+0.011235]
+variance +0.018890 [+0.015552,+0.022384]
+zero +0.020019 [+0.016527,+0.023673]
+full +0.007199 [+0.005277,+0.010087]
+accuracy fixed orientations minus H on redraw -0.028079 [-0.031899,-0.024230]
+block length, positive-first minus H, negative-first minus H, mean, beta=.9 forecast, mean minus fixed
+1 -0.008396 [-0.011320,-0.005545] -0.005173 [-0.008098,-0.002266] -0.006785 [-0.009307,-0.004250] -0.000076 [-0.000087,-0.000065] +0.021294 [+0.017903,+0.024755]
+8 -0.022263 [-0.025598,-0.019065] -0.025425 [-0.028757,-0.022193] -0.023844 [-0.026616,-0.021178] -0.001561 [-0.001787,-0.001331] +0.004235 [+0.001095,+0.007366]
+32 -0.021248 [-0.024578,-0.017930] -0.030165 [-0.034114,-0.026300] -0.025707 [-0.029040,-0.022482] -0.012242 [-0.014013,-0.010441] +0.002372 [-0.000166,+0.004951]
+128 -0.025373 [-0.029325,-0.021371] -0.032043 [-0.036211,-0.027916] -0.028708 [-0.032460,-0.024999] -0.023322 [-0.026696,-0.019891] -0.000629 [-0.002809,+0.001561]
+512 -0.025159 [-0.029427,-0.020858] -0.028883 [-0.032683,-0.025042] -0.027021 [-0.030696,-0.023279] -0.026361 [-0.030174,-0.022483] +0.001058 [-0.001070,+0.003134]
+2048 -0.028858 [-0.033065,-0.024602] -0.027976 [-0.032169,-0.023710] -0.028417 [-0.032290,-0.024440] -0.027121 [-0.031044,-0.023131] -0.000338 [-0.002334,+0.001651]
+Alternating every update minus every 8 +0.017059 [+0.014563,+0.019636] reduction in distance to H vs fixed endpoint +0.014510 [+0.009911,+0.019209]
+RMSE across six means vs first static effect scaled by beta=.9, beta=.999, zero or full
+momentum +0.011210 [+0.009662,+0.013167]
+variance +0.023329 [+0.020560,+0.026118]
+zero +0.024621 [+0.021745,+0.027500]
+full +0.008585 [+0.006976,+0.011142]

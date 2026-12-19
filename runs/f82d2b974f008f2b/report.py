@@ -195,7 +195,7 @@ if __name__=='__main__':
     b,c = samples(rng),samples(rng)
     big,tiny,bridge = studies = [Study(model,weights) for model,weights in zip(MODELS,(b,c,b))]
     print('RNN432 sharing-pressure f82d2b974f008f2b | #2116 and #2132 | 95% paired percentile, 20000 draws, no multiplicity correction')
-    print('Effects absolute, not percent. Primary 16x10, age 8192+4096 unless marked. Positive R and accuracy are improvements. Lower CE is better.')
+    print('Effects are absolute fractions. Primary 16x10, age 8192+4096 unless marked. Positive R and accuracy are improvements. Lower CE is better.')
     tests(big,tiny)
     for kind in ('R','accuracy'):
         print('Exploratory M-N',kind,'4x3 minus 16x3',fmt(tiny.delta(metric=kind)-bridge.delta(metric=kind)),

@@ -48,6 +48,8 @@ all() {
     export SHORT=0
     gpu extra
     gpu window 192
+    gpu lag check
+    gpu lag
     cpu verify pack
     audit
 }

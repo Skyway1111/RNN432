@@ -15,6 +15,8 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/landmark.py" report
     "$SCIENCE" "$d/reopen.py" report
     "$SCIENCE" "$d/challenge.py"
+    "$SCIENCE" "$d/overlap.py"
+    "$SCIENCE" "$d/cap.py" report
     "$SCIENCE" "$d/early.py" report
     "$SCIENCE" "$d/graft.py" report
     for path in "$d"/ie*.npz; do
@@ -62,6 +64,10 @@ gpu early_cut early earlycut "$n"
 cpu early_freeze early freeze "$n"
 gpu early_fork early earlyfork "$n"
 cpu early_score early score
+n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["w"]))' "$d/cap.npz")
+cpu cap_check cap check
+gpu cap_train cap train "$n"
+cpu cap_score cap score "$n"
 gpu ie_check legacy check
 for path in "$d"/ie*.npz; do
     step=${path##*/ie}

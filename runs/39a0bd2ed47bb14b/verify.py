@@ -93,6 +93,12 @@ def main():
     check(src['sites'][ii],sites_only(w,w))
     endpoint(d,et.BRANCH,et.CMP,ii,src['sites'])
     test(native(d,et.BRANCH,ii,src['sites']))
+    import cap
+    d = load(HERE/'cap.npz')
+    ii = np.arange(0,len(d['w']),80)
+    endpoint(d,cap.BRANCH,cap.PAIRED,ii,sites)
+    test(native(d,cap.BRANCH,ii,sites))
+    check(d['w'][:,0],load(HERE/'active.npz',['w'])['w'][:len(d['w']),0])
     print('Native verification complete')
 
 

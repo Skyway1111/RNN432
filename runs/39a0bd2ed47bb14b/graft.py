@@ -121,6 +121,8 @@ def report():
         b.mean('acute message six minus pure weight',acute[g,1,0]-acute[g,2,0])
         b.mean('acute message six minus next rows',acute[g,1,0]-acute[g,3,0])
         b.mean('acute message six minus other sender',acute[g,1,0]-acute[g,4,0])
+        b.mean('acute six minus same norm other rows',acute[g,1,0]-acute[g,7,0])
+        b.mean('acute HL minus same norm other rows',acute[g,1,1]-acute[g,7,1])
 
 
 if __name__=='__main__':

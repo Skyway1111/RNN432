@@ -9,7 +9,7 @@ import sys
 import numpy as np
 
 from design import COUNT, EARLY, REPEAT, forecasts, acquire
-from model import HERE, CACHE
+from model import HERE
 
 OUT=Path(os.environ.get("EVIDENCE",HERE))
 OUT.mkdir(exist_ok=True)
@@ -88,7 +88,7 @@ def seal(key):
             for name,x in row.items():
                 parts.setdefault(name,[]).append((i,x))
     if key=="cut":
-        neg=[i for i,s in parts["s"] if s[1,0,parts["which8192"][i][1]]<0]
+        neg=[i for i,s in parts["s"] if s[1,0,parts["which8192"][i][1][1]]<0]
         payload={"neg":np.array(neg,dtype=int)}
         for name,values in parts.items():
             indices=[i for i,_ in values]

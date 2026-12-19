@@ -1,10 +1,8 @@
 """Shared streams, mask controls, slot-specific credit and matched doses."""
-from time import process_time
 
 import numpy as np
-from scipy.special import ndtr
 
-from model import RNG, P, NAMES, advance, batches, hidden, matrices
+from model import RNG, P, advance, batches, hidden, matrices
 
 
 def identify(w,x):

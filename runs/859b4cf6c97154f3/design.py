@@ -1,7 +1,7 @@
 """Pre-outcome split, simulations and deterministic sizes."""
 import numpy as np
 
-from model import CACHE, RNG, NAMES, advance, batches, matrices
+from model import RNG, advance, batches
 from pressure import pressure
 from study import identify, forecast, fork
 

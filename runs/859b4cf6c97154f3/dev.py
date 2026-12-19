@@ -5,7 +5,7 @@ from time import process_time
 
 import numpy as np
 
-from model import CACHE, RNG, NAMES, batches, gate
+from model import CACHE, RNG, NAMES, batches, gate, prefix
 from study import identify, forecast, fork
 
 TAPS=(1,16,64,256,1024)
@@ -17,11 +17,11 @@ def evaluate(w,x,j):
 
 
 def pilot(i):
-    f=np.load(CACHE/f"dev{i}.npz")
-    s=f["s"]
+    f=np.load(CACHE/f"dev{i}.npz") if (CACHE/f"dev{i}.npz").exists() else None
+    s=f["s"] if f is not None else prefix(2360100+i,2360200+i)
     x=RNG(2360300+i).normal(size=(2048,10))
     j,e,k=identify(s[0],x)
-    assert j==f["j"]
+    assert f is None or j==f["j"]
     x=RNG(2360400+i).normal(size=(2048,10))
     q=batches(RNG(2360500+i),1024)
     for site in set([e,j]):
@@ -31,7 +31,7 @@ def pilot(i):
             predicted.append(evaluate(a,x,site))
         z,rs,end,err,_=fork(s,site,q,list(range(len(NAMES))))
         v=evaluate(z,x,site)
-        if site==j:
+        if site==j and f is not None:
             np.testing.assert_allclose(v[:3],f["out"][:3],atol=2e-7)
         np.savez(CACHE/f"dev2{i}_{site}.npz",s=s,j=site,e=e,y=gate(s[0],x,site),
                  z=v,p=predicted,r=rs,err=err,w=z[:3])

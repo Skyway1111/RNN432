@@ -215,3 +215,28 @@ first two local D maxima through lag 31, using positive incoming and
 negative outgoing differences and allowing the initial peak. Use 33
 for fewer than two. This period is a local optimizer property, distinct
 from the later time at which both strict answers persist.
+
+A discriminating pressure intervention
+
+At each native clock crossing freeze every coordinate except D. With
+h=√(1+θ²), the normalized readout gradient at D=0 is approximately
+
+    (r₀−θ/h)L − (√2−1/h+δ+√(1+δ²)).
+
+For fixed θ=.37 the coefficient of L is positive. Solve for the zero and
+compare L three units below and above it. This predicts positive and
+negative optimal D respectively at exactly the same θ. Alternatively hold
+L fixed, solve for the pressure zero in θ, and vary C to move θ by ±.04.
+Now the increasing edit favors D>0. As long as K+δ<0, the X>0 weak
+sector and strong sector cannot overlap. K is unused on X<0. Thus a
+matched change to K leaves the D derivative exactly unchanged. This
+condition is checked directly for every row. It also permits a positive K.
+
+All arms retain the original D and its moments. During the freeze, these
+are sufficient to compute the D trajectory for each incoming batch.
+The shams share a recentered state and the magnitude of the focal edit.
+For the L test adjust θ first and use L at its calculated zero for the
+sham. For the C test use C at its calculated zero for the sham. At +256
+restore ordinary updates from the reached state. A second set trains all
+coordinates immediately on the same batches. Even exact agreement of
+the frozen pressure sign need not persist as the features change.

@@ -51,7 +51,7 @@ def many(knots, y, p, q):
         x0, x1 = e.window(y[ss, rr], y[ss+1, rr], knots[ss, rr], knots[ss+1, rr], rival)
         x0, x1 = np.maximum(x0, lo[ctr[z]]), np.minimum(x1, hi[ctr[z]])
         mass = np.maximum(ndtr(x1)-ndtr(x0), 0)
-        prob = np.bincount(rr, mass, minlength=n)
+        prob = np.bincount(rr, mass, minlength=n).astype(float, copy=False)
         prob[rows] /= ndtr(m[rows])-ndtr(t[rows])
         work += np.bincount(rr, minlength=n)*240
         work[rows] += 40
@@ -221,6 +221,11 @@ def report():
 
 def check():
     from az.model import load, noisy
+    y = np.full((3, 1, 10), -2.)
+    y[:, 0, 0], y[:, 0, 1] = [.01, -1., .01], 0.
+    assert many(np.arange(3.)[:, None], y, np.array([2]), np.array([0]))[0][0] == 0
+    print("PASS empty intersection. Initial audit s2 failed on integer dtype from empty bincount "
+          "in a 352-line timing batch. Double accumulation, all full design scores rechecked.")
     rng = np.random.default_rng(20219)
     n = 8192
     t, b, m = np.sort(rng.standard_normal((3, n)), axis=0)

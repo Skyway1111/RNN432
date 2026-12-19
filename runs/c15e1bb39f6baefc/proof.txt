@@ -1,0 +1,73 @@
+Hard wrong labels with the same one-input posteriors
+
+Let U_i be iid uniform quantiles and M>S>T>V>R the top values that exist,
+with V=0 at n=3. Use the corresponding positions as class labels. N=S.
+Z=M if A=1−M > D=T−V, else Z=T. C takes the remaining extreme.
+These labels are distinct a.s. All probabilities below exclude ties of values
+and of the compared spacings. For normals use U=Φ(X).
+
+A reflection proof. Conditional on V and which positions are in the top
+three, their values are iid uniform on (V,1). Center them at b=(1+V)/2.
+C is the unique one farthest from b. Reflect only C about b. This flips the
+sign of the largest absolute displacement, so it is a measure-preserving
+involution. C stays C. The two untouched top positions exchange roles N,Z.
+For any fixed i,j and bounded f,
+ E[f(U_i) (1{N=j}−1{Z=j})] = 0.
+On C≠i use the reflection. On C=i the term is zero if j=i, and otherwise
+its expectation is zero by symmetry of all other positions. Conditioning also
+on V preserves the argument. Thus every one-input conditional label vector
+equals N's, including off-diagonal slots. For output i the probability given
+U_i=u is (n−1)(1−u)u^(n−2). Each other output gets the rest divided by n−1.
+An additive logit has identical expected cross-entropy under N and Z when
+integrable. Argmax accuracy need not agree, e.g. always pick the largest.
+
+At n=3 this wrong teacher is unique, even among randomized non-equivariant
+simplex targets Q. One-input calibration fixes E sum_i Q_i |U_i−1/2| to the
+same value as Z. On Q_N=0, Z uniquely minimizes that sum row by row. Thus
+Q=Z a.s. For any n>=3 this also gives uniqueness under the stronger condition
+of calibrating given (U_i,V) for every i, using |U_i−b|. All lower ranks are
+farther from b than either extreme. At n=3 in Gaussian units C is the slot
+of greatest |X| and reflection just negates X_C. N selects the larger of
+the two remaining values in C's sign direction and Z the smaller.
+
+Nonuniqueness without V at n>=5. Put E=V−R. Reflect the fourth value only,
+V' = T+R−V. Given its position and all other values together with their
+ranks, V is uniform on (R,T). This involution swaps D,E and leaves all of
+M,S,T fixed. H chooses M iff A>E, else T. Thus (top three values, their
+positions, chosen rank) has exactly the same law under Z and H. The selected
+value has the same law too. By equivariance,
+ P(chosen=i,U_i in B) = P(chosen value in B)/n
+and symmetry gives the other outputs, proving one-input calibration for H.
+A,D,E are exchangeable spacings of uniform order statistics. Exactly when A
+lies in the middle Z and H disagree, with probability 1/3. On this event
+reflecting V reverses the two answers. Given M,S,T, the probability of first
+for either teacher is 1−max(0,1−A/T)^(n−3) by the maximum of n−3 uniforms
+below T. This supplies a simple competitor that never examines V.
+
+Probing comparisons. The C reflection and both orientations of the untouched
+pair make four equiprobable cases. The mean raw native minus Z logit gap
+over the quartet is a mixed difference and vanishes for additive logits.
+Its expectation is CE_Z−CE_N. On Z,H disagreements use the V reflection and
+both orientations of M,T. The analogous Z minus H gap is zero for additive
+or order-only logits. Its expectation times 1/3 equals CE_H−CE_Z. Taking
+signs first changes the statistic. Three of four signs can agree with a
+teacher at zero raw contrast, but strict agreement on all four is impossible
+for an additive scorer. The two strict tests also require full choices when
+marked as such. The reflections, unlike naively replacing a Gaussian by a
+new record, preserve the conditional law on these tests.
+
+Pair posteriors. On candidate quantile u, z(u)=−3u−2 sum_j (U_j−u)_+
+has slope 2k−3 with k observations above u. Its unique maximum is S,
+with gaps M−S and S−T to its neighbors. For any simplex Q,
+ E[(N−Q)·z] >= E[(1−Q_N) min(M−S,S−T)].
+Calibrating only Q_i given (U_i,U_j) for every i≠j suffices to make the
+left side zero, forcing Q=N a.s. No full vector on every pair is needed.
+Replacing 3 by 2r−1 proves the rank-r version including the endpoints.
+For Z,H the choice depends on exterior spacings, so swapping the two inner
+spacings does not affect it. The expected gap is exactly 1/(n+1). The
+single-input term vanishes, and by symmetry each ordered pair satisfies
+ E[(Q_i−N_i)(U_j−U_i)_+] = 1/[2n(n−1)(n+1)].
+This is a nonzero pair witness despite identical one-input information.
+For any one-input calibrated always-wrong target the average over ordered
+pairs is at least half that much since E min(M−S,S−T)=1/[2(n+1)] by
+integrating (1−2t)^n on [0,1/2].

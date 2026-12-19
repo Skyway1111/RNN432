@@ -20,7 +20,7 @@ def verify():
                 raise AssertionError((f,key))
     count = 0
     from hashlib import sha256
-    stages = [k for keys in STAGES.values() for k in keys]+["matchnorm","balanced","repeat","terminal"]
+    stages = [k for keys in STAGES.values() for k in keys]+["matchnorm","balanced","repeat","terminal","crossPred","crossObs"]
     for k in stages:
         n = 48 if k=="terminal" else N
         h = sha256()
@@ -32,7 +32,7 @@ def verify():
             count += 1
         if (k,n) in locks:
             assert h.hexdigest()==locks[k,n]
-        elif k in ("start","prior","routes","matched2_","matched3_","fit","matchnorm"):
+        elif k in ("start","prior","routes","matched2_","matched3_","fit","matchnorm","crossPred"):
             raise AssertionError(("missing lock",k))
         print("confirmed",k,n,h.hexdigest())
     print("all",count,"per-start hashes confirmed")

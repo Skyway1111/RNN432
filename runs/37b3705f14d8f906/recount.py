@@ -131,5 +131,32 @@ def verify(files):
     print("simultaneous sensitivity",passed,"of",len(stats))
 
 
+def terminal_check(file):
+    draws = np.random.default_rng(2115000).integers(48,size=(20000,48))
+    def samples(x):
+        return np.r_[x.mean(),x[draws].mean(1)]
+    lines = Path(file).read_text().splitlines()
+    def check(k,z,t,less=False):
+        rows = [v for v in lines if v.startswith(k+" ")]
+        assert len(rows)==1
+        match = re.fullmatch(r"([^ ]+) \[([^,]+),([^\]]+)\] (PASS|MISS) ([<>])([^ ]+)",rows[0][len(k)+1:])
+        mid,lo,hi,result,op,threshold = match.groups()
+        bounds = np.quantile(z[1:],[.025,.975])
+        assert np.max(abs(np.r_[z[0],bounds]-np.array([mid,lo,hi],float)))<5.1e-9
+        meets = bounds[1]<t if less else bounds[0]>t
+        assert float(threshold)==t and op==("<" if less else ">") and meets==(result=="PASS")
+        print("verified",k,result)
+    with np.load(ROOT/"terminal.npz") as f:
+        for prefix in ("3/","10/"):
+            v,b,w = [samples(f[prefix+k+"/D"][:,0]) for k in "VBW"]
+            check(prefix+"D Z V",v,0.)
+            check(prefix+"abs B / V",abs(b)/v,.4,True)
+            check(prefix+"W/V",w/v,.6)
+            check(prefix+"B changes",samples(f[prefix+"B/count"][:,4,0]),.002)
+    print("terminal estimates, percentile bounds and verdicts all matched")
+
+
 if __name__=="__main__":
-    verify(sys.argv[1:])
+    verify(sys.argv[1:3])
+    if len(sys.argv)>3:
+        terminal_check(sys.argv[3])

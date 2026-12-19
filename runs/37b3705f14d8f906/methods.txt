@@ -184,3 +184,15 @@ input times b^(t−1), then clip at zero. Logits have denominator c b^11.
 The minimum exact winning gap is printed as a float after the comparisons.
 Rows, starts and output labels there are zero-based. The first hit and
 first miss are selected for inspection and give no rate estimate.
+
+Cross-use feedback test
+
+In cross.txt the two score derivatives keep the same tied forward map.
+For a perturbation v, pass v through the last R use and +v or −v through
+all earlier uses. Average the two curvature matrices to remove their
+cross term. Match their diagonals by multiplying each input and output
+coordinate by the square root of its reference/current diagonal ratio.
+This keeps positive semidefiniteness and matches all individual diagonal
+entries and the trace. The spectrum can change. In this experiment only
+R can leave N. The teaching force schedule does not vary across feedback
+rules. The intervention changes how a displacement affects future gradients.

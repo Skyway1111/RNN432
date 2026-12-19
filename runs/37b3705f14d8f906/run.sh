@@ -22,8 +22,10 @@ case "${1:-all}" in
     all)
         for step in init prior matched; do stage run "$step" "$step"; done
         stage extra forecast matchnorm
+        stage cross forecast crossPred
         for step in test readout; do stage run "$step" "$step"; done
         stage extra test balanced repeat
+        stage cross test crossObs
         for first in 0 24; do
             run "terminal-$first" "$here/terminal.py" $(seq "$first" "$((first+11))") &
             a=$!
@@ -40,6 +42,7 @@ case "${1:-all}" in
         run norm "$here/extra.py" forecast 0
         run late "$here/extra.py" test 0
         run terminal "$here/terminal.py" 0
+        run cross-first "$here/cross.py" first 0
         mode=audit
         ;;
     *) echo 'Use all or audit' >&2; exit 2;;
@@ -50,11 +53,14 @@ run report "$here/report.py" "$mode"
 run extra "$here/extra.py" "$mode"
 run last "$here/terminal.py" "$mode"
 run endpoint "$here/endpoint.py" "$mode"
+run cross "$here/cross.py" "$mode"
+run cross-check "$here/cross_check.py" 0
 if [ "$mode" = recount ]; then
     run terminal-columns "$here/last_check.py" $(seq 0 47)
     run parameter-basis "$here/verify.py" all $(seq 0 111)
-    run recount "$here/recount.py" "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out"
+    run recount "$here/recount.py" "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out" "$here/.cache/repro-last.out"
     cat "$here/.cache/repro-recount.out"
 fi
 cat "$here/.cache/repro-verify.out" "$here/.cache/repro-secondary.out" \
-    "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out" "$here/.cache/repro-last.out" "$here/.cache/repro-endpoint.out"
+    "$here/.cache/repro-report.out" "$here/.cache/repro-extra.out" "$here/.cache/repro-last.out" "$here/.cache/repro-endpoint.out" \
+    "$here/.cache/repro-cross.out" "$here/.cache/repro-cross-check.out"

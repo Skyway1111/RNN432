@@ -214,7 +214,6 @@ def eventtests(kind,q,panel,e,f,reg):
     sub={k:x[c] for k,x in panel.items()}
     fo={k:x[c] for k,x in f.items()}
     ev={k:x[c] for k,x in e.items()}
-    glob=[NAMES.index(k) for k in names]
     print('threshold check time (post-event) includes 512 sentinel. First D>0 strictly post-event.')
     print('events',len(c),'A<0<D at event',np.sum(role(ev['state'][:,0],sub)[1]>0))
     for w,key,times in [('land','post',LAND),('later','late',GRID[14:])]:
@@ -376,7 +375,7 @@ def template(p,both):
     # Ideal min for two winners, otherwise the incumbent on Y>max(0,X) with exact ties elsewhere.
     a=p*np.array([-1. if both else 1.,1.])
     d=p*np.array([1. if both else -1.,-1.])
-    return np.r_[a,-1.,0.,0.,-1.,0.,0.,d]
+    return np.r_[a,-1.,float(both),float(both),-1.,0.,0.,d]
 
 
 def decision_forecasts(panel,e,f,q,kind,reg):
@@ -388,10 +387,11 @@ def decision_forecasts(panel,e,f,q,kind,reg):
     else:keys+=[k for k in ('f0','f96','f192') if k in names]
     source=load(HERE/'development.npz')
     prior=np.median(source['rev'])
-    v=[];error=[];evol=[]
+    v=[];error=[]
     for i in idx:
         p=panel['p'][i]
         ideal=[geometry(template(p,b))[0] for b in (False,True)]
+        assert geometry(template(p,True))[1][2]==1.
         initial=geometry(e['state'][i,0])[0]
         records=[]
         for k in keys:
@@ -401,7 +401,6 @@ def decision_forecasts(panel,e,f,q,kind,reg):
                 w=q['land'][i,np.searchsorted(LAND,h),m]
                 pred,stats=geometry(f['w'][i,u,r])
                 truth,obs=geometry(w)
-                verdict=f['win'][i,0,r]
                 hold=q['hold'][i,m]
                 teach=(h>=f['tau'][i,GAINS.index(k) if k in GAINS else 0]+90) and hold>=f['tau'][i,0]+65
                 winner=ideal[int(stats[0]==0)]

@@ -124,15 +124,12 @@ def development(limit):
     print('growth MAE',abs(y['tau'][:,2]-f['tau']).mean(),'h*',f['h'])
 
 
-if __name__=='__main__' and sys.argv[1]=='development':development(int(sys.argv[2]))
-
-
-def prepare_link(target=768):
+def prepare_link(target=None):
     build();kernel_polar()
     start=time.process_time()
     xx,ee=[],[]
-    for off in range(0,target,128):
-        if target==768 and time.process_time()-start>99:break
+    for off in range(0,target or 768,128):
+        if target is None and time.process_time()-start>99:break
         jobs=[(s,tiny.initial(s),0,0) for s in range(FIRST+off,FIRST+off+128)]
         x=stack(list(paired(prefix,jobs)))
         idx=np.flatnonzero(role(x['state'][:,0],x)[0]>0)
@@ -166,6 +163,7 @@ def sets_at(root):
 
 if __name__=='__main__':
     mode=sys.argv[1]
+    if mode=='development':development(int(sys.argv[2]))
     if mode=='prepare':prepare_link(*map(int,sys.argv[2:]))
     if mode=='trial':
         x,e,f=sets_at(TMP)

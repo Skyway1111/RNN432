@@ -109,8 +109,30 @@ def replay(n=2):
         require_same(kind,r,{k:x[:n] for k,x in q.items()})
 
 
+def transfer_checks():
+    from native import cohort, prediction
+    kernel_polar()
+    for label in ['ordinaryN','ordinaryNZ','selectedN','moreN']:
+        panel,_=cohort(label,HERE)
+        e=load(HERE/f'{label}_stop.npz')
+        f=load(HERE/f'{label}_forecast.npz')
+        np.testing.assert_array_equal(panel['seed'],e['seed'])
+        ids=np.flatnonzero(e['t']<=WARM-512)
+        jobs=[(row(panel,i),row(e,i)) for i in ids]
+        h=list(paired(lambda q:transition(*q),jobs))
+        rows=[(x,t,u,c) for (x,t),u,c in zip(jobs,h,np.roll(h,-1))]
+        require_same(label+' forecasts',stack(list(paired(prediction,rows))),f)
+    for stream in [1,8]:
+        q=load(HERE/f'link_out{stream}.npz')
+        w=np.concatenate([q['initial'],q['land'][:,-1],q['warm']],axis=1).reshape(-1,10)
+        err=max(compare_geometry(r) for r in w)
+        print('P7 stream',stream,'verified rational supports and masses',len(w),'max error',err)
+        assert err<2e-13
+
+
 if __name__=='__main__':
     TMP.mkdir(exist_ok=True)
-    what=sys.argv[1:] or ['replay','recount']
+    what=sys.argv[1:] or ['replay','recount','transfer']
     if 'replay' in what: replay()
     if 'recount' in what: recount(*agenda(HERE))
+    if 'transfer' in what: transfer_checks()

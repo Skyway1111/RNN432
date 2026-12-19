@@ -10,3 +10,5 @@ export PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 XDG_CACHE_HOME="$PWD/$D/.cache" TM
 "$SCIENCE" "$D/report.py"
 "$SCIENCE" "$D/native.py" evaluate
 "$SCIENCE" "$D/monitor.py"
+"$SCIENCE" "$D/diagnose.py"
+"$SCIENCE" "$D/link_report.py"

@@ -124,3 +124,49 @@ pairs this signed redistribution. The two coherent arms have a log product
 mobility contrast .8, the cancelling pair zero (ignoring ε, positive v).
 Each pair sum and every absolute coordinate edit match. These early
 interventions use physical unit order, even before the signs settle.
+
+Where the asymmetry is stored
+
+Reverse the actual log imbalances x,y by swapping a,b and p,q and rebuilding
+R at fixed S,c,λ. Independently exchange input and readout v. These four
+arms separate the effect of the two reversals at unchanged decisions. They
+preserve m and R v. Their sizes measure dependence on the actual inherited
+imbalances. The Euclidean edit sizes differ.
+
+A short forecast uses only four sign-sensitive quantities from the real
+state. Set m_x=.5 log(v_b/v_a), m_y=.5 log(v_q/v_p). On a symmetric copy
+of each start, use the projected log-odds response to X+,Y+,V+,J+ divided
+by .20 as coefficients (g_X,g_Y,g_V,g_J). Then
+
+  predicted z = g_X x + g_Y y + g_V (m_x+m_y) + g_J (m_x−m_y).
+
+Change the signs of the first or last two terms under the corresponding
+reversals and apply sigmoid to predict f. The coefficients still require
+the symmetric reference and its forecast. The mean-linear control shares
+them across roots at each age. The full model forecasts each real arm.
+The crossover is the first sampled age at which the absolute marginal
+effect of reversing W reaches that of reversing v, with interpolation and
+censoring. It differs from the onset of amplification on a symmetric pair.
+
+Why recurrent scaling matters
+
+Let e=c−(1,−1), Q=D Nᵀ(N D Nᵀ)⁻¹ and b=w−Qe. Locally b is the point
+with corrected centers reached by the shortest step in the Adam metric.
+The center part of the loss gradient at w is N(w)ᵀg_c, where in native order
+
+    g_c,j = −∑_i w_input,i g_Rij / |w_input,j| .
+
+This is the derivative at fixed A,B,λ. With g_c ≈ h e + innovation,
+h=S/(8√π), E=Cov(e), the average descent term from motion of the center
+Jacobian is approximately −h ∑_j (Hessian c_j) Q E_:j. This is the warp
+term in az.centers. Recurrent mobility enters Q and E. The effect can
+therefore appear in the input and readout gradient, even when only the
+recurrent step scales are changed.
+
+The intervention adds (N(b)−N(w))ᵀg_c to the gradient entering m, with
+raw v unchanged. To leading order this removes warp. Reverse all signs to
+double it. Flip only the recurrent part of the correction to erase warp
+in input and readout while doubling it in recurrence, or vice versa. At
+any shared state every edit has identical absolute coordinate changes.
+The forecast changes only the corresponding warp components. Away from
+small center errors this first-order interpretation need not hold.

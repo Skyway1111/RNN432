@@ -107,7 +107,7 @@ def scores():
     w = contrast(g)
     for j,tag in enumerate(["W","v","interaction"]):
         print(tag,"mean absolute contrasts",fmt(abs(v[:,:,j,-1]).mean(0)))
-    print("W and v reversal counts from stock",((y[:,:,:1,-1]-.5)*(y[:,:,1:,-1]-.5)<0).sum(0))
+    print("reversal counts vs stock in order v, W, W+v",((y[:,:,:1,-1]-.5)*(y[:,:,1:,-1]-.5)<0).sum(0))
     print("X, Y, V, J projected response coefficients by age")
     for t,vec in zip(T,p["g"][:,:,:,-1].mean(0)):
         print(t,fmt(vec))

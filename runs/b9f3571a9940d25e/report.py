@@ -176,7 +176,7 @@ def tables(data):
                         print(f'{"both" if pooled else d:>4} {n:2} {t:4} {p:>3}', ' '.join(f'{q:9.5f}' for q in v))
     table('All rows. Zero earns half. Movement from initialization, then last interval. Pooled error conditional follows.',
           ['sall','si','sr','so','lateall','c','f','strict','f2','Yy','Zy','Zz','Ytied','Ztied'])
-    table('Choices at 512. loo = other starts on same inputs, chance = independent class frequencies. new = Y choice changed from initial.',
+    table('Choices at 512. loo = other starts on same inputs, chance = independent class frequencies. move = Y changed from initial, new = agreement given that move.',
           ['c','chance','rankchance','loo','f','loof','move','moveZ','new','newf','bothstrict','Ymodal','Zmodal'],
           lambda p,t:t==512)
     table('Fixed initial versus latest movement and zero frequency by input, recurrent, output.',
@@ -201,8 +201,40 @@ def tables(data):
             print(f'{FIRST+i} {d:2} {n:2}',' '.join(f'{v:.5f}' for v in out))
 
 
+def changes(data):
+    print('\nPost hoc after observing X. Partition same choices into both unchanged and a shared new decision.')
+    print('Label regime, length, step, same, unchanged, shared new, rate given Y changed, both changed.')
+    def parts(cell):
+        moved = cell['move']
+        assert np.array_equal(moved==0,np.isnan(cell['new']))
+        new = np.nan_to_num(cell['new'])*moved
+        old = cell['c']-new
+        both = old+moved+cell['moveZ']-1
+        assert np.min(both-new)>-1e-12 and np.min(old)>-1e-12
+        return np.array([cell['c'],old,new,moved,both])
+    def summary(x):
+        same,old,new,moved,both = x.mean((1,2))
+        return ' '.join(f'{a:.6f}' for a in (same,old,new,new/moved,both))
+    for n in (3,10):
+        for t in STEPS:
+            results = {}
+            for p in ('H' if n==3 else 'HE')+('ABXOU' if t<=1024 else '')+('KML' if n==10 and t==512 else ''):
+                q = np.mean([parts(data[d,n,t,p]) for d in (4,16)],0)
+                results[p] = q[2].mean(0)
+                print(p,n,t,summary(q))
+            if t==512:
+                for a,b in (('H','X'),('B','X'),('A','X'),('O','U'))+((('E','H'),('E','X'),('E','B')) if n==10 else ()):
+                    point,low,high = interval(results[a]-results[b])
+                    print(f'{a}-{b} n{n} shared new {point:.6f} [{low:.6f},{high:.6f}]')
+            if n==10 and t in (512,2048):
+                for d in (4,16):
+                    for p in ('HEABX' if t==512 else 'HE'):
+                        print(f'd{d}',p,n,t,summary(parts(data[d,n,t,p])))
+
+
 if __name__ == '__main__':
     setup()
     data = load(Path(sys.argv[1]))
     tests(data)
     tables(data)
+    changes(data)

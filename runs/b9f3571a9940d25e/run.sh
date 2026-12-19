@@ -10,7 +10,7 @@ cache="$work/.cache"
 export XDG_CACHE_HOME="$PWD/$cache"
 mkdir -p "$cache"
 count=40
-orbits=4320
+orbits=2160
 odd_count=40
 radial_count=40
 
@@ -38,7 +38,7 @@ score_checkpoints() {
     "$SCIENCE" "$work/forecast_report.py" "$base"
     "$SCIENCE" "$work/odd.py" score "$base" "$base/odd.npz" "$cache/all.npz" "$cache/vrows.npz"
     "$SCIENCE" "$work/audit.py" retain "$cache/all.npz" "$cache/decisions.npz" "$cache/vrows.npz"
-    "$SCIENCE" "$work/dynamics.py" "$base" "$orbits" 128 512 1024 2048
+    "$SCIENCE" "$work/dynamics.py" "$base" "$orbits" 128 512 1024
     "$SCIENCE" "$work/chart.py" "$cache/decisions.npz" "$cache/contrast.html"
 }
 

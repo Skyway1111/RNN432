@@ -216,6 +216,12 @@ def evaluate(root,file,observations_path,raw_path):
                 threshold = {'O':(.05,.04),'J':(.02,.015)}[a][k=='c']
                 note = f' >{threshold} '+('PASS' if point>threshold else 'MISS')
             print(f'{a}-{b} {k} {point:.6f} [{l:.6f},{h:.6f}]'+note)
+        if b=='V':
+            for d in (4,16):
+                for k in ('sall','c','f','Yy'):
+                    j = metrics.index(k)
+                    v0,l,h = interval(scores[d,a][:size,j]-scores[d,b][:size,j])
+                    print(f'post hoc d{d} {a}-{b} {k} {v0:.6f} [{l:.6f},{h:.6f}]')
 
 
 if __name__ == '__main__':

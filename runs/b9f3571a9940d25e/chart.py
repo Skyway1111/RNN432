@@ -15,7 +15,7 @@ LABELS = {'H':'Hard labels','E':'Even labels','K':'Hard coin','M':'Entropy match
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{margin:0;color:var(--foreground);font:13px/1.36 var(--font-sans,system-ui)}
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,CanvasText);font:13px/1.36 var(--font-sans,system-ui)}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:5px 0 12px}
 select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:4px 8px}
 .grid{display:grid;grid-template-columns:1.13fr repeat(3,minmax(0,1fr));column-gap:12px;align-items:center}
@@ -23,14 +23,14 @@ select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 .key{font-weight:600;font-size:12px}
 .head{grid-column:1/-1;font-weight:650;color:var(--muted-foreground);border-bottom:1px solid var(--border);margin-top:6px}
 .metric{display:flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums;cursor:default}
-.track{position:relative;flex:1;height:11px;background:var(--secondary);border-radius:2px}
+.track{position:relative;flex:1;height:11px;background:var(--secondary,ButtonFace);border-radius:2px}
 .bar{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--c);opacity:.74}
-.line{position:absolute;height:2px;top:5px;background:var(--foreground)}
+.line{position:absolute;height:2px;top:5px;background:var(--foreground,CanvasText)}
 .value{width:3.6em;text-align:right}
-.m1{--c:var(--chart-1)}.m2{--c:var(--chart-2)}.m3{--c:var(--chart-3)}
+.m1{--c:var(--chart-1,LinkText)}.m2{--c:var(--chart-2,VisitedText)}.m3{--c:var(--chart-3,Highlight)}
 .mark{background:var(--c);width:9px;height:9px;border-radius:2px;display:inline-block}
 p{color:var(--muted-foreground);font-size:12px;margin:11px 0 4px}
-#detail{min-height:19px;color:var(--foreground);border-top:1px solid var(--border);padding-top:6px}
+#detail{min-height:19px;color:var(--foreground,CanvasText);border-top:1px solid var(--border);padding-top:6px}
 @media(max-width:525px){.grid{column-gap:7px;grid-template-columns:1.35fr repeat(3,minmax(0,1fr))}
 body{font-size:12px}.metric{display:block}.track{display:block;height:8px;margin:2px 0}.line{top:3px}
 .value{display:block;width:auto;text-align:left}.key{font-size:11px}}

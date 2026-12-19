@@ -33,7 +33,7 @@ def gpu(name,trainer,pilot):
     assert rss<4096 and mem<8192
 
 
-def pack(name,arms,first,n):
+def pack(name,arms,first,n,steps=(1024,2048,4096,8192)):
     from score import FIELDS,panels,summarize
     from az.field import unpack
     from experiments.reversal import advance
@@ -50,7 +50,7 @@ def pack(name,arms,first,n):
         assert digest([w,peak])==hashes[str(seed)]
         if i==0:
             grid = TIMES[:w.shape[1]]
-            checks = [step for step in (1024,2048,4096,8192) if step in grid]
+            checks = [step for step in steps if step in grid]
             raw = np.empty((n,len(arms),len(checks),len(FIELDS)+4))
         assert w.shape==(len(arms),len(grid),432)
         for j in range(len(arms)):

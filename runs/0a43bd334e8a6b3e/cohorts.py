@@ -86,3 +86,44 @@ if __name__ == "__main__":
     for g in range(3):
         arr = weights(g)
         print(g, arr.shape, digest(arr))
+
+# Column ordering in raw numerical forecasts and timing records.
+METHOD = (
+    "live",
+    "area",
+    "flow",
+    "refine",
+    "line",
+    "center",
+    "fastcenter",
+    "stationary",
+    "fixed",
+    "points",
+    "two",
+    "single",
+    "geometry",
+    "plain",
+    "wide",
+    "lattice",
+    "lattice4",
+    "lattice8",
+    "lattice8f",
+)
+FRESH = ("gcc64K4", "gcc64K8", "clang64", "gcc32K4", "gcc32K8", "clang32")
+METHODS = (
+    "live",
+    "area",
+    *FRESH,
+    "center",
+    "flow",
+    "refine",
+    "line",
+    "points",
+    "two",
+    "fixed",
+    "lattice",
+    "lattice4",
+    "lattice8",
+    "lattice8f",
+)
+WIDTH = np.array([8, 16])

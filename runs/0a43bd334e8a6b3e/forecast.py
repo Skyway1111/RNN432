@@ -7,27 +7,7 @@ import numpy as np
 import area, balance, center, data, flow, line, refine, rivals, study
 from cohorts import LEVELS, weights, save, digest
 
-METHOD = (
-    "live",
-    "area",
-    "flow",
-    "refine",
-    "line",
-    "center",
-    "fastcenter",
-    "stationary",
-    "fixed",
-    "points",
-    "two",
-    "single",
-    "geometry",
-    "plain",
-    "wide",
-    "lattice",
-    "lattice4",
-    "lattice8",
-    "lattice8f",
-)
+from cohorts import METHOD
 
 
 def lattice(w, n, fl=False):
@@ -46,7 +26,7 @@ def lattice(w, n, fl=False):
     return hits.reshape(w.shape[:-1]) / count, 3000 * count
 
 
-def predictions(w, n):
+def predictions(w, n, core=False):
     cap = n * 900000
     t, p = center.layout(n)
     record = {}
@@ -87,10 +67,11 @@ def predictions(w, n):
 
     live("live", t, p)
     old = area.geometry(n)
-    live("fastcenter", old)
-    live("plain", rivals.plain(n))
-    live("single", rivals.unpaired(n))
-    live("geometry", *center.layout(n, "geometry"))
+    if not core:
+        live("fastcenter", old)
+        live("plain", rivals.plain(n))
+        live("single", rivals.unpaired(n))
+        live("geometry", *center.layout(n, "geometry"))
     for name, grid, mode in (
         ("area", old, 0),
         ("center", old, 4),
@@ -98,6 +79,8 @@ def predictions(w, n):
         ("fixed", t, 1),
         ("wide", t, 4),
     ):
+        if core and name != "area":
+            continue
         wide = name == "wide"
         z, _, _ = area.solve(
             w, grid, 32 * cap if wide else cap, mode, False, "wide" if wide else "sheet"
@@ -114,7 +97,7 @@ def predictions(w, n):
             assert np.min(z[..., 2]) == len(t)
         if name == "area":
             extra["area"] = z[..., 3:13].astype("i")
-    for name in ("points", "two"):
+    for name in () if core else ("points", "two"):
         z, _, _ = rivals.point_rule(w, n, kind=name)
         add(name, z[..., 0], z[..., 1], z[..., 1], z[..., 2], 0)
     y, c, _ = flow.eval_set(w, *flow.geometry(flow.multiplicity(cap)), cap)
@@ -130,6 +113,9 @@ def predictions(w, n):
         done, allrows, dense, *_ = info
         rows.append([pred, cost, dense, cost, allrows - done])
     add("refine", *np.array(rows).T.reshape(5, *w.shape[:-1]))
+    if core:
+        values = np.stack([record[key] for key in METHOD[:5]], -2)
+        return dict(pred=values[..., 0], work=values[..., 1:].astype("i"))
     for mult in (1, 4, 8):
         y, cost = lattice(w, n * mult)
         add("lattice" + (str(mult) if mult != 1 else ""), y, cost, cost, None, 0)

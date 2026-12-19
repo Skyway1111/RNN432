@@ -23,24 +23,7 @@ tflow = data.native(
     data.LIB / "timer.so", "t_flow", (P, P, I, P, I, P, P, I, I, I, P, P), U
 )
 
-FRESH = ("gcc64K4", "gcc64K8", "clang64", "gcc32K4", "gcc32K8", "clang32")
-METHODS = (
-    "live",
-    "area",
-    *FRESH,
-    "center",
-    "flow",
-    "refine",
-    "line",
-    "points",
-    "two",
-    "fixed",
-    "lattice",
-    "lattice4",
-    "lattice8",
-    "lattice8f",
-)
-WIDTH = np.array([8, 16])
+from cohorts import METHODS,WIDTH
 
 
 def setup(n):

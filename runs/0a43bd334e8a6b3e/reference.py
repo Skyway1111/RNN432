@@ -88,7 +88,7 @@ def common(g, w, b, rows=PAIR):
 
 
 def sparse(g, w, b, limits):
-    summary = np.empty((*w.shape[:-1], 4, 2, 3), int)
+    summary = np.empty((*limits.shape, 3), int)
     for s, j in np.ndindex(w.shape[:-1]):
         x = np.random.default_rng([2435500 + g, b, s, j]).standard_normal((10, ACTIVE))
         ok, a = panels(w[s, j], x)
@@ -96,7 +96,7 @@ def sparse(g, w, b, limits):
         costs = a[3] + 144
         assert costs.min() >= 304 and costs.max() <= 2512
         spent = np.cumsum(costs) + 2048
-        paid = np.stack([limits[s, j], CAPS], 1)
+        paid = limits[s, j]
         count = np.searchsorted(np.r_[2048, spent[:-1]] + 2512, paid, side="right")
         assert count.max() < ACTIVE and count.min() > 0
         summary[s, j, ..., 0] = count
@@ -108,7 +108,20 @@ def sparse(g, w, b, limits):
 
 def audit_all(g):
     w = weights(g)
-    active = np.stack([read(f"f{g}_{n}")["work"][..., 0, 2] for n in LEVELS], -1)
+    work = np.stack([read(f"f{g}_{n}")["work"] for n in LEVELS], 3)
+    cap = np.broadcast_to(np.array(CAPS), work.shape[:-2])
+    active = np.stack(
+        [
+            work[..., 0, 2],
+            cap,
+            work[..., 1, 2],
+            work[..., 3, 2],
+            work[..., 4, 2],
+            work[..., 9, 2],
+            work[..., 2, 0],
+        ],
+        -1,
+    )
     pair = []
     cost = []
     for b, v in enumerate(w):

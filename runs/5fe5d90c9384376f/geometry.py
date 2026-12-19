@@ -109,7 +109,7 @@ def template(side):
     if side==3: return [(.125,1,2),(.5,0,0),(.875,1,2),(1.,0,0)]
     if side==0: return [(.125,1,1),(.5,0,1),(.875,1,1),(1.,0,1)]
     p=1 if side==1 else -1
-    return regions([p,0,-1,0,0,0,0,0,-p,0])
+    return regions(np.array([p,0,-1,0,0,0,0,0,-p,0],float))
 
 
 def quality(truth,predicted):

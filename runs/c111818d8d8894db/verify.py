@@ -5,9 +5,8 @@ import numpy as np
 import torch
 from az import field, response, zoo
 import clamp
-from design import SIGNS, make, permute, direct, prepare, predict
-from pulse import CACHE,B,D,N,T,AGES,seed,read,save,restore,data,panel,kernel,path,projected_noise,digest
-from trials import train,delta
+from design import make, permute, direct
+from pulse import CACHE,B,D,N,T,AGES,seed,read,save,data,panel,kernel,projected_noise,digest
 
 
 def compare(b,i,age,fore,repeat=False):
@@ -69,6 +68,9 @@ def autograd(b,i):
     g[torch.arange(len(x)),x.argsort(1)[:,-2]] -= 1.
     d = b['s']*b['V'][:,0]
     target = (g*(J@torch.tensor(d))).sum(1).numpy()
+    from switches import directional_logits
+    _,tangent = directional_logits(b['root'][0],x.numpy(),[d])
+    np.testing.assert_allclose(tangent[0],(J@torch.tensor(d)).numpy(),atol=1e-10)
     model = field.unpack(b['root'][0],D,N)
     np.testing.assert_allclose(projected_noise(model,x.numpy(),d),[target.mean(),target.var()/B],rtol=1e-10)
     H,K = response.curvature(model,x.numpy())
@@ -283,3 +285,29 @@ def audit(lo,hi):
         writer.writeheader()
         writer.writerows(rows)
     print('audit CPU seconds',time.process_time()-t)
+
+
+def continuity(i,age,original,bank,p):
+    """Resume original, never-restored optimizer and compare actual N,A,FP,HN."""
+    native = read('trial',i,age)
+    rows = data(i,2,T+64)
+    for key in ('FN','FA','HN'):
+        state = deepcopy(original)
+        if key=='HN':
+            state[2].base_lrs[0] *= .5
+            state[1].param_groups[0]['lr'] *= .5
+        if key=='FA':
+            order = np.arange(T)
+            for j in range(T//2):
+                if p['FAorder'][j] < 0:
+                    order[2*j:2*j+2] = [2*j+1,2*j]
+        else:
+            order = np.arange(T)
+        for t,j in enumerate(order):
+            zoo.update(state,*rows[j])
+            np.testing.assert_array_equal(zoo.flat(state[0]),native[key][0,t])
+        np.testing.assert_array_equal(zoo.snapshot(state)[1:],native[key+'mv'][0])
+    independently = clamp.run(i,age,bank,p,check=True)
+    for arm in ('FP','FQ'):
+        np.testing.assert_array_equal(native[arm][:,:T],independently[arm])
+    print('Original optimizer N,A,half N and custom step FP,FQ exact',seed(i,0),age)

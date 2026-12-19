@@ -18,10 +18,14 @@ COUNT = 128
 PHASES = dict(freeze=('bank','pred','pred2'), train=('trial','trial2','clamp'))
 
 
-def freeze(i):
+def freeze(i,check=False):
     for age,state in prefixes(i):
         b = prepare(geometry(i,age,state),i,age)
-        yield age, (b,predict(b,age),predict(b,age,True))
+        p = predict(b,age)
+        if check:
+            from verify import continuity
+            continuity(i,age,state,b,p)
+        yield age, (b,p,predict(b,age,True))
 
 
 def trials(i):
@@ -38,7 +42,7 @@ def trials(i):
 def stage(phase,lo,hi,check=False):
     t = time.process_time()
     for i in range(lo,hi):
-        gen = freeze(i) if phase=='freeze' else trials(i)
+        gen = freeze(i,check) if phase=='freeze' else trials(i)
         for age,parts in gen:
             for key,bank in zip(PHASES[phase],parts,strict=True):
                 if check:
@@ -61,7 +65,8 @@ def fingerprint(phase,n):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase',choices=('check','freeze','train','hash0','hash1','score','verify','replay','all'))
+    parser.add_argument('phase',choices=('check','freeze','train','hash0','hash1','score',
+                                       'verify','cross0','cross1','switches','replay','all'))
     parser.add_argument('lo',nargs='?',type=int,default=0)
     parser.add_argument('hi',nargs='?',type=int,default=COUNT)
     args = parser.parse_args()
@@ -76,12 +81,18 @@ def main():
             stage(phase,args.lo,args.hi)
         if do('hash'+str(j)):
             fingerprint(phase,args.hi)
+        if do("cross"+str(j)):
+            import cross
+            cross.run(("prep","trial")[j],args.lo,args.hi)
     if do('score'):
         from score import report
         report(args.lo,args.hi)
     if do('verify'):
         from verify import audit
         audit(args.lo,args.hi)
+    if do("switches"):
+        import switches
+        switches.run(args.lo,args.hi)
     if do('replay'):
         for i in sorted(set((args.lo,(args.lo+args.hi)//2,args.hi-1))):
             for phase in PHASES:

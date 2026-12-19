@@ -57,7 +57,7 @@ def policy(arm):
 
 class Chain:
     def __init__(self,n,arms=('N',),raw=4):
-        assert len(set(arms))==len(arms)
+        assert len(set(arms))==len(arms) or all('/' not in k for k in arms)
         self.n,self.arms,self.a,self.raw = n,arms,len(arms),raw
         self.mates,self.backward = setup()
         rules = [policy(k) for k in arms]

@@ -27,6 +27,14 @@ The last term vanishes when j is closed. These identities explain where
 shared noise comes from. They do not predict the eventual support without
 a dynamical hypothesis. When signs change, the proportionalities may fail.
 
+There is a sharp limit to matching the control. Put ρ=A/B. Any coupling
+with the original marginal laws and native K,C covariance has
+E[(gC−ρ gK)²]=0 by expansion. Thus gC=ρ gK almost surely and even the
+entire bivariate law is fixed. The same argument applies to K,A inside
+the wedge if j stays closed there, conditional on count and exterior.
+Tests that preserve covariance while changing higher moments therefore
+use partial sharing in the interior, away from perfect correlation.
+
 Interventions
 
 Each active step draws a batch of b=1024 Gaussian pairs. Pool 0 denotes
@@ -43,7 +51,7 @@ ordinary local law for its gradient, m, v and displacement. This is a law
 in real arithmetic. FP64, different summation orders and finite random
 generators can dephase long trajectories. Shared random numbers control
 paired uncertainty, and an all-site redraw checks the ordinary joint law.
-The claim is local, not equality of paths or marginal laws at future steps.
+The paths and later marginal laws can still differ.
 
     N        original pool
     R, V     K pool 1 for m only, v only respectively (split exceptions)

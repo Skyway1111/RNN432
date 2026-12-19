@@ -54,7 +54,7 @@ double measure(Polygon p, Vec *first = nullptr) {
         Vec a=p[0], b=p[i-1], c=p[i];
         area += std::atan2(dot(a,cross(b-a,c-a)), 1+dot(a,b+c)+dot(b,c));
     }
-    if (first) {
+    if (first && !p.empty()) {
         Vec a = p.back(), v{};
         for (Vec b : p) {
             Vec n = cross(a,b);
@@ -82,7 +82,11 @@ struct Integral {
         for (int i=0; i<3; ++i)
             for (int j=0; j<4; ++j) logits[i] = logits[i] + w[20+4*i+j]*h[3][j];
         Vec q = logits[y]-logits[z];
-        if (q != Vec{}) out[2] += 2*measure(split(p,q).first)-mass;
+        if (q != Vec{}) {
+            Vec positive{};
+            out[2] += 2*measure(split(p,q).first, &positive)-mass;
+            out[39] += dot(q, 2*positive-first);
+        }
         int label[3] = {y,z,c};
         for (int k=0; k<3; ++k) {
             Polygon win = p;
@@ -153,5 +157,5 @@ struct Integral {
 }
 
 extern "C" void median(int count, const double *weights, double *out) {
-    for (int i=0; i<count; ++i) Integral{weights+32*i, out+39*i}.run();
+    for (int i=0; i<count; ++i) Integral{weights+32*i, out+40*i}.run();
 }

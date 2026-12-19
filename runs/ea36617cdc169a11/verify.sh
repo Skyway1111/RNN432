@@ -34,6 +34,10 @@ if [[ "$mode" == full ]]; then
     run_step timing freeze
     run_step timing observe
     run_step long run
+    run_step handoff prefix freeze
+    run_step transport freeze
+    run_step handoff observe
+    run_step transport observe
 elif [[ "$mode" != scores && "$mode" != replay ]]; then
     echo "usage: bash $D/verify.sh [scores|replay|full]" >&2
     exit 2
@@ -46,6 +50,8 @@ run_step pulse_score
 run_step bridge
 run_step time_score
 run_step long score
+run_step handoff scores
+run_step transport check scores
 run_step explain
 run_step independent
 run_step check_step real2048 real8192 sym2048 sym8192 onset

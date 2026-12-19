@@ -13,6 +13,7 @@ from scores import fscore,fmt,corr
 from chunks import collect
 
 SIZE=20
+OBSERVED=16
 STOPS=np.array([65536,131072,262144,524288,786432,1048576])
 CUT=32768
 
@@ -63,10 +64,10 @@ def suffix(seed,start):
 
 
 def observe():
-    seed=load("longcut")["seed"]
+    seed=load("longcut")["seed"][:OBSERVED]
     first=load("longbirth")
     data=load("pulse")
-    np.testing.assert_array_equal(first["seed"],seed)
+    np.testing.assert_array_equal(first["seed"][:OBSERVED],seed)
     schedule()
     cpp()
     def part(cut):
@@ -83,15 +84,15 @@ def observe():
 
 def scores():
     data=load("long")
-    base=load("pulse")["late"][:SIZE,:,0]
+    base=load("pulse")["late"][:OBSERVED,:,0]
     w=data["w"]
     n=o.oriented(w[:,:,-1])
-    print("P8 descriptive true endpoint, full denominator",SIZE,"oriented counts N, coherent pulses ±, swapV",n.sum(0))
+    print("P8 descriptive true endpoint, full denominator",OBSERVED,"oriented counts N, coherent pulses ±, swapV",n.sum(0))
     f=fscore(w)
     print("mean oriented |f-.5| at",fmt(STOPS))
     for j in range(4):
         print(j,fmt(abs(f[n[:,j],j]-.5).mean(0)))
-    for label,p in [("birth",load("longbirth")["w"]),("32768",load("longcut")["w"]),("persist",base[:,:,None])]:
+    for label,p in [("birth",load("longbirth")["w"][:OBSERVED]),("32768",load("longcut")["w"][:OBSERVED]),("persist",base[:,:,None])]:
         P=fscore(p)
         print(label,"correct dominant oriented by + input sign per arm, mean |f error|, natural R MSE/observed change from 32768")
         q=((P[:,:,-1]-.5)*(f[:,:,-1]-.5)>0)
@@ -103,8 +104,8 @@ def scores():
         print("aligned pulse difference, predicted, r",fmt([a.mean(),b.mean(),corr(a,b)]))
     flip=(f[:,0,-1]-.5)*(f[:,3,-1]-.5)<0
     print("terminal natural vs 2048 v swap flips",sum(flip),"of",sum(n[:,0]&n[:,3]))
-    print("seed, birth f, prefix f, final f, final total slope and final v swap f (.5 placeholder for unformed)")
-    pred=fscore(load("longbirth")["w"])
+    print("seed, birth f, prefix f, final f, sum of absolute input-contrast products and final v swap f (.5 placeholder for unformed)")
+    pred=fscore(load("longbirth")["w"][:OBSERVED])
     for j,s in enumerate(data["seed"]):
         print(s,fmt([pred[j,0,-1],fscore(base)[j,0],f[j,0,-1],stats(w[j,0,-1])[4],f[j,3,-1]]))
 

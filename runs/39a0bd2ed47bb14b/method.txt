@@ -87,3 +87,25 @@ This intentionally challenges the assumed correspondence between models.
 The release model freezes the CE gradient distribution and extrapolates the
 Adam ratio of expected moments over 1024 steps, including current-value
 decay. It ignores subsequent state changes and Jensen effects.
+
+Additional challenges after the primary analysis
+  cap.npz            Same-prefix, same-batch N,r,s. After each R and S update
+                     project the three entries to at most max(0,cut value)
+                     and spend the remaining squared length proportionally
+                     over the other 429 parameters. Moments stay unmodified.
+  aperture.npz       At each t<=9, given prefix h_t, the immediate probability
+                     of an open (t+1,i) gate is Phi((Rh_t)_i/|a_i|). Compare
+                     small-minus-large record openings per active record
+                     with fixed histories and local edge changes. Gaussian
+                     panel PCG64 1711050 n=2048. Does not recompute later CE.
+  overlap.py         Match top risk to lower scores without replacement, using
+                     maximum cardinality then minimum distance on log A and
+                     all-row strength (log1p), polarity, accuracy and gain.
+                     Within-model receiver pairs share sender and input sign.
+  formation.py       Count weight sign changes separately from path strength.
+                     Resolve log(1+q) using symmetric changes in recurrence
+                     and I/O in an activation RMS convention on 256 iid rows.
+The P control in the original 962048 cuDNN fork reconstructs the full gradient
+only on the selected entries. It measures divergence from numerical changes
+without intentional credit deletion. These paired old-case histories are
+illustrative and have no independent seed uncertainty.

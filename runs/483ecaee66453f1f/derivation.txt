@@ -185,7 +185,19 @@ signed raw correction sequence to both arms. A gradient that cancels
 the local pressure in the donor may force an entirely new excursion in
 the recipient, so onset persistence and eventual bilateral behavior
 are different outcomes. The tapes and balanced interventions are causal
-diagnostics requiring a paired trajectory, not standalone training rules.
+diagnostics requiring a paired trajectory.
+
+For the last raw-dose control let u,v be the two desired cancellations
+at the current states. Change both raw A gradients in their respective
+local directions by sqrt((u²+v²)/2). The combined squared expenditure
+is conserved at every step. If one change vanishes use the other sign.
+The minimum, mean absolute and maximum use the same rule. For a test
+in weight space, evaluate both the masked and ordinary Adam proposals
+on each current state. Use their A differences in place of u and v,
+adding the matched correction to each ordinary A proposal. Keep the
+ordinary moments, or substitute the locally masked moments. This latter
+pair matches current A movement within a treatment across clocks.
+It does not match future gradient history or expenditure across treatments.
 
 Scoring
 

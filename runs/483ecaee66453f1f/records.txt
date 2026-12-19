@@ -11,6 +11,8 @@ are written by these commands. The ledger freeze hashes use study.digest,
 over sorted keys, array shapes, dtypes and C-order buffers.
 
     F=runs/483ecaee66453f1f
+    mkdir -p "$TMPDIR" "$F/work"
+    export MALLOC_ARENA_MAX=2
     "$SCIENCE" "$F/study.py" screen --lo 2040000 --end 2056384 --blind 1536 --n 384
     "$SCIENCE" "$F/study.py" forecast
     "$SCIENCE" "$F/study.py" blindpred
@@ -22,6 +24,7 @@ over sorted keys, array shapes, dtypes and C-order buffers.
     "$SCIENCE" "$F/memory.py" memory 0 96
     cp "$F/work/memory0.npz" "$F/memory.npz"
     "$SCIENCE" "$F/clock_grid.py" clock 192
+    "$SCIENCE" "$F/budget.py" 270
     bash "$F/verify.sh"
 
 The original acquisition split contiguous indices across processes to
@@ -82,6 +85,10 @@ memory      Two original continuations per seed. Readout corrections only
 clockpred   S fixed-clock controls using the first 24 predicted updates
 clock       Actual 0..24 waits. truth stores uninterrupted 64, then Y,
             acc0, acc1, strict correct and tie mass at cut+512.
+budget      Paired single-site edits. w and record use NAMES in budget.py.
+            sizes holds the L2 norm over 128 steps of the two proposed
+            and delivered changes, raw gradient then actual A displacement.
+            zero counts absent directions, cross counts sign discordance.
 
 Compressed states are [weight,m,v] × [A,B,C,K,L,J,D,E]. Endpoints use
 weights only. In record.EVENTS times are lags, n+1 if absent. Episodes are

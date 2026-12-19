@@ -93,6 +93,7 @@ def audit():
     v=load(ROOT/'trial.npz')
     f=load(ROOT/'forecast.npz')
     m=load(ROOT/'memory.npz')
+    extra=load(ROOT/'budget.npz')
     p=s['p'][s['take']]
     windows(s['z'][s['take']],s['info'][s['take']])
     assert np.array_equal(s['late'][s['take']],s['info'][s['take'],1])
@@ -109,7 +110,7 @@ def audit():
     for label,data,signs in [('native',v['nw'],p),('calendar',v['tw'],p),
                             ('paired',v['pw'],p),('late',v['late'][v['late'].any(axis=(1,2,3))],p),
                             ('blind',b['terminal'],s['p'][s['blind']]),('post-return',m['w'],p),
-                            ('forecasts',f['end'],p)]:
+                            ('forecasts',f['end'],p),('single-site controls',extra['w'],p)]:
         active=[]
         for sign,models in zip(signs,data):
             marks=[]
@@ -127,6 +128,8 @@ def audit():
             assert np.array_equal(names==3,v['pair'][:,:,:,[PAIR.index(k) for k in POS],9])
         if label=='forecasts':
             assert np.array_equal(names,f['samples'][:,0,:,-1])
+        if label=='single-site controls':
+            assert np.array_equal(names==3,extra['record'][...,9])
     print('Independent support checks',checks)
 
 

@@ -48,6 +48,10 @@ def forecasts(a,pred,v,f):
     for name,y,r in [('Y',obs,risk_y),('repeat',repeat,risk_r)]:
         row('P1 field Brier '+name,brier(r,y))
         row('P1 constant minus field Brier '+name,(y.astype(float)-y.mean())**2-brier(r,y),'>.015')
+        row(name+' field / constant Brier',brier(r,y),den=(y.astype(float)-y.mean())**2)
+        row(name+' estimated irreducible Brier',.5*(y[:,0]!=y[:,1]))
+        row(name+' excess over irreducible',np.prod(r[:,None]-y,axis=1))
+        row(name+' simulated forecast sampling variance',r*(1-r)/(len(draws[0])-1))
     err=abs(t1-p1[:,None])
     const=abs(t1-np.median(t1))
     row('P1 T1 MAE',err,'<350')
@@ -81,6 +85,10 @@ def forecasts(a,pred,v,f):
                            ('repeat',repeat,lambda a:a[:,:,1]<horizon)]:
         row('MC−field4 Brier '+label,brier(metric(mc).mean(1),y)-
             brier(metric(draws[:,:n]).mean(1),y))
+        ref=brier(metric(mc).mean(1),y)
+        for count in (1,2,4,8,12,24):
+            row(f'{label} field{count} / MC4 Brier',
+                brier(metric(draws[:,:count]).mean(1),y),den=ref)
     row('MC−field4 T1 MAE',abs(np.median(mc[:,:,0],1)[:,None]-t1)-
         abs(np.median(draws[:,:n,0],1)[:,None]-t1))
     print('Field clocks risk mean, observed, Brier, pooled constant, median lag MAE, mean-lag bias')

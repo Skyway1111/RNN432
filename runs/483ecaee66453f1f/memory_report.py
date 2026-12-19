@@ -53,6 +53,10 @@ def report(root):
         row(NAMES[i]+' vs N discordance',win[:,:,i]!=win[:,:,0])
     quantile('Projected 64-step charge per N trajectory',x[:,:,0,5])
     quantile('N realized D motion across failed excursions',x[:,:,0,6])
+    quantile('N sum of absolute mD increments available on returns',x[:,:,0,7])
+    for j in (2,3,5,6):
+        print(NAMES[j],'mean number of edits and L1 m corrections',
+              x[:,:,j,0].mean(),x[:,:,j,7].mean())
     row('D became positive before joint',
         (x[:,:,0,2]<x[:,:,0,3])&(x[:,:,0,2]<=END))
     print('Late drop to double')

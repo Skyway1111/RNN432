@@ -15,3 +15,5 @@ fi
 "$SCIENCE" "$F/memory_report.py"
 "$SCIENCE" "$F/clock_grid.py" report
 "$SCIENCE" "$F/budget.py" report
+"$SCIENCE" "$F/follow.py"
+"$SCIENCE" "$F/throughput.py"

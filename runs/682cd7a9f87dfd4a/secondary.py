@@ -77,8 +77,40 @@ def decompose():
             print(dx[0],dx[1],dx@MASS)
 
 
+def score_early(n):
+    from score import Panel,evaluate
+    p = Panel(n=2048,seed=TEST+70)
+    p.site = np.random.default_rng(TEST).normal(size=(2048,10))
+    w = np.load(HERE/'early.npz')['w'][:n,:,:,-1]
+    sites = np.load(HERE/'early_forecast.npz')['sites'][:n]
+    vals = np.stack([evaluate(w[:,k],sites[:,k],p,EARMS)[0] for k in (0,1)],1)
+    assert np.isfinite(vals).all()
+    print('age score',vals.shape,digest(vals))
+    if n==512:
+        np.save(HERE/'early_scores.npy',vals)
+
+
+def age_choices():
+    vals = np.load(HERE/'early_scores.npy')
+    boot = Draws(len(vals))
+    print('Post hoc choice assessment. 4096 new paired H/S and iid cases per endpoint, 2015080..2015083')
+    for k,t in enumerate(AGES):
+        tab = Table(dict(scores=vals[:,k]),EARMS,boot)
+        print('end of intervention',2*t)
+        for field in ['accH','accS','joint','acc','openH','e','e_adapt','selected','ties']:
+            y = tab.field(field)
+            print(field,'arm means',*EARMS,show(vals[:,k,:,FID.index(field)].mean(0)))
+            for a,b in [('N','U'),('V','A'),('CEs','CEh')]:
+                tab.trial(f'{t} {field} {a}−{b}',y[a]-y[b])
+
+
 if __name__=='__main__':
-    if sys.argv[1] in ('early','all'):
+    mode = sys.argv[1]
+    if mode in ('early','all'):
         young()
-    if sys.argv[1] in ('strata','all'):
+    if mode in ('strata','all'):
         decompose()
+    if mode=='score':
+        score_early(int(sys.argv[2]))
+    if mode in ('choices','all'):
+        age_choices()

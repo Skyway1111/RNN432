@@ -244,7 +244,7 @@ def summary():
     print('\nLocal response on fresh starts',HOLD,HOLD+len(w)-1,'ordered, fixed panel')
     print('frozen digest',digest(*cut.values()),'scale and quadratic',cut['scale'],cut['quad'])
     print('Rjj, Rjj+readout, input+receiving row, all input+recurrent, full. Raw target mean and times clipped',raw.mean(),(raw!=full).sum())
-    results(full,p)
+    print("actual mean and RMS",full.mean(),np.sqrt(np.mean(full**2)))
     def trial(label,x,threshold=None):
         line(label,x.mean(),boot.means(x),threshold)
     def rms(v):

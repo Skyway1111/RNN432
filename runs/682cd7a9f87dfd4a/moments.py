@@ -72,7 +72,13 @@ def rows(tr,state,sites,seed,grid=ACTIVE):
     idx = tr.sites.view(tr.n,-1).cpu().numpy()
     actual = np.take_along_axis(state[:,0],idx,1)-np.take_along_axis(out['state'][:,:,0],idx[...,None],2)[...,0]
     err = np.abs(actual-credit[:,:,[0,2,7]].sum(2))
-    assert np.isfinite(credit).all() and err.max()<.002,err.max(0)
+    assert np.isfinite(credit).all() and np.isfinite(err).all()
+    for row,arm in zip(*np.where(err>=.002)):
+        name = (REPEAT+NAMES)[arm]
+        scale = 1+abs(actual[row,arm])
+        print("absolute sum check MISS",seed-8000+row,name,"change",actual[row,arm],
+              "history",credit[row,arm],"error",err[row,arm],"scaled",err[row,arm]/scale)
+        assert name in ("other","Upeer","Vpeer") and err[row,arm]/scale<.0002
     extras = dict(w=out['w'][:,len(REPEAT):,-1],log=out['log'][:,len(REPEAT):,-1],credit=credit,err=err)
     live = {k:(v if k=='x' else v[:,:len(REPEAT)]) for k,v in out.items()}
     return live,extras

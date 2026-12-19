@@ -45,5 +45,51 @@ def family():
         print(name,*counts)
 
 
+
+
+def controls():
+    print('\nDescriptive site specificity. Fixed physical sites at 8192. No exclusions.')
+    sites = np.load(HERE/'cut.npz')['sites']
+    pref = np.load(HERE/'cut.npz')['state'][:,0,0]
+    b0 = -np.take_along_axis(pref,16+17*sites,axis=1)
+    active = dict(np.load(HERE/'active.npz'))
+    tab = Table(active,ARMS,Draws(len(sites)))
+    neg = b0[:,0]>0
+    print('Rjj already negative, not yet negative',neg.sum(),(~neg).sum())
+    print('arm, new negative, lost negative, runner-up beta min p05 median p95 max, count abs>5, >10, >30, max abs seed')
+    for name in 'N A U V sign other CEh CEs CEsign CEother'.split():
+        b = tab.field('beta')[name]
+        w = active['w'][:,ARMS.index(name)]
+        other = -w[np.arange(len(w)),16+17*sites[:,1]]
+        print(name,(~neg&(b>0)).sum(),(neg&(b<=0)).sum(),show(np.quantile(other,[0,.05,.5,.95,1])),
+              *[(abs(other)>t).sum() for t in (5,10,30)],FIRST+abs(other).argmax())
+    for group in [True,False]:
+        keep = neg==group
+        print('pre-existing inhibition',group,keep.sum())
+        for a,b in [('N','U'),('V','A'),('N','CEh')]:
+            for field in ['b','beta','e','openH','accH']:
+                data = tab.field(field)
+                d = (data[a]-data[b])[keep]
+                print(field,a,b,d.mean(),np.median(d),(d>0).sum(),(d==0).sum())
+    for name,source in [('other','U'),('sign','U'),('CEother','CEh'),('CEsign','CEh')]:
+        # Actual gradients and realized v vary, even when edit norms agree exactly.
+        log = active['log']
+        a,b = (log[:,ARMS.index(k)] for k in (name,source))
+        np.testing.assert_array_equal(a[:,5:7],b[:,5:7])
+        print(name,source,'paired absdelta, absdelta/sqrt(v) live and source',
+              show(np.array([a[:,5].mean(),a[:,13].mean(),b[:,13].mean()])/(STOP-CUT)))
+        h = tab.h[name]-tab.h[source]
+        s = tab.s[name]-tab.s[source]
+        ordinary = tab.i[name]-tab.i[source]
+        for field,d in [('H',h),('S',s),('iid',ordinary),('H−iid',h-ordinary),('H−S',h-s)]:
+            tab.trial(name+' minus '+source+' '+field,d)
+    for arm in ('N','U','V','A','other','CEh','CEs','A+read'):
+        a = tab.field('a')[arm]
+        print('threshold slope sensitivity',arm,'n |a_j| <.01, n nonpositive',np.sum(abs(a)<.01),np.sum(a<=0),
+              'median direct, other, total',
+              show(np.array([np.median(tab.field(f)[arm]) for f in ['slopeSelf','slopeOther','slope']])))
+
+
 if __name__=='__main__':
     family()
+    controls()

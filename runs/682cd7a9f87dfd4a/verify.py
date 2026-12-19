@@ -45,9 +45,9 @@ def outcome(z,hidden,target):
 
 
 @th.inference_mode()
-def verify(weights,sites,scores,arms,graft=None,seed=TEST,allarms=False):
+def verify(weights,sites,scores,arms,graft=None,seed=TEST,allarms=False,panel_n=4096):
     rnn = th.nn.RNN(1,16,nonlinearity='relu',batch_first=True,bias=False).double()
-    x = inputs(seed)
+    x = inputs(seed,panel_n)
     size = len(x)//3
     iid = x[-size:]
     target = x.topk(2,dim=1).indices[:,1]
@@ -92,17 +92,39 @@ def smoke():
 
 
 def audit(stage,i,n):
+    from blocks import SUPPLEMENT
+    from readout import CROSS
+    from output import OUT
+    arms = {**MAP,'moments':SUPPLEMENT,'output':OUT,'cross':CROSS}[stage]
     with np.load(HERE/'cut.npz') as archive:
         sites = archive['sites'][i:i+n]
     with np.load(HERE/f'{stage}.npz') as z:
+        w = z['w'][i:i+n]
         graft = z['graft'][i:i+n] if 'graft' in z else None
-        verify(z['w'][i:i+n],sites,z['scores'][i:i+n],MAP[stage],graft)
+        if stage=='cross':
+            sites = z['sites'][i:i+n].repeat(2,axis=0)
+            w = w.reshape(-1,len(CROSS),432)
+            s = np.load(HERE/'cross_scores.npy')[i:i+n].reshape(-1,len(CROSS),len(FID))
+        else:
+            s = z['scores'][i:i+n]
+        assert w.shape==(len(sites),len(arms),432) and s.shape==(*w.shape[:2],len(FID))
+        print('full endpoint audit',stage,i,len(w),len(arms))
+        verify(w,sites,s,arms,graft,allarms=True)
 
 
 if __name__=='__main__':
     start = monotonic()
     if sys.argv[1]=='smoke':
         smoke()
+    elif sys.argv[1]=='young':
+        from early import EARMS,AGES
+        n = int(sys.argv[2])
+        w = np.load(HERE/'early.npz')['w'][:n,:,:,-1]
+        scores = np.load(HERE/'early_scores.npy')[:n]
+        sites = np.load(HERE/'early_forecast.npz')['sites'][:n]
+        for k,age in enumerate(AGES):
+            print('early endpoint audit',age,n,len(EARMS))
+            verify(w[:,k],sites[:,k],scores[:,k],EARMS,seed=TEST+70,allarms=True,panel_n=2048)
     elif sys.argv[1]=='cache':
         stage = sys.argv[2]
         first,n = map(int,sys.argv[3:5])

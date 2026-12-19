@@ -16,8 +16,13 @@ report() {
     cpu secondary all
     cpu readout report
     cpu output report
+    cpu response report
+    cpu ceiling report
+    cpu recovery report
     cpu history saved
     cpu split saved 512
+    cpu offsite report
+    cpu agreement report
 }
 audit() {
     cpu check cpu
@@ -25,18 +30,22 @@ audit() {
     cpu resample
     cpu audit
     cpu cut_audit saved
-    for stage in active late repeat; do
+    cpu response check
+    cpu response audit
+    cpu ceiling smoke
+    for stage in active late repeat moments output cross; do
         n=$(count "$stage")
-        for ((i=0; i<n; i+=64)); do cpu verify "$stage" "$i" 64; done
+        for ((i=0; i<n; i+=32)); do cpu verify "$stage" "$i" 32; done
     done
+    cpu verify young 512
     report
 }
 
 # Full training requires the single GPU allocation. Rebuild in a private directory.
 gpu_job() { bash "$d/job.sh" gpu "$@"; }
 regenerate() {
-    local original=$d replica late_count young_count output_count
-    late_count=$(count repeat)
+    local original=$d replica repeat_count young_count output_count
+    repeat_count=$(count repeat)
     young_count=$(count early)
     output_count=$(count output)
     replica=$(mktemp -d "$d/.cache/replica.XXXXXXXX")
@@ -72,16 +81,36 @@ regenerate() {
     for ((i=0; i<256; i+=64)); do cpu readout score "$i" 64; done
     cpu readout gather
     cpu early pack "$young_count"
+    cpu secondary score 2
+    cpu secondary score "$young_count"
     gpu_job pilot2 moments pilot
-    for ((i=0; i<late_count; i+=32)); do
+    for ((i=0; i<repeat_count; i+=32)); do
         gpu_job repeat$i moments "$i" 32
         cpu blocks repeat "$i" 32
     done
-    cpu blocks package 512 "$late_count"
+    cpu blocks package 512 "$repeat_count"
     gpu_job outputdev output gpu 0 0
     gpu_job output output gpu 0 "$output_count"
     cpu output pack "$output_count"
+    cpu ceiling smoke
+    cpu ceiling full
+    cpu response check
+    cpu response dev 0 512
+    gpu_job forecastdev response pilot
+    gpu_job fresh_acquire acquire pre 768 256
+    cpu acquire forecast 768 256
+    cpu response lock
+    gpu_job future response run
+    cpu response pack
+    cpu offsite 0 2
+    cpu offsite 0 256
+    cpu offsite 256 256
+    cpu offsite pack 512
+    cpu agreement 2
+    cpu agreement 512
     cpu intervals 512
+    cpu recovery 4
+    cpu recovery 512
     for ((i=0; i<512; i+=64)); do cpu strata "$i,64"; done
     cpu strata pack 64
     cpu audit "$original"

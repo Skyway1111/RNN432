@@ -44,13 +44,14 @@ def check(stage,n=None):
 
 
 def identical(src):
+    assert {f.name for f in HERE.glob('*.npz')}=={f.name for f in Path(src).glob('*.npz')}
     for f in sorted(HERE.glob('*.npz')):
         with np.load(f) as a, np.load(Path(src)/f.name) as b:
             assert sorted(a.files)==sorted(b.files)
             for key in a.files:
                 np.testing.assert_array_equal(a[key],b[key],err_msg=f'{f.name} {key}')
             print('exact',f.name)
-    for filename in ('intervals.npy','cross_scores.npy'):
+    for filename in ('intervals.npy','cross_scores.npy','recovery.npy','early_scores.npy','offsite.npy','agreement.npy'):
         np.testing.assert_array_equal(np.load(HERE/filename),np.load(Path(src)/filename))
         print('exact',filename)
 

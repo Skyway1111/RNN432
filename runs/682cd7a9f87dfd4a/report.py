@@ -91,11 +91,14 @@ class Table:
                     ('AB+dA','AB'),('C+B','C'),('A+self','V'),('A+read','A'),
                     ('A+row','A'),('A+col','A'),('A+early','A'),('A','U'),('N','V'),
                     ('N','sign'),('N','other'),('dL','dH'),('U','dH'),('N','veto'),
-                    ('early','U'),('row','U'),('read','U'),('col','U'),('self','U'),('dB','U')]:
+                    ('early','U'),('row','U'),('read','U'),('col','U'),('self','U'),('dB','U'),
+                    ('dB','N'),('N','dH'),('N','dL'),('N','dC'),('N','dD'),('N','dAB'),
+                    ('N','read'),('N','early'),('N','t9'),('N','self'),('N','row'),('N','col'),('A+early','V')]:
             for name,m in [('b',b),('H',h),('openH',o)]:
                 trial(f'{name} {l}-{r}',m[l]-m[r])
         for l,r in [('N','U'),('V','A'),('N','A'),('B','A'),('N','C'),('N','T'),
-                    ('C+dA','C'),('N','CEh'),('CEs','CEh'),('N','other'),('N','sign')]:
+                    ('C+dA','C'),('N','CEh'),('CEs','CEh'),('N','other'),('N','sign'),
+                    ('A+read','A'),('N','read'),('A+early','V'),('N','dH'),('dB','N')]:
             for name in ['accS','joint','acc','CE','beta','b_adapt','strong','clean','selected','e_adapt','slopeSelf','slopeOther','slope']:
                 y = self.field(name)
                 trial(f'{name} {l}-{r}',y[l]-y[r])
@@ -224,6 +227,9 @@ def repeat(main,r):
 
 
 def moments(rep,data):
+    from blocks import SUPPLEMENT
+    Table(data,SUPPLEMENT,rep.boot).means('Independent moment and peer supplementary arms')
+    print('signed contrasts below use N−U, V−A, N−CEh orientation even when comparing inputs m−v')
     print('\nSupplement. Moment-only interventions')
     for pos,(arm,base,sign,threshold) in enumerate([('U','N',-1,.08),('V','A',1,.06),('CEh','N',-1,.03)]):
         for key in ('b','accH','openH','e','acc','accS'):
@@ -236,7 +242,7 @@ def moments(rep,data):
             rep.trial(arm+' first vs both '+key,sign*(lm-y[arm]))
     print('Realized signed Adam decomposition, inherited m, raw, edited, dA, dH, Hce, Sce, decay.')
     print('Hce Sce use the base teacher here. other tracks runner-up, Hce and label terms omitted for it.')
-    for a,row in zip(REPEAT+('Um','Uv','Vm','Vv','CEhm','CEhv','Upeer','Vpeer'),data['credit'].mean(0),strict=True):
+    for a,row in zip(REPEAT+SUPPLEMENT,data['credit'].mean(0),strict=True):
         if a=='other':
             row[3:7] = np.nan
         print(a,show(row))
@@ -248,6 +254,9 @@ def moments(rep,data):
     rep.trial('N signed Hce',c[:,5])
     rep.trial('N signed Sce',c[:,6])
     print('max signed-sum error',data['err'].max())
+    print('per arm maximum absolute residual',show(data['err'].max(0)))
+    for i,k in zip(*np.where(data['err']>=.002)):
+        print('absolute accumulation tolerance miss',FIRST+i,(REPEAT+SUPPLEMENT)[k],data['err'][i,k])
     print('Supplement. Yoked donor vs own signed signal, bootstrap by groups of eight.')
     blocks = Draws(len(data['scores'])//8)
     for i,arm in enumerate(('U','V')):

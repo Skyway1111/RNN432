@@ -258,6 +258,11 @@ def mechanisms(c,b):
         t(f'reset minus halfway Uv {name}',d('Uv')-.5*d(),mask=m)
         t(f'R context transfer vs all R {name}',d('Ncontext',ref='NR'),mask=m)
         t(f'reciprocal R vs O {name}',d('NR',ref='Nout'),mask=m)
+    for k in range(1,11):
+        t(f'r2048 U−N true slot {k}',d(key='hit'+str(k)))
+    first=np.mean([d(key='hit'+str(k)) for k in (1,2,3)],axis=0)
+    last=np.mean([d(key='hit'+str(k)) for k in (8,9,10)],axis=0)
+    t('r2048 U−N first three minus last three',first-last)
     print('Pooled controls under matching, U,H,A,I,L,R,G,P,K are distinct.')
     for a,q in [('U','G'),('U','A'),('U','I'),('U','P'),('U','K'),('H','A'),('H','I'),
                 ('H','P'),('H','R'),('P','K'),('P','L'),('A','P')]:
@@ -293,3 +298,4 @@ if __name__=='__main__':
     report(cases)
     if 'pilot' not in sys.argv:
         memory.report(Resample(len(cases[AGE].j)),cases[AGE])
+        memory.sensitivity(cases[AGE])

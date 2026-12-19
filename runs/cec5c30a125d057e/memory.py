@@ -105,3 +105,39 @@ def report(b,c):
             q=z[:,j,:,2,0]
             ratio=np.sqrt(z[:,j,1,3,0]/q[:,1])
             b.emit(f'{r} frozen v ratio {name}',ratio,mask=m)
+
+
+def sensitivity(c):
+    """Inspect extreme movement from combining U momentum with native squared gradients."""
+    z=np.load(HERE/'memory.npy')
+    ratio=np.sqrt(z[:,:,2,2,0]/z[:,:,1,2,0])
+    print('\nExploratory reset audit. The r0 ratios are m/denominator before the next update, not observed steps.')
+    print('Uv/U ratio quantiles at each time. Median is stable to very small transplanted denominators.')
+    for r,values in zip(T,ratio.T):
+        print(r,np.quantile(values,[0,.05,.5,.95,1]).round(6))
+    seed=ratio[:,0].argmax()
+    n,u=c.pre[seed,1:].astype(float)
+    score=abs(u[1])/(np.sqrt(n[2])+1e-8)
+    k=score.argmax()
+    print('Largest ratio at',2442000+seed,'receiver',c.j[seed],'flat index',k,'zero-based',
+          'native v',n[2,k],'U v',u[2,k],'U momentum',u[1,k])
+    lengths=[]
+    for i,(_,n,u) in enumerate(c.pre):
+        q=batches(RNG([2448000+i,8192]),1)
+        steps=[]
+        for s in (u,transplant(u,n,'v',0),transplant(u,n,'vGlobal',0),transplant(u,n,'mom',0)):
+            other=s.copy()
+            advance(other,AGE+1024,q)
+            steps.append(np.linalg.norm(other[0].astype(float)-s[0]))
+        lengths.append(steps)
+    lengths=np.array(lengths)
+    print('First realized step ratios Uv UvGlobal Umom relative to U, after new gradient and decay')
+    actual=lengths[:,1:]/lengths[:,:1]
+    print(np.quantile(actual,[0,.05,.5,.95,1],axis=0))
+    print('First step ratios at largest pre-update mismatch',actual[seed])
+    print('Range of all leave-one-out mean effects on accuracy, no exclusions in primary test')
+    for a in ('Uv','UvGlobal','Umom','Um'):
+        val=c.diff(ref=a)
+        loo=(val.sum()-val)/(len(val)-1)
+        print('r2048 U−'+a,'worst mismatch case',round(val[seed],6),'mean',round(val.mean(),6),
+              'leave-one-out',np.array([loo.min(),loo.max()]).round(6))

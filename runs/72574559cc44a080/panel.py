@@ -339,4 +339,3 @@ def acquire(mode):
 if __name__ == '__main__':
     assert sys.argv[1] in ('pilot', 'main', 'repeat', 'replay')
     acquire(sys.argv[1])
-

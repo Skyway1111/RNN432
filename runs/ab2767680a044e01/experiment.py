@@ -184,7 +184,7 @@ def replay():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('check', 'freeze', 'train', 'score', 'replay', 'all'))
+    parser.add_argument('phase', choices=('check', 'freeze', 'train', 'gates', 'score', 'replay', 'all'))
     parser.add_argument('lo', type=int, default=0, nargs='?')
     parser.add_argument('hi', type=int, default=COUNT, nargs='?')
     args = parser.parse_args()
@@ -194,15 +194,30 @@ def main():
     CACHE.mkdir(exist_ok=True)
     print('NumPy', np.__version__, 'SciPy', scipy.__version__, 'Torch', torch.__version__, 'CPU FP32 stock')
     if args.phase in ('all', 'check'):
-        check()
+        from gates import evaluate, paths
+        from measure import scores
+        bank, trial = check()
+        start = time.process_time()
+        saved = paths(-1, bank, trial['actual'], check=True)
+        digest(evaluate(trial['actual'], saved))
+        print('Checked backward substitutions vs autograd, denominator and matched steps. CPU s',
+              time.process_time()-start, flush=True)
+        start = time.process_time()
+        digest(scores(bank, bank, trial))
+        print('Development scoring CPU s', time.process_time()-start, flush=True)
     for stage in ('freeze', 'train'):
         if args.phase in ('all', stage):
             acquire(stage, args.lo, args.hi)
             if args.hi == COUNT:
                 fingerprint(stage)
+    if args.phase in ('all', 'gates'):
+        from gates import collect
+        collect(args.lo, args.hi)
     if args.phase in ('all', 'score'):
+        from gates import report
         from measure import run
         run()
+        report()
     if args.phase in ('all', 'replay'):
         replay()
     print('CPU seconds, peak KiB', time.process_time(), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

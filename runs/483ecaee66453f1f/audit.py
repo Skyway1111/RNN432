@@ -52,6 +52,20 @@ def exact(w,p):
     return result
 
 
+def bilateral(w):
+    ratios=[float(x).as_integer_ratio() for x in w]
+    scale=max(z for _,z in ratios)
+    a,b,c,k,l,j,d,e=[x*(scale//z) for x,z in ratios]
+    assert a*b!=0
+    if d*e>=0:
+        return False
+    if a*b<0:
+        return True
+    a,b=abs(a),abs(b)
+    gate=b*(l*a+j*b)-a*(c*a+k*b)
+    return d*gate*(a*d+b*e)<0
+
+
 def windows(z,info):
     pos,order,h=info[:,:3].astype(int).T
     sim=z.copy()
@@ -117,20 +131,23 @@ def audit():
             for w in models.reshape(-1,8):
                 result=exact(w,int(sign))
                 assert result==support(regions(w,int(sign)))
+                assert bilateral(w)==(result==3)
                 marks.append(result)
             active.append(marks)
         names=np.array(active).reshape(data.shape[:-1])
         checks+=names.size
         proxy=(data[...,A]<0)&(data[...,D]>0)
+        miss=(names==3)!=proxy
         print(label,names.size,'support',np.bincount(names.ravel(),minlength=4),
-              'A<0<D misses',np.count_nonzero((names==3)!=proxy))
+              'A<0<D misses',miss.sum(),'Y among misses',(names[miss]==3).sum(),
+              'same input signs among misses',((data[...,A]*data[...,B]>0)&miss).sum())
         if label=='paired':
             assert np.array_equal(names==3,v['pair'][:,:,:,[PAIR.index(k) for k in POS],9])
         if label=='forecasts':
             assert np.array_equal(names,f['samples'][:,0,:,-1])
         if label=='single-site controls':
             assert np.array_equal(names==3,extra['record'][...,9])
-    print('Independent support checks',checks)
+    print('Independent cone and closed-form support checks',checks)
 
 
 def carry_replay():

@@ -211,3 +211,15 @@ or creating a tie, and changing an answer under each fixed tie rule.
 Y=1 when each class wins strictly on positive Gaussian mass. This alone
 does not imply high accuracy. Y=1 requires the two classes to each own
 an open interval but the two intervals need not have comparable size.
+
+An exact shortcut for nonzero inputs
+
+Opposite readout signs DE<0 are necessary. Opposite input signs AB<0
+then suffice by taking X close to zero and Y of either sign. When AB>0,
+orient both inputs positively. Write a=|A|, b=|B|, u=La+Jb, v=Ca+Kb.
+For X<0 the only strict margin sign is that of S=aD+bE. For X=1 the
+first open gate has margin sign sign(D T) where T=bu−av compares the
+gate roots −u/a and −v/b. After the second gate the slope is S.
+Thus both classes win strictly iff D T S<0. A zero T or S admits at
+most one strict sign. This post-score diagnostic explains exceptions
+to A<0<D. The original rational regions remain the scoring definition.

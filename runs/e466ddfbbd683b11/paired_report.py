@@ -134,4 +134,3 @@ if __name__=='__main__':
             rows.update(data)
     for d in SIZES:
         endpoints(d,design(rows,d))
-

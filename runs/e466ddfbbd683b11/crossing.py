@@ -196,4 +196,3 @@ if __name__=='__main__':
             v=record(*raw,i,i<3)
             np.savez(CACHE/f'cross{i}.npz',**v)
             print(i,'crossing',len(v),round(time.process_time()-t,3),flush=True)
-

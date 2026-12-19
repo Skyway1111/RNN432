@@ -74,4 +74,3 @@ study_python paired_report
 study_python stock report
 study_python choice_check report
 study_python rival report
-

@@ -76,4 +76,3 @@ if __name__=='__main__':
         print('first choices shapes',{k:v.shape for k,v in score(1).items()})
     else:
         report(load('choices'))
-

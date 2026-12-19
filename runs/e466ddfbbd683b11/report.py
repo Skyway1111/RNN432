@@ -407,5 +407,3 @@ if __name__=='__main__':
         run(demo())
     else:
         run(load('scores'))
-
-

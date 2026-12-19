@@ -128,4 +128,3 @@ if __name__=='__main__':
         print('acute',digest(result))
     else:
         report(load('acute'))
-

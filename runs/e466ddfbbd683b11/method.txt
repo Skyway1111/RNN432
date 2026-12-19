@@ -116,5 +116,3 @@ All paired projections also remove the local step and minibatch CE
 directions as in D. See paired-plan.txt for predictions and ledger events
 for freezes. Selecting a candidate from forecast S or S16 uses no outcomes.
 It does require simulating every candidate, an expensive comparison.
-
-

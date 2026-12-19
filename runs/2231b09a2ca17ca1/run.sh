@@ -92,6 +92,8 @@ run_cpu late_report forecast
 for g in 0 64 128; do run_gpu late train "$g"; done
 run_cpu late_report score 192
 run_cpu late_report repeat
+run_gpu release train
+run_cpu release score
 run_cpu delay score
 run_cpu delay repeat
 run_gpu path_check record

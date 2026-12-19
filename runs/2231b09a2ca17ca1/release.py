@@ -137,5 +137,56 @@ def report():
     t.report()
 
 
+
+
+def fresh():
+    tr=chain(GROUP,len(KEPT))
+    history=[]
+    now=monotonic()
+    for g in range(192,512,GROUP):
+        w=start(file('main',g))
+        tr.start(w,CUT,TRAIN+2000+g)
+        q=tr.frames([CUT+h for h in HORIZONS])
+        history.append(np.concatenate((w[:,:,None,0],q['w']),2))
+    print('held short switches, seconds',monotonic()-now)
+    put(ROOT/'release_fresh.npz',arms=KEPT,steps=(0,)+HORIZONS,w=np.concatenate(history))
+
+
+def fresh_score():
+    d=load(ROOT/'release_fresh.npz')
+    metrics=[]
+    for i,ws in enumerate(d['w']):
+        x=np.random.default_rng([TEST+192+i,14]).normal(size=(4096,10))
+        y=(-x).argsort(1)[:,[1,0,2]]
+        def value(w):
+            pick=field.states(unpack(w),x)[1].argmax(1)
+            return (pick[:,None]==y).mean(0)
+        metrics.append([[value(w) for w in path] for path in ws])
+    put(ROOT/'release_holdout.npz',data=np.stack(metrics),arms=KEPT,steps=d['steps'])
+
+
+def fresh_report():
+    z=load(ROOT/'release_holdout.npz')
+    q=z['data']
+    print('320 new short continuations, columns hit, maximum, third')
+    t=Table(len(q),BOOT+64)
+    for j,k in enumerate(KEPT):
+        print(k,q[:,j].mean(0).round(6))
+    for a,b in [('D','C'),('D','N'),('D/C','C'),('N','C')]:
+        x=q[:,KEPT.index(a)]-q[:,KEPT.index(b)]
+        for j,age in enumerate(z['steps']):
+            test=a=='D' and b=='C' and j
+            name=f'+{age} {a}−{b} '
+            t.add(name+'hit',x[:,j,0],0 if test else -np.inf)
+            t.add(name+'wrong1',x[:,j,1])
+            t.add(name+'wrong3',x[:,j,2])
+            if j:
+                t.add(name+'hit change',x[:,j,0]-x[:,0,0],.01 if test and j==1 else 0 if test else -np.inf)
+                t.add(name+'greater improvement',x[:,j,0]>x[:,0,0])
+    t.report()
+
+
 if __name__=='__main__':
-    dict(train=run,score=score,report=report)[sys.argv[1]]()
+    mode=sys.argv[1]
+    dict(train=run,score=score,report=report)[mode]()
+    dict(train=fresh,score=fresh_score,report=fresh_report)[mode]()

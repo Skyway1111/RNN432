@@ -20,6 +20,7 @@ if [[ ${1:-audit} == audit ]]; then
     "$SCIENCE" "$d/aperture.py" report
     "$SCIENCE" "$d/cap.py" report
     "$SCIENCE" "$d/reset.py" report
+    "$SCIENCE" "$d/regrow.py" report
     "$SCIENCE" "$d/signed.py" report
     "$SCIENCE" "$d/exact.py" report
     "$SCIENCE" "$d/early.py" report
@@ -82,6 +83,8 @@ gpu cap_train cap train "$n"
 cpu cap_score cap score "$n"
 n=$("$SCIENCE" -c 'import numpy as np,sys; print(len(np.load(sys.argv[1])["w"]))' "$d/reset.npz")
 cpu reset_check reset check
+cpu regrow_check regrow check
+cpu regrow_freeze regrow freeze
 gpu reset_train reset train "$n"
 cpu reset_score reset score "$n"
 gpu ie_check legacy check

@@ -130,3 +130,16 @@ illustrative and have no independent seed uncertainty.
 
 The reset tests regrowth in a previously learned network. It cannot identify
 the original symmetry-breaking event.
+
+  regrow.npz         Forecast first negative signs after erasing three edges
+                     and optimizer moments. With no residual weight, decay
+                     or inertia, the sign opposes that of the batch gradient.
+                     Estimate P(R_ij < 0) = Phi(32 mean(g)/sd(g)) from the
+                     per-example gradient sums on PCG64 1711080 n=8192,
+                     with zero for inactive entries. Compare gradients
+                     evaluated before and after erasure, previous signs,
+                     and a fitted constant per arm. Check variance on pairs
+                     for possible dependence in shuffled masks. Boolean
+                     targets use strict negativity, with zero counted as a
+                     miss for a negative forecast. Later horizons reuse the
+                     first-step predictions without fitting.

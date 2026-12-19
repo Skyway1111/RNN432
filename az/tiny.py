@@ -6,20 +6,16 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from az.model import W
+from az.zoo import flat, initialize
 
 WARMUP = 2**14
 
 
 def initial(seed):
     """Flat Wi, Wh, Wo as initialized by the ARC loop. Initialize before starting threads."""
-    with torch.random.fork_rng(devices=[]):
-        torch.random.default_generator.manual_seed(seed)
-        model = torch.nn.Sequential(torch.nn.RNN(1, 2, bias=False, nonlinearity="relu", batch_first=True),
-                                    torch.nn.Linear(2, 2, bias=False))
-        return torch.nn.utils.parameters_to_vector(model.parameters()).detach().double().numpy()
+    return flat(initialize(seed, (2, 2)))
 
 
 def unpack(w):

@@ -3,6 +3,8 @@
 > Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer.
 > The five runs reach 73–77% accuracy at warmup’s end and gain another 14–22 points over the remaining 98% of training.
 
+[Forecasts from initialization](formation.md) · [Which comparison emerges at length two](basins.md)
+
 ## Evidence
 Zoo seeds s0–s4, 12 checkpoints each; batch 1024, so 2^20 sequences = 1024 steps; LR warmup ends at 2^24. "Decode" = R² of reading the quantity linearly from all 16 neurons; "single" = best one-neuron fit ([role_probe](../../experiments/role_probe.py) method). Raw output: [core_emergence](../../results/experiments/core_emergence.txt).
 

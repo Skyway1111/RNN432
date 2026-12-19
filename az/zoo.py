@@ -14,6 +14,19 @@ FILES = {(2, 2): "tiny.npz", (4, 3): "small.npz", (16, 10): "checkpoints.npz"}
 URL = "https://storage.googleapis.com/arc-ml-public/alg/zoo/2nd_argmax_{}_{}_{}_{}.pth"
 
 
+def initialize(seed, size=(16, 10)):
+    """Construct the two ARC layers with the original CPU initialization, leaving the RNG unchanged."""
+    d, n = size
+    with th.random.fork_rng(devices=[]):
+        th.random.default_generator.manual_seed(seed)
+        return th.nn.ModuleList([th.nn.RNN(1, d, nonlinearity="relu", bias=False, batch_first=True),
+                                 th.nn.Linear(d, n, bias=False)])
+
+
+def flat(net):
+    return th.nn.utils.parameters_to_vector(net.parameters()).detach().double().numpy()
+
+
 def checkpoint(seed: int, n: int, size=(16, 10)) -> W:
     """n counts training sequences. size is (hidden width, sequence length)."""
     with np.load(DATA / FILES[size]) as z:

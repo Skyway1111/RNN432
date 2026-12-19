@@ -93,16 +93,18 @@ def trial(p):
 
 
 def extra(d,draws,targets):
-    m=d['moments']
     o=d['obs']
-    s=Stats(len(m),0,draws)
-    s.seed=2229201
-    s.section('Fixed state. Covariance changes normalized by pooled marginal SD products')
-    print('maximum symmetrized residuals raw, squares',m[:,6:].max(0))
-    s.add('raw gradient',m[:,0],m[:,1])
-    s.add('squared gradient',m[:,2],m[:,3])
-    s.add('Adam step',m[:,4],m[:,5])
-    s.add('Adam step, absolute difference',abs(m[:,4]),m[:,5])
+    s=Stats(len(o),0,draws)
+    repeat='moments' not in d
+    s.seed=2229202 if repeat else 2229201
+    if not repeat:
+        m=d['moments']
+        s.section('Fixed state. Covariance changes normalized by pooled marginal SD products')
+        print('maximum symmetrized residuals raw, squares',m[:,6:].max(0))
+        s.add('raw gradient',m[:,0],m[:,1])
+        s.add('squared gradient',m[:,2],m[:,3])
+        s.add('Adam step',m[:,4],m[:,5])
+        s.add('Adam step, absolute difference',abs(m[:,4]),m[:,5])
     s.section('After 32 ordinary steps. Higher-square minus lower-square coupling')
     winner=o[:,:,:,2:4]
     m=2*cross(winner==targets[:,None,None,:1],winner==targets[:,None,None,1:])
@@ -112,7 +114,7 @@ def extra(d,draws,targets):
     for j,k in enumerate(('winner','ray mass','target U'),4):
         s.add(k+' high square',o[:,:,0,j])
         s.add(k+' low square',o[:,:,1,j])
-        s.add(k+' difference',o[:,:,0,j]-o[:,:,1,j])
+        s.add(k+' difference',o[:,:,0,j]-o[:,:,1,j],hi=0. if repeat and j>4 else np.inf)
     s.show()
 
 
@@ -138,21 +140,27 @@ def sums(name,draws):
     s.show()
 
 
-def run(name):
+def confirmation(p):
+    return dict(obs=np.stack([replicate(p,r,r==32) for r in range(32,40)]))
+
+
+def run(name,repeat=False):
     t=time.process_time()
     p=[r for r in rows(load(name,'forecast')) if not r['selector']]
     results=[]
+    label='confirmation' if repeat else 'challenge'
     with ThreadPoolExecutor(2) as pool:
-        for i,d in enumerate(pool.map(trial,p)):
+        for i,d in enumerate(pool.map(confirmation if repeat else trial,p)):
             results.append(d)
-            if i%8==7: print('challenge',i+1,'CPU',round(time.process_time()-t,3),flush=True)
+            if i%8==7: print(label,i+1,'CPU',round(time.process_time()-t,3),flush=True)
     d=gather(results)
-    np.savez(CACHE/f'{name}-challenge.npz',**d)
-    print('Challenge seal',digest(d))
+    np.savez(CACHE/f'{name}-{label}.npz',**d)
+    print(label,'seal',digest(d))
     draws=20000 if name=='primary' else 500
     extra(d,draws,np.stack([r["pair"] for r in p]))
-    sums(name,draws)
+    if not repeat:
+        sums(name,draws)
 
 
 if __name__=='__main__':
-    run(sys.argv[1])
+    run(sys.argv[1],'--confirm' in sys.argv)

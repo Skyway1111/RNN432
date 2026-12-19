@@ -14,12 +14,18 @@ case "${1:-verify}" in
         "$SCIENCE" couple.py primary
         "$SCIENCE" challenge.py primary
         "$SCIENCE" conditional.py primary
+        "$SCIENCE" challenge.py primary --confirm
+        "$SCIENCE" recovery.py primary 256
+        "$SCIENCE" followup.py pulse
+        "$SCIENCE" followup.py midpoint
         for split in primary late; do
             "$SCIENCE" report.py "$split"
             "$SCIENCE" sites.py "$split"
         done
         "$SCIENCE" pair_report.py primary
         "$SCIENCE" cases.py
+        "$SCIENCE" example.py
+        "$SCIENCE" speed.py
         "$SCIENCE" verify.py
         ;;
     *) echo "usage: $0 [verify|full]" >&2; exit 2 ;;

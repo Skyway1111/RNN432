@@ -26,7 +26,7 @@ def results(p,o,which,draws):
     z=o[ix]
     labels=['future risk','current gap'][which]
     print('\nSelection by',labels,'n',len(ix),'replicas',o.shape[1])
-    print('selected mass and log score quantiles',np.quantile(p['mass'],[0,.5,1]),
+    print('forecast endpoint mass and log selection score quantiles',np.quantile(p['mass'],[0,.5,1]),
           np.quantile(p['rank'],[0,.5,1]))
     print('post forecast H L N S')
     for k in ['variance','paired','independent']:
@@ -67,7 +67,10 @@ def results(p,o,which,draws):
         actual=d[:,:,x]**2-d[:,:,y0]**2
         s.add(f'{label} squared gap separation',actual)
         s.add(f'{label} predicted / measured change',p['variance'][:,x]-p['variance'][:,y0],actual)
-        s.add(f'{label} diagonal prediction / measured',p['diag'][:,x]-p['diag'][:,y0],actual)
+        # The frozen diagonal approximation changed K only. Removing C_ab also
+        # removes the entire N−S contrast for fixed assignments.
+        diagonal=p['diag'][:,x]-p['diag'][:,y0] if x==0 else np.zeros(len(ix))
+        s.add(f'{label} diagonal prediction / measured',diagonal,actual)
         s.add(f'{label} observed single variance change',variance[:,j,x]-variance[:,j,y0])
         s.add(f'{label} quarter predicted / measured single',
               .25*(p['variance'][:,x]-p['variance'][:,y0]),variance[:,j,x]-variance[:,j,y0])

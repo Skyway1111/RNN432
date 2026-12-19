@@ -47,6 +47,7 @@ def train(p,o,t,i,dev):
         zoo.update(base,x,x.sort(dim=1,stable=True).indices[:,1])
     err=abs(zoo.snapshot(base)-p['state']).max()
     print('Torch prefix',i,t,'max |W,m,v error|',err)
+    assert err<1.e-7
     # Reset to the exact common FP64 state to keep prefix roundoff separate.
     net,opt,_=base
     with torch.no_grad():
@@ -109,6 +110,7 @@ def verify_geom(p,o,rng,pair):
     print('median max error',err,'signed finite diff max',abs(pred-rate).max(),
           '27 cells max standardized error',residual.max())
     assert err<1.e-11 and residual.max()<7
+    np.testing.assert_allclose(pred,rate,atol=1.e-6,rtol=1.e-5)
 
 
 def verify_grad(state,rng,t):

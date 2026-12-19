@@ -55,7 +55,7 @@ def report(name,draws=20000):
     z=np.abs(truth)
     print('Exploratory all 28 transfers',name,'pairs with any measurable direct effect',
           int(nonzero.sum()),'of',nonzero.size)
-    s.section('Which non-input coordinate changes the most target decisions on its own?')
+    s.section('Which non-input coordinate causes the largest net change by itself?')
     for label,score in [('e',predicted),('predicted Δw',p['delta']),('largest |forecast weight|',p['w'][:,None]),
                         ('current G',p['g'][:,None]),('terminal G',sensitivity),
                         ('actual Δw',actual),('actual Δw × predicted terminal G',actual*sensitivity)]:

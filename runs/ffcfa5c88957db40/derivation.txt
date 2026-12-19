@@ -161,7 +161,11 @@ mean is ∑_t γ_t F_t (d_t ⊙ k_t). Subtract the sum of the individual
 conditional-mean outer products from T_d for the residual covariance.
 Draw 32 scrambled Sobol Gaussian joint midpoint/difference pairs plus
 their negatives and integrate the two classifiers. This is the primary
-raw forecast. The one-step calculation uses the arc formula at the
+raw forecast. The separate independent U forecast used the independent
+difference variance and held the midpoint at its mean. For a linear
+Gaussian pair of independent learners the midpoint should itself have
+one quarter of the difference covariance. Post hoc we test that change
+with the same draws. The one-step calculation uses the arc formula at the
 predicted next mean, with analytic Gaussian absolute projections for
 fixed signs and 256 Gaussian draws of the contrast for sorted signs.
 

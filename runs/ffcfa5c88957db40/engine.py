@@ -16,7 +16,8 @@ D, C = (np.ctypeslib.ndpointer(t, flags='C_CONTIGUOUS') for t in (np.float64,np.
 def library(name, *flags):
     src = HERE/f'{name}.cpp'
     obj = CACHE/f'{name}.so'
-    if not obj.exists() or obj.stat().st_mtime_ns < src.stat().st_mtime_ns:
+    dependencies = (src, HERE/'kernel.cpp') if name in ('couple','challenge') else (src,)
+    if not obj.exists() or obj.stat().st_mtime_ns < max(p.stat().st_mtime_ns for p in dependencies):
         subprocess.run(['g++','-std=c++17','-O3','-march=native','-fPIC','-shared',
                         *flags,src,'-o',obj], check=True)
     return ct.CDLL(str(obj))

@@ -75,6 +75,9 @@ class Stats:
             if lo!=-np.inf or hi!=np.inf:
                 check=('pass' if x>lo and y<hi else 'MISS')+f' ({lo},{hi})'
             print(f'{label:55} {v[0]: .8f} [{x: .8f},{y: .8f}] {check}'.rstrip())
+            if not np.isfinite(v[1:]).all():
+                print('  nonfinite replicates',np.sum(~np.isfinite(v[1:])),
+                      'including undefined',np.isnan(v[1:]).sum())
 
 
 def load(name,phase,omit):
@@ -109,7 +112,7 @@ def local(p,o,s):
     s.add('total MAE ratio actual C/constant observed N',err[:,0],abs(actual-actual[:,:1]))
     s.add('one-step U from whole-ray flips',z[:,:,RAY],z[:,:,U])
     s.add('one-step U involving dead output',z[:,:,DEAD],z[:,:,U])
-    print('\nFirst local pair, ordinary continuation, orientation unchanged')
+    print('\nFirst local pair, elapsed steps including pulse, orientation unchanged')
     print(' step  arm       D×coin        U          V')
     for step,col in zip((1,16,64,160),[o['first'][:,0],*o['paths'].transpose(1,0,2,3)]):
         for j,name in enumerate(LOCAL):
@@ -136,7 +139,7 @@ def perf(p,o,s):
     n=paired[:,:,0]
     summary('At last assignment',o['end'],CORE)
     summary('After 32 ordinary steps, four complementary panels',paired,CORE)
-    summary('After 32 ordinary steps, independent learners',o['indep'],INDEPENDENT)
+    summary('After 32 ordinary steps, independent learners (|D| averages signed D across 24 pairings before taking its absolute value)',o['indep'],INDEPENDENT)
     summary('After 32 ordinary steps, first panel only',o['allpost'],ARMS)
     summary('After 256 ordinary steps',o['later'],CORE[:4])
     summary('After 1024 ordinary steps, first panel only',o['last'],CORE[:2])

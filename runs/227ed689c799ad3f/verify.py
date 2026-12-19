@@ -1,6 +1,7 @@
 """Replay forecasts, reference blocks, diagnostics and independent pooled arithmetic."""
 
 import csv
+import sys
 
 import area
 import numpy as np
@@ -158,6 +159,89 @@ def check_tables():
     print("bias plus centered identities", len(variation))
 
 
+def check_changes():
+    import change
+
+    y, c, ns, m = stack("change", "y", "c", "ns", "m")
+    hist = stack("changes_ref", "hist")
+    assert (c <= data.CAPS[:, None]).all()
+    change.check_sampler()
+    for b in range(len(data.NAMES)):
+        ws = change.copies(b)
+        assert data.digest(ws) == read(f"change{b}")["weights"][0]
+        j = b % NH
+        np.testing.assert_array_equal(change.observations(ws[j], b, j), hist[b, j])
+        for g, cap in enumerate(data.CAPS):
+            w = ws[j, (g + b) % 4]
+            h = b, j, (g + b) % 4, g, 0
+            np.testing.assert_array_equal(area.estimate(data.as_tuple(w), int(cap)), (y[h], c[h]))
+            for k, times in enumerate(ns[b, g]):
+                counts = m[b, g, k]
+                for s, t in enumerate(times):
+                    r = resize(counts[s], t)
+                    if s:
+                        r = np.maximum(counts[s], r)
+                    np.testing.assert_array_equal(r, counts[s + 1])
+    ratios = {
+        (r["change"], int(r["cap"]), r["method"]): float(r["ratio"])
+        for r in table("change")
+        if r["base"] == "pool"
+    }
+    # Derive variance from counts of disagreement in either direction.
+    totals = hist.sum(-2)
+    codes = np.arange(16)
+    worst = 0.0
+    for label, pairs in zip(change.CHANGES, [[(0, 1)], [(2, 3)], [(0, 2), (1, 3)]], strict=True):
+        risk, noise = 0.0, 0.0
+        for i, j in pairs:
+            a = (codes & (1 << i)) != 0
+            d = (codes & (1 << j)) != 0
+            plus = totals[..., d & ~a].sum(-1)
+            minus = totals[..., a & ~d].sum(-1)
+            obs = (plus - minus) / REF
+            v = (plus + minus - REF * obs**2) / (REF - 1)
+            loss = (y[:, :, j] - y[:, :, i] - obs[..., None, None]) ** 2
+            risk += loss.mean((0, 1)) - v.mean() / REF
+            noise += v.mean()
+        for g, cap in enumerate(data.CAPS):
+            for k, method in enumerate(change.METHODS):
+                direct = risk[g, k] * (cap // 2880) / noise
+                worst = max(worst, abs(direct - ratios[label, cap, method]))
+    assert worst < 1e-8
+    print(
+        "replayed six quartet histograms and 24 accuracy estimates, max pooled change ratio error",
+        worst,
+    )
+
+
+def check_api():
+    import change
+
+    total = 0
+    for b, name in enumerate(data.NAMES):
+        w = weights(b)
+        for key, ws, levels in (
+            ("pred", w, LEVELS),
+            ("high", w[:, :NH], HIGH),
+            ("repeat", copies(b), LEVELS),
+            ("change", change.copies(b), LEVELS),
+        ):
+            f = read(f"{key}{b}")
+            assert data.digest(ws) == f["weights"][0]
+            y, c = f["y"][..., 0], f["c"][..., 0]
+            for index in np.ndindex(ws.shape[:-1]):
+                for g, n in enumerate(levels):
+                    p, work = area.estimate(data.as_tuple(ws[index]), n * area.LEVEL)
+                    h = (*index, g)
+                    assert p == y[h] and work == c[h], (name, key, h, p, work, y[h], c[h])
+                    total += 1
+        print("single-model estimates and charges equal", name, "cumulative", total, flush=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["api"]:
+        check_api()
+        sys.exit()
     replay()
     check_tables()
+    check_changes()

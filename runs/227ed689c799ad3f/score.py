@@ -337,7 +337,7 @@ def layouts():
     score = (pred - p[..., None, None]) ** 2 - v[..., None, None] / REF
     full = v[..., None] / (data.CAPS // 2880)
     line_loss = ((line - p[..., None, None]) ** 2 - v[..., None, None] / REF).mean(-1)
-    for b, m in resample(dict(score=score, full=full, line=line_loss)):
+    for b, m in resample({"score": score, "full": full, "line": line_loss}):
         intervals = interval(m["score"] / m["full"][..., None])
         y = m["score"][..., 2:].mean(-1) / m["full"]
         x = m["line"] / m["full"]
@@ -376,7 +376,7 @@ def matched():
     v = p * (1 - p) * REF / (REF - 1)
     score = (y - p[..., None, None]) ** 2 - v[..., None, None] / REF
     full = v[..., None] / (data.CAPS // 2880)
-    for b, m in resample(dict(score=score, full=full)):
+    for b, m in resample({"score": score, "full": full}):
         r = m["score"] / m["full"][..., None]
         for j, label in enumerate(("whole_paid", "whole_all")):
             diff = interval(r[..., j] - r[..., j + 2])
@@ -406,7 +406,7 @@ def repeat():
     score = (y - p[..., None, None]) ** 2 - v[..., None, None] / REF
     full = v[..., None] / (data.CAPS // 2880)
     assert np.all(c <= data.CAPS[:, None])
-    for b, m in resample(dict(score=score, full=full)):
+    for b, m in resample({"score": score, "full": full}):
         ratio = m["score"] / m["full"][..., None]
         diff = interval(ratio[..., :1] - ratio)
         r = interval(ratio)
@@ -446,18 +446,18 @@ def diagnostics():
     np.testing.assert_allclose(cond + outer[..., None] + cross, total, atol=1e-15)
     np.testing.assert_allclose(parts.sum(-1), local[..., 1, 0], atol=1e-14)
     np.testing.assert_allclose(bias[..., 0, :], y - target.mean(-1, keepdims=True), atol=5e-14)
-    stat = dict(
-        local=local,
-        part=parts,
-        cond=cond,
-        outer=outer,
-        cross=cross,
-        total=total,
-        full=v / (data.CAPS[-1] // 2880),
-        draw=shot + outer,
-        drift=drift,
-        bias=bias[..., 0, :],
-    )
+    stat = {
+        "local": local,
+        "part": parts,
+        "cond": cond,
+        "outer": outer,
+        "cross": cross,
+        "total": total,
+        "full": v / (data.CAPS[-1] // 2880),
+        "draw": shot + outer,
+        "drift": drift,
+        "bias": bias[..., 0, :],
+    }
     for b, m in resample(stat):
         e = m["local"]
         q = interval(e)

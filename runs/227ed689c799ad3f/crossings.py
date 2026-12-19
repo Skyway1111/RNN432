@@ -80,7 +80,7 @@ def report():
         "base sigma group frequency area_mse lo hi center_mse share_error share_gate_error",
     )
     data_by_cell = stack("events", "scores")
-    for b, u in resample(dict(data=data_by_cell)):
+    for b, u in resample({"data": data_by_cell}):
         total = u["data"].sum(2)
         for j, name in enumerate(("near", "edge", "none", "any")):
             x = u["data"][:, :, j] if j < 3 else u["data"][:, :, :2].sum(2)

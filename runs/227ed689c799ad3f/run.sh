@@ -58,6 +58,7 @@ case "${1:-full}" in
     science_run precision
     science_run focus
     ;;
+  api) science_run verify api ;;
   search)
     science_run select_rule smoke
     science_run select_rule 0 1 2 3 4 5 6 7
@@ -74,5 +75,5 @@ case "${1:-full}" in
       evaluate_panel 0 1 2 3 4 5
     fi
     ;;
-  *) echo "usage: bash $0 [smoke|full|score|search]" >&2; exit 2 ;;
+  *) echo "usage: bash $0 [smoke|full|score|search|api]" >&2; exit 2 ;;
 esac

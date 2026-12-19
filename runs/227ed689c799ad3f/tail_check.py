@@ -56,7 +56,7 @@ def score():
         "tail",
         "base sigma cap tail_acc shift lo hi full_mse_ratio truncated_mse_ratio diff lo_d hi_d",
     )
-    for b, m in resample(dict(full=full, core=core, shift=p - inside, q=q, f=f)):
+    for b, m in resample({"full": full, "core": core, "shift": p - inside, "q": q, "f": f}):
         d = interval((m["full"] - m["core"]) / m["f"])
         delta = interval(m["shift"])
         for s, sigma in enumerate(data.SIGMAS):

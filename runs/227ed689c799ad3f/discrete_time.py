@@ -28,7 +28,7 @@ def main():
     a = (y - p[..., None]) ** 2 - v[..., None]
     g = (rival - p[..., None]) ** 2 - v[..., None]
     T = Table("gap_time", "base sigma cap gap_min_cap gap_max_cap area_us gap_us mse_ratio lo hi")
-    for b, u in resample(dict(area=a, gap=g)):
+    for b, u in resample({"area": a, "gap": g}):
         r = interval(u["area"] / u["gap"])
         mask = slice(None) if b == "pool" else [data.NAMES.index(b)]
         for s, sigma in enumerate(data.SIGMAS):

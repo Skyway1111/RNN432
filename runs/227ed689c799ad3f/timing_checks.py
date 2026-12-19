@@ -57,7 +57,7 @@ def main():
     a, t, lock, u, f, r = stack("time", *args)
     out = Table("timing_sensitivity", "base sigma cap policy bits ratio lo hi")
     total = np.zeros((BOOT + 1, 2, 4, 2, 2))
-    for b, (name, m) in enumerate(resample(dict(v=v, loss=loss))):
+    for b, (name, m) in enumerate(resample({"v": v, "loss": loss})):
         if name == "pool":
             den = total / len(data.NAMES)
         else:

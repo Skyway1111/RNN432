@@ -243,11 +243,14 @@ GCC, Clang, glibc libmvec and the three pinned parent objects available
 
     bash runs/227ed689c799ad3f/run.sh smoke
     bash runs/227ed689c799ad3f/run.sh score
+    bash runs/227ed689c799ad3f/run.sh api
     bash runs/227ed689c799ad3f/run.sh search
     bash runs/227ed689c799ad3f/run.sh
 
 The first uses development copies only. Score reuses committed observations
-and reruns selected checks. Search replays the assignment choice separately.
+and reruns selected checks. The api check repeats every forecast and
+charge of the main estimator through its single-network entry point.
+Search replays the assignment choice separately.
 The full run builds from source and repeats timing, predictions, references
 and checks. Outputs are private under tmp. Timings and paid counts will vary.
 

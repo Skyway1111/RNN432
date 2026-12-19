@@ -104,7 +104,7 @@ def raw(n):
 @cache
 def probes(n):
     tab = area.geometry(n)
-    u, d, z, h = coords(tab)
+    u, d, z, _ = coords(tab)
     v = z * (1 - d)
     length = np.c_[v, d, 1 - d - v]
     x = np.c_[np.zeros(len(v)), v, v + d]

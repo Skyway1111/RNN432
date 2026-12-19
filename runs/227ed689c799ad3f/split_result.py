@@ -40,7 +40,7 @@ def score():
     loss = (y - p[..., None]) ** 2 - v[..., None] / REF
     full = v / (BASE // 2880)
     actual = v[..., None] / (c // 2880)
-    stats = dict(local=stack("cellref", "local"), loss=loss, full=full, actual=actual)
+    stats = {"local": stack("cellref", "local"), "loss": loss, "full": full, "actual": actual}
     for b, z in resample(stats):
         a = z["local"]
         x = interval(a)

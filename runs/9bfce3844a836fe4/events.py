@@ -6,7 +6,7 @@ from archive import *
 from checks import adam,gradient
 from report import estimate
 
-TAGS=['Event','Zero','Full']
+TAGS=['Event','Zero','Full','Round']
 COIN=NAMES.index('Coin')
 
 
@@ -51,7 +51,7 @@ def run_one(seed,state,probe=False):
         old,extra=pools[:2].copy()
         z=coins[t-CUT:t-CUT+CHUNK].copy()
         index=choose.integers(3,size=CHUNK)
-        values=[np.full(CHUNK,.5),np.where(index==0,0.,.75),np.where(index==2,1.,.25)]
+        values=[np.full(CHUNK,.5),np.where(index==0,0.,.75),np.where(index==2,1.,.25),np.zeros(CHUNK)]
         if probe:
             values.append(z[:,0].copy())
         u=choose.random(cuts[-1])
@@ -59,8 +59,13 @@ def run_one(seed,state,probe=False):
         for i,rate in enumerate(values):
             altered=u<np.repeat(rate,counts)
             pools[1]=np.where(altered[None],extra,old)
-            z[:,0]=rate!=0
+            z[:,0]=1 if i==3 else rate!=0
             lib.run(train,t,CHUNK,1,k,mode,x,cuts,pools,z,work[i],out,audit)
+            if t==CUT and i==3:
+                ordinary=work[i].copy()
+                train(t,1,1,x[0],ordinary,np.empty((1,10)),np.zeros((1,2),np.int32))
+                first_error=np.max(abs(out[0,0]-ordinary),axis=1)
+                assert max(first_error)<1e-13
             rates[i]+=np.array([rate.sum(),rate@rate,altered.sum(),len(altered)])
             if probe:
                 l=37
@@ -74,7 +79,7 @@ def run_one(seed,state,probe=False):
                 error=np.maximum(error,np.max(abs(check-out[l]),axis=(0,2)))
             work[i]=out[-1,0]
     assert max(error)<1e-12 and np.isfinite(work).all()
-    return dict(seed=seed,warm=work,late=restore(seed,work),rates=rates,error=error)
+    return dict(seed=seed,warm=work,late=restore(seed,work),rates=rates,error=error,first_error=first_error)
 
 
 def pilot():
@@ -96,7 +101,7 @@ def pilot():
         a=stack(list(pool.map(lambda i:run_one(z['seed'][i],z['state'][i]),range(4))))
         print('CPU/event panel row',(time.process_time()-tick)/4)
         for field in ('warm','late'):
-            np.testing.assert_array_equal(np.take(rows[field],range(3),axis=-3 if field=='warm' else -2),a[field][:2])
+            np.testing.assert_array_equal(np.take(rows[field],range(len(TAGS)),axis=-3 if field=='warm' else -2),a[field][:2])
 
 
 def collect(limit):
@@ -123,18 +128,24 @@ def report_events():
     np.testing.assert_array_equal(main['seed'][:n],q['seed'])
     rates=q['rates'].mean(0)
     print('event panel',n,'raw hash',digest(*q.values()),
-          'realized first two L moments and swap frequency Event Zero Full')
+          'realized first two L moments and swap frequency',TAGS)
     print(np.column_stack([rates[:,:2]/(END-CUT),rates[:,2]/rates[:,3]]))
+    print('Round vs N first-step max W,m,v errors',q['first_error'].max(0))
     paid=[]
     for t,w,base in [(END,q['warm'][:,:,0],main['warm'][:n,COIN,0]),
                      (LAST,q['late'][:,-1],main['late'][:n,-1,COIN])]:
         allw=np.concatenate([base[:,None],w],1)
-        quality=np.array([geometry(h)[1] for h in allw.reshape(-1,10)]).reshape(n,4,5)
+        quality=np.array([geometry(h)[1] for h in allw.reshape(-1,10)]).reshape(n,len(TAGS)+1,5)
         np.testing.assert_array_equal(sides(allw),quality[:,:,0])
         names=['Coin']+TAGS
         y=(quality[:,:,0]==0).astype(float)
         paid.append(y)
         print(t,names,'bilateral',y.sum(0),'accuracy',quality[:,:,2].mean(0))
+        main_w=main['warm'][:n,:,0] if t==END else main['late'][:n,-1]
+        stock,swapped,all_new=(sides(main_w[:,[0,NAMES.index('S'),NAMES.index('All')]])==0).astype(float).T
+        estimate('Round−N',y[:,4]-stock)
+        for name,other in [('Round',y[:,4]),('All',all_new),('S',swapped)]:
+            estimate('N vs '+name+' disagreement',other!=stock)
         for a,b in [(0,1),(2,3),(0,2),(0,3)]:
             d=y[:,a]-y[:,b]
             point,lo,hi=estimate(names[a]+'−'+names[b],d)

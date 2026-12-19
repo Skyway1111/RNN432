@@ -92,6 +92,8 @@ moment also depends on E[L²]. Zero and Full match this at 3/8, while
 E[L³] differs by 1/16. After averaging exchangeable observations the K
 marginal law stays ordinary, so all m,v cross-covariances match between
 Zero and Full. Division by sqrt(v) is nonlinear and may break that match.
+Round runs the same replacement code on two copies of the native wedge.
+Any divergence from N with that identical data has a numerical origin.
 
 An absolute forecast for tangent motion
 

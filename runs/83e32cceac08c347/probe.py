@@ -49,7 +49,7 @@ def rank2(a):
 
 
 def fproj(k):
-    x = np.exp(2j*np.pi*k*np.arange(10)/10)
+    x = np.exp(2j*np.pi*((k*np.arange(10))%10)/10)
     return np.outer(x,x.conj()).real/(10 if k==5 else 5)
 
 
@@ -73,8 +73,8 @@ def development(v,x,eta,xc,eps):
     sd10,_ = scales(zc)
     L,B = gates(o,r,sd,mc>0,zc>0)
     K = o*sd10
-    U = center(xc).T@zc/sd10
-    M = center(I[xc.argmax(1)]).T@zc/sd10
+    U = center(xc).T@zc/safe(sd10)
+    M = center(I[xc.argmax(1)]).T@zc/safe(sd10)
     dh = eps*(eta*sd)
     g = linear(dh,r,o,m>0,z>0)
     true = perturbed(h,x,a,r,o,dh)

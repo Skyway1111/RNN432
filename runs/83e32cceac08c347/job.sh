@@ -17,9 +17,12 @@ if [[ $dev == cpu ]]; then
 else
     [[ $dev == gpu ]]
     unset CUDA_VISIBLE_DEVICES
+    spent=$(awk '{m+=$2}END{print m+0}' "$d/.cache/gpu.ms" 2>/dev/null || printf 0)
+    available=$(((3890000 - spent)/1000))
+    (( available > 0 ))
     start=$(date +%s%N)
     status=0
-    flock -n "$RNN432_DB.gpu" "${call[@]}" 2>&1 | tee "$log" || status=$?
+    flock -n "$RNN432_DB.gpu" timeout --kill-after=3 "$available" "${call[@]}" 2>&1 | tee "$log" || status=$?
     printf '%s %d %d\n' "$tag" "$((( $(date +%s%N)-start )/1000000+1))" "$status" | tee -a "$d/.cache/gpu.ms"
     exit "$status"
 fi

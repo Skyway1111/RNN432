@@ -42,12 +42,16 @@ def eigen(r):
     return np.r_[bins[1:],36*k[i]*mask[i],36*k[c]*(v[c].imag>0)]
 
 
+def safe(sd):
+    return np.where(sd>0,sd,1.)
+
+
 def scales(h):
     mu = h.mean(0)
     cov = h.T@h/len(h)-np.outer(mu,mu)
     sd = np.sqrt(np.maximum(0.,np.diag(cov)))
-    sd = np.where(sd>0,sd,1.)
-    return sd,cov/(sd[:,None]*sd[None])
+    t = safe(sd)
+    return sd,cov/(t[:,None]*t[None])
 
 
 def forward(x,a,r):
@@ -75,10 +79,10 @@ def metric(w,panel):
     x,c,y,m = panel
     h,p = forward(x,a,r)
     sd,V = scales(h)
-    u,b,l = np.split((c@h)/sd,3)
+    u,b,l = np.split((c@h)/safe(sd),3)
+    z = h@o.T
     o = center(o)*sd
     inv = np.linalg.solve(V+.01*np.eye(16),u.T).T
-    z = h@(o/sd).T
     win = z.argmax(1)
     good = win==y
     acc = good.mean()

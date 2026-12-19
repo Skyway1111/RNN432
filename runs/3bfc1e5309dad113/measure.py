@@ -44,7 +44,7 @@ def quartet(z,mass,target):
     pair=(margin>0).all((0,1))
     assert (~joint|pair).all()
     def weighted(x,y):
-        return np.dot(x,y)/np.sum(x)
+        return np.dot(x,y)/np.sum(y)
     d=np.dot(q,margin.sum((0,1)))/(2*len(q))
     rel=margin.mean(0)
     old2H=(z[:,0].argmax(-1)==target[:,1]).mean(0)

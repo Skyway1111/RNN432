@@ -1,5 +1,0 @@
-direct count (112, 12, 10) max margin energy on HLX 1.2106381674113121e-26 max joint 2.368715243050898e-26
-sampled margins, decisions exact
-replayed 3340000 1 max autograd [3.55271368e-15 4.99600361e-16 3.46944695e-18]
-replayed 3340159 1 max autograd [3.55271368e-15 1.80411242e-16 3.46944695e-18]
-CPU 14.290016

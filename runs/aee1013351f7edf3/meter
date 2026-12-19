@@ -1,9 +1,0 @@
-#!/bin/bash
-set -eu
-export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1
-d="$(dirname "$0")"
-mkdir -p "$d/.cache"
-export XDG_CACHE_HOME="$(realpath "$d/.cache")"
-name="$1"
-shift
-exec /usr/bin/time -a -o "$d/.cache/time.log" -f "$name %U %S %e %M %x" "$SCIENCE" "$d/$@"

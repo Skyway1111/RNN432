@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-d=$(dirname "$0")
-label=$1
-shift
-export PYTHONPATH=.:"$d/.cache" OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 NUMEXPR_NUM_THREADS=2 CUDA_VISIBLE_DEVICES='' PYTHONDONTWRITEBYTECODE=1
-exec /usr/bin/time -a -o "$d/cost.tsv" -f "$label\t%U\t%S\t%e\t%M\t%x" "$@"

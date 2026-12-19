@@ -1,5 +1,0 @@
-mean training peak, power, group acc, task acc, two crosses peak, advantage, then +64/256/1024 power, peak, grouping advantage, task acc
-[1.         0.64560869 0.6435552  0.12935028 0.97083333 0.60819299
- 0.9875     0.6243992  0.6935863  1.         0.09768295 0.17789205
- 0.58201649 0.97916667 0.07075679 0.20852712 0.3264624  0.75833333
- 0.00318235 0.28500417]

@@ -12,7 +12,7 @@ git archive dcfc389c82b806cca71e2a63055c2959d7f1d622:runs/f433a7cf573d074f | tar
 science() { "$SCIENCE" -u "$r/$1.py" "${@:2}"; }
 case "${1:-full}" in
     setup) exit 0 ;;
-    quick) science check; science replay quick; science score; science coarse report; science extension report; science repeat report; exit 0 ;;
+    quick) science check; science replay quick; science score; science coarse report; science extension report; science repeat report; science forensics report; exit 0 ;;
     full) ;;
     *) echo "expected setup, quick or full" >&2; exit 2 ;;
 esac
@@ -34,10 +34,13 @@ for phase in forecast observed; do
     if [[ $phase == forecast ]]; then science coarse forecast; science extension forecast; fi
 done
 OMP_WAIT_POLICY=passive science repeat observe
+science forensics trial
+science forensics run
 science timing
 science cross
 science score
 science coarse report
 science extension report
 science repeat report
+science forensics report
 science replay

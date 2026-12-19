@@ -7,7 +7,7 @@ import numpy as np
 from base import AT, CACHE, ROOT, START, digest, file, log, read, write
 
 SEEDS = range(START, START+128)
-STAGES = ("fork", "mask", "cut", "pred", "velocity", "trial", "repeat", "exchange", "exchange2", "dose", "echo", "exchangeScore", "echoScore", "doseScore", "score")
+STAGES = ("fork", "mask", "cut", "pred", "velocity", "trial", "repeat", "exchange", "exchange2", "dose", "echo", "exchangeScore", "echoScore", "doseScore", "match", "score")
 ARCHIVE = ROOT/"evidence.npz"
 
 
@@ -54,6 +54,7 @@ def compact(seed):
         data["vel_"+k] = np.asarray(extra[k])
     data.update({"vel_"+k:v for k,v in read("exchangeScore", seed).items()})
     data["dose"] = read("doseScore", seed)["values"]
+    data["match"] = read("match", seed)["values"]
     data.update({"echo_"+k:v for k,v in read("echoScore", seed).items()})
     return data
 

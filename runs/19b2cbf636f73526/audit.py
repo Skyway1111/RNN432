@@ -9,6 +9,7 @@ import torch
 import archive
 import dose
 import echo
+import match
 import forecast
 import geometry
 import replay
@@ -245,6 +246,7 @@ def confirm(raw,i):
     keep("doseScore",dict(values=dose.score(dosed["weights"],pred)))
     later = keep("echo",echo.run(seed,cut,masks))
     keep("echoScore",echo.scores(later))
+    keep("match",dict(values=match.score(*args)))
     keep("score",score.score(*args,trial,other))
     verify.check_local(seed)
     verify.check_mask(seed)

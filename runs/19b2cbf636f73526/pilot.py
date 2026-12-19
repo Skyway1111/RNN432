@@ -3,6 +3,7 @@ import archive
 import base
 import dose
 import echo
+import match
 import forecast
 import geometry
 import replay
@@ -34,6 +35,7 @@ def check(seed):
     step("doseScore", dict(values=dose.score(w["weights"], pred)))
     later = step("echo", echo.run(seed, cut, masks))
     step("echoScore", echo.scores(later))
+    step("match", dict(values=match.score(*args)))
     base.log("pilot archive fingerprint", base.digest(archive.compact(seed)))
     replay.replay(seed)
     verify.check_local(seed)

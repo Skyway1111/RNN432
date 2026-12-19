@@ -485,6 +485,22 @@ def echo_test(d):
                 r.line(label+" precision",g("same"),g("change"),f=ratio)
                 r.line(label+" cosine displacement",g("dot"),g("weight2"),g("ongoing2"),f=cosine)
 
+
+def matched_outputs(d):
+    from match import ROWS, COLS
+    m = d.x["match"].mean(1)
+    r = Report(d.n,1857050)
+    print("Scalar logit response calibrated on the other panel")
+    for j,name in enumerate(ROWS):
+        q = lambda field:m[:,j,COLS.index(field)]
+        values(name,*m[:,j].mean(0))
+        r.line(name+" held dose / C",q("actual"),q("target"),f=ratio)
+        r.line(name+" exact restoration",q("recover"),q("eligible"),f=ratio)
+        r.line(name+" restoration of errors",q("backWrong"),q("errors"),f=ratio)
+        r.line(name+" accuracy vs stock",q("accZ"))
+        r.line(name+" held scale",q("scale"))
+    print("max scale",d.x["match"][:,:,:,0].max())
+
 def report(raw):
     d = Data(raw)
     print("Dataset fingerprint",digest(raw))
@@ -500,6 +516,7 @@ def report(raw):
     exchange(d,v)
     dose_test(d)
     echo_test(d)
+    matched_outputs(d)
     individual(d)
 
 

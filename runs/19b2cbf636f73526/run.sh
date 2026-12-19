@@ -30,6 +30,7 @@ paired echo.py trial
 paired velocity.py score
 paired dose.py score
 paired echo.py score
+paired match.py
 paired score.py
 "$job" archive.py score
 "$job" audit.py live

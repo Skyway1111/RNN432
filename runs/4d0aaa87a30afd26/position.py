@@ -14,12 +14,13 @@ SUBSETS = ("all", "W0", "lowerW0", "upperW0")
 EDITS = ("shrink", "removeC", "removeI", "impulse", "equalC", "equalI", "equalImpulse")
 
 
-def natural(i):
+def draw(i):
     x = np.random.default_rng([ROOT, i]).standard_normal((SAMPLES, 10))
     r, q, p = x.argsort(1)[:, -3:].T
-    old = (p > q) & (p > r)
-    high = x[old]
-    p,q,r = p[old],q[old],r[old]
+    return x,p,q,r
+
+
+def at_tie(high,p,q,r):
     n = np.arange(len(p))
     a,b,c = [-np.log(ndtr(-high[n,j])) for j in (p,q,r)]
     upper = a-b < b-c
@@ -27,6 +28,16 @@ def natural(i):
     tie = high.copy()
     tie[n,q] = np.where(upper,-ndtri(np.exp(d-b)),high[n,r])
     tie[n,p] = np.where(upper,tie[n,q],-ndtri(np.exp(2*d-a)))
+    return tie,upper,a,b
+
+
+def natural(i):
+    x,p,q,r = draw(i)
+    old = (p > q) & (p > r)
+    high = x[old]
+    p,q,r = p[old],q[old],r[old]
+    n = np.arange(len(p))
+    tie,upper,a,b = at_tie(high,p,q,r)
     low = high.copy()
     low[n,p] = -ndtri(np.exp(-b-.25*(a-b)))
     assert np.all((low[n,p] > high[n,q]) & (low[n,p] < high[n,p]))

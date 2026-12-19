@@ -176,6 +176,17 @@ For a recheck changing e to e+d, correction.py separates the change in squared
 error into d(2e+d-2u) and 2d(u-p), with u the conditional reference across
 all faces and p the full Gaussian reference. This attribution is exploratory.
 
+terminal.py replays those exact reference strata at both diagnostic budgets.
+For each ray take the signed excess of wins or losses implied by accepting
+the final decision after its last knot, using the actual hits there. Subtract
+this from total error for the pre-stop part. Group by terminal decision and
+branch. Attribute gap MSE by multiplying one half's group error by the opposite
+half's total gap error and symmetrizing. Terms add and can be negative.
+This exploratory split checks all counts, hashes and the original gap MSE.
+verify.py checks every main table entry against raw counts, substitutes
+half-panel products for the variance correction and shows a linear cost
+sensitivity for geometry alone and with a one-time 43 s layout search.
+
 #1560 P1 at .002 requires pointwise 95% upper MSE ratios <1 for all six bases
 at >=3 common caps against both full arithmetic and warm float64 iid with
 generation. Expect pooled and ARC example all four. P2 at .004 requires

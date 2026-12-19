@@ -26,6 +26,9 @@ case "${1:-audit}" in
     chunk) chunk train "$2" "$3" ;;
     extra) chunk extra "$2" "$3" ;;
     replay) timed replay pulse replay 785000 ;;
+    mirror_check) timed mirror_check mirror check ;;
+    mirror) timed "mirror$2" mirror $(seq "$2" "$(($2+$3-1))") ;;
+    mirror_pack) timed mirror_pack mirror pack "$2" ;;
     pack) timed pack score pack "$2"; timed extra_pack score extra "$3" ;;
     score) timed score score study; timed gradient gradient ;;
     audit) timed audit audit; timed report report ;;

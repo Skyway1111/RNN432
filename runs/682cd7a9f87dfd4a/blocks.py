@@ -72,12 +72,12 @@ def block(stage,i,P):
     print('score',stage,i,digest(*out.values()),'seconds',round(monotonic()-tic,2))
 
 
-def package(count,extra):
+def package(count,extra,primary=False):
     pre = cat('pre',count)
     pred = cat('forecast',count)
     print('forecasts and prefix',digest(*pred.values()),digest(*pre.values()))
     np.savez_compressed(HERE/'cut.npz',**pre,**pred)
-    for stage in MAP:
+    for stage in (("active",) if primary else MAP):
         n = count if stage!='repeat' else extra
         if not n:
             continue
@@ -95,8 +95,8 @@ def package(count,extra):
 if __name__=='__main__':
     stage = sys.argv[1]
     start,count = map(int,sys.argv[2:4])
-    if stage=='package':
-        package(start,count)
+    if stage in ('package','primary'):
+        package(start,count,stage=='primary')
     else:
         assert start%BLOCK==count%BLOCK==0
         P = Panel()

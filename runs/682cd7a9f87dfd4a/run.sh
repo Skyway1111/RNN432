@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# From the checkout root, using the protocol interpreter.
+set -euo pipefail
+: "${RNN432_DB:?}" "${SCIENCE:?}" "${TOPIC:?}" "${RUN:?}"
+export PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=''
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 NUMEXPR_NUM_THREADS=2
+d="runs/$RUN"
+export XDG_CACHE_HOME="$PWD/$d/.cache"
+mkdir -p "$XDG_CACHE_HOME"
+
+cpu() { "$SCIENCE" -u "$d/$1.py" "${@:2}"; }
+count() { "$SCIENCE" -c 'import sys,numpy as np; print(len(np.load(sys.argv[1])["w"]))' "$d/$1.npz"; }
+report() {
+    cpu report
+    cpu secondary all
+    cpu readout report
+    cpu history saved
+    cpu split saved 512
+}
+audit() {
+    cpu check cpu
+    cpu resample
+    cpu audit
+    cpu cut_audit saved
+    for stage in active late repeat; do
+        n=$(count "$stage")
+        for ((i=0; i<n; i+=64)); do cpu verify "$stage" "$i" 64; done
+    done
+    report
+}
+
+# Full training requires the single GPU allocation. Rebuild in a private directory.
+gpu_job() { bash "$d/job.sh" gpu "$@"; }
+regenerate() {
+    local original=$d replica late_count young_count
+    late_count=$(count repeat)
+    young_count=$(count early)
+    replica=$(mktemp -d "$d/.cache/replica.XXXXXXXX")
+    cp "$d"/*.py "$d"/*.cu "$d/job.sh" "$replica"
+    d=$replica
+    export RUN=${replica#runs/} XDG_CACHE_HOME="$PWD/$d/.cache"
+    mkdir -p "$XDG_CACHE_HOME"
+    cpu check cpu
+    gpu_job pilot check pilot
+    gpu_job development acquire pilot
+    cpu score
+    cpu verify smoke
+    gpu_job prefix acquire pre 0 512
+    cpu acquire forecast 0 512
+    cpu early lock
+    for ((i=0; i<512; i+=32)); do
+        gpu_job active$i acquire active "$i" 32
+        cpu blocks active "$i" 32
+    done
+    gpu_job gradient first gpu 512
+    cpu first cpu 512
+    gpu_job replay acquire active 0 8 replay
+    for ((i=0; i<512; i+=64)); do
+        gpu_job late$i acquire late "$i" 64
+        cpu blocks late "$i" 64
+    done
+    gpu_job early early 0 "$young_count"
+    cpu readout check
+    gpu_job ctest readout pilot 0 8
+    gpu_job transfer readout run 0 256
+    cpu readout pack
+    for ((i=0; i<256; i+=64)); do cpu readout score "$i" 64; done
+    cpu readout gather
+    cpu early pack "$young_count"
+    gpu_job pilot2 moments pilot
+    for ((i=0; i<late_count; i+=32)); do
+        gpu_job repeat$i moments "$i" 32
+        cpu blocks repeat "$i" 32
+    done
+    cpu blocks package 512 "$late_count"
+    cpu intervals 512
+    for ((i=0; i<512; i+=64)); do cpu strata "$i,64"; done
+    cpu strata pack 64
+    cpu audit "$original"
+    report
+}
+case "${1:-report}" in
+    report) report ;;
+    audit) audit ;;
+    all) regenerate ;;
+    *) echo 'Choose report, audit or all.' >&2; exit 1 ;;
+esac

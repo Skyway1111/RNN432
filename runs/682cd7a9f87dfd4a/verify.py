@@ -103,6 +103,13 @@ if __name__=='__main__':
     start = monotonic()
     if sys.argv[1]=='smoke':
         smoke()
+    elif sys.argv[1]=='cache':
+        stage = sys.argv[2]
+        first,n = map(int,sys.argv[3:5])
+        for i in range(first,first+n,32):
+            data = read('score'+stage,i)
+            site = read('forecast',i)['sites']
+            verify(data['w'],site,data['scores'],MAP[stage],data.get('graft'))
     else:
         audit(sys.argv[1],*map(int,sys.argv[2:4]))
     print('audit seconds',round(monotonic()-start,3))

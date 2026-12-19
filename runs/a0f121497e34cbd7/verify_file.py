@@ -3,7 +3,11 @@ import subprocess
 import io
 import sys
 from spec import *
+from acquire import BREAKS,keys
 from az.zoo import flat,initialize
+
+PUBLISHED = 'fbaeef2fb7be5b03a233cb68c579144e9c22ccdeb4f555b0c6af1cc1a9882281'
+
 
 def verify(src):
     fn = HERE/'ordinary.npz'
@@ -14,8 +18,15 @@ def verify(src):
     z = data(fn)
     w = z['W']
     assert w.shape==(COUNT,432) and w.dtype==np.float32
+    assert digest(w)==PUBLISHED
+    assert z['earlier'].shape==(COUNT,len(GRID)-1,432) and z['earlier'].dtype==w.dtype
+    assert z['x'].shape==(COUNT,len(GRID)-1,3,10)
     np.testing.assert_array_equal(z['init'],FIRST+np.arange(COUNT))
     np.testing.assert_array_equal(z['steps'],GRID)
+    np.testing.assert_array_equal(z['breaks'],BREAKS)
+    blocks = np.stack([keys(i) for i in range(0,COUNT,GROUP)])
+    assert np.unique(blocks).size==blocks.size
+    np.testing.assert_array_equal(z['data_keys'],blocks.repeat(GROUP,axis=0))
     assert np.isfinite(w).all() and np.isfinite(z['earlier']).all()
     for i,v in enumerate(w):
         np.testing.assert_array_equal(field.pack(field.unpack(v,16,10)),v)

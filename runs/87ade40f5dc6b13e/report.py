@@ -153,8 +153,8 @@ def contrasts(p,rep,show):
         for f in ['acc','order','flip','ce','tuned','R7','R9','share9','extra']:
             show(f'repeat K-N {t} {f}',rep.diff('K-N',t,f))
     for t, comparisons in [(4096,['K-N','K-T','T-N','F-N','W-F','K-Q','K-s','K-b','K-M','K-L',
-                                  'K-C','D-L','C-D','A-L','B-L','K-A','K-B','B-A']),
-                           (6144,['NK-NL','NB-NA','NK-NT','NA-NL','NB-NL']),
+                                  'K-C','C-L','D-L','C-D','A-L','B-L','K-A','K-B','B-A']),
+                           (6144,['NK-NL','NB-NA','NK-NT','NA-NL','NB-NL','NL-N','NB-N','NK-N']),
                            (8192,['K-N','P-N','K-T','K-M','B-A','C-D','P-K','W-F']),
                            (16384,['K-N','P-N','K-T','K-F','W-F']),
                            (32768,['K-N','P-N','U-N','K-F']),

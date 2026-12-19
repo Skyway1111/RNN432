@@ -43,6 +43,15 @@ def stage(name, i):
     if name=="count":
         from recount import tally
         return tally(i)
+    if name=="decisions":
+        from decisions import test
+        return test(i)
+    if name in ("lesson","pulse"):
+        import pulse
+        return pulse.forecast(i) if name=="lesson" else pulse.trial(i)
+    if name=="precision":
+        from precision import run
+        return run(i)
     raise ValueError(name)
 
 

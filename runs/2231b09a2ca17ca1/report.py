@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent
 parts=[
     ('small_report',''),('residual_report',''),('three_report',''),
     ('local_report','report'),('tangent','report'),('spacings','report'),
-    ('main_report',''),('crossing_report',''),('window_report',''),('window_function','report'),
+    ('main_report',''),('work','report'),('crossing_report',''),('window_report',''),('window_function','report'),
     ('select_report',''),('routes','report'),('correlation','energy'),
     ('late_report','report'),('delay','report'),('correlation_report','report'),('partner_report',''),('path_check','report')
 ]

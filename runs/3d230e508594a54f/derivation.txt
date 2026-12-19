@@ -78,8 +78,8 @@ R=G_X/D_X−λ_X G_K/D_K. With t=8192, m bias correction rounds to one.
 All mixed terms from separate steps cancel because moments through
 third match. This predicts dilution by sum b_s^4/(sum b_s²)² relative
 to power squared. The calculation holds with either centering. It is
-a frozen local diagnostic, not a fourth-moment prediction for the moving
-network. For the inverse denominator D_pre/D_post (bias correction at
+a frozen local diagnostic. Recomputing the gradients in the moving
+network can change it. For the inverse denominator D_pre/D_post (bias correction at
 t+1 for both, pre includes .999 decay), its expansion in G² starts at
 1−.001 G²/(2·.999 v), ignoring ε. Thus its covariance contrast is
 approximately .001² ΔCov(G_K²,G_X²)/(4·.999² v_K v_X). Evaluate the
@@ -109,7 +109,7 @@ exactly as 4d² since the only random assignment occurs once. Estimation
 integrates both equiprobable assignments within each policy and start.
 It samples the signs and batches across starts. Per-matrix added energy
 is exact. Total gradient energy including interference with g is equal
-in law within each matrix, not pathwise across assignments.
+in law within each matrix. It can differ on paired draws.
 
 Why this is a useful stress test. The native schedule has η₀=0. W is
 identical after this update. At time t≥1 the pulse is remembered as
@@ -173,3 +173,45 @@ This is a deterministic approximation, not exact expectation through
 a nonlinear trajectory. The only pulse advice is the preassigned pair
 of fair signs. No fresh training inputs, gradients or endpoint labels
 enter the calculation.
+
+Supplemental local checks after opening scores
+
+If moments of L match below order k, the first mixed polynomial to
+separate the laws needs k distinct masks and k distinct X factors.
+Paired powers k have covariance difference
+
+    k! ΔE[L^k] (−Σ)^k ∏_{r=1}^{k−1}(1−r/b).
+
+The k=3 Zero−Full coefficient is positive 3/8 before the finite-batch
+correction, since ΔE[L³]=−1/16. To test both k=2 and k=3 without
+subtracting nearly equal powers, condition on the unordered pairs of
+original and fresh wedge rows. Orientation averaging replaces each
+δ_i g_Xi / b² by −δ_i δ_Xi / (2b²), with δ_Xi the corresponding row
+gradient difference. At these cuts the weak final gate is closed on
+the wedge for all starts. Thus δ_Xi=ρ_X δ_i. Sum over unordered k-tuples
+by elementary symmetric polynomials in δ_i²/(2b²), then multiply by
+(k!)² ΔE[L^k] (−ρ_X)^k. Exhaustive enumeration on three pairs checks
+the coefficients. The Philox test simulates actual binomial counts
+and conditional Gaussian rows independently of the original panel.
+
+For the +64 frozen complement check, each Coin or Event episode also
+has the arm using its complementary mask at every update. The mean of
+the two linear residuals is shared across policies. Thus the difference
+of pair-averaged squares Q is the difference of squared half-differences.
+For row i in batch t, write z_i=b_t δ_i s_i/(2b), where s_i is the
+Coin sign for its batch. The centered symmetric z_i are independent
+even after the common sign flip. Event signs relative to Coin are iid
+Rademacher ε_i independent of z. With h=λ_X/D_K,
+
+    Q = h² [(∑ z_i)² − (∑ ε_i z_i)²]
+      = 2 h² ∑_{i<j} z_i z_j (1−ε_i ε_j).
+
+Its expectation is zero. Flipping z_i whenever ε_i=−1 swaps the two
+squares, proving the episode sign randomization test. For
+Σ_K=Var_wedge(g_K)/(64 b), V_i=E[z_i²]=b_t² Σ_K/(2b), hence
+
+    Var Q = 8 h⁴ ∑_{i<j} V_i V_j
+          = h⁴ Σ_K² [(∑_t b_t²)²−∑_t b_t⁴/b].
+
+This is also a check on the simulation error of the unaveraged
+64-update contrast. It applies only to the frozen residual.

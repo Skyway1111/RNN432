@@ -54,12 +54,12 @@ def prepare(label):
     store(TMP/f'{label}_forecast.npz',f)
 
 
-def suffix_native(item,evt,fc):
+def suffix_native(item,evt,fc,stage=1):
     t=int(evt['t'])
     cfg=np.array(list(specs(t,fc['h'],fc['cycle']).values()),np.int32)
     narm=len(cfg)
-    rg=rng(item['seed'],1)
-    rg.bit_generator.state=json.loads(str(evt['rng']))
+    rg=rng(item['seed'],stage)
+    if stage==1: rg.bit_generator.state=json.loads(str(evt['rng']))
     s=np.tile(evt['state'],(narm,1,1))
     aux=np.tile(evt['aux'],(narm,1))
     buf=np.empty((BLOCK,narm,10))
@@ -80,15 +80,16 @@ def suffix_native(item,evt,fc):
     return dict(seed=item['seed'],release=release,post=post,warm=s[:,0],tau=tau)
 
 
-def follow(label):
+def follow(label,stage=1):
     x,idx=cohort(label,TMP)
     e=load(TMP/f'{label}_stop.npz')
     ids=np.flatnonzero(e['t']<=WARM-512)
     if not len(ids):return
     f=load(TMP/f'{label}_forecast.npz')
     np.testing.assert_array_equal(e['seed'][ids],f['seed'])
-    q=stack(list(paired(lambda j:suffix_native(row(x,ids[j]),row(e,ids[j]),row(f,j)),range(len(ids)))))
-    store(TMP/f'{label}_out.npz',q)
+    q=stack(list(paired(lambda j:suffix_native(row(x,ids[j]),row(e,ids[j]),row(f,j),stage),range(len(ids)))))
+    name='out' if stage==1 else 'second'
+    store(TMP/f'{label}_{name}.npz',q)
 
 
 def evaluate(label):
@@ -168,6 +169,7 @@ if __name__=='__main__':
         start=time.process_time()
         if mode=='prepare': prepare(label)
         elif mode=='follow': follow(label)
+        elif mode=='repeat': follow(label,7)
         elif mode=='pack':
             for path in sorted(TMP.glob(label+'_*.npz')):store(HERE/path.name,load(path))
         elif mode=='evaluate': evaluate(label)
@@ -181,3 +183,19 @@ if __name__=='__main__':
         gap=(m[:,KEYS.index('d12'),0]==0)*1.-(m[:,0,0]==0)
         stat('Pooled ordinaryN Y d12−f0',gap,.20)
         stat('Pooled ordinaryN accuracy d12−f0',m[:,KEYS.index('d12'),2]-m[:,0,2])
+        if (HERE/'moreN_second.npz').exists():
+            second=[load(HERE/f'{lab}_second.npz') for lab in ['ordinaryN','moreN']]
+            fo=[load(HERE/f'{lab}_forecast.npz') for lab in ['ordinaryN','moreN']]
+            pred=np.concatenate([g['win'] for g in fo])
+            for x,y in zip(reports,second): np.testing.assert_array_equal(x['seed'],y['seed'])
+            for col in ('post','warm'):
+                repeat=point(np.concatenate([g[col] for g in second]))
+                shown=point(np.concatenate([g[col] for g in reports]))
+                orig=shown[:,:,0]==0
+                win=repeat[:,:,0]==0
+                print('Independent spontaneous-event streams',col,'N',len(win),'arms',KEYS)
+                print('first,repeat wins,disagree,forecast misses',orig.sum(0),win.sum(0),(win!=orig).sum(0),(win!=pred).sum(0))
+                a,b,c=KEYS.index('d12'),KEYS.index('d-12'),0
+                group('second stream '+col,{'d12−f0':win[:,a]*1.-win[:,c],'d12−d-12':win[:,a]*1.-win[:,b],
+                      'd12−f0 accuracy':repeat[:,a,2]-repeat[:,c,2],
+                      'fixed hits':(win[:,:8]==pred[:,:8]).mean(1),'adaptive hits':(win[:,8:]==pred[:,8:]).mean(1)})

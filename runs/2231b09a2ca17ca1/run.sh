@@ -23,7 +23,7 @@ if [[ $1 == verify ]]; then
     "$SCIENCE" "$d/figure.py" verify
     "$SCIENCE" "$d/three.py" gate
     "$SCIENCE" "$d/three.py" check
-    "$SCIENCE" "$d/small.py" repeat
+    "$SCIENCE" "$d/small.py" verify
     exec "$SCIENCE" "$d/path_check.py" report
 fi
 if [[ $1 != train ]]; then echo 'choose report, verify, or train' >&2; exit 2; fi
@@ -96,6 +96,7 @@ run_cpu delay score
 run_cpu delay repeat
 run_gpu path_check record
 run_cpu path_check compare
+run_gpu partner pilot
 run_gpu partner forecast "$partners"
 run_cpu partner select
 run_gpu partner train

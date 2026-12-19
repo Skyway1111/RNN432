@@ -97,11 +97,12 @@ if __name__=='__main__':
         assert f['valid'].shape==(d['keep'].sum(),len(RULES))
         q = run(d)
         put(ROOT/'tiny_post.npz',**q)
-    if name=='repeat':
+    if name in ('repeat','verify'):
         d = load(ROOT/'tiny_start.npz')
         q = load(ROOT/'tiny_post.npz')
         size = 12
         z = run(d,size)
         for k,u in z.items(): np.testing.assert_array_equal(u,q[k][:size])
         print('bitwise replay all arms/anchors',size,digest(*z.values()))
-        put(ROOT/'tiny_repeat.npz',**run(d,64,2))
+        if name=='repeat':
+            put(ROOT/'tiny_repeat.npz',**run(d,64,2))

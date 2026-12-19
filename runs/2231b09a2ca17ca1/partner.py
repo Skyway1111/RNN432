@@ -24,7 +24,8 @@ def pilot():
     starts=init(DEV+500,8)
     color=masks(DEV+787,48)[:8]
     pred=tr.predict(starts[:,0],color)
-    expected=load(CACHE/'pred4_4.npz')['w'][:8,[METHODS.index(k) for k in FORECAST],2]
+    full=Forecast(8,DEV+1200,4,4,steps=(512,))
+    expected=full.predict(starts[:,0],color)[:,[METHODS.index(k) for k in FORECAST],0]
     np.testing.assert_array_equal(pred[:,:,0],expected)
     begin=monotonic()
     for _ in range(5):tr.predict(starts[:,0],color)

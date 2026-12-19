@@ -11,6 +11,7 @@ case "${1:-audit}" in
     run audit audit.py full
     run report report.py
     run patch patch.py audit
+    run mirror mirror.py full
     ;;
   score)
     run repeat score.py repeat
@@ -19,6 +20,7 @@ case "${1:-audit}" in
     run smoke smoke.py
     run dry dry.py
     run patch-smoke patch.py smoke
+    run mirror-check mirror.py
     run proof proof.py
     run forecast forecast.py 24
     run even fit.py train $(seq 875000 2 875016) &
@@ -33,6 +35,7 @@ case "${1:-audit}" in
     run audit audit.py full
     run report report.py
     run patch patch.py test
+    run mirror mirror.py full
     ;;
   *) echo "usage: bash $0 [audit|score|full]" >&2; exit 2;;
 esac

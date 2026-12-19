@@ -66,7 +66,7 @@ def fingerprint(phase,n):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase',choices=('check','freeze','train','hash0','hash1','score',
-                                       'verify','cross0','cross1','switches','replay','all'))
+                                       'verify','cross0','cross1','switches','curvature','phase0','phase1','replay','all'))
     parser.add_argument('lo',nargs='?',type=int,default=0)
     parser.add_argument('hi',nargs='?',type=int,default=COUNT)
     args = parser.parse_args()
@@ -93,6 +93,13 @@ def main():
     if do("switches"):
         import switches
         switches.run(args.lo,args.hi)
+    if do("curvature"):
+        import curvature
+        curvature.run(args.lo,args.hi)
+    for j,mode in enumerate(("prep","trial")):
+        if do("phase"+str(j)):
+            import phase
+            phase.run(mode,args.lo,args.hi)
     if do('replay'):
         for i in sorted(set((args.lo,(args.lo+args.hi)//2,args.hi-1))):
             for phase in PHASES:

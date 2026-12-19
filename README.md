@@ -9,13 +9,14 @@ tells it to a first-year student with figures computed live from those weights.
 **The site:** https://skyway1111.github.io/RNN432/
 
 ## Where it stands
-ARC counts a model as explained when a mechanistic estimate of its accuracy matches random sampling's error at equal
-compute. This account does not meet that bar. Every neuron has a role that predicts what silencing or nudging it does,
-but near a tie the decision is a cascade of ReLU gates retuning one another, and predicting it costs about as much as
-running the network. On accuracy, every estimator built from the structure lost to plain sampling. On rare confident
-failures, an importance sampler aimed at the failure modes the weights name beats sampling, but a structure-blind
-sampler gains almost as fast. The scores are in `benchmarks.md`; the 24 estimator ideas and why each fell short are
-indexed in `parked/README.md`.
+[ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
+asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
+[**Tie projection**](research/angles/tie.md) is a candidate. It uses the weights to measure sensitivity to a near tie
+and integrates every change of decision as the runner-up moves between its neighbors.
+On 192 noisy models it beats sampling at all nine budgets tested. Results on the six clean models are mixed.
+The remaining question is whether the approximate integration over the other inputs qualifies as mechanistic.
+
+The [benchmarks](benchmarks.md) include fresh perturbations and controls. The separate rare-event challenge remains open.
 
 ## What is here
 - `web/` is the site. It opens from disk with no build step: `web/index.html` is the story, `web/explorer/` a 3-D

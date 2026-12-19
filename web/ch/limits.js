@@ -17,8 +17,8 @@
        <p>Then the change spreads: different clips change the memory, which changes later clips, step after step. Outlined squares are clips the flip changed. This chain reaction is the <b>cascade</b>.</p>`,
       `<p>Across near-tie inputs, the first input's sign flips every first-step clip on <b data-fact="sign_share"></b> of them, and then about <b data-fact="sign_with"></b> later clips change, against <b data-fact="sign_without"></b> without it.</p>
        <p>And there is no short list of what matters. Count the clips each input flips directly, by its own value, before any knock-on: the most common <b data-fact="cascade_sets50"></b> combinations of such flips cover half the near-tie inputs, and covering nine in ten takes <b data-fact="cascade_sets90"></b>.</p>`,
-      `<p>That is the honest state of things. Every neuron has a job. The decision has a shape: a record, comparators, a clock, and timers that vote. The failures have causes: ties, and a shortcut. But predicting one near-tie decision still means running the cascade, clip by clip, which is almost the same as running the network.</p>
-       <p>So the challenge this network was posted to pose is still open, even at 432 numbers: an explanation short enough to be an explanation, yet exact enough to call the close ones.</p>`,
+      `<p>Predicting a single close call still takes almost as much work as running the network. But ARC asked how often the network gets the answer right. Here the cascade gives us a shortcut.</p>
+       <p>Hold the other inputs still and slide the runner-up between its neighbors. Each time a clip switches, we can calculate where it happens. That gives us whole intervals of correct answers at once. A <a href="https://github.com/Skyway1111/RNN432/blob/master/research/angles/tie.md">candidate explanation</a> uses those intervals to estimate accuracy. How well it works depends on how we account for the other inputs.</p>`,
     ],
     mount(fig, bar) {
       let x = [0.31, -1.2, 1.54, 0.1, -0.4, 1.05, -0.9, 1.02, -0.1, 0.4], stage = 0;

@@ -1,7 +1,51 @@
 # Benchmarks
 
-Canonical numbers; other docs point here. The RNN's estimator protocol: `parked/README.md`. The accuracy control's
-scores: `parked/benchmarks.md`.
+## Accuracy
+
+[**Tie projection**](research/angles/tie.md) estimates accuracy from the weights. The score is mean squared error
+divided by random sampling’s MSE at the same mean operation count. Below 1 wins. Each of six models has 32 copies
+with independent Gaussian noise of σ = 0.002 on every weight. Reference accuracies use 2²⁴ float64 inputs per copy.
+
+| Grid n | Million ops | RMSE | Sampling RMSE | MSE ratio | 95% interval |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 105 | 0.001522 | 0.001788 | 0.725 | 0.59–0.86 |
+| 4 | 184 | 0.001014 | 0.001352 | 0.563 | 0.43–0.72 |
+| 5 | 285 | 0.000709 | 0.001086 | 0.426 | 0.35–0.51 |
+| 6 | 410 | 0.000630 | 0.000906 | 0.483 | 0.37–0.61 |
+| 7 | 552 | 0.000471 | 0.000781 | 0.364 | 0.29–0.44 |
+| 8 | 720 | 0.000498 | 0.000684 | 0.530 | 0.43–0.63 |
+| 10 | 1120 | 0.000417 | 0.000548 | 0.579 | 0.48–0.69 |
+| 12 | 1608 | 0.000413 | 0.000457 | 0.815 | 0.68–0.96 |
+| 16 | 2865 | 0.000328 | 0.000343 | 0.916 | 0.74–1.10 |
+
+[Full results by base](results/bench/tie_sigma0.002.json). Each interval uses 10,000 bootstrap resamples of copies
+within the six fixed bases. They are pointwise intervals and do not cover variation from retraining. Every base
+beats sampling separately at n = 4 through 8. At n = 16 the interval includes parity. These are arithmetic costs.
+On one warm RTX 5080 run at n = 7 the suite took 6.25 s, against 1.09 s for 191,755 float64 samples per
+copy in batches of 16 models. The sampling implementation parallelizes across models. The estimator runs them serially.
+
+[Independent checks](results/experiments/tie_check.txt) use eight fresh noise draws per base and 2²⁴ inputs per
+copy, or 2²⁶ inputs per clean model. Over all nine budgets the six clean models win on average at six, and ARC’s
+original model wins individually at eight. Noise directions are shared across σ. At σ = 0.002, replacing exact
+integration with five Gauss points at similar cost loses at every grid. Removing the gradient alone has mixed effects.
+
+| MSE ratio | n = 4 | n = 6 | n = 8 | n = 12 |
+|---|---:|---:|---:|---:|
+| Six clean networks | 1.074 | 0.127 | 0.615 | 2.207 |
+| Fresh σ = 0.001 | 0.506 | 0.505 | 0.489 | 1.163 |
+| Fresh σ = 0.002 | 0.466 | 0.486 | 0.337 | 0.827 |
+| Same, no gradient | 0.488 | 0.509 | 0.787 | 0.481 |
+| Same, five Gauss points | 3.123 | 8.100 | 13.723 | 33.590 |
+| Fresh σ = 0.003 | 0.477 | 0.458 | 0.290 | 0.776 |
+
+Reproduce with NumPy, SciPy and PyTorch. The first run builds the reference caches. The estimator never reads them.
+
+```sh
+python -m az.bench tie --budgets 110e6,190e6,290e6,410e6,560e6,730e6,1130e6,1620e6,2870e6
+python -m experiments.tie_check
+```
+
+[Other accuracy estimators](parked/benchmarks.md) · [Protocol](parked/README.md)
 
 ## The rare-event yardstick
 Event at level c: the best other logit beats the label's by at least c·|x| (`az/rare.py`, terms in `research/notation.md`). The score is the ops an estimator needs for 10% relative RMSE over the 192 bench copies, against sampling's; its advantage is sampling's ops over its own. Any importance sampler's advantage grows with c, so progress is an edge over `ce`, the structure-blind control row, that grows with c, paired by seed salt; the advantage over sampling gives the scale. Reproduce: `python -m az.rare NAME [--suite heldout]`; full rows per budget in `results/bench/NAME_rare_SUITE.json` ([sampling, bench](results/bench/sampling_rare_bench.json), [sampling, held-out](results/bench/sampling_rare_heldout.json)).

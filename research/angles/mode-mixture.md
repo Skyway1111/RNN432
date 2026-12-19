@@ -74,7 +74,7 @@ The structure's share is flat through c = 6. It rises at c = 8 only on s2, whose
 - **Its gain is a property of the base's library.** A noise-created mode that no fresh copy showed is covered only by the nominal share.
 
 ## If resumed
-Parked with stage 1, closed on the account ([plan.md](../../plan.md), Success criteria). The levers measured on the copies that set the error, each a constant factor on one class of copy ([heavy_modes](../../results/experiments/heavy_modes.txt)):
+The edge over the control stays roughly flat ([scores](../../benchmarks.md)). The levers measured on the copies that set the error, each a constant factor on one class of copy ([heavy_modes](../../results/experiments/heavy_modes.txt)):
 1. Learn the second mode's shape from the copy's own first-stage events, as a new component beside the library's rather than a refit of them, which collapses. A refit on the copy's events is worth 1.4–20× at c = 8.
 2. A tie atlas, the copy's margins at every order's tie point, for the second modes it can see: 6–17× on s1/12, nothing on s2.
 3. The exact S-line on short lines, a rule on the other inputs alone: 1.5–2× on s2 at c = 8 after its cost ([tail-lines](../../parked/research/angles/tail-lines.md)).

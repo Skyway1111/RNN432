@@ -97,7 +97,8 @@ def sline(Wi, Wh, Wo, X, q, T, M):
 
 def ndtr_diff(a, b):
     """Phi(b) - Phi(a) for a <= b, accurate in both tails."""
-    return th.where(a > 0, th.special.ndtr(-a) - th.special.ndtr(-b), th.special.ndtr(b) - th.special.ndtr(a))
+    upper = a > 0
+    return th.special.ndtr(th.where(upper, -a, b)) - th.special.ndtr(th.where(upper, -b, a))
 
 
 def level_mass(Wi, Wh, Wo, X, q, T, M, levels):

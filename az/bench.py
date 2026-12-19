@@ -34,27 +34,52 @@ def truth(sigma: float, draws: int) -> np.ndarray:
     path = DATA / "cache" / f"truth_sigma{sigma}_draws{draws}_n{TRUTH_N}.npy"
     if path.exists():
         return np.load(path)
+    path.parent.mkdir(exist_ok=True)
     _, ws = suite(sigma, draws)
     p = np.concatenate([accuracy(ws[i : i + 16], TRUTH_N, seed=7 + i) for i in range(0, len(ws), 16)])
     np.save(path, p)
     return p
 
 
+def score(p, out):
+    """Compare at the mean cost across the suite, using the analytic sampling variance."""
+    e, ops = out[:, 0], out[:, 1].mean()
+    mse = float(np.mean((e - p) ** 2))
+    k = max(int(ops // SAMPLE_OPS), 1)
+    mse_s = float(np.mean(p * (1 - p)) / k)
+    return dict(ops=float(ops), rmse=mse**0.5, bias=float(np.mean(e - p)),
+                rmse_sampling=mse_s**0.5, mse_ratio=mse / mse_s)
+
+
+def by_base(p, out):
+    return {name: score(y, z)["mse_ratio"] for name, y, z in
+            zip(NAMES, np.split(p, len(NAMES)), np.split(out, len(NAMES)))}
+
+
+def interval(p, out):
+    """Pointwise 95% bootstrap interval, resampling copies within each fixed base."""
+    d = len(p) // len(NAMES)
+    idx = np.random.default_rng(11).integers(d, size=(10000, len(NAMES), d))
+    idx += d * np.arange(len(NAMES))[None, :, None]
+    mse = ((out[:, 0] - p) ** 2)[idx].mean((1, 2))
+    k = np.maximum(out[:, 1][idx].mean((1, 2)) // SAMPLE_OPS, 1)
+    var = (p * (1 - p))[idx].mean((1, 2))
+    return np.quantile(mse * k / var, [0.025, 0.975]).tolist()
+
+
 def run(est_name: str, sigma: float, draws: int, budgets: list[float]) -> dict:
     est = importlib.import_module(f"az.estimators.{est_name}")
-    labels, ws = suite(sigma, draws)
+    _, ws = suite(sigma, draws)
     p = truth(sigma, draws)
     rows = []
     for b in budgets:
         t0 = time.perf_counter()
         out = np.array([est.estimate(w, b) for w in ws])
         secs = time.perf_counter() - t0
-        e, ops = out[:, 0], out[:, 1].mean()
-        mse = float(np.mean((e - p) ** 2))
-        k = max(int(ops // SAMPLE_OPS), 1)
-        mse_s = float(np.mean(p * (1 - p)) / k)
-        rows.append(dict(budget=b, ops=float(ops), rmse=mse**0.5, bias=float(np.mean(e - p)),
-                         rmse_sampling=mse_s**0.5, mse_ratio=mse / mse_s, secs=secs))
+        row = dict(budget=b, **score(p, out), secs=secs, mse_ratio_by_base=by_base(p, out))
+        if sigma > 0 and draws > 1:
+            row["mse_ratio_ci95"] = interval(p, out)
+        rows.append(row)
     return dict(estimator=est_name, sigma=sigma, draws=draws, n_models=len(ws),
                 truth_mean=float(p.mean()), rows=rows)
 

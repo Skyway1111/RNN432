@@ -1,9 +1,9 @@
 # Research map
 
-> Start here: the question, and an index of every finding and estimator idea. Where each stage stands: [status.md](../status.md).
+> Start here: the question, and an index of every finding and estimator idea. See the [scores](../benchmarks.md).
 > Each linked file opens with its own summary; read past it only when you need the evidence.
 
-**Question.** What does each neuron and weight of ARC's M_{16,10} do, deduced from the weights; how does it decide; where do its rare, confident failures form; and can understanding it find them faster than generic search ([prior-work.md](prior-work.md), terms in [notation.md](notation.md), bars in [plan.md](../plan.md))?
+**Question.** What does each neuron and weight of ARC's M_{16,10} do, deduced from the weights; how does it decide; where do its rare, confident failures form; and can the weights predict overall accuracy or help find rare failures faster than generic search ([prior-work.md](prior-work.md), terms in [notation.md](notation.md), criteria in [benchmarks.md](../benchmarks.md))?
 
 ## How this tree works
 - `findings/`: one topic per file. Measured facts, each row linking its raw output in `results/experiments/`.
@@ -17,6 +17,7 @@
 ### Angles
 | Doc | Status | Summary |
 |---|---|---|
+| [tie](angles/tie.md) | active | A weight-dependent cubature rule and exact ReLU intervals beat sampling on the noisy accuracy suite. Clean results vary by budget. |
 | [mode-mixture](angles/mode-mixture.md) | parked | Gap proposals per base and level with exact angular densities, orders learned in a first stage: above sampling from c = 2, rising with c. |
 
 ### Findings

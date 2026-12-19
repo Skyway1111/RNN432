@@ -10,3 +10,4 @@ export XDG_CACHE_HOME="$PWD/$d/.cache" TMPDIR="$PWD/$d/.cache"
 "$SCIENCE" "$d/report_redraw.py" 2
 "$SCIENCE" "$d/report_pulse.py"
 "$SCIENCE" "$d/choices.py"
+"$SCIENCE" "$d/specificity.py"

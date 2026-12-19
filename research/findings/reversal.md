@@ -52,6 +52,8 @@ Length two needs a single comparison [with possible ties](sizes.md). There are n
 positions to reverse. At length ten the tightest cut is seven. The bound rules out an entire
 class of scoring rules, without identifying any particular neuron.
 
+[Decision conflicts and loss](dependence.md) give stronger limits for scale-invariant models and detect reversals even below these ceilings.
+
 ## When the reversal appears
 
 Each cut uses 4,096 independent Gaussian prefixes. For each prefix draw one H and one L suffix

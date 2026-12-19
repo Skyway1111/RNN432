@@ -24,11 +24,19 @@ function evaluate_panel() {
   science_run predict both "${bases[@]}"
   science_run compare "${bases[@]}"
   science_run replicate predict "${bases[@]}"
+  science_run split "${bases[@]}"
   science_run observe both "${bases[@]}"
   science_run conditional "${bases[@]}"
+  science_run crossings "${bases[@]}" score
   science_run replicate observe "${bases[@]}"
+  science_run split_result "${bases[@]}" score
+  science_run tail_check "${bases[@]}" score
   science_run score
+  science_run timing_checks
+  science_run discrete_time
   science_run verify
+  science_run precision
+  science_run focus
 }
 case "${1:-full}" in
   score)
@@ -36,8 +44,15 @@ case "${1:-full}" in
     unset AREA_DEV
     mkdir -p "$RUN_OUT"
     cp "$BASE"/*.npz "$RUN_OUT/"
+    science_run tail_check score
+    science_run crossings score
+    science_run split_result score
     science_run score
+    science_run timing_checks
+    science_run discrete_time
     science_run verify
+    science_run precision
+    science_run focus
     ;;
   search)
     science_run select_rule smoke

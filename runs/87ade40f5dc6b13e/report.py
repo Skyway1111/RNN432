@@ -157,6 +157,23 @@ def contrasts(p,rep,show):
                 print(arm,t,*(f'{v:.7f}' for v in p.x[:,i,j].mean(0)))
 
 
+def extremes(raw,p,seeds):
+    print('Peak absolute logit on last pre-update batch at saved steps only. Count starts exceeding threshold.')
+    print('arm median p95 max seed update >100 >1000 max_test_tie_frequency')
+    offset = 0
+    peak = raw['peak']
+    for arm,stop in STOP.items():
+        length = TIMES.searchsorted(stop)
+        block = peak[:,offset:offset+length]
+        offset += length
+        high = block.max(1)
+        i,j = np.unravel_index(block.argmax(),block.shape)
+        tie = p(arm,TIMES[(TIMES>=1024)&(TIMES<=stop)],'tie')
+        print(arm,*np.quantile(high,[.50,.95,1]),seeds[i],TIMES[j+1],
+              (high>100).sum(),(high>1000).sum(),tie.max())
+    assert offset==peak.shape[1]
+
+
 def report(path=HERE):
     w,raw,s = load(path)
     n = len(s['seeds'])
@@ -169,6 +186,7 @@ def report(path=HERE):
     secondary(p,show)
     field(w,raw['field'],show)
     timing(p,show)
+    extremes(raw,p,s["seeds"])
     contrasts(p,rep,show)
     print('Per-seed primary and gate means (N,K,N,K...)')
     print('seed acc(N,K) order(N,K) R7(N,K) at 4096 R9(N,K) at 8192')

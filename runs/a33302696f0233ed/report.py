@@ -374,4 +374,3 @@ if __name__ == '__main__':
     report.effects()
     report.damage()
     report.accuracy()
-

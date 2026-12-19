@@ -148,6 +148,10 @@ up to SIMD multiples. Verify again on three independent repetitions. Also
 give iid the largest of the initial, matched and reverified counts. Condition
 these secondary intervals on observed counts. precision.py replays all changed
 work paths or absolute float32-vs-wide changes over .0001 independently.
+The original direct-exponential control takes runtime branches. policy_time.py
+checks both formulas with equal compile-time specialization, nine interleaved
+repetitions over j=44..75 (order seed 2181003). The original and specialized
+versions share the frozen numerical rule.
 
 For reference fraction p over R rows let v=p(1-p)R/(R-1). Score (forecast-p)^2
 minus v/R, divide group mean by group mean v/n for n iid draws. Score empirical
@@ -168,6 +172,9 @@ On otherwise safe tie wins, select p=9 or as many smallest leads normalized
 by range in each suffix-length class. Also test dividing by watch threshold.
 Force two shifts at knots 2 and 3 either way. Compare true missed mass and
 resulting model error. Freeze just the last gate to test its contribution.
+For a recheck changing e to e+d, correction.py separates the change in squared
+error into d(2e+d-2u) and 2d(u-p), with u the conditional reference across
+all faces and p the full Gaussian reference. This attribution is exploratory.
 
 #1560 P1 at .002 requires pointwise 95% upper MSE ratios <1 for all six bases
 at >=3 common caps against both full arithmetic and warm float64 iid with

@@ -31,3 +31,5 @@ done
 "$SCIENCE" "$R/precision.py"
 "$SCIENCE" "$R/audit.py"
 "$SCIENCE" "$R/score.py"
+"$SCIENCE" "$R/correction.py"
+"$SCIENCE" "$R/policy_time.py" measure

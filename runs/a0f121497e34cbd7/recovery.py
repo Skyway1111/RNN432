@@ -1,6 +1,8 @@
 """Released contacts. Split continuous preference into standardized weight and activity terms."""
 from report import *
 
+PAIRS = {0:('N','J','K'),2:('N','zJ','zK')}
+
 
 def measure(w,p,c):
     a,r,o = w
@@ -24,12 +26,20 @@ def measure(w,p,c):
 
 
 def collect(group,smoke=False):
-    arms = ('N',*LONG[group*2:group*2+2])
+    arms = PAIRS[group]
     w = native_array()
     act = data(HERE/'active.npz')
     ages = [STOP,*RETURN]
-    late = data(HERE/f'late{group}.npz')
-    np.testing.assert_array_equal(late['arms'],arms[1:])
+    # Archives group GPU jobs. The zJ and zK controls are in separate files.
+    series = {}
+    for file in sorted(HERE.glob('late?.npz')):
+        archive = data(file)
+        np.testing.assert_array_equal(archive['steps'],RETURN)
+        for j,name in enumerate(archive['arms']):
+            assert name not in series
+            series[name] = archive['w'][:,j]
+    late = np.stack([series[arm] for arm in arms[1:]],axis=1)
+    assert late.shape==(COUNT,2,len(RETURN),432)
     n = 4 if smoke else COUNT
     start = [act['w'][:,list(act['arms']).index(arm),-1] for arm in arms[1:]]
     rows = []
@@ -38,7 +48,7 @@ def collect(group,smoke=False):
         p = Panel(2170000+i,PANEL)
         times = []
         for t,age in enumerate(ages):
-            v = late['w'][i,:,t-1] if t else [u[i] for u in start]
+            v = late[i,:,t-1] if t else [u[i] for u in start]
             q = stack([measure(unpack(u),p,c) for u in (w[i,GRID.index(age)],*v)])
             a,b,d = q.pop('base')
             q['errors'] = np.array([(b!=d).sum(),(b!=p.y).sum(),(d!=p.y).sum(),
@@ -67,6 +77,7 @@ def compare(z,t):
 
 
 def metrics(z):
+    assert tuple(z['arms']) in PAIRS.values()
     c,j,k,_ = z['ids'].T
     i = np.arange(len(c))
     def factor(l,r):
@@ -109,8 +120,9 @@ def report_return(z):
 
 def report_all():
     stats = []
-    for group in [0,2]:
+    for group,arms in PAIRS.items():
         z = data(HERE/f'return{group}.npz')
+        np.testing.assert_array_equal(z['arms'],arms)
         for age in (STOP,131072,END):
             compare(z,age)
         stats.append(report_return(z))

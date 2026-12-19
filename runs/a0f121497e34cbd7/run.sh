@@ -77,6 +77,7 @@ extras() {
     cpu figure
 }
 report() {
+    cpu integrity
     cpu verify_file
     cpu certificate
     cpu audit held 0 16

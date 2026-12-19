@@ -18,7 +18,9 @@ def content():
     rs = native_array()[:,[GRID.index(t) for t in AGES],16:272].reshape(n,len(AGES),16,16)
     raw = abs(rs[i,:,e]).argmax(-1)
     gains = [curves(x) for x in [z['cp']==e[:,None],f==src[:,None],raw==src[:,None]]]
-    a,b = [metrics(data(HERE/f'return{g}.npz')) for g in [0,2]]
+    outcomes = [data(HERE/f'return{g}.npz') for g in [0,2]]
+    assert [tuple(q['arms']) for q in outcomes]==[('N','J','K'),('N','zJ','zK')]
+    a,b = map(metrics,outcomes)
     late = [curves(x) for x in (a['switched'],b['switched'],a['answers'])]
     t = data(HERE/f'terminal{END}.npz')
     keys = ['maximum','parity','pulse','binary','mid','fit','two']

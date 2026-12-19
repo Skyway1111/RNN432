@@ -138,6 +138,25 @@ def check_scores():
     assert cases == 2*7*9*8 and mx < 1e-9
 
 
+def boundary_replay(group):
+    from boundary import N, panel, predict, counts, ROOT
+    from study import digest, weight_digest
+    with np.load(ROOT/"boundary.npz") as z:
+        data = dict(z.items())
+    assert digest(data) == "6357aeb35ecf41770d22d2d2edac0bc7c4ab8634d6e0dea95477d471365f5390"
+    ws = panel(group)
+    start = group*len(ws)
+    np.testing.assert_equal(data["model"][start:start+len(ws)], [weight_digest(w) for w in ws])
+    hit = np.load(ROOT/f"boundary_{group}.npy")
+    np.testing.assert_equal(hit[0], counts(ws[0], N, 2087500+start))
+    np.testing.assert_equal(predict(ws[:1]), data["both"][start:start+1])
+    print("Boundary replay", group, "verified", len(ws), "models, first reference and both methods at all depths")
+
+
 if __name__ == "__main__":
-    replay()
-    check_scores()
+    import sys
+    if len(sys.argv) == 2:
+        boundary_replay(int(sys.argv[1]))
+    else:
+        replay()
+        check_scores()

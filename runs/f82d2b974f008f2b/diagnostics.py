@@ -70,6 +70,24 @@ def windows(b):
     print('Peak relative error of summed Adam momentum identity',z['residual'].max())
 
 
+def ties(s):
+    # Split the net d4 improvement by whether either model tied for first on any corner.
+    from recount import sample,forward
+    parts = []
+    for i,w in enumerate(s.a['end']):
+        x,y,mass = sample(4,i,0)[:3]
+        z = np.stack([forward(w[k],x,4,'M') for k in (0,2)])
+        tied = (z==z.max(2,keepdims=True)).sum(2)>1
+        anytie = tied.reshape(2,4,-1).any((0,1))
+        success = ((z.argmax(2)==y)&~tied).reshape(2,4,-1).all(1)
+        gain = success[1].astype(float)-success[0]
+        parts.append(np.average(np.stack((anytie,gain*anytie,gain*~anytie)),axis=1,weights=mass))
+    z = np.stack(parts)
+    np.testing.assert_allclose(z[:,1:].sum(1),s.col()-s.col('N'),atol=1e-12)
+    print('Exploratory 4x3 mass with any top tie across eight corners, contribution to M-N from those and from no ties')
+    print(*(fmt(s.b@v) for v in z.T))
+
+
 if __name__=='__main__':
     rng = np.random.default_rng(BASE+7000)
     b,c = samples(rng),samples(rng)
@@ -77,4 +95,5 @@ if __name__=='__main__':
     curvature(b,big)
     for s in (big,Study(MODELS[1],c),Study(MODELS[2],b)):
         graded(s)
+    ties(Study(MODELS[1],c))
     windows(b)

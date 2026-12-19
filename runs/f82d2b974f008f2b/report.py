@@ -43,7 +43,7 @@ class Study:
         self.pred = self.a['predicted']
         self.align = self.a['align']
         assert self.obs.shape==(COUNT,3,len(GRID),len(SCORED),len(METRICS))
-        assert self.a['zeros'].sum()>=0
+        assert self.a['zeros'].sum()==0
         assert self.a['errors'][:,:,:2].max()<2e-6
         np.testing.assert_array_equal(self.a['end'][:,0,-self.d**2:],self.a['end'][:,0,self.d:self.d+self.d**2])
         np.testing.assert_array_equal(self.a['pred'][:,0,-self.d**2:],self.a['pred'][:,0,self.d:self.d+self.d**2])
@@ -134,11 +134,11 @@ def details(s):
     for i in (1,2):
         print(ARMS[i],*(fmt(s.b@(s.repeat[:,i,k]-s.repeat[:,0,k])) for k in range(4)))
     print('Energy ratios vs N. Entries are mean squared block length summed over 4096 updates.')
-    print('Raw gradient and applied step at E,F, applied step at input,readout')
+    print('Mixed then rescaled gradient, applied step at E,F. Applied step at input,readout. Before copying donor weights.')
     powers = s.a['stats'][:,A,K].mean(0)
     rel = powers/powers[:1]
     for arm,row in zip(ARMS,rel):
-        print(arm,*[f'{x:.6g}' for x in row[1,[1,3]]],*[f'{x:.6g}' for x in row[3,[1,3,0,2]]])
+        print(arm,*[f'{x:.6g}' for x in row[:2,[1,3]].ravel()],*[f'{x:.6g}' for x in row[3,[1,3,0,2]]])
     print('Age lag N_R R(M-N) R(U-N) R(H-N) R(D-N) M-N_accuracy M-N_wrong-change. Fractions')
     for a,age in enumerate(AGES):
         for k,lag in enumerate(GRID):

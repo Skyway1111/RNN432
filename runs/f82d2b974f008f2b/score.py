@@ -14,10 +14,16 @@ QUARTETS,IID = 2048,8192
 
 def panels(d,i,repeat=0,device='cpu',dev=False,large=False):
     n = NS[d]
-    seed = (DEV+1200 if dev else BASE+3500)+(400 if n==3 else 0)+i+800*repeat
+    assert 0<=i<COUNT and repeat in (0,1)
+    seed = BASE+3500+(400 if n==3 else 0)+i+800*repeat
+    inputs = seed+1600
+    if dev:
+        assert d==4 and i<32 and not repeat
+        seed,inputs = DEV+1600+i,DEV+1400+i
+    assert BASE<=min(seed,inputs)<=max(seed,inputs)<BASE+10000
     qcount,icount = (8192,32768) if large else (QUARTETS,IID)
     q = cases(n-1,1,seed,qcount)
-    x = np.random.default_rng(seed+400 if dev else seed+1600).normal(size=(icount,n))
+    x = np.random.default_rng(inputs).normal(size=(icount,n))
     order = x.argsort(1)
     return tuple(t.as_tensor(a,device=device) for a in
                  (q.prefix,q.suffix[:, :, 0],q.target,q.mass,x,order))

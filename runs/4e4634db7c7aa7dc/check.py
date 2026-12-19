@@ -4,7 +4,7 @@ import torch
 
 from az import tiny
 from az.zoo import checkpoint
-from train import CUT, OFFSET, TIMES, kernel, run
+from train import CUT, OFFSET, TIMES, kernel, restore, run
 
 
 def direct_grad(w, x, y):
@@ -20,7 +20,7 @@ def direct_grad(w, x, y):
 
 
 def check_gradients():
-    so = kernel(False)
+    so = kernel()
     rng = np.random.default_rng(133)
     errors = []
     for i in range(32):
@@ -86,6 +86,27 @@ def check_steps(start):
     assert err.max() < 1e-9
 
 
+def check_restore(start):
+    _, fork, _ = run(start, OFFSET, 2, np.array([0, CUT+1]))
+    st = np.tile(fork, (3, 1, 1))
+    st[:, 1] = 0
+    st[2:4, 2, :2] = 0
+    st[4:, 2] = 0
+    w = torch.from_numpy(st[:, 0].copy()).requires_grad_()
+    data = np.random.default_rng(OFFSET).standard_normal((CUT+1, 2, 1024))[-1]
+    direct, first = direct_grad(w, *torch.from_numpy(data))
+    g = direct.numpy()
+    g[:, :2] += first.numpy()
+    t = np.array([CUT+1]*4+[1]*2)[:, None]
+    rate = .04/np.sqrt(2)*(CUT/tiny.WARMUP)*.01**(2*CUT/2**20)
+    moment = .1*g/(1-.9**t)
+    rms = np.sqrt((.999*st[:, 2]+.001*g*g)/(1-.999**t))
+    expected = st[:, 0]*(1-.001*rate) - rate*moment/(rms+1e-8)
+    err = abs(restore(fork, OFFSET, CUT+1)-expected).max()
+    print('post-score moment ablations first-step max error vs direct autograd', err)
+    assert err < 1e-12
+
+
 def check():
     torch.set_num_threads(1)
     print('torch', torch.__version__, 'numpy', np.__version__)
@@ -94,6 +115,7 @@ def check():
     check_gradients()
     start = tiny.initial(0)
     check_steps(start)
+    check_restore(start)
     times = np.arange(129)
     smoke = stock(start[None], [OFFSET], times)[0]
     np.testing.assert_allclose(smoke, run(start, OFFSET, 2, times)[0], atol=1e-12, rtol=0)

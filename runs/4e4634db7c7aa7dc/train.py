@@ -16,18 +16,20 @@ ALT = 4100000
 
 
 @cache
-def kernel(local=False):
+def kernel(source='intervene'):
     with tempfile.TemporaryDirectory(dir=HERE) as tmp:
         lib = f'{tmp}/branch.so'
-        source = HERE/('local.cpp' if local else 'intervene.cpp')
         subprocess.run(['g++', '-O3', '-march=native', '-ffast-math', '-fopenmp-simd',
-                        '-fPIC', '-shared', source, '-o', lib], check=True)
+                        '-fPIC', '-shared', HERE/(source+'.cpp'), '-o', lib], check=True)
         so = ctypes.CDLL(lib)
     arr = np.ctypeslib.ndpointer(dtype=np.float64, flags='C_CONTIGUOUS')
     for fn, n, m in [(so.train, 3, 3), (so.branch, 3, 4), (so.gradient, 0, 3), (so.split, 0, 3)]:
         fn.argtypes = [ctypes.c_int]*n + [arr]*m
         fn.restype = None
-    if local:
+    if source == 'restart':
+        so.fresh.argtypes = [ctypes.c_int]*2 + [arr]*2
+        so.fresh.restype = None
+    if source == 'local':
         so.local.argtypes = so.branch.argtypes
         so.local.restype = None
     return so
@@ -45,7 +47,7 @@ def run(start, data_seed, arms=8, times=TIMES, target=None):
     path = np.empty((len(times), arms, 10))
     path[0] = start
     fork = np.zeros((2, 3, 10))
-    k = kernel(target is not None)
+    k = kernel('local') if target is not None else kernel()
     buf = np.empty((512, arms, 10))
     for t in range(0, times[-1], 512):
         n = min(times[-1]-t, 512)
@@ -75,3 +77,22 @@ def run(start, data_seed, arms=8, times=TIMES, target=None):
         assert aux.max() < 1e-12
         return path
     return path, fork, aux[:8, 4:14].copy()
+
+
+def restore(fork, seed, steps=tiny.WARMUP):
+    """Zero m, zero m and Wi v, and reset all moments with fresh bias clock."""
+    rng = np.random.default_rng(seed)
+    k = kernel('restart')
+    st = np.tile(fork, (3, 1, 1))
+    st[:, 1] = 0
+    st[2:4, 2, :2] = 0
+    st[4:, 2] = 0
+    buf = np.empty((512, 4, 10))
+    for t in range(0, steps, 512):
+        n = min(steps-t, 512)
+        batch = rng.standard_normal((n, 2, 1024))
+        if t >= CUT:
+            k.train(t, n, 4, batch, st, buf)
+            k.fresh(t, n, batch, st[4:])
+    assert np.isfinite(st).all()
+    return st[:, 0]

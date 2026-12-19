@@ -4,11 +4,12 @@ import time
 
 import numpy as np
 
+from az import tiny
 from analysis import (NAME, bootstrap, controls, crossing, display, matrix, pair, sha,
                       success, support, table, tally)
 from confidence import alternatives
 from predict import CUT, HERE, SEEDS, predictions, side
-from run import BASE, FORECAST, LONG, L_TIMES, design
+from run import BASE, FORECAST, LONG, L_TIMES, MAIN, SCREEN, design
 from train import ALT, ARMS, OFFSET, TIMES
 
 
@@ -41,6 +42,12 @@ def collect(tmp, long):
         print('stock signed matches U,D', np.sum(truth == stock, axis=0), 'of', len(ref))
         for i in np.flatnonzero(~success(truth, stock)):
             print('stock disagreement', SEEDS[z['idx'][i]], truth[i], stock[i])
+    with np.load(tmp/'restore.npz') as z:
+        costs.append(z['cost'])
+        restored = dict(z)
+    with np.load(tmp/'diagnose.npz') as z:
+        costs.append(z['cost'])
+        diagnostics = dict(z)
     long_ids, long_paths = [], []
     for name in long:
         with np.load(tmp/(name+'.npz')) as z:
@@ -48,11 +55,17 @@ def collect(tmp, long):
             costs.append(z['cost'])
             long_ids.extend(z['idx'])
             long_paths.extend(z['path'])
+    pieces = []
+    for name in SCREEN:
+        with np.load(tmp/(name+'.npz')) as z:
+            pieces.append(dict(z))
+            costs.append(z['cost'])
+    screened = {key: np.concatenate([v[key] for v in pieces]) for key in ('idx','arm','parts')}
     print('block timings CPU s, wall s, peak KiB')
-    for name, (cpu, wall, peak) in zip([*BASE, 'repeat', 'local', 'stock', *long], costs):
+    for name, (cpu, wall, peak) in zip([*MAIN, *long, *SCREEN], costs):
         print(f'{name} {cpu:.3f} {wall:.3f} {int(peak)}')
     print('blocks total', np.sum(costs, axis=0)[:2], 'peak (KiB)', int(np.max(costs, axis=0)[2]))
-    return data, local, np.array(long_ids, int), np.array(long_paths)
+    return data, local, restored, diagnostics, screened, np.array(long_ids, int), np.array(long_paths)
 
 
 def switches(pred, labels, scores, rng):
@@ -102,6 +115,7 @@ def switches(pred, labels, scores, rng):
             table('Observed '+NAME[a]+' to '+NAME[b], {
                 'predicted exactly': E[changed], 'D-U tie': np.diff(scores[changed, :2, 1], axis=1),
                 'D-U accuracy': np.diff(scores[changed, :2, 2], axis=1)}, rng)
+    print('Switched against forecast in G, seeds', SEEDS[G & S & ~E])
     print('Forecast opposite polarities (seed,F,H,U,D)')
     for i in np.flatnonzero(G & (F != 0) & (H != 0)):
         print(SEEDS[i], F[i], H[i], U[i], D[i])
@@ -176,17 +190,24 @@ def verify(weights, scores):
     c = (R @ np.abs(a[..., None]))[..., 0]
     y, tie, acc = scores.T
     one = abs(y) == 1
-    cert = one & np.all((y[:, None]*a > 0) & (y[:, None]*d < 0) & (c <= 0), axis=1)
+    common = one & np.all(y[:, None]*a > 0, axis=1)
+    simple = common & np.all((y[:, None]*d < 0) & (c <= 0), axis=1)
+    ratio = np.divide(-c, abs(a), out=np.full_like(a, np.inf), where=a != 0)
+    b = -y[:, None]*d*abs(a)
+    first = b[np.arange(len(a)), ratio.argmin(1)]
+    cert = common & (first > 0) & (b.sum(1) > 0)
+    print('one-sided common sign, nonpositive recurrent term, mixed readout, simple certificate',
+          common.sum(), sum(common & np.all(c <= 0, axis=1)), sum(common & (b.min(1) < 0)), simple.sum())
     err, acc_err = 0., 0.
     if cert.any():
-        r = (-c[cert]/abs(a[cert])).min(1)
+        r = ratio[cert].min(1)
         err = np.max(abs(tie[cert]-.5-np.arctan(r)/(2*np.pi)))
         predicted_acc = np.where(y[cert] > 0, .5, .875-abs(tie[cert]-.625))
         acc_err = np.max(abs(acc[cert]-predicted_acc))
     good = (y == 0) & (tie <= .01) & (acc >= .99)
-    print('one, certified, tie error, accuracy error, both, high-accuracy both, all-tie',
+    print('one, extended certificate, tie error, accuracy error, both, high-accuracy both, all-tie',
           one.sum(), cert.sum(), f'{err:.3g}', f'{acc_err:.3g}', sum(y == 0), good.sum(), sum(y == 2))
-    return np.flatnonzero((one & ~cert) | ((y == 0) & ~good) | (y == 2))
+    return np.flatnonzero((one & ~simple) | ((y == 0) & ~good) | (y == 2))
 
 
 def arms_summary(weights, scores, sub, more_weights, more_scores, stats, G):
@@ -200,13 +221,13 @@ def arms_summary(weights, scores, sub, more_weights, more_scores, stats, G):
     z = np.concatenate([weights.reshape(-1, 10), more_weights.reshape(-1, 10)])
     s = np.concatenate([scores.reshape(-1, 3), more_scores.reshape(-1, 3)])
     issues = verify(z, s)
-    for k in issues[:20]:
+    for k in issues:
         if k < len(U)*8:
             seed, arm = SEEDS[k//8], ARMS[k%8]
         else:
             i, j = divmod(k-len(U)*8, 6)
             seed, arm = SEEDS[sub[i]], (ARMS[8:]+['Ua','Da'])[j]
-        print('audit exception', seed, arm, s[k])
+        print('simple certificate or quality exception', seed, arm, s[k])
     print('mean path sums: feedback norm, gradient edit, full/detached/actual adaptive step lengths, '
           'detached & actual distance from ordinary step (local histories on each own path)')
     for j in range(1, 7):
@@ -240,6 +261,33 @@ def time_course(path, pred, y):
               sum(escape), sum(escape & (side(w) != pred[:, j])), sum(escape & (early[:, j] == 0)))
         print('actual one at cut -> both by warmup, seeds first 16',
               SEEDS[:len(path)][(abs(early[:, j]) == 1) & (y[:, j] == 0)][:16])
+    return early
+
+
+def memory(restored, cut, pred, y, sub, other, rng):
+    print('\nPost-score exploratory optimizer decomposition on G. All forks share W1536 and suffix draws.')
+    idx = restored['idx']
+    np.testing.assert_array_equal(idx, np.flatnonzero(crossing(pred)))
+    alt = support(restored['final'])[:, :, 0]
+    p, initial, ref = pred[idx], cut[idx], y[idx]
+    zero = other[np.searchsorted(sub, idx), 2:4]
+    arms = {'unchanged': ref, 'clear m': alt[:, :2], 'clear m and Wi v': alt[:, 2:4],
+            'clear m and v': zero, 'clear both fresh bias': alt[:, 4:]}
+    print('At cut one-sided U,D', np.sum(abs(initial) == 1, axis=0))
+    print('arm, signed matches, switches, endpoint disagreements vs original U,D, '
+          'one->both after cut U,D, both->one after cut U,D')
+    rows = {}
+    for name, labels in arms.items():
+        rows[name] = success(labels, p)*1.
+        print(name, int(rows[name].sum()), sum(crossing(labels)), *np.sum(labels != ref, axis=0),
+              *np.sum((abs(initial) == 1) & (labels == 0), axis=0),
+              *np.sum((initial == 0) & (abs(labels) == 1), axis=0))
+    rows['m alone minus unchanged'] = rows['clear m']-rows['unchanged']
+    rows['all v after m'] = rows['clear m and v']-rows['clear m']
+    rows['Wi v after m'] = rows['clear m and Wi v']-rows['clear m']
+    rows['remaining v after m,Wi v'] = rows['clear m and v']-rows['clear m and Wi v']
+    rows['fresh minus same clock'] = rows['clear both fresh bias']-rows['clear m and v']
+    table('Signed pair success and contrasts', rows, rng)
 
 
 def localization(local, path, pred, y, full, det, rng):
@@ -306,11 +354,11 @@ def report(tmp, warm=False):
     print('U ordinary, D detach h0->Wi gradient only 1..1536, P add feedback, J+/- add rotated '
           'feedback, M mirror detached step about ordinary step, N ordinary direction at detached '
           'length, L detach 1537..3072. Us Ds swap moments only, Uz Dz zero moments at 1536. '
-          'All continuations retain the clock. All arms share examples within batch stream.')
+          'Registered forks keep the clock. Fresh-clock follow-up resets bias only. Each stream is shared across arms.')
     print('Support via rational sectors and independent integer knot and tail signs. + class0 only, b both, - class1 only, t tie only. '
           'Gaussian accuracy chooses 0 on ties. Paired 95% percentile intervals, PCG64(943), '
           '10000 independent start resamples per table, conditional groups resampled within.')
-    data, local, long_ids, long_paths = collect(tmp, [] if warm else LONG)
+    data, local, restored, diagnostics, screened, long_ids, long_paths = collect(tmp, [] if warm else LONG)
     sub, path, more, stats = [data[k] for k in ('sub', 'path', 'more', 'stats')]
     np.testing.assert_array_equal(np.flatnonzero(extra), sub)
     x, full, detached = predictions()
@@ -320,6 +368,10 @@ def report(tmp, warm=False):
     print('endpoint weight f64 SHA256 main, continuation', sha(weights), sha(forked), flush=True)
     saved = dict(seeds=SEEDS, main=weights, subset=SEEDS[sub], extra=forked,
                  local_seeds=SEEDS[local['idx']], target=local['target'], local=local['path'][:, -1],
+                 restore_seeds=SEEDS[restored['idx']], restore=restored['final'], cut=data['fork'][restored['idx']],
+                 responder_seeds=SEEDS[diagnostics['idx']], responder_arm=diagnostics['arm'], parts=diagnostics['parts'],
+                 case_seeds=SEEDS[diagnostics['case']], case_arm=diagnostics['side'], case_path=diagnostics['path'],
+                 screen_seeds=SEEDS[screened['idx']], screen_arm=screened['arm'], screen=screened['parts'],
                  extended_seeds=SEEDS[long_ids], extended=long_paths[:, -1] if len(long_ids) else long_paths)
     archive = HERE/'endpoints.npz'
     if not warm and archive.exists():
@@ -336,8 +388,12 @@ def report(tmp, warm=False):
     arms_summary(weights, scores, sub, forked, additional, stats, crossing(pred))
     rivals(x, path, y, pred, rng)
     challenges(sub, pred, y, additional[:, :, 0], rng)
-    time_course(path, pred, y)
+    cut = time_course(path, pred, y)
+    memory(restored, cut, pred, y, sub, additional[:, :, 0], rng)
     localization(local, path, pred, y, full, detached, rng)
     followup(long_ids, long_paths, pred, y)
+    from diagnostics import inspect, readout_vs_recurrent
+    inspect(diagnostics)
+    readout_vs_recurrent(screened, restored, sub, pred, additional[:, :, 0], rng)
     print('report CPU s, wall s, peak KiB', time.process_time()-t0, time.perf_counter()-t1,
           resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

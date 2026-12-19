@@ -54,6 +54,10 @@ def recount():
         idx = np.searchsorted(seed, z['local_seeds'])
         target = labels(z['local'])
         print('local hits j k k+ k-', ((target == H[idx, None]) & (U[idx] == F[idx])[:, None]).sum(0))
+        idx = np.searchsorted(seed, z['restore_seeds'])
+        forks = labels(z['restore']).reshape(len(idx), 3, 2)
+        print('clear m, m+Wi v, both fresh clock, matches', np.sum(
+            (F[idx, None] == forks[:, :, 0]) & (H[idx, None] == forks[:, :, 1]), axis=0))
         idx = np.searchsorted(seed, z['extended_seeds'])
         final = labels(z['extended'])
         print('full U,D changes, of', (final != arms[idx, :2]).sum(0), len(idx))

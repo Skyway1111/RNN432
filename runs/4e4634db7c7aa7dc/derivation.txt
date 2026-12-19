@@ -60,7 +60,11 @@ u=0 for the constant case. Continuity makes every strict sign hold on an
 open set. All support checks in report.py compare this integer rule to the
 rational sector calculation. Run recount.py for the saved decisions alone.
 
-For a certified one-sided network r=minᵢ -(R|a|)ᵢ/|aᵢ|≥0. Ties have
+Extended certificate (exploratory). With a common sign q for both input
+weights, sort by r_i=-(R|a|)ᵢ/|aᵢ|. Put b_i=−q d_i |a_i| and u=[qx]+.
+Then −q z = b₁[qy−r₁u]+ + b₂[qy−r₂u]+. If b₁>0 and b₁+b₂>0, the
+contrast is strictly positive for qy>r₁u, even when b₂<0. It is zero
+elsewhere. This includes the usual qd<0 case. Put r=r₁. Ties have
 mass T=1/2+atan(r)/(2π). With ties to class 0, class-0-only accuracy
 is always 1/2. Class-1-only errors occupy the half of the positive
 quadrant y<x, plus the sector between y=x and y=r x in the negative

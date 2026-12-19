@@ -11,11 +11,13 @@ import numpy as np
 
 from az import tiny
 from predict import CUT, HERE, SEEDS, freeze
-from train import ALT, OFFSET, TIMES, kernel, run
+from train import ALT, OFFSET, TIMES, kernel, restore, run
 
 FORECAST = '814f299aca42cc60d2dac389399a00e11abc17fc9194459327bb1b6c0fac4a65'
 BASE = [f'base{i:02}' for i in range(16)]
-LONG = [f'long{i:02}' for i in range(24)]
+MAIN = [*BASE, 'repeat', 'local', 'stock', 'restore', 'diagnose']
+SCREEN = ['screen0', 'screen1']
+LONG = [f'long{i:02}' for i in range(15)]
 L_TIMES = np.array([*TIMES, *(2**i for i in range(15, 21))])
 
 
@@ -47,6 +49,8 @@ def replay(i, x, extra):
 def block(tmp, name, starts):
     F, H, extra = design()
     match = F == H
+    pairs = np.column_stack([np.flatnonzero((F != 0) & (H == 0))[:len(LONG)],
+                             np.flatnonzero((F == 0) & (H != 0))[:len(LONG)]])
     t0, t1 = time.process_time(), time.perf_counter()
     if name.startswith('base'):
         i = 128*int(name[4:])
@@ -57,16 +61,32 @@ def block(tmp, name, starts):
         change = np.sign(f[idx, :2]) != np.sign(h[idx, :2])
         assert np.all(change.sum(1) == 1)
         target = change.argmax(1)
+    elif name == 'restore':
+        idx = np.flatnonzero(~match)
+        forks = []
+        for key in BASE:
+            with np.load(tmp/(key+'.npz')) as z:
+                forks.append(z['fork'])
+        forks = np.concatenate(forks)
     elif name == 'stock':
         idx = np.flatnonzero(~match)[:8]
     elif name == 'repeat':
         idx = np.r_[np.flatnonzero(~match)[:8], np.flatnonzero(match)[:8]]
-    else:
-        j = int(name[4:])
-        idx = np.array([np.flatnonzero((F != 0) & (H == 0))[j],
-                        np.flatnonzero((F == 0) & (H != 0))[j]])
+    elif name.startswith('long'):
+        idx = pairs[int(name[4:])]
     with ThreadPoolExecutor(2) as pool:
-        if name == 'stock':
+        if name in SCREEN:
+            from diagnostics import screen
+            out = screen(tmp, BASE, F, H, SCREEN.index(name), pool)
+            idx = out['idx']
+        elif name == 'diagnose':
+            from diagnostics import diagnose
+            out = diagnose(tmp, BASE, pairs.ravel(), starts, pool)
+            idx = out['idx']
+        elif name == 'restore':
+            final = list(pool.map(restore, forks[idx], SEEDS[idx]+OFFSET))
+            out = dict(idx=idx, final=np.stack(final))
+        elif name == 'stock':
             from check import stock
             out = dict(idx=idx, path=stock(starts[idx], SEEDS[idx]+OFFSET))
         elif name == 'local':
@@ -94,11 +114,14 @@ def main(tmp, parts):
         check()
     if not parts or set(parts)-{'report','warm','audit'}:
         starts = np.stack([tiny.initial(int(s)) for s in SEEDS])
-        kernel(False)
+        kernel()
         if not parts or 'local' in parts:
-            kernel(True)
-        for name in parts or [*BASE, 'repeat', 'local', 'stock', *LONG]:
-            assert name in [*BASE, 'repeat', 'local', 'stock', *LONG]
+            kernel('local')
+        if not parts or 'restore' in parts:
+            kernel('restart')
+        keys = [*MAIN, *LONG, *SCREEN]
+        for name in parts or keys:
+            assert name in keys
             block(tmp, name, starts)
     if not parts or 'report' in parts or 'warm' in parts:
         from report import report

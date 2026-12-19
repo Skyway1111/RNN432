@@ -5,6 +5,7 @@ from spec import *
 from score import Panel,evaluate,FID,PAIR,SHIFTS
 
 BLOCK = 32
+SUPPLEMENT = ('U_m','U_v','V_m','V_v','CEh_m','CEh_v','Upeer','Vpeer')
 MAP = {'active':ARMS,'late':LATE,'repeat':REPEAT}
 
 
@@ -54,6 +55,15 @@ def block(stage,i,P):
     out = dict(**inputs,scores=scores)
     if stage=='active':
         out['graft'] = graft
+    if stage=='repeat':
+        z = read('moments',i)
+        augmented = np.concatenate((inputs['w'][:,:1],z['w']),axis=1)
+        extra,_ = evaluate(augmented,sites,P,('N',)+SUPPLEMENT)
+        np.testing.assert_array_equal(extra[:,0],scores[:,0])
+        z['scores'] = extra[:,1:]
+        assert np.isfinite(z['scores']).all()
+        np.savez(path('scoremoments',i),**z)
+        print('moments',i,digest(*z.values()))
     file = path('score'+stage,i)
     assert not file.exists()
     temp = path('staging'+stage,i)
@@ -74,6 +84,10 @@ def package(count,extra):
         z = cat('score'+stage,n)
         print('package',stage,n,digest(*z.values()))
         np.savez_compressed(HERE/f'{stage}.npz',**z)
+    if extra:
+        z = cat('scoremoments',extra)
+        print('package moments',extra,digest(*z.values()))
+        np.savez_compressed(HERE/'moments.npz',**z)
     for p in sorted(HERE.glob('*.npz')):
         print(p.name,p.stat().st_size,sha256(p.read_bytes()).hexdigest())
 

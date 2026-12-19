@@ -7,15 +7,17 @@ from train import Trainer,initial,resources,setup,th
 from spec import *
 
 EDITS = ('U','V','CEh')
-EXTRA = tuple(k for arm in EDITS for k in (arm,arm))
-NAMES = tuple(arm+moment for arm in EDITS for moment in ('_m','_v'))
+EXTRA = tuple(k for arm in EDITS for k in (arm,arm))+('N','A')
+NAMES = tuple(arm+moment for arm in EDITS for moment in ('_m','_v'))+('Upeer','Vpeer')
+U = REPEAT.index('U')
+assert REPEAT[U:U+2]==('U','V')
 TRACK = 'inherit raw edited dA dH Hce Sce decay'.split()
 
 
 class Moments(Trainer):
     def __init__(self,kernel,n):
         arms = REPEAT+EXTRA
-        self.modes = th.tensor(([0]*len(REPEAT)+[1,2]*3)*n,device='cuda')[:,None]
+        self.modes = th.tensor(([0]*len(REPEAT)+[1,2]*3+[0,0])*n,device='cuda')[:,None]
         self.history = th.zeros((n*len(arms),7),device='cuda',dtype=th.float64)
         self.totals = th.zeros((n*len(arms),8),device='cuda',dtype=th.float64)
         super().__init__(kernel,n,arms)
@@ -28,6 +30,9 @@ class Moments(Trainer):
         idx = self.sites
         g = self.w.grad.gather(1,idx)
         base = g+self.delta
+        by_arm = self.delta.view(self.n,-1)
+        by_arm[:,-2:].copy_(by_arm[:,U:U+2].roll(-1,0))
+        g.view(self.n,-1)[:,-2:].sub_(by_arm[:,-2:])
         # To update v with gv and m with gm, initialize m at m + (gm-gv)/9.
         gv = th.where(self.modes==1,base,g)
         gm = th.where(self.modes==2,base,g)
@@ -61,11 +66,13 @@ class Moments(Trainer):
 def rows(tr,state,sites,seed,grid=ACTIVE):
     tr.start(state,CUT,seed,sites)
     out = tr.run(grid)
+    logs = out['log']
+    np.testing.assert_array_equal(logs[:,-2:,:,4:7],np.roll(logs[:,U:U+2,:,4:7],-1,0))
     credit = tr.trace()
-    idx = 16+17*sites[:,0]
-    actual = state[np.arange(len(idx)),0,idx,None]-np.take_along_axis(out['state'][:,:,0],idx[:,None,None],2)[...,0]
+    idx = tr.sites.view(tr.n,-1).cpu().numpy()
+    actual = np.take_along_axis(state[:,0],idx,1)-np.take_along_axis(out['state'][:,:,0],idx[...,None],2)[...,0]
     err = np.abs(actual-credit[:,:,[0,2,7]].sum(2))
-    assert np.isfinite(credit).all() and err.max()<.002,err.max()
+    assert np.isfinite(credit).all() and err.max()<.002,err.max(0)
     extras = dict(w=out['w'][:,len(REPEAT):,-1],log=out['log'][:,len(REPEAT):,-1],credit=credit,err=err)
     live = {k:(v if k=='x' else v[:,:len(REPEAT)]) for k,v in out.items()}
     return live,extras
@@ -109,6 +116,10 @@ def pilot(kernel):
         np.testing.assert_array_equal(vals,ref[key])
     print('all 12 ordinary-design trajectories exact relative to untouched REPEAT',digest(*live.values()))
     print('max Adam signed sum error',extra['err'].max())
+    k = REPEAT.index('other')
+    wrong = state[sel,0,j]-live['state'][sel,k,0,j]-extra['credit'][:,k][:,[0,2,7]].sum(1)
+    print('other control max erroneous residual from using j instead of runner-up',abs(wrong).max())
+    assert abs(wrong).max()>1.
 
 
 def run(kernel,start,count,replay):
@@ -132,7 +143,7 @@ def cpu():
     m,g,d = rng.normal(size=(3,128))
     for gm,gv in [(g-d,g),(g,g-d)]:
         np.testing.assert_allclose(.9*(m+(gm-gv)/9)+.1*gv,.9*m+.1*gm,atol=1e-15)
-    assert len(NAMES)==6 and len(TRACK)==8
+    assert len(NAMES)==8 and len(TRACK)==8
     print('Adam input adjustment and shape checks passed')
 
 

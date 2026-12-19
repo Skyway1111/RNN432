@@ -6,7 +6,7 @@ import numpy as np
 import scipy
 import torch
 
-from collect import (N, SEED, SECOND, SHAPES, HORIZON, WIDE, digest, load)
+from collect import LATE, N, SEED, SECOND, SHAPES, HORIZON, WIDE, digest, load
 import edges
 import exact
 import harmonic
@@ -59,7 +59,7 @@ def primary():
     return a,f,b,ex
 
 
-def full():
+def short_models():
     a,f,b,ex = primary()
     shuffle.report(a,f,read('shuffle'),b)
     target.report(a,read("targets"),read("edited"),b)
@@ -69,6 +69,26 @@ def full():
     times = [(1024,('P','Q','H-','G+','G-','S+','S-','M+','M-')),
              (4096,'PQLDNZ'),(8192,'PQLDNZUV')]
     panels.report(a,SHAPES['main'],times,b,exact=ex)
+    late = read('late')
+    for k in 'PQ':
+        np.testing.assert_array_equal(late[k][:,:a[k].shape[1]],a[k][LATE:])
+    lb = Boot(N-LATE)
+    end = exact.values(late)
+    print('Late continuation, main starts',SEED+LATE,'through',SEED+N-1)
+    def late_stats(t):
+        q,alpha,own,opp,_ = exact.effect(end,t,'PQ').T
+        acc = (end['P'][:,GRID.index(t),2]+end['Q'][:,GRID.index(t),3])/2
+        return q,alpha,own-opp,acc
+    for t in GRID[GRID.index(8192):]:
+        print('late exact P/Q t, signed q, margin, gap, accuracy',t,
+              *np.round(np.mean(late_stats(t),1),7))
+    for name,x,y in zip(('q','margin','gap','accuracy'),late_stats(16384),late_stats(8192)):
+        lb.line('exact warmup '+name,x)
+        lb.line('change from 8192 '+name,x-y)
+    panels.report(late,SHAPES['main'],[(16384,'PQ')],lb,exact=end)
+
+
+def cross():
     for name in ('wide','long'):
         data = read(name)
         count = len(data['P'])
@@ -79,10 +99,16 @@ def full():
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--primary',action='store_true')
+    parser.add_argument('--short',action='store_true')
+    parser.add_argument('--cross',action='store_true')
     args = parser.parse_args()
     torch.set_num_threads(1)
-    header()
+    if not args.cross:
+        header()
     if args.primary:
         primary()
     else:
-        full()
+        if not args.cross:
+            short_models()
+        if not args.short:
+            cross()

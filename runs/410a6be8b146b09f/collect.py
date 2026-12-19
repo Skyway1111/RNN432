@@ -16,6 +16,7 @@ CACHE = ROOT/'.cache'
 SEED = 1650000
 N = 64
 SECOND = 1651000
+LATE = 48
 FORECAST = {'P':8192, 'Q':8192, 'H-':2048, **dict.fromkeys('LDNZ',1024)}
 HORIZON = {**dict.fromkeys(train.BASE, 8192), **dict.fromkeys(train.REPEAT, 2048),
            **dict.fromkeys(train.EDIT, 1024), **dict.fromkeys(('G+', 'G-', 'H-'), 2048)}
@@ -29,8 +30,10 @@ def job(name, i, alternate=False):
         return predict(p, FORECAST)
     main = name == 'main'
     packed = (not main or i>=22) != alternate
-    return train.run((SEED if main else SECOND)+i, SHAPES[name], HORIZON if main else WIDE,
-                     packed=packed)
+    h = HORIZON if main else WIDE
+    if main and i>=LATE:
+        h = dict(h,P=16384,Q=16384)
+    return train.run((SEED if main else SECOND)+i, SHAPES[name], h, packed=packed)
 
 
 def digest(a):
@@ -51,6 +54,13 @@ def combine(name, total):
     for i in range(total):
         with np.load(path(name, i)) as f:
             rows.append({k:f[k] for k in f.files})
+    if name=='main' and total>LATE:
+        suffix = {k:np.stack([r[k] for r in rows[LATE:]]) for k in 'PQ'}
+        np.savez_compressed(ROOT/'late.npz',**suffix)
+        print('late',total-LATE,'array sha256',digest(suffix))
+        for r in rows[LATE:]:
+            for k in 'PQ':
+                r[k] = r[k][:len(rows[0][k])]
     out = {k:np.stack([r[k] for r in rows]) for k in rows[0]}
     np.savez_compressed(ROOT/(name+'.npz'), **out)
     print(name, total, 'sorted array bytes sha256', digest(out))
@@ -59,6 +69,8 @@ def combine(name, total):
 
 def replay(name, i):
     truth = {k:v[i] for k,v in load(name).items()}
+    if name=='main' and i>=LATE:
+        truth.update({k:v[i-LATE] for k,v in load('late').items()})
     x = job(name, i, alternate=True)
     assert set(x) == set(truth)
     for k in truth:

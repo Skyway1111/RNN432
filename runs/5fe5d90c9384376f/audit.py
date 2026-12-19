@@ -167,3 +167,78 @@ if __name__=='__main__':
         torch_update()
     else:
         for tag in sys.argv[1:]: replay(tag)
+
+
+def roundoff():
+    """Trace the single disagreement in the stock control. Post-main."""
+    seed=2122094
+    end=16384
+    stage=STAGE['N']
+    paths=[]
+    for name,block in [('stockN',-1),('trainN',0)]:
+        z=load(name)
+        i,=np.flatnonzero(z['seed']==seed)
+        w=z['start'][i]
+        y=trial((seed,w),['native'],block=block,stage=stage,times=np.arange(1,end+1))
+        np.testing.assert_array_equal(y['snaps'][-1,0],z['snaps'][i,-1,-1])
+        paths.append(np.vstack([w,y['snaps'][:,0]]))
+    p=np.stack(paths)
+    error=np.max(abs(p[0]-p[1]),axis=1)
+    print('exploratory native',seed,'stock vs fast, max |ΔW|')
+    print('first input sign disagreement',np.flatnonzero(((p[0,:,:2]>0)!=(p[1,:,:2]>0)).any(1))[:1])
+    targets={np.flatnonzero(error>eps)[0] for eps in (1.e-10,1.e-7,1.e-4,.01,.1,1.)}
+    data=rng(seed,stage)
+    for t in range(0,end,512):
+        x=data.standard_normal((512,2,B))
+        for u in sorted(target for target in targets if t<target<=t+512):
+            a,b=x[u-1-t]
+            prev=p[:,u-1]
+            inp=prev[:,:2,None]
+            gate=np.maximum(a*inp,0)
+            final=prev[:,2:6].reshape(2,2,2)@gate+b*inp
+            changed=np.argwhere((final[0]>0)!=(final[1]>0))
+            print('age',u,'error before / after',error[u-1],error[u],
+                  'final gate differences',len(changed),'input',p[:,u,:2])
+            for j,k in changed[:2]:
+                print('cell, row, preactivations',j,k,final[:,j,k])
+
+
+def row_gate():
+    """Single-row intervention on the discrepant native trajectory."""
+    seed,u,j=2122094,13772,307
+    z=load('stockN')
+    i,=np.flatnonzero(z['seed']==seed)
+    ref=load('trainN')['snaps'][i,-1,-1]
+    cfg,dose=config(np.zeros((1536,10)),['native'])
+    data=rng(seed,STAGE['N'])
+    lib=engine()
+    table=radius()
+    def run(t,x,block,a):
+        lib.run(t,len(x),1,0,block,0,table,RATES,x,cfg,dose,np.zeros(2),np.zeros(1,np.int32),
+                a,np.zeros((1,3,4),np.int32),np.zeros((1,56)),np.empty((len(x),1,10)))
+    states=np.zeros((2,4,3,10))
+    states[:,:,0]=z['start'][i]
+    print('exploratory row shift, age',u,'row',j,'stock then fast, untouched / across / away / row+1')
+    for t in range(0,16384,512):
+        data_chunk=data.standard_normal((512,2,B))
+        for r,block in enumerate([-1,0]):
+            if t+512<u:
+                run(t,data_chunk,block,states[r,0])
+            elif t<u:
+                k=u-1-t
+                run(t,data_chunk[:k],block,states[r,0])
+                states[r,1:]=states[r,0]
+                w=states[r,0,0]
+                x,y=data_chunk[k,:,j]
+                dy=1.5e-6*(1-2*r)
+                gate=lambda v:w[0]*v+w[2:4]@np.maximum(0,w[:2]*x)
+                print('implementation',block,'preactivation untouched, across, away',gate(y),gate(y+dy),gate(y-dy))
+                assert gate(y)*gate(y+dy)<0 and gate(y)*gate(y-dy)>0
+                for a,(h,d) in zip(states[r],[(j,0),(j,dy),(j,-dy),(j+1,dy)]):
+                    batch=data_chunk[k:].copy()
+                    batch[0,1,h]+=d
+                    run(u-1,batch,block,a)
+            else:
+                for a in states[r]: run(t,data_chunk,block,a)
+    np.testing.assert_array_equal(states[:,0,0],np.stack([z['snaps'][i,-1,-1],ref]))
+    print('warm support',supports(states[:,:,0]),'warm inputs',states[:,:,0,:2])

@@ -64,4 +64,3 @@ void field(const double *w,const double *table,double *mean,double *sq) {
 extern "C" void population(int n,const double *x,const double *table,double *out) {
     for(int i=0;i<n;i++,x+=N,out+=2*N) field(x,table,out,out+N);
 }
-

@@ -63,7 +63,7 @@ KEYS=('positive','e','old','new','below','above','belowRest','aboveRest','natura
       'rival','share','max','positiveMass','dominant','gains','recruit','gated','elastic','shamNatural')
 
 
-def probe(w,x,e,rotation):
+def probe(w,x,e,rotation,include_std=False):
     a,r,o=w
     prev=x[:,:9]
     k=prev.argmax(1)
@@ -100,9 +100,10 @@ def probe(w,x,e,rotation):
         q=z-(actual[:,e]-center[:,e])[:,None]*np.roll(o[:,e],roll)
         return (z.argmax(1)==y0).mean()-(q.argmax(1)==y0).mean()
     swing=value.mean(0)
-    return np.r_[a[e]>0,e,right.mean(1),change(e),change(c),natural(0),change(e,rotation).mean(),
+    values=np.r_[a[e]>0,e,right.mean(1),change(e),change(c),natural(0),change(e,rotation).mean(),
                  c,mass[e],mass.max(),mass[a>0].sum(),mass.argmax()==e,swing[e],swing.sum()-swing[e],
                  mass[e]>.5,np.sum(mass**2),natural(rotation)]
+    return np.r_[values,z.std(1).mean()] if include_std else values
 
 
 def batch(d,arms,panel,number,seed,n):

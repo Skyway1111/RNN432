@@ -1,0 +1,645 @@
+Why moving the latest leader removes error variance
+===================================================
+conditional-payoff / 4659401705e19d8e / slot 4 / registration #2121 / supported
+
+In five fixed zoo networks the fraction of error variance removed by averaging
+over the latest leader rose from .595 to .738. Freezing one choice per true
+label removed .554 and .515 of the original variance respectively. Motion
+within a label accounts for the increase. Total savings alone cannot identify it.
+
+All seven pooled predictions passed simultaneous 95% limits and independent
+replay. The s1 point estimates miss both pooled W/D levels individually. These
+are development probes on existing clean weights. No new learners, perturbations,
+ARC evaluation or cost comparison of estimators. Absolute D barely moves
+(.05965 to .05867). The change is in its composition and its fraction of T.
+
+What is removed
+----------------
+Call the last arrival among the three largest inputs X. The context C fixes
+its slot k and all nine other inputs.
+U is fourth largest. A>B are the two earlier leaders. In CDF units above U,
+X is uniform and the cut points B,A are two ordered uniforms. The correct
+answer in bands b=low,middle,high is the position of B,X,A respectively.
+Band masses q have law Dirichlet(1,1,1) independent of U and placement.
+
+For error f in {0,1} write p=E f, e_b=E(f|C,b), v_b=e_b(1-e_b), m=sum q_b e_b.
+T=p(1-p)=Var_C m + D. The variance D=E m(1-m) has two useful splits.
+
+  D = B_between + W      B_between=E sum q_b(e_b-m)^2    W=E sum q_b v_b
+  D = F + J              F=E Var_X f_frozen               J=E sum q_b^2 v_b
+
+W measures variability at fixed complete order and label. J counts only pairs
+of independent X draws in the same band, hence the extra q. Freeze a random
+choice in each band independently. Its conditional mean sum q_b f_b has mean m
+and variance sum q_b^2 v_b, giving F=D-J. Also J is the residual variance of a
+weighted sum of independent one-per-band draws conditional on C.
+
+Use two independent X per band. Pair each of eight ways to freeze the choices
+with its complement. Every case, label, weight and correct or incorrect choice
+is retained. The paired minimum and maximum F/D over those couplings are
+.6865 and .7090 at final. This range concerns two-draw couplings only. The
+independent average is .6978, versus .9320 initially. We estimate D from two
+independent weighted error means and F directly, so (D-J-F)/D need not be
+exactly zero in sample. Its final value is .000082. The exploratory split
+(#2130 before main) gives +.18245 in J/T and -.03944 in F/T for +.14307 in D/T.
+
+Where fixed-label changes come from
+-----------------------------------
+Use exactly the same endpoints under eight placements. Branch twice at each
+level, first on the ordered leader positions, then on the seven nonleaders,
+then on just their prefix order. Cross siblings averaging over descendants.
+For d=f(X1)-f(X0) in the active band, W=E d^2/2. For independent placements
+given the retained variables, I=E(d-d')^2/4 and W-I=E dd'/2. This replaces
+the response by its conditional mean over placements, with all marginals fixed.
+The three projections are nested. The reported order-*/D adds the analogous
+between-band interaction to I. W-pre/D uses only I from fixed-label variation.
+
+At final W/D=.6616. Of W, .2503 survives averaging all placements, .3226 more
+uses leader locations, .0668 more uses the remaining lower placement, and
+.3603 uses prefix order. The last comparison holds every magnitude, the entire
+suffix, label, leader positions and prefix multiset fixed. Only the recurrent
+state can transmit this change. The placement fraction of W is even larger at
+initialization (.981), but W/D is then only .119.
+
+Which state change predicts a switch
+-------------------------------------
+Let a,R,O denote the input, recurrent and output weights. For a prefix P let
+d_k(P) be the change in [R h_(k-1)+a X]_+ between X0 and X1.
+In a donor prefix P' let G_t be the diagonal ReLU secants across X0,X1 at step t
+(use the active mask for zero input difference). Let L=O G_n R ... G_(k+1) R.
+The donor logit change is exactly L d_k(P'). Adding it to z(P,X0) assumes
+independent logit contributions. Correct by L[d_k(P)-d_k(P')], the part created
+by different thresholds at arrival. Only the donor supplies suffix secants.
+The exact logit residual is (L_target-L) d_k(P). At k=10 the correction
+is exact and excluded from the predictive comparison.
+
+At k=5..9, q-weighted F1 for a correctness switch is .9698 vs additive .8993,
+reverse edit .8318 and target anchor gates .9288. Both donor orientations count.
+A separate Torch check ran only three corners and reconstructed the arrival
+from the target anchor. All 59,790 forecast winners agreed.
+
+Exploratory stress test (#2150). Distinct prefixes give .9677 vs .8922.
+Averaging donor endpoint gates gives .8943 including duplicates. However, a
+local additive fit seeing all four corners preserves .9989 of W and .9894 of
+I_pre in this subset. Replace logits by row mean + column mean - grand mean,
+then use one shared label bias to restore the quartet's exact error count.
+An odd error count forces (d-d')^2/4=1/4 whatever corner is wrong. This explains
+.9773 of I_pre. Opposite switches toward the same wrong rival force a violation
+of additive scores with fixed tie priority. They contribute .0068 of I_pre and
+certify at least their mass divided by four in disagreement. The local fit
+cannot predict unseen corners or guarantee one globally consistent classifier.
+
+How little task information can mimic D (exploratory)
+-----------------------------------------------------
+A uniform constant choice gives D/T=5/9. For any band-constant error pattern
+independent of q, D <= min(p/2,(1-p)/2,1/6). A pattern wrong in k bands has
+mean k/3 and D=k(3-k)/12 from Dirichlet moments. Mixing proves sharpness.
+All ten endpoint checkpoints exceed this bound. Intermediate exceptions occur.
+
+One bit about width suffices to match D and every band error rate at both
+endpoints with W=0. Let s_b be the rare outcome probability in band b (correct
+initially, error finally), s=mean s_b. Pick one band b with probability
+s_b/(3 M(t)), leaving unused probability for none. Use a uniform coin from
+the Beta(7,4) CDF of Phi(U), independent of q. Produce the rare outcome only
+in that band and only if its mass is <=t. Any wrong answer suffices. Each
+q_b has density 2(1-q_b), so
+
+  M(t)=E[q_b 1(q_b<=t)]=t^2-2t^3/3
+  D/s=E[q_b(1-q_b) 1(q_b<=t)]/M(t)=(1-4t/3+t^2/2)/(1-2t/3).
+
+The selection probabilities sum to s/M(t). Conditioning on the active band
+weights by 3q_b and gives exactly s_b. At t0=.5 initially and 5/12 finally
+M(t0)>s and the displayed ratio exceeds observed D/s. At 1 it falls to 1/2.
+The simultaneous lower bounds certify all three inequalities for every seed.
+The matching t is fitted to D. This is an existence proof with oracle inputs.
+The null keeps band error rates but need not match individual contexts.
+
+Knowing only which band is widest gives a second sharp cap. Its mass H has
+P(H>x)=3(1-x)^2-3(1-2x)_+^2+(1-3x)_+^2 on [0,1]. The points (p,D) for marking
+the widest or one other band are (11/18,47/216) and (7/36,61/432). Use
+E sum q_b(1-q_b)=1/2 for the latter. Their complements, all and none exhaust
+the possibilities. Mixtures give the convex hull tested in limits.py. All
+60 point estimates fit, with 58 resolved below this cap. These rules know the
+label branches. They do not establish that a network computes Gaussian masses.
+
+Evidence and replay
+-------------------
+Starting commit ea21900641bea8c068f4971cd9b0f0c01387aecb, clean data/checkpoints.npz.
+M16,10 s0..s4 at zero and 2^20 through 2^30 training sequences. One update per
+1,024 sequences. Float64 throughout, first argmax on ties. No exclusions.
+Independent N(0,1) input law. PCG64 roots and checkpoint file hash below.
+The primary generator removes the latest of the top three from a Gaussian
+draw. Replay samples Phi(U) as Beta(7,4), q as independent Dirichlet spacings
+and leader positions from 240 ordered triples. It replays every recurrent step,
+enumerates all complementary freezes and computes paired squared contrasts.
+The two samplers share neither random inputs nor their measurement kernels.
+
+Pool by sums of variance or switch masses over fixed seeds. T uses an unbiased
+per-model correction for estimating p^2 from iid contexts. Resample 512-context
+blocks jointly over all placements, bands, seeds and ages within each panel.
+Intervals cover input sampling only. The seven primary contrasts share a
+max-standardized-deviation band in each panel. The secondary rank bounds have
+their own joint band. Other intervals are descriptive. No claim across starts.
+
+From this commit in the protocol environment
+    bash runs/4659401705e19d8e/run.sh score   # archived block moments
+    bash runs/4659401705e19d8e/run.sh check   # also run both smoke probes and Torch
+    bash runs/4659401705e19d8e/run.sh verify  # regenerate every block in a temporary directory
+
+CPU only, one numerical thread. Initial acquisition, checks, diagnostics and
+scoring metered at 130.32 CPU s. Full verify added 106.60 CPU s, final score
+formatting check 1.90 CPU s. Total 238.82 metered CPU s plus small exploratory
+array queries and shell overhead. Peak observed RSS 731892 KiB. One acquisition
+contains 133,693,440 endpoint decisions before repeats. No training. Two
+auxiliary smoke checks failed on reshaping the flattened prefix pairs in the
+stress test and corner broadcasting in the Torch check. Corrected and rerun
+before use. No failed registered comparison. No cases dropped on numerical
+grounds. Extra distinct-only rows deliberately omit identical prefix orders.
+
+Raw verify and score
+--------------------
+panel='smoke' seed=5140000 n=1024 ages=[0, 1073741824] BLOCK=512 weights=2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+smoke blocks=2/2 cpu=1.01 wall=0.89 rssKiB=94412
+q means, second moments [0.31746225 0.33828776 0.34424999 0.15867988 0.17155125 0.17404929] k counts [  0   0  22  55 110 208 228 366 476 583]
+block stats digest 370ac3f541e7deddaf1dd0948ffae3dfc1ab01359c569bed9de4501912570e28
+smoke: 2 stress blocks complete
+CPU Torch 2.11.0+cu128 numpy 2.5.5 audit root 5140003
+State permutations and positive scaling passed, both samplers and all terminal seeds.
+Blind three-corner check 59790 score vectors, 0 winner differences, max logit error 2.77e-12
+panel='main' seed=5140100 n=131072 ages=[0, 1073741824] BLOCK=512 weights=2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+main blocks=32/256 cpu=2.98 wall=2.86 rssKiB=70852
+main blocks=64/256 cpu=5.93 wall=5.84 rssKiB=70852
+main blocks=96/256 cpu=8.81 wall=8.72 rssKiB=70852
+main blocks=128/256 cpu=11.68 wall=11.63 rssKiB=70852
+main blocks=160/256 cpu=14.48 wall=14.45 rssKiB=70984
+main blocks=192/256 cpu=17.31 wall=17.31 rssKiB=70984
+main blocks=224/256 cpu=20.15 wall=20.17 rssKiB=70984
+main blocks=256/256 cpu=23.02 wall=23.07 rssKiB=70984
+q means, second moments [0.33249828 0.33380404 0.33369768 0.16576432 0.16687116 0.16695662] k counts [    0     0  2216  6578 12923 21782 32622 46260 61134 78629]
+block stats digest f05066c9568794d8cb9de159c4f1380f18f38f3c5e33c5d496ca04dae8bc6f82
+panel='replay' seed=5140200 n=65536 ages=[0, 1073741824] BLOCK=512 weights=2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+replay blocks=32/128 cpu=10.21 wall=10.18 rssKiB=92212
+replay blocks=64/128 cpu=20.12 wall=20.21 rssKiB=92212
+replay blocks=96/128 cpu=30.11 wall=30.30 rssKiB=92428
+replay blocks=128/128 cpu=40.24 wall=40.50 rssKiB=92428
+q means, second moments [0.33237779 0.3331189  0.33450331 0.16543179 0.16619861 0.16755577] k counts [    0     0  1096  3180  6525 10879 16549 23024 30433 39386]
+block stats digest b591fbaa8c6828c57bce31208e4fcb1f91723229db76b1789cc7f6de34b648bf
+panel='ages' seed=5140300 n=16384 ages=[1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456, 536870912] BLOCK=512 weights=2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+ages blocks=32/32 cpu=8.97 wall=8.90 rssKiB=71372
+q means, second moments [0.33460192 0.33417684 0.33122125 0.16723033 0.16642998 0.16440415] k counts [   0    0  259  847 1605 2751 4264 5806 7500 9736]
+block stats digest 72a3b9579decff14428f828a1c57ce395892618f6f795e89e23a89ce66bcb470
+main: 256 stress blocks complete
+replay: 128 stress blocks complete
+ages.npz reproduced, exact array equality True
+main.npz reproduced, exact array equality True
+replay.npz reproduced, exact array equality True
+stress-main.npz reproduced, exact array equality True
+stress-replay.npz reproduced, exact array equality True
+
+main n=131072 root=5140100 sha256((256, 2, 5, 37))=f05066c9568794d8cb9de159c4f1380f18f38f3c5e33c5d496ca04dae8bc6f82
+Paired 95% max-|t|, 20000 draws root 5148000, block 512, critical 2.6244
+P1 init W/D            <0.15  0.118882 [ 0.117495, 0.120269] pass
+P1 final W/D           >0.60  0.661617 [ 0.659078, 0.664156] pass
+P1 rise W/D            >0.45  0.542735 [ 0.539968, 0.545502] pass
+P2 final Iall/W        >0.50  0.749684 [ 0.746360, 0.753009] pass
+P2 final Ipre/W        >0.12  0.360291 [ 0.357728, 0.362855] pass
+P3 gate-add F1         >0.02  0.070496 [ 0.069315, 0.071676] pass
+P3 gate-reverse F1     >0.00  0.138064 [ 0.136384, 0.139743] pass
+
+init pooled, secondary pointwise 95% intervals
+p                         0.886612 [ 0.886281, 0.886947]
+T                         0.100277 [ 0.100017, 0.100532]
+D                         0.059646 [ 0.059498, 0.059796]
+W                         0.007091 [ 0.007028, 0.007153]
+J                         0.004057 [ 0.004014, 0.004101]
+D/T                       0.594809 [ 0.593703, 0.595932]
+W/T                       0.070712 [ 0.070085, 0.071330]
+B/T                       0.524097 [ 0.522922, 0.525299]
+O/T                       0.405191 [ 0.404068, 0.406297]
+J/T                       0.040461 [ 0.040031, 0.040890]
+frozen/T                  0.554349 [ 0.553173, 0.555538]
+W/D                       0.118882 [ 0.117837, 0.119910]
+W-sym/D                   0.002248 [ 0.001985, 0.002509]
+W-leaders/D               0.027329 [ 0.026726, 0.027950]
+W-other-lows/D            0.034411 [ 0.033801, 0.035030]
+W-pre/D                   0.054894 [ 0.054305, 0.055477]
+Ipre/W                    0.461748 [ 0.457787, 0.465678]
+Ilow/W                    0.751205 [ 0.746967, 0.755397]
+Iall/W                    0.981092 [ 0.978919, 0.983281]
+order-pre/D               0.130799 [ 0.129863, 0.131733]
+order-low/D               0.460215 [ 0.458484, 0.461939]
+order-all/D               0.957030 [ 0.955372, 0.958700]
+J/D                       0.068024 [ 0.067287, 0.068763]
+Jpre/J                    0.444508 [ 0.439798, 0.449104]
+Jlow/J                    0.737639 [ 0.732519, 0.742704]
+Jall/J                    0.979675 [ 0.976974, 0.982346]
+Jpre/D                    0.030237 [ 0.029841, 0.030632]
+Jall/D                    0.066642 [ 0.065917, 0.067359]
+frozen/D                  0.931978 [ 0.931240, 0.932717]
+aligned/D                 0.931732 [ 0.930993, 0.932472]
+balanced/D                0.932224 [ 0.931486, 0.932962]
+residual                 -0.000002 [-0.000022, 0.000017]
+W share by low, middle, high band 0.273459 0.436779 0.289762
+J share by low, middle, high band 0.275362 0.443810 0.280828
+model             p           T         D/T         W/D         J/D    frozen/D      Ipre/W      Ilow/W      Iall/W order-all/D
+s0         0.910103    0.081816    0.586353    0.120460    0.068141    0.931870    0.533604    0.822434    0.990684    0.992136
+s1         0.877406    0.107565    0.602681    0.156026    0.090084    0.909929    0.505897    0.770978    0.979609    0.935830
+s2         0.866336    0.115798    0.606097    0.116613    0.065694    0.934291    0.561084    0.773962    0.984589    0.926487
+s3         0.879421    0.106040    0.601465    0.133066    0.078086    0.921928    0.294509    0.645456    0.967491    0.958416
+s4         0.899794    0.090165    0.570764    0.056137    0.030834    0.969156    0.373319    0.785684    0.997150    0.990945
+
+final pooled, secondary pointwise 95% intervals
+p                         0.087885 [ 0.087335, 0.088437]
+T                         0.079512 [ 0.079061, 0.079962]
+D                         0.058670 [ 0.058396, 0.058949]
+W                         0.038817 [ 0.038580, 0.039061]
+J                         0.017724 [ 0.017568, 0.017882]
+D/T                       0.737878 [ 0.734924, 0.740836]
+W/T                       0.488193 [ 0.485493, 0.490938]
+B/T                       0.249685 [ 0.248234, 0.251158]
+O/T                       0.262122 [ 0.259164, 0.265076]
+J/T                       0.222909 [ 0.221310, 0.224505]
+frozen/T                  0.514909 [ 0.512640, 0.517182]
+W/D                       0.661617 [ 0.659710, 0.663502]
+W-sym/D                   0.165613 [ 0.163744, 0.167471]
+W-leaders/D               0.213459 [ 0.211888, 0.215037]
+W-other-lows/D            0.044170 [ 0.043250, 0.045086]
+W-pre/D                   0.238375 [ 0.237186, 0.239567]
+Ipre/W                    0.360291 [ 0.358395, 0.362217]
+Ilow/W                    0.427053 [ 0.425147, 0.429024]
+Iall/W                    0.749684 [ 0.747212, 0.752195]
+order-pre/D               0.347056 [ 0.345455, 0.348682]
+order-low/D               0.407807 [ 0.406251, 0.409392]
+order-all/D               0.768715 [ 0.766611, 0.770813]
+J/D                       0.302094 [ 0.300421, 0.303761]
+Jpre/J                    0.361881 [ 0.359185, 0.364618]
+Jlow/J                    0.429035 [ 0.426218, 0.431896]
+Jall/J                    0.749425 [ 0.745988, 0.752889]
+Jpre/D                    0.109322 [ 0.108516, 0.110143]
+Jall/D                    0.226397 [ 0.225058, 0.227732]
+frozen/D                  0.697824 [ 0.696136, 0.699515]
+aligned/D                 0.686467 [ 0.684762, 0.688182]
+balanced/D                0.709009 [ 0.707322, 0.710708]
+residual                  0.000082 [-0.000079, 0.000247]
+W share by low, middle, high band 0.286600 0.407773 0.305627
+J share by low, middle, high band 0.262831 0.391646 0.345524
+model             p           T         D/T         W/D         J/D    frozen/D      Ipre/W      Ilow/W      Iall/W order-all/D
+s0         0.090042    0.081934    0.751425    0.702122    0.319120    0.681065    0.379111    0.441036    0.771872    0.785097
+s1         0.119590    0.105289    0.706278    0.580004    0.260252    0.739739    0.378314    0.454771    0.754014    0.794694
+s2         0.051394    0.048753    0.744523    0.714936    0.327874    0.672191    0.337701    0.433475    0.706874    0.715550
+s3         0.067941    0.063326    0.767508    0.710901    0.325635    0.674172    0.360276    0.422750    0.735617    0.723276
+s4         0.110457    0.098256    0.738050    0.651200    0.301866    0.697752    0.339029    0.388556    0.759238    0.785233
+model        add_F1     gate_F1  reverse_F1    local_F1    donor_F1
+s0         0.883209    0.982610    0.796071    0.959181    0.728411
+s1         0.906562    0.971017    0.846011    0.948773    0.687602
+s2         0.903101    0.955955    0.845065    0.862465    0.765796
+s3         0.892023    0.952844    0.824100    0.882644    0.760985
+s4         0.910070    0.976071    0.849779    0.951436    0.735639
+
+Final minus init, paired
+D/T                       0.143069 [ 0.140154, 0.145967]
+W/T                       0.417481 [ 0.414763, 0.420237]
+B/T                      -0.274411 [-0.276216,-0.272597]
+J/T                       0.182447 [ 0.180853, 0.184046]
+frozen/T                 -0.039440 [-0.041674,-0.037187]
+
+Final k=5..9. q-weighted. Both target orientations, X0 -> X1.
+Eligible mass 0.666508, true switch rate given eligible 0.072522
+add_F1                    0.899331 [ 0.898254, 0.900388]
+add_prec                  0.887186 [ 0.885878, 0.888456]
+add_rec                   0.911814 [ 0.910672, 0.912928]
+gate-minus-add            0.070496 [ 0.069638, 0.071391]
+gate_F1                   0.969827 [ 0.969342, 0.970295]
+gate_prec                 0.968674 [ 0.968119, 0.969208]
+gate_rec                  0.970982 [ 0.970423, 0.971539]
+reverse_F1                0.831763 [ 0.830323, 0.833169]
+reverse_prec              0.790663 [ 0.788834, 0.792471]
+reverse_rec               0.877370 [ 0.876060, 0.878668]
+gate-minus-reverse        0.138064 [ 0.136829, 0.139323]
+local_F1                  0.928848 [ 0.927729, 0.929945]
+local_prec                0.941869 [ 0.940599, 0.943127]
+local_rec                 0.916181 [ 0.914662, 0.917686]
+gate-minus-local          0.040979 [ 0.040017, 0.041947]
+donor_F1                  0.730549 [ 0.728369, 0.732706]
+donor_prec                0.652107 [ 0.649363, 0.654827]
+donor_rec                 0.830444 [ 0.828896, 0.831962]
+gate-minus-donor          0.239277 [ 0.237229, 0.241369]
+
+replay n=65536 root=5140200 sha256((128, 2, 5, 37))=b591fbaa8c6828c57bce31208e4fcb1f91723229db76b1789cc7f6de34b648bf
+Paired 95% max-|t|, 20000 draws root 5148001, block 512, critical 2.6191
+P1 init W/D            <0.15  0.118071 [ 0.116067, 0.120075] pass
+P1 final W/D           >0.60  0.660373 [ 0.656104, 0.664643] pass
+P1 rise W/D            >0.45  0.542302 [ 0.537578, 0.547027] pass
+P2 final Iall/W        >0.50  0.750428 [ 0.745368, 0.755488] pass
+P2 final Ipre/W        >0.12  0.360191 [ 0.356086, 0.364295] pass
+P3 gate-add F1         >0.02  0.070384 [ 0.068938, 0.071829] pass
+P3 gate-reverse F1     >0.00  0.137477 [ 0.135235, 0.139719] pass
+
+init pooled, secondary pointwise 95% intervals
+p                         0.886469 [ 0.886051, 0.886879]
+T                         0.100396 [ 0.100081, 0.100715]
+D                         0.059690 [ 0.059473, 0.059906]
+W                         0.007048 [ 0.006952, 0.007142]
+J                         0.004045 [ 0.003980, 0.004110]
+D/T                       0.594546 [ 0.593113, 0.595975]
+W/T                       0.070199 [ 0.069261, 0.071116]
+B/T                       0.524347 [ 0.522868, 0.525808]
+O/T                       0.405454 [ 0.404025, 0.406887]
+J/T                       0.040290 [ 0.039652, 0.040925]
+frozen/T                  0.554250 [ 0.552769, 0.555713]
+W/D                       0.118071 [ 0.116557, 0.119561]
+W-sym/D                   0.001898 [ 0.001552, 0.002251]
+W-leaders/D               0.026909 [ 0.026018, 0.027800]
+W-other-lows/D            0.034686 [ 0.033751, 0.035618]
+W-pre/D                   0.054578 [ 0.053721, 0.055441]
+Ipre/W                    0.462246 [ 0.456349, 0.468306]
+Ilow/W                    0.756017 [ 0.750057, 0.761885]
+Iall/W                    0.983927 [ 0.980984, 0.986822]
+order-pre/D               0.130202 [ 0.128907, 0.131520]
+order-low/D               0.458411 [ 0.456091, 0.460738]
+order-all/D               0.960272 [ 0.958095, 0.962432]
+J/D                       0.067766 [ 0.066710, 0.068830]
+Jpre/J                    0.445138 [ 0.438324, 0.452062]
+Jlow/J                    0.743209 [ 0.736306, 0.750124]
+Jall/J                    0.982555 [ 0.978941, 0.986078]
+Jpre/D                    0.030165 [ 0.029580, 0.030758]
+Jall/D                    0.066584 [ 0.065543, 0.067618]
+frozen/D                  0.932223 [ 0.931164, 0.933276]
+aligned/D                 0.931959 [ 0.930895, 0.933020]
+balanced/D                0.932487 [ 0.931435, 0.933541]
+residual                  0.000011 [-0.000015, 0.000036]
+W share by low, middle, high band 0.270397 0.433565 0.296038
+J share by low, middle, high band 0.271343 0.440564 0.288093
+model             p           T         D/T         W/D         J/D    frozen/D      Ipre/W      Ilow/W      Iall/W order-all/D
+s0         0.909461    0.082342    0.584374    0.119228    0.068044    0.931890    0.526060    0.814594    0.993208    0.994856
+s1         0.877773    0.107288    0.603566    0.155955    0.090295    0.909737    0.508497    0.784493    0.984129    0.938722
+s2         0.866404    0.115748    0.607788    0.117276    0.066156    0.933823    0.560054    0.771944    0.984024    0.928411
+s3         0.879132    0.106259    0.598302    0.131277    0.077416    0.922584    0.292047    0.655553    0.972367    0.963974
+s4         0.899572    0.090342    0.571721    0.054324    0.029578    0.970410    0.383962    0.785756    0.998320    0.993909
+
+final pooled, secondary pointwise 95% intervals
+p                         0.088223 [ 0.087434, 0.089009]
+T                         0.079788 [ 0.079143, 0.080430]
+D                         0.058713 [ 0.058288, 0.059149]
+W                         0.038773 [ 0.038391, 0.039163]
+J                         0.017761 [ 0.017515, 0.018012]
+D/T                       0.735871 [ 0.731796, 0.740022]
+W/T                       0.485949 [ 0.481789, 0.490087]
+B/T                       0.249921 [ 0.247571, 0.252219]
+O/T                       0.264129 [ 0.259978, 0.268204]
+J/T                       0.222601 [ 0.220080, 0.225125]
+frozen/T                  0.513193 [ 0.509879, 0.516493]
+W/D                       0.660373 [ 0.657156, 0.663534]
+W-sym/D                   0.164811 [ 0.161904, 0.167673]
+W-leaders/D               0.212078 [ 0.209830, 0.214386]
+W-other-lows/D            0.045625 [ 0.044404, 0.046836]
+W-pre/D                   0.237860 [ 0.235999, 0.239743]
+Ipre/W                    0.360191 [ 0.357116, 0.363265]
+Ilow/W                    0.429280 [ 0.426031, 0.432447]
+Iall/W                    0.750428 [ 0.746645, 0.754271]
+order-pre/D               0.346806 [ 0.344355, 0.349247]
+order-low/D               0.408690 [ 0.406007, 0.411316]
+order-all/D               0.769748 [ 0.766581, 0.772875]
+J/D                       0.302500 [ 0.299733, 0.305282]
+Jpre/J                    0.362258 [ 0.357953, 0.366563]
+Jlow/J                    0.431854 [ 0.427373, 0.436270]
+Jall/J                    0.749397 [ 0.744147, 0.754757]
+Jpre/D                    0.109583 [ 0.108301, 0.110871]
+Jall/D                    0.226693 [ 0.224579, 0.228845]
+frozen/D                  0.697396 [ 0.694605, 0.700151]
+aligned/D                 0.685899 [ 0.683090, 0.688697]
+balanced/D                0.708723 [ 0.705949, 0.711463]
+residual                  0.000104 [-0.000139, 0.000352]
+W share by low, middle, high band 0.286568 0.404682 0.308750
+J share by low, middle, high band 0.262633 0.385775 0.351592
+model             p           T         D/T         W/D         J/D    frozen/D      Ipre/W      Ilow/W      Iall/W order-all/D
+s0         0.090842    0.082590    0.749535    0.695850    0.316858    0.682962    0.378765    0.442071    0.772966    0.786375
+s1         0.119606    0.105301    0.704879    0.576301    0.259626    0.740626    0.379746    0.456559    0.755366    0.796452
+s2         0.051644    0.048977    0.741010    0.715745    0.329163    0.670746    0.336642    0.437708    0.704948    0.716118
+s3         0.067978    0.063357    0.764880    0.711339    0.326154    0.673534    0.358517    0.424641    0.741249    0.727045
+s4         0.111044    0.098714    0.736330    0.654383    0.304969    0.694760    0.339856    0.391923    0.757067    0.783569
+model        add_F1     gate_F1  reverse_F1    local_F1    donor_F1
+s0         0.883268    0.982185    0.797572    0.958024    0.729558
+s1         0.907039    0.970678    0.846354    0.947598    0.683444
+s2         0.902508    0.955094    0.844205    0.863010    0.769140
+s3         0.894945    0.954132    0.827626    0.879442    0.766033
+s4         0.908788    0.976619    0.848939    0.949652    0.740819
+
+Final minus init, paired
+D/T                       0.141325 [ 0.137235, 0.145509]
+W/T                       0.415751 [ 0.411418, 0.420094]
+B/T                      -0.274426 [-0.277062,-0.271804]
+J/T                       0.182311 [ 0.179725, 0.184889]
+frozen/T                 -0.041056 [-0.044201,-0.037936]
+
+Final k=5..9. q-weighted. Both target orientations, X0 -> X1.
+Eligible mass 0.666885, true switch rate given eligible 0.073102
+add_F1                    0.899519 [ 0.898190, 0.900885]
+add_prec                  0.886745 [ 0.885013, 0.888476]
+add_rec                   0.912667 [ 0.911248, 0.914135]
+gate-minus-add            0.070384 [ 0.069301, 0.071467]
+gate_F1                   0.969903 [ 0.969152, 0.970643]
+gate_prec                 0.969047 [ 0.968165, 0.969923]
+gate_rec                  0.970760 [ 0.969937, 0.971577]
+reverse_F1                0.832426 [ 0.830492, 0.834364]
+reverse_prec              0.791294 [ 0.788697, 0.793879]
+reverse_rec               0.878068 [ 0.876201, 0.879913]
+gate-minus-reverse        0.137477 [ 0.135799, 0.139179]
+local_F1                  0.927412 [ 0.925649, 0.929207]
+local_prec                0.941545 [ 0.939658, 0.943399]
+local_rec                 0.913697 [ 0.911233, 0.916158]
+gate-minus-local          0.042491 [ 0.040945, 0.043982]
+donor_F1                  0.732500 [ 0.729197, 0.735878]
+donor_prec                0.654770 [ 0.650674, 0.658989]
+donor_rec                 0.831171 [ 0.828832, 0.833521]
+gate-minus-donor          0.237402 [ 0.234169, 0.240564]
+
+ages n=16384 root=5140300 sha256((32, 10, 5, 37))=72a3b9579decff14428f828a1c57ce395892618f6f795e89e23a89ce66bcb470
+Counts are log2 training sequences. All 50 intermediate checkpoints.
+model             p           T         D/T         W/D         J/D    frozen/D      Ipre/W      Ilow/W      Iall/W order-all/D
+2^20       0.742656    0.190967    0.715648    0.417623    0.229739    0.770227    0.475751    0.540373    0.714954    0.781525
+2^21       0.626884    0.232954    0.704276    0.373055    0.211754    0.788279    0.475235    0.577982    0.793250    0.826041
+2^22       0.529407    0.247564    0.728105    0.390882    0.218944    0.781258    0.453598    0.580752    0.829430    0.834837
+2^23       0.342920    0.222991    0.751259    0.480758    0.250284    0.749686    0.424887    0.528637    0.761486    0.776553
+2^24       0.253874    0.189261    0.736038    0.524110    0.263784    0.736243    0.400793    0.489019    0.749932    0.791363
+2^25       0.205370    0.162517    0.729087    0.509935    0.250220    0.749954    0.377070    0.466492    0.749385    0.791908
+2^26       0.168592    0.139069    0.724668    0.548274    0.264153    0.735985    0.381042    0.462376    0.756354    0.794240
+2^27       0.140047    0.119101    0.735568    0.594352    0.282685    0.717576    0.350422    0.427116    0.735565    0.779668
+2^28       0.104257    0.092616    0.736018    0.645800    0.298069    0.702072    0.359713    0.428781    0.740174    0.769944
+2^29       0.089268    0.080651    0.740125    0.657256    0.299040    0.701165    0.365907    0.435709    0.751373    0.774056
+model             p         D/T         W/D         J/D      Ipre/W      Iall/W
+s0.20      0.764818    0.714367    0.425731    0.231710    0.485337    0.731465
+s0.21      0.680865    0.702890    0.378972    0.214043    0.457974    0.776897
+s0.22      0.576310    0.725473    0.389064    0.221121    0.436923    0.813642
+s0.23      0.311773    0.763212    0.493740    0.247819    0.426310    0.755631
+s0.24      0.247782    0.735909    0.488728    0.238114    0.418827    0.767040
+s0.25      0.248301    0.744633    0.488133    0.234046    0.384815    0.727802
+s0.26      0.209016    0.731495    0.503231    0.247715    0.420410    0.771416
+s0.27      0.174879    0.738198    0.553961    0.261901    0.382377    0.737167
+s0.28      0.122789    0.740373    0.679933    0.313772    0.379326    0.730760
+s0.29      0.094318    0.754059    0.689620    0.312280    0.386392    0.772628
+model             p         D/T         W/D         J/D      Ipre/W      Iall/W
+s1.20      0.738689    0.717839    0.413597    0.228709    0.498018    0.732058
+s1.21      0.590558    0.697952    0.374520    0.209913    0.480103    0.838285
+s1.22      0.466587    0.727420    0.396069    0.214839    0.461086    0.864241
+s1.23      0.380282    0.750599    0.437220    0.231747    0.425891    0.761395
+s1.24      0.255107    0.750081    0.553232    0.278471    0.435752    0.752438
+s1.25      0.211578    0.710546    0.485767    0.232635    0.382765    0.749091
+s1.26      0.183114    0.704386    0.529682    0.248103    0.376973    0.782596
+s1.27      0.183276    0.703367    0.506912    0.239883    0.370525    0.788261
+s1.28      0.134151    0.709666    0.557982    0.252943    0.391056    0.767012
+s1.29      0.121020    0.708215    0.576242    0.258672    0.382476    0.753768
+model             p         D/T         W/D         J/D      Ipre/W      Iall/W
+s2.20      0.727547    0.714792    0.405354    0.224999    0.454444    0.719437
+s2.21      0.632557    0.707546    0.374474    0.214713    0.464152    0.768300
+s2.22      0.556660    0.727262    0.378335    0.216451    0.475275    0.819644
+s2.23      0.419288    0.773789    0.468059    0.252125    0.429433    0.744334
+s2.24      0.271929    0.743810    0.522178    0.272547    0.382039    0.732317
+s2.25      0.208192    0.741774    0.467044    0.239810    0.337431    0.750161
+s2.26      0.165360    0.729678    0.523845    0.260068    0.371792    0.726197
+s2.27      0.103007    0.754419    0.669623    0.323805    0.343544    0.710094
+s2.28      0.066125    0.744703    0.701772    0.323250    0.331880    0.712687
+s2.29      0.052245    0.744474    0.723091    0.326807    0.339278    0.705178
+model             p         D/T         W/D         J/D      Ipre/W      Iall/W
+s3.20      0.737639    0.705273    0.425680    0.234409    0.456668    0.690269
+s3.21      0.625355    0.709705    0.381656    0.216416    0.479952    0.778012
+s3.22      0.545120    0.741130    0.408570    0.230065    0.456578    0.820454
+s3.23      0.307952    0.734268    0.534075    0.279818    0.414536    0.769724
+s3.24      0.233766    0.720933    0.562670    0.283555    0.379663    0.746374
+s3.25      0.170683    0.724690    0.593005    0.297738    0.373889    0.735970
+s3.26      0.108709    0.744659    0.687560    0.332488    0.357166    0.727160
+s3.27      0.093333    0.763515    0.701826    0.329081    0.304674    0.701028
+s3.28      0.075446    0.753672    0.701697    0.324785    0.348474    0.731844
+s3.29      0.068862    0.761437    0.712290    0.323405    0.357965    0.737484
+model             p         D/T         W/D         J/D      Ipre/W      Iall/W
+s4.20      0.744587    0.726084    0.418744    0.229188    0.484950    0.702734
+s4.21      0.605086    0.703435    0.356311    0.204016    0.493175    0.803329
+s4.22      0.502359    0.719273    0.381896    0.212057    0.437822    0.828417
+s4.23      0.295304    0.730722    0.478288    0.241830    0.428619    0.779422
+s4.24      0.260788    0.728376    0.495676    0.246580    0.386594    0.753789
+s4.25      0.188098    0.720720    0.533723    0.256858    0.404376    0.787733
+s4.26      0.176762    0.719698    0.546526    0.256134    0.372371    0.767851
+s4.27      0.145739    0.738247    0.608688    0.292000    0.340358    0.732850
+s4.28      0.122776    0.743671    0.633370    0.296881    0.336210    0.749449
+s4.29      0.109893    0.746485    0.642257    0.298699    0.352189    0.765579
+
+main n=131072 root=5140100 sha256((256, 2, 5, 37))=f05066c9568794d8cb9de159c4f1380f18f38f3c5e33c5d496ca04dae8bc6f82
+age seed rare-rate D/rare-rate threshold selection-probability
+init  0 0.089897 0.533642 0.826141 0.293197
+init  1 0.122594 0.528796 0.840925 0.394560
+init  2 0.133664 0.525084 0.852883 0.425936
+init  3 0.120579 0.528941 0.840468 0.388227
+init  4 0.100206 0.513571 0.895405 0.310085
+final 0 0.090042 0.683766 0.506653 0.529680
+final 1 0.119590 0.621815 0.622470 0.527580
+final 2 0.051394 0.706259 0.467001 0.342193
+final 3 0.067941 0.715364 0.451221 0.477270
+final 4 0.110457 0.656528 0.556175 0.567504
+
+ages n=16384 root=5140300 sha256((32, 10, 5, 37))=72a3b9579decff14428f828a1c57ce395892618f6f795e89e23a89ce66bcb470
+
+replay n=65536 root=5140200 sha256((128, 2, 5, 37))=b591fbaa8c6828c57bce31208e4fcb1f91723229db76b1789cc7f6de34b648bf
+age seed rare-rate D/rare-rate threshold selection-probability
+init  0 0.090539 0.531467 0.832673 0.293521
+init  1 0.122227 0.529796 0.837804 0.394445
+init  2 0.133596 0.526592 0.847952 0.427426
+init  3 0.120868 0.525988 0.849913 0.386083
+init  4 0.100428 0.514306 0.892340 0.311332
+final 0 0.090842 0.681448 0.510799 0.527949
+final 1 0.119606 0.620573 0.624927 0.524979
+final 2 0.051644 0.702744 0.473135 0.336999
+final 3 0.067978 0.712887 0.455500 0.470518
+final 4 0.111044 0.654567 0.559817 0.565304
+Exploratory max-|t| 95%, all affine constraints and panels jointly, root 5148002, 20000 draws. Critical 3.6472
+main cells 10
+D - rank cap positive 10 resolved positive 10 resolved negative 0 min=0.0013599 min-lower=0.0010023
+widest cap - D positive 10 resolved positive 10 resolved negative 0 min=0.0007356 min-lower=0.0001518
+one-bit min joint lower bounds on D-s/2, m(t0)-s, s*ratio(t0)-D 0.0010023 0.0044037 0.0007820
+ages cells 50
+D - rank cap positive 47 resolved positive 46 resolved negative 2 min=-0.0068366 min-lower=-0.0092792
+widest cap - D positive 50 resolved positive 48 resolved negative 0 min=0.0010763 min-lower=-0.0005591
+D - rank cap at 2^21, seeds 0..4 [-0.006837  0.002099 -0.002211 -0.000391  0.001426]
+replay cells 10
+D - rank cap positive 10 resolved positive 10 resolved negative 0 min=0.0014367 min-lower=0.0009752
+widest cap - D positive 10 resolved positive 10 resolved negative 0 min=0.0009044 min-lower=0.0000456
+one-bit min joint lower bounds on D-s/2, m(t0)-s, s*ratio(t0)-D 0.0009752 0.0037399 0.0006746
+
+main exploratory k=5..9 by arrival, F1 and calibrated/original ratios, q weighted
+k           add        gate    opposite       local       donor        mean  calibrated           W           I
+5       0.949486    0.977633    0.917840    0.898000    0.881449    0.865325    0.994817    0.999117    0.989393
+6       0.917001    0.964658    0.866557    0.901538    0.800668    0.859587    0.989919    0.998880    0.988770
+7       0.896281    0.959769    0.833101    0.904458    0.748889    0.863606    0.987171    0.998814    0.989463
+8       0.892292    0.965431    0.821637    0.921226    0.713338    0.889953    0.986967    0.998977    0.990848
+9       0.890124    0.977710    0.810729    0.960425    0.686558    0.930101    0.987295    0.998724    0.988602
+distinct only=False root 5148003, pointwise 95%
+add                       0.899331 [ 0.898265, 0.900393]
+gate                      0.969827 [ 0.969352, 0.970303]
+opposite                  0.831763 [ 0.830345, 0.833177]
+local                     0.928848 [ 0.927749, 0.929936]
+donor                     0.730549 [ 0.728377, 0.732706]
+mean                      0.894330 [ 0.892981, 0.895658]
+calibrated                0.988058 [ 0.987739, 0.988377]
+gate_gain                 0.070496 [ 0.069626, 0.071380]
+gate_mean                 0.075497 [ 0.074334, 0.076691]
+W                         0.998854 [ 0.998662, 0.999039]
+I                         0.989426 [ 0.988274, 0.990546]
+checker                   0.022653 [ 0.021262, 0.024072]
+conflict                  0.006765 [ 0.005990, 0.007570]
+obstruction               0.000014 [ 0.000012, 0.000016]
+ties                      0.000000 [ 0.000000, 0.000000]
+distinct only=True root 5148003, pointwise 95%
+add                       0.892204 [ 0.891079, 0.893330]
+gate                      0.967661 [ 0.967145, 0.968175]
+opposite                  0.820346 [ 0.818868, 0.821822]
+local                     0.930829 [ 0.929730, 0.931918]
+donor                     0.713664 [ 0.711408, 0.715875]
+mean                      0.895685 [ 0.894348, 0.897007]
+calibrated                0.987199 [ 0.986859, 0.987542]
+gate_gain                 0.075458 [ 0.074528, 0.076399]
+gate_mean                 0.071977 [ 0.070837, 0.073145]
+W                         0.998772 [ 0.998566, 0.998970]
+I                         0.989426 [ 0.988274, 0.990546]
+checker                   0.022653 [ 0.021262, 0.024072]
+conflict                  0.006765 [ 0.005990, 0.007570]
+obstruction               0.000014 [ 0.000012, 0.000016]
+ties                      0.000000 [ 0.000000, 0.000000]
+
+replay exploratory k=5..9 by arrival, F1 and calibrated/original ratios, q weighted
+k           add        gate    opposite       local       donor        mean  calibrated           W           I
+5       0.948726    0.976074    0.919089    0.896672    0.883086    0.863737    0.994349    0.998622    0.980024
+6       0.917546    0.964642    0.868734    0.899856    0.803668    0.860659    0.989631    0.999782    0.995926
+7       0.897948    0.960250    0.834456    0.907534    0.753410    0.863807    0.987389    0.998926    0.990629
+8       0.891519    0.965816    0.821902    0.918861    0.714093    0.891025    0.986123    0.998560    0.989982
+9       0.890086    0.977947    0.810158    0.958483    0.686594    0.928945    0.986650    0.998868    0.988762
+distinct only=False root 5148004, pointwise 95%
+add                       0.899519 [ 0.898194, 0.900857]
+gate                      0.969903 [ 0.969160, 0.970627]
+opposite                  0.832426 [ 0.830503, 0.834314]
+local                     0.927412 [ 0.925651, 0.929181]
+donor                     0.732500 [ 0.729210, 0.735801]
+mean                      0.893898 [ 0.891767, 0.896003]
+calibrated                0.987579 [ 0.987081, 0.988083]
+gate_gain                 0.070384 [ 0.069290, 0.071439]
+gate_mean                 0.076005 [ 0.074150, 0.077886]
+W                         0.998886 [ 0.998604, 0.999162]
+I                         0.989764 [ 0.988019, 0.991423]
+checker                   0.024982 [ 0.022829, 0.027262]
+conflict                  0.007035 [ 0.005873, 0.008282]
+obstruction               0.000015 [ 0.000012, 0.000017]
+ties                      0.000000 [ 0.000000, 0.000000]
+distinct only=True root 5148004, pointwise 95%
+add                       0.892529 [ 0.891110, 0.893963]
+gate                      0.967778 [ 0.966979, 0.968555]
+opposite                  0.821242 [ 0.819249, 0.823207]
+local                     0.929512 [ 0.927763, 0.931258]
+donor                     0.715982 [ 0.712642, 0.719328]
+mean                      0.895406 [ 0.893252, 0.897535]
+calibrated                0.986701 [ 0.986163, 0.987241]
+gate_gain                 0.075249 [ 0.074076, 0.076375]
+gate_mean                 0.072372 [ 0.070542, 0.074243]
+W                         0.998807 [ 0.998504, 0.999103]
+I                         0.989764 [ 0.988019, 0.991423]
+checker                   0.024982 [ 0.022829, 0.027262]
+conflict                  0.007035 [ 0.005873, 0.008282]
+obstruction               0.000015 [ 0.000012, 0.000017]
+ties                      0.000000 [ 0.000000, 0.000000]

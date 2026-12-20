@@ -1,0 +1,101 @@
+What the projection computes
+
+Use the disintegration of #2323. The top three occupy i,j,k with k latest and
+A>B at i,j. The fourth value U has an equiprobable location q among the other
+seven. Six remaining lowers are independent normals below U. Independently X
+at k is normal above U. Its bands (U,B), (B,A), (A,infinity) have labels j,k,i
+and masses [Q(l)-Q(h)]/Q(U). The law follows by restricting the iid density to
+the ordered region. Weight all 21 cells. As in #2323 the forecast integrations
+truncate at +/-9. True conditional and full references are untruncated.
+
+s4 uses a hidden mean plus centered affine pieces for each independent input.
+A piece has intercept and slope on its own standardized truncated-normal bin.
+At a gate integrate the largest-variance input against a uniform residual of
+matched variance for the rest. Regress the rectified value onto that input's
+bins and a shared slope on all other inputs. The readout builds the strongest
+rival by eight such hinges in decreasing expected score order. The target's
+chance is the last gate probability against that rival. See #2323 method.txt
+for the moments. Sparse R products and shared prefixes use its tree. Keeping
+marginal functions alone can give a negative hidden value and can combine
+effects of incompatible routes. This is a hypothesis about the law of a noisy
+network, with no new learned parameters or accuracy fits.
+
+Two changes. For m=min(i,j,q)>=2, U>0, s4 conditions on the m early signs until
+the first fixed input has been consumed. The new rule keeps the location F of
+the FIRST POSITIVE, or none, to the readout. Group F=r imposes negative signs
+on slots <r and a positive sign at r, leaving later signs free. Its mass is
+p_-^r p_+, with p_-^m for none. Conditional on F, the lower variables remain
+independent. Within each group, join the compatible masks just after the first
+fixed input. With weights equal to conditional mask masses, average the means.
+On each bin of input d, average the mask means plus d intercepts and the
+d slopes restricted to compatible masks and subtract the group mean from the
+new intercept. This is the additive projection conditional on F. Products
+between F and subsequent inputs now survive. One F per sign pattern, at most
+m+1 groups. Retention of a late positive instead is an equal-complexity control.
+
+Also keep two subregions L of X per band. Use the near-tie knots in freeze.txt.
+On a band with endpoints l,h and transformed fraction t, the physical cut is
+-Qnorm((1-t)Q(l)+t Q(h)), with Qnorm the normal quantile function. Thus the
+first subregion masses are .75,.5,.25. Split each into four affine bins, keep
+separate univariate lower functions throughout the suffix, then combine
+probabilities. Within an F group this represents a sum of bivariate terms
+1[L(X)=a] f_da(lower_d) plus a function of X. All weights are positive.
+Only the conditional control solvers, pilots and reference diagnostics generate
+realized histories. Neither conditional projection nor whole-product forecast
+observes a hit or a full lower sequence.
+
+Ablation. Within F at the last state replace f_da by sum_b P(L=b) f_db,
+preserving E[h|X,F] and each E[h|lower_d,F] exactly in real arithmetic.
+Then perform the same rival calculation. Earlier effects of L survive. Compare
+also the factorial near4, splitX, early, pair rules at the same four bins per
+piece. Near10 and s10 buy ten bins on every independent variable at less average
+work, with and without stretched X knots. The clipped additive control sums
+the splitX and early predictions and subtracts near4 per cell. The projection
+and the runner-up judgment can fail separately. On new physical sequences,
+evaluate the projected h using those very same latent coordinates, compare
+scores to the true recurrent continuation, and count sign mistakes separately
+for leader, fourth and earlier or later lower rivals. Here and only in the
+diagnostics, empirical hits after state substitution measure this discrepancy.
+The conditional estimator is never given these observed choices.
+
+Estimation and accounting
+
+Each main context is independent within model, paired across noise scales.
+For independent stratified FP64 half rates Y,Z and prediction p, estimate
+conditional MSE by (p-Y)(p-Z). For a model let e=p-(Y+Z)/2. Average e_i e_j
+over i != j to estimate bias squared if the context law were integrated exactly.
+Keep negative estimates. Full Bernoulli variance is the mean rate minus the same
+distinct-context product of rates. The ratio 2880 E[V]/E[bias^2] prices when
+dense iid would match this fixed bias. This is neither the error of a particular
+finite outer rule nor a bound for other mechanisms. Projection times cost means
+the product of the two means. For a correction d=pair-s4 the least-squares
+multiplier toward truth is E[d(truth-s4)]/E[d^2]. For integrated effects both
+products again use distinct contexts. False signs against noisy references are
+descriptive. The opposite-half count uses the average proposed change on half
+the contexts and the measured needed change on the other half, both directions.
+
+Charge as in #2323, with 180 MAC equivalents per quantile, 10 per expensive
+function, scalar algebra and sparse or dense matrix products. Count both upper
+knot tables even where some are unused. Report switches separately. Main
+projection costs exclude the unrelated ablation and diagnostic snapshots.
+Each prepaid live challenger buys floor((cap-4096)/45500) sets of seven proposed
+lines, pays 650 per line before sweeping, and uses complete seven-line rounds
+from the interruptible refine.cpp solver at the residual cap. A truncated round
+is charged at cap. No full sweep and retrospective work truncation. Shifted
+points pay 1680 and 3200 per history. Both use precomputed unscrambled Sobol
+nodes with fresh PCG64 shifts. Dense conditional iid uses (Y+Z)/2-YZ at 2880
+MACs per draw. Active sensitivity uses measured gate rates to price an ideal
+copy at 320 + 16 per active recurrent source + 10 per active last unit.
+These are arithmetic conventions. Warm conditional clocks exclude compilation,
+use 64-case batches and include node transforms. They measure one shared host.
+
+Whole-model diagnostic uses the positive split4 grid of #2323. Phi(U) follows
+Beta(7,4), independently Q(B)/Q(U) follows Beta(2,1) and Q(A)/Q(B) is uniform.
+This follows by sorting the two uniform tail fractions and substituting the
+smaller/larger ratio. Split Phi(U) at .5. Integrate the other ratios as 1-z^2
+under the appropriate transformed weights. For each of 240 ordered placements
+use all 4^3 nodes. Let G be true accuracy averaged on this grid and R true
+whole-model accuracy. Independent half estimates G_t and R_t allow separate
+cross-products for p-G, G-R and p-R. The difference between the last square
+and the first two is the cross term. Tiny two-direction bootstrap intervals
+are descriptive. Full posterior transport outside these six bases is untested.

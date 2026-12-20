@@ -1,0 +1,1303 @@
+Mixed. Two small paths recovered a substantial component of learned weight movement.
+They did not recover the promised learner-specific late choices at the same gradient-example budget.
+
+Two of ten simultaneous 95% bounds passed, one was refuted and seven were unresolved.
+At 32768 the 2×128 ensemble E matched 82.963% by its modal answer. A shared prior matched 82.939%.
+The initialization-specific Brier gain I was −.000178 [−.000675,.000318], refuting >.001.
+The 1×256 forecast U got .000150 and the coarser C .000092. Both differences from E are unresolved.
+I was −.000218 for E on fresh queries. The original sibling signal S was .024407. Within ordered pairs
+of leading positions .020298 remains. Mere output frequency cannot explain this missing information.
+At 4096, E recovered 22.05% of the choice signal. At 32768, it recovered −.73%, pointwise [−2.35,.69]%.
+Averaging ordinary weights made a poor classifier (26.68% match raw mean, 21.47% fitted mean).
+
+A and B named the same record detector at 4096 on 70 starts. Full siblings agreed at 32768 in 55/70
+versus 13/26 when A,B disagreed. Lift .286 [−.022,.594], unresolved against .10. Splitting by initial
+input-weight gap instead gave 34/48 in each group. Their choice consensus predicted a raw 4.25 point
+increase in sibling agreement. Controlling for the query gives covariance .001063 [−.000534,.002660].
+When A,B agreed on a wrong answer at 4096, the actual learner made that exact mistake on 65.40% of those
+queries versus 49.06% across other initializations. At 32768 that contrast was just 11.08% vs 10.84%.
+
+At 32768 E's calibrated W SSE was .74870 of freezing W0, 1.02143 [.97839,1.06447] times U's risk.
+E recovered 44.31% of the identity signal in movement. Flooring R at −3 retained 44.78% [40.00,49.67]%
+pointwise and cleared the simultaneous 25% bound. The 0.210% of R entries below −3 accounted for 57.2%
+of recurrent energy. Physically flooring them changed .730% of target decisions.
+
+Correcting Adam's v through 1024 then releasing (K) matched 64.33% at 4096 vs 58.00% with persistent
+correction, +6.33 [4.53,8.13] points. Versus E, +1.66 [−.20,3.52] points is unresolved. K initially
+overshot. Its raw W SSE at 1024 was 1.164 [.930,1.399] times E. At 32768 K recovered 51.56% of weight
+movement signal but only 1.78% of choice signal. The single corrected J recovered 2.03% of choice signal.
+
+Exploratory. At frozen initial weights balancing reduced the 128/1024 gradient variance ratio from 8.05 to
+4.38. Shuffling the same whole batches restored the momentum variance ratio from .0148 to .0531 and narrowed
+K's excess 1024 W SSE relative to E by .0163 of frozen error. Its effect on the 4096 match contrast was unclear.
+A weaker, layer-specific correction V derived from frozen development gradients reduced 4096 raw W SSE
+to .2850 of freezing vs .4177 for U. In a separately sealed transfer on 64 more starts, with new scrambles,
+V/U raw W SSE was .742 [.573,.911] at 4096. Component choice match was 63.92% vs 65.99% for U,
+difference −2.07 [−4.42,.28] points. Transfer has no late test or second sibling. This result concerns
+early raw recovery on a CPU learner and cannot establish the terminal circuit or ARC performance.
+
+All measured arms completed. The run was closed at the swarm wind-down. No new experiments or full
+clean-checkout retraining were performed after that request. All ten primary estimates were already independently
+recomputed and one held target was reproduced in full. The 613-line main report was unchanged when appending transfer.
+
+forecast-ensemble | attempt 42c85b2b249650bb | slot 4
+Base a43db51bc879e1753ead2fec5f870df9a8d4d687. Follow-up to init-future #2764 at f461ff87.
+Plan #2773. Primary forecast seal #2823. Both ordinary held streams launched after the seal.
+SHA256 7373fa35f1c9fff61ba9685d405ff2da04c34e70a118b5bb4f1de12bbbe038a5 over seal.sha256 (95 hashes).
+No ARC evaluation, no batch keys, trajectory, target gradients or target checkpoints as forecast inputs.
+All 96 held initializations retained. No unstable or failed learners removed.
+
+Replay from the repository root using SCIENCE as in swarm/README.md
+  bash runs/42c85b2b249650bb/run.sh audit
+  bash runs/42c85b2b249650bb/run.sh report
+  bash runs/42c85b2b249650bb/run.sh all
+audit checks hashes, reports paired estimates, and independently reconstructs all ten primary contrasts
+from the compact checkpoints and frozen coefficients using Torch. report just reads paired statistics.
+all rebuilds development data, forecasts, targets and checksums. Use a disposable clean checkout on
+the recorded CPU/software stack. FP32 reduction order and toolchain matter for full trajectory replay.
+
+For a new learner given 432 initial FP32 weights
+  PYTHONPATH=. OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' "$SCIENCE" runs/42c85b2b249650bb/forecast.py initial.npy prediction.npz --method E --queries queries.npy
+Initial flat order is a (16), R (16 by 16 row-major), O (10 by 16 row-major).
+Optional queries have shape n by 10. Outputs are ages, predicted absolute weights, predicted increments,
+the virtual trajectories, and optionally choice probabilities, modal choice and component path choices.
+example.npz includes the first sealed initialization and 256 held query rows. advice.npz uses development only.
+
+Setup
+Ordinary az.learner FP32 AdamW. ReLU, width 16, length 10. Standard Gaussian inputs, hard second-largest position.
+Standard schedule with 16384 warmup ticks and decay on the 1048576 horizon. Forecast ages count optimizer updates.
+Held i=0..95. Initialization 5630000+i. Independent siblings PCG64 5631000+i and 5632000+i with NumPy
+standard_normal float32 shape (32768,10,1024), C order. Development i=500..523 first sibling only.
+The pilot used the first eight development starts. Prior studies are development, no prior study targets used in fits.
+Independent ordinary FP64 PCG64 panels, pilot 5636000, fit 5636001, both 2048 rows. Score panels 5636002 and
+5636003 concatenated, 2048 each. Recurrence and readout computed in FP64 then logits stored FP32.
+Receiver as in az.roles.detector on the first 1024 rows. Minimize mean square error of h_i/a_i relative to
+increments of the nonnegative running maximum over time, restricted to a_i>0. This is an identity, not a fit threshold.
+
+Equal gradient-example budget
+Each virtual arm through 32768 uses 8388608 rows, one quarter of an ordinary learner. Same per-tick rows
+except for C's two-tick grouping. A and B use consecutive 90-row cycles over ordered maximum and runner-up
+positions, independent per-pair scrambled Sobol streams 5633000..89 and 5634000..89, shuffled pair orders
+5633100/4100. Conditional uniforms for the top two are u^(1/10) and that times v^(1/9). Remaining uniforms
+scaled by second, then inverse-normal and FP32. Fixed across initializations. Query panels are independent.
+U makes one update on the union of A,B (256). C evaluates a gradient on two unions (512) then uses it twice.
+E averages two independently evolving 128-row paths A and B. A alone is the 1/8-budget control.
+K averages D,F on the A,B grids with a correction to v only through update 1024. J applies it to U.
+P = persistent correction on both paths through 4096. Dp,Fp branch at 1024 for this check. No optimizer reset.
+For fixed mean and iid noise, bias-corrected mhat variance is c times gradient variance,
+c=(1+.9^t)/(19(1−.9^t)) at t>=1. For n rows use v input q*g²+(1−q)*mhat² with
+q=max(0,(n/1024−c)/(1−c)), zero if c>=n/1024. Momentum, bias corrections, LR and weight decay stay live.
+Weaknesses include temporal dependence, nonstationarity and variance reduction from balancing.
+
+Calibration
+W forecasts regress total movement and the latest increment on the same W0 coordinate and all own virtual
+movements observed to date, for each of a,R,O separately. Standardized ridge .10. Start weight
+min(1,1.5/max(E_sim/median_sim,E_real/median_real)), E=total squared block movement on development.
+E and K average virtual weights before fitting. Evaluate the actual classifier built from mean W separately.
+Base choice law is a nonnegative sum-to-one fit to the task rule, largest and third, uniform and development
+target predictions, leaving out the fitted start. For each program fit nonnegative least squares to the
+across-start centered target one-hot given centered virtual probabilities. Hard and softmax temperatures .25,1,4,
+ridge .01 times diagonal. Average component features before fitting. Predict base plus own deviation from the
+development virtual mean, then Euclidean simplex projection. The common term can use the task label by construction.
+We evaluate hard matches, wrong matches conditional on each target's errors, and proper multiclass Brier (sum
+over classes). The top-41 wrong-choice test selects the highest assigned incorrect-slot probabilities per learner.
+
+Identity signal
+For each fixed query let A*,B* be target sibling one-hots, Y=(A*+B*)/2, p the sealed probability vector.
+Cov is the trace across output coordinates of sample covariance over starts, denominator n−1, then averaged
+over queries. S=Cov(A*,B*) estimates variance of the conditional mean given W0. H=mean ||A*−B*||²/2
+estimates within-start variance. I=2 Cov(p,Y)−Var(p) is skill over the common prediction after removing
+initialization-independent bias. I can be negative. The actual Brier improvement over the fitted base is separate.
+The same formulas apply to movement. Raw same minus other uses all n(n−1) mismatches on the exact same queries.
+Orthogonal projections onto per-output frequency, label means, ordered top-two position means and the remaining
+variation add up exactly. The within-pair term removes global accuracy and all ordered-pair specific frequency effects.
+Clipping replaces every R below −3 by −3 before scoring, both predicted and realized. Separate tail-union
+accounting uses the two realized R and the raw forecast, so it is descriptive. Forecast column uses the largest
+virtual input gain alone. Physical clipping evaluates choices of clipped targets with no retraining.
+
+Tests
+P1 raw K/E mean-weight SSE at 1024, mean of component hard match rates at 4096 for K−E and K−P.
+P2 E's I at 32768 and differences against U,C. P3 difference in target sibling 32768 receiver agreement
+rates given A and B name the same vs different receiver at 4096. Separately, average across queries of
+Cov(1[A choice=B choice at 4096],1[siblings agree at 32768]) removes query-specific difficulty.
+P4 E/U calibrated SSE at 32768 and clipped movement I−.25 S. Uncertainty resamples starts, averaging both
+siblings, using 20000 paired PCG64 5639000 draws and delete-one pseudovalues for covariances. Ten primary
+bounds share a simultaneous 95% max-standardized band. Crossing the threshold is unresolved. All other
+intervals are pointwise exploratory, conditional on the fixed designs, query panels and development sample.
+
+Exploratory diagnostics
+H replaces n/1024 by .5 in q. L keeps the ordinary direction and scales each displacement, including decay,
+to the norm a corrected step would have at its own current weights, tracking a shadow v. V uses empirical q by
+layer. Frozen development W0 and U1024, i=500..515, PCG64 5635300..31 and fresh grid Sobol 5635000..89 with
+pair order 5635100. Hold W fixed using tick zero, reset m for each gradient. Use the last 448 of 512 gradients,
+estimate q=(Var_full−Var_mhat)/(Var_balanced−Var_mhat) from summed layer variances, median over starts.
+Linearly interpolate between ages, restore finite-time correction via effective n=round(1024*(1+18q)/19).
+H,L,V release at 1024. Equal rows to 4096. Their choices are component path means, with no calibration.
+Two additional exploratory diagnostics were frozen after runs began and before opening either held output.
+history.py f3baf5c24819100674cbebb0cd27b639bf6a685c008ac0db56bc13d34f252ac4 supplement digest.
+Fits .5 diagonal ridge on centered T=1 virtual probabilities and one-hot agreement at 4096,8192,16384,32768.
+Separate fits per orthogonal query component. This uses unlabeled query covariates across the entire panel.
+Compare last age only, no agreement term and half shrinkage from E toward base.
+order.py shuffle file 816951996ca5356ac9e66f46ff772d1e1d8fbbe3e2527050fcc1eafa0994e466.
+Common PCG64 5635600 permutation of the first 1024 batches preserves every batch and the whole suffix.
+Frozen gamma uses the last 960 mhat states and all 1024 raw-gradient variances on grid A. This check
+isolates sensitivity to temporal ordering of the virtual examples only, with no edits to actual target training.
+
+Implementation and failed checks
+CPU only, CUDA hidden, OMP 2, OpenBLAS 1. The original custom control fused .999*v rather than the last g
+product. By tick two the difference in v was 2.84e−14, by tick 1024 W differed up to .00093. An explicit
+std::fma restored bitwise native controls at both batch sizes. A debugging script initially missed its module
+path. A second control wrapper changed the fusion within q*g²+(1−q)*mhat². Shared update call restored exact
+agreement on both ordinary and corrected branches. All failures preceded the seal and are included in the bill.
+The full target generator accelerates the interior branch of NumPy 2.5.5's float32 normal sampler using
+AVX-512, the public PCG64 ctypes interface, and the installed libnpyrandom for table calibration and rare branches.
+Source semantics https://github.com/numpy/numpy/blob/v2.5.5/numpy/random/src/distributions/distributions.c
+Validation keys 5637000/1 for the Adam checks, 5637010/5638010 repeated training, 5637111/2 preflight and
+5637600/1 uneven fill boundaries. Exact matches on 10495718 floats and all six development snapshots at i=500.
+The extra query panel repeats the same choice and role endpoints on PCG64 5636004/5, each 2048 fresh rows.
+Supplementary prediction digest bb954c22c06ec20ee6fa764deaece0f14d1dabeffb1347abf23d00a82dd3999a.
+Machine AMD Ryzen 7 7800X3D AVX-512, g++ 16.2.1, Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, Torch 2.11.0+cu128.
+
+One report-only change after the main seal. Escaped the literal percent in primary.py's 95% header after a
+formatting exception. No numerical code changed. run.sh seal reverses that single byte in memory before checking
+the original SHA256 and the other 94 files. The checks pass. The original primary.py hash is
+73c1dbb438fabb37481c0e38145903f1ddc2e18326d708e4d988e8a759dbfc99.
+Independent Torch recomputation differs by at most 2.08e−11. Stock NumPy replay at start 5630000 with batches
+5631000 reproduced all six saved W arrays exactly. Full target arrays are identified by their SHA256s in the logs.
+
+Separate exploratory transfer after opening the original 96 starts
+The V rule and rivals were held fixed. New starts 5630100..5630163, one ordinary sibling per start
+5631100..5631163 through 4096. Fresh ordered-pair scrambles 5633300..89, 5634300..89 each with its own pair
+order 5633400/4400. Fresh PCG64 5636006 with 4096 queries. Same fixed V correction derived from development.
+SHA256 8a45f4053d927ab8003c35278bf8f2202c95abe98ac6aa216538793de8262c7b over transfer-forecast.npz before
+training the additional targets. Eight contrasts with separate simultaneous 95% bands, PCG64 5639001.
+These are raw coordinates or component choice matches. The transfer has no second sibling or late outcomes.
+
+Cost in CPU seconds, including system time. jobs.tsv lists elapsed times, peak KiB and exit status.
+Total timed 2928.93 plus 30 allowed for unmetered Git, ledger, formatting and incidental commands = 2958.93 of 3050.
+Target pair 1432.82, 7.462604 per full path including PCG64 generation.
+Common grid 2.5955. Warm simulation seconds per model through 32768, common build and grid excluded.
+U 1.335012
+A 0.642336
+B 0.710073
+C 1.461411
+J 1.507749
+D 0.815386
+F 0.792049
+E A+B 1.352408. D and F include the separate persistent counterfactual through 4096.
+Standalone E cold path incl build, grid, saved advice and 256 queries at all six ages 6.04.
+Conservative E bill: all pilot, development and main calibration 404.32, online 168.69 (A+B, grid,
+all forecast-law scoring incl other arms and all 4096 queries per age, 5 seconds startup allowance).
+Amortized over 96 starts 5.96882 CPU per prediction. Building advice for one use costs more than full training.
+Audits, held targets and extra diagnostics charged to study only. Cold timing is machine-specific.
+Peak individual job 1583796 KiB. Largest overlapped pair of job peaks 2255740 KiB before compiler allowance.
+Study began 03:01:27 UTC Dec 20 2026. Accounting through 03:43:43 UTC.
+
+=== Paired report and transfer, run.sh report ===
+Primary. 20,000 paired start bootstraps conditional on advice, grids and panels.
+Pointwise percentile and simultaneous max-standardized two-sided 95% bands. Critical 2.7722801
+contrast | estimate | pointwise | simultaneous | goal | decision
+P1 K/E raw W SSE 1024           1.16441679 [1.00866115,1.33982502] [0.92977746,1.39905612] <1.0000 unresolved
+P1 K-E path match 4096          0.01661491 [0.00353305,0.02976503] [-0.00197455,0.03520438] >0.0000 unresolved
+P1 K-P path match 4096          0.06331317 [0.05050082,0.07592074] [0.04531085,0.08131548] >0.0000 met
+P2 E I 32768                   -0.00017835 [-0.00052503,0.00017487] [-0.00067450,0.00031779] >0.0010 refuted
+P2 E-U I 32768                 -0.00032829 [-0.00072413,0.00007415] [-0.00089130,0.00023472] >0.0000 unresolved
+P2 E-C I 32768                 -0.00027014 [-0.00060794,0.00007413] [-0.00075245,0.00021216] >0.0000 unresolved
+P3 detector agreement lift      0.28571429 [0.06666667,0.50190262] [-0.02226708,0.59369565] >0.1000 unresolved
+P3 choice agreement cov         0.00106327 [-0.00006862,0.00220159] [-0.00053363,0.00266017] >0.0000 unresolved
+P4 E/U W SSE 32768              1.02142548 [0.99310302,1.05392059] [0.97838540,1.06446556] <1.0000 unresolved
+P4 clipped I - .25 S            46.38169144 [35.85648276,56.79391066] [31.55821746,61.20516543] >0.0000 met
+
+All further intervals are pointwise, conditional on designs, fitted coefficients and query panels.
+Ages (1024, 2048, 4096, 8192, 16384, 32768)
+Raw rows average accuracy or agreement for the component paths. All tests retain both siblings.
+
+raw match
+sibling                            0.8891068  0.7647527  0.7257080  0.6970495  0.7247467  0.7844721
+U                                  0.8560689  0.7078056  0.6613668  0.6434123  0.6869062  0.7472750
+A                                  0.7817052  0.6671956  0.6287626  0.6197624  0.6715533  0.7249107
+C                                  0.8468577  0.6912092  0.6193504  0.5980937  0.6372261  0.7120577
+E                                  0.7934113  0.6669744  0.6266575  0.6148847  0.6715647  0.7364775
+J                                  0.7780673  0.7294896  0.6732610  0.6498858  0.6882413  0.7548002
+K                                  0.7310543  0.7082876  0.6432724  0.6301785  0.6755625  0.7411811
+P                                  0.7310543  0.6206652  0.5799592
+H                                  0.8603509  0.6954975  0.6421630
+L                                  0.7088687  0.6758359  0.6258844
+V                                  0.8579375  0.7157656  0.6529064
+
+raw match | error
+sibling                            0.9008351  0.7568435  0.6621854  0.5345237  0.3777146  0.3264824
+U                                  0.8757222  0.7101255  0.5933274  0.4798940  0.3251712  0.2849641
+A                                  0.7949135  0.6813396  0.5671970  0.4590960  0.3196223  0.2744795
+C                                  0.8731569  0.6809785  0.5483970  0.3925179  0.3103769  0.3053634
+E                                  0.8089807  0.6778128  0.5658536  0.4593842  0.3215631  0.2771150
+J                                  0.8058264  0.7204266  0.6060171  0.4888563  0.3341605  0.2912834
+K                                  0.7557788  0.6979224  0.5808533  0.4778188  0.3303035  0.2893297
+P                                  0.7557788  0.5710071  0.4239494
+H                                  0.8774268  0.7014670  0.5850163
+L                                  0.7227601  0.6607104  0.5545391
+V                                  0.8772808  0.7164290  0.5976826
+
+raw task accuracy
+sibling                            0.2573878  0.3623657  0.4726334  0.5990740  0.7484105  0.8227539
+U                                  0.2491633  0.3456548  0.4589589  0.5738932  0.7313588  0.7981517
+A                                  0.2655487  0.3273544  0.4423472  0.5616379  0.7157796  0.7751465
+C                                  0.2425207  0.3621521  0.4557622  0.5979538  0.6778030  0.7487462
+E                                  0.2603391  0.3315862  0.4404475  0.5560697  0.7150739  0.7879283
+J                                  0.2513479  0.3617299  0.4614792  0.5758489  0.7277349  0.8039907
+K                                  0.2649396  0.3621445  0.4473419  0.5593452  0.7141037  0.7893880
+P                                  0.2649396  0.4113808  0.5447172
+H                                  0.2524579  0.3392245  0.4402835
+L                                  0.2855097  0.3667501  0.4535662
+V                                  0.2508837  0.3464076  0.4406865
+
+Initialization shuffle. Mean match for the same query across all other starts, and own minus shuffled
+U shuffled                         0.6885114  0.5490910  0.5355314  0.5726274  0.6715526  0.7414545
+U excess                           0.1675576  0.1587146  0.1258353  0.0707849  0.0153536  0.0058205
+A shuffled                         0.6756180  0.5562835  0.5281902  0.5696733  0.6608351  0.7210539
+A excess                           0.1060873  0.1109121  0.1005724  0.0500891  0.0107182  0.0038569
+C shuffled                         0.6828412  0.5382241  0.5168923  0.5645387  0.6287661  0.7073006
+C excess                           0.1640165  0.1529851  0.1024582  0.0335550  0.0084600  0.0047572
+E shuffled                         0.6774731  0.5527674  0.5251903  0.5632055  0.6606730  0.7331547
+E excess                           0.1159381  0.1142069  0.1014672  0.0516792  0.0108918  0.0033228
+J shuffled                         0.6774118  0.5513764  0.5354567  0.5736109  0.6701282  0.7456049
+J excess                           0.1006555  0.1781132  0.1378043  0.0762749  0.0181131  0.0091953
+K shuffled                         0.6613627  0.5520370  0.5284890  0.5655687  0.6603949  0.7348115
+K excess                           0.0696916  0.1562506  0.1147834  0.0646098  0.0151676  0.0063696
+
+Modal forecast match to actual
+true runner                        0.2573878  0.3623657  0.4726334  0.5990740  0.7484105  0.8227539
+base                               0.7748744  0.6488953  0.6338183  0.6772982  0.7648811  0.8293851
+U                                  0.8577817  0.7242699  0.6840871  0.6927287  0.7652855  0.8295644
+A                                  0.8135821  0.6912397  0.6655197  0.6855507  0.7650261  0.8294334
+C                                  0.8578644  0.7149696  0.6672351  0.6815427  0.7647705  0.8294411
+E                                  0.8226611  0.7032967  0.6768913  0.6903979  0.7652931  0.8296305
+J                                  0.8139763  0.7412580  0.6939456  0.6959343  0.7657598  0.8295708
+K                                  0.7970136  0.7378642  0.6907336  0.6973317  0.7659365  0.8295250
+
+Multiclass Brier
+true runner                        1.4852244  1.2752686  1.0547333  0.8018519  0.5031789  0.3544922
+sibling H                          0.1108932  0.2352473  0.2742920  0.3029505  0.2752533  0.2155279
+base                               0.3146313  0.4637830  0.4791205  0.4296781  0.3282443  0.2464244
+U                                  0.2041946  0.3853599  0.4306085  0.4125901  0.3276682  0.2462409
+A                                  0.2629177  0.4213567  0.4482841  0.4206965  0.3278549  0.2463935
+C                                  0.2053641  0.3937559  0.4467489  0.4260731  0.3280780  0.2463222
+E                                  0.2516945  0.4088512  0.4374022  0.4153804  0.3278388  0.2465659
+J                                  0.2670757  0.3658075  0.4200709  0.4094419  0.3266393  0.2460025
+K                                  0.2877697  0.3691964  0.4236275  0.4076316  0.3267964  0.2459872
+
+Binary mistake Brier
+base                               0.1076113  0.1600341  0.1698682  0.1692470  0.1420903  0.1105400
+U                                  0.0687556  0.1326814  0.1520042  0.1618356  0.1417067  0.1104732
+A                                  0.0883958  0.1452539  0.1586328  0.1652219  0.1418790  0.1104955
+C                                  0.0695473  0.1356560  0.1579974  0.1674818  0.1419461  0.1104904
+E                                  0.0846817  0.1407580  0.1544624  0.1629382  0.1418524  0.1105685
+J                                  0.0904018  0.1262206  0.1483998  0.1603881  0.1412953  0.1103252
+K                                  0.0976601  0.1271138  0.1497971  0.1598278  0.1412591  0.1103154
+
+Start-specific skill, multiclass. S is signal variance. I is gain after removing common bias.
+S                                  0.1946947  0.2178044  0.1903705  0.1159684  0.0446502  0.0244075
+U I                                0.1079928  0.0771966  0.0478848  0.0162628  0.0003134  0.0001499
+U I/S                              0.5546778  0.3544308  0.2515348  0.1402344  0.0070190  0.0061431
+U variance                         0.1020166  0.0609704  0.0417281  0.0185747  0.0038310  0.0004760
+U Brier gain vs common             0.1104367  0.0784231  0.0485120  0.0170880  0.0005762  0.0001834
+A I                                0.0501115  0.0427834  0.0310083  0.0084299  0.0003082  0.0000487
+A I/S                              0.2573850  0.1964304  0.1628841  0.0726910  0.0069035  0.0019968
+A variance                         0.0519815  0.0292317  0.0210211  0.0108533  0.0014391  0.0002389
+A Brier gain vs common             0.0517136  0.0424262  0.0308364  0.0089816  0.0003895  0.0000308
+C I                                0.1064724  0.0684999  0.0305765  0.0037048  0.0002699  0.0000918
+C I/S                              0.5468688  0.3145017  0.1606157  0.0319469  0.0060448  0.0037607
+C variance                         0.0913175  0.0700869  0.0293335  0.0058564  0.0004998  0.0000288
+C Brier gain vs common             0.1092672  0.0700271  0.0323716  0.0036050  0.0001664  0.0001022
+E I                                0.0610938  0.0547698  0.0419714  0.0135688  0.0002151 -0.0001784
+E I/S                              0.3137930  0.2514632  0.2204720  0.1170041  0.0048183 -0.0073073
+E variance                         0.0584029  0.0380831  0.0300505  0.0143729  0.0032638  0.0007909
+E Brier gain vs common             0.0629368  0.0549317  0.0417183  0.0142978  0.0004055 -0.0001415
+J I                                0.0471657  0.0961580  0.0570222  0.0193575  0.0014889  0.0004953
+J I/S                              0.2422548  0.4414879  0.2995330  0.1669202  0.0333449  0.0202912
+J variance                         0.0386949  0.0723461  0.0514408  0.0220686  0.0017549  0.0002505
+J Brier gain vs common             0.0475556  0.0979755  0.0590495  0.0202362  0.0016051  0.0004218
+K I                                0.0262837  0.0937550  0.0540953  0.0209249  0.0013397  0.0004351
+K I/S                              0.1349997  0.4304552  0.2841580  0.1804359  0.0300043  0.0178281
+K variance                         0.0192912  0.0696473  0.0470759  0.0246421  0.0041083  0.0006044
+K Brier gain vs common             0.0268616  0.0945865  0.0554930  0.0220465  0.0014479  0.0004372
+
+Start-specific skill, mistake indicator
+binary S                           0.0673692  0.0751390  0.0681480  0.0475104  0.0200819  0.0115239
+U I                                0.0381922  0.0269021  0.0175503  0.0070329  0.0002148  0.0000525
+A I                                0.0187230  0.0151404  0.0113072  0.0037771  0.0001796  0.0000537
+C I                                0.0371953  0.0238761  0.0110909  0.0018136  0.0001980  0.0000441
+E I                                0.0223981  0.0193802  0.0154292  0.0060227  0.0001486 -0.0000392
+J I                                0.0171879  0.0332841  0.0207021  0.0084497  0.0007604  0.0002446
+K I                                0.0096963  0.0327825  0.0196661  0.0090072  0.0007881  0.0002230
+
+Age 4096 pointwise contrasts
+S choice                                  0.19037050 [0.17011635,0.21026988]
+sibling match                             0.72570801 [0.70485910,0.74565398]
+sibling match | error                     0.66218544 [0.63615245,0.68681380]
+U raw own - shuffled                      0.12583534 [0.11234558,0.13959580]
+U Brier improvement                       0.04851202 [0.03912040,0.05793629]
+U I                                       0.04788480 [0.03856602,0.05734809]
+U fraction S                              0.25153475 [0.20698368,0.29689474]
+U top 41 specific wrong rate              0.96760671 [0.96087398,0.97395833]
+A raw own - shuffled                      0.10057241 [0.08849843,0.11276184]
+A Brier improvement                       0.03083639 [0.02446734,0.03718168]
+A I                                       0.03100833 [0.02471531,0.03725258]
+A fraction S                              0.16288410 [0.13251495,0.19331661]
+A top 41 specific wrong rate              0.97167175 [0.96595528,0.97700711]
+C raw own - shuffled                      0.10245815 [0.09043563,0.11479816]
+C Brier improvement                       0.03237162 [0.02542350,0.03937395]
+C I                                       0.03057650 [0.02362000,0.03762316]
+C fraction S                              0.16061574 [0.12732597,0.19425801]
+C top 41 specific wrong rate              0.96392276 [0.95541159,0.97154472]
+E raw own - shuffled                      0.10146721 [0.08967887,0.11330881]
+E Brier improvement                       0.04171827 [0.03387724,0.04953629]
+E I                                       0.04197136 [0.03409536,0.04984450]
+E fraction S                              0.22047195 [0.18180148,0.25891403]
+E top 41 specific wrong rate              0.97154472 [0.96532012,0.97738821]
+J raw own - shuffled                      0.13780431 [0.12240101,0.15300515]
+J Brier improvement                       0.05904955 [0.04736689,0.07041530]
+J I                                       0.05702225 [0.04535519,0.06851893]
+J fraction S                              0.29953300 [0.24413985,0.35489442]
+J top 41 specific wrong rate              0.96963923 [0.96214431,0.97649898]
+K raw own - shuffled                      0.11478338 [0.10179002,0.12766450]
+K Brier improvement                       0.05549301 [0.04485985,0.06587145]
+K I                                       0.05409530 [0.04369173,0.06436088]
+K fraction S                              0.28415798 [0.23555175,0.33256989]
+K top 41 specific wrong rate              0.97129065 [0.96455793,0.97751524]
+common top 41 specific wrong rate         0.96417683 [0.95719004,0.97065549]
+E minus common specific wrong             0.00736789 [0.00127033,0.01384654]
+Exact orthogonal decomposition. Frequency, label beyond frequency, pair beyond label, within ordered pair.
+S                                  0.0010851  0.0089027  0.0163288  0.1640539
+S within ordered pair                     0.16405385 [0.14654344,0.18136783]
+U                                 -0.0000839  0.0038687  0.0050983  0.0390018
+U within ordered pair                     0.03900176 [0.03125969,0.04684391]
+A                                 -0.0000225  0.0025694  0.0035896  0.0248719
+A within ordered pair                     0.02487186 [0.01978133,0.02991989]
+C                                 -0.0007469  0.0024253  0.0028332  0.0260649
+C within ordered pair                     0.02606486 [0.02060491,0.03161769]
+E                                  0.0001044  0.0032798  0.0046172  0.0339699
+E within ordered pair                     0.03396987 [0.02762868,0.04027663]
+J                                 -0.0002081  0.0040864  0.0058730  0.0472710
+J within ordered pair                     0.04727099 [0.03750658,0.05687492]
+K                                  0.0001423  0.0039852  0.0060361  0.0439317
+K within ordered pair                     0.04393171 [0.03546208,0.05230220]
+
+Age 32768 pointwise contrasts
+S choice                                  0.02440748 [0.01750062,0.03218791]
+sibling match                             0.78447215 [0.77461484,0.79427846]
+sibling match | error                     0.32648237 [0.30847086,0.34535303]
+U raw own - shuffled                      0.00582055 [0.00303600,0.00863972]
+U Brier improvement                       0.00018343 [-0.00014103,0.00050539]
+U I                                       0.00014994 [-0.00015803,0.00046062]
+U fraction S                              0.00614308 [-0.00694324,0.01907735]
+U top 41 specific wrong rate              0.65091463 [0.63414634,0.66768293]
+A raw own - shuffled                      0.00385687 [0.00123398,0.00659132]
+A Brier improvement                       0.00003083 [-0.00015540,0.00022195]
+A I                                       0.00004874 [-0.00014283,0.00025025]
+A fraction S                              0.00199682 [-0.00634930,0.00991188]
+A top 41 specific wrong rate              0.65370935 [0.63694106,0.67047764]
+C raw own - shuffled                      0.00475720 [0.00290867,0.00667255]
+C Brier improvement                       0.00010221 [0.00005605,0.00014897]
+C I                                       0.00009179 [0.00004845,0.00013663]
+C fraction S                              0.00376069 [0.00191212,0.00626266]
+C top 41 specific wrong rate              0.65447154 [0.63846545,0.67085874]
+E raw own - shuffled                      0.00332280 [0.00149553,0.00517142]
+E Brier improvement                      -0.00014149 [-0.00049193,0.00020771]
+E I                                      -0.00017835 [-0.00052503,0.00017487]
+E fraction S                             -0.00730733 [-0.02351068,0.00690892]
+E top 41 specific wrong rate              0.65370935 [0.63719195,0.67035061]
+J raw own - shuffled                      0.00919529 [0.00615519,0.01247684]
+J Brier improvement                       0.00042183 [0.00018374,0.00067495]
+J I                                       0.00049526 [0.00026121,0.00074501]
+J fraction S                              0.02029123 [0.01058034,0.03243773]
+J top 41 specific wrong rate              0.65231199 [0.63643293,0.66819423]
+K raw own - shuffled                      0.00636959 [0.00415681,0.00877641]
+K Brier improvement                       0.00043721 [0.00007355,0.00082314]
+K I                                       0.00043514 [0.00007599,0.00082212]
+K fraction S                              0.01782807 [0.00304422,0.03607331]
+K top 41 specific wrong rate              0.65345528 [0.63808435,0.66933435]
+common top 41 specific wrong rate         0.65586890 [0.63922764,0.67276423]
+E minus common specific wrong            -0.00215955 [-0.00762195,0.00317581]
+Exact orthogonal decomposition. Frequency, label beyond frequency, pair beyond label, within ordered pair.
+S                                  0.0000343  0.0015491  0.0025258  0.0202982
+S within ordered pair                     0.02029820 [0.01474292,0.02647004]
+U                                 -0.0000083  0.0000280  0.0000377  0.0000925
+U within ordered pair                     0.00009252 [-0.00009792,0.00028832]
+A                                 -0.0000017  0.0000499  0.0000043 -0.0000038
+A within ordered pair                    -0.00000381 [-0.00012660,0.00012261]
+C                                  0.0000010  0.0000067  0.0000207  0.0000633
+C within ordered pair                     0.00006332 [0.00003497,0.00009292]
+E                                 -0.0000184  0.0000461 -0.0000348 -0.0001713
+E within ordered pair                    -0.00017133 [-0.00038843,0.00004636]
+J                                 -0.0000019  0.0000859  0.0000902  0.0003211
+J within ordered pair                     0.00032106 [0.00015430,0.00050119]
+K                                 -0.0000099  0.0000504  0.0000883  0.0003063
+K within ordered pair                     0.00030631 [0.00005494,0.00058082]
+
+Raw correction controls through 4096
+K/E W SSE 1024                            1.16441679 [1.00866115,1.33982502]
+K-E match 1024                           -0.06235695 [-0.07239218,-0.05241454]
+K-E match 4096                            0.01661491 [0.00353305,0.02976503]
+P/E W SSE 1024                            1.16441679 [1.00866115,1.33982502]
+P-E match 1024                           -0.06235695 [-0.07239218,-0.05241454]
+P-E match 4096                           -0.04669825 [-0.05987932,-0.03354319]
+P-K match 4096                           -0.06331317 [-0.07592074,-0.05050082]
+H/E W SSE 1024                            0.55726803 [0.48472496,0.62488036]
+H-E match 1024                            0.06693967 [0.06262461,0.07132975]
+H-E match 4096                            0.01550547 [0.00849338,0.02283367]
+H-K match 4096                           -0.00110944 [-0.01327704,0.01094379]
+L/E W SSE 1024                            2.07214554 [1.90073257,2.25251491]
+L-E match 1024                           -0.08454259 [-0.09509856,-0.07370863]
+L-E match 4096                           -0.00077311 [-0.00771591,0.00658671]
+L-K match 4096                           -0.01738803 [-0.03053381,-0.00454011]
+V/E W SSE 1024                            0.35721914 [0.28867829,0.43720621]
+V-E match 1024                            0.06452624 [0.05610010,0.07294157]
+V-E match 4096                            0.02624893 [0.01663440,0.03598162]
+V-K match 4096                            0.00963402 [0.00089137,0.01859299]
+J/E W SSE 1024                            0.82752140 [0.73339758,0.93261891]
+J-E match 1024                           -0.01534398 [-0.02580585,-0.00514263]
+J-E match 4096                            0.04660352 [0.03124458,0.06191276]
+J-K match 4096                            0.02998861 [0.02025285,0.03974226]
+U/E W SSE 1024                            0.61410747 [0.53543181,0.68959192]
+U-E match 1024                            0.06265767 [0.05695974,0.06830093]
+U-E match 4096                            0.03470929 [0.02545541,0.04409348]
+U-K match 4096                            0.01809438 [0.00337513,0.03262784]
+J-U matching choice 4096                  0.01189423 [-0.00218712,0.02588304]
+J-U I 4096                                0.00913745 [-0.00120539,0.01921349]
+K-E I 4096                                0.01212394 [0.00253680,0.02191089]
+
+Exploratory order check. Permute first 1024 batches with one common permutation, leave later batches untouched.
+gamma state 0 median over 16 frozen development models, ordered and shuffled [0.014848  0.0530772]
+gamma state 1 median over 16 frozen development models, ordered and shuffled [0.0116815 0.0511479]
+E W/freeze 1024                           0.14060604 [0.12091215,0.16324462]
+E norm ratio 1024                         0.89226779 [0.88518714,0.89930329]
+E movement cosine 1024                    0.93050086 [0.91954489,0.94015742]
+E choice match 4096                       0.62665749 [0.61374661,0.63970256]
+K W/freeze 1024                           0.16372403 [0.15037382,0.17770530]
+K norm ratio 1024                         1.13061092 [1.12309046,1.13802486]
+K movement cosine 1024                    0.93598129 [0.93032344,0.94128643]
+K choice match 4096                       0.64327240 [0.62830056,0.65784523]
+shuffleE W/freeze 1024                    0.14212218 [0.12301278,0.16388315]
+shuffleE norm ratio 1024                  0.89468413 [0.88768098,0.90167592]
+shuffleE movement cosine 1024             0.92954896 [0.91886732,0.93901523]
+shuffleE choice match 4096                0.62637965 [0.61320041,0.63940956]
+shuffleK W/freeze 1024                    0.14893011 [0.13666884,0.16194639]
+shuffleK norm ratio 1024                  1.11341152 [1.10573918,1.12110789]
+shuffleK movement cosine 1024             0.93887984 [0.93332039,0.94411437]
+shuffleK choice match 4096                0.64023590 [0.62644947,0.65366445]
+shuffle minus ordered K-E SSE 1024       -0.01631006 [-0.02763674,-0.00448250]
+shuffle minus ordered K-E match 4096     -0.00275866 [-0.01428485,0.00850085]
+
+Role forecast. The receiver minimizes normalized record-increment MSE over positive input units.
+sibling                            0.9479167  0.8333333  0.7916667  0.7812500  0.7604167  0.7083333
+largest input at W0                0.2864583  0.2343750  0.2135417  0.2343750  0.2447917  0.2343750
+U                                  0.7656250  0.6562500  0.5677083  0.6354167  0.6250000  0.5625000
+A                                  0.7031250  0.6093750  0.5572917  0.6145833  0.5677083  0.5416667
+C                                  0.8385417  0.7031250  0.6041667  0.5781250  0.5885417  0.5885417
+E                                  0.6901042  0.6041667  0.5598958  0.5781250  0.5468750  0.5234375
+J                                  0.8333333  0.7656250  0.6406250  0.6406250  0.5833333  0.5572917
+K                                  0.7864583  0.7213542  0.6328125  0.6171875  0.5833333  0.5598958
+4096 A=B selected 70 of 96 sibling hits by 32768 yes/no 55 13
+4096 A=B agreement given yes              0.78571429 [0.68656716,0.87878788]
+4096 A=B agreement given no               0.50000000 [0.30434783,0.69565217]
+4096 A=B accuracy lift                    0.00395991 [-0.01422779,0.02210029]
+4096 A=B extra choice skill               0.00076446 [-0.00002078,0.00155789]
+32768 A=B selected 61 of 96 sibling hits by 32768 yes/no 45 23
+32768 A=B agreement given yes             0.73770492 [0.62495471,0.84507042]
+32768 A=B agreement given no              0.65714286 [0.50000000,0.81250000]
+32768 A=B accuracy lift                  -0.00331528 [-0.02022313,0.01345148]
+32768 A=B extra choice skill              0.00040360 [-0.00030275,0.00111199]
+W0 gap >= median selected 48 of 96 sibling hits by 32768 yes/no 34 34
+W0 gap >= median agreement given yes      0.70833333 [0.57446809,0.83333333]
+W0 gap >= median agreement given no       0.70833333 [0.57692308,0.83333333]
+W0 gap >= median accuracy lift            0.01227824 [-0.00366802,0.02902330]
+W0 gap >= median extra choice skill       0.00020579 [-0.00049615,0.00089549]
+
+Predict sibling agreement as a binary event at each query
+4096 forecast-agree rate, target-agree rate, joint [0.6672058 0.7844721 0.5328471]
+Unadjusted difference in conditional target-agree rates 0.04252664926892591
+covariance to each target age      0.0002798  0.0093071  0.0172717  0.0051415  0.0013144  0.0010633
+mean matched-query covariance             0.00106327 [-0.00006862,0.00220159]
+matched-query slope                       0.00520421 [-0.00033874,0.01072247]
+covariance projections             0.0003878  0.0001186  0.0002807  0.0002763
+within-pair covariance                    0.00027627 [-0.00025183,0.00081530]
+32768 forecast-agree rate, target-agree rate, joint [0.7252375 0.7844721 0.6095683]
+Unadjusted difference in conditional target-agree rates 0.20394456267863026
+covariance to each target age     -0.0002029 -0.0000350  0.0002643  0.0008827  0.0016512  0.0015426
+mean matched-query covariance             0.00154256 [0.00048125,0.00264207]
+matched-query slope                       0.01022015 [0.00319923,0.01743035]
+covariance projections             0.0005514  0.0000825  0.0002996  0.0006091
+within-pair covariance                    0.00060908 [-0.00008171,0.00130345]
+
+Transfer of the exact agreed slot. Pooled masks. Conflict uses A's answer.
+agree4096_4096 selected fraction 0.667205810546875
+same start match                          0.73479547 [0.71933452,0.74975657]
+distinct start match                      0.59913972 [0.58852264,0.60945666]
+same minus distinct                       0.13565575 [0.12051013,0.15063483]
+wrong4096_4096 selected fraction 0.3416849772135417
+same start match                          0.65403108 [0.63173879,0.67559872]
+distinct start match                      0.49057966 [0.47339831,0.50715244]
+same minus distinct                       0.16345142 [0.14464310,0.18202151]
+disagree4096_4096 selected fraction 0.332794189453125
+same start match                          0.41618142 [0.40029843,0.43300751]
+distinct start match                      0.38594621 [0.37886800,0.39308162]
+same minus distinct                       0.03023521 [0.01552202,0.04584371]
+detect4096_4096 selected fraction 0.7291666666666666
+same start match                          0.63571429 [0.52418395,0.74305556]
+distinct start match                      0.06240602 [0.05264019,0.07282787]
+same minus distinct                       0.57330827 [0.46099823,0.68083162]
+conflict4096_4096 selected fraction 0.2708333333333333
+same start match                          0.34615385 [0.18333333,0.51925000]
+distinct start match                      0.05931174 [0.04785287,0.07097295]
+same minus distinct                       0.28684211 [0.12257068,0.45977896]
+agree4096_32768 selected fraction 0.667205810546875
+same start match                          0.49983801 [0.48556627,0.51457900]
+distinct start match                      0.49725590 [0.48318292,0.51171731]
+same minus distinct                       0.00258211 [0.00125095,0.00394300]
+wrong4096_32768 selected fraction 0.3416849772135417
+same start match                          0.11081381 [0.10276767,0.11936067]
+distinct start match                      0.10838307 [0.10053300,0.11665789]
+same minus distinct                       0.00243074 [0.00078907,0.00412717]
+disagree4096_32768 selected fraction 0.332794189453125
+same start match                          0.35242626 [0.34172692,0.36308933]
+distinct start match                      0.35113677 [0.34071541,0.36155865]
+same minus distinct                       0.00128949 [-0.00078621,0.00335336]
+detect4096_32768 selected fraction 0.7291666666666666
+same start match                          0.59285714 [0.48630137,0.69718310]
+distinct start match                      0.06511278 [0.05458660,0.07637003]
+same minus distinct                       0.52774436 [0.42234885,0.63192359]
+conflict4096_32768 selected fraction 0.2708333333333333
+same start match                          0.40384615 [0.24242424,0.56521739]
+distinct start match                      0.05850202 [0.04531001,0.07179918]
+same minus distinct                       0.34534413 [0.18762923,0.50586367]
+agree32768_32768 selected fraction 0.7252375284830729
+same start match                          0.85797317 [0.85106414,0.86465031]
+distinct start match                      0.85386050 [0.84672673,0.86070372]
+same minus distinct                       0.00411267 [0.00178447,0.00647583]
+wrong32768_32768 selected fraction 0.056971232096354164
+same start match                          0.33204625 [0.31850325,0.34574691]
+distinct start match                      0.31365809 [0.30342142,0.32410090]
+same minus distinct                       0.01838816 [0.00905990,0.02759292]
+disagree32768_32768 selected fraction 0.27476247151692706
+same start match                          0.37369147 [0.35884921,0.38872770]
+distinct start match                      0.37050978 [0.35737322,0.38407867]
+same minus distinct                       0.00318169 [-0.00225337,0.00874642]
+detect32768_32768 selected fraction 0.6354166666666666
+same start match                          0.63114754 [0.52380952,0.73529412]
+distinct start match                      0.06738568 [0.05641447,0.07843649]
+same minus distinct                       0.56376186 [0.45704245,0.66777364]
+conflict32768_32768 selected fraction 0.3645833333333333
+same start match                          0.38571429 [0.25000000,0.52777778]
+distinct start match                      0.05879699 [0.04719195,0.07129059]
+same minus distinct                       0.32691729 [0.18751229,0.47011440]
+
+Exploratory panel projection calibration at 32768. Prespecified separately before reading held targets.
+E actual Brier                            0.24656586 [0.23626532,0.25753890]
+E I                                      -0.00017835 [-0.00052503,0.00017487]
+E I/S                                    -0.00730733 [-0.02351068,0.00690892]
+E top choice match                        0.82963053 [0.82160549,0.83731209]
+E projected contributions         -0.0000184  0.0000461 -0.0000348 -0.0001713
+half actual Brier                         0.24628870 [0.23599768,0.25728573]
+half I                                    0.00010854 [-0.00006592,0.00028609]
+half I/S                                  0.00444702 [-0.00284471,0.01198541]
+half top choice match                     0.82949448 [0.82147338,0.83716742]
+half projected contributions      -0.0000064  0.0000355  0.0000054  0.0000740
+half I minus E                            0.00028689 [0.00011051,0.00045991]
+history actual Brier                      0.24610324 [0.23582345,0.25700559]
+history I                                 0.00032501 [-0.00008331,0.00076512]
+history I/S                               0.01331587 [-0.00359013,0.03053237]
+history top choice match                  0.82956823 [0.82155472,0.83725233]
+history projected contributions   -0.0000057  0.0000525 -0.0000049  0.0002830
+history I minus E                         0.00050336 [0.00037105,0.00065387]
+late actual Brier                         0.24641804 [0.23611542,0.25741031]
+late I                                    0.00005195 [-0.00025875,0.00037946]
+late I/S                                  0.00212845 [-0.01138239,0.01496880]
+late top choice match                     0.82950338 [0.82146072,0.83718618]
+late projected contributions      -0.0000044  0.0000366 -0.0000558  0.0000756
+late I minus E                            0.00023030 [0.00015239,0.00031052]
+soft actual Brier                         0.24607100 [0.23579321,0.25698231]
+soft I                                    0.00033798 [-0.00004625,0.00075133]
+soft I/S                                  0.01384722 [-0.00198211,0.03034982]
+soft top choice match                     0.82954915 [0.82153308,0.83724346]
+soft projected contributions      -0.0000063  0.0000680  0.0000044  0.0002718
+soft I minus E                            0.00051633 [0.00039507,0.00065101]
+history−late I                            0.00027306 [0.00013355,0.00042339]
+history−soft I                           -0.00001297 [-0.00004934,0.00002326]
+4096 A,B raw centered covariance          0.14829246 [0.13238944,0.16398052]
+4096 raw transfer to late                 0.00208991 [0.00112043,0.00308024]
+8192 A,B raw centered covariance          0.08869447 [0.07498602,0.10291692]
+8192 raw transfer to late                 0.00432976 [0.00267391,0.00611395]
+16384 A,B raw centered covariance         0.02540203 [0.01914238,0.03185346]
+16384 raw transfer to late                0.00765943 [0.00506687,0.01051415]
+32768 A,B raw centered covariance         0.01086819 [0.00678996,0.01511173]
+32768 raw transfer to late                0.00332280 [0.00149553,0.00517142]
+
+Fresh 4096-row panel. Same targets and coefficients, different queries only.
+fresh K-E choice 4096                     0.01713498 [0.00397862,0.03033266]
+fresh K-P choice 4096                     0.06385167 [0.05073355,0.07674791]
+fresh S 32768                             0.02520061 [0.01814732,0.03311711]
+fresh E I                                -0.00021803 [-0.00056003,0.00013734]
+fresh E I/S                              -0.00865170 [-0.02497022,0.00506672]
+fresh E-U I                              -0.00039144 [-0.00078739,0.00000389]
+fresh E-C I                              -0.00030304 [-0.00063592,0.00003940]
+fresh detector agreement lift             0.30873239 [0.09013569,0.52777778]
+fresh choice agreement covariance         0.00099718 [-0.00009532,0.00215178]
+
+Uncalibrated W risk relative to freezing W0, averaged coordinates for E,K,P,H,L,V
+U                                  0.0863472  0.2398082  0.4177135  0.6214375  0.8894383  1.0547446
+A                                  0.1557871  0.3219100  0.4948472  0.6845984  0.9580005  1.1341518
+C                                  0.0643733  0.2101863  0.4157656  0.7036572  1.0082962  1.2905554
+E                                  0.1406060  0.2848976  0.4206762  0.5956425  0.8299645  0.9544610
+J                                  0.1163545  0.1862959  0.3329083  0.5358497  0.8372527  1.0566905
+K                                  0.1637240  0.2021656  0.3435042  0.5088708  0.7523327  0.9152506
+P                                  0.1637240  0.3059439  0.6063810
+H                                  0.0783553  0.2064344  0.3432585
+L                                  0.2913562  0.3079972  0.4465431
+V                                  0.0502272  0.1550165  0.2849892
+
+W every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   11.6594356  24.7462421  44.2396501  97.7963185  243.0535467  460.5777739
+sibling H/reference                0.0166687  0.0585547  0.1164413  0.2030039  0.3298827  0.4601049
+S/reference                        0.8526461  0.8614952  0.8365457  0.7751921  0.6511675  0.5180729
+U risk/reference                   0.0922044  0.2383913  0.3756991  0.5129945  0.6442428  0.7329932
+U I/S                              0.9114682  0.7915940  0.6909893  0.6016426  0.5196533  0.4761468
+U late risk/reference                     0.73299324 [0.68796526,0.77962891]
+U late I/S                                0.47614678 [0.42206176,0.53152919]
+A risk/reference                   0.1591893  0.3261421  0.4565641  0.5739369  0.6875938  0.7644781
+A I/S                              0.8328958  0.6901347  0.5945176  0.5224741  0.4521675  0.4132276
+A late risk/reference                     0.76447806 [0.72914314,0.80261278]
+A late I/S                                0.41322761 [0.36977583,0.45921384]
+C risk/reference                   0.0681364  0.1920745  0.3328411  0.4840347  0.6269575  0.7235536
+C I/S                              0.9397746  0.8450575  0.7412387  0.6378049  0.5454781  0.4928159
+C late risk/reference                     0.72355357 [0.68242635,0.76989400]
+C late I/S                                0.49281592 [0.44478651,0.54467149]
+E risk/reference                   0.1438158  0.2958208  0.4192028  0.5402482  0.6679161  0.7486980
+E I/S                              0.8509058  0.7252106  0.6389307  0.5656569  0.4818752  0.4431167
+E late risk/reference                     0.74869797 [0.71171522,0.78928833]
+E late I/S                                0.44311668 [0.39650736,0.49164271]
+J risk/reference                   0.1013547  0.1902204  0.3131521  0.4546570  0.6131105  0.7147923
+J I/S                              0.9008024  0.8476014  0.7654499  0.6764420  0.5666382  0.5083049
+J late risk/reference                     0.71479227 [0.67343643,0.75726710]
+J late I/S                                0.50830490 [0.45400205,0.56372758]
+K risk/reference                   0.1287298  0.2087032  0.3393740  0.4714977  0.6150286  0.7110569
+K I/S                              0.8687811  0.8261541  0.7342173  0.6546730  0.5635188  0.5156316
+K late risk/reference                     0.71105686 [0.67253883,0.75118585]
+K late I/S                                0.51563157 [0.46311475,0.57035198]
+
+delta every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   11.6594356  8.9794587  11.9042139  32.8603252  95.1945073  111.8378661
+sibling H/reference                0.0166687  0.1235058  0.2374949  0.3652854  0.5493703  0.7881718
+S/reference                        0.8526461  0.8695607  0.7578329  0.6279154  0.4273752  0.1981133
+U risk/reference                   0.0922044  0.5062596  0.7044642  0.7822423  0.8672640  0.9538427
+U I/S                              0.9114682  0.5611360  0.3862641  0.3384650  0.2601683  0.1639189
+U late risk/reference                     0.95384274 [0.93643100,0.96932489]
+U late I/S                                0.16391892 [0.10732220,0.22935835]
+A risk/reference                   0.1591893  0.6507265  0.7867035  0.8190845  0.8919337  0.9590966
+A I/S                              0.8328958  0.3960169  0.2782465  0.2793445  0.2018266  0.1338653
+A late risk/reference                     0.95909656 [0.94606181,0.97058309]
+A late I/S                                0.13386527 [0.09280972,0.18553780]
+C risk/reference                   0.0681364  0.4340382  0.6549788  0.7721743  0.8758324  0.9574975
+C I/S                              0.9397746  0.6435458  0.4498794  0.3537594  0.2403835  0.1416005
+C late risk/reference                     0.95749747 [0.94257195,0.97112114]
+C late I/S                                0.14160050 [0.09587638,0.19933843]
+E risk/reference                   0.1438158  0.6127423  0.7587441  0.8035988  0.8839046  0.9534816
+E I/S                              0.8509058  0.4395381  0.3146551  0.3039095  0.2200133  0.1625651
+E late risk/reference                     0.95348165 [0.93848039,0.96704762]
+E late I/S                                0.16256506 [0.11781742,0.21750126]
+J risk/reference                   0.1013547  0.5096026  0.6340099  0.7398965  0.8674520  0.9597265
+J I/S                              0.9008024  0.5578870  0.4781595  0.4055910  0.2597056  0.1273297
+J late risk/reference                     0.95972653 [0.94155381,0.97652145]
+J late I/S                                0.12732969 [0.06753913,0.19241319]
+K risk/reference                   0.1287298  0.5797170  0.6800904  0.7576193  0.8642880  0.9533809
+K I/S                              0.8687811  0.4771987  0.4177372  0.3776859  0.2665349  0.1599988
+K late risk/reference                     0.95338088 [0.93541626,0.97036448]
+K late I/S                                0.15999880 [0.10522437,0.22642135]
+
+clip every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   11.6594356  24.7462421  44.2396501  97.6854795  237.4160674  416.9328483
+sibling H/reference                0.0166687  0.0585547  0.1164413  0.2023808  0.3198748  0.4125096
+S/reference                        0.8526461  0.8614952  0.8365457  0.7757599  0.6603054  0.5624476
+U risk/reference                   0.0922044  0.2383913  0.3756991  0.5125346  0.6365948  0.7053826
+U I/S                              0.9114682  0.7915940  0.6909893  0.6017320  0.5228778  0.4823490
+U late risk/reference                     0.70538263 [0.67137500,0.73904313]
+U late I/S                                0.48234895 [0.42812684,0.53824780]
+E risk/reference                   0.1438158  0.2958208  0.4192028  0.5399403  0.6608984  0.7232769
+E I/S                              0.8509058  0.7252106  0.6389307  0.5655736  0.4846336  0.4477873
+E late risk/reference                     0.72327693 [0.69646126,0.75039094]
+E late I/S                                0.44778731 [0.40003381,0.49665406]
+K risk/reference                   0.1287298  0.2087032  0.3393740  0.4712097  0.6083049  0.6835955
+K I/S                              0.8687811  0.8261541  0.7342173  0.6544958  0.5646828  0.5182372
+K late risk/reference                     0.68359548 [0.65556418,0.71136004]
+K late I/S                                0.51823718 [0.46545091,0.57334058]
+
+block0 every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   0.8136319  2.8617468  9.4698989  37.0296744  112.4977918  194.7299925
+sibling H/reference                0.0044429  0.0441280  0.0910636  0.1559929  0.2325986  0.2857272
+S/reference                        0.9785308  0.9419887  0.9019936  0.8437978  0.7465502  0.6742066
+U risk/reference                   0.0471750  0.1840519  0.2938647  0.4052384  0.4854983  0.5420495
+U I/S                              0.9567648  0.8511324  0.7747036  0.7036581  0.6619594  0.6224450
+U late risk/reference                     0.54204950 [0.50006126,0.58408658]
+U late I/S                                0.62244499 [0.55916070,0.68772915]
+E risk/reference                   0.0771632  0.2365925  0.3276156  0.4332148  0.5255028  0.5711125
+E I/S                              0.9260128  0.7953821  0.7363893  0.6694581  0.6062774  0.5753631
+E late risk/reference                     0.57111248 [0.53355113,0.60970492]
+E late I/S                                0.57536311 [0.51750982,0.63401291]
+K risk/reference                   0.0663974  0.1636631  0.2616498  0.3653437  0.4627976  0.5191421
+K I/S                              0.9374535  0.8729793  0.8107649  0.7514428  0.6912188  0.6517170
+K late risk/reference                     0.51914206 [0.48364366,0.55600472]
+K late I/S                                0.65171705 [0.59534237,0.70981739]
+
+block1 every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   8.2026942  16.4333387  21.3420422  28.6398082  43.9311176  84.9189247
+sibling H/reference                0.0191279  0.0607511  0.1231385  0.2428162  0.4623586  0.7291132
+S/reference                        0.7981640  0.8227836  0.7872111  0.6960357  0.5057346  0.2609077
+U risk/reference                   0.1028941  0.2421464  0.3816642  0.5733510  0.7826504  0.9141721
+U I/S                              0.8950872  0.7797243  0.6723676  0.5263631  0.3682454  0.2920034
+U late risk/reference                     0.91417214 [0.84607407,0.95602882]
+U late I/S                                0.29200340 [0.23342698,0.36239722]
+E risk/reference                   0.1592447  0.2966100  0.4235601  0.6041477  0.8046926  0.9211390
+E I/S                              0.8244918  0.7138562  0.6194144  0.4813600  0.3239809  0.2641885
+E late risk/reference                     0.92113899 [0.86667400,0.95519506]
+E late I/S                                0.26418855 [0.20627286,0.33518746]
+K risk/reference                   0.1355027  0.2028940  0.3338542  0.5260861  0.7570160  0.9007645
+K I/S                              0.8542390  0.8272960  0.7326629  0.5935605  0.4190980  0.3428816
+K late risk/reference                     0.90076445 [0.83897144,0.93662707]
+K late I/S                                0.34288161 [0.26454367,0.44428411]
+
+block2 every forecast has the same access to development. Relative squared error and I/S.
+reference energy                   2.6431095  5.4511566  13.4277090  32.1268360  86.6246372  180.9288567
+sibling H/reference                0.0128004  0.0595072  0.1236945  0.2216982  0.3890392  0.5215251
+S/reference                        0.9829759  0.9359395  0.8688012  0.7666813  0.6010510  0.4707300
+U risk/reference                   0.0728913  0.2555982  0.4239320  0.5833896  0.7802088  0.8534658
+U I/S                              0.9388666  0.7915926  0.6565119  0.5331566  0.3547139  0.2985303
+U late risk/reference                     0.85346576 [0.82113330,0.88391919]
+U late I/S                                0.29853028 [0.24378835,0.35507321]
+E risk/reference                   0.1164511  0.3245353  0.4768692  0.6066520  0.7835002  0.8588944
+E I/S                              0.8944517  0.7182251  0.5956783  0.5022035  0.3485836  0.2858044
+E late risk/reference                     0.85889442 [0.83459815,0.88236038]
+E late I/S                                0.28580444 [0.23704785,0.33813919]
+K risk/reference                   0.1268982  0.2498611  0.4029621  0.5451882  0.7407202  0.8285716
+K I/S                              0.8843825  0.7983866  0.6804081  0.5813755  0.4191584  0.3507942
+K late risk/reference                     0.82857157 [0.80386097,0.85228325]
+K late I/S                                0.35079420 [0.29241243,0.41589259]
+
+Late recurrent tail. Outcome-defined R < -3, union uses both targets and raw prediction.
+fraction negative entries                 0.00209554 [0.00136312,0.00309245]
+fraction in negative entries              0.57204725 [0.28644920,0.74527882]
+E rare union fraction R                   0.00467936 [0.00317383,0.00683594]
+E R SSE in rare union                     0.61795541 [0.32665058,0.78084258]
+E R SSE in forecast selected column       0.34024347 [0.17853560,0.57424604]
+E identifies minimum edge                 0.18750000 [0.12500000,0.25520833]
+U rare union fraction R                   0.00545247 [0.00390625,0.00760905]
+U R SSE in rare union                     0.62910007 [0.33849333,0.78833670]
+U R SSE in forecast selected column       0.26670695 [0.15099605,0.47147957]
+U identifies minimum edge                 0.19791667 [0.13541667,0.26562500]
+K rare union fraction R                   0.00541178 [0.00390625,0.00740560]
+K R SSE in rare union                     0.62998630 [0.34555444,0.78843013]
+K R SSE in forecast selected column       0.27477297 [0.17130698,0.46067703]
+K identifies minimum edge                 0.18750000 [0.12500000,0.25520833]
+
+Physical networks at 32768
+rawmean match                             0.26677831 [0.24358873,0.29147256]
+rawmean on actual errors                  0.21486238 [0.20258308,0.22697994]
+rawmean accuracy                          0.26817067 [0.24413484,0.29435031]
+mean match                                0.21469116 [0.20808385,0.22118909]
+mean on actual errors                     0.19773484 [0.19027065,0.20529058]
+mean accuracy                             0.21017456 [0.20409393,0.21606197]
+clip target R changed decisions           0.00730387 [0.00492725,0.00997168]
+clip target accuracy shift               -0.00306320 [-0.00446831,-0.00183360]
+
+Exploratory transfer, 64 new starts, one target per start, fresh independent scrambles and queries
+Ages 1024,2048,4096. Target mean accuracy [0.24823   0.3501167 0.4761848]
+V W/frozen [0.0557354 0.1903439 0.3209783] match [0.8628902 0.7076168 0.6391697] task accuracy [0.2514381 0.3303776 0.4353657]
+H W/frozen [0.0718651 0.2138538 0.358246 ] match [0.865078  0.687706  0.6235809] task accuracy [0.2531509 0.3212566 0.4345512]
+E W/frozen [0.1394755 0.3096735 0.5072669] match [0.7916546 0.6597443 0.603447 ] task accuracy [0.2552929 0.310009  0.4306488]
+U W/frozen [0.0779    0.2422406 0.4325769] match [0.8616028 0.7076607 0.6598701] task accuracy [0.2519417 0.3344345 0.465641 ]
+J W/frozen [0.1415632 0.2464896 0.424108 ] match [0.7763023 0.70224   0.6554794] task accuracy [0.251358  0.354084  0.4592819]
+C W/frozen [0.0684591 0.2551522 0.4684881] match [0.8571815 0.6743164 0.6183434] task accuracy [0.2574883 0.3434448 0.4618149]
+Separate family of 8 transfer contrasts, simultaneous max-standardized 95% bands. Critical 2.670466111357761
+1024 V/H W SSE              0.7755553 [0.5633828,0.9877278]
+1024 V/U W SSE              0.7154729 [0.5255828,0.9053630]
+4096 V/H W SSE              0.8959716 [0.7285408,1.0634024]
+4096 V/J W SSE              0.7568314 [0.6069946,0.9066682]
+4096 V/U W SSE              0.7420144 [0.5732861,0.9107427]
+4096 V-J path match        -0.0163097 [-0.0360167,0.0033972]
+4096 V-U path match        -0.0207005 [-0.0441762,0.0027753]
+4096 V-H path match         0.0155888 [0.0015551,0.0296225]
+
+=== Verification and acquisition records ===
+
+--- smoke3 ---
+8 native steps vs torch max abs W,m,v [3.72529030e-09 1.39698386e-09 4.54747351e-13]
+A control [0. 0. 0.]
+A 16 adjusted one-step max abs W,m,v [9.46362527e-09 4.86033968e-10 4.90327010e-13]
+U control [0. 0. 0.]
+U 16 adjusted one-step max abs W,m,v [9.23527110e-09 4.88944350e-10 2.03307558e-13]
+1024 virtual repeat A 565fee9fc60525913098f09ddf76ef40a1182156dbb478f678a681fa0f42f83a
+1024 virtual repeat B 0d308f059c2b04a9a25e029263eca0f484821274921fd8cbdc770ea24f72f64d
+1024 virtual repeat U 15c177d5db1a2d1be67344dd74fc1c3901768b2bd53a54e700da90b107664a0c
+1024 virtual repeat C 8abe59667ecdc6184652d25b04d688a32161f2553054d1f57f90bf0a1fc8cffc
+1024 ordinary repeat 0d79eb38cd7cd03c57b97bea9f5ae5be97d2917c78927d3c0c5bbe7390492145 cpu=3.567 peakKiB=780424
+
+--- pilot-score ---
+target accuracy [0.26306152 0.35699463 0.48822021]
+U W/freeze [0.09437297 0.3255103  0.6421437 ] same [0.84240723 0.67480469 0.62280273] detector consensus [1. 1. 1.]
+C W/freeze [0.07141798 0.2701105  0.49688432] same [0.8414917  0.66461182 0.56829834] detector consensus [1. 1. 1.]
+J W/freeze [0.18022288 0.4224897  0.6938244 ] same [0.76745605 0.66918945 0.62213135] detector consensus [1. 1. 1.]
+E W/freeze [0.14903234 0.40044537 0.7006396 ] same [0.78262329 0.64242554 0.58279419] detector consensus [0.875 0.875 0.75 ]
+K W/freeze [0.19281833 0.34390172 0.5574826 ] same [0.71566772 0.65444946 0.60348511] detector consensus [0.875 0.875 0.875]
+persistent W/freeze [0.19281833 0.51873285 0.9622523 ] same [0.71566772 0.56494141 0.55218506] detector consensus [0.875 0.875 0.75 ]
+cpu=0.423 peakKiB=47112
+
+--- dev-sim ---
+dev0 (24, 432) 5a4f33c42c9987e43ab5f4c8a48409430680495bb21c186701a2214e56ae5f69 cpu=1.076 peakKiB=529284
+grids 32768 2.540264029 cpu=3.617 peakKiB=1582648
+dev U 16 per model CPU 1.4866473257500001 cpu=27.403 peakKiB=1583480
+U simulate CPU 35.057183325
+devU (24, 6, 432) e356ecf45a6b7970d9dbb02a99e0e929c0e81c3e11a36caf9c85c77b08fb36c5 cpu=38.674 peakKiB=1583480
+dev A 16 per model CPU 0.6926669888749997 cpu=49.757 peakKiB=1583608
+A simulate CPU 16.386858950999994
+devA (24, 6, 432) 88437ef0f79aeaa57d3ec3e0a2092424880d506fe320c3a0ce7fdc9d8893e937 cpu=55.062 peakKiB=1583608
+dev B 16 per model CPU 0.6701555085000002 cpu=65.784 peakKiB=1583608
+B simulate CPU 16.574314297999997
+devB (24, 6, 432) 132ffdbb41a40222a7edae0ffc5844ab4283dd46cfaae237ce85c9f1e330a8c4 cpu=71.637 peakKiB=1583608
+dev C 16 per model CPU 1.3401103621874997 cpu=93.078 peakKiB=1583608
+C simulate CPU 32.396538121999995
+devC (24, 6, 432) bbb2d5aee63103abb782076c08fa8d23a7f34b07de37eee5b822cf00de074830 cpu=104.034 peakKiB=1583608
+dev J 16 per model CPU 1.3659493517499994 cpu=125.889 peakKiB=1583608
+J simulate CPU 32.669467696
+devJ (24, 6, 432) 5ec5a30007eaa2c44c6200611a36b4adfc9739374ea66a42939cce60c1f0e99e cpu=136.704 peakKiB=1583608
+dev D 16 per model CPU 0.7723989593125005 cpu=149.062 peakKiB=1583608
+D simulate CPU 18.677523425999993
+devDp (24, 3, 432) 7a15bab7373814ab7714c8e216bb927bec67e07378513dfe72b52b48f6942bcb cpu=155.381 peakKiB=1583608
+devD (24, 6, 432) 0cec391b3c45467835bd2034fa5ef50b89628323e111923f6c32ad5abed4868f cpu=155.382 peakKiB=1583608
+dev F 16 per model CPU 0.77460869075 cpu=167.776 peakKiB=1583608
+F simulate CPU 19.134863766000024
+devFp (24, 3, 432) 78c51039abcc5d54cbd979b1107ead8dee4c7f125e8a4697c7c42e913dee14a6 cpu=174.517 peakKiB=1583608
+devF (24, 6, 432) 740b2816c1a06b74f27146be81225395965fd8c45ce9dc1ab395ff165296efa9 cpu=174.518 peakKiB=1583608
+
+--- dev-real ---
+dev 1 1 per target CPU 9.217618151 cpu=9.277 peakKiB=553068
+dev 1 8 per target CPU 8.4517996755 cpu=67.674 peakKiB=553068
+dev 1 16 per target CPU 8.3653315749375 cpu=133.905 peakKiB=553068
+dev 1 24 per target CPU 8.407008622 cpu=201.828 peakKiB=553236
+dev1 (24, 6, 432) 09c8a78cef8529486933862dbbefeb7a987a0311dd253d28919f203f6b50072d cpu=201.828 peakKiB=553236
+
+--- calib ---
+marginal mix [[0.00000000e+00 0.00000000e+00 1.52841613e-02 0.00000000e+00
+  6.84404192e-01 3.00311646e-01 1.07849135e-18 1.06452926e-18]
+ [1.36314358e-17 0.00000000e+00 1.26738940e-02 0.00000000e+00
+  3.59537148e-01 6.27788958e-01 3.32705673e-18 0.00000000e+00]
+ [0.00000000e+00 1.46636320e-02 6.64738884e-19 1.74802740e-18
+  4.60387838e-02 9.39297584e-01 1.34299452e-17 3.49397191e-18]
+ [0.00000000e+00 3.56588790e-02 7.18250928e-19 1.55533205e-03
+  0.00000000e+00 9.41619168e-01 2.11666208e-02 1.53373615e-18]
+ [1.05358077e-18 7.79380770e-02 0.00000000e+00 2.38622831e-03
+  3.24784878e-17 7.80228275e-01 1.39447419e-01 9.23864471e-19]
+ [2.33645342e-18 1.09847626e-01 0.00000000e+00 1.89946993e-19
+  6.09884036e-17 6.80875272e-01 2.09277102e-01 0.00000000e+00]]
+U specific mix [[2.30027024e-01 6.52705781e-01 0.00000000e+00 0.00000000e+00]
+ [2.77803263e-02 5.29691749e-01 3.96450422e-02 1.74489885e-18]
+ [5.17160212e-19 3.80123797e-01 1.18953731e-01 2.82059690e-17]
+ [0.00000000e+00 1.95118047e-01 1.50448681e-01 0.00000000e+00]
+ [9.97455663e-03 1.81495521e-02 1.53044738e-01 3.14144708e-03]
+ [0.00000000e+00 8.30200807e-19 5.55711249e-02 3.20378531e-02]]
+U raw W/frozen [0.07706166 0.25459679 0.50023877 0.70495764 0.85902218 1.00279833]
+U CV W/frozen [0.08393845 0.24806    0.43492736 0.55822843 0.65033519 0.73819896]
+U mean raw choice agreement [0.85471598 0.69049072 0.64123535 0.64731852 0.68688965 0.75093587]
+A specific mix [[1.00169307e-01 5.78022188e-01 1.59507261e-17 0.00000000e+00]
+ [0.00000000e+00 3.83440255e-01 1.01003697e-01 0.00000000e+00]
+ [0.00000000e+00 2.18592401e-01 2.19738400e-01 7.94481452e-18]
+ [4.13728715e-19 1.27645169e-01 1.60478842e-01 1.40366641e-17]
+ [7.23360177e-03 5.69694911e-03 9.82374345e-02 2.35653112e-03]
+ [1.28706021e-02 0.00000000e+00 2.36799563e-02 1.55716464e-02]]
+A raw W/frozen [0.15754857 0.39987909 0.65872281 0.80537344 1.00210756 1.06898228]
+A CV W/frozen [0.16227888 0.36553279 0.5436376  0.64535127 0.72769851 0.78734495]
+A mean raw choice agreement [0.7857666  0.65311686 0.59566243 0.62890625 0.66719564 0.72835286]
+C specific mix [[2.14040277e-01 6.21849533e-01 1.22544675e-17 0.00000000e+00]
+ [7.46519476e-03 5.60972410e-01 3.48142002e-02 0.00000000e+00]
+ [0.00000000e+00 2.38223689e-01 2.26734619e-01 1.61130531e-18]
+ [0.00000000e+00 5.42475792e-02 1.62972589e-01 0.00000000e+00]
+ [7.59078704e-04 7.10665857e-03 4.64921125e-02 2.51078142e-02]
+ [2.29247449e-19 6.91407503e-19 1.61710783e-02 0.00000000e+00]]
+C raw W/frozen [0.05455091 0.19212528 0.41061704 0.70462515 1.02560473 1.28194661]
+C CV W/frozen [0.05867322 0.18761096 0.33947534 0.48756484 0.59707551 0.70559905]
+C mean raw choice agreement [0.84366862 0.69222005 0.59643555 0.61061605 0.63399251 0.7070516 ]
+E specific mix [[1.67450430e-01 5.37505749e-01 1.51015704e-17 0.00000000e+00]
+ [2.55680461e-03 5.00707157e-01 6.41055965e-02 1.35921834e-17]
+ [1.07947077e-18 3.49965508e-01 1.89415491e-01 0.00000000e+00]
+ [1.01348677e-02 1.70842575e-01 2.21461372e-01 0.00000000e+00]
+ [1.31765254e-02 1.97760613e-02 1.87606575e-01 0.00000000e+00]
+ [2.23219298e-02 5.52759066e-03 6.96982385e-02 3.91857521e-02]]
+E raw W/frozen [0.13982604 0.33914092 0.56206033 0.70625888 0.8394671  0.9114208 ]
+E CV W/frozen [0.14415052 0.33334274 0.51219993 0.61911752 0.69914654 0.76610294]
+E mean raw choice agreement [0.7922465  0.64888509 0.59533691 0.61489868 0.66900635 0.73802694]
+J specific mix [[5.15291530e-02 5.22941638e-01 2.79193039e-02 1.13534693e-01]
+ [3.22716283e-02 5.85237952e-01 2.99143469e-02 0.00000000e+00]
+ [7.33209334e-03 3.98366869e-01 1.67605938e-01 0.00000000e+00]
+ [0.00000000e+00 2.04376964e-01 1.78886010e-01 6.95873306e-18]
+ [0.00000000e+00 2.85180575e-02 9.05269935e-02 1.88975240e-03]
+ [1.37919912e-19 2.08218891e-19 4.68063269e-02 9.86905931e-03]]
+J raw W/frozen [0.13890465 0.23487145 0.41232091 0.57249498 0.82041526 0.95107181]
+J CV W/frozen [0.11396075 0.21679687 0.36623244 0.48179886 0.60329091 0.71161986]
+J mean raw choice agreement [0.7750651  0.70530192 0.65952555 0.65983073 0.68037923 0.74416097]
+K specific mix [[3.99597641e-02 3.57958389e-01 9.18311134e-02 1.22266602e-01]
+ [7.16532779e-02 5.96549116e-01 2.12198810e-02 0.00000000e+00]
+ [1.69854712e-02 4.34371181e-01 1.87473615e-01 0.00000000e+00]
+ [9.64812241e-19 2.69053931e-01 2.27826685e-01 1.54352443e-17]
+ [4.20530213e-03 4.91134910e-02 1.85353573e-01 0.00000000e+00]
+ [3.07826040e-03 2.04764718e-02 7.31984355e-02 0.00000000e+00]]
+K raw W/frozen [0.17428342 0.24807926 0.41437664 0.58156199 0.76449009 0.88638324]
+K CV W/frozen [0.13706621 0.24228218 0.39924335 0.51874057 0.63069538 0.72267637]
+K mean raw choice agreement [0.7218221  0.68833415 0.62510173 0.6312561  0.66934204 0.74247233]
+advice fitted on development cpu=3.984 peakKiB=263284
+
+--- controls ---
+branch A 0 vs registered [0. 0. 0.]
+branch A 3 vs registered [0. 0. 0.]
+norm control max rel mismatch at ticks >=16 1.9423662e-05
+ratio .50 vs 4x rows, 1024 |W| max diff 0.0
+branch B 0 vs registered [0. 0. 0.]
+branch B 3 vs registered [0. 0. 0.]
+norm control max rel mismatch at ticks >=16 4.1091804e-05
+ratio .50 vs 4x rows, 1024 |W| max diff 0.0
+testHA (96, 3, 432) 30b358c19370a87447cffc5adc4f84b34eea779099038fa75946561e8cdeb74e cpu=9.394 peakKiB=264740
+choiceHA (96, 3, 4096) 29a7c61bb382ee0867f38e361a05cfe27085171479056766b14f70b07c148a4e cpu=10.085 peakKiB=312000
+testHB (96, 3, 432) d77db14194183dda3cb4f459e2339d702afc9ff8b3e2d439026ae7926a2ae9a9 cpu=17.232 peakKiB=312000
+choiceHB (96, 3, 4096) 659d3d89b7beab992f8a294e734edb2f7c5a118a61189a4d03db779e187ef8fb cpu=17.920 peakKiB=312280
+A scale 5/50/95% [1.46922096 1.76740414 2.93446983] max norm relative error 0.0019141984 at >=16 0.00011054613
+testLA (96, 3, 432) 206d46ff7e343c0d13e4dae937056c485dffe7b5b955c478bcbb6d5a2db65174 cpu=25.798 peakKiB=312280
+choiceLA (96, 3, 4096) 21f4f596328bc637b1e13a2f595dfe28f7f8d485a96fbfa8a801a405101a2b36 cpu=26.378 peakKiB=312724
+B scale 5/50/95% [1.46416085 1.7874496  2.95819926] max norm relative error 0.0026484563 at >=16 0.00020311399
+testLB (96, 3, 432) 91d5b48a6748bbc142e775061b361673addddcda6585b8c9f9ac266df2b1df8d cpu=34.386 peakKiB=312724
+choiceLB (96, 3, 4096) ecc93043b804446e55fb92e69b17f18f0813134f1e24a071b7f6e8106cf3934c cpu=34.974 peakKiB=312896
+cpu=34.974 peakKiB=312896
+
+--- noise ---
+frozen dev 0 n 16 cpu=2.744 peakKiB=171616
+all iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [8.05371941 4.37616726 0.05070051 0.01411617 0.39332704 0.91132976
+ 1.12478119] min/max K noise 0.32950910624895063 0.43129586565101286
+a iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [7.95588492 4.5761296  0.05047947 0.01505364 0.41601903 0.92236556
+ 1.14008818] min/max K noise 0.3406284770841929 0.5036503777417034
+R iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [8.06199553 5.04011868 0.05139757 0.02317067 0.4921667  0.91029642
+ 1.24183685] min/max K noise 0.4274177120095682 0.5785301372271132
+O iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [8.05722037 4.02967689 0.05077255 0.01013692 0.34508171 0.90272398
+ 1.12346517] min/max K noise 0.30188724246453 0.3744241992218266
+frozen dev 1 n 16 cpu=5.409 peakKiB=172508
+all iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [7.87259971 2.96390754 0.04878093 0.01215457 0.2611912  0.42686584
+ 1.28234694] min/max K noise 0.22773489290474858 0.3024821864956801
+a iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [7.9917033  5.32673736 0.05218491 0.02036213 0.50228277 0.70240493
+ 1.91141398] min/max K noise 0.45069750060864233 0.566689840561133
+R iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [7.82563673 3.29822097 0.04953765 0.01466187 0.29642079 0.49915447
+ 1.31594324] min/max K noise 0.21578795530711556 0.38094451911060395
+O iid128/full, Bal128/full, gamma iid, gamma Bal, Bal K noise/full, K input/full, H input/full
+median [7.87510966 2.81787726 0.04906119 0.01058167 0.24181715 0.39492726
+ 1.26281861] min/max K noise 0.23003738579847804 0.2642655979416357
+
+--- variance ---
+stationary q for a,R,O [[0.20604604 0.17955064 0.24056263]
+ [0.17198903 0.29310931 0.34823044]]
+effective sizes [254 228 287] [221 338 392]
+constant 128 vs original A [0. 0. 0.]
+constant 128 vs original B [0. 0. 0.]
+testVA (96, 3, 432) 96f477be7e680a833037758eb2a5f15de7f284842851bc12f79a62bcbc9e85b4 cpu=10.046 peakKiB=244248
+choiceVA (96, 3, 4096) 78d4a408d3fbe6f983310bac1aa09861ba2b8729e97a7cf45b313b97ec00f31c cpu=10.917 peakKiB=291776
+testVB (96, 3, 432) 5bd922d5d405f536ce9eff15724ceb7d246682b62d926f38a9dea8a99b0b20e0 cpu=19.784 peakKiB=291776
+choiceVB (96, 3, 4096) c1d190a81d9b5e9f413b0070e57a98cbc995fa0f9f444b0f0d02740b2c9ef342 cpu=20.703 peakKiB=291928
+cpu=20.703 peakKiB=291928
+
+--- norm-final ---
+5637600 agrees through 5247859 462c7cbc9bdfd7f85ad097fba3738457ed5eac8524233b480259f18fb7a53e28 cpu=0.173 peakKiB=81484
+2048 steps fast,stock 0.081523457 0.195319515 cpu=0.450 peakKiB=81484
+5637601 agrees through 5247859 00684f4e5d139f9f4663bea5834d586f28887f91e9e5c7853ab04f9225817f95 cpu=0.540 peakKiB=81488
+2048 steps fast,stock 0.05618828600000003 0.18893848999999996 cpu=0.786 peakKiB=81488
+
+--- target-fast ---
+64 1024 steps 0.20976793100000002 actual 55d388a21a5d74b69c709d07296917e32d66849593ea1a1356fb5aac099df2bc cpu=0.290 peakKiB=38456
+64 32768 steps 7.30002761 actual c3ddbdff3db157adc0bab3e5eb16199b984485a73855be36f78634099785d0a1 cpu=7.590 peakKiB=38600
+
+--- held-sim ---
+test0 (96, 432) 7ef2bed09fd65ce05ad0393e0199535ecd48bbf86b695eb789fc8ec765ff8021 cpu=0.756 peakKiB=530140
+grids 32768 2.595455583 cpu=3.351 peakKiB=1583212
+test U 16 per model CPU 1.3221321826875 cpu=24.505 peakKiB=1583668
+test U 32 per model CPU 1.3393937461874998 cpu=46.212 peakKiB=1583668
+test U 48 per model CPU 1.3442394149375 cpu=67.875 peakKiB=1583668
+test U 64 per model CPU 1.35444925009375 cpu=90.036 peakKiB=1583668
+test U 80 per model CPU 1.34117895745 cpu=110.646 peakKiB=1583668
+test U 96 per model CPU 1.3350114019166668 cpu=131.512 peakKiB=1583668
+U simulate CPU 128.16115808400002
+testU (96, 6, 432) 06db8d73d4e1480a3cdfb41c294bb809dc637405e071afed45774a06d151577b cpu=131.513 peakKiB=1583668
+test A 16 per model CPU 0.6067069314375004 cpu=141.221 peakKiB=1583668
+test A 32 per model CPU 0.61611893259375 cpu=151.229 peakKiB=1583668
+test A 48 per model CPU 0.6227451232916668 cpu=161.405 peakKiB=1583668
+test A 64 per model CPU 0.6302667723593749 cpu=171.850 peakKiB=1583668
+test A 80 per model CPU 0.6375433090125 cpu=182.517 peakKiB=1583668
+test A 96 per model CPU 0.6423349372604165 cpu=193.178 peakKiB=1583668
+A simulate CPU 61.66421190699998
+testA (96, 6, 432) 789f7d632231473429b5261df69e065935f3f75288639e0d788162c4a9a71759 cpu=193.178 peakKiB=1583668
+test B 16 per model CPU 0.6684315445000006 cpu=203.873 peakKiB=1583668
+test B 32 per model CPU 0.6497812524062505 cpu=213.971 peakKiB=1583668
+test B 48 per model CPU 0.6698888839166669 cpu=225.333 peakKiB=1583668
+test B 64 per model CPU 0.6965767226562503 cpu=237.759 peakKiB=1583668
+test B 80 per model CPU 0.708094977975 cpu=249.826 peakKiB=1583668
+test B 96 per model CPU 0.7100717355937499 cpu=261.345 peakKiB=1583668
+B simulate CPU 68.16696083800002
+testB (96, 6, 432) e8bc942f9f353432ab187cc97629bb29303f2ca7a044018a6bad4789e8859c14 cpu=261.346 peakKiB=1583668
+test C 16 per model CPU 1.4960441871875005 cpu=285.283 peakKiB=1583796
+test C 32 per model CPU 1.4649114749374998 cpu=308.224 peakKiB=1583796
+test C 48 per model CPU 1.4677093068333324 cpu=331.797 peakKiB=1583796
+test C 64 per model CPU 1.4577603336718745 cpu=354.643 peakKiB=1583796
+test C 80 per model CPU 1.4543247712875 cpu=377.692 peakKiB=1583796
+test C 96 per model CPU 1.4614106387812498 cpu=401.642 peakKiB=1583796
+C simulate CPU 140.29550122399996
+testC (96, 6, 432) 578fe8f359359d274dbe2362f3e39651e0349f4262acbb5e314c30b9e20c831e cpu=401.643 peakKiB=1583796
+test J 16 per model CPU 1.4176859293750006 cpu=424.326 peakKiB=1583796
+test J 32 per model CPU 1.4400497688125 cpu=447.725 peakKiB=1583796
+test J 48 per model CPU 1.4774240766041657 cpu=472.560 peakKiB=1583796
+test J 64 per model CPU 1.49414162275 cpu=497.268 peakKiB=1583796
+test J 80 per model CPU 1.5038123948125004 cpu=521.948 peakKiB=1583796
+test J 96 per model CPU 1.5077482499687502 cpu=546.387 peakKiB=1583796
+J simulate CPU 144.743897877
+testJ (96, 6, 432) 6e2c9d7405cd413d43694c391cad9222089c357a5efe99d569fd17897c8f40a3 cpu=546.388 peakKiB=1583796
+test D 16 per model CPU 0.8438706365000002 cpu=559.890 peakKiB=1583796
+test D 32 per model CPU 0.8272460004687474 cpu=572.860 peakKiB=1583796
+test D 48 per model CPU 0.819586819729165 cpu=585.728 peakKiB=1583796
+test D 64 per model CPU 0.8206588438124989 cpu=598.910 peakKiB=1583796
+test D 80 per model CPU 0.8129292201124997 cpu=611.422 peakKiB=1583796
+test D 96 per model CPU 0.8153852773958322 cpu=624.665 peakKiB=1583796
+D simulate CPU 78.27705170999991
+testDp (96, 3, 432) f0562d1e92f2cbea06fbd3b94de4f41e92783d412933c3d566c3cb4456595275 cpu=624.666 peakKiB=1583796
+testD (96, 6, 432) a0176157472b5294db9d9b49cbea834b8d05c9e82bcd70d945b4f105d2879478 cpu=624.667 peakKiB=1583796
+test F 16 per model CPU 0.8135132842499999 cpu=637.683 peakKiB=1583796
+test F 32 per model CPU 0.7864562434062528 cpu=649.834 peakKiB=1583796
+test F 48 per model CPU 0.7892533468750003 cpu=662.551 peakKiB=1583796
+test F 64 per model CPU 0.7827764634375001 cpu=674.765 peakKiB=1583796
+test F 80 per model CPU 0.7830722624499998 cpu=687.313 peakKiB=1583796
+test F 96 per model CPU 0.7920486133333332 cpu=700.704 peakKiB=1583796
+F simulate CPU 76.03672348999999
+testFp (96, 3, 432) 712fe014cc5ae334906e2ce4535fbb3f8a7ac3f9cd9aabe19b0d09ca3cbd1c73 cpu=700.704 peakKiB=1583796
+testF (96, 6, 432) 54a8e9b3bc1b170d83cb32fe7625d78305465afc8b86aad43265a0471f8cd3a6 cpu=700.705 peakKiB=1583796
+
+--- predict ---
+query (4096, 10) d109645729de4d3f0e0c6ce2c049731a3a279fc62f99a16aa7f5154570f87140 cpu=0.307 peakKiB=77688
+base (6, 4096, 10) f88cacc9121c355e0bc61a41424e9be9f78badd6447d860de24134bf861e4ffe cpu=5.731 peakKiB=289996
+scoresU (96, 6, 4096, 10) 59c233fd854dc67173a46921022638ffe951b3bb39a3abce65a6319fc68dae53 cpu=7.314 peakKiB=383732
+roleU (96, 6) 12e69c8191929dfee95d988915afe1286a22704d1889df619b9c74923d65da9a cpu=7.315 peakKiB=383732
+choiceU (96, 6, 4096) 181d15505f39e3c4bed5e0d8d0e55d5384547fe1415a587cca61b569bad40e66 cpu=7.370 peakKiB=383732
+scoresA (96, 6, 4096, 10) 8bd85e6a2e3a98a750f1ec5c3eaf65d9862952a821b2f6f4a5412c96ccd153df cpu=8.978 peakKiB=383732
+roleA (96, 6) 89b6cdb65d33155235b1f2338305b36ff0e5f90ef6cb2a45e2c4102c167d0943 cpu=8.979 peakKiB=383732
+choiceA (96, 6, 4096) f11e4cb1f7b6849effb3da90a1cc7fc7349f15842ec642d757a2bce29c783919 cpu=9.048 peakKiB=383732
+scoresB (96, 6, 4096, 10) e29ed0fc0704383eb6c30e3b12bb08f245f32d357d047cc65fa34e1440589a66 cpu=10.693 peakKiB=383732
+roleB (96, 6) e826bb027fd86dd6fd62b7d2be873fdcb6ce2ed7bb2bfa6f5e31f1959a61a079 cpu=10.694 peakKiB=383732
+choiceB (96, 6, 4096) aff92a03b9c52f4302dd414d0463e601d958ab59be668054f8348b31441a5988 cpu=10.746 peakKiB=383732
+scoresC (96, 6, 4096, 10) 6f82dbc48fb4e16b3ac0d8b4839a5a80a408fe97571f76f02438383d08d94a87 cpu=12.594 peakKiB=383732
+roleC (96, 6) 9aabc418a1ac8fe2e63b8b622a28679431b51b2f1f156732b6ad681329b6d1f2 cpu=12.594 peakKiB=383732
+choiceC (96, 6, 4096) e69a5301f61b861340f939f1ea13c203bb1084f13a54efe3d1083be0bfae219c cpu=12.648 peakKiB=383732
+scoresD (96, 6, 4096, 10) f9c9d9e06f12a0b037110bfc2fc6e1e6170578f7b782d047fa1e00725838970b cpu=14.008 peakKiB=383732
+roleD (96, 6) 4797d533c862b7ca68e5ebfdc76ab130fbe1b40d0e757d5deefbb1ca289e0073 cpu=14.008 peakKiB=383732
+choiceD (96, 6, 4096) bc89612ddabaee431e7650b503ba67718705cfb7d8e5abc9e01c8264338b6955 cpu=14.067 peakKiB=383732
+scoresF (96, 6, 4096, 10) d281a0d06b7076ee330c4942ad248e52b4146d94c9f6cd00d91ede957d785a4f cpu=15.570 peakKiB=383732
+roleF (96, 6) ae8d4e9a51c72838ac3f64611b740f3d8e986c641312f6524c925e374864eeaf cpu=15.570 peakKiB=383732
+choiceF (96, 6, 4096) 33e62377b4f4ed62280b343cd3766e763cd4c2cba51310dd55093db931c0d566 cpu=15.649 peakKiB=383732
+scoresJ (96, 6, 4096, 10) e3f2e26010a5c6da55dd83a32d3e8657d594c237b39fff30fe6e1129b052242c cpu=17.459 peakKiB=383732
+roleJ (96, 6) a0666c8932eecadbe10a392b0ce7c68ae843b0bbd3eeec576d44eff22dbc2f02 cpu=17.459 peakKiB=383732
+choiceJ (96, 6, 4096) cc7e984381f1cb0297c3e14ab0a27adbba83c503d59936b7c4a1cb60ac4e7bc9 cpu=17.513 peakKiB=383732
+choiceDp (96, 3, 4096) 0e1dddb0946862b0a1aa2eef6bb81eb81dc98bc01912c9777c602da1521a4d4c cpu=18.475 peakKiB=383732
+choiceFp (96, 3, 4096) f43dd37fa59051b9868f8c0e2dacb1e5cf7897e117850902c6b0e405e61ae925 cpu=19.422 peakKiB=383732
+whatU (96, 6, 2, 432) 5121a6e769fe47d939d0f2e0b42835208f4b80a8dee475adfb850686a9674ecd cpu=19.426 peakKiB=383732
+lawU (96, 6, 4096, 10) 70c77c296fe6b39573dff4f5d969a8146fcc449d0ce3ad960ee43ba8d4e81654 cpu=21.102 peakKiB=626572
+whatA (96, 6, 2, 432) 3bfaa1cd7806712c22a9c75f6c6d00e7f22263e345401722de08a09ebe1898d1 cpu=21.107 peakKiB=626572
+lawA (96, 6, 4096, 10) 39205d5161157bcfeb4fc08b5880174e3b975844a015ec3c200ad3d3aa1a1142 cpu=22.739 peakKiB=628712
+whatC (96, 6, 2, 432) 40b8eb23b906467fa29d5cfd5c389af8ba8378e6d05d32dfa28a1ecfb73bec95 cpu=22.745 peakKiB=628712
+lawC (96, 6, 4096, 10) ece7d28a92360b9437f3d789781c71e230b685a16977d62f8bb4489f118752b9 cpu=24.407 peakKiB=628712
+whatE (96, 6, 2, 432) 9ba6c04590129c73eec49ddcb9f6c6d1602bfa7b12c5ffca39debf15c4a673a9 cpu=24.414 peakKiB=628712
+lawE (96, 6, 4096, 10) 358b3a6b24dbbfbed2591cf7cddece9b4c0a0237c3189c7de129b704d45f2093 cpu=26.842 peakKiB=796768
+whatJ (96, 6, 2, 432) ee86f5139492fd5874fe60d8b9fb5be331e5823fe443d6d870785fa4475df4ed cpu=26.847 peakKiB=796768
+lawJ (96, 6, 4096, 10) 32da46f03092d660a6cb72b0da35dfcc017da786cf8e4ad84ad8ecdd3d9b233a cpu=28.394 peakKiB=796768
+whatK (96, 6, 2, 432) 10e67e3c0d02af93f389fc16ac4f445296bd7647039cad34e47dc8b4981fc2e1 cpu=28.400 peakKiB=796768
+lawK (96, 6, 4096, 10) 8c675c1d6a0d5c51043699443de9cb935749f15781a4818581d54992f65743e1 cpu=31.235 peakKiB=796768
+predictions ready cpu=31.236 peakKiB=796768
+
+--- standalone ---
+E forecast cold including shared grid,256 queries 4.648056531 cpu=4.928 peakKiB=611256
+prob max abs 0.0 fb574aea1ba2adc0b180b20122d843ca50b749b6da87a0a77d075a6d801fd6a0
+sealed E standalone forecast agrees cpu=4.936 peakKiB=611256
+
+--- seal ---
+95 hashes 7373fa35f1c9fff61ba9685d405ff2da04c34e70a118b5bb4f1de12bbbe038a5
+
+--- seal-check ---
+95 hashes 7373fa35f1c9fff61ba9685d405ff2da04c34e70a118b5bb4f1de12bbbe038a5
+
+--- history-forecast ---
+history development coefficients [[ 0.02159296  0.01220829 -0.02103008  0.02416123 -0.07576981  0.03160111
+  -0.02503801 -0.00153329]
+ [ 0.05882077 -0.00734691 -0.05267696  0.02011421  0.07202507 -0.04289443
+   0.17297346  0.02870182]
+ [ 0.05896453 -0.00198339  0.04931194 -0.01042377  0.03440936  0.01111319
+   0.0869518   0.04816603]
+ [ 0.01355344  0.00273522  0.02211517  0.00555845  0.03351356  0.0071918
+   0.04239767  0.00723616]]
+late development coefficients [[ 0.          0.          0.          0.          0.          0.
+  -0.03488205  0.0048817 ]
+ [ 0.          0.          0.          0.          0.          0.
+   0.18444666  0.02402505]
+ [ 0.          0.          0.          0.          0.          0.
+   0.10157931  0.05183425]
+ [ 0.          0.          0.          0.          0.          0.
+   0.05165409  0.00799138]]
+soft development coefficients [[ 0.02923224  0.         -0.00280347  0.         -0.05835572  0.
+  -0.02633222  0.        ]
+ [ 0.0513391   0.         -0.04028723  0.          0.04590274  0.
+   0.19078867  0.        ]
+ [ 0.05650656  0.          0.04138243  0.          0.04420885  0.
+   0.11871669  0.        ]
+ [ 0.0172676   0.          0.02774997  0.          0.03950537  0.
+   0.0482753   0.        ]]
+extra-history (96, 4096, 10) 5151d5fd2078bf505895d43d8e0d173af799af8c1596d0f479cb391ab44e679a cpu=3.624 peakKiB=608816
+extra-late (96, 4096, 10) cc2606cf6122909d4f233c024ec33d56c7caaacd981f27c974ec6614e24663c7 cpu=3.698 peakKiB=608816
+extra-soft (96, 4096, 10) 8c9eb462ce27819a05ad516624da50c5913a5babcf991372fbca44bc3c225b22 cpu=3.776 peakKiB=608816
+extra-half (96, 4096, 10) 05ec29ebe053adbb2e48f508dc86944263dd785c42c23662481619f355cfd097 cpu=3.792 peakKiB=632192
+supplement seal f3baf5c24819100674cbebb0cd27b639bf6a685c008ac0db56bc13d34f252ac4 cpu=3.830 peakKiB=632192
+
+--- order-forecast ---
+frozen state 0 gamma medians [0.01484797 0.05307721]
+frozen state 1 gamma medians [0.01168151 0.0511479 ]
+A ordered and permuted input 72dd7e62a12a29473ea62ca3c8d501dd1fe5d8a98433a695f1445c33dda90be3 5fe5e7fe441e196cd8fe96f4636ba7e4940ce1b70c0474b1e5c81db77af77ee6
+E A prediction d19f82d9d4bb88dbe4620a652273e444fdf8729a6fb4d8175aa6a2b3b50a873e 7ae00dbd2cbaba795cb13fe228225ec049a70ffd0e3cb0a90e91121959010f0b cpu=13.233 peakKiB=316920
+K A prediction e5c3d569a8938cee382ff82455c2646a6947654b2253fbd2167ab05609182c8d 766d1ddbd4b137dbf3e47125efa21bb4217ef6bb1f3b6af083a61e912a923618 cpu=24.126 peakKiB=316920
+B ordered and permuted input 3348cf823b229063f5ce022af7f4351b3e00e15f4fb41baaaf03b9c4dda2522a 59d598fa47b3deb8adef9ad3148f8a8e84ed97fd1870a878301866da4ad1581b
+E B prediction fae91d5201a5116a721f2b010978335e41118a169d2b382d4713e4d8cc54cb3f 34e2fa8259898bdb8c3ec335aff1d822307b416546d2c928bfea7bf1dd5e7f6c cpu=35.225 peakKiB=337388
+K B prediction 8c9f0ae9bdc93c212aefc579e23e8aed2e8ab83305fd320ad3484b6c6f9e4521 0dbc39ebc41f9e6876e0e3d6d8f067b348dcabc6c507bf0ea25ad30e949c1a47 cpu=46.275 peakKiB=337468
+order supplement 816951996ca5356ac9e66f46ff772d1e1d8fbbe3e2527050fcc1eafa0994e466
+
+--- repanel-forecast ---
+extra query forecasts bb954c22c06ec20ee6fa764deaece0f14d1dabeffb1347abf23d00a82dd3999a cpu=5.235 peakKiB=375004
+
+--- locked-check ---
+95 hashes 7373fa35f1c9fff61ba9685d405ff2da04c34e70a118b5bb4f1de12bbbe038a5
+
+--- sibling-1 ---
+sibling 1 1 per model CPU 7.199209732 cpu=7.268 peakKiB=37888
+sibling 1 4 per model CPU 6.7797130152500005 cpu=27.188 peakKiB=38240
+sibling 1 8 per model CPU 6.871577302125 cpu=55.042 peakKiB=38240
+sibling 1 12 per model CPU 7.015682569 cpu=84.257 peakKiB=38240
+sibling 1 16 per model CPU 7.0855523114375005 cpu=113.438 peakKiB=38240
+sibling 1 20 per model CPU 7.1273566740500005 cpu=142.616 peakKiB=38368
+sibling 1 24 per model CPU 7.189643954541666 cpu=172.620 peakKiB=38368
+sibling 1 28 per model CPU 7.267101186321428 cpu=203.548 peakKiB=38368
+sibling 1 32 per model CPU 7.3403573363125 cpu=234.960 peakKiB=38496
+sibling 1 36 per model CPU 7.4030847082777775 cpu=266.580 peakKiB=38496
+sibling 1 40 per model CPU 7.419217783624999 cpu=296.838 peakKiB=38496
+sibling 1 44 per model CPU 7.424043050363636 cpu=326.727 peakKiB=38496
+sibling 1 48 per model CPU 7.433971649229167 cpu=356.900 peakKiB=38496
+sibling 1 52 per model CPU 7.431659351442307 cpu=386.515 peakKiB=38624
+sibling 1 56 per model CPU 7.435840103071428 cpu=416.476 peakKiB=38624
+sibling 1 60 per model CPU 7.451905397849999 cpu=447.183 peakKiB=38624
+sibling 1 64 per model CPU 7.479974006890624 cpu=478.787 peakKiB=38752
+sibling 1 68 per model CPU 7.484923287264706 cpu=509.044 peakKiB=38880
+sibling 1 72 per model CPU 7.496304848958333 cpu=539.803 peakKiB=38880
+sibling 1 76 per model CPU 7.492230470355263 cpu=569.479 peakKiB=38880
+sibling 1 80 per model CPU 7.4930439556124995 cpu=599.513 peakKiB=38880
+sibling 1 84 per model CPU 7.4886488760952385 cpu=629.115 peakKiB=38880
+sibling 1 88 per model CPU 7.471165252522727 cpu=657.532 peakKiB=38880
+sibling 1 92 per model CPU 7.451597093184782 cpu=685.616 peakKiB=38880
+sibling 1 96 per model CPU 7.430842299687499 cpu=713.430 peakKiB=38880
+test1 (96, 6, 432) e21b9e2669b02b7b13159598178f11d2f7a35670ef7d919ae8861143a678ef50 cpu=713.431 peakKiB=38880
+
+--- sibling-2 ---
+sibling 2 1 per model CPU 7.228466172 cpu=7.296 peakKiB=37684
+sibling 2 4 per model CPU 6.97765657475 cpu=27.978 peakKiB=38092
+sibling 2 8 per model CPU 6.9967718547499995 cpu=56.042 peakKiB=38092
+sibling 2 12 per model CPU 7.056022273416667 cpu=84.740 peakKiB=38220
+sibling 2 16 per model CPU 7.1443236894375 cpu=114.377 peakKiB=38220
+sibling 2 20 per model CPU 7.2422289828499995 cpu=144.912 peakKiB=38348
+sibling 2 24 per model CPU 7.289710372208333 cpu=175.021 peakKiB=38604
+sibling 2 28 per model CPU 7.36221029425 cpu=206.209 peakKiB=38604
+sibling 2 32 per model CPU 7.43133064575 cpu=237.870 peakKiB=38732
+sibling 2 36 per model CPU 7.485602940111111 cpu=269.549 peakKiB=38732
+sibling 2 40 per model CPU 7.491221038925 cpu=299.716 peakKiB=38732
+sibling 2 44 per model CPU 7.475960922545454 cpu=329.010 peakKiB=38732
+sibling 2 48 per model CPU 7.469953477208333 cpu=358.625 peakKiB=38732
+sibling 2 52 per model CPU 7.470764223288461 cpu=388.547 peakKiB=38732
+sibling 2 56 per model CPU 7.474602563464286 cpu=418.645 peakKiB=38732
+sibling 2 60 per model CPU 7.488347053716666 cpu=449.368 peakKiB=38732
+sibling 2 64 per model CPU 7.513758809953124 cpu=480.948 peakKiB=38732
+sibling 2 68 per model CPU 7.521304857132352 cpu=511.516 peakKiB=38732
+sibling 2 72 per model CPU 7.531166906999999 cpu=542.311 peakKiB=38732
+sibling 2 76 per model CPU 7.521254933263157 cpu=571.683 peakKiB=38732
+sibling 2 80 per model CPU 7.518024544475 cpu=601.509 peakKiB=38732
+sibling 2 84 per model CPU 7.519652390416667 cpu=631.718 peakKiB=38860
+sibling 2 88 per model CPU 7.504389043443182 cpu=660.454 peakKiB=38988
+sibling 2 92 per model CPU 7.486521547152174 cpu=688.827 peakKiB=38988
+sibling 2 96 per model CPU 7.4614253676875 cpu=716.364 peakKiB=38988
+test2 (96, 6, 432) f34c55999cf451eccde25dcc8ad4ef1f8c3aa2203f705663b8d39b200cc233dd cpu=716.365 peakKiB=38988
+
+--- replay ---
+held stock replay 5630000 5631000 9490d71bf56e9a9be58459a26c533878e853e1d17f02cf0389d039df983dc9ee 9490d71bf56e9a9be58459a26c533878e853e1d17f02cf0389d039df983dc9ee max diff 0.0 cpu=10.245 peakKiB=588508
+
+--- scoring ---
+choice1 (96, 6, 4096) 99aebffa2b62bbef1ca2808643fdb1058d41b3baca4040f5dc84d6fcde851ba0 cpu=2.267 peakKiB=190336
+role1 (96, 6) 88d40d258f45c4766f779292f135865759b187d0395e47fc75ac90f4d4aa422e cpu=2.267 peakKiB=190336
+choice2 (96, 6, 4096) 9e82c02f416bc62bff3601e8fa22591e5716f48676a1ae9e20594c7a6a5c53b3 cpu=3.961 peakKiB=190336
+role2 (96, 6) adefbdc6cf010810a614eba8f0f229e6484221fa97909aa557b2f925a1dae7d9 cpu=3.962 peakKiB=190336
+ordinary target decisions cpu=3.962 peakKiB=190336
+weights cpu=4.020 peakKiB=190336
+choice 1024 cpu=4.833 peakKiB=319588
+choice 2048 cpu=5.415 peakKiB=378096
+choice 4096 cpu=6.847 peakKiB=378384
+choice 8192 cpu=7.333 peakKiB=378416
+choice 16384 cpu=7.787 peakKiB=378416
+choice 32768 cpu=9.135 peakKiB=378416
+coherence cpu=9.987 peakKiB=378416
+stored 196 paired arrays cpu=10.211 peakKiB=378416
+
+--- consensus ---
+conditional matches, common-query control cpu=0.487 peakKiB=243532
+
+--- history-score ---
+supplement scored cpu=0.954 peakKiB=353116
+
+--- order-score ---
+order contrasts stored cpu=0.515 peakKiB=131800
+
+--- repanel-score ---
+fresh panel checked cpu=1.156 peakKiB=384156
+
+--- verify ---
+Torch reconstructed [ 1.16441679e+00  1.66149139e-02  6.33131663e-02 -1.78353630e-04
+ -3.28290786e-04 -2.70142611e-04  2.85714286e-01  1.06326990e-03
+  1.02142548e+00  4.63816914e+01]
+absolute discrepancy [0.00000000e+00 1.11022302e-16 1.52655666e-16 2.07875328e-11
+ 1.11991134e-11 1.96722228e-11 0.00000000e+00 1.30104261e-18
+ 2.22044605e-16 2.84217094e-14]
+Independent recalculation passed all ten contrasts.
+
+--- transfer-forecast ---
+stationary q for a,R,O [[0.20604604 0.17955064 0.24056263]
+ [0.17198903 0.29310931 0.34823044]]
+effective sizes [254 228 287] [221 338 392]
+V (2, 64, 3, 432) 1712f27dec5118cc708a0ec6719fb571552447ad24c4de4561688bae9fbbfd9a cpu=12.473 peakKiB=716840
+H (2, 64, 3, 432) 984b32eaf01251ef6e4f64333d7daa98b61d3fb233444208b8617cf41c27abe8 cpu=23.403 peakKiB=717608
+E (2, 64, 3, 432) 9169206e36368a15dccc6ac9907333abfcc692ead767ef9098dc4bc677c5df42 cpu=34.280 peakKiB=718248
+U (1, 64, 3, 432) 46177a7d5365405db25ca80876b580512eb37b12cccf222f85bac907f714129d cpu=44.516 peakKiB=718248
+J (1, 64, 3, 432) e64c420f7da45665435c63bb22b938f996f9f8fe09d280adf3d94da09358862b cpu=55.061 peakKiB=718248
+C (1, 64, 3, 432) 6d40e11382f53ea6894ad84ea2f87f1114afc37a95deab2b7b38d85c6a4bd3a0 cpu=65.041 peakKiB=718632
+transfer forecasts 8a45f4053d927ab8003c35278bf8f2202c95abe98ac6aa216538793de8262c7b cpu=65.045 peakKiB=721832
+
+--- transfer-score ---
+fresh 16 cpu=12.199 peakKiB=80128
+fresh 32 cpu=24.270 peakKiB=80128
+fresh 48 cpu=35.904 peakKiB=80256
+fresh 64 cpu=47.994 peakKiB=80384
+target W 61b7b9262c9030d9d30145f57756f11fe014a6e44eac48c44dd09e765e41815e cpu=47.994 peakKiB=80384
+target decisions 3d5bf055164d791a8a76dd855ba9ffc228596f9cba85edd0c8b8ffc293f4a3af
+transfer measured cpu=53.549 peakKiB=175084

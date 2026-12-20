@@ -30,11 +30,9 @@ def prepare(i,state,t):
     opt.param_groups[0]['lr']=schedule.base_lrs[0]*schedule.lr_lambdas[0](t)
     return net,opt,schedule
 
-def follow(i,s,t,x,stops):
+def follow(i,s,t,b,y,stops):
     training=prepare(i,s,t)
     net,opt,_=training
-    b=torch.from_numpy(x)
-    y=b.argsort(dim=2,stable=True)[:,:,-2]
     out=[]
     for step in range(1,stops[-1]+1):
         assert abs(opt.param_groups[0]['lr']-rate(t+step-1))<1.e-14
@@ -46,7 +44,9 @@ def follow(i,s,t,x,stops):
 
 def traces(i,s,t,seq,design,offset,stops=TAPS):
     x=seq[0]
-    native,after,g=follow(i,s,t,seq[:1],(1,))
+    b=torch.from_numpy(seq)
+    y=b.argsort(dim=2,stable=True)[:,:,-2]
+    native,after,g=follow(i,s,t,b[:1],y[:1],(1,))
     pre=s[0]
     delta=native[0]-pre
     num=gradient(pre,x,labels(x))
@@ -62,7 +62,7 @@ def traces(i,s,t,seq,design,offset,stops=TAPS):
         for w in initial:
             s1=after.copy()
             s1[0]=w
-            paths.append(follow(i,s1,t+1,seq[1:],stops[1:])[0])
+            paths.append(follow(i,s1,t+1,b[1:],y[1:],stops[1:])[0])
         path.extend(np.stack(paths,axis=1))
     return np.stack(path),detail
 

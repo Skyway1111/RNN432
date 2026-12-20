@@ -39,6 +39,16 @@ reversed rule preference in 82% of pairs, versus 17% for inputs and 12% for outp
 [Pairing examples differently](evidence.md#what-supervision-teaches) also redirected
 learning at fixed mean gradient. A simple forecast using gradient variance in each row was competitive.
 
+**Starting from 432 weights.** The [forecast](evidence/curricula.md) uses a
+quarter as many examples per update. At 4,096 steps its mean weights cut
+squared error by 60% relative to freezing the initialization. At 32,768 the
+gain was 26% and the choice forecast barely beat ignoring the start.
+[Reordering](evidence/curricula.md#which-comparisons-to-practice) one Gaussian
+pool to postpone predicted difficult cases delayed sustained 75% by 1,451
+updates on average. Advancing them failed to establish a speedup. For two
+inputs we can [solve a finite design problem](evidence/curricula.md#exact-extremes-for-two-inputs)
+exhaustively, including the worst successful course.
+
 ## What the 432 weights do
 
 A new maximum promotes the old leader to runner-up. Of 16 units in [ARC’s example](findings/circuit.md),
@@ -82,7 +92,12 @@ helped or hurt depending on where the last-step gradient went.
 
 ## Can we estimate accuracy faster than sampling?
 
-**Yes, on the tested CPU with precomputed grids.** Vary the last arrival among the three leaders.
+With **four inputs** a [decision-region integral](evidence/symbolic.md)
+beat every raw hit fraction within a specified arithmetic budget on 40 new
+edits. With ten, integrating just the last three inputs and the prefix length
+cost far more than the variance saved.
+
+**With ten inputs, weighted points win on the tested CPU with precomputed grids.** Vary the last arrival among the three leaders.
 [Reusing the prefix](angles/strata.md) across weighted points gave **26–35% of
 the mean squared error** of fresh float32 sampling at equal warm CPU time on
 9,984 noisy copies across three cohorts, four budgets and two noise levels.

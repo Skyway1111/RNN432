@@ -30,3 +30,4 @@
 | `projection-nodes` | mixed | 2568 → 2685 | `97df273a` | Refining both upper gaps cut quadrature MSE 97% on 18 copies. State projection error barely changed. The best rule still had 58 times the MSE of equal-cost iid. |
 | `latin-payoff` | mixed | 2443 → 2545 | `76450121` | Stratifying offsets retained 84% of within-cell variance on five final zoo models. The theoretical minimum at fixed groupings was 81%. |
 | `arc-grid-risk` | mixed | 2544 → 2642 | `4255a803` | Measured response profiles predicted pooled variance within 1.6% for four grids. Upper coordinates carried 93% of the leading reduction. |
+| `symbolic-suffix` | supported | 2656 → 2778 | `90474428` | [Integrating the entire decision region](symbolic.md) beat unweighted counts on 40 four-input edits. At ten inputs the remaining prefix cost overwhelmed the gain. |

@@ -37,6 +37,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `center-transfer` | mixed | 1754 → 1904 | `8bf01884` | After both gates form, removing boundary noise from momentum makes the classifier much more accurate. Removing it from Adam’s scale can hurt. |
 | `radial-growth` | supported | 1769 → 1908 | `b79b76dd` | Input magnitude controls pressure to widen gate overlap. A single power law works only over part of training. |
 | `slope-split` | mixed | 1914 → 2043 | `6899634f` | Which unit takes more of the slope is initially sensitive to Adam’s scale estimates. Later the weights reinforce the split. |
+| `teaching-search` | supported | 2657 → 2782 | `9ce5e7be` | Across [46,080 courses](evidence/curricula.md#exact-extremes-for-two-inputs) at one initialization, every order reached 90%. Times ranged from 558 to 2,632. |
 
 ## What supervision teaches
 
@@ -89,6 +90,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `prefix-shift` | supported | 2453 → 2558 | `2b11ada4` | A [shift chosen before the last input](findings/order.md#can-the-prefix-alone-specify-a-repair) preserving the interaction for every ending can fix at most 3.58% within the tested bounds. |
 | `veto-origin` | mixed | 2439 → 2566 | `779113b0` | [Near ties](findings/veto.md#why-does-the-penalty-keep-growing) teach the gate that drives the score down on clear records. A full cut early costs accuracy. |
 | `threshold-origin` | mixed | 2325 → 2426 | `2f3cbf16` | Targeting the weakest margin gained 0.71 points on quartets and lost 0.34 points on ordinary accuracy. Refreshing the target mattered. |
+| `init-future` | mixed | 2648 → 2764 | `f461ff87` | The [initialization forecast](evidence/curricula.md) cut squared weight error 60% at 4,096 and 26% at 32,768. Specific late errors remained elusive. |
+| `training-chooser` | mixed | 2706 → 2795 | `820d5378` | [Postponing hard examples](evidence/curricula.md#which-comparisons-to-practice) delayed learning on one pool. Advancing them did not beat random order. |
 
 ## How individual connections change
 
@@ -127,6 +130,7 @@ All original study commits are ancestors of `master`. The snapshot
 `9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests.
 `c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
 `d8d5e840a2123b71de7ca5f36b1b64716c15dde6` holds the paired training precision tests.
+`0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

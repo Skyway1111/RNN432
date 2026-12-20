@@ -4,7 +4,7 @@ import numpy as np
 from scipy.special import betaincinv, ndtr
 
 from design import CAPS, METHODS, R, equal, h, learner, prefix, refine
-from moments import group, label_projection
+from moments import group
 
 
 def axis(l, m):
@@ -44,7 +44,7 @@ def exhaustive(l, m, d, rng):
         stat.append(f[np.repeat(np.arange(l), m), ix].mean())
     obs = q*np.var(stat)
     np.testing.assert_allclose(obs, v, rtol=0, atol=1e-12)
-    print("finite L,m,d,layouts; qV exact,observed,main only", l, m, d, len(stat), v, obs, v1)
+    print("finite L,m,d,layouts and qV exact,observed,main only", l, m, d, len(stat), v, obs, v1)
 
 
 def brute(rng):

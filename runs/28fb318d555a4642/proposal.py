@@ -4,11 +4,11 @@ from time import process_time
 
 import numpy as np
 
-from design import (CAPS, DONORS, HERE, N, R, TEST, TMP, batch_lines, h, histories, make_grid,
+from design import (CAPS, DONORS, HERE, R, TEST, TMP, batch_lines, h, histories, make_grid,
                     panel, field, prefix, schedule_control, solve)
 from align import base_rows
 from moments import group, stack
-from score import load, show
+from score import load, show, stopped_mse
 
 TUNE = DONORS + TEST
 EVAL = list(range(96, 112))
@@ -153,8 +153,7 @@ def score(fc, z):
     terms = {}
     for cap in CAPS:
         def mse(a):
-            d = a[..., 1]-a[..., 0]
-            return a[..., 1].var(1, ddof=1)+d.mean(1)**2-d.var(1, ddof=1)/d.shape[1]
+            return stopped_mse(a[..., 0], a[..., 1])
         v = z[f"b{cap}"]
         est = mse(v)
         print(cap, "count", schedule_control(cap)[0]+1, "stop frac", (v[..., 3]<1).mean(),

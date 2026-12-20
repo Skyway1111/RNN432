@@ -5,7 +5,7 @@ from time import process_time
 
 import numpy as np
 
-from design import HERE, N, R, TEST, TMP, field, h, histories, make_grid, panel, solve
+from design import HERE, R, TEST, TMP, field, h, histories, make_grid, panel, solve
 from moments import axes, label_projection, stack
 from score import load, show
 

@@ -8,7 +8,7 @@ from scipy.special import ndtr
 from design import (CAPS, DONORS, HERE, LAYOUTS, R, TMP, h, histories,
                     learner, make_grid, prefix, solve)
 from moments import group, label_projection, stack
-from score import load, show
+from score import load, show, stopped_mse
 
 FRESH = list(range(48, 64))
 BASE, VARIABLE = np.ones(8, int), h.schedule(CAPS[0], h.GC)
@@ -206,8 +206,7 @@ def score(forecast, obs):
               forecast[f"bound{s}"].mean()*1e6)
         full, cut, paid, done, price = obs[f"risk{s}"].transpose(3, 0, 1, 2)
         v = full.var(-1, ddof=1)
-        bias = cut-full
-        mse = cut.var(-1, ddof=1) + bias.mean(2)**2 - bias.var(-1, ddof=1)/bias.shape[2]
+        mse = stopped_mse(full, cut)
         pred = forecast[f"pred{s}"]
         print("mode, projected / obs var x1e6, obs/pred, var / identity, strict MSE / identity,",
               "stop frac, paid, setup M (excl sorting), amortization count proxy")

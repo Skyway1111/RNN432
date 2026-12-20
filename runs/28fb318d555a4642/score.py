@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 
-from design import CAPS, HERE, LAYOUTS, METHODS, N, POWERS, R, TEST, TMP, h, schedule_control
+from design import CAPS, HERE, N, POWERS, R, TEST, TMP, h, schedule_control
 from moments import stack
 
 
@@ -28,6 +28,13 @@ def show(terms, seed=5528000):
     print("10000 learner resamples root", seed, "joint 95% critical", round(z, 5))
     for key, row in zip(terms, bound):
         print(f"{key:38}", *[f"{v:.6f}" for v in row])
+
+
+def stopped_mse(full, stopped):
+    """Remove the sampling variance of paired bias estimates."""
+    shift = stopped-full
+    return (stopped.var(-1, ddof=1) + shift.mean(-1)**2
+            - shift.var(-1, ddof=1)/shift.shape[-1])
 
 
 def risk(trial):
@@ -120,9 +127,8 @@ def strict(trial, data):
                   *(data[f"budget-{cap}-{j}"].mean(0)*1e6).round(5))
             full, stopped, paid, done, price, mass = trial[name].transpose(2, 0, 1)
             df = stopped-full
-            b2 = df.mean(1)**2-df.var(1, ddof=1)/df.shape[1]
             v = stopped.var(1, ddof=1)
-            mse = v+b2
+            mse = stopped_mse(full, stopped)
             comp = ref/(cap//2880)
             print("observed x1e6", *(round(1e6*x, 5) for x in
                   (full.var(1, ddof=1).mean(), v.mean(), df.mean(), mse.mean())),

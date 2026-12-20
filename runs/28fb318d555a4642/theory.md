@@ -79,7 +79,9 @@ A fitted predictor uses the first half and is scored via $2\langle\widehat z,z_{
   limit subtract $E_{r\ne s}[g_rg_s]$ inside the numerator. As $m$ increases without bound subtract
   $E_r[g_r^2]$ instead. All other univariate profiles integrate out the gap and are unchanged.
   For numerator $H$, Cauchy–Schwarz gives $q\propto\sqrt H$. Finite-grid performance is tested
-  separately. For the power rule $x=u^p$, $t=p x^{1-1/p}$.
+  separately. For the power rule $x=u^p$, $t=p x^{1-1/p}$. For $x=(u+u^2)/2$, $t=1/2+u$
+  and $q(x)=1/\sqrt{1/4+2x}$. Its endpoint densities 2 and 2/3 approximate the fitted
+  within-role values 1.80 and 0.69.
 * **Stopping.** A charge-dependent prefix can be biased. For paired complete and stopped errors
   $F,S$, $E[F]$ is the target. The unbiased MSE estimate is
   $s_S^2+\overline{(S-F)}^2-s_{S-F}^2/n$ across independent layouts. This uses no external accuracy

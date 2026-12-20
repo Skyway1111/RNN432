@@ -1,0 +1,12 @@
+pin 15 [7, 15] busy [0.93, 0.98, 0.97, 0.98, 0.98, 1.0, 0.92, 0.82, 0.93, 0.98, 0.98, 1.0, 0.98, 0.9, 0.9, 0.76] load (15.15966796875, 12.71533203125, 10.53466796875)
+0 900000 rivals target/fresh/bank/ordered/lattice us [37.02 37.25 35.47 34.67   nan] match [779. 885. 940.]
+0 900000 stagger target/fresh/bank/ordered/lattice us [45.53 46.63 45.03 45.46   nan] match [1000. 1149. 1250.]
+0 900000 lattice target/fresh/bank/ordered/lattice us [12.   13.11 12.61 12.43 11.84] match [322. 366. 371.]
+0 900000 lattice2 target/fresh/bank/ordered/lattice us [27.92 31.13 28.7  28.15 26.48] match [603. 716. 730.]
+0 900000 switch target/fresh/bank/ordered/lattice us [12.07 12.14 11.85 11.02   nan] match [271. 293. 316.]
+0 900000 family target/fresh/bank/ordered/lattice us [ 9.96 11.18 10.47 10.41  9.78] match [242. 274. 275.]
+0 2160000 joint target/fresh/bank/ordered/lattice us [535.17 536.02 565.85 509.62    nan] match [11007. 11940. 14584.]
+0 2160000 eight target/fresh/bank/ordered/lattice us [44.69 46.98 45.59 44.7    nan] match [ 868. 1004. 1040.]
+0 2160000 shift target/fresh/bank/ordered/lattice us [30.11 30.85 30.51 30.85 26.8 ] match [640. 726. 734.]
+0 2160000 mixed target/fresh/bank/ordered/lattice us [27.74 27.42 27.22 26.02   nan] match [696. 799. 853.]
+0 2160000 joint32 target/fresh/bank/ordered/lattice us [80.35 98.29 99.43 97.7    nan] match [1897. 2146. 2408.]

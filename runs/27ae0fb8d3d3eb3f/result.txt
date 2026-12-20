@@ -1,0 +1,1076 @@
+Which update makes the last comparison win?
+threshold-origin · slot 3 · run 27ae0fb8d3d3eb3f · mixed
+Base 693d052bb0999cd8d9688b32f187a40f47f3313f
+Run bash runs/27ae0fb8d3d3eb3f/run.sh report on CPU or replace report with all for GPU regeneration.
+
+The useful readout direction changes within eight ordinary updates. Recomputing which
+of four cases has the weakest margin recovered almost all of a lost 2.9-point advantage.
+Correcting that case helps joint choices immediately. It can also favor an earlier
+position when the final position should win. Ordinary training rapidly changes the tradeoff.
+
+Primary intervention, registration #2325, 192 fresh starts
+
+After 65,536 updates, take a real readout step at matched initial damage. Increasing the
+interaction D gained 0.66 percentage points on new quartets. Lowering the competing
+threshold T gained 4.45. Targeting the whole weakest margin M gained 5.20. Each cost
+4.96–5.05% of previously correct quartets. Simpler controls were strong. Undoubled
+worst margin U gained 5.24 and ordinary quartet cross-entropy C gained 5.84.
+At 16,384 the three gains D,T,M were 1.08, 2.05, 2.93. At 8,192 they were 0.25,
+0.19, 0.33. Six early starts had no usable dose in those arms. All remain included.
+
+Hold the imposed readout coordinate for 512 real AdamW updates. By +128 the predicted
+advantage reversed. T minus D went from +3.79 [3.39,4.19] to −0.85 [−1.41,−0.30] pp.
+A redrawn training suffix and new test cases gave +3.72 then −0.53 [−1.08,0.03].
+The two-coordinate intervention t minus d, holding the other linear response fixed,
+gave −0.70 [−1.15,−0.25] and −0.86 [−1.39,−0.34] at +128. At matched initial parameter
+length the T minus D intervals crossed zero. There is no established enduring T edge.
+M minus D failed its +0.50-point bound. M minus an immediate-release M remained unresolved.
+The first panel met 9/16 joint bounds, with 3 opposite and 4 unresolved. Repeat 10/1/5.
+At earlier cuts the +128 T minus D differences were −0.29 pp (8,192) and −1.03
+(16,384). Ordinary and quartet outcomes often disagree. At 65,536 C maximized
+the immediate joint gain while costing 0.26 ordinary points. After +128 C cost
+0.60 ordinary points, versus 0.34 for M. M minus the simpler U at +128 was
+−0.035 quartet points (pointwise [−0.208,0.142]).
+
+M versus untreated at +128 gained 0.71 [0.24,1.18] quartet points and 0.78 [0.32,1.23]
+when the last input set a record. It lost 0.34 [0.14,0.54] ordinary points. It changed
+4.99% of ordinary answers, fixing 2.05%, spoiling 2.39% and moving 0.55% between mistakes.
+Of all examples 1.30% became wrong at the third-largest input, 0.82% at the largest.
+The immediate M edit lost 7.82 points when the last input was second, a case absent from
+the quartet. That loss had shrunk to 0.51 points after eight ordinary updates.
+
+Why the advantage fades, registered follow-up #2351, another 192 starts
+
+CE splits exactly into binary loss for last versus all earlier and, only when the truth
+is earlier, conditional CE on the earlier nine. Allow the edited learner to influence
+just one term. Supply the other gradient from its untreated sibling on identical rows.
+At +8, T minus D was 2.22 [1.47,2.97] pp larger with earlier-only than binary-only
+feedback. Selecting only rows with a final-position label reduced that advantage by
+1.84 [1.23,2.46] pp relative to an equal-count shifted mask. The latter survives matching
+total excess displacement, but the matched binary comparison was unresolved. For M, binary
+feedback restored 5.41 points on final-position labels relative to zero feedback.
+
+A crucial failed prediction. Even with no feedback from the edited learner, T minus D
+fell from 3.61 to 0.81 pp by +8. Live feedback gave 0.67. The difference was just
+0.14 [−0.52,0.79] pp against a prediction above 2. Hidden-only adaptation preserved
+more of the T advantage than readout-only, opposite the prediction. At local centered
+RMS bandwidth T minus D still went from +3.54 to −0.67 by +128. The drop is visible
+under both near-margin scales. Six of 11 bounds passed, 2 opposite and 3 unresolved.
+Independent suffix 7/2/2. Selective feedback can be unstable. See the late failures below.
+
+A moving target, #2375, another 192 starts
+
+Train two ordinary siblings A and B for eight updates from W at 65,536. Apply a real
+readout step at A. The direction learned at W is stale. Using B simulates an independent
+future without seeing A. Hold all three Frobenius lengths at W's damage-calibrated dose.
+Refitting T at A gained 2.90 [2.52,3.28] pp over stale, 187 wins, 1 tie, 4 losses.
+It beat the sibling forecast by 1.91 [1.59,2.23]. Recalibrating both edits to 5% damage
+at A left 2.69 [2.38,3.00] pp. At equal length just updating the cases, rivals and
+closeness weights on old activations and covariance gave 2.92 [2.53,3.30]. Updating
+activations alone gave −0.05 pp, covariance alone −0.05. About 39% of near-boundary
+mass changed its worst case or rival. Updating their identities alone gained 2.92 pp,
+updating just the closeness weights lost 0.34 pp. Eight more ordinary updates shrank
+the full refresh advantage by 2.29 [1.90,2.69] pp. All 8 joint bounds passed twice.
+The second panel here and below redraws test examples only.
+
+A small calibration, #2385, final 192 starts
+
+Fix W's weights on examples, hidden states, preconditioner and edit length. At A, refresh
+only the weakest case and its rival. Gain over stale +2.71 [2.34,3.08] pp. Refresh just
+the case with the old rival at that case, +2.54. Refresh the rival at the old case, +0.74.
+Their difference was +1.79 [1.52,2.07]. An exploratory update of earlier centered scores
+alone for this selection beat updating just the final relative score by 2.47 pp.
+
+Fit a ridge map from old hidden states to A-minus-W logit movement on 64 independent
+unlabelled ordinary rows. Use the predicted scores only to select cases and rivals, then
+apply the resulting edit to A. Gain over stale +1.85 [1.51,2.20] pp on quartets,
++1.22 [1.05,1.38] on ordinary accuracy. The quartet gain recovered 68.4% of the mean
+identity-refresh benefit, versus 70.2% on repeat. Mean logit drift alone gained 0.77 pp.
+The ridge edit lost to stale on 24/192 learners, worst −2.93 pp at 5420479. All 7 joint
+bounds passed on each panel. Relative to untreated A the ordinary gain was only 0.11 pp
+(pointwise [−0.02,0.22]) and 0.15 pp on repeat. Most of the apparent ordinary rescue
+avoids damage from applying the stale edit. No runtime or sustained accuracy claim.
+
+Methods and limits
+
+Four disjoint cohorts, 768 learners. Each starts from the standard CPU Torch initialization
+of a biasless width-16 ReLU RNN and 10 outputs. Batch 1024, ten independent standard normals,
+hard runner-up target with stable sorting. FP32 BPTT, AdamW (.9,.999), eps 1e−8, decay .001,
+zero-based step u, lr=.01 min(1,u/16384) max(.01,.01^(2u/1048576)). Every fork copies
+both moments and the clock. Common Gaussian batches within each learner's arms, separate
+rows across learners. No archived learners, truth, direction files or starts selected by score.
+Earlier studies, especially #2291 and #2192, are development evidence.
+
+Each test panel uses 4096 independent weighted-law quartets and 8192 ordinary inputs per
+learner. Move the maximum of ten Gaussians last to obtain prefix density proportional to
+P(H), accept with min(1,P(L)/P(H)). Here H exceeds the two leaders and L is below both.
+Draw the low input conditionally and cross H,L with both orders of the two prefix leaders.
+All four must be strictly correct for Y. Ordinary accuracy uses the first winning index.
+I means final position second, H highest, L lower than second. Strict all-four success
+and ordinary accuracy answer different questions.
+
+For each case c, p_c is the true score minus the other leader, and o_c is twice the
+true score minus twice the best outsider. D=mean_c p_c. M=min_c min(p_c,o_c).
+T=D−M. A uniform signed contrast shift adds the same amount to every p_c and o_c,
+so changing only D cannot change the identity of the weakest margin. A physical edit can.
+Fit on 4096 other quartets. Weight by exp(−.5(M/sigma)^2) with sigma one quarter of
+the RMS winner gap on 4096 unrelated ordinary calibration rows. Treat weights as fixed.
+Readout gradients are V^T H with H the hidden activations. V assigns ±1/4 to the
+two leaders at each case for D, or ±1 (±2 against outsiders) at the single weakest
+case and rival for M. T uses V_M−V_D, so a positive step lowers T. Precondition on
+the right by the inverse hidden second moment regularized by .001 trace/16.
+
+A single readout direction gives affine true margins. On 8192 independent quartets choose
+the 5% quantile of the first positive exit from joint success. Zero dose on insufficient
+finite exits, cap at .25 of readout Frobenius norm. Reported harm is pooled over previous
+successes. Median lengths and RMS are measured before FP32 rounding. All learners retained.
+The exact-D-invariant last-row-only step L generally failed the damage match (182/192
+late caps, 0.44% prior harm). Its extreme effects cannot be compared at equal damage.
+
+#2325 after each ordinary step apply the minimum correction in the hidden metric such that
+the prescribed linear response of readout minus current untreated readout is held constant.
+Constraints use calibration features frozen at onset. With gradient matrix rows P, metric C,
+and desired response a, add C^-1 P^T (P C^-1 P^T)^-1 (a−P delta). This notation flattens
+the readout and repeats C over rows. d,t fix both linear responses, maximizing one at zero
+first-order change in the other. This does not hold each quartet or moving hidden state fixed.
+No raw gradient or moment rescaling. S rotates M's rows by one, A reverses M. e matches
+M's initial Frobenius length. p releases the identical initial step immediately. U uses
+undoubled margins, C quartet CE. After +512 all arms train ordinarily for another 2048.
+Transplants evaluate only the perturbed readout (head), input and recurrent block (hidden)
+or fixed initial edit on current N (onset). These diagnostics can break coadaptation.
+
+#2351 keeps the same constraints. F full, Z no own feedback, I only final-label rows,
+J their complement, X,K analogous after cyclic shift by 512. B binary-only, O old-only.
+Lowercase b,o,i,x also match the total post-projection displacement from N plus initial
+offset to F. h fixes output to N plus initial offset, r copies N input and recurrence.
+Q uses bandwidth .1 centered RMS in each quartet with inverse bandwidth weighting.
+For I-only, late unbounded scores are a genuine failure. At +8 no arm had CE above 10
+on the first panel. By +512, 674 arm-start pairs did, including IM at 5426131 with
+CE 1.48 million. No late selective-feedback extrapolation.
+
+#2375 W stale, A live, B independent sibling. V replaces all score-gradient votes,
+H only features, C only covariance, G votes and features, w only closeness weights,
+j only case and rival. Suffix 5 recalibrates damage at A. Same calibration and dose
+examples across source ages, with disjoint test cases. All deployed edits are released
+immediately in this experiment. #2385 J refreshes only case and rival. For cell-only,
+take the live cell and the stale rival at that cell. For rival-only, keep the stale
+cell and take the live rival there. Ridge regresses A−W logits on W hidden states with
+regularization .001 trace/16. The labelled quartet calibration at W is shared and required.
+The 64 rows measure current change, so this is not a forecast from W alone. Additional
+16/256-row checks reuse the corresponding nested samples. Diagnostic last/earlier
+update either the last score relative to the mean of the earlier nine or the centered
+earlier nine, respectively. Hidden/head exchange only those weights for selecting rivals.
+The 64-row comparison used the same number of current examples for the mean-shift rival.
+
+Sample and replay keys
+
+i=0..191 and j=floor(i/64). CPU Torch init, grouped CUDA prefix and suffix, and PCG64
+panel keys are fully specified in plan.txt, feedback.txt, renewal.txt and redirect.txt.
+#2325 starts 5420000+i, prefix 5421000+j. For 8192/16384/65536, suffix 5421100/1200/1300+j
+(with prefix 542 omitted after the first), repeat +300. PCG64 5422000/3000/4000/5000+i.
+#2351 starts 5426000+i, prefix 5426300+j, suffix 5426400+j repeat +100, early 5426420+j.
+#2375 starts 5427000+i, prefix 5427200+j, A/B 5427300/7400+j, follow-up 5427450+j.
+#2385 starts 5420300+i, prefix 5420500+j, eight steps 5420600+j. The latter three
+cohorts use PCG64 keys [5426600+i,k], [5427500+i,k], [5420700+i,k]. k=0,1,2 for
+direction, dose, test. Repeat test k=3 except #2385 uses k=4 and k=3 for unlabelled rows.
+Development only in 5428000..5429999. Inputs generated in panel.py.
+
+The four chronological registration families are separate. The later three were prompted
+by earlier outcomes and tested on untouched learners. Each interval family resamples whole
+starts 20,000 times (PCG64 5427900..5427903) and uses the 95th percentile of the largest
+absolute bootstrap deviation divided by its bootstrap SD. No multiplicity control across
+families, repeats or exploratory contrasts. Repeated panels never count as new starts.
+All accuracy differences in the summary are percentage points. Brackets there are simultaneous
+within their registered family unless stated. No conclusion about terminal performance,
+a unique score normalization, or what fraction of natural learning is attributable to D.
+
+Checks
+
+Stock CPU gradients agreed within 1.12e−8 on the initial pilot. A stock AdamW step plus
+an independent constrained least-squares solve differed by at most 7.88e−7 in weights.
+Selective gradients versus FP64 autograd had maximum relative norm error 6.23e−6 on
+192 checks. The full branch matched original training bitwise. Damage crossings were
+checked by direct forward passes on both sides of their fitted doses. Independent CPU
+recounts matched all 7,680 primary, 12,288 feedback, 5,376 renewal and 2,688 transfer
+quartet rates checked, with no top ties. All 2,304 primary, 768 feedback and 768 transfer
+ordinary metrics checked agreed within 1e−14. No excluded starts. A surplus pilot array
+index was fixed before transfer scoring. An absolute diagnostic tolerance failed on a
+5.54-million margin by 9.31e−10. The relative error was 1.68e−16. Added relative
+tolerance 2e−13 to that identity only. The first two scored groups replayed unchanged.
+
+Reproduction used Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, torch 2.11.0+cu128,
+NVIDIA RTX 5080 and a nonblocking exclusive lock for every GPU command. The report path uses counts.npz.
+Full regeneration checks replay.sha256 and runs the direct recounts. GPU kernels and
+floating point reductions may differ on other hardware. Prefix kernel adapted from
+pulse-growth 144c9320. No other study object is required.
+Every one of the 117 cached data bundles in replay.sha256 was regenerated exactly,
+including all four cohorts from initialization and all edited paths. The 57 compact
+tables and the numerical report also regenerated exactly. Timed jobs including pilots,
+failures and replays used 1827.22 seconds inside the GPU lock and 1545.96 CPU seconds
+in total. Peak per process RSS 1864164 KiB. See cost.txt. Computation stopped
+00:50:17 UTC on 2026-12-20. The CPU total excludes minor shell and publication work.
+
+The strongest next test is a repeated readout policy. Refresh the worst case with
+64 unlabelled rows per eight ordinary updates versus an equally frequent stale or
+mean-shift policy. Test at the end of each interval and after release. Match cumulative
+step length and require both fewer ordinary mistakes and retained joint gains.
+
+REGISTERED BOUNDS
+Absolute probabilities. Each family has separate simultaneous intervals.
+A repeat is a sensitivity check on the same learners, never additional starts.
+
+#2325 panel 0
+Joint central 95% start bootstrap, max standardized critical 2.900486
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+P1 onset M-D Y                >0.012  +0.045434 [+0.041358,+0.049511] pass       190/1/1
+P1 onset T-D Y                >0.008  +0.037900 [+0.033874,+0.041926] pass       185/2/5
+P1 onset M-S Y                >0.018  +0.058558 [+0.053756,+0.063361] pass       190/0/2
+P2 +128 M-D Y                 >0.005  -0.001948 [-0.006739,+0.002843] opposite   88/3/101
+P2 +128 T-D Y                 >0.000  -0.008546 [-0.014093,-0.003000] opposite   63/0/129
+P2 +128 M-N Y                 >0.000  +0.007118 [+0.002402,+0.011834] pass       127/2/63
+P2 +128 M-pM Y                >0.000  +0.001180 [-0.002603,+0.004963] unresolved 111/3/78
+P2 +128 t-d Y                 >0.000  -0.007009 [-0.011523,-0.002495] opposite   62/1/129
+P3 +128 eT-eD Y               >0.000  -0.001966 [-0.006670,+0.002738] unresolved 77/1/114
+P4 +128 N-M iid               >0.000  +0.003384 [+0.001376,+0.005393] pass       127/0/65
+P4 +128 M-N record            >0.000  +0.007765 [+0.003223,+0.012307] pass       127/4/61
+P4 +128 M wrong-to-wrong      >0.003  +0.005496 [+0.004888,+0.006103] pass       192/0/0
+P5 +512 M-D Y                 >0.000  -0.000885 [-0.005315,+0.003545] unresolved 81/3/108
+P5 M-D +128 minus +2560       >0.000  +0.000974 [-0.004811,+0.006759] unresolved 105/1/86
+P6 16384 onset M-D Y          >0.008  +0.018481 [+0.014434,+0.022528] pass       169/5/18
+P6 onset T-D later-earlier    >0.000  +0.028261 [+0.023666,+0.032855] pass       172/0/20
+pass,opposite,unresolved 9 3 4
+
+#2351 panel 0
+Joint central 95% start bootstrap, max standardized critical 2.802150
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+Z-F T-D +8                    >0.020  +0.001390 [-0.005156,+0.007936] opposite   109/0/83
+O-B T-D +8                    >0.010  +0.022209 [+0.014713,+0.029706] pass       134/1/57
+X-I T-D +8                    >0.010  +0.018431 [+0.012288,+0.024574] pass       134/3/55
+r-h T-D +8                    >0.010  -0.016890 [-0.024375,-0.009406] opposite   70/1/121
+o-b T-D +8                    >0.005  -0.012344 [-0.040620,+0.015931] unresolved 92/0/100
+x-i T-D +8                    >0.000  +0.027849 [+0.007378,+0.048319] pass       105/1/86
+B-Z M I hit +8                >0.020  +0.054088 [+0.044441,+0.063734] pass       187/1/4
+F D-T +128                    >0.000  +0.005557 [-0.000785,+0.011898] unresolved 120/1/71
+O-F T-D +128                  >0.010  +0.012225 [+0.004488,+0.019961] unresolved 129/2/61
+local RMS T-D at onset        >0.015  +0.035423 [+0.031579,+0.039268] pass       187/1/4
+local RMS T-D loss +128       >0.020  +0.042108 [+0.034447,+0.049769] pass       178/0/14
+pass,opposite,unresolved 6 2 3
+
+#2375 panel 0
+Joint central 95% start bootstrap, max standardized critical 2.564886
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+T live - stale                >0.015  +0.028985 [+0.025153,+0.032818] pass       187/1/4
+T live - forecast             >0.010  +0.019138 [+0.015931,+0.022345] pass       182/2/8
+T redose live - stale         >0.010  +0.026866 [+0.023765,+0.029966] pass       187/1/4
+T new votes - stale           >0.010  +0.029186 [+0.025344,+0.033028] pass       187/2/3
+T stale - new H               >-0.005  +0.000472 [-0.000080,+0.001023] pass       103/10/79
+T stale - new C               >-0.005  +0.000476 [-0.000088,+0.001039] pass       112/5/75
+live advantage T-D            >0.010  +0.027218 [+0.023503,+0.030933] pass       188/0/4
+T live advantage decay +8     >0.010  +0.022929 [+0.018990,+0.026868] pass       165/4/23
+pass,opposite,unresolved 8 0 0
+
+#2385 panel 0
+Joint central 95% start bootstrap, max standardized critical 2.548777
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+J-stale                       >0.020  +0.027110 [+0.023410,+0.030810] pass       184/2/6
+J-weight                      >0.020  +0.031080 [+0.027032,+0.035128] pass       186/3/3
+cell-rival                    >0.005  +0.017946 [+0.015168,+0.020724] pass       179/5/8
+ridge-stale                   >0.015  +0.018537 [+0.015091,+0.021983] pass       166/2/24
+ridge-bias                    >0.003  +0.010838 [+0.008278,+0.013397] pass       159/5/28
+ridge recovery over .60       >0.000  +0.002271 [+0.000494,+0.004048] pass       118/2/72
+ridge-stale iid               >0.000  +0.012156 [+0.010507,+0.013804] pass       184/0/8
+pass,opposite,unresolved 7 0 0
+
+#2325 panel 1
+Joint central 95% start bootstrap, max standardized critical 2.899945
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+P1 onset M-D Y                >0.012  +0.044439 [+0.040438,+0.048439] pass       188/2/2
+P1 onset T-D Y                >0.008  +0.037154 [+0.033135,+0.041173] pass       186/2/4
+P1 onset M-S Y                >0.018  +0.057889 [+0.053202,+0.062577] pass       190/1/1
+P2 +128 M-D Y                 >0.005  +0.002458 [-0.002672,+0.007588] unresolved 104/3/85
+P2 +128 T-D Y                 >0.000  -0.005253 [-0.010849,+0.000343] unresolved 71/2/119
+P2 +128 M-N Y                 >0.000  +0.006317 [+0.001669,+0.010966] pass       132/4/56
+P2 +128 M-pM Y                >0.000  +0.002947 [-0.001429,+0.007324] unresolved 117/2/73
+P2 +128 t-d Y                 >0.000  -0.008642 [-0.013873,-0.003410] opposite   60/4/128
+P3 +128 eT-eD Y               >0.000  -0.003606 [-0.008772,+0.001560] unresolved 79/2/111
+P4 +128 N-M iid               >0.000  +0.003391 [+0.001315,+0.005467] pass       123/2/67
+P4 +128 M-N record            >0.000  +0.008422 [+0.003971,+0.012874] pass       128/6/58
+P4 +128 M wrong-to-wrong      >0.003  +0.005569 [+0.004919,+0.006219] pass       192/0/0
+P5 +512 M-D Y                 >0.000  -0.000069 [-0.005045,+0.004908] unresolved 96/1/95
+P5 M-D +128 minus +2560       >0.000  +0.007757 [+0.001528,+0.013985] pass       126/1/65
+P6 16384 onset M-D Y          >0.008  +0.018439 [+0.014402,+0.022476] pass       169/3/20
+P6 onset T-D later-earlier    >0.000  +0.027131 [+0.022469,+0.031793] pass       170/1/21
+pass,opposite,unresolved 10 1 5
+
+#2351 panel 1
+Joint central 95% start bootstrap, max standardized critical 2.811104
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+Z-F T-D +8                    >0.020  +0.003796 [-0.002779,+0.010370] opposite   115/5/72
+O-B T-D +8                    >0.010  +0.022415 [+0.015684,+0.029146] pass       141/3/48
+X-I T-D +8                    >0.010  +0.018083 [+0.011578,+0.024588] pass       141/3/48
+r-h T-D +8                    >0.010  -0.016529 [-0.023944,-0.009114] opposite   65/3/124
+o-b T-D +8                    >0.005  -0.010755 [-0.038748,+0.017238] unresolved 94/0/98
+x-i T-D +8                    >0.000  +0.025046 [+0.002572,+0.047520] pass       110/0/82
+B-Z M I hit +8                >0.020  +0.055256 [+0.044874,+0.065638] pass       185/1/6
+F D-T +128                    >0.000  +0.007323 [+0.001526,+0.013120] pass       124/1/67
+O-F T-D +128                  >0.010  +0.013841 [+0.006597,+0.021085] unresolved 124/1/67
+local RMS T-D at onset        >0.015  +0.036402 [+0.032516,+0.040288] pass       189/0/3
+local RMS T-D loss +128       >0.020  +0.041660 [+0.033533,+0.049787] pass       172/0/20
+pass,opposite,unresolved 7 2 2
+
+#2375 panel 1
+Joint central 95% start bootstrap, max standardized critical 2.580385
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+T live - stale                >0.015  +0.029495 [+0.025652,+0.033339] pass       190/0/2
+T live - forecast             >0.010  +0.018869 [+0.015770,+0.021968] pass       185/2/5
+T redose live - stale         >0.010  +0.027231 [+0.024243,+0.030218] pass       188/1/3
+T new votes - stale           >0.010  +0.029854 [+0.025979,+0.033729] pass       190/0/2
+T stale - new H               >-0.005  +0.000343 [-0.000201,+0.000888] pass       94/15/83
+T stale - new C               >-0.005  +0.000573 [+0.000015,+0.001132] pass       116/9/67
+live advantage T-D            >0.010  +0.027742 [+0.023970,+0.031514] pass       189/0/3
+T live advantage decay +8     >0.010  +0.023505 [+0.019489,+0.027521] pass       174/2/16
+pass,opposite,unresolved 8 0 0
+
+#2385 panel 1
+Joint central 95% start bootstrap, max standardized critical 2.528806
+All predictions oriented >bound. Counts strictly better / equal / worse than zero.
+J-stale                       >0.020  +0.026560 [+0.022959,+0.030162] pass       184/1/7
+J-weight                      >0.020  +0.030824 [+0.026959,+0.034689] pass       187/2/3
+cell-rival                    >0.005  +0.017343 [+0.014681,+0.020005] pass       180/1/11
+ridge-stale                   >0.015  +0.018635 [+0.015209,+0.022061] pass       165/1/26
+ridge-bias                    >0.003  +0.010993 [+0.008534,+0.013451] pass       159/2/31
+ridge recovery over .60       >0.000  +0.002699 [+0.000971,+0.004426] pass       119/1/72
+ridge-stale iid               >0.000  +0.012730 [+0.011083,+0.014378] pass       188/0/4
+pass,opposite,unresolved 7 0 0
+
+EXPLORATORY CHECKS
+From here intervals are pointwise 95% paired start bootstrap. Absolute probabilities unless pp.
+
+Age 8192 onset, 192 starts. D,T,M,d,t,U,C,S,A,L are damage calibrated.
+name  skipped capped fitHarm heldHarm gainY gainAcc medianNorm medianLogitRMS meanWork
+D     6   4 0.05211 +0.0556 +0.0025 -0.0001 +0.1648 +0.0285 +0.1582
+T     6   0 0.05332 +0.0508 +0.0019 -0.0000 +0.0715 +0.0277 +1.0035
+M     6   0 0.05332 +0.0530 +0.0033 +0.0003 +0.0751 +0.0314 +1.1362
+d     6   6 0.05240 +0.0553 +0.0043 +0.0004 +0.1952 +0.0357 +1.4232
+t     6   0 0.05332 +0.0508 +0.0027 +0.0001 +0.0735 +0.0299 +1.0342
+U     6   0 0.05332 +0.0528 +0.0033 +0.0004 +0.0758 +0.0324 +1.1778
+C     6   0 0.05332 +0.0538 +0.0043 -0.0017 +0.1258 +0.0537 +2.9617
+S     6   0 0.05332 +0.0531 -0.0001 -0.0004 +0.0602 +0.0241 +0.8256
+A     6   0 0.05332 +0.0530 -0.0007 -0.0003 +0.0246 +0.0109 +0.7075
+L     9 182 0.00050 +0.0006 +0.0055 -0.0403 +1.3683 +0.8024 +12.4630
+eD    -   -       - +0.0254 +0.0008 +0.0002 +0.0751 +0.0130 +0.0728
+eT    -   -       - +0.0692 +0.0025 -0.0001 +0.0751 +0.0294 +1.1074
+ed    -   -       - +0.0216 +0.0013 +0.0004 +0.0751 +0.0134 +0.7744
+et    -   -       - +0.0641 +0.0034 +0.0001 +0.0751 +0.0354 +1.1256
+pD    -   -       - +0.0556 +0.0025 -0.0001 +0.1648 +0.0285 +0.0000
+pT    -   -       - +0.0508 +0.0019 -0.0000 +0.0715 +0.0277 +0.0000
+pM    -   -       - +0.0530 +0.0033 +0.0003 +0.0751 +0.0314 +0.0000
+max calibration cross terms for isolated d,t 3.469446951953614e-16
+max post-projection coordinate discrepancy through 512 1.049041748046875e-05
+max equal-length mismatch 2.220446049250313e-16
+N raw levels then arm-minus-N in pp, times (0, 8, 32, 128, 512, 640, 1024, 2560)
+Y   N   +1.7597 +1.7913 +1.7815 +1.8998 +2.2185 +2.4010 +2.8262 +5.2413
+Y   D   +0.2472 +0.2424 +0.2675 +0.3017 +0.2813 +0.2839 +0.2688 +0.1236
+Y   T   +0.1911 +0.0871 +0.0528 +0.0109 +0.0195 +0.0050 +0.0039 +0.0085
+Y   M   +0.3287 +0.2153 +0.1980 +0.1884 +0.1827 +0.1539 +0.1353 +0.1161
+Y   d   +0.4275 +0.3558 +0.3611 +0.3960 +0.3427 +0.3432 +0.3201 +0.2332
+Y   t   +0.2686 +0.1635 +0.1354 +0.1146 +0.1050 +0.0949 +0.0701 +0.0567
+Y   U   +0.3301 +0.2243 +0.1902 +0.1788 +0.1667 +0.1537 +0.1376 +0.0905
+Y   C   +0.4326 +0.3081 +0.2712 +0.2369 +0.2342 +0.2340 +0.2342 +0.1750
+Y   S   -0.0072 -0.0175 -0.0076 -0.0084 +0.0098 +0.0203 +0.0032 -0.0570
+Y   A   -0.0668 -0.0520 -0.0369 -0.0390 -0.0273 -0.0291 -0.0158 -0.0403
+Y   L   +0.5491 -0.1844 -0.2417 -0.4449 -0.3877 -0.3507 -0.2621 -0.3572
+Y   eD  +0.0777 +0.0783 +0.0954 +0.0997 +0.0882 +0.0926 +0.0989 +0.0378
+Y   eT  +0.2492 +0.1158 +0.0764 +0.0219 +0.0106 +0.0075 +0.0090 +0.0060
+Y   ed  +0.1339 +0.1199 +0.1198 +0.1194 +0.1099 +0.1102 +0.0989 +0.0520
+Y   et  +0.3371 +0.2052 +0.1740 +0.1442 +0.1429 +0.1092 +0.1016 +0.0893
+Y   pD  +0.2472 +0.2415 +0.2548 +0.2692 +0.2083 +0.1984 +0.2158 +0.1046
+Y   pT  +0.1911 +0.0762 +0.0320 +0.0093 -0.0080 +0.0070 +0.0051 -0.0184
+Y   pM  +0.3287 +0.1767 +0.1163 +0.0956 +0.0813 +0.0534 +0.0551 -0.0004
+acc N   +59.7125 +59.5716 +59.5012 +59.9072 +60.8644 +61.0600 +62.2470 +66.0338
+acc D   -0.0125 -0.0124 -0.0039 +0.0629 +0.0137 +0.0875 +0.0329 +0.0280
+acc T   -0.0031 +0.0192 -0.0277 -0.0429 -0.0354 +0.0270 +0.0206 +0.0096
+acc M   +0.0263 +0.0390 -0.0163 +0.0064 +0.0031 +0.0523 +0.0197 +0.0479
+acc d   +0.0362 +0.0115 +0.0104 +0.0662 +0.0559 +0.1344 +0.0498 +0.0694
+acc t   +0.0139 +0.0228 -0.0191 -0.0069 -0.0295 +0.0401 +0.0369 +0.0104
+acc U   +0.0358 +0.0405 -0.0172 -0.0177 +0.0102 +0.0604 +0.0177 +0.0689
+acc C   -0.1724 -0.1309 -0.0853 -0.1817 -0.0228 +0.0039 +0.0562 +0.1043
+acc S   -0.0448 -0.0098 +0.0127 -0.0201 -0.0292 +0.0053 -0.0050 -0.0195
+acc A   -0.0273 -0.0213 +0.0049 +0.0079 -0.0218 -0.0076 +0.0251 -0.0179
+acc L   -4.0263 -5.1995 -3.5586 -2.4851 -1.3999 -1.1247 -0.8204 -0.7151
+acc eD  +0.0218 +0.0062 +0.0047 +0.0324 -0.0078 +0.0190 +0.0314 +0.0028
+acc eT  -0.0097 +0.0040 -0.0249 -0.0489 +0.0007 -0.0083 +0.0144 +0.0202
+acc ed  +0.0364 +0.0160 +0.0109 +0.0352 -0.0050 +0.0521 +0.0301 +0.0091
+acc et  +0.0116 +0.0203 -0.0273 +0.0010 -0.0134 +0.0212 +0.0508 +0.0566
+acc pD  -0.0125 -0.0112 +0.0090 +0.0668 +0.0334 +0.0507 +0.0397 -0.0067
+acc pT  -0.0031 +0.0233 -0.0129 -0.0148 -0.0280 +0.0038 -0.0010 +0.0087
+acc pM  +0.0263 +0.0378 -0.0179 -0.0216 -0.0165 -0.0133 -0.0047 -0.0163
+Selected Y contrasts, pointwise. Starts with positive / negative difference.
+   0 T -D  -0.000561 [-0.001129,-0.000031] 83 78
+   0 t -d  -0.001589 [-0.002419,-0.000846] 72 87
+   0 eT-eD +0.001715 [+0.001247,+0.002251] 123 25
+   0 M -D  +0.000815 [+0.000289,+0.001373] 100 56
+   0 M -U  -0.000014 [-0.000141,+0.000118] 49 61
+   0 M -C  -0.001039 [-0.001467,-0.000636] 40 118
+   0 M -pM +0.000000 [+0.000000,+0.000000] 0 0
+   0 d -M  +0.000988 [+0.000403,+0.001637] 82 75
+   8 T -D  -0.001553 [-0.002265,-0.000924] 69 93
+   8 t -d  -0.001923 [-0.002706,-0.001214] 63 100
+   8 eT-eD +0.000375 [+0.000112,+0.000650] 102 48
+   8 M -D  -0.000271 [-0.000735,+0.000163] 84 71
+   8 M -U  -0.000090 [-0.000214,+0.000028] 58 71
+   8 M -C  -0.000928 [-0.001255,-0.000626] 47 99
+   8 M -pM +0.000385 [+0.000244,+0.000544] 86 22
+   8 d -M  +0.001405 [+0.000863,+0.002013] 98 67
+ 128 T -D  -0.002908 [-0.003962,-0.001977] 41 118
+ 128 t -d  -0.002814 [-0.003873,-0.001870] 51 113
+ 128 eT-eD -0.000778 [-0.001232,-0.000373] 67 83
+ 128 M -D  -0.001133 [-0.001790,-0.000556] 74 91
+ 128 M -U  +0.000097 [-0.000052,+0.000252] 78 58
+ 128 M -C  -0.000484 [-0.000891,-0.000118] 75 91
+ 128 M -pM +0.000928 [+0.000636,+0.001265] 107 44
+ 128 d -M  +0.002075 [+0.001371,+0.002897] 112 50
+ 512 T -D  -0.002618 [-0.003492,-0.001831] 45 120
+ 512 t -d  -0.002377 [-0.003248,-0.001611] 49 117
+ 512 eT-eD -0.000777 [-0.001191,-0.000384] 53 95
+ 512 M -D  -0.000985 [-0.001620,-0.000408] 69 89
+ 512 M -U  +0.000160 [-0.000034,+0.000351] 86 62
+ 512 M -C  -0.000515 [-0.000889,-0.000170] 80 86
+ 512 M -pM +0.001015 [+0.000627,+0.001429] 109 44
+ 512 d -M  +0.001600 [+0.001013,+0.002256] 96 66
+2560 T -D  -0.001151 [-0.001943,-0.000393] 64 107
+2560 t -d  -0.001765 [-0.002572,-0.001027] 64 107
+2560 eT-eD -0.000318 [-0.000841,+0.000196] 73 94
+2560 M -D  -0.000075 [-0.000732,+0.000593] 80 92
+2560 M -U  +0.000256 [-0.000112,+0.000643] 79 74
+2560 M -C  -0.000589 [-0.001293,+0.000076] 76 91
+2560 M -pM +0.001165 [+0.000699,+0.001677] 101 57
+2560 d -M  +0.001171 [+0.000575,+0.001788] 113 59
+
+Age 16384 onset, 192 starts. D,T,M,d,t,U,C,S,A,L are damage calibrated.
+name  skipped capped fitHarm heldHarm gainY gainAcc medianNorm medianLogitRMS meanWork
+D     0  14 0.04973 +0.0502 +0.0108 -0.0038 +0.8799 +0.2143 +0.3629
+T     0   0 0.05037 +0.0519 +0.0205 +0.0034 +0.2697 +0.1196 +3.4772
+M     0   0 0.05037 +0.0515 +0.0293 +0.0035 +0.3044 +0.1466 +4.3367
+d     0  12 0.04984 +0.0508 +0.0276 -0.0015 +0.9814 +0.2511 +4.7004
+t     0   0 0.05037 +0.0517 +0.0264 +0.0037 +0.2568 +0.1357 +3.7764
+U     0   0 0.05037 +0.0506 +0.0295 +0.0041 +0.3038 +0.1448 +4.2667
+C     0   0 0.05037 +0.0506 +0.0329 +0.0020 +0.3439 +0.1824 +6.0579
+S     0   0 0.05037 +0.0501 -0.0014 -0.0010 +0.1708 +0.0801 +2.7532
+A     0   0 0.05037 +0.0506 -0.0066 -0.0019 +0.0615 +0.0292 +2.1797
+L     1 191 0.00053 +0.0005 +0.0218 -0.0641 +2.2407 +1.4684 +19.5078
+eD    -   -       - +0.0218 +0.0043 -0.0001 +0.3044 +0.0760 +0.1967
+eT    -   -       - +0.0617 +0.0233 +0.0029 +0.3044 +0.1394 +3.8258
+ed    -   -       - +0.0193 +0.0110 +0.0014 +0.3044 +0.0812 +2.7798
+et    -   -       - +0.0630 +0.0305 +0.0030 +0.3044 +0.1609 +4.1437
+pD    -   -       - +0.0502 +0.0108 -0.0038 +0.8799 +0.2143 +0.0000
+pT    -   -       - +0.0519 +0.0205 +0.0034 +0.2697 +0.1196 +0.0000
+pM    -   -       - +0.0515 +0.0293 +0.0035 +0.3044 +0.1466 +0.0000
+max calibration cross terms for isolated d,t 8.881784197001252e-16
+max post-projection coordinate discrepancy through 512 1.52587890625e-05
+max equal-length mismatch 2.220446049250313e-16
+N raw levels then arm-minus-N in pp, times (0, 8, 32, 128, 512, 640, 1024, 2560)
+Y   N   +15.6221 +15.6619 +15.6411 +15.8777 +16.9189 +16.9131 +17.2637 +19.9303
+Y   D   +1.0843 +0.9392 +0.7289 +1.0640 +1.0070 +0.8372 +0.8775 +0.6031
+Y   T   +2.0482 +0.4014 +0.1944 +0.0383 -0.2663 -0.1124 -0.0516 -0.1532
+Y   M   +2.9324 +1.1162 +0.9478 +0.9201 +0.8652 +0.5900 +0.7178 +0.3451
+Y   d   +2.7599 +1.6013 +1.2637 +1.5160 +1.3903 +1.1684 +1.1688 +0.6973
+Y   t   +2.6393 +0.8863 +0.7735 +0.6084 +0.3614 +0.2586 +0.4467 +0.1326
+Y   U   +2.9503 +1.1561 +0.9753 +0.8945 +0.8355 +0.5881 +0.7051 +0.4052
+Y   C   +3.2926 +1.0234 +0.9576 +0.7673 +0.7345 +0.5096 +0.7459 +0.4724
+Y   S   -0.1410 -0.0617 -0.1055 +0.0320 -0.0493 -0.0247 +0.1307 -0.1161
+Y   A   -0.6564 -0.2848 -0.2552 -0.2079 -0.2393 -0.1046 -0.0146 -0.1521
+Y   L   +2.1807 -6.3492 -7.7010 -5.5064 -4.2884 -3.6401 -2.4750 -1.4951
+Y   eD  +0.4289 +0.4209 +0.3775 +0.5065 +0.3960 +0.4136 +0.4206 +0.1444
+Y   eT  +2.3267 +0.3606 +0.1673 -0.0345 -0.2707 -0.3371 -0.1068 -0.1069
+Y   ed  +1.1046 +0.7306 +0.6128 +0.7442 +0.4924 +0.4639 +0.5510 +0.2422
+Y   et  +3.0472 +0.9486 +0.8217 +0.5754 +0.3869 +0.3152 +0.3976 +0.2209
+Y   pD  +1.0843 +0.9369 +0.7615 +1.1088 +0.8185 +0.7408 +0.6435 +0.3911
+Y   pT  +2.0482 +0.3812 +0.1073 +0.0132 -0.0874 -0.1254 +0.0561 -0.0479
+Y   pM  +2.9324 +0.9361 +0.5089 +0.3969 +0.2398 +0.1943 +0.2744 +0.0360
+acc N   +74.3491 +74.3357 +74.2121 +74.4129 +74.7850 +75.1982 +75.3775 +76.6295
+acc D   -0.3811 -0.3293 -0.1820 +0.1441 +0.1673 +0.0193 +0.1349 +0.1206
+acc T   +0.3363 -0.0894 -0.0811 +0.0299 -0.1022 -0.1324 -0.0459 -0.1121
+acc M   +0.3518 -0.1788 -0.1322 +0.0373 +0.0761 -0.1310 +0.1177 -0.0168
+acc d   -0.1518 -0.4087 -0.2300 -0.0692 +0.1082 -0.0534 +0.1427 +0.0023
+acc t   +0.3651 -0.1436 -0.1241 +0.0645 -0.0279 -0.2458 +0.0240 -0.1212
+acc U   +0.4051 -0.1518 -0.0954 +0.0415 +0.0053 -0.1221 +0.0524 +0.0398
+acc C   +0.2012 -0.4387 -0.3869 -0.1026 -0.0475 -0.1485 +0.0797 -0.0031
+acc S   -0.0962 -0.1042 -0.1169 +0.0448 -0.0092 -0.1390 -0.0207 -0.0290
+acc A   -0.1899 -0.0692 -0.0281 +0.0801 -0.0105 -0.1082 -0.0594 -0.0783
+acc L   -6.4105 -12.6681 -9.5301 -5.6071 -3.4441 -3.0118 -2.1130 -0.8738
+acc eD  -0.0100 -0.0440 +0.0106 +0.1956 +0.1002 +0.0181 +0.0600 +0.0407
+acc eT  +0.2889 -0.1794 -0.1260 +0.0009 -0.1165 -0.2537 -0.0388 -0.1529
+acc ed  +0.1427 -0.0254 -0.0163 +0.1489 +0.0297 -0.0351 +0.0921 +0.0277
+acc et  +0.3040 -0.2702 -0.1736 -0.0498 -0.0408 -0.0978 -0.0217 -0.1063
+acc pD  -0.3811 -0.3215 -0.1180 +0.1741 +0.1301 +0.0298 +0.0984 -0.0636
+acc pT  +0.3363 -0.0127 +0.0023 +0.0036 +0.0233 -0.1996 -0.0444 -0.0822
+acc pM  +0.3518 -0.0250 +0.0507 +0.1255 +0.0373 -0.0685 +0.0028 +0.0169
+Selected Y contrasts, pointwise. Starts with positive / negative difference.
+   0 T -D  +0.009640 [+0.007397,+0.011907] 149 38
+   0 t -d  -0.001207 [-0.003112,+0.000640] 98 87
+   0 eT-eD +0.018978 [+0.016628,+0.021416] 186 1
+   0 M -D  +0.018481 [+0.015757,+0.021240] 169 18
+   0 M -U  -0.000179 [-0.000495,+0.000148] 79 96
+   0 M -C  -0.003602 [-0.004662,-0.002567] 53 129
+   0 M -pM +0.000000 [+0.000000,+0.000000] 0 0
+   0 d -M  -0.001724 [-0.003540,+0.000109] 71 112
+   8 T -D  -0.005377 [-0.007815,-0.003011] 72 114
+   8 t -d  -0.007150 [-0.009364,-0.005011] 58 126
+   8 eT-eD -0.000603 [-0.002510,+0.001167] 97 89
+   8 M -D  +0.001770 [-0.000641,+0.004065] 118 71
+   8 M -U  -0.000399 [-0.000697,-0.000107] 65 101
+   8 M -C  +0.000928 [+0.000017,+0.001882] 95 91
+   8 M -pM +0.001801 [+0.000969,+0.002560] 139 34
+   8 d -M  +0.004851 [+0.002890,+0.006909] 120 64
+ 128 T -D  -0.010258 [-0.012871,-0.007712] 45 145
+ 128 t -d  -0.009075 [-0.011541,-0.006590] 51 133
+ 128 eT-eD -0.005409 [-0.007876,-0.003119] 69 118
+ 128 M -D  -0.001439 [-0.004011,+0.001072] 84 104
+ 128 M -U  +0.000256 [-0.001017,+0.001424] 95 86
+ 128 M -C  +0.001528 [-0.000440,+0.003647] 91 90
+ 128 M -pM +0.005232 [+0.003415,+0.007118] 138 46
+ 128 d -M  +0.005959 [+0.003911,+0.008005] 132 52
+ 512 T -D  -0.012732 [-0.014923,-0.010657] 22 163
+ 512 t -d  -0.010290 [-0.012412,-0.008291] 30 152
+ 512 eT-eD -0.006667 [-0.008779,-0.004639] 49 136
+ 512 M -D  -0.001418 [-0.003035,+0.000220] 79 105
+ 512 M -U  +0.000296 [-0.000777,+0.001417] 92 89
+ 512 M -C  +0.001307 [-0.000671,+0.003614] 103 79
+ 512 M -pM +0.006254 [+0.004617,+0.007991] 139 44
+ 512 d -M  +0.005252 [+0.003880,+0.006672] 138 49
+2560 T -D  -0.007563 [-0.009768,-0.005511] 54 133
+2560 t -d  -0.005647 [-0.007484,-0.003905] 58 123
+2560 eT-eD -0.002514 [-0.004200,-0.000843] 73 108
+2560 M -D  -0.002580 [-0.004342,-0.000837] 82 105
+2560 M -U  -0.000601 [-0.001965,+0.000790] 84 103
+2560 M -C  -0.001273 [-0.002955,+0.000476] 83 101
+2560 M -pM +0.003091 [+0.001476,+0.004796] 113 69
+2560 d -M  +0.003522 [+0.001979,+0.005119] 125 62
+
+Age 65536 onset, 192 starts. D,T,M,d,t,U,C,S,A,L are damage calibrated.
+name  skipped capped fitHarm heldHarm gainY gainAcc medianNorm medianLogitRMS meanWork
+D     0   0 0.05013 +0.0505 +0.0066 -0.0095 +1.4726 +0.4581 +0.3138
+T     0   0 0.05013 +0.0502 +0.0445 +0.0027 +0.6271 +0.3086 +3.3749
+M     0   0 0.05013 +0.0496 +0.0520 +0.0017 +0.5671 +0.3259 +3.8800
+d     0   1 0.05012 +0.0500 +0.0356 -0.0069 +1.5259 +0.4714 +3.8818
+t     0   0 0.05013 +0.0496 +0.0502 +0.0022 +0.5422 +0.3166 +3.6814
+U     0   0 0.05013 +0.0497 +0.0524 +0.0019 +0.5731 +0.3223 +3.7562
+C     0   0 0.05013 +0.0500 +0.0584 -0.0026 +0.6900 +0.3772 +4.8200
+S     0   0 0.05013 +0.0505 -0.0066 -0.0028 +0.3520 +0.1885 +2.1235
+A     0   0 0.05013 +0.0510 -0.0193 -0.0043 +0.1297 +0.0713 +1.7370
+L     0 182 0.00429 +0.0044 +0.0297 -0.0788 +3.7592 +3.2404 +13.5189
+eD    -   -       - +0.0200 +0.0046 -0.0020 +0.5671 +0.1782 +0.1979
+eT    -   -       - +0.0492 +0.0444 +0.0023 +0.5671 +0.2953 +3.3499
+ed    -   -       - +0.0186 +0.0190 +0.0004 +0.5671 +0.1855 +2.3150
+et    -   -       - +0.0559 +0.0513 +0.0009 +0.5671 +0.3423 +3.8924
+pD    -   -       - +0.0505 +0.0066 -0.0095 +1.4726 +0.4581 +0.0000
+pT    -   -       - +0.0502 +0.0445 +0.0027 +0.6271 +0.3086 +0.0000
+pM    -   -       - +0.0496 +0.0520 +0.0017 +0.5671 +0.3259 +0.0000
+max calibration cross terms for isolated d,t 1.5543122344752192e-15
+max post-projection coordinate discrepancy through 512 1.430511474609375e-05
+max equal-length mismatch 4.440892098500626e-16
+N raw levels then arm-minus-N in pp, times (0, 8, 32, 128, 512, 640, 1024, 2560)
+Y   N   +44.5107 +44.4790 +44.7271 +44.2586 +44.6140 +44.4792 +44.9935 +44.5952
+Y   D   +0.6569 -0.1932 +0.0638 +0.9066 +0.8411 +0.9277 +0.8719 +0.9375
+Y   T   +4.4469 +0.4464 -0.0313 +0.0520 -0.2430 -0.3902 -0.6847 -0.3896
+Y   M   +5.2003 +1.0049 +0.6443 +0.7118 +0.7526 +0.4391 +0.3133 +0.6453
+Y   d   +3.5624 +0.8204 +0.7857 +1.1008 +1.1247 +1.0799 +1.0042 +1.2030
+Y   t   +5.0200 +0.9502 +0.2988 +0.3999 +0.2965 +0.1963 -0.1254 +0.3239
+Y   U   +5.2450 +1.1517 +0.7617 +0.7472 +0.5733 +0.6176 +0.4172 +0.7458
+Y   C   +5.8423 +0.6118 +0.4320 +0.4807 +0.3050 +0.4864 +0.3038 +0.6496
+Y   S   -0.6555 -0.3718 -0.3206 -0.2712 -0.0993 -0.0095 +0.0334 +0.0509
+Y   A   -1.9300 -0.8822 -0.6976 -0.3504 -0.2991 -0.1546 -0.2296 -0.0518
+Y   L   +2.9650 -20.8641 -23.6356 -15.6689 -11.4708 -10.0550 -8.3340 -3.6488
+Y   eD  +0.4645 +0.1556 +0.3152 +0.3526 +0.3971 +0.3878 +0.2726 +0.4189
+Y   eT  +4.4359 +0.4098 -0.0957 +0.1560 -0.1099 -0.3602 -0.5231 -0.2234
+Y   ed  +1.8995 +0.8129 +0.6537 +0.7516 +0.5720 +0.5913 +0.5096 +0.6306
+Y   et  +5.1338 +0.7341 +0.2239 +0.3494 +0.2495 +0.2038 +0.0081 +0.2730
+Y   pD  +0.6569 -0.1945 +0.0715 +0.7371 +0.8102 +0.7242 +0.7066 +0.9604
+Y   pT  +4.4469 +0.4266 +0.2328 +0.1476 -0.1471 -0.1010 -0.0703 -0.0858
+Y   pM  +5.2003 +0.8658 +0.5617 +0.5938 +0.4019 +0.1877 +0.1292 +0.0762
+acc N   +85.6557 +85.7539 +85.8010 +85.6139 +85.7484 +85.8104 +85.8648 +85.7730
+acc D   -0.9474 -0.6804 -0.4838 -0.0993 +0.0477 +0.1308 +0.1216 +0.2183
+acc T   +0.2726 -0.4600 -0.2627 -0.0847 -0.0868 -0.1401 -0.1634 -0.0428
+acc M   +0.1662 -0.6266 -0.4478 -0.3384 -0.1251 -0.1311 -0.1069 +0.1480
+acc d   -0.6879 -0.8564 -0.6801 -0.3299 -0.0445 +0.0273 -0.0054 +0.2143
+acc t   +0.2157 -0.5653 -0.4834 -0.3710 -0.1439 -0.1501 -0.1620 +0.1254
+acc U   +0.1888 -0.5754 -0.4155 -0.3776 -0.2153 -0.1125 -0.0777 +0.1542
+acc C   -0.2602 -1.0834 -0.7811 -0.6015 -0.2916 -0.2434 -0.1188 +0.0704
+acc S   -0.2755 -0.1987 -0.0937 -0.1122 -0.0323 -0.0594 +0.0431 +0.0536
+acc A   -0.4294 -0.1293 -0.0531 +0.0222 -0.0018 +0.0110 +0.0460 +0.0652
+acc L   -7.8825 -18.8971 -14.5527 -8.7563 -5.4575 -4.7677 -3.6681 -1.6959
+acc eD  -0.1976 -0.1424 -0.1071 -0.0312 +0.0537 +0.0423 +0.0891 +0.0635
+acc eT  +0.2324 -0.4933 -0.2839 -0.0696 -0.0501 -0.1005 -0.1153 -0.0571
+acc ed  +0.0363 -0.1256 -0.1458 -0.0051 +0.0233 +0.0727 +0.0532 +0.1709
+acc et  +0.0904 -0.7382 -0.5531 -0.4387 -0.1980 -0.1397 -0.1471 +0.0403
+acc pD  -0.9474 -0.6754 -0.4794 -0.1359 +0.0673 +0.1148 +0.0594 +0.2199
+acc pT  +0.2726 -0.1801 -0.0024 +0.0290 -0.0500 +0.0053 +0.0241 +0.0500
+acc pM  +0.1662 -0.2185 -0.0529 +0.0185 +0.0307 -0.0261 +0.0372 +0.0141
+Selected Y contrasts, pointwise. Starts with positive / negative difference.
+   0 T -D  +0.037900 [+0.035154,+0.040605] 185 5
+   0 t -d  +0.014576 [+0.012463,+0.016666] 163 27
+   0 eT-eD +0.039714 [+0.036967,+0.042459] 190 1
+   0 M -D  +0.045434 [+0.042647,+0.048148] 190 1
+   0 M -U  -0.000446 [-0.000818,-0.000078] 76 107
+   0 M -C  -0.006420 [-0.008050,-0.004972] 42 148
+   0 M -pM +0.000000 [+0.000000,+0.000000] 0 0
+   0 d -M  -0.016379 [-0.018471,-0.014303] 17 175
+   8 T -D  +0.006396 [+0.003201,+0.009492] 118 73
+   8 t -d  +0.001298 [-0.001326,+0.003866] 99 90
+   8 eT-eD +0.002542 [-0.000117,+0.005105] 107 84
+   8 M -D  +0.011981 [+0.008954,+0.014926] 141 49
+   8 M -U  -0.001467 [-0.002712,-0.000585] 75 108
+   8 M -C  +0.003932 [+0.002102,+0.005811] 119 70
+   8 M -pM +0.001391 [-0.000182,+0.002742] 120 64
+   8 d -M  -0.001845 [-0.004278,+0.000666] 88 103
+ 128 T -D  -0.008546 [-0.012267,-0.004852] 63 129
+ 128 t -d  -0.007009 [-0.010045,-0.004004] 62 129
+ 128 eT-eD -0.001966 [-0.005088,+0.001292] 77 114
+ 128 M -D  -0.001948 [-0.005217,+0.001303] 88 101
+ 128 M -U  -0.000353 [-0.002076,+0.001424] 73 112
+ 128 M -C  +0.002312 [+0.000046,+0.004663] 108 82
+ 128 M -pM +0.001180 [-0.001354,+0.003769] 111 78
+ 128 d -M  +0.003890 [+0.000807,+0.006811] 119 71
+ 512 T -D  -0.010841 [-0.013997,-0.007659] 52 138
+ 512 t -d  -0.008282 [-0.010840,-0.005669] 52 140
+ 512 eT-eD -0.005070 [-0.008376,-0.001811] 60 132
+ 512 M -D  -0.000885 [-0.003841,+0.002154] 81 108
+ 512 M -U  +0.001793 [-0.000533,+0.004529] 101 90
+ 512 M -C  +0.004476 [+0.001779,+0.007544] 109 81
+ 512 M -pM +0.003507 [+0.001269,+0.005847] 111 77
+ 512 d -M  +0.003721 [+0.001144,+0.006185] 125 62
+2560 T -D  -0.013271 [-0.016200,-0.010485] 35 155
+2560 t -d  -0.008792 [-0.011411,-0.006284] 48 142
+2560 eT-eD -0.006423 [-0.008731,-0.004136] 51 138
+2560 M -D  -0.002922 [-0.005389,-0.000412] 66 123
+2560 M -U  -0.001005 [-0.003180,+0.001003] 96 89
+2560 M -C  -0.000043 [-0.001905,+0.001876] 91 98
+2560 M -pM +0.005692 [+0.003256,+0.008321] 127 63
+2560 d -M  +0.005577 [+0.003644,+0.007661] 132 59
+Panel 0 actual mistake destinations vs N at +128
+arm gain loss change wrong wrong_max wrong_third wrong_other loss_max loss_third loss_other toLast fromLast
+D +0.0204 +0.0214 +0.0469 +0.0050 +0.0015 +0.0018 +0.0017 +0.0068 +0.0122 +0.0024 +0.0043 +0.0042
+T +0.0185 +0.0193 +0.0425 +0.0047 +0.0015 +0.0017 +0.0015 +0.0065 +0.0108 +0.0020 +0.0044 +0.0036
+M +0.0205 +0.0239 +0.0499 +0.0055 +0.0017 +0.0019 +0.0018 +0.0082 +0.0130 +0.0027 +0.0049 +0.0047
+d +0.0222 +0.0255 +0.0536 +0.0059 +0.0018 +0.0021 +0.0020 +0.0083 +0.0142 +0.0030 +0.0052 +0.0048
+t +0.0190 +0.0227 +0.0470 +0.0053 +0.0017 +0.0019 +0.0017 +0.0080 +0.0123 +0.0024 +0.0047 +0.0044
+U +0.0196 +0.0234 +0.0482 +0.0053 +0.0016 +0.0019 +0.0018 +0.0078 +0.0129 +0.0027 +0.0046 +0.0046
+C +0.0221 +0.0281 +0.0565 +0.0063 +0.0022 +0.0021 +0.0020 +0.0100 +0.0150 +0.0031 +0.0056 +0.0054
+S +0.0129 +0.0140 +0.0303 +0.0034 +0.0010 +0.0012 +0.0011 +0.0047 +0.0078 +0.0015 +0.0032 +0.0026
+pM +0.0132 +0.0130 +0.0294 +0.0032 +0.0010 +0.0012 +0.0010 +0.0044 +0.0073 +0.0013 +0.0031 +0.0025
+T-D +128 Y nonwins on panel, IDs = 5420000+i
+worst and best [(5420137, -0.104004), (5420061, 0.111084)]
+arm time change vs N in pp for H I L then joint gain, loss, pair fix, outsider fix, last fix, rescue D>tol, rescue D<=tol in pp
+followed by near-boundary dD, dT, dM in units of fixed sigma
+D     0 +0.7038 -3.5522 -0.8281 +2.9029 +2.2460 +1.5450 +1.3579 +0.5671 +2.9029 +nan +0.3565 +0.3149 +0.0416
+T     0 +3.4939 -5.8333 +0.6320 +6.6802 +2.2333 +3.1002 +3.5800 +1.5853 +6.6802 +nan -0.0818 -0.2780 +0.1962
+M     0 +3.9383 -7.8190 +0.6922 +7.4094 +2.2091 +3.4946 +3.9148 +1.8013 +7.4094 +nan +0.0415 -0.2046 +0.2461
+d     0 +2.7920 -6.8844 -0.3485 +5.7883 +2.2259 +2.9133 +2.8750 +1.3368 +5.7883 +nan +0.3492 +0.1542 +0.1950
+t     0 +3.8130 -7.2767 +0.7019 +7.2285 +2.2085 +3.3938 +3.8347 +1.7447 +7.2285 +nan -0.0005 -0.2317 +0.2312
+U     0 +3.9636 -7.3469 +0.6588 +7.4557 +2.2107 +3.5740 +3.8817 +1.7732 +7.4557 +nan +0.0381 -0.2082 +0.2463
+C     0 +4.9979 -12.7970 +0.6522 +8.0696 +2.2273 +3.5197 +4.5499 +2.3722 +8.0696 +nan +0.0366 -0.2190 +0.2556
+D     8 +0.4087 -0.7143 -0.8116 +3.2143 +3.4074 +1.7536 +1.4606 +0.4660 +3.2143 +nan +0.2351 +0.2731 -0.0381
+T     8 +0.6351 -0.1037 -0.6424 +3.9441 +3.4977 +2.0971 +1.8471 +0.5123 +3.9440 +nan -0.0634 -0.0610 -0.0024
+M     8 +1.2770 -0.5127 -0.8791 +4.5929 +3.5880 +2.5266 +2.0663 +0.6259 +4.5929 +nan +0.0603 +0.0399 +0.0204
+d     8 +1.3500 -0.9559 -1.1196 +4.4988 +3.6784 +2.4962 +2.0026 +0.6597 +4.4988 +nan +0.2377 +0.2311 +0.0065
+t     8 +1.2163 -0.4186 -0.8068 +4.4816 +3.5314 +2.4412 +2.0405 +0.6104 +4.4816 +nan +0.0178 -0.0038 +0.0217
+U     8 +1.4113 -0.3930 -0.8470 +4.6473 +3.4957 +2.5834 +2.0639 +0.6205 +4.6472 +nan +0.0584 +0.0259 +0.0325
+C     8 +1.4693 -0.9986 -1.4136 +4.8794 +4.2676 +2.6246 +2.2547 +0.7205 +4.8794 +nan +0.0689 +0.0790 -0.0101
+D   128 +0.8824 -0.1656 -0.2143 +3.7843 +2.8777 +2.0167 +1.7676 +0.6234 +3.7838 +nan +0.2324 +0.2169 +0.0155
+T   128 +0.0275 +0.1974 -0.1354 +3.3539 +3.3019 +1.7248 +1.6291 +0.4800 +3.3531 +nan -0.1009 -0.0832 -0.0177
+M   128 +0.7765 -0.4319 -0.4668 +4.1964 +3.4846 +2.2939 +1.9025 +0.6547 +4.1959 +nan +0.0738 +0.0751 -0.0012
+d   128 +1.2779 -0.2697 -0.5391 +4.5247 +3.4239 +2.5492 +1.9755 +0.7090 +4.5236 +nan +0.2270 +0.2166 +0.0104
+t   128 +0.5028 -0.4269 -0.4734 +3.8821 +3.4822 +2.1144 +1.7677 +0.5974 +3.8811 +nan +0.0022 +0.0152 -0.0130
+U   128 +0.8884 -0.5097 -0.5201 +4.0965 +3.3493 +2.2734 +1.8230 +0.6303 +4.0953 +nan +0.0700 +0.0646 +0.0054
+C   128 +0.8985 -0.8649 -0.7555 +4.4689 +3.9883 +2.4515 +2.0175 +0.6926 +4.4685 +nan +0.0716 +0.0954 -0.0237
+D   512 +0.5494 -0.0543 -0.0014 +3.3464 +2.5052 +1.8195 +1.5269 +0.4958 +3.3452 +nan +0.2179 +0.2041 +0.0138
+T   512 -0.2898 +0.0207 -0.0754 +2.8870 +3.1300 +1.4020 +1.4849 +0.4452 +2.8858 +nan -0.1130 -0.0800 -0.0329
+M   512 +0.5748 -0.4543 -0.1719 +3.7992 +3.0465 +2.0607 +1.7385 +0.5933 +3.7985 +nan +0.0823 +0.0727 +0.0097
+d   512 +0.9304 -0.2487 -0.1414 +4.0516 +2.9269 +2.2594 +1.7921 +0.5956 +4.0507 +nan +0.2145 +0.1905 +0.0240
+t   512 +0.2736 -0.2178 -0.1880 +3.5664 +3.2698 +1.8808 +1.6856 +0.5496 +3.5652 +nan -0.0022 +0.0103 -0.0125
+U   512 +0.4584 -0.3414 -0.2844 +3.6985 +3.1251 +2.0204 +1.6781 +0.5753 +3.6973 +nan +0.0741 +0.0841 -0.0099
+C   512 +0.4188 -0.7048 -0.3287 +4.0963 +3.7913 +2.2157 +1.8806 +0.6148 +4.0957 +nan +0.0816 +0.1063 -0.0247
+D  2560 +0.6796 +0.1633 +0.1696 +2.9591 +2.0215 +1.6064 +1.3527 +0.4691 +2.9570 +nan +0.1660 +0.1399 +0.0261
+T  2560 -0.3572 +0.0091 -0.0093 +2.0870 +2.4766 +1.0150 +1.0721 +0.3433 +2.0854 +nan -0.0735 -0.0355 -0.0380
+M  2560 +0.3673 +0.0378 +0.1361 +2.9498 +2.3045 +1.5729 +1.3769 +0.4637 +2.9481 +nan +0.0725 +0.0628 +0.0097
+d  2560 +0.8242 +0.0720 +0.1564 +3.4275 +2.2245 +1.8796 +1.5479 +0.5562 +3.4259 +nan +0.1704 +0.1387 +0.0317
+t  2560 +0.1357 +0.0894 +0.1292 +2.6944 +2.3706 +1.3980 +1.2965 +0.4532 +2.6922 +nan +0.0098 +0.0180 -0.0082
+U  2560 +0.4536 -0.0599 +0.1459 +2.9900 +2.2442 +1.5621 +1.4278 +0.5356 +2.9888 +nan +0.0675 +0.0538 +0.0137
+C  2560 +0.3700 -0.0682 +0.0506 +3.2018 +2.5522 +1.7202 +1.4816 +0.4700 +3.2012 +nan +0.0777 +0.0729 +0.0047
+Panel 1 actual mistake destinations vs N at +128
+arm gain loss change wrong wrong_max wrong_third wrong_other loss_max loss_third loss_other toLast fromLast
+D +0.0215 +0.0232 +0.0501 +0.0054 +0.0017 +0.0019 +0.0017 +0.0077 +0.0129 +0.0026 +0.0047 +0.0045
+T +0.0179 +0.0203 +0.0430 +0.0049 +0.0017 +0.0017 +0.0015 +0.0070 +0.0113 +0.0020 +0.0038 +0.0041
+M +0.0204 +0.0238 +0.0498 +0.0056 +0.0019 +0.0018 +0.0018 +0.0084 +0.0128 +0.0027 +0.0047 +0.0050
+d +0.0231 +0.0250 +0.0542 +0.0060 +0.0019 +0.0021 +0.0019 +0.0083 +0.0138 +0.0030 +0.0051 +0.0050
+t +0.0194 +0.0231 +0.0478 +0.0053 +0.0018 +0.0018 +0.0017 +0.0080 +0.0125 +0.0026 +0.0043 +0.0049
+U +0.0196 +0.0229 +0.0478 +0.0053 +0.0018 +0.0018 +0.0017 +0.0080 +0.0124 +0.0025 +0.0043 +0.0047
+C +0.0227 +0.0272 +0.0560 +0.0062 +0.0021 +0.0021 +0.0020 +0.0093 +0.0148 +0.0031 +0.0052 +0.0059
+S +0.0131 +0.0140 +0.0304 +0.0033 +0.0010 +0.0012 +0.0011 +0.0046 +0.0078 +0.0015 +0.0031 +0.0028
+pM +0.0125 +0.0128 +0.0284 +0.0031 +0.0010 +0.0011 +0.0010 +0.0046 +0.0068 +0.0013 +0.0027 +0.0026
+T-D +128 Y nonwins on panel, IDs = 5420000+i
+worst and best [(5420055, -0.082764), (5420104, 0.096436)]
+arm time change vs N in pp for H I L then joint gain, loss, pair fix, outsider fix, last fix, rescue D>tol, rescue D<=tol in pp
+followed by near-boundary dD, dT, dM in units of fixed sigma
+D     0 +0.5978 -3.4443 -0.8153 +2.9298 +2.2392 +1.5588 +1.3710 +0.5665 +2.9298 +nan +0.3562 +0.3132 +0.0430
+T     0 +3.4433 -5.8387 +0.6270 +6.6184 +2.2124 +3.0608 +3.5576 +1.5775 +6.6184 +nan -0.0818 -0.2779 +0.1961
+M     0 +3.8165 -7.8186 +0.6963 +7.3424 +2.2079 +3.4528 +3.8896 +1.7906 +7.3424 +nan +0.0414 -0.2043 +0.2457
+d     0 +2.7349 -6.8832 -0.3378 +5.7849 +2.2441 +2.9176 +2.8673 +1.3083 +5.7849 +nan +0.3488 +0.1525 +0.1963
+t     0 +3.7314 -7.2710 +0.7050 +7.1592 +2.2004 +3.3436 +3.8156 +1.7344 +7.1592 +nan -0.0005 -0.2315 +0.2310
+U     0 +3.8474 -7.3549 +0.6654 +7.3999 +2.2153 +3.5458 +3.8541 +1.7540 +7.3999 +nan +0.0381 -0.2081 +0.2462
+C     0 +4.9166 -12.7062 +0.6555 +8.0568 +2.2063 +3.5051 +4.5517 +2.3694 +8.0568 +nan +0.0365 -0.2201 +0.2566
+D     8 +0.6167 -0.9757 -0.8688 +3.2550 +3.4163 +1.7535 +1.5015 +0.5104 +3.2550 +nan +0.2339 +0.2783 -0.0444
+T     8 +0.7898 -0.0795 -0.5697 +3.9927 +3.4719 +2.1271 +1.8656 +0.5647 +3.9926 +nan -0.0625 -0.0624 -0.0001
+M     8 +1.4193 -0.5552 -0.8370 +4.6186 +3.5823 +2.5486 +2.0700 +0.6889 +4.6186 +nan +0.0619 +0.0400 +0.0219
+d     8 +1.5020 -1.0691 -1.1947 +4.5550 +3.8258 +2.5166 +2.0384 +0.7206 +4.5549 +nan +0.2360 +0.2459 -0.0098
+t     8 +1.2604 -0.4757 -0.7963 +4.5021 +3.5753 +2.4659 +2.0362 +0.6559 +4.5017 +nan +0.0180 +0.0030 +0.0149
+U     8 +1.4866 -0.4369 -0.7968 +4.6670 +3.4711 +2.6000 +2.0671 +0.6858 +4.6670 +nan +0.0598 +0.0288 +0.0309
+C     8 +1.6644 -1.1652 -1.4334 +4.9310 +4.3226 +2.6372 +2.2938 +0.8152 +4.9308 +nan +0.0697 +0.0842 -0.0145
+D   128 +0.6160 -0.0890 -0.2827 +3.7356 +3.3497 +2.0116 +1.7240 +0.5478 +3.7356 +nan +0.2206 +0.2445 -0.0239
+T   128 +0.0739 -0.4785 -0.2441 +3.2115 +3.3508 +1.6253 +1.5862 +0.4929 +3.2115 +nan -0.1036 -0.0771 -0.0265
+M   128 +0.8422 -0.7396 -0.4378 +4.1292 +3.4974 +2.2436 +1.8856 +0.6234 +4.1289 +nan +0.0651 +0.0689 -0.0038
+d   128 +1.2741 -0.2346 -0.3655 +4.5592 +3.4398 +2.5731 +1.9861 +0.6419 +4.5589 +nan +0.2202 +0.2065 +0.0138
+t   128 +0.5403 -0.7957 -0.4229 +3.8297 +3.5745 +2.0551 +1.7746 +0.5975 +3.8294 +nan -0.0021 +0.0152 -0.0173
+U   128 +0.8633 -0.6515 -0.4345 +4.0368 +3.3468 +2.2317 +1.8051 +0.5981 +4.0367 +nan +0.0606 +0.0568 +0.0038
+C   128 +1.0263 -1.1400 -0.5468 +4.5354 +3.8542 +2.4606 +2.0748 +0.7132 +4.5350 +nan +0.0683 +0.0728 -0.0045
+D   512 +0.7611 +0.0236 -0.0397 +3.4787 +2.6243 +1.8634 +1.6154 +0.5399 +3.4785 +nan +0.2188 +0.1993 +0.0195
+T   512 -0.3822 -0.2097 -0.1290 +2.8310 +3.2392 +1.4061 +1.4249 +0.4033 +2.8309 +nan -0.1142 -0.0715 -0.0427
+M   512 +0.7797 -0.8883 -0.2110 +4.1626 +3.3150 +2.1907 +1.9719 +0.6794 +4.1626 +nan +0.0822 +0.0743 +0.0079
+d   512 +1.1620 -0.5442 -0.1972 +4.2975 +3.0134 +2.3808 +1.9168 +0.6447 +4.2974 +nan +0.2182 +0.1842 +0.0339
+t   512 +0.3980 -0.7317 -0.3219 +3.7512 +3.5862 +1.9852 +1.7661 +0.5725 +3.7511 +nan -0.0039 +0.0198 -0.0237
+U   512 +0.7715 -0.8945 -0.2688 +3.9935 +3.2855 +2.1179 +1.8756 +0.6335 +3.9932 +nan +0.0765 +0.0708 +0.0057
+C   512 +0.7483 -1.3115 -0.4180 +4.4044 +3.9289 +2.3628 +2.0416 +0.6652 +4.4043 +nan +0.0840 +0.1015 -0.0175
+D  2560 +0.6721 -0.1120 +0.0728 +2.7503 +1.9193 +1.4745 +1.2758 +0.4147 +2.7500 +nan +0.1630 +0.1383 +0.0247
+T  2560 -0.3493 -0.0859 -0.1340 +2.0329 +2.5032 +0.9580 +1.0749 +0.3019 +2.0326 +nan -0.0747 -0.0368 -0.0379
+M  2560 +0.2763 -0.1743 -0.0772 +2.6325 +2.3314 +1.3733 +1.2592 +0.3886 +2.6324 +nan +0.0690 +0.0702 -0.0012
+d  2560 +0.5952 -0.3359 -0.0172 +2.9331 +2.2966 +1.6108 +1.3223 +0.4128 +2.9330 +nan +0.1619 +0.1510 +0.0109
+t  2560 +0.0236 +0.0081 -0.0732 +2.4583 +2.4119 +1.2433 +1.2150 +0.3574 +2.4582 +nan +0.0071 +0.0209 -0.0138
+U  2560 +0.1844 -0.1225 -0.0777 +2.6410 +2.4123 +1.3828 +1.2582 +0.3822 +2.6409 +nan +0.0624 +0.0717 -0.0093
+C  2560 +0.3350 -0.1706 -0.0615 +2.9577 +2.6351 +1.5410 +1.4167 +0.4472 +2.9574 +nan +0.0746 +0.0799 -0.0053
+
+Transplants. N paired with its live counterpart. Mean Y change vs N in pp.
+Age 65536 panel 0 columns ('D', 'T', 'M', 'd', 't', 'eD', 'eT', 'pD', 'pT', 'pM')
+full      8 -0.1932 +0.4464 +1.0049 +0.8204 +0.9502 +0.1556 +0.4098 -0.1945 +0.4266 +0.8658
+full     32 +0.0638 -0.0313 +0.6443 +0.7857 +0.2988 +0.3152 -0.0957 +0.0715 +0.2328 +0.5617
+full    128 +0.9066 +0.0520 +0.7118 +1.1008 +0.3999 +0.3526 +0.1560 +0.7371 +0.1476 +0.5938
+full    512 +0.8411 -0.2430 +0.7526 +1.1247 +0.2965 +0.3971 -0.1099 +0.8102 -0.1471 +0.4019
+head      8 +0.1497 +0.7173 +1.4722 +1.7462 +1.2020 +0.2696 +0.6994 +0.1539 +1.0518 +1.6364
+head     32 -0.0234 +0.0844 +0.9521 +1.5245 +0.4762 +0.2469 +0.0243 -0.0130 +0.9302 +1.4754
+head    128 -0.0946 -0.6950 +0.0757 +1.0445 -0.5409 +0.1850 -0.7796 -0.0599 +0.5796 +1.0499
+head    512 -0.4625 -1.2909 -0.7678 +0.4678 -1.5653 +0.0701 -1.4346 -0.2945 +0.4543 +0.8057
+hidden    8 -1.6808 -2.8835 -3.3431 -2.9982 -3.1811 -0.3591 -2.9274 -1.6708 -1.9099 -2.0978
+hidden   32 -1.5933 -4.1284 -4.8466 -3.7001 -4.9582 -0.2213 -4.1896 -1.5029 -1.9346 -2.1376
+hidden  128 -1.0053 -4.0922 -5.3336 -3.8266 -5.3182 -0.2412 -3.9871 -1.0600 -1.4437 -1.5305
+hidden  512 -1.2210 -4.9105 -6.5154 -4.6635 -6.6737 -0.1550 -4.7532 -0.9173 -1.4256 -1.3738
+onset     8 +0.5112 +1.4039 +2.0458 +2.0278 +1.8473 +0.4128 +1.4489 +0.5112 +1.4039 +2.0458
+onset    32 +0.3909 +1.4033 +1.9900 +1.8790 +1.8186 +0.3730 +1.4272 +0.3909 +1.4033 +1.9900
+onset   128 +0.4532 +1.1644 +1.7499 +1.8567 +1.5743 +0.4052 +1.1336 +0.4532 +1.1644 +1.7499
+onset   512 +0.4855 +1.2971 +1.9344 +1.8984 +1.7348 +0.4017 +1.3358 +0.4855 +1.2971 +1.9344
+Age 65536 panel 1 columns ('D', 'T', 'M', 'd', 't', 'eD', 'eT', 'pD', 'pT', 'pM')
+full      8 -0.1614 +0.5208 +1.0363 +0.7292 +0.9268 +0.2118 +0.5323 -0.1630 +0.4327 +0.8425
+full     32 +0.4986 -0.1886 +0.5399 +1.1189 +0.3703 +0.2463 -0.0626 +0.4866 +0.1305 +0.6190
+full    128 +0.3859 -0.1394 +0.6317 +1.1194 +0.2552 +0.2009 -0.1597 +0.4205 +0.0118 +0.3370
+full    512 +0.8545 -0.4082 +0.8476 +1.2842 +0.1650 +0.4177 -0.2569 +0.8288 +0.0148 +0.4775
+head      8 +0.1397 +0.7137 +1.5157 +1.7373 +1.2423 +0.2644 +0.7089 +0.1442 +1.0151 +1.6084
+head     32 +0.0148 -0.0058 +0.8353 +1.4074 +0.3918 +0.2163 -0.0632 +0.0250 +0.7993 +1.3593
+head    128 -0.2130 -0.3792 +0.2855 +1.0090 -0.2504 +0.1649 -0.4416 -0.1380 +0.6774 +1.1167
+head    512 -0.4431 -1.3419 -0.7732 +0.3920 -1.5786 +0.0718 -1.4846 -0.2708 +0.3904 +0.8077
+hidden    8 -1.5981 -2.7163 -3.1694 -2.9200 -3.0858 -0.3049 -2.7245 -1.5916 -1.7989 -1.9880
+hidden   32 -1.2341 -4.1088 -4.7381 -3.2365 -4.7878 -0.2959 -3.9861 -1.1827 -1.9441 -1.9981
+hidden  128 -1.4314 -4.4276 -5.4216 -3.7413 -5.6984 -0.2974 -4.5034 -1.2516 -1.7085 -1.8209
+hidden  512 -1.3088 -4.8845 -6.1980 -4.4748 -6.5156 -0.1709 -4.7417 -1.0578 -1.2547 -1.2165
+onset     8 +0.5114 +1.4183 +2.0524 +1.9961 +1.8729 +0.4217 +1.4469 +0.5114 +1.4183 +2.0524
+onset    32 +0.4439 +1.2450 +1.8659 +1.8525 +1.6964 +0.3797 +1.2971 +0.4439 +1.2450 +1.8659
+onset   128 +0.4564 +1.3916 +2.0234 +1.9538 +1.8392 +0.3914 +1.4399 +0.4564 +1.3916 +2.0234
+onset   512 +0.4590 +1.3241 +1.9285 +1.9155 +1.7598 +0.3902 +1.3414 +0.4590 +1.3241 +1.9285
+Age 16384 panel 0 columns ('D', 'T', 'M', 'd', 't', 'eD', 'eT', 'pD', 'pT', 'pM')
+full      8 +0.9392 +0.4014 +1.1162 +1.6013 +0.8863 +0.4209 +0.3606 +0.9369 +0.3812 +0.9361
+full     32 +0.7289 +0.1944 +0.9478 +1.2637 +0.7735 +0.3775 +0.1673 +0.7615 +0.1073 +0.5089
+full    128 +1.0640 +0.0383 +0.9201 +1.5160 +0.6084 +0.5065 -0.0345 +1.1088 +0.0132 +0.3969
+full    512 +1.0070 -0.2663 +0.8652 +1.3903 +0.3614 +0.3960 -0.2707 +0.8185 -0.0874 +0.2398
+head      8 +0.8418 +0.9864 +1.8121 +2.0526 +1.5608 +0.3440 +0.9803 +0.8363 +0.8390 +1.4367
+head     32 +0.7290 +0.7685 +1.7802 +1.9683 +1.4427 +0.3361 +0.7048 +0.7228 +0.5484 +1.0990
+head    128 +0.6325 +0.3939 +1.3334 +1.6755 +0.9347 +0.3142 +0.2485 +0.5775 +0.3256 +0.7384
+head    512 +0.5512 +0.1316 +0.9809 +1.3200 +0.5048 +0.2862 -0.1020 +0.4763 +0.2187 +0.5569
+hidden    8 -0.2317 -1.0089 -1.1809 -0.8807 -1.1444 +0.0580 -1.2567 -0.2302 -0.6612 -0.7174
+hidden   32 -0.4093 -1.2213 -1.6134 -1.3186 -1.5394 -0.0268 -1.5207 -0.3524 -0.6437 -0.7702
+hidden  128 -0.2136 -1.2842 -1.7020 -1.3084 -1.7080 +0.0750 -1.5998 -0.0932 -0.5294 -0.5652
+hidden  512 -0.4187 -1.6430 -2.1173 -1.7017 -2.2134 -0.0563 -1.9881 -0.2319 -0.4718 -0.5005
+onset     8 +0.9684 +1.2389 +1.9095 +2.1296 +1.6866 +0.4055 +1.3278 +0.9684 +1.2389 +1.9095
+onset    32 +0.9624 +1.1836 +1.8603 +2.0824 +1.6333 +0.3939 +1.2871 +0.9624 +1.1836 +1.8603
+onset   128 +0.9092 +0.9942 +1.6321 +1.9252 +1.4186 +0.3902 +1.0656 +0.9092 +0.9942 +1.6321
+onset   512 +0.9607 +1.0457 +1.7096 +1.9904 +1.4699 +0.4028 +1.1200 +0.9607 +1.0457 +1.7096
+
+Feedback age 65536 panel 0 times (0, 1, 2, 4, 8, 16, 32, 128, 512)
+Treatment T-D Y in pp then raw M-N effects at +8 on Y, I, iid in pp
+F +3.6054 +1.7722 +1.5816 +1.4963 +0.6695 +0.0512 -0.1308 -0.5557 -1.2124 | +0.7968 -1.0129 -0.7915
+Z +3.6054 +2.3445 +0.7514 +0.9897 +0.8085 +0.8624 +0.9099 +0.8745 +0.8977 | +2.0135 -9.2707 -1.4876
+I +3.6054 +2.0888 +0.1882 -0.8433 -1.1547 -1.8705 -3.3382 -12.1635 -0.0004 | -0.5965 +0.5846 -1.6878
+J +3.6054 +1.9964 +2.0129 +2.0747 +1.5043 +0.9487 +0.8148 -0.5820 -12.8464 | +1.6226 -1.8424 -0.5647
+X +3.6054 +2.2995 +0.9649 +0.8444 +0.6884 +0.3759 +0.1242 -0.4423 -0.9244 | +2.1006 -4.2529 -0.8622
+K +3.6054 +1.8622 +1.5757 +1.6404 +0.8495 +0.5521 +0.6532 -0.2450 -1.0198 | +0.8275 -0.8957 -0.7694
+B +3.6054 +1.9629 -0.3601 -1.1031 +0.0163 -0.8222 -1.0445 -1.1636 -2.6243 | +0.8581 -3.8620 -1.4408
+O +3.6054 +2.0854 +2.2394 +2.4938 +2.2372 +2.0678 +1.8918 +0.6668 -0.2897 | +2.8762 -10.6733 -0.8377
+b +3.6054 +1.3453 -1.6805 -4.3363 -5.5598 -8.5154 -9.2948 -7.0081 -9.3988 | -10.8309 -13.8151 -9.4943
+o +3.6054 +1.0852 +0.3162 -2.0490 -6.7942 -6.6914 -5.2249 -1.3570 -1.3372 | -8.2616 -19.4584 -8.2690
+i +3.6054 +1.2513 -1.5311 -5.2911 -3.8770 -2.8807 -6.3281 -13.9365 -6.1868 | -10.2503 -0.4974 -7.2393
+x +3.6054 +1.5667 +0.8312 -2.3935 -1.0921 -2.4948 -2.5363 -2.0153 -1.8009 | -5.6569 -1.8343 -4.9182
+h +3.6054 +1.7147 +1.4924 +1.7548 +1.4828 +1.0141 +1.3106 +0.3413 -0.4995 | +1.6852 -2.9807 -0.5297
+r +3.6054 +2.4245 +1.0738 +1.3247 -0.2062 -0.7490 -1.5677 -2.6073 -3.1353 | +0.8873 -1.8271 -2.1265
+Q +3.5423 +1.7260 +1.5153 +1.4545 +0.7441 +0.0360 -0.0890 -0.6685 -1.2179 | +0.7824 -0.8725 -0.7404
+max matched displacement error, number of zero fallbacks 9.5367431640625e-07 0
+Age-specific diagnostic. CE>10 counts, max CE, worst learner / arm.
+0 0 0.828901 5426148 FD
+1 0 2.735442 5426180 oM
+2 0 2.580767 5426180 oT
+4 0 6.247768 5426180 oM
+8 0 6.68461 5426177 oM
+16 0 9.203797 5426187 iM
+32 1 12.32179 5426137 IM
+128 132 3809.931041 5426066 IM
+512 674 1483153.238647 5426131 IM
+Gap and local scale D,T,M skips / caps [[[0, 4], [0, 0], [0, 0]], [[0, 3], [0, 0], [0, 0]]]
+
+Feedback age 65536 panel 1 times (0, 1, 2, 4, 8, 16, 32, 128, 512)
+Treatment T-D Y in pp then raw M-N effects at +8 on Y, I, iid in pp
+F +3.7266 +1.7760 +1.7267 +1.3439 +0.6326 +0.2923 -0.2050 -0.7323 -1.2352 | +0.8324 -0.8632 -0.6767
+Z +3.7266 +2.4523 +0.7495 +0.9172 +1.0122 +0.7787 +0.9003 +0.9860 +0.7927 | +2.0432 -9.4088 -1.5003
+I +3.7266 +2.1818 +0.1710 -1.0680 -1.0860 -1.5845 -3.5346 -12.7308 -0.0010 | -0.4607 +0.8565 -1.6026
+J +3.7266 +1.9998 +2.0785 +1.8829 +1.4235 +1.3382 +0.4181 -0.5666 -13.1808 | +1.5912 -1.7876 -0.5605
+X +3.7266 +2.3947 +0.9577 +0.7163 +0.7222 +0.5839 +0.1149 -0.3849 -1.0993 | +2.2058 -4.3264 -0.8510
+K +3.7266 +1.8744 +1.7536 +1.5078 +0.9319 +0.9234 +0.6540 -0.2201 -1.0264 | +0.9839 -0.8059 -0.6728
+B +3.7266 +1.9855 -0.3770 -1.4057 +0.0064 -0.7755 -0.9340 -1.1714 -2.7726 | +0.8900 -3.8832 -1.4040
+O +3.7266 +2.1183 +2.3271 +2.3731 +2.2479 +2.5183 +1.7963 +0.6518 -0.1503 | +2.8618 -10.8779 -0.9097
+b +3.7266 +1.2754 -1.7618 -4.8157 -5.8116 -8.0526 -8.4990 -6.2917 -9.4444 | -10.7469 -13.3392 -9.5205
+o +3.7266 +1.0526 +0.5463 -2.1066 -6.8871 -6.8564 -5.2877 -1.6101 -1.0084 | -8.4232 -19.4292 -8.1902
+i +3.7266 +1.2450 -1.7415 -5.4846 -4.2650 -2.9566 -6.3704 -13.2401 -5.7906 | -9.9594 -0.4857 -7.2145
+x +3.7266 +1.5307 +0.5514 -2.5139 -1.7604 -1.9792 -2.5247 -1.2751 -1.9395 | -5.7762 -2.0344 -5.0070
+h +3.7266 +1.7249 +1.6549 +1.6865 +1.5446 +1.4018 +1.0462 +0.2560 -0.3459 | +1.8590 -3.0875 -0.4690
+r +3.7266 +2.5261 +1.0735 +1.2316 -0.1083 -0.7889 -1.6378 -2.6721 -3.0712 | +0.8748 -1.8708 -2.1383
+Q +3.6402 +1.7300 +1.6722 +1.2934 +0.5906 +0.2645 -0.2130 -0.5258 -1.2371 | +0.8045 -0.8138 -0.6856
+max matched displacement error, number of zero fallbacks 9.5367431640625e-07 0
+Age-specific diagnostic. CE>10 counts, max CE, worst learner / arm.
+0 0 0.804696 5426148 FD
+1 0 2.611997 5426180 oM
+2 0 3.542848 5426180 oT
+4 0 5.879314 5426180 oM
+8 0 7.143401 5426177 oM
+16 0 9.341482 5426016 bM
+32 3 15.975729 5426097 iT
+128 122 4840.69319 5426066 IM
+512 677 1276767.325834 5426180 IM
+Gap and local scale D,T,M skips / caps [[[0, 4], [0, 0], [0, 0]], [[0, 3], [0, 0], [0, 0]]]
+
+Feedback age 16384 panel 0 times (0, 1, 2, 4, 8, 16, 32, 128, 512)
+Treatment T-D Y in pp then raw M-N effects at +8 on Y, I, iid in pp
+F +0.9149 +0.1559 +0.1998 -0.0148 -0.0338 -0.5746 -0.6147 -0.9814 -1.3371 | +0.9642 -0.4993 -0.2213
+Z +0.9149 +0.3882 +0.1853 +0.0397 +0.1963 +0.1246 +0.0661 +0.1186 +0.1111 | +1.9690 -5.6876 -0.4027
+I +0.9149 +0.2638 -0.2780 -0.7108 -0.6547 -1.3945 -2.8116 -3.0375 +0.0000 | +1.0923 -0.7461 -0.5601
+J +0.9149 +0.2608 +0.3796 +0.2590 +0.1817 -0.2361 -0.6557 -2.6109 -0.9321 | +1.0218 -0.1727 -0.2452
+X +0.9149 +0.3620 +0.0688 -0.1394 -0.1233 -0.4660 -0.6186 -0.7456 -0.8460 | +1.5188 -1.3221 -0.3341
+K +0.9149 +0.1832 +0.0902 +0.1024 -0.0579 -0.4128 -0.5625 -0.9790 -0.9595 | +0.9008 -0.3816 -0.3006
+B +0.9149 +0.1710 -0.5444 -0.6306 -0.4922 -1.0574 -0.9401 -0.6730 -1.1172 | +1.1478 -1.3054 -0.5353
+O +0.9149 +0.3185 +0.5286 +0.5074 +0.5898 +0.0918 -0.2416 -0.6481 -0.5735 | +1.7105 -6.1095 -0.4147
+b +0.9149 +0.1692 -1.1295 -2.2057 -1.2580 -2.4723 -2.2182 -2.2144 -2.0594 | -2.3983 -3.9496 -4.0690
+o +0.9149 -0.0712 -0.3021 -1.8738 -2.4078 -2.3248 -1.7579 -0.8200 -0.7048 | -2.1876 -10.4442 -4.2327
+i +0.9149 -0.0032 -1.1117 -1.2330 -0.1569 -0.3948 -2.1545 -3.2027 -0.3141 | -0.7393 -6.0461 -2.9525
+x +0.9149 +0.1113 -0.3152 -0.5105 +0.4144 -0.3030 -0.3637 -0.9567 -1.0311 | -0.1444 +0.0135 -1.5831
+h +0.9149 +0.1319 +0.0741 +0.1901 +0.2537 -0.3335 -0.1417 -0.6746 -0.6602 | +1.0254 -1.0608 -0.1986
+r +0.9149 +0.4266 +0.3181 +0.1640 -0.2341 -0.1836 -0.6234 -0.9947 -1.1103 | +1.5928 +0.8294 -0.8250
+Q +0.8714 +0.1264 +0.1898 -0.0196 -0.0490 -0.5769 -0.6059 -1.0048 -1.1261 | +0.9246 -0.4675 -0.2164
+max matched displacement error, number of zero fallbacks 9.5367431640625e-07 0
+Age-specific diagnostic. CE>10 counts, max CE, worst learner / arm.
+0 0 0.985634 5426059 N
+1 0 1.134054 5426187 hD
+2 0 4.095758 5426171 oM
+4 0 5.828645 5426187 bD
+8 0 3.981111 5426187 iD
+16 0 5.277364 5426187 iD
+32 1 15.533954 5426041 iM
+128 324 10115.205143 5426180 IM
+512 614 242351125.676505 5426078 IT
+Gap and local scale D,T,M skips / caps [[[3, 17], [3, 0], [3, 0]], [[3, 15], [3, 0], [3, 0]]]
+
+Renewal. Mean choice and rival agreement W→A under A weighting, joint and B joint
++0.6670 +0.6840 +0.6105 +0.6966
+Overlap in normalized closeness weights W,A and B,A +0.7732 +0.8144
+5% calibration at W then A. Skips, caps
+first [[0, 4], [0, 0], [0, 0]]
+second [[0, 4], [0, 0], [0, 0], [0, 4], [0, 0], [0, 0], [0, 4], [0, 0], [0, 0]]
+Panel 0 mean Y change vs N in pp times (0, 1, 2, 4, 8, 32, 128)
+then onset H I L iid in pp, fraction prior Y lost and cosine to current edit
+WD  +0.5108 +0.6613 +0.4481 +0.0046 -0.3039 +0.4508 +0.6533 | +0.6635 -3.7056 -1.0208 -1.1218 0.051804 0.994368
+WT  +1.4334 +1.4226 +0.8816 +0.0998 -0.2505 +0.2380 +0.3045 | +2.6409 -6.9792 -0.9974 -1.2320 0.078495 0.802891
+WM  +2.0711 +2.0788 +1.6026 +0.6460 +0.1425 +0.6631 +0.7436 | +3.0536 -9.1585 -1.0366 -1.4404 0.07725 0.733958
+BD  +0.5793 +0.6508 +0.4939 -0.0383 -0.3075 +0.3579 +0.8555 | +0.6966 -3.6827 -0.9676 -1.0740 0.051533 0.996251
+BT  +2.4181 +1.6425 +1.2848 +0.5936 -0.0862 +0.2172 +0.2752 | +2.9546 -6.4285 -0.3764 -0.6486 0.068567 0.881892
+BM  +3.1178 +2.3528 +2.0037 +1.2021 +0.3003 +0.6152 +0.6504 | +3.3845 -8.5557 -0.3879 -0.8275 0.068373 0.838461
+AD  +0.6875 +0.7071 +0.4924 +0.0651 -0.2991 +0.4622 +0.7651 | +0.7513 -3.6786 -0.8954 -1.0101 0.050422 1.0
+AT  +4.3320 +2.2050 +1.7676 +1.1953 +0.3551 +0.1415 +0.3106 | +3.5289 -5.9101 +0.5235 +0.1807 0.050052 1.0
+AM  +5.0975 +2.9661 +2.5499 +1.7632 +0.8050 +0.5601 +0.5180 | +4.0025 -8.0895 +0.5950 +0.0670 0.050186 1.0
+VD  +0.5281 +0.6588 +0.4557 +0.0116 -0.2911 +0.4757 +0.7575 | +0.6923 -3.7020 -1.0005 -1.1024 0.051847 0.998354
+VT  +4.3521 +2.1919 +1.7869 +1.1884 +0.3586 +0.1425 +0.3606 | +3.5404 -5.9936 +0.5344 +0.1823 0.050909 0.996933
+VM  +5.0761 +2.9690 +2.5352 +1.7710 +0.8266 +0.6911 +0.5093 | +3.9763 -8.0649 +0.5737 +0.0498 0.05018 0.995145
+HD  +0.5210 +0.6626 +0.4531 -0.0234 -0.3471 +0.3719 +0.8433 | +0.6537 -3.7140 -1.0231 -1.1256 0.051721 0.994934
+HT  +1.3863 +1.3494 +0.7968 +0.0768 -0.3031 +0.2645 +0.3916 | +2.6526 -7.1928 -1.0326 -1.2801 0.0808 0.781007
+HM  +2.0664 +2.0390 +1.4949 +0.6415 +0.1358 +0.6012 +0.7299 | +3.0222 -9.1740 -0.9903 -1.4079 0.076398 0.720245
+CD  +0.6302 +0.6961 +0.4658 +0.0362 -0.2721 +0.5637 +0.8714 | +0.7178 -3.6543 -0.9098 -1.0225 0.050847 0.994871
+CT  +1.3859 +1.4070 +0.8635 +0.1064 -0.2705 +0.2327 +0.2865 | +2.5640 -6.9179 -1.0116 -1.2449 0.077241 0.791304
+CM  +2.0337 +2.0744 +1.6164 +0.6200 +0.1114 +0.5712 +0.6100 | +3.0040 -9.1213 -1.0210 -1.4289 0.076276 0.71951
+GD  +0.5522 +0.6622 +0.4632 +0.0320 -0.3312 +0.3248 +0.6048 | +0.6949 -3.6945 -1.0058 -1.1058 0.051602 0.998944
+GT  +4.2817 +2.1526 +1.7338 +1.1639 +0.3447 +0.1650 +0.3255 | +3.4873 -5.7790 +0.5473 +0.2088 0.049525 0.981323
+GM  +5.0575 +2.9210 +2.5263 +1.7136 +0.7608 +0.5941 +0.6180 | +3.9833 -8.0647 +0.5704 +0.0479 0.050673 0.976737
+wD  +0.5281 +0.6588 +0.4557 +0.0116 -0.2911 +0.4757 +0.7575 | +0.6923 -3.7020 -1.0005 -1.1024 0.051847 0.998354
+wT  +1.0913 +1.2564 +0.6751 -0.0497 -0.4735 +0.3268 +0.3001 | +2.4578 -7.5141 -1.2588 -1.5125 0.083176 0.777967
+wM  +1.6524 +1.8883 +1.3219 +0.4499 -0.1026 +0.5508 +0.5786 | +2.7879 -9.6827 -1.3045 -1.7330 0.081834 0.712418
+jD  +0.5108 +0.6613 +0.4481 +0.0046 -0.3039 +0.4508 +0.6533 | +0.6635 -3.7056 -1.0208 -1.1218 0.051804 0.994368
+jT  +4.3489 +2.0999 +1.6898 +1.1763 +0.3581 +0.0852 +0.2478 | +3.5278 -6.2384 +0.6507 +0.2490 0.055274 0.957524
+jM  +5.0138 +2.7988 +2.3546 +1.7128 +0.7504 +0.4308 +0.6207 | +3.9108 -8.1436 +0.6961 +0.1329 0.05459 0.942513
+W5D +0.5403 +0.6560 +0.4566 +0.0951 -0.3613 +0.5155 +0.6214 | +0.6767 -3.5409 -0.9400 -1.0394 0.049881 0.994368
+W5T +1.7466 +1.4164 +1.0066 +0.4393 +0.0961 +0.2892 +0.1623 | +2.2377 -4.6377 -0.3783 -0.5429 0.049778 0.802891
+W5M +2.2493 +1.9272 +1.5324 +0.8664 +0.4098 +0.5906 +0.6142 | +2.5670 -6.1176 -0.4201 -0.6916 0.049596 0.733958
+A5D +0.7191 +0.7135 +0.5189 +0.0918 -0.3761 +0.5507 +0.6388 | +0.7620 -3.6036 -0.8675 -0.9794 0.049724 1.0
+A5T +4.4332 +2.2837 +1.8321 +1.2269 +0.4271 +0.2261 +0.2122 | +3.6175 -6.0580 +0.5201 +0.1714 0.04983 1.0
+A5M +5.1905 +3.0184 +2.5472 +1.8060 +0.8166 +0.6840 +0.3916 | +4.0814 -8.2465 +0.5897 +0.0546 0.049753 1.0
+B5D +0.6023 +0.6610 +0.5039 +0.0626 -0.3793 +0.4653 +0.6322 | +0.7148 -3.5543 -0.9072 -1.0109 0.050097 0.996251
+B5T +2.5823 +1.7235 +1.3089 +0.8138 +0.1640 +0.3015 +0.2608 | +2.7152 -4.8991 -0.0615 -0.2690 0.05069 0.881892
+B5M +3.1975 +2.3258 +1.9173 +1.3056 +0.5463 +0.6288 +0.4601 | +3.1233 -6.5900 -0.0633 -0.3986 0.050268 0.838461
+Y AT WT +0.028985 [+0.026094,+0.031902] 187 4
+Y jT WT +0.029154 [+0.026073,+0.032298] 187 5
+Y wT WT -0.003422 [-0.004517,-0.002345] 54 137
+Y jT AT +0.000169 [-0.000645,+0.000994] 92 92
+Y A5T W5T +0.026866 [+0.024537,+0.029238] 187 4
+Y AM WM +0.030263 [+0.027482,+0.033101] 188 2
+acc AT WT +0.014127 [+0.012875,+0.015406] 188 2
+acc jT WT +0.014810 [+0.013512,+0.016125] 190 1
+acc wT WT -0.002804 [-0.003422,-0.002205] 44 141
+acc jT AT +0.000683 [+0.000268,+0.001095] 109 76
+acc A5T W5T +0.007143 [+0.006262,+0.008048] 173 18
+acc AM WM +0.015074 [+0.013774,+0.016401] 189 2
+nonpositive live minus stale [(5427012, 0.0), (5427072, -0.000244), (5427119, -0.000977), (5427146, -0.001221), (5427174, -0.001465)]
+Panel 1 mean Y change vs N in pp times (0, 1, 2, 4, 8, 32, 128)
+then onset H I L iid in pp, fraction prior Y lost and cosine to current edit
+WD  +0.4773 +0.5971 +0.4665 -0.0446 -0.3334 +0.4320 +0.7149 | +0.6708 -3.8712 -0.9886 -1.1096 0.052867 0.994368
+WT  +1.4201 +1.4453 +0.8671 +0.1420 -0.2608 +0.1962 +0.3063 | +2.6704 -7.1980 -0.9902 -1.2417 0.079317 0.802891
+WM  +2.0214 +2.0826 +1.5371 +0.7076 +0.1450 +0.6742 +0.6976 | +3.0715 -9.4339 -1.0142 -1.4431 0.078306 0.733958
+BD  +0.5486 +0.6226 +0.5090 -0.0678 -0.3068 +0.3318 +0.9062 | +0.6690 -3.8416 -0.9469 -1.0733 0.052328 0.996251
+BT  +2.4827 +1.6557 +1.2859 +0.6198 -0.1194 +0.2191 +0.2665 | +3.0565 -6.4323 -0.3896 -0.6459 0.068311 0.881892
+BM  +3.1429 +2.3631 +1.9491 +1.1987 +0.2675 +0.6507 +0.6649 | +3.4901 -8.6412 -0.3951 -0.8265 0.06871 0.838461
+AD  +0.6527 +0.6716 +0.5168 +0.0384 -0.3223 +0.4244 +0.8113 | +0.7228 -3.8052 -0.8704 -1.0033 0.051508 1.0
+AT  +4.3696 +2.2015 +1.7824 +1.1759 +0.3382 +0.2094 +0.2992 | +3.5862 -6.0749 +0.5516 +0.1958 0.049525 1.0
+AM  +5.1125 +2.9421 +2.5030 +1.7366 +0.7492 +0.6120 +0.4931 | +4.0495 -8.2531 +0.6024 +0.0664 0.050463 1.0
+VD  +0.5161 +0.6190 +0.4793 -0.0261 -0.3049 +0.4517 +0.8141 | +0.6745 -3.8773 -0.9771 -1.1006 0.05255 0.998354
+VT  +4.4055 +2.1974 +1.7952 +1.1772 +0.3415 +0.1801 +0.4187 | +3.6054 -6.1414 +0.5596 +0.1977 0.050502 0.996933
+VM  +5.0892 +2.9435 +2.4830 +1.7541 +0.7797 +0.7243 +0.5241 | +4.0478 -8.2431 +0.5943 +0.0609 0.0503 0.995145
+HD  +0.5025 +0.5886 +0.4656 -0.0736 -0.3630 +0.3376 +0.8434 | +0.6713 -3.8733 -1.0005 -1.1193 0.052724 0.994934
+HT  +1.3858 +1.3640 +0.7768 +0.1239 -0.3062 +0.2491 +0.3989 | +2.6608 -7.4740 -1.0259 -1.2985 0.081203 0.781007
+HM  +2.0365 +2.0000 +1.4498 +0.6770 +0.1427 +0.6278 +0.7098 | +3.0191 -9.4135 -0.9814 -1.4198 0.077198 0.720245
+CD  +0.6040 +0.6390 +0.4862 +0.0079 -0.3081 +0.5540 +0.8841 | +0.6905 -3.7971 -0.8922 -1.0232 0.051781 0.994871
+CT  +1.3627 +1.4154 +0.8831 +0.1331 -0.2597 +0.2375 +0.2977 | +2.6390 -7.0610 -0.9946 -1.2352 0.078312 0.791304
+CM  +1.9970 +2.0613 +1.5779 +0.6804 +0.1233 +0.5862 +0.5974 | +3.0429 -9.3539 -0.9952 -1.4233 0.077554 0.71951
+GD  +0.5423 +0.6135 +0.4678 -0.0123 -0.3373 +0.2950 +0.6672 | +0.6876 -3.8735 -0.9821 -1.1030 0.052511 0.998944
+GT  +4.3324 +2.1484 +1.7550 +1.1349 +0.3415 +0.1831 +0.3244 | +3.5390 -5.9796 +0.5659 +0.2125 0.04907 0.981323
+GM  +5.0682 +2.9016 +2.4775 +1.6799 +0.7119 +0.6415 +0.5740 | +4.0444 -8.2271 +0.6012 +0.0679 0.050953 0.976737
+wD  +0.5161 +0.6190 +0.4793 -0.0261 -0.3049 +0.4517 +0.8141 | +0.6745 -3.8773 -0.9771 -1.1006 0.05255 0.998354
+wT  +1.0682 +1.2582 +0.6924 -0.0431 -0.4402 +0.3003 +0.3040 | +2.5181 -7.7650 -1.2334 -1.5088 0.083994 0.777967
+wM  +1.6071 +1.8457 +1.2671 +0.4704 -0.1109 +0.5402 +0.5878 | +2.8758 -9.9813 -1.2751 -1.7265 0.082983 0.712418
+jD  +0.4773 +0.5971 +0.4665 -0.0446 -0.3334 +0.4320 +0.7149 | +0.6708 -3.8712 -0.9886 -1.1096 0.052867 0.994368
+jT  +4.3808 +2.0967 +1.7265 +1.1875 +0.3333 +0.1166 +0.2534 | +3.6110 -6.3252 +0.6745 +0.2731 0.054704 0.957524
+jM  +5.0153 +2.7891 +2.3772 +1.7278 +0.6873 +0.4594 +0.6131 | +3.9710 -8.2765 +0.6965 +0.1328 0.054718 0.942513
+W5D +0.5156 +0.6139 +0.4911 +0.0796 -0.3794 +0.5362 +0.6813 | +0.6510 -3.6997 -0.9199 -1.0393 0.050511 0.994368
+W5T +1.7534 +1.4477 +1.0148 +0.4779 +0.0918 +0.2855 +0.1546 | +2.2325 -4.7656 -0.3776 -0.5530 0.050172 0.802891
+W5M +2.2142 +1.9498 +1.5163 +0.9089 +0.4167 +0.6250 +0.6054 | +2.5685 -6.3678 -0.4077 -0.7027 0.050411 0.733958
+A5D +0.6944 +0.6832 +0.5123 +0.0769 -0.3849 +0.5119 +0.7051 | +0.7215 -3.7228 -0.8487 -0.9776 0.050645 1.0
+A5T +4.4764 +2.2902 +1.8706 +1.2112 +0.4154 +0.2795 +0.2576 | +3.6588 -6.1900 +0.5399 +0.1816 0.04928 1.0
+A5M +5.2307 +2.9976 +2.5204 +1.7939 +0.7898 +0.7493 +0.3796 | +4.1258 -8.3986 +0.5976 +0.0552 0.049859 1.0
+B5D +0.5604 +0.6391 +0.5146 +0.0548 -0.3905 +0.4440 +0.7060 | +0.6563 -3.7153 -0.9001 -1.0242 0.050893 0.996251
+B5T +2.6478 +1.7197 +1.3353 +0.8303 +0.1682 +0.3291 +0.2761 | +2.7675 -4.9178 -0.0597 -0.2606 0.050397 0.881892
+B5M +3.2805 +2.3071 +1.8895 +1.2798 +0.5155 +0.6124 +0.4627 | +3.1597 -6.6949 -0.0407 -0.3827 0.049944 0.838461
+Y AT WT +0.029495 [+0.026611,+0.032435] 190 2
+Y jT WT +0.029607 [+0.026468,+0.032775] 184 6
+Y wT WT -0.003518 [-0.004662,-0.002403] 54 134
+Y jT AT +0.000112 [-0.000732,+0.000954] 93 92
+Y A5T W5T +0.027231 [+0.024989,+0.029505] 188 3
+Y AM WM +0.030910 [+0.028052,+0.033788] 189 3
+acc AT WT +0.014375 [+0.013135,+0.015633] 190 2
+acc jT WT +0.015148 [+0.013850,+0.016474] 190 2
+acc wT WT -0.002671 [-0.003254,-0.002096] 44 146
+acc jT AT +0.000772 [+0.000316,+0.001245] 115 73
+acc A5T W5T +0.007346 [+0.006494,+0.008204] 175 17
+acc AM WM +0.015095 [+0.013806,+0.016371] 189 2
+nonpositive live minus stale [(5427119, -0.000244), (5427174, -0.000732)]
+
+Transfer. W 5% dose, mean retained lengths checked after FP32 rounding.
+max absolute length spread across non-N arms 5.214320091262437e-07
+W total skips / caps [0 0]
+Panel 0 N absolute levels and changes in pp Y acc H I L, then harm/priorY and diagnostic agreement
+Columns ('cell_agree', 'rival_agree', 'both_agree', 'weighted_both', 'cosine', 'norm')
+N          +44.1240 +85.6600 +71.3181 +88.8371 +87.0612 0.0 +0.6963 +0.7039 +0.6360 +0.6088 +0.0000 +0.0000
+stale      +1.4514 -1.1091 +2.6637 -6.5874 -0.8962 0.079189 +0.6963 +0.7039 +0.6360 +0.6088 +0.7661 +0.6185
+J          +4.1623 +0.2856 +3.4659 -6.1183 +0.6877 0.05697 +1.0000 +1.0000 +1.0000 +1.0000 +1.0000 +0.6185
+cell       +3.9893 +0.1737 +3.3854 -5.8059 +0.5192 0.054253 +1.0000 +0.8996 +0.8996 +0.9024 +0.9817 +0.6185
+rival      +2.1947 -0.7080 +2.9408 -6.6055 -0.4281 0.069149 +0.6963 +0.7710 +0.6963 +0.6648 +0.8261 +0.6185
+weight     +1.0544 -1.3487 +2.5728 -7.0039 -1.1325 0.084561 +0.6963 +0.7039 +0.6360 +0.6088 +0.6871 +0.6185
+live       +4.1803 +0.2487 +3.5055 -5.7405 +0.5896 0.050884 +1.0000 +1.0000 +1.0000 +1.0000 +0.9587 +0.6185
+bias       +2.2213 -0.2464 +2.6649 -5.7545 +0.0786 0.085866 +0.7224 +0.7310 +0.6622 +0.6273 +0.8503 +0.6185
+ridge      +3.3051 +0.1065 +3.0776 -5.8134 +0.4747 0.065624 +0.7723 +0.7882 +0.7240 +0.6972 +0.9065 +0.6185
+ridge16    +1.6846 -0.3320 +2.3316 -6.0158 +0.0463 0.089342 +0.6711 +0.6854 +0.6041 +0.5714 +0.7667 +0.6185
+ridge256   +3.6836 +0.1876 +3.2031 -5.8234 +0.5620 0.061927 +0.7997 +0.8153 +0.7557 +0.7328 +0.9450 +0.6185
+last       +1.5491 -1.0796 +2.8214 -6.7980 -0.8538 0.08035 +0.7067 +0.7237 +0.6565 +0.6233 +0.7812 +0.6185
+earlier    +4.0178 +0.2402 +3.2822 -6.0246 +0.6432 0.056763 +0.9687 +0.9543 +0.9486 +0.9555 +0.9810 +0.6185
+head       +2.2989 -0.6862 +2.9289 -6.5500 -0.4051 0.068339 +0.7233 +0.7333 +0.6671 +0.6420 +0.8217 +0.6185
+hidden     +3.6736 +0.0423 +3.3503 -6.2058 +0.4087 0.058538 +0.9149 +0.9124 +0.8964 +0.8823 +0.9653 +0.6185
+Y ridge N +0.033051 [+0.030036,+0.036124] 184 6
+Y J N +0.041623 [+0.038644,+0.044708] 188 2
+Y cell stale +0.025379 [+0.022769,+0.028121] 186 4
+Y rival stale +0.007434 [+0.006416,+0.008508] 174 13
+Y earlier last +0.024686 [+0.021787,+0.027644] 180 10
+Y hidden head +0.013747 [+0.011430,+0.016148] 158 31
+Y ridge256 ridge +0.003785 [+0.002942,+0.004686] 138 48
+Y ridge stale +0.018537 [+0.015935,+0.021233] 166 24
+recovery mean ratio and pointwise interval 0.6837711069418386 [0.63504252 0.72779482]
+worst ridge vs stale 5420479 -0.029296875
+acc ridge N +0.001065 [-0.000176,+0.002241] 113 79
+acc J N +0.002856 [+0.001766,+0.003924] 130 59
+acc cell stale +0.012828 [+0.011636,+0.014103] 187 5
+acc rival stale +0.004011 [+0.003539,+0.004510] 182 7
+acc earlier last +0.013198 [+0.011901,+0.014531] 182 10
+acc hidden head +0.007285 [+0.006231,+0.008370] 165 27
+acc ridge256 ridge +0.000811 [+0.000464,+0.001177] 120 69
+acc ridge stale +0.012156 [+0.010895,+0.013439] 184 8
+Panel 1 N absolute levels and changes in pp Y acc H I L, then harm/priorY and diagnostic agreement
+Columns ('cell_agree', 'rival_agree', 'both_agree', 'weighted_both', 'cosine', 'norm')
+N          +44.1335 +85.7491 +71.2385 +88.7462 +87.1890 0.0 +0.6963 +0.7039 +0.6360 +0.6088 +0.0000 +0.0000
+stale      +1.5046 -1.1230 +2.6690 -6.5505 -0.9169 0.079593 +0.6963 +0.7039 +0.6360 +0.6088 +0.7661 +0.6185
+J          +4.1607 +0.2780 +3.2940 -6.0494 +0.6941 0.057652 +1.0000 +1.0000 +1.0000 +1.0000 +1.0000 +0.6185
+cell       +3.9955 +0.1777 +3.2152 -5.7348 +0.5395 0.0548 +1.0000 +0.8996 +0.8996 +0.9024 +0.9817 +0.6185
+rival      +2.2612 -0.7342 +2.8815 -6.5896 -0.4527 0.069638 +0.6963 +0.7710 +0.6963 +0.6648 +0.8261 +0.6185
+weight     +1.0783 -1.3824 +2.4625 -6.9330 -1.1669 0.085208 +0.6963 +0.7039 +0.6360 +0.6088 +0.6871 +0.6185
+live       +4.2221 +0.2434 +3.3703 -5.7048 +0.5985 0.051124 +1.0000 +1.0000 +1.0000 +1.0000 +0.9587 +0.6185
+bias       +2.2689 -0.2773 +2.5341 -5.7685 +0.0591 0.085758 +0.7224 +0.7310 +0.6622 +0.6273 +0.8503 +0.6185
+ridge      +3.3681 +0.1500 +3.0172 -5.7402 +0.5306 0.065639 +0.7723 +0.7882 +0.7240 +0.6972 +0.9065 +0.6185
+ridge16    +1.7274 -0.3297 +2.2978 -6.0236 +0.0558 0.089706 +0.6711 +0.6854 +0.6041 +0.5714 +0.7667 +0.6185
+ridge256   +3.7408 +0.2041 +3.1201 -5.7686 +0.5887 0.061888 +0.7997 +0.8153 +0.7557 +0.7328 +0.9450 +0.6185
+last       +1.6116 -1.1032 +2.8175 -6.7428 -0.8873 0.080405 +0.7067 +0.7237 +0.6565 +0.6233 +0.7812 +0.6185
+earlier    +4.0314 +0.2417 +3.1257 -5.9928 +0.6640 0.057212 +0.9687 +0.9543 +0.9486 +0.9555 +0.9810 +0.6185
+head       +2.3694 -0.6830 +2.8557 -6.4487 -0.4037 0.068126 +0.7233 +0.7333 +0.6671 +0.6420 +0.8217 +0.6185
+hidden     +3.7183 +0.0311 +3.1883 -6.1488 +0.4117 0.059099 +0.9149 +0.9124 +0.8964 +0.8823 +0.9653 +0.6185
+Y ridge N +0.033681 [+0.030656,+0.036867] 184 7
+Y J N +0.041607 [+0.038520,+0.044813] 188 3
+Y cell stale +0.024909 [+0.022318,+0.027601] 186 3
+Y rival stale +0.007566 [+0.006504,+0.008653] 175 13
+Y earlier last +0.024198 [+0.021347,+0.027100] 177 14
+Y hidden head +0.013489 [+0.011164,+0.015865] 157 29
+Y ridge256 ridge +0.003727 [+0.002872,+0.004623] 134 55
+Y ridge stale +0.018635 [+0.016032,+0.021378] 165 26
+recovery mean ratio and pointwise interval 0.7015990042129452 [0.65381742 0.74469405]
+worst ridge vs stale 5420479 -0.017822265625
+acc ridge N +0.001500 [+0.000284,+0.002685] 119 71
+acc J N +0.002780 [+0.001640,+0.003905] 132 60
+acc cell stale +0.013007 [+0.011833,+0.014246] 187 4
+acc rival stale +0.003888 [+0.003437,+0.004368] 177 11
+acc earlier last +0.013449 [+0.012067,+0.014882] 182 10
+acc hidden head +0.007140 [+0.006041,+0.008295] 166 24
+acc ridge256 ridge +0.000541 [+0.000226,+0.000865] 110 77
+acc ridge stale +0.012730 [+0.011463,+0.014038] 188 4

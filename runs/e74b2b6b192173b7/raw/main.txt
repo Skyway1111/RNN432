@@ -1,0 +1,17 @@
+pin 15 [7, 15] busy [0.18, 0.52, 0.6, 0.62, 0.32, 0.46, 0.28, 0.28, 0.54, 0.55, 0.26, 0.15, 0.55, 0.33, 0.32, 0.27] load (5.3466796875, 7.61376953125, 8.669921875)
+series main models 36 0fbb85ae2f79c5b2c8e035a5c2d81f1d4e90ef4036562c96f3c539823582393a blocks 7
+7200000 us {'rivals': 263.99, 'rawrivals': 289.8, 'generated': 458.95, 'lattice': 109.14, 'family': 55.48, 'lattice2': 164.5, 'stagger': 143.27, 'switch': 92.22, 'rawswitch': 119.48, 'npz': 951.62, 'unshared': 263.43, 'mass': 92.46, 'uniform': 92.9} nominal bank/fresh/legacy 95.082 107.953 115.242 seconds 4.67 cpu 5.7
+8640000 us {'joint': 1791.31, 'eight': 115.32, 'flat8': 294.16, 'shift': 109.27} nominal bank/fresh/legacy 115.892 130.123 138.048 seconds 5.33 cpu 10.9
+900000 us {'rivals': 33.11, 'rawrivals': 50.88, 'generated': 63.78, 'lattice': 15.51, 'family': 11.88, 'lattice2': 28.76, 'stagger': 44.16, 'switch': 11.94, 'rawswitch': 28.78, 'npz': 401.15, 'unshared': 28.01, 'mass': 12.02, 'uniform': 12.03} nominal bank/fresh/legacy 13.601 14.32 16.061 seconds 3.16 cpu 14.0
+14400000 us {'rivals': 545.87, 'rawrivals': 575.85, 'generated': 976.42, 'lattice': 164.78, 'family': 165.09, 'lattice2': 438.51, 'stagger': 270.56} nominal bank/fresh/legacy 190.534 215.83 228.27 seconds 3.28 cpu 17.3
+34560000 us {'joint': 6373.64, 'eight': 438.14, 'flat8': 1203.69, 'shift': 443.46} nominal bank/fresh/legacy 459.27 520.021 556.242 seconds 21.02 cpu 37.8
+3600000 us {'rivals': 135.83, 'rawrivals': 154.41, 'generated': 239.8, 'lattice': 55.88, 'family': 28.43, 'lattice2': 108.8, 'stagger': 89.71, 'switch': 46.48, 'rawswitch': 66.62, 'npz': 622.17, 'unshared': 124.16, 'mass': 46.4, 'uniform': 46.36} nominal bank/fresh/legacy 48.471 54.551 58.666 seconds 3.86 cpu 41.6
+1800000 us {'rivals': 66.0, 'rawrivals': 85.29, 'generated': 121.55, 'lattice': 28.66, 'family': 21.47, 'lattice2': 55.43, 'stagger': 54.09, 'switch': 23.44, 'rawswitch': 40.66, 'npz': 468.62, 'unshared': 59.31, 'mass': 23.44, 'uniform': 23.44} nominal bank/fresh/legacy 25.14 27.871 30.28 seconds 3.4 cpu 45.0
+230400000 us {'rivals': 8242.35, 'rawrivals': 8478.87, 'generated': 13394.1, 'lattice': 3402.19, 'family': 2793.8, 'lattice2': 7054.21, 'stagger': 3963.38} nominal bank/fresh/legacy 3097.907 3583.602 3765.532 seconds 49.46 cpu 93.4
+57600000 us {'rivals': 2220.73, 'rawrivals': 2306.38, 'generated': 3751.1, 'lattice': 830.98, 'family': 688.64, 'lattice2': 1769.29, 'stagger': 995.43} nominal bank/fresh/legacy 765.971 883.519 933.91 seconds 12.66 cpu 105.8
+115200000 us {'rivals': 4448.85, 'rawrivals': 4516.76, 'generated': 6988.81, 'lattice': 1801.95, 'family': 1364.33, 'lattice2': 3382.79, 'stagger': 1990.44} nominal bank/fresh/legacy 1548.569 1780.024 1881.586 seconds 25.04 cpu 130.3
+138240000 us {'joint': 24991.0, 'eight': 1823.26, 'flat8': 4898.44, 'shift': 1826.31} nominal bank/fresh/legacy 1906.66 2186.561 2317.58 seconds 86.21 cpu 214.4
+2160000 us {'joint': 460.56, 'eight': 39.35, 'flat8': 74.26, 'shift': 28.14} nominal bank/fresh/legacy 29.276 32.676 34.126 seconds 1.44 cpu 215.8
+28800000 us {'rivals': 1138.86, 'rawrivals': 1188.85, 'generated': 1995.99, 'lattice': 448.28, 'family': 335.52, 'lattice2': 848.03, 'stagger': 519.29} nominal bank/fresh/legacy 390.064 446.259 473.54 seconds 6.65 cpu 222.3
+done main (9.6689453125, 7.943359375, 8.51513671875)
+cpu 221.160302938 peak KiB 830224

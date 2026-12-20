@@ -1,0 +1,5 @@
+pin 15 [7, 15] busy [0.79, 0.82, 0.97, 1.0, 0.97, 0.98, 0.5, 0.45, 0.64, 0.98, 1.0, 1.0, 1.0, 0.59, 0.61, 0.44] load (14.64306640625, 11.68212890625, 9.9404296875)
+ordered-FP64 native-FP64 ordered-native drift [0 0 0] out of 147456
+256 tile 4 ns/row [32.521 32.402 33.066] direct/ordered 1.0037 sort models 966.56 fallback updates [10.5  3. ]
+4096 tile 4 ns/row [32.131 29.878 29.812] direct/ordered 1.0754 sort models 40.48 fallback updates [25.5 20.5]
+65536 tile 8 ns/row [40.367 39.195 38.403] direct/ordered 1.0511 sort models 82.79 fallback updates [31. 31.]

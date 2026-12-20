@@ -74,6 +74,10 @@ laws and weight each prefix by $\min(\Phi(-M),\Phi(S))$. The first 16 starts
 were used for development. A second independent input panel gave 91.76% and
 17.69% at warmup. The table measures joint success on this intervention.
 
+[Which direction is missing?](order.md) Even an oracle adjusting every position’s
+score by a constant could fix only 35–39% of the warmup failures later won.
+A new record often fails to reverse how swapping the leaders moves their scores.
+
 ### What improves after warmup?
 
 Hold the other terms, the sum of the two logits and all rivals fixed. In each

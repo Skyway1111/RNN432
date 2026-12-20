@@ -4,8 +4,7 @@
 
 [Notation](notation.md) · [Prior work](prior-work.md) · [Benchmarks](../benchmarks.md) · [Parked work](../parked/README.md)
 
-Put measurements in `findings/` and estimator ideas with a status in `angles/`. Link raw outputs.
-Start with a title, blank line and quoted summary. Run `python -m az.check --fix` to index its first line and check links and sizes.
+Link raw outputs in `findings/` or `angles/`. Run `python -m az.check --fix` to index the opening summary and check links and sizes.
 
 <!-- index:start -->
 ### Angles
@@ -42,6 +41,7 @@ Start with a title, blank line and quoted summary. Run `python -m az.check --fix
 | [momentum](findings/momentum.md) | Without labels, Adam’s state and output feedback predicted 75.5% of recurrent directions but only 1.3% of changed answers. |
 | [neurons](findings/neurons.md) | Every neuron is essential: silencing any one leaves 11–67% accuracy of 95.3%, and the 20 costliest links each cost 61–85 points cut. |
 | [noise](findings/noise.md) | W_hh is the fragile matrix: N(0, 0.002²) noise costs 2–11 points of accuracy, while W_hi and W_oh shrug it off. |
+| [order](findings/order.md) | At warmup, even an oracle adding constant score offsets can recover only 35–39% of the four-case failures that training later fixes. |
 | [orderings](findings/orderings.md) | At typical magnitudes the example model is exactly right on 3,627,397 of 3,628,800 orderings; nearly all its error comes from magnitudes. |
 | [orders](findings/orders.md) | Pairwise signals align negatively at four inputs and positively at five. Three-input signals still oppose each other at ten. |
 | [overlap](findings/overlap.md) | Two boundaries and their fluctuations predicted the next 4,096 updates of all ten weights after the comparison formed. |

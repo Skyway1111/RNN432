@@ -70,6 +70,9 @@ groupings](findings/position.md) through a readout reset.
    depends on the score scale. Using the gap between the two highest scores gives
    68%, versus 35% using all scores. A [large penalty on the final position](findings/veto.md)
    explains much of the difference. It can keep growing after that position has lost.
+   Even giving each position its own [constant offset](findings/order.md)
+   at warmup can repair only 35–39% of the failures later fixed by training.
+   A new record often moves the earlier scores in the wrong direction.
 
 [Redrawing one input](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice)
 shows that switching earlier leaders contributed 67–68% of postwarmup accuracy

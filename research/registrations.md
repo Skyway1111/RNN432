@@ -33,4 +33,7 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Which lower inputs cause bias?](findings/variance.md#what-can-we-discard-below-fourth-place) | 2229, 2243, 2249, 2252, 2261, 2264, 2269 |
 | [Why does the scale matter?](findings/veto.md) | 2299, 2305, 2306, 2308, 2309, 2319, 2321, 2337, 2346, 2350, 2358 |
 | [Which upper gaps need resolution?](findings/variance.md#which-gaps-need-resolution) | 2286, 2288, 2318 |
+| [Can a constant preference explain the mistakes?](findings/order.md) | 2470, 2471, 2479, 2483 |
+| [Would a higher record help?](findings/order.md#would-a-higher-record-fix-the-direction) | 2484, 2486, 2492, 2496, 2498 |
+| [Do the gates have to match the prefix?](findings/order.md#do-the-gates-have-to-match-the-prefix) | 2499, 2500, 2501 |
 | [When should we integrate the last leader?](angles/hybrid.md) | 2364, 2367, 2378, 2394 |

@@ -82,6 +82,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `sharing-pressure` | mixed | 2116 → 2192 | `4d365a7b` | [Cutting earlier credit](findings/training.md#does-earlier-credit-help-the-final-decision) cost 2.08 points when last-step gradients reached the earlier copy and gained 2.58 otherwise. |
 | `threshold-audit` | mixed | 2214 → 2291 | `4a5d589d` | [Amplifying order](findings/veto.md) improved the interaction alone but lost four-way decisions when all scores changed. |
 | `revision-flux` | supported | 2216 → 2330 | `4b127a9b` | [One update](findings/teaching.md#what-will-the-next-update-change) brought in a previously absent winner on 10.37% of switches. |
+| `gate-polytope` | supported | 2335 → 2434 | `e49b194f` | An oracle moving the gates at fixed total interaction permits 55.7% of later four-case gains. [Constant offsets](findings/order.md) miss a third of those repairs. |
+| `threshold-origin` | mixed | 2325 → 2426 | `2f3cbf16` | Targeting the weakest margin gained 0.71 points on quartets and lost 0.34 points on ordinary accuracy. Refreshing the target mattered. |
 
 ## How individual connections change
 
@@ -118,6 +120,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `arc-starts` | mixed | 2213 → 2311 | `d6107e3f` | Prepared 192 unselected ordinary starts and 48 with a changed warmup. Some local optimizer checks missed an absolute tolerance. |
 | `arc-audit` | supported | 2215 → 2322 | `e212b183` | An independent solver confirmed interval endpoints. A [hybrid](angles/hybrid.md) improved on intervals at equal arithmetic on familiar learners. |
 | `stochastic-shadow` | mixed | 2217 → 2323 | `4441b4c8` | Projecting individual input effects can beat sampling conditional on three values. Integrating over those values erased the gain. |
+| `arc-cost` | supported | 2295 → 2410 | `e98d0172` | In the time used by the rival sweep at 115.2M operations, fresh and banked sampling processed 100,832 and 126,944 inputs. Arithmetic alone grants 40,000. |
 
 ## Where the follow-up tests live
 
@@ -129,6 +132,7 @@ All original study commits are ancestors of `master`. The snapshot
 `4e8ea835422a721b4fe0a033e656652cdbd575b9` holds the initial studies under `runs/`.
 `1a5296f83e429dc223bec3cfaaaeb83364aa6672` holds the five follow-ups on comparisons and variance.
 `493c6850def8c378782540a48b61d068c46ee2a0` holds the next five on training updates and estimator controls.
+`8468b7edfc03e94aba0c5c3a9a814845f13e6dec` holds the gate, margin and timing studies.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

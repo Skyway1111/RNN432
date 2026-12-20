@@ -46,15 +46,21 @@ def prefixes(seed, n):
     return np.stack((p, q), axis=1), x, a, b, w / w.sum()
 
 
+def drives(A, R, p):
+    """Final recurrent drives after each order of the earlier leaders."""
+    n = len(p)
+    h = np.zeros((2 * n, 16))
+    for y in p.reshape(-1, 9).T:
+        h = np.maximum(0.0, h @ R.T + y[:, None] * A)
+    return (h @ R.T).reshape(n, 2, 16)
+
+
 def decompose(theta, data, check=False):
     """Separate the old-pair interaction from the margins it must overcome."""
     p, x, a, b, w = data
     n = len(p)
     A, R, O = field.unpack(theta, 16, 10)
-    h = np.zeros((2 * n, 16))
-    for y in p.reshape(-1, 9).T:
-        h = np.maximum(0.0, h @ R.T + y[:, None] * A)
-    base = (h @ R.T).reshape(n, 2, 16)
+    base = drives(A, R, p)
     f = np.maximum(0.0, base[:, :, None, :] + x[:, None, :, None] * A)
     out = f @ O.T
     rms = out.var(-1).mean((1, 2)) ** 0.5

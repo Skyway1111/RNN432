@@ -80,6 +80,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `revision-clock` | mixed | 2117 → 2182 | `4a731336` | [Forecasting the last pair gain](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice) showed no advantage over a performance regression. |
 | `revision-audit` | supported | 2118 → 2188 | `eac884d3` | Switching earlier leaders contributed 67–68% of net improvement. Previously choosing the same leader twice accounts for 38–39%. |
 | `sharing-pressure` | mixed | 2116 → 2192 | `4d365a7b` | [Cutting earlier credit](findings/training.md#does-earlier-credit-help-the-final-decision) cost 2.08 points when last-step gradients reached the earlier copy and gained 2.58 otherwise. |
+| `threshold-audit` | mixed | 2214 → 2291 | `4a5d589d` | [Amplifying order](findings/veto.md) improved the interaction alone but lost four-way decisions when all scores changed. |
+| `revision-flux` | supported | 2216 → 2330 | `4b127a9b` | [One update](findings/teaching.md#what-will-the-next-update-change) brought in a previously absent winner on 10.37% of switches. |
 
 ## How individual connections change
 
@@ -113,6 +115,9 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `closing-rivals` | supported | 1960 → 2086 | `73f14dd2` | Tracking every rival beats warm float32 sampling at seven budgets on six known networks. One budget transfers to 192 new networks at both noise levels. |
 | `centerline-transfer` | mixed | 1980 → 2100 | `6dcac19d` | Live integration lost on time. Sharing prefixes beat warm float32 iid at all four budgets on three cohorts. Equal-mass cuts stayed competitive. |
 | `conditional-payoff` | supported | 2121 → 2168 | `853d9295` | [Variation at fixed label](findings/variance.md) rose from 12% to 66% of variance removed by averaging the last of the three leaders. |
+| `arc-starts` | mixed | 2213 → 2311 | `d6107e3f` | Prepared 192 unselected ordinary starts and 48 with a changed warmup. Some local optimizer checks missed an absolute tolerance. |
+| `arc-audit` | supported | 2215 → 2322 | `e212b183` | An independent solver confirmed interval endpoints. A [hybrid](angles/hybrid.md) improved on intervals at equal arithmetic on familiar learners. |
+| `stochastic-shadow` | mixed | 2217 → 2323 | `4441b4c8` | Projecting individual input effects can beat sampling conditional on three values. Integrating over those values erased the gain. |
 
 ## Where the follow-up tests live
 
@@ -123,6 +128,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 All original study commits are ancestors of `master`. The snapshot
 `4e8ea835422a721b4fe0a033e656652cdbd575b9` holds the initial studies under `runs/`.
 `1a5296f83e429dc223bec3cfaaaeb83364aa6672` holds the five follow-ups on comparisons and variance.
+`493c6850def8c378782540a48b61d068c46ee2a0` holds the next five on training updates and estimator controls.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

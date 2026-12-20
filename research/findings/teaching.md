@@ -109,3 +109,31 @@ its mean squared error was 4.87 squared percentage points. A simple performance
 regression scored 4.87 and a direct fit on the same six features scored 4.64.
 Always predicting the first doubling identified more peak gains, 70 versus 66.
 See [revision-audit and revision-clock](../evidence.md#record-detection-and-comparison).
+
+## What will the next update change?
+
+Hold a prefix fixed and let the last value $x$ vary. Within one ReLU pattern
+each logit is a line. If winner $i$ gives way to $j$ at $c$, differentiate
+$z_i(c)=z_j(c)$ while that crossing remains regular. With slopes $s_i,s_j$,
+the Gaussian probability transferred from $j$ to $i$ is, to first order,
+
+$$\phi(c)\,\frac{dz_i(c)-dz_j(c)}{s_j-s_i}.$$
+
+Here $dz$ includes the change to the prefix state. Multiply the transfer by
+the difference in payoffs to get a local change in accuracy or the pair term.
+For a whole optimizer step, new crossings matter. On 128 archived starts at
+16,384 updates, **10.37% of switches went to a position that previously won
+nowhere on the entire real line** for that prefix.
+
+Given the step, propagate the linear change of the prefix state, update the
+final ReLUs and intersect all ten output lines again. Score a predicted switch
+only if it gives the right new answer at the same input. Its probability-weighted
+F1 was .965, versus .641 moving old boundaries, .862 keeping the top two
+and .982 recomputing the prefix halfway through the step.
+
+Before seeing the batch, averaging 32 independent AdamW steps gave .808 F1,
+tied with stepping once on their average gradient. It got the sign of the
+last pair change right on 113/128 starts. Yet the mean forecast was +.030
+percentage points and the observed change was −.003. Gains and losses can
+almost cancel even as one update switches 12.25% of decisions. See
+[revision-flux](../evidence.md#record-detection-and-comparison).

@@ -136,7 +136,8 @@ def vet(x):
     for tag in ('wrong','gain','loss'):
         same(ix[tag],sum(ix[tag+'_'+k] for k in ('max','third','other')))
     same(ix['acc'],sum(ix[v]*ix['share'+v] for v in 'HIL'))
-    same(ix['near_dD']-ix['near_dT'],ix['near_dM'])
+    # Open-loop gradient replacements can produce extremely large late scores.
+    np.testing.assert_allclose(ix['near_dD']-ix['near_dT'],ix['near_dM'],atol=5e-10,rtol=2e-13)
     same(ix['q_gain'],ix['rescue_Dpos']+ix['rescue_Dneg'])
     same(ix['q_loss'],ix['loss_Dpos']+ix['loss_Dneg'])
 

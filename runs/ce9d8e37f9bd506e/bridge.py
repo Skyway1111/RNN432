@@ -82,23 +82,24 @@ def acquire(pilot=False):
 
 
 def fractions(x):
-    g, i, v, gl, vl, il, leader, chord, hinge = np.moveaxis(x, -1, 0)
-    return np.stack([v/(g*(1-g)), vl/(gl*(1-gl)), v/i, leader/i, chord/i, hinge/i], -1)
+    g, _, _, gl = x[:, :4].T
+    t, tl = (g*(1-g)).mean(), (gl*(1-gl)).mean()
+    _, i, v, _, vl, _, leader, chord, hinge = x.mean(0)
+    return np.array([t, v, v/t, vl/tl, v/i, leader/i, chord/i, hinge/i])
 
 
 def score():
     from score import bounds
     print("Exploratory matched rates. 44 archived starts x 8 grids x 480 histories x 5 cells.")
     x = {}
-    print("D N step peak G N*V/T last N*V/T V/I Rleaders/I Rchord/I Rhinge/I")
+    print("D N step peak G T N*V N*V/T last N*V/T V/I Rleaders/I Rchord/I Rhinge/I")
     with np.load(HERE/"bridge.npz") as z:
         for d in (4, 16):
             for n in (3, 4, 10):
                 a = z[f"{d}_{n}"]
                 for t, step in enumerate((*STEPS, 4096)):
                     peak = (.02 if d == 4 else .01) if t != 6 else (.01 if d == 4 else .02)
-                    b = a[:, t].mean(0)
-                    print(d, n, step, peak, round(b[0], 5), fractions(b).round(5))
+                    print(d, n, step, peak, round(a[:, t, 0].mean(), 5), fractions(a[:, t]).round(6))
                     if t in (0, 4, 6):
                         x[d, n, 0. if not t else peak] = a[:, t]
     # Pool T across starts after computing it within each start.

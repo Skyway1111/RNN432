@@ -20,8 +20,8 @@ def primary():
 
 
 def secondary():
-    import bridge, cuts, frontier, local, lotteries, phase, scaling, transfer
-    for stage in (bridge, cuts, frontier, local, phase, scaling, transfer):
+    import bridge, cuts, frontier, local, lotteries, phase, roles, scaling, transfer
+    for stage in (bridge, cuts, frontier, local, phase, roles, scaling, transfer):
         print("Running", stage.__name__, flush=True)
         stage.acquire(False)
     lotteries.draw()
@@ -43,10 +43,10 @@ def compare(folder):
 
 
 def report():
-    import bridge, cuts, frontier, local, lotteries, phase, scaling, score, transfer
+    import bridge, cuts, frontier, local, lotteries, phase, roles, scaling, score, transfer
     np.set_printoptions(linewidth=180)
     score.report()
-    for stage in (frontier, bridge, local, scaling, phase, transfer, cuts, lotteries):
+    for stage in (frontier, bridge, local, scaling, phase, transfer, cuts, lotteries, roles):
         print("\nEXPLORATORY", stage.__name__)
         stage.score()
 

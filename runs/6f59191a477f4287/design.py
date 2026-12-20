@@ -42,6 +42,8 @@ def lines(repeats, gen, power=1., match=False):
     parts, coords, seq, weights, role = [], [], [], [], []
     for where in groups(tuple(repeats)):
         m = repeats[BASE_K[where[0]]]
+        if not m:
+            continue
         u = stratified(gen, len(where), m, 10)
         if match:
             # Same unordered pair gets identical ranks when its orientation is reversed.

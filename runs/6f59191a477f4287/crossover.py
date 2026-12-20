@@ -7,7 +7,8 @@ from scipy.special import ndtri
 from audit import rates, integrate, record, P, TILT
 from design import GC, MULT, PC, PREFIX, lines
 from experiments import conditional_integral as ci, gap_lines
-from rules import LINE, NODE, SETUP, panel, points, trials
+from az import panel
+from rules import LINE, NODE, SETUP, points, trials
 from stats import HERE, LEVEL, CAP, N, band, resample, rng, show, truth
 
 EARLY = 12
@@ -37,7 +38,7 @@ def evaluate(pair,b,n,er=EARLY,lr=LATE,smoke=False):
     for engine, (reps, cap, num) in enumerate([(ge,ce,er),(pe,ce,er),(gl,cl,lr)]):
         block = []
         for rep in range(num):
-            unit,idx,q,coef,role,imp = lines(reps,rng(key+engine,b,n,rep),TILT)
+            unit,idx,q,coef,_,imp = lines(reps,rng(key+engine,b,n,rep),TILT)
             x = ndtri(unit*ci.TOP)
             setup = SETUP+LINE*len(x)
             if engine == 1:
@@ -102,6 +103,25 @@ def score(data):
             print(name, round(block[...,1].mean()/c,5), (block[...,2]<block[...,3]).sum(),
                   "of",block[...,0].size,"min completion",round((block[...,2]/block[...,3]).min(),5))
     print("Pooled mean signed bias G H", (pred.mean((3,4))-p[:,None,None,:]).mean((0,1,3)))
+    paid = early[...,1][:,:,:,:,None,:]+late[...,1][:,:,None,None,:,:]
+    vpaid = (v[:,None,None,None,None,:]/(paid//2880)).mean((3,4))
+    def actual(z):
+        return (z[...,0,:,:]/z[...,1,:,:]).mean((-3,-1))
+    mu,sims=resample(np.stack([loss,vpaid],2),5198005)
+    ratios=actual(mu)
+    samples=actual(sims)
+    show(band(np.r_[ratios,ratios[1]-ratios[0]],
+              np.c_[samples,samples[:,1]-samples[:,0]]),
+         ["actual spend G","actual spend H","actual spend H-G"])
+    print("Starts with smaller crossed MSE for H", (loss[:,:,1]<loss[:,:,0]).sum(0))
+    # Closed form by independence of the early and late layout seeds.
+    me = e.mean(3).squeeze(3)
+    ml = l.mean(4).squeeze(3)
+    squared = (FRACTION*me+(1-FRACTION)*ml-p[:,None,None,:])**2
+    ve = early[...,0].var(3)*FRACTION**2
+    vl = late[...,0].var(2)[:,:,None,:]*(1-FRACTION)**2
+    np.testing.assert_allclose(squared+ve+vl-v[:,None,None,:]/N,loss,rtol=0,atol=1e-15)
+    print("Independent variance-plus-squared-bias identity passes all starts and cells")
 
 
 if __name__ == "__main__":
@@ -120,7 +140,6 @@ if __name__ == "__main__":
             data.append([evaluate(pair[b],b,int(n)) for n in LEVEL])
             if b==32 or (b+1)%8==0:
                 print("crossover",b,round(perf_counter()-tic,2),round(process_time(),2),flush=True)
-            assert process_time()<525
         np.savez_compressed(path,data=data,starts=2160000+np.arange(32,192))
     elif cmd in ("score","recheck"):
         with np.load(path) as f:

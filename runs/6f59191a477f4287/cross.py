@@ -1,18 +1,17 @@
 """Unbiased, score-only point control. Fit its coefficient on the first 32 starts."""
 from ctypes import c_longlong
 from functools import cache
-from time import perf_counter
 import sys
 
 import numpy as np
 from scipy.special import ndtr, ndtri
 from az import field
 from az.native import F64, I32, INT, kernel
-from audit import P, TILT, integrate, record
-from design import K, MULT, PC, PREFIX, lines, schedule
+from audit import P, TILT, integrate
+from design import MULT, lines
 from experiments import conditional_integral as ci
-from rules import LINE, NODE, SETUP, inputs, points, trials
-from stats import HERE, LEVEL, rng
+from rules import LINE, NODE, inputs, points, trials
+from stats import rng
 
 
 @cache
@@ -85,7 +84,7 @@ def pilot(nb):
     for i, counts in enumerate((np.array([3,3,4,4,4,5,6,7]),P)):
         stats = []
         for b in range(nb):
-            unit,idx,q,coef,role,imp = lines(np.full(8,12),rng(5190070,b),TILT)
+            unit,idx,q,_,_,imp = lines(np.full(8,12),rng(5190070,b),TILT)
             x = ndtri(unit*ci.TOP)
             k = idx[:,2]
             spec,t = trials(x,idx,q,rng(5190071,b),counts[k-2],.5,False)

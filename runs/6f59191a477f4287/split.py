@@ -18,7 +18,7 @@ def compare(kinds):
         for b in range(32):
             for rep in range(8):
                 rates = schedule(4, PREFIX + (PC-PREFIX)*counts/8, .94)
-                a, idx, q, wt, role, imp = lines(rates, rng(5190014,b,rep,c),1.25)
+                a, idx, q, wt, _, imp = lines(rates, rng(5190014,b,rep,c),1.25)
                 x = ndtri(a*ci.TOP)
                 coef = wt*imp/240
                 z = np.empty((2, len(kinds)+1))

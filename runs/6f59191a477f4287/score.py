@@ -1,5 +1,4 @@
 """Open the reference only after all estimates are fixed. Paired means first, ratios second."""
-from pathlib import Path
 import numpy as np
 from audit import NAMES, COLUMNS
 from design import MULT

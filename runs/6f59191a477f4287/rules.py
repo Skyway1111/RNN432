@@ -4,7 +4,7 @@ from functools import cache
 from itertools import permutations
 
 import numpy as np
-from scipy.special import betaincinv, ndtr, ndtri
+from scipy.special import ndtr, ndtri
 
 from az import field, panel
 from az.estimators import refine
@@ -143,7 +143,6 @@ def pilot():
             prob = g[:, :3].sum(1)
             row = np.c_[g[:, 3]+LINE, a[:, 3]+LINE+RADIUS, p[:, 1]+LINE+NODE*8,
                         (p[:, 0]-prob)**2, prob]
-            data = row[np.argsort(idx[:, 2])].reshape(-1, 8, row.shape[1])
             costs.append([np.r_[row[idx[:, 2]==j].mean(0),
                                 np.mean([row[(idx==v).all(1), -1].var(ddof=1)
                                          for v in ci.ROLES if v[2]==j])]

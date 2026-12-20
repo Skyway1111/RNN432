@@ -1,7 +1,7 @@
 """Independent endpoint subdivision and cost audit. No derivative-jump recursion."""
 from math import comb
 import numpy as np
-from scipy.special import betaincinv, ndtr, ndtri, stdtr
+from scipy.special import betaincinv, ndtr, stdtr
 
 from az import field, panel
 from az.estimators import refine

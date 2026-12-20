@@ -33,9 +33,13 @@ if [[ "$action" == full ]]; then
     run_python audit smoke
     run_python extras smoke
     run_python control smoke
+    run_python crossover smoke
     for i in 32 72 112 152; do run_python audit collect "$i" "$((i+40))"; done
     for i in 32 112; do run_python extras collect "$i" "$((i+80))"; done
     run_python control collect
+    run_python crossover collect
+    run_python sensitivity smoke
+    run_python sensitivity collect
 fi
 if [[ "$action" == replay || "$action" == full ]]; then
     for i in 32 72 112 152; do run_python audit recheck "$i" "$((i+40))"; done
@@ -45,3 +49,9 @@ fi
 run_python stats
 run_python score
 run_python supplement
+if [[ "$action" == replay || "$action" == full ]]; then
+    run_python crossover recheck
+else
+    run_python crossover score
+fi
+if [[ "$action" != full ]]; then run_python sensitivity score; fi

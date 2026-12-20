@@ -50,6 +50,10 @@ def report():
             print("Cell estimates, simultaneous 95% within family")
             show(band(x,u),labels)
         else:
+            sens = [("P","J"),("G","J"),("H","J"),("J","A0"),("P","E8"),("H","P")]
+            print("Other pooled actual-spend sensitivities against reallocated work, joint 95%")
+            show(band(contrast(a,sens).mean((0,1)),contrast(b,sens).mean((1,2))),
+                 [l+"-"+r for l,r in sens])
             print("G-A, P-G by cell at actual spend, simultaneous 95%")
             show(band(x[...,[8,6]],u[...,[8,6]]),["G-A","P-G"])
     empirical = (err[..., -3]-err[..., -2]).mean((0,1))/iid0[...,0].mean((0,1))

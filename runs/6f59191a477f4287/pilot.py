@@ -9,7 +9,7 @@ from az.estimators import refine
 from experiments import conditional_integral as ci
 from design import GC, PC, PREFIX, family, lines, schedule
 from rules import FAMILY, LINE, NODE, SETUP, inputs, points, trials
-from stats import loss, rng, truth
+from stats import rng, truth
 
 P4 = np.array([4,4,4,4,4,5,6,8])
 P5 = np.array([4,4,4,4,5,5,6,7])
@@ -38,7 +38,7 @@ def cell(b, rep, n):
 
     for c, counts in enumerate([P4,P5,P6,P7]):
         rates = schedule(n, PREFIX + (PC-PREFIX)*counts/8, .94)
-        unit, idx, q, weight, role, imp = lines(rates, rng(5190011,b,rep,n,c))
+        unit, idx, q, weight, _, imp = lines(rates, rng(5190011,b,rep,n,c))
         x = ndtri(ci.TOP*unit)
         for j, (curve, latin) in enumerate([(0.,False), (.5,True)]):
             spec, trial = trials(x, idx, q, rng(5190012,b,rep,n,c), counts[idx[:, 2]-2], curve, latin)
@@ -46,7 +46,7 @@ def cell(b, rep, n):
                 SETUP+LINE*len(x)+NODE*len(trial), weight)
     for label, power, reverse in [("base",1.,False), ("focus",1.25,False), ("reverse",1.,True)]:
         # One geometry for the exact rule and the E8 split.
-        unit, idx, q, weight, role, imp = lines(schedule(n, GC), rng(5190013,b,rep,n), power, reverse)
+        unit, idx, q, weight, _, imp = lines(schedule(n, GC), rng(5190013,b,rep,n), power, reverse)
         x = ndtri(ci.TOP*unit)
         results = []
         for w in pair:

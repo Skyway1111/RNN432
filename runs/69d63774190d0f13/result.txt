@@ -1,0 +1,1923 @@
+Why a lost answer keeps falling
+veto-origin · slot 3 · 69d63774190d0f13 · mixed
+Base 97af947e9a63d7639de11644b0a416b615cb50e8
+CPU replay  bash runs/69d63774190d0f13/run.sh report
+CPU checks  bash runs/69d63774190d0f13/run.sh check
+GPU replay  bash runs/69d63774190d0f13/run.sh all
+
+Near ties keep training a shared output weight. A clear record opens the
+same gate much farther. The score on that record keeps falling even as its
+own gradient vanishes. In steep gates, a 10% cut in record pressure nearly
+stopped average growth at step 131072. With all other weights held to their
+ordinary trajectory, the effect was about half as large. Letting recurrent
+weights adapt restored most of the effect. These results explain continued
+growth in a subset of learners. Predicting an individual crossover and
+preserving early accuracy after a full cut both failed.
+
+When the last input X beats the first nine's maximum M, the correct answer
+is earlier. Let H denote a new record and I the teaching event where
+the final slot is correct. Let L be mean earlier logit minus final logit.
+For a positive-input gate j with gain a, threshold T and output contrast
+c = mean(O[:9,j]) − O[9,j], its contribution to L is
+
+    S (X−T)+,   S = a c,   h = a (X−T)+.
+
+Here T = −(R h_prev)_j / a and X is the last input. No penalty beyond the
+decision boundary is required by the task. A softmax still responds to
+close competitors. With p9 the final softmax probability, the derivative of
+one row's cross-entropy (CE) with respect to O[9,j] is (p9−1_I)h. Thus H
+increases suppression and I reduces it when h > 0. If the last logit trails the
+winner by b, p9 <= exp(−b). Even a large h has little leverage for large b.
+The same weight combines rows from both sides of the decision boundary.
+Only the actual balance after Adam tells us if the coefficient grows.
+
+Registered study #2439 and supplement #2449
+
+192 fresh unselected starts. At the fork choose the first j maximizing
+[a]+[c]+ and keep it fixed even when the identity changes. Define high as
+that maximum at least 100. Other starts stay in the tables. All slopes after
+the fork are signed at the fixed address. At 131072 this identified 62/192.
+These 62 supplied 98.5% of the minimum-last record energy at +8192. It
+accounted for 33.4% of the total pooled variance. The median learner's
+share was only 0.36%. No selection by an endpoint or by accuracy.
+
+On 262144 independent Gaussian examples per learner, the mean individual
+share of positive H pressure coming from X−M <= .10 was 98.77% [97.73,99.82].
+Wider gaps carried 99.58% [99.12,100.04] of H squared L. The upper confidence
+limit slightly exceeds one under the stated simultaneous bootstrap. Records
+where the final score was already lowest supplied only 0.0079% of H pressure.
+All records lost by the final slot together supplied 27.60%. Rows with
+p9 below .01 supplied just 1.01%. Losing narrowly still matters.
+During native training the last slot won just 1.58% of H rows. At +8192,
+85.45% of H scores for the last slot were over 20 below the winner.
+
+Natural training over +8192 increased S in 62/62 high learners, mean +12.43
+[9.65,15.21]. The exact endpoint midpoint split gives +7.78 via decreasing
+O[9,j], +4.76 via a and −0.11 via the average earlier readout. The first
+route accounted for 62.6%. At 65536 the share was only 44.0% on 45 high
+starts, unresolved vs 50%. There is no age-independent majority claim.
+
+For the actual ordinary O[9,j] update at 131072, split each raw first-moment
+input into terms, evolve each with .9 memory and apply the actual coordinate
+denominator and weight decay. Contributions in weight units, high means
+
+    −8.984   near H where the last slot still won
+    −3.002   near H where the last slot lost
+    −0.153   wider H
+   +11.203   final label true
+    −0.019   other rows
+    −0.002   inherited first moment
+    +0.423   decay of the initial parameter
+
+The net decrease in O9j contributes to growth. These terms condition on the native
+path, including v. The analogous input-gain terms were +6.257 from the last
+use, −5.613 from earlier uses, −0.373 from decay and +0.001 from initial m.
+Cutting earlier gradients into that input alone increased S by 24.86 vs N.
+Cutting final gradients decreased it by 42.73. Earlier credit can oppose growth.
+
+Causal test
+
+In every arm use identical future batches and full live backpropagation except
+where specified. K sets only H's contribution to O[9,j]'s gradient to zero.
+The forward pass, other 431 raw gradients, AdamW and schedule are untouched.
+The other coordinates still optimize the full loss.
+After 8192 updates K reduced S by 188.01 vs N and 188.01 vs a per-batch
+equal-count shifted mask. Matching gradient and Adam data-step lengths in each
+of a, R, O left a shifted-minus-censored effect of 159.89. With unmodified
+squared-gradient input at the censored learner's own state, it was 140.37 vs N.
+Near-only removal reduced S by 155.76, far-only by 0.79, removal on records
+where last lost by 25.17 and where last won by 112.39. These live effects
+need not add. Removing the same slot gradient for maxima in the penultimate
+position instead gave −1.18 reduction. Removing H at the penultimate output
+coefficient instead gave +12.11. The replay with new training and test
+batches gave N−K 188.10 and the same ordering.
+
+Eliminating record credit went far beyond stopping growth. In 17/62 high
+learners the strongest positive slope moved to a different gate. Log RMS L
+on H fell by 1.513 vs N, still 1.368 after normalizing by the top-two score
+gap RMS. Log RMS of the earlier maximum's analogous contrast fell only .106.
+Native log RMS gains were .0528 on H, .0136 on earlier maxima and .0127
+for the top-two gap. The large effect does not follow from global temperature.
+
+K lost 1.57 [0.86,2.28] points of iid accuracy and 4.22 [2.65,5.79] points
+of strict four-way accuracy Y. Repeat losses 1.61 and 4.40. Both predeclared
+equivalences failed. K changed 6.04% of iid decisions, including 0.67% wrong
+to different wrong. The two-leader pair-only success shift was +0.28 points
+and raw D changed by −.171. The shifted mask also changed 2.46% of
+iid choices. Even the sham can lead to a different training path. Under K
+the last slot won 5.57 points more often on H. On I accuracy fell 7.42
+points. These effects include adaptation elsewhere.
+In low learners K changed the strongest address in 130/130, changed 13.11%
+of choices and cost 4.09 points. It is a different functional intervention.
+Dropping the coherent binary last-vs-old CE term on H instead of one-site
+credit reduced high Y by 11.26 points. Removing all H CE cost 33.77 points.
+
+A more selective intervention mattered. E drops record credit at O9j only
+when the final slot already lost. The winner can still be a wrong earlier
+answer. E reduced S by 25.17 [22.41,27.93] and log RMS L by .151 relative
+to N. On the repeat the effects were 25.76 and .153. In the first stream
+iid accuracy shifted −.048 points, Y −.022 points, pair +.121 points and
+D +.0084. Decisions changed 2.26%, comparable with the shifted control.
+The second stream changed 2.45% of decisions with iid −.031 points, Y
+−.002 points and D −.0092. These accuracy contrasts are descriptive. This
+rule preserves the strong teaching signal from rows where last still wins.
+
+Coordinate scale matters. The selected last coefficient's onset Adam RMS
+averaged .00138 vs .01864 pooled over the earlier nine entries of its column.
+Replacing only its denominator by the latter live RMS gave −0.10 mean growth
+vs +12.43 native. This maintained accuracy on average within .07 points on
+the first panel. Removing all raw gradients at that site gave −1.44 growth.
+At +128 the frozen independent-gradient Adam forecast of N−K gave MSE .274
+of zero (.218 repeat). Simpler sqrt(record rate) scaling beat it at .150
+(.129 repeat). Forecast rank correlations .187/.304 were weak. P5 specified
+zero as its comparator. Primary bounds passed 12/14 on both streams,
+with two opposite. The same onset forecast was used for the redrawn future.
+All 11 supplemental bounds passed, as did all nine available on repeat.
+
+Can a weaker dose stop growth? #2475
+
+New 256 learners. At 122880, 60 were high. At 131072 reduce only the selected
+readout's record gradients by a fixed fraction over 8192 updates. The mean
+changes in signed S below show the first and second independent continuations.
+The same 60 learners are compared within each stream. H10 means 10%
+less record pressure at this one site.
+
+    ordinary                         +9.92    +10.61
+    10% less on records              +0.17     +0.53
+    20% less on records             −10.21    −10.74
+    10% less on H and I              +9.74    +10.17
+    omit H where p9 < .01            +9.59     +9.90
+    omit H where last lost          −15.28    −14.60
+    10% more on I                    +0.97     +0.96
+
+Suppressing record feedback alone and strengthening the opposing gradient
+led to similar changes. Attenuating both forces together had little effect,
+as did removing only very confident exclusions. H10 changed 2.18% and
+2.17% of held decisions. The mean gains under H10 were close to zero, yet
+30/60 learners grew in each stream. Aggregate stability leaves considerable
+variation in trajectories and individual decisions.
+
+A gradient forecast used the preceding 8192 native updates.
+For infinitesimal fractional censoring u and b = dO9j/du, the direct change of
+the minibatch gradient with other weights held to the native path is
+
+    dg/du = −mean(1_H p9 h) + b mean(p9(1−p9)h²)
+    dm/du <- .9 dm/du + .1 dg/du
+    dv/du <- .999 dv/du + .002 g dg/du.
+
+Differentiate the actual AdamW step, including decay. Initialize all three
+sensitivities at zero. Predict the next window's reduction by u R with
+R = a_end b_end. Only the preceding trajectory
+enters this forecast. The estimated H10 reduction was 5.05.
+Ignoring curvature gave 18.48. Observed 9.75 and 10.08. Signs of actual H10
+growth were called correctly on 33 and 35 out of 60. Using predicted u*=d/R
+with d the previous native gain overshot. Mean changes were −12.83 and −12.16.
+The cap of .35 applied to seven high learners and one dose was zero. Loss in
+average iid and Y met the ±0.5 and ±1 point equivalence bounds for this dose.
+A fresh continuation for 2048 ordinary steps reduced the imposed difference.
+The strong learner-specific forecast failed. Ten of 14 bounds passed, one was
+opposite and three unresolved on the first suffix. On repeat the counts were
+9, 1 and 4. The dose that worked well on average is an empirical observation.
+
+Which feedback did the calculation miss? #2509
+
+New 192 learners, high 45 at 122880. First calculate the derivative along
+the contemporaneous native trajectory, conditional on knowing it. This
+is the smooth sensitivity ignoring jumps from FP32 rounding.
+At 131072+8192, H10 applied while copying all other weights from N every
+step gave N−H10 5.445 and 5.465. The derivative predicted 5.222 and 5.237.
+Squared error was 0.162% and 0.172% of the squared isolated effect. Compare
+the same gradient change while freeing parameters to train with the edited model
+
+    only O9j                              5.44     5.46
+    O9j plus all input weights            5.55     5.57
+    all readout weights                   6.93     6.95
+    O9j plus the recurrent matrix         9.11    10.31
+    O9j plus receiver input and row      10.28    10.57
+    O9j plus remaining hidden weights     8.62     9.42
+    all weights                           9.04    10.70
+
+Thus the conditional derivative works for its actual counterfactual. Recurrent
+adaptation amplifies the change. The receiver suffices but other hidden weights
+can also do it. The receiver increase over the scalar effect was +4.84
+[2.66,7.01] and +5.11 [2.78,7.43]. No unique site is established. The first
+comparison against 70% of the full gap was unresolved. The scalar-only edit
+changed 0.010% of held choices versus 2.53% with all weights free on stream one.
+
+For a genuine forecast, measure the paired H10 effect on the previous window
+then predict that same effect in the next one. Mean predicted 9.91, observed
+9.04 and 10.70. MSE 28.65/20.22 vs 14.57/18.96 for a constant 10. Sign hits
+32/45 and 26/45. Calibrate a dose by .1 times previous native growth divided
+by previous N−H10, clipped to [0,.3]. Mean dose .096, response −.65/−.10
+vs ordinary +9.02/+11.01. Mean iid and Y differences met both equivalence
+bands. Prediction of individual crossovers did not beat uniform H10 reliably.
+Seven of 15 simultaneous bounds passed and eight were unresolved. Repeat 11/4.
+
+Stress test of #2426 selective feedback, #2449 and #2497
+
+At 131072 shift O9j halfway toward the earlier mean. Hold the difference from
+a simultaneous untreated donor fixed for 512 steps. For y=9 use the edited
+learner's gradient, for other labels use N's gradient from the identical input.
+This is a different intervention from K. Its failures occur under the hybrid
+feedback rule. Directly training K did not show this explosive behavior.
+
+In the first 192 learners this selective feedback gave iid mean CE>10 in
+184/192 and 181/192, versus zero in full or equal-count shifted controls.
+Worst CE 88538 and 141884 on 5470074. Normalize the remaining displacement
+from N plus the forced edit to that under full feedback. Failures fall to
+46 and 53. The two streams had 13 and nine zero-length fallbacks across
+matched routes and steps. These use the corresponding full vector.
+Training coherently on I alone instead produced 21 and 19 failures vs zero
+using shifted examples. This is much less severe than splicing the donor's
+complement gradient into the edited learner. All tails retained.
+
+The separate 256 learners from #2475 received new training streams.
+Failure counts at +512 on fresh iid panels follow.
+
+    final-label feedback only           242    243
+    release the edit immediately        244    245
+    tiny edit (fraction .0001)            58     55
+    shifted selection or full feedback    0      0
+    refresh 10% of remaining gradient     0      0
+    refresh recurrent block on others     0      0
+    refresh old-choice CE on others       0      1
+    refresh binary final-vs-old CE         9      8
+    live errors, donor Jacobian           47     47
+    live Jacobian, donor errors          102    101
+
+For non-I examples CE splits into a binary term for final vs earlier and a
+conditional CE over earlier positions. Either term often sufficed. Predicting
+that refreshing only earlier choices would leave most of the instability
+was wrong. Evaluating the probability error and the Jacobian in J^T(p−y)
+at different weights left failures in both directions. The worst fresh-Jacobian
+case had CE 5.12e16 and 1.10e17 on 5475105. Full feedback kept terminal CE
+below one. No failures were discarded. Three immediate half-edits per stream
+were above ten at onset. Reaching CE below ten alone is weak recovery.
+Refreshing 10% left only 62–63% mean accuracy vs 88% with full feedback.
+Refreshing only the recurrent matrix reached 86% with zero failures.
+With I-only feedback, final-slot choice rose to 74–75% of iid rows and
+accuracy fell to 15%. In the worst learner on each stream, CE on I was
+zero and complement CE exceeded 220000. This points to a loss of correction
+on other labels. The experiment does not isolate the source of the initial
+unstable direction.
+
+For the zero shifted count the exact two-sided Bonferroni upper bound is 2.23%.
+The bootstrap alone gives a degenerate bound. The exact bound is separate
+from the max-standardized family. Five nondegenerate tests passed, one was
+opposite and one was unresolved on each stream.
+
+Terminal transfer #2523
+
+The first 128 primary starts reached 1040384 native updates. At that point
+51 were high. Over the last 8192 steps to 1048576 at lr .0001, all ten
+registered bounds cleared. The late fork reused these learners after seeing
+their earlier dynamics. It tests transfer in time. The following intervals
+are simultaneous across the ten bounds.
+
+High mean S started at 733.31 and grew +1.923 [1.266,2.580] in N. 49/51
+grew, range −.064 to +6.433. The midpoint decomposition was +1.317 through
+O9j, +.612 through the input, −.006 through mean earlier output. Near records
+supplied 99.67% [99.44,99.91] of native record gradient mass while far records
+carried 98.95% [97.93,99.97] of record L². No high learner had zero pressure.
+The following are gains relative to the same onset
+
+    ordinary                         +1.923
+    no record credit K               −7.888
+    no near record credit B          −7.883
+    no far record credit F           +1.899
+    drop records where last lost E   +0.169
+    equal-count shifted P            +1.824
+    pooled denominator D             −0.071
+
+N−K was 9.811 [8.669,10.953]. N−E was 1.754 [1.414,2.094]. In K the high
+mean iid accuracy shift was +.0084 percentage points [−.0121,+.0289].
+Even here K changed .176% of iid decisions. Four-way success was identical
+in mean, D increased .00210 and pair success rose .044 percentage points.
+The lower group had 1.15% flips and lost .65 points of four-way success.
+For high starts K reduced average log RMS L on H by .03185, vs .00084 on
+the top gap and −.00007 on earlier maxima. No high learner changed the top
+address in any of the seven arms. That differs from the much larger earlier
+fork where K cost accuracy and 17 changed address.
+
+At the endpoint the minimum-last record term accounts for 72.95% of pooled
+centered score variance on N. The individual median was .303% and the mean
+26.48%. The 51 high learners supplied 99.91% of this energy. Five largest
+contributors supplied 40.79%, with pooled share still 61.97% after leaving
+them out. K removed only 2.05% of pooled minimum-last record energy at this
+late age. The fork explains ongoing growth. The origins of the accumulated
+level and which runs enter this regime remain open.
+
+Both seven-arm endpoint runs and the independent ordinary training kernel
+reproduced exactly from saved weights and Adam states. All 896 endpoints
+passed the independent CPU metric comparison with scaled error <1.14e−13.
+
+Next discriminating test
+
+The direct derivative predicts the isolated effect well. It misses the
+change when recurrent weights adapt. During H10 replace only the selected
+gate's final preactivation threshold T with its native value on the same
+prefix, keeping its input gain live. Compare with a sham using a shuffled
+threshold difference of equal RMS and with a matched O9j trajectory. Test
+whether this reduces the full-minus-isolated effect and restores the
+near-tie p9 h balance on fresh starts. A remaining gap would implicate
+changes in other gates or earlier choices. Require the resulting crossover
+forecast to beat uniform 10% on individual held learners.
+
+Methods and replay
+
+All 640 distinct starts used grouped CUDA training paths.
+Init, schedules, all data keys, splits and endpoints are in plan.txt,
+supplement.txt, transition.txt, feedback.txt, coupled.txt and late.txt.
+Runs use CPU torch.nn.RNN and Linear initialization as az.zoo, single biasless
+16-unit ReLU recurrent layer, 10 steps, Gaussian B1024 runner-up targets,
+first argmax for answers and stable ascending order for training labels.
+FP32 batched BPTT followed by AdamW .9,.999, epsilon 1e−8, decay .001,
+zero-based lr .01 min(1,t/16384) max(.01,.01^(2t/1048576)).
+For long native runs the rate table rolls over without resetting Adam or RNG.
+The scheduled forks use the independent stream keys in the registrations.
+Forking copies weights, both moments and clock. The GPU draws distinct
+examples for starts and identical batches within a start across interventions.
+No prospective evaluation, archived weights, direction files or outside data.
+
+Model IDs are CPU initialization seeds. Within each cohort use zero-based
+index i and group k = floor(i/64). For an entry with two keys separated
+by a slash use the second on repeat. CUDA stream keys add k.
+
+    primary       5470000+i, prefix 5471000, fork 5471100/5471200
+    early         same prefix, 65536 fork 5471300
+    transition    5475000+i, prefix 5475300, past 5475400, fork 5475500/5475510
+    stress        transition states, fork 5476400/5476410
+    coupled       5477520+i, prefix 5477720, past 5477730, fork 5477740/5477750
+    terminal      first 128 primary states, continue 5477770, fork 5477775
+
+PCG64 input keys use 5472000+i for onset diagnostics, 5473000/5474000
+plus i for primary, 5475600/5476000 plus i for transition, 5476500/5476800
+plus i for stress, [5477760,i] for coupled and [5477779,i] for terminal.
+The five simultaneous bootstrap seeds range from 5477900 to 5477904 in
+study order. Development uses 5478000–5479999.
+
+The 192/256/192 cohorts are distinct. Repeat streams reuse starting states.
+The primary and #2475 repeat use new training and test panels. #2509 uses
+new training with fixed paired test inputs. #2497 redraws both. Terminal
+tests continue the first two groups of the primary. Earlier ages are
+development. Doses are fixed per learner before each future. In coupled
+arms constrained sites are copied from N after each step. Their Adam states
+do not feed other sites. Matching a block means replacing its norm by the
+corresponding N norm pre-moment and again post-optimizer before decay.
+Typical pre-rounding errors are below 3e−7. Weight rounding raised the
+maximum actual per-step relative discrepancy to about .0011 on panel 0.
+In H/W/E a tied last logit loses to an earlier index. Extremely rare equal
+FP32 top inputs are excluded from strict H and still receive the normal
+training label. Primary native trace counted 18 equal top-input cases
+and 7 output ties at the top across all 192 by 8192 by 1024 examples.
+
+Iid metrics use 8192 FP64 examples per start. For each of 4096 quartets
+move the maximum of ten independent normals last. This weights prefixes
+by Phi(−M). Reject by thinning to min(Phi(−M),Phi(second)). Draw a low
+last value below the prefix second. Evaluate both last values before and
+after exchanging the earlier leaders. Y requires four strict wins over
+every class. Pair requires four wins over the other leader only. D is the
+mean correct-minus-other leader margin. Its sign uses exact interval overlap.
+The top-two gap, L on H and the earlier maximum's analogous contrast all
+have separate second moments. The veto energy is .09 times L² averaged
+over all iid rows with zeros outside H and last-minimum. The variance is
+the population variance over the ten logits. On any row it splits exactly
+as .9 times the variance of the first nine logits plus .09 L². Positive
+hidden rescaling, permutation and common-score recentering preserved S and
+centered logits in verification. Adam learning is coordinate dependent.
+The s cut remains temperature dependent.
+
+Simultaneous primary families use 20000 paired bootstrap draws of whole
+starts and a single 95th percentile maximum absolute standardized departure.
+A prediction clears its bound only if the full interval does. OPP means the
+opposite interval, UNRES an overlap, DEGEN no bootstrap variation. Additional
+descriptive tables explicitly use pointwise percentile intervals. Some
+supplemental comparisons are absent on repeat when those arms were omitted.
+All checkpoint comparisons use fixed times and include failures. Group mean
+equivalence is distinct from individual agreement. Dose rotation and common doses have
+fixed-design conditional interpretation. No causal extrapolation to changes
+in architecture, curriculum or optimizer.
+
+Numerical audits and failed checks
+
+The original development D sign recount differed on 1/4096 because four
+nearly cancelling score terms can invent a sign. Switched to signed gate
+overlap and checked against direct D before held scoring. The initial report
+failed to escape a printed percent sign, another output was truncated via
+head, and a first stress verifier call omitted one argument. Reissued the
+complete jobs. A late timing pilot reset two graphs before advancing either,
+so they used disjoint RNG offsets. Reordered the resets, verified exact
+equality before starting late acquisition. These failures and costs remain
+in the log. No learner or tail was discarded.
+
+CPU autograd checked masked hard-label, binary and crossed residual gradients.
+In the held 12-state primary check, maximum relative discrepancies on standard
+and feedback routes were 2.85e−5 and 7.22e−5. Stock AdamW max discrepancy
+was 5.96e−8 on its standard routes. Native states matched the separate kernel
+exactly. A 128-step FP64 reconstruction missed the FP32 endpoint by .000103034,
+exceeding its .000100 development tolerance. Summing the actual rounding
+of each FP32 decay and subtraction left max discrepancy 1.36e−8. The full
+8192-step pressure table keeps its raw residual. Finite differences along
+a native 128-step trajectory checked the scalar derivative to 1.39e−7.
+The primary full intervention and its feedback stress paths reran exactly.
+The independent CPU reference recomputed metrics including all five primary
+decisive endpoints on all learners and both evaluation panels.
+
+Retained NPZ files contain per-start summaries and fixed-address trajectories.
+Panel files use arms, metrics, val, high, s, path, means, sq, err and probe.
+The primary forecast is in pred. Transition and coupling files expose dose
+and frozen response predictions. Failure files retain CE by arm and age,
+including maximum losses. The late file also keeps initiating moments and
+intermediate weights. The CPU check command reconstructs decisions on the
+retained endpoint tensors. The all command regenerates complete training
+paths, scores and independent checks. It requires the protocol environment,
+a CUDA GPU and G++ supporting the preferred vector width flag. The CUDA
+implementation uses torch.cuda._compile_kernel as in #2426. Work is local
+under the ignored cache subdirectory. The tables include all registered families,
+competing controls, failures, tails and results on fresh streams.
+
+Resources
+
+AMD Ryzen 7 7800X3D, NVIDIA RTX 5080, Torch 2.11.0+cu128 and CUDA 12.8.
+Across all timed science jobs, including development, repeats, failed checks,
+replays and output, user + system 1222.59 CPU seconds. GPU jobs occupied
+2210.44 wall seconds under nonblocking exclusive flock, including setup.
+Peak per-process RSS 1721192 KiB. Largest reported CUDA reservation 250 MiB
+in the Torch allocator, excluding driver context. Job-level GNU time rows
+in cost.txt. Shell, editor and ledger overhead outside the timed scripts is
+unmetered. Last experiment and checks finished before 01:40 UTC Dec 20.
+
+Audit logs and raw numerical results
+
+The primary stress table's second conditional CE is for non-H, the examples
+where an earlier input is maximum. I is a subset, so the two groups overlap.
+The original header called this column "rest". Corrected the header below and
+in the replay script, with all values unchanged. The subsequent independent
+FAILURE table measures the exact disjoint complement of I.
+
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+CE gradient discrepancy 1.1175871e-08
+CE gradient discrepancy 5.5879354e-09
+CE gradient discrepancy 5.5879354e-09
+CE, graph, paired RNG ok
+peak RSS and CUDA reserved MiB 1098.04296875 28.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+age 131072 K independent gradient n 228 median/max absolute & relative [1.43689246e-05 4.18456239e-06] [1.21018176e-04 2.84818564e-05] trace max 5.233206562139242e-07
+stock optimizer standard routes max weight error 5.9604645e-08
+native max state differences [0. 0. 0.]
+matched max [2.1672707e-07 1.9136891e-07 6.3038728e-04 0.0000000e+00] missing 0.0
+reconstructed native O9,a max difference 0.00010303396260269437
+FP32 explicit accumulated residual, after correction 0.00010303959540751112 1.3610394345502596e-08
+age 131072 full independent gradient n 120 median/max absolute & relative [1.09904532e-05 3.80838493e-06] [1.21018176e-04 7.22000949e-05] trace max 5.233206562139242e-07
+stock optimizer standard routes max weight error 5.9604645e-08
+native max state differences [0. 0. 0.]
+special matched max 4.470348358154297e-07
+peak RSS and CUDA reserved MiB 1536.69921875 122.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 slot.cu
+128-step finite derivative [[0.28174802 0.28174805]
+ [0.2606976  0.26069773]
+ [0.29591483 0.29591494]
+ [0.30106003 0.30106006]
+ [0.29840946 0.29840959]
+ [0.10022111 0.1002211 ]
+ [0.30165426 0.30165435]
+ [0.26322126 0.2632214 ]] max abs 1.3875644377936425e-07 max g/curv 1.2496141204576539e-06
+dose selected gradients versus CPU 7.64261637586916e-08
+dose matched norms and shape 2.3633896e-07 (8, 5, 18, 432)
+dose native exact, including untreated release
+peak RSS and CUDA reserved MiB 1330.53125 46.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+gradient at 0 n 120 median/max relative 1.8468321076011068e-06 7.931106404866494e-06 abs 1.871740578618386e-05 worst (np.int64(5), np.int64(17))
+gradient at 9 n 120 median/max relative 1.8430863039937553e-06 7.931106404866494e-06 abs 1.871740578618386e-05 worst (np.int64(5), np.int64(17))
+native, full, I, shifted, I-only, no feedback exact across kernels
+physical constraint max error 1.8905848264694214e-07
+peak RSS and CUDA reserved MiB 1394.6640625 90.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 slot.cu
+pilot conditional derivative/full/restricted matched native and exact fixed coordinates (5, 4, 16, 432)
+peak RSS and CUDA reserved MiB 1202.51171875 70.0
+exact replay main0_131072_0 be42c48bdf549dc50a25f7887bc7ff67bfe50405b044782bb8047861bce8d316
+exact replay main1_131072_0 e1b1b1ea40c610c498a8e76220c794b52858132b1432c5bc019760c34dc41530
+exact replay main2_131072_0 d564cafa97977ec4ebad47207a995987a5e66ab98b02640983df9caf9c170d98
+exact replay bad0_131072_0 f9fe39707043d049d7710ee0fe0d64c3cbc7d1ab8274187f3e471eff6c4f2bc0
+exact replay bad1_131072_0 c4c213b8a4307f2512f2d9b43f5832b33cfaf9e5e4ced1b7dc6fca00c6b93c52
+exact replay bad2_131072_0 11b60ae66b6a9ffaac91504c2207da5ad0b4aaffe956d3ee5ec533ce026fb504
+verified main 131072 0 arm-starts 1016 max scaled error 9.260167698642394e-14 hit,Y,flip,wrong [0. 0. 0. 0.] gauge max 2.1529444893531036e-12
+verified main 131072 1 arm-starts 1004 max scaled error 6.589938497640157e-14 hit,Y,flip,wrong [0. 0. 0. 0.] gauge max 1.9042545318370685e-12
+verified main 65536 0 arm-starts 1016 max scaled error 5.023621704820497e-14 hit,Y,flip,wrong [0. 0. 0. 0.] gauge max 2.4940050025179517e-12
+verified bad 131072 0 arm-starts 792 max scaled error 1.923332498626878e-14 hit,Y,flip,wrong [0. 0. 0. 0.] gauge max 0.0
+verified bad 131072 1 arm-starts 792 max scaled error 4.932924257909825e-14 hit,Y,flip,wrong [0. 0. 0. 0.] gauge max 0.0
+recount 333 metric max scaled error 2.0807225574452818e-14 elapsed 29.50546582901734
+recount 333 metric max scaled error 2.1567090510234094e-14 elapsed 25.205554890009807
+recount 333 metric max scaled error 1.973520074177548e-14 elapsed 25.776155857020058
+recount 333 metric max scaled error 2.3379718754840664e-14 elapsed 23.63605365200783
+recount 333 metric max scaled error 2.1435827397100654e-14 elapsed 25.720779820985626
+recount 333 metric max scaled error 2.6963539648213417e-14 elapsed 26.105370637989836
+recount 333 metric max scaled error 1.9737210216444715e-14 elapsed 24.066476651991252
+recount 333 metric max scaled error 2.873794126813301e-14 elapsed 27.21792082398315
+stress panel 0 0 elapsed 19.005986325995764 verified 335 max scaled 2.1744638436511053e-14
+stress panel 0 1 elapsed 16.910644429008244 verified 335 max scaled 1.36785190090185e-14
+stress panel 0 2 elapsed 15.942242427991005 verified 335 max scaled 3.1300560883571164e-14
+stress panel 0 3 elapsed 17.106841962988256 verified 335 max scaled 1.2926491571988378e-14
+stress panel 1 0 elapsed 19.358735641028034 verified 335 max scaled 1.0310287742991079e-14
+stress panel 1 1 elapsed 15.984607079997659 verified 335 max scaled 1.305729243966865e-14
+stress panel 1 2 elapsed 15.857829682005104 verified 335 max scaled 2.8281993710398005e-14
+stress panel 1 3 elapsed 16.28146823498537 verified 335 max scaled 6.989644438545506e-14
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+unrounded recount 331 max scaled 1.2222894562297371e-14 elapsed 17.671448325010715
+unrounded recount 331 max scaled 2.326285063124709e-14 elapsed 16.568291196017526
+unrounded recount 331 max scaled 1.740834471828722e-14 elapsed 16.165752633009106
+unrounded recount 331 max scaled 2.931316851546953e-14 elapsed 15.419909415999427
+unrounded recount 331 max scaled 2.3444107987177016e-14 elapsed 15.724766380997607
+unrounded recount 331 max scaled 2.071373677064001e-14 elapsed 17.750128818996018
+late base vs shifted clock and held rate, 7-arm equality checked
+peak RSS and CUDA reserved MiB 1341.6875 50.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+late native 0 262144 29.288941326987697
+late native 0 524288 92.65440041400143
+late native 0 786432 155.8587651429989
+late native 0 1040384 215.76400560699403
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+saved late0 0fe27504c09d8444b972705999a5ec96f1a818af5977d01aad63ef5e599ccbb3
+late elapsed 0 228.88389050099067 nonfinite 0
+peak RSS and CUDA reserved MiB 1267.15625 122.0
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+late native 1 262144 30.423577225999907
+late native 1 524288 95.26580627000658
+late native 1 786432 159.62265268800547
+late native 1 1040384 226.55080776801333
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+saved late1 48f904f20285052db0202f2ed8da2b66c750fd8b5b0d111e997dd774c1866a4f
+late elapsed 1 241.88702854301664 nonfinite 0
+peak RSS and CUDA reserved MiB 1266.41796875 122.0
+saved latetally0 e78ebc28897c0a948920435893bbbe3ec2955a27f860f95fd63430aa3d4c8491
+late independent counts 448 max scaled 1.1346860942230334e-13
+saved latetally1 fc8893af0484c80c7935cc6cb34718d1592cb18d69ba270e2a574c6439a21665
+late independent counts 448 max scaled 4.807095701339353e-14
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 route.cu
+torch 2.11.0+cu128 12.8 NVIDIA GeForce RTX 5080 1 grad.cu
+late seven branches and ordinary kernel all retained weights and summaries exact 0
+late seven branches and ordinary kernel all retained weights and summaries exact 1
+peak RSS and CUDA reserved MiB 1266.3046875 144.0
+endpoint replay ['N', 'K', 'P', 'B', 'F'] n 192 max scaled independent discrepancy 1.5344438993906693e-14 elapsed 8.124570914020296
+endpoint replay ['N', 'K', 'P', 'B', 'F'] n 192 max scaled independent discrepancy 1.2754897691965678e-14 elapsed 7.0991950889874715
+endpoint replay ['N', 'H10', 'root', 'rotate'] n 256 max scaled independent discrepancy 8.963963610741304e-15 elapsed 7.017649165005423
+endpoint replay ['N', 'H10', 'scalar', 'hidden', 'adaptive'] n 192 max scaled independent discrepancy 1.6211877363476498e-14 elapsed 7.159444112010533
+endpoint replay ['N', 'K'] n 128 max scaled independent discrepancy 1.262092076466391e-14 elapsed 2.120886149990838
+all retained endpoint and forecast checks passed
+
+PANEL 131072 0 high 62 of 192
+mean growth, via9, viaOld, viaInput, via9/gain, N-K, P-K 12.42954999899729 7.7790389678655325 -0.11026372903155104 4.760774760163317 0.625850410392418 188.0140343304755 188.00529762339642
+simultaneous paired 95% q=2.7910 nterms=14
+ P1 native S growth                    12.4295 [     9.64947,     15.2096] > 5 PASS
+ P1 via9 minus half gain               1.56426 [    0.608539,     2.51999] > 0 PASS
+ P2 gH fraction near                  0.987737 [    0.977272,    0.998201] > 0.7 PASS
+ P2 H L2 fraction far                 0.995808 [    0.991182,     1.00043] > 0.8 PASS
+ P3 N-K minus half gain                181.799 [     168.145,     195.453] > 0 PASS
+ P3 P-K minus half gain                181.791 [     168.117,     195.464] > 0 PASS
+ P3 N-B minus .60(N-K)                 42.9499 [     31.1267,     54.7731] > 0 PASS
+ P3 .40(N-K) minus N-F                 74.4149 [     68.4078,     80.4221] > 0 PASS
+ P4 N-K log RMS(L)                     1.51314 [     1.29352,     1.73277] > 0.02 PASS
+ P4 iid K-N lower                   -0.0157038 [  -0.0227621, -0.00864544] > -0.005 OPP
+ P4 iid N-K lower                    0.0157038 [  0.00864544,   0.0227621] > -0.005 PASS
+ P4 Y K-N lower                      -0.042197 [  -0.0578507,  -0.0265432] > -0.01 OPP
+ P4 Y N-K lower                       0.042197 [   0.0265432,   0.0578507] > -0.01 PASS
+ P5 half zero MSE minus MSE            1.72654 [    0.318541,     3.13454] > 0 PASS
+status [('PASS', 12), ('OPP', 2), ('UNRES', 0), ('DEGEN', 0)]
+simultaneous paired 95% q=2.6790 nterms=11
+ Pm-G minus .5(N-K)                    65.8863 [     60.3905,     71.3822] > 0 PASS
+ F-B                                   154.968 [     137.058,     172.877] > 0 PASS
+ N-E                                   25.1728 [     22.4144,     27.9313] > 0 PASS
+ N-W                                   112.386 [     96.8825,      127.89] > 0 PASS
+ N-D                                   12.5301 [     9.74777,     15.3124] > 0 PASS
+ N-Q minus .5(N-K)                     46.3587 [      40.092,     52.6254] > 0 PASS
+ .5(N-K) minus N-J                     81.8949 [     74.5792,     89.2106] > 0 PASS
+ .5(N-K) minus N-A                     95.1913 [     88.2404,     102.142] > 0 PASS
+ last feedback CE>10                  0.958333 [    0.919865,    0.996801] > 0.05 PASS
+ CE>10 last minus shifted             0.958333 [    0.919865,    0.996801] > 0 PASS
+ CE>10 last minus full                0.958333 [    0.919865,    0.996801] > 0 PASS
+status [('PASS', 11), ('OPP', 0), ('UNRES', 0), ('DEGEN', 0)]
+P5 N-K +128 mean, std, zero MSE 2.598016414672249 0.9420911810736746 7.637225084363241
+ native        mean    2.8512 relative MSE   0.27393 rank 0.187
+ stale_v       mean    2.8357 relative MSE   0.26348 rank 0.1952
+ reset         mean   21.2523 relative MSE  68.11797 rank 0.06
+ raw           mean    0.0044 relative MSE   0.99651 rank 0.4421
+ sign          mean    7.4824 relative MSE   9.01769 rank -0.0352
+ I0            mean    3.0509 relative MSE   0.31418 rank 0.1952
+ frozen_m      mean    0.0000 relative MSE   1.00000 rank constant
+ omit_gI       mean    2.8613 relative MSE   0.26615 rank 0.1936
+ H_rate        mean    1.9332 relative MSE   0.14975 rank 0.4215
+ dilute        mean    0.2244 relative MSE   0.84507 rank 0.1644
+independent live sibling +128 MSE rel and rank 0.12357834661932247 0.42565032358792276
+frozen g diagnostic high means
+near=0.987737 far_energy=0.995808 excluded=0.275961 mistake=0.220326 right=0.762947 mean_gap=0.0218499 p9_low=0.0100932 gH=0.000735423 gI=-0.000635315 gOther=1.22825e-06 gNear=0.000713758 gFar=2.16651e-05 gWin=0.000546776 gExcl=0.000188648 gStrong=5.24598e-08 gPenult=-1.10229e-05 threshold_rms=0.0486868 open_I=0.0415244 I_active=0.0999414 H_active=0.995371 record_min=0.749655 gmin=7.85014e-05 frac_ties=0 v9=0.0013761 vold=0.018644 a=15.1169 c=17.6889
+accumulation 8192 high: near won, near excluded, far, I, other, a_final, a_early, H count, near, H won, H tie, output tie
+raw gradient/frequencies [ 5.17184860e-04  1.70271882e-04  1.51413355e-05 -6.60694112e-04
+  1.13551473e-06 -4.34877828e-03  3.79083358e-03  9.99918849e-02
+  1.45541468e-02  1.57509504e-03  5.76819143e-09  5.76819143e-09]
+ties totals [18.  7.]
+rms batch grad [8.16799020e-04 2.39960055e-04 8.71652449e-05 1.21146966e-03
+ 8.80937328e-06 4.90923345e-02 5.31021051e-02]
+optimizer O9,a contributions plus two inherited terms [-8.98449697e+00 -3.00168885e+00 -1.53074495e-01  1.12030734e+01
+ -1.90677478e-02  6.25704306e+00 -5.61318083e+00 -1.79939729e-03
+  5.94384886e-04]
+base drift O9,a 0.4227010688757505 -0.3733007824939114
+residual O9,a mean and max incl float 0.00015370030639809008 0.002108211595042402 -1.5885788773495593e-05 0.002476686643976616
+max matched errors and zero exceptions [2.3949900e-07 2.4846406e-07 1.1071984e-03 0.0000000e+00] 0.0
+HIGH n 62 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 259.26261974625544 15.116888153937555 17.688922037776496 479.81440464404983 0.27815706576541016 0.9061121786794355 0.5558097593245968 4.938681568703542
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   271.692 0 271.692 0 15.388 18.2161 4.9915 0.906994 0.277026 0.764493 0.934581 0.557952 5.67401 0.652549 0 0 0.514005 0
+K   83.6781 -188.014 89.2005 17 15.489 5.40883 3.47836 0.89129 0.320239 0.727441 0.860396 0.515755 5.50317 0.655396 0.0604228 0.00668433 0.761914 0
+P   271.683 -0.00873671 271.683 0 15.3863 18.2141 4.98907 0.90702 0.278396 0.761514 0.935124 0.557015 5.67418 0.652907 0.0246267 0.00239218 0.515273 0
+B   115.934 -155.758 115.934 0 15.6844 7.67822 3.82647 0.902667 0.288668 0.751631 0.918996 0.545324 5.61505 0.656057 0.0389424 0.0039791 0.513032 0
+F   270.901 -0.790677 270.901 0 15.3909 18.1598 4.98443 0.905965 0.279734 0.762694 0.935391 0.555003 5.67744 0.650887 0.0245873 0.0023725 0.509618 0
+E   246.519 -25.1728 246.519 0 15.4307 16.4108 4.84007 0.906512 0.277182 0.763108 0.931869 0.557731 5.68238 0.653757 0.0226401 0.00227602 0.507464 0
+W   159.306 -112.386 159.306 0 15.5972 10.6521 4.2971 0.904828 0.282245 0.757941 0.92525 0.550982 5.64277 0.654561 0.0339926 0.003479 0.504913 0
+A   272.876 1.18429 272.876 0 15.3852 18.2992 4.9978 0.905884 0.278655 0.763338 0.93313 0.556322 5.68498 0.651635 0.0239809 0.00222089 0.513378 0
+J   259.58 -12.1121 259.58 0 15.2247 17.5783 4.91054 0.905543 0.287311 0.759035 0.933253 0.546182 5.73405 0.643791 0.0323132 0.00325455 0.534152 0
+Z   257.825 -13.8674 257.825 0 15.4009 17.2655 4.93059 0.907288 0.276494 0.763122 0.935376 0.557676 5.67763 0.653297 0.0229866 0.00217364 0.50978 0
+Q   131.326 -140.366 131.326 0 15.7038 8.71448 3.91816 0.903163 0.286562 0.753647 0.916189 0.547474 5.6032 0.657242 0.0392673 0.00415039 0.529642 0
+D   259.162 -12.5301 259.162 0 15.3968 17.362 4.93828 0.906307 0.278748 0.762211 0.932181 0.555459 5.67471 0.651296 0.0220219 0.00205944 0.506322 0
+G   102.178 -169.514 104.839 12 15.3627 6.7606 3.64109 0.891415 0.320041 0.731858 0.871292 0.518031 5.47053 0.654147 0.0647996 0.00728681 0.71918 0
+Pm  262.071 -9.62068 262.071 0 15.1214 17.8885 4.95676 0.905004 0.279614 0.762258 0.930404 0.553798 5.62972 0.648386 0.0383005 0.00384718 0.498547 0
+L   296.547 24.8551 296.547 0 17.0497 17.89 5.06876 0.90752 0.276303 0.76381 0.934378 0.559838 5.72995 0.65436 0.0249398 0.00244928 0.515828 0
+T   228.962 -42.7298 228.962 0 12.7969 18.836 4.82579 0.906004 0.277642 0.762705 0.93453 0.555597 5.56127 0.652084 0.0250382 0.00246897 0.513919 0
+C   139.937 -131.755 141.629 5 15.195 9.58253 4.10679 0.893332 0.65914 0.60689 0.945834 0.445324 5.73039 0.650556 0.0574479 0.00989754 4.60726 0
+U   137.853 -133.839 138.991 3 15.4636 9.33456 4.09076 0.880066 0.972927 0.398654 0.948951 0.220231 5.00418 0.383183 0.100848 0.0141405 5.03197 0
+V   265.836 -5.85595 265.836 0 15.3136 17.9159 4.96478 0.904649 0.282823 0.759963 0.934271 0.552345 5.64276 0.649595 0.0335595 0.00335103 0.531559 0
+LOW n 130 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 28.614892569870047 7.9052892501537615 3.374012456984363 247.65486414842366 0.32916383343868877 0.8781775841346153 0.5282865084134616 2.794302886376272
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   29.1187 0 29.1187 0 7.97377 3.39679 2.81321 0.879953 0.324343 0.777589 0.901535 0.531058 5.50425 0.655923 0 0 0.633304 0
+K   -18.1481 -47.2668 9.51022 130 5.25512 -5.80256 2.6568 0.839025 0.4435 0.689141 0.788454 0.41035 5.19966 0.614755 0.131116 0.0143235 0.754544 0
+P   29.0968 -0.0218999 29.0968 0 7.9739 3.3946 2.8133 0.879957 0.324647 0.778145 0.901337 0.530737 5.50287 0.655638 0.0059129 0.000611291 0.633315 0
+B   10.834 -18.2847 12.9991 25 8.20608 0.977944 2.7155 0.876025 0.336051 0.763697 0.880318 0.518155 5.58497 0.663334 0.0379047 0.00452224 0.69449 0
+F   15.4888 -13.6299 23.7834 52 6.62791 -0.498262 2.79299 0.864132 0.372533 0.746831 0.864745 0.489046 5.47732 0.640832 0.0621713 0.00744723 0.737561 0
+E   13.5471 -15.5716 16.2407 50 7.94528 1.1235 2.79463 0.873306 0.342929 0.75612 0.874637 0.510459 5.61059 0.661095 0.0445331 0.00559927 0.698223 0
+W   12.1825 -16.9362 16.0686 33 7.79169 0.396601 2.69557 0.872844 0.344446 0.762808 0.875174 0.51391 5.549 0.658346 0.0442064 0.00538706 0.737073 0
+A   33.0886 3.96987 33.0886 0 7.7774 4.03534 2.8429 0.879325 0.325922 0.779054 0.900754 0.530824 5.47551 0.652045 0.0148851 0.00167612 0.626358 0
+J   22.7762 -6.34251 22.7762 0 7.01693 2.85822 2.77833 0.868932 0.374642 0.740308 0.890373 0.473796 5.53888 0.60538 0.0589881 0.00644813 0.712016 0
+Z   28.3757 -0.743032 28.3757 0 7.98304 3.30954 2.80377 0.880033 0.324292 0.777473 0.901551 0.530876 5.50438 0.656015 0.00616361 0.000661997 0.634223 0
+Q   -2.02585 -31.1445 7.61884 57 7.12678 -2.44745 2.71958 0.862617 0.376684 0.741749 0.844165 0.484422 5.55375 0.650796 0.0817909 0.00959473 0.745782 0
+D   28.7961 -0.322637 28.7961 0 7.97527 3.36172 2.80852 0.879899 0.324847 0.777728 0.901184 0.530595 5.50322 0.655649 0.00617957 0.000637583 0.634294 0
+G   -13.529 -42.6477 7.06205 128 6.15193 -3.88703 2.70264 0.83664 0.448862 0.673245 0.790586 0.398668 5.27409 0.61777 0.133009 0.0147555 0.75842 0
+Pm  28.7085 -0.410204 28.7085 0 7.93429 3.37524 2.80381 0.877586 0.330675 0.777874 0.899673 0.527597 5.47989 0.652838 0.0192261 0.00189491 0.898608 0
+L   27.2149 -1.90382 27.2149 0 7.03897 3.73321 2.77624 0.87902 0.32703 0.776854 0.899523 0.528788 5.41639 0.653602 0.0134634 0.00133714 0.633591 0
+T   29.6505 0.53176 29.6558 1 8.32263 3.31365 2.82251 0.880127 0.32436 0.778342 0.901666 0.531323 5.52053 0.656263 0.00835806 0.000845102 0.635375 0
+C   -14.5445 -43.6632 1.01694 105 7.91108 -1.62384 3.46593 0.816673 1.73864 0.10316 0.940953 0.0477464 5.63363 0.653621 0.118816 0.018565 5.45462 0
+U   -12.3067 -41.4254 1.46176 104 8.01212 -1.35516 3.44663 0.81932 1.74004 0.086302 0.939294 0.0340294 5.2156 0.466081 0.140486 0.0204834 5.01167 0
+V   28.8061 -0.312586 28.8061 0 7.95255 3.37062 2.80449 0.877696 0.329836 0.775233 0.898701 0.52524 5.46661 0.651985 0.0302453 0.00304988 0.650658 0
+growth positive 62 of 62 p0/10/50/90/100 [ 1.05083291  4.69034103 10.47612378 22.43335311 36.29162751] min/max seeds 5470085 5470129 drop abs top 5 10.726498699325004
+via9 positive 62 of 62 p0/10/50/90/100 [ 0.40388017  2.14712511  6.8282487  14.18506463 26.48903936] min/max seeds 5470085 5470106 drop abs top 5 6.478963278175917
+N-K positive 62 of 62 p0/10/50/90/100 [124.64931363 146.29817683 182.26098789 252.26719905 279.44163746] min/max seeds 5470002 5470039 drop abs top 5 180.93477791098002
+logRMS N-K positive 62 of 62 p0/10/50/90/100 [0.2985647  0.64382274 1.63782355 2.3084655  2.59805874] min/max seeds 5470186 5470177 drop abs top 5 1.4295906554732771
+iid K-N positive 8 of 62 p0/10/50/90/100 [-0.08874512 -0.04133301 -0.00982666  0.00169678  0.0098877 ] min/max seeds 5470002 5470042 drop abs top 5 -0.011067708333333334
+Y K-N positive 5 of 62 p0/10/50/90/100 [-0.15820312 -0.10454102 -0.0246582  -0.00026855  0.04052734] min/max seeds 5470026 5470076 drop abs top 5 -0.03447522615131579
+N-D positive 62 of 62 p0/10/50/90/100 [ 1.26256619  5.01795282 10.20898564 23.10311487 36.4108642 ] min/max seeds 5470016 5470129 drop abs top 5 10.602814544415361
+Selective feedback: CE>10 counts across 0,1,8,32,128,512 then +512 median/p95/max CE, worst id, CE on I and on non-H (overlap), hit, distance median/max
+N [0 0 0 0 0 0] [0.2948717  0.48349964 0.62746217] 5470151 0.4256317891028722 0.5354665576298229 0.8882439931233724 0.0 0.0
+full [0 0 0 0 0 0] [0.30262303 0.49946651 0.6603251 ] 5470151 0.4471187889935333 0.5677632236880835 0.8863347371419271 2.319832322693559 26.88964668742097
+zero [0 0 0 0 0 0] [0.33917779 1.96074313 7.83304122] 5470103 0.00020546653293335228 7.083283893714417 0.8575948079427084 2.123564124107361 26.867849349975586
+last [  0   0   0   2  19 184] [  144.68097297  6509.52001787 88537.89938932] 5470074 0.0 87639.41195818232 0.1415990193684896 7.404319148925062 27.52184384080047
+shift [0 0 0 0 0 0] [0.3170268  0.51993063 0.65548626] 5470151 0.5231962035059127 0.5519291990024026 0.8830248514811198 2.134056240522616 26.86866601940372
+other [0 0 0 0 0 0] [0.35686138 2.39252313 6.13090847] 5470161 54.85268100590235 6.727632477925633 0.8344720204671224 2.8846481293775654 26.90441600302688
+lastM [ 0  0  2  7 11 46] [  5.05067004  30.87273966 190.70630522] 5470074 0.2495782276643409 187.50531196059768 0.4475269317626953 2.3198323124528817 26.889646686162443
+shiftM [0 0 0 0 0 0] [0.32965695 0.53505232 0.68564363] 5470151 0.607610302213078 0.5923231245715217 0.8768348693847656 2.3198322662754434 26.889646692578307
+lastCE [ 0  0  2  3  4 21] [ 6.44761181 11.20472632 16.61299822] 5470111 6.482596328389062e-06 15.731549571728943 0.4170061747233073 2.1330231892647653 26.871909091004877
+shiftCE [0 0 0 0 0 0] [0.3088835  0.50671373 0.66923802] 5470151 0.5841303576558504 0.5690401305197916 0.8837318420410156 2.140422166064507 26.86979825445438
+matched excess errors 9.23872e-07 fallbacks 13.0
+
+PANEL 131072 1 high 62 of 192
+mean growth, via9, viaOld, viaInput, via9/gain, N-K, P-K 12.519184731808162 7.805246578395518 -0.10844515355233542 4.822383306964982 0.6234628488678109 188.10239740043198 187.55016216724005
+simultaneous paired 95% q=2.8007 nterms=14
+ P1 native S growth                    12.5192 [     9.82426,     15.2141] > 5 PASS
+ P1 via9 minus half gain               1.54565 [    0.617054,     2.47425] > 0 PASS
+ P2 gH fraction near                  0.987737 [    0.977236,    0.998238] > 0.7 PASS
+ P2 H L2 fraction far                 0.995808 [    0.991166,     1.00045] > 0.8 PASS
+ P3 N-K minus half gain                181.843 [     167.725,      195.96] > 0 PASS
+ P3 P-K minus half gain                181.291 [     167.755,     194.826] > 0 PASS
+ P3 N-B minus .60(N-K)                 42.6866 [     30.8911,      54.482] > 0 PASS
+ P3 .40(N-K) minus N-F                 74.2564 [     68.3914,     80.1214] > 0 PASS
+ P4 N-K log RMS(L)                     1.51635 [     1.29337,     1.73933] > 0.02 PASS
+ P4 iid K-N lower                     -0.01607 [   -0.024463, -0.00767696] > -0.005 OPP
+ P4 iid N-K lower                      0.01607 [  0.00767696,    0.024463] > -0.005 PASS
+ P4 Y K-N lower                     -0.0440319 [  -0.0643571,  -0.0237068] > -0.01 OPP
+ P4 Y N-K lower                      0.0440319 [   0.0237068,   0.0643571] > -0.01 PASS
+ P5 half zero MSE minus MSE            2.39437 [      0.9941,     3.79464] > 0 PASS
+status [('PASS', 12), ('OPP', 2), ('UNRES', 0), ('DEGEN', 0)]
+simultaneous paired 95% q=2.5984 nterms=9
+ Pm-G minus .5(N-K)                    65.6287 [     60.1377,     71.1196] > 0 PASS
+ F-B                                   154.563 [     137.237,     171.889] > 0 PASS
+ N-E                                   25.7632 [      22.955,     28.5714] > 0 PASS
+ N-W                                   112.131 [     97.0411,     127.221] > 0 PASS
+ N-D                                   12.5282 [     9.87717,     15.1793] > 0 PASS
+ N-Q minus .5(N-K)                     45.9825 [     39.8697,     52.0952] > 0 PASS
+ last feedback CE>10                  0.942708 [    0.899396,    0.986021] > 0.05 PASS
+ CE>10 last minus shifted             0.942708 [    0.899396,    0.986021] > 0 PASS
+ CE>10 last minus full                0.942708 [    0.899396,    0.986021] > 0 PASS
+status [('PASS', 9), ('OPP', 0), ('UNRES', 0), ('DEGEN', 0)]
+P5 N-K +128 mean, std, zero MSE 2.790693367678039 0.8427779660050553 8.498244172385814
+ native        mean    2.8512 relative MSE   0.21825 rank 0.304
+ stale_v       mean    2.8357 relative MSE   0.21202 rank 0.3122
+ reset         mean   21.2523 relative MSE  60.02238 rank 0.2304
+ raw           mean    0.0044 relative MSE   0.99666 rank 0.4965
+ sign          mean    7.4824 relative MSE   7.75845 rank 0.1145
+ I0            mean    3.0509 relative MSE   0.24802 rank 0.3122
+ frozen_m      mean    0.0000 relative MSE   1.00000 rank constant
+ omit_gI       mean    2.8613 relative MSE   0.21132 rank 0.3079
+ H_rate        mean    1.9332 relative MSE   0.12890 rank 0.7065
+ dilute        mean    0.2244 relative MSE   0.84995 rank 0.2219
+independent live sibling +128 MSE rel and rank 0.11105772316497961 0.42565032358792276
+frozen g diagnostic high means
+near=0.987737 far_energy=0.995808 excluded=0.275961 mistake=0.220326 right=0.762947 mean_gap=0.0218499 p9_low=0.0100932 gH=0.000735423 gI=-0.000635315 gOther=1.22825e-06 gNear=0.000713758 gFar=2.16651e-05 gWin=0.000546776 gExcl=0.000188648 gStrong=5.24598e-08 gPenult=-1.10229e-05 threshold_rms=0.0486868 open_I=0.0415244 I_active=0.0999414 H_active=0.995371 record_min=0.749655 gmin=7.85014e-05 frac_ties=0 v9=0.0013761 vold=0.018644 a=15.1169 c=17.6889
+accumulation 8192 high: near won, near excluded, far, I, other, a_final, a_early, H count, near, H won, H tie, output tie
+raw gradient/frequencies [ 5.17553489e-04  1.69654728e-04  1.56747654e-05 -6.61055846e-04
+  1.09852765e-06 -4.36007538e-03  3.79847020e-03  9.99705138e-02
+  1.45388361e-02  1.57502967e-03  7.69092191e-09  3.84546095e-09]
+ties totals [15. 12.]
+rms batch grad [8.18074825e-04 2.39213822e-04 8.89959653e-05 1.20787465e-03
+ 8.53908059e-06 4.92084332e-02 5.32859174e-02]
+optimizer O9,a contributions plus two inherited terms [-8.95648913e+00 -2.98854075e+00 -1.57693296e-01  1.11803015e+01
+ -1.85786634e-02  6.27916023e+00 -5.63056652e+00 -1.79610963e-03
+  5.93542110e-04]
+base drift O9,a 0.4227010688757505 -0.3733007824939114
+residual O9,a mean and max incl float -6.231027575687894e-05 0.0035670328172652185 -7.49307093802685e-05 0.002629005102065576
+max matched errors and zero exceptions [2.4947758e-07 2.4462423e-07 9.5754128e-04 0.0000000e+00] 0.0
+HIGH n 62 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 259.26261974625544 15.116888153937555 17.688922037776496 478.18450765812634 0.2787370272045581 0.9060294858870968 0.5538369455645161 4.936838769437163
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   271.782 0 271.782 0 15.3927 18.202 4.98504 0.909046 0.274084 0.763898 0.933937 0.56059 5.67086 0.654947 0 0 0.505685 0
+K   83.6794 -188.102 89.2685 17 15.4984 5.40646 3.46869 0.892976 0.315859 0.728055 0.860774 0.516558 5.47658 0.657502 0.0604917 0.00653667 0.758101 0
+P   271.23 -0.552235 271.23 0 15.3921 18.1823 4.98513 0.90843 0.275677 0.764679 0.934762 0.560571 5.66677 0.655711 0.0219392 0.00205157 0.503213 0
+B   116.234 -155.548 116.234 0 15.6926 7.69082 3.81874 0.904793 0.282964 0.756555 0.920647 0.550624 5.62511 0.658699 0.0352133 0.00339237 0.507202 0
+F   270.797 -0.984585 270.797 0 15.3966 18.1356 4.98003 0.908558 0.274715 0.766746 0.932846 0.561153 5.67796 0.655112 0.0215198 0.00191769 0.503419 0
+E   246.019 -25.7632 246.019 0 15.4298 16.3757 4.83241 0.908733 0.272874 0.765674 0.932471 0.560567 5.66167 0.656199 0.0244771 0.00220711 0.498365 0
+W   159.651 -112.131 159.651 0 15.6013 10.6652 4.29478 0.907723 0.277054 0.763218 0.927583 0.559011 5.64273 0.658774 0.0289031 0.00286275 0.51024 0
+Q   131.748 -140.034 131.748 0 15.7076 8.73795 3.91453 0.904234 0.287222 0.755686 0.918253 0.549297 5.60298 0.658979 0.0346187 0.00357351 0.53615 0
+D   259.254 -12.5282 259.254 0 15.4027 17.361 4.9372 0.907981 0.276519 0.764652 0.933058 0.558869 5.6713 0.654738 0.0251012 0.00223271 0.504931 0
+G   102.326 -169.456 104.996 11 15.3338 6.79401 3.62744 0.892281 0.318339 0.733283 0.867149 0.520169 5.43631 0.654608 0.0677766 0.007338 0.703151 0
+Pm  262.006 -9.77622 262.006 0 15.1166 17.8593 4.95037 0.905159 0.285661 0.763623 0.927217 0.553443 5.60121 0.648371 0.0350086 0.00354595 0.506717 0
+L   295.395 23.6133 295.395 0 17.0151 17.8462 5.06075 0.908731 0.27392 0.764945 0.935241 0.561642 5.72087 0.655718 0.0240045 0.00222483 0.505777 0
+T   228.873 -42.909 228.873 0 12.7978 18.851 4.82375 0.907998 0.277349 0.764959 0.932577 0.558515 5.54237 0.653458 0.0239061 0.00245322 0.50414 0
+C   139.228 -132.553 140.872 5 15.2013 9.54403 4.09378 0.892771 0.649712 0.606066 0.947246 0.441761 5.7173 0.651568 0.0583083 0.00957464 4.61471 0
+U   137.397 -134.385 138.573 4 15.4661 9.30924 4.08879 0.881944 0.940518 0.406239 0.950083 0.226921 5.00577 0.385683 0.0973727 0.0136542 4.87519 0
+V   265.885 -5.89721 265.885 0 15.3223 17.91 4.96084 0.907721 0.275653 0.764155 0.933759 0.558023 5.63085 0.65236 0.0318505 0.00296513 0.511455 0
+LOW n 130 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 28.614892569870047 7.9052892501537615 3.374012456984363 248.06759862885391 0.3303266457752594 0.8773944561298077 0.5292574368990385 2.7949837434235967
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   29.1201 0 29.1201 0 7.97527 3.39676 2.81736 0.880123 0.323774 0.777096 0.894623 0.532332 5.51413 0.657448 0 0 0.659483 0
+K   -18.1109 -47.2311 9.4859 130 5.25898 -5.79643 2.65545 0.837136 0.4464 0.690569 0.788519 0.413148 5.20278 0.613847 0.131265 0.0142728 0.73986 0
+P   29.1195 -0.000654565 29.1195 0 7.97507 3.39701 2.81677 0.879984 0.324099 0.776585 0.894221 0.531877 5.51229 0.657076 0.00665847 0.000688289 0.6626 0
+B   10.8604 -18.2597 13.0337 24 8.20676 0.979513 2.71381 0.876575 0.333899 0.767681 0.872864 0.522776 5.60189 0.664951 0.0376343 0.00432129 0.695308 0
+F   15.5149 -13.6052 23.7926 52 6.6274 -0.498885 2.79861 0.864682 0.370782 0.746432 0.86502 0.490567 5.48401 0.6419 0.0627479 0.00746319 0.737016 0
+E   13.5321 -15.588 16.2336 50 7.94538 1.11943 2.79211 0.874163 0.340735 0.761513 0.866736 0.51573 5.62395 0.662802 0.0455369 0.00549692 0.705937 0
+W   12.1555 -16.9646 16.0589 33 7.78996 0.390555 2.69735 0.873119 0.343265 0.764631 0.872334 0.516091 5.56669 0.659182 0.0454346 0.00531757 0.734638 0
+Q   -2.0085 -31.1286 7.631 57 7.12834 -2.45026 2.71657 0.862133 0.376301 0.742611 0.839669 0.486587 5.56963 0.651418 0.0814913 0.00940505 0.7421 0
+D   28.8106 -0.309516 28.8106 0 7.97675 3.36331 2.81243 0.879972 0.324199 0.777042 0.894011 0.531962 5.5128 0.657161 0.00647067 0.000676082 0.673958 0
+G   -13.5282 -42.6483 7.07295 128 6.16764 -3.88017 2.68709 0.83654 0.449009 0.679783 0.767913 0.411428 5.29765 0.620453 0.131931 0.0144409 0.78412 0
+Pm  28.7132 -0.406959 28.7132 0 7.93465 3.3737 2.81068 0.878502 0.32792 0.775791 0.895657 0.529319 5.48781 0.655704 0.0191491 0.00182542 0.656648 0
+L   27.1723 -1.94777 27.1723 0 7.03451 3.73143 2.78143 0.879362 0.325883 0.773905 0.894442 0.528302 5.42886 0.654646 0.0145611 0.00143104 0.664804 0
+T   29.6832 0.563119 29.6877 1 8.32734 3.31462 2.82589 0.880271 0.323499 0.777787 0.894614 0.532707 5.53171 0.657745 0.00833834 0.000814115 0.666689 0
+C   -14.5915 -43.7116 1.05 105 7.91141 -1.63079 3.46674 0.816878 1.73857 0.101934 0.936372 0.0487023 5.64591 0.65638 0.119612 0.0183763 5.10671 0
+U   -12.3942 -41.5143 1.50559 105 8.01218 -1.36692 3.44857 0.818947 1.7445 0.08528 0.935926 0.03436 5.2409 0.468994 0.141052 0.0202759 4.6777 0
+V   28.8169 -0.303197 28.8169 0 7.9536 3.37156 2.80687 0.878985 0.326972 0.777894 0.892146 0.530196 5.48681 0.655226 0.0311674 0.0030311 0.650897 0
+growth positive 62 of 62 p0/10/50/90/100 [ 1.7112113   4.14192187 10.96224587 22.50403352 33.78153069] min/max seeds 5470016 5470027 drop abs top 5 11.117512130224451
+via9 positive 62 of 62 p0/10/50/90/100 [ 0.57426764  1.64345941  6.46734544 14.70299467 21.85185174] min/max seeds 5470002 5470027 drop abs top 5 6.789466063410752
+N-K positive 62 of 62 p0/10/50/90/100 [121.5594895  144.41693728 179.579068   253.69499449 293.77841478] min/max seeds 5470178 5470039 drop abs top 5 180.2385847192487
+logRMS N-K positive 62 of 62 p0/10/50/90/100 [0.2856021  0.61789352 1.63483012 2.31283508 2.66267549] min/max seeds 5470186 5470177 drop abs top 5 1.430104452195848
+iid K-N positive 12 of 62 p0/10/50/90/100 [-0.09631348 -0.05618896 -0.00891113  0.00377197  0.01916504] min/max seeds 5470002 5470031 drop abs top 5 -0.010705780564692983
+Y K-N positive 13 of 62 p0/10/50/90/100 [-0.22900391 -0.13491211 -0.02734375  0.01691895  0.03686523] min/max seeds 5470014 5470059 drop abs top 5 -0.033177425986842105
+N-D positive 62 of 62 p0/10/50/90/100 [ 1.27511094  3.27444139  9.86390609 22.87707191 35.46357704] min/max seeds 5470036 5470186 drop abs top 5 10.90299264401451
+Selective feedback: CE>10 counts across 0,1,8,32,128,512 then +512 median/p95/max CE, worst id, CE on I and on non-H (overlap), hit, distance median/max
+N [0 0 0 0 0 0] [0.30462948 0.48076221 0.6487091 ] 5470151 0.35848107353969016 0.5459086746611 0.8857631683349609 0.0 0.0
+full [0 0 0 0 0 0] [0.30545811 0.49178791 0.63413785] 5470151 0.5518043524436324 0.5446405777013278 0.8852049509684244 2.3284119434920494 26.885914476836373
+zero [0 0 0 0 0 0] [0.34213592 1.94341328 8.05646998] 5470103 1.6133653797100222e-05 7.147885221197629 0.8552557627360026 2.123564124107361 26.867849349975586
+last [  0   0   0   3  21 181] [   147.34705833   5702.18377204 141884.43798051] 5470074 0.0 140885.54644514286 0.1377862294514974 7.474102191635705 27.341591612201974
+shift [0 0 0 0 0 0] [0.31540462 0.50668151 0.70305242] 5470151 0.49166825492504346 0.5880916260208552 0.8808155059814453 2.134267567903637 26.868575677512833
+other [0 0 0 0 0 0] [0.35336682 2.72716799 6.38648553] 5470161 56.34115116433186 7.032621486336284 0.8332417805989584 2.88313161862395 26.906998743975517
+lastM [ 0  0  1  7 11 53] [  5.00371655  29.27883396 205.21312928] 5470074 0.5321828460083615 203.16687670852903 0.4517377217610677 2.328411916960497 26.885914476852953
+shiftM [0 0 0 0 0 0] [0.32844076 0.5583048  0.71632205] 5470151 0.607033673169009 0.621846209134015 0.8753414154052734 2.328411906602483 26.885914478951356
+lastCE [ 0  0  2  2  2 19] [ 6.34757885 11.77584221 16.90220154] 5470111 1.0085970447464559e-06 15.910171045375508 0.41731007893880206 2.134026300766845 26.87214562107123
+shiftCE [0 0 0 0 0 0] [0.31383546 0.5094545  0.69149249] 5470151 0.802043562051664 0.5909735916859119 0.8828436533610026 2.1392946086334375 26.868922607625795
+matched excess errors 8.34465e-07 fallbacks 9.0
+
+PANEL 65536 0 high 45 of 192
+mean growth, via9, viaOld, viaInput, via9/gain, N-K, P-K 13.554277580151425 5.96986778844158 -0.25733788563654525 7.841747677346392 0.4404416062117334 207.08056895526013 207.62828770978376
+simultaneous paired 95% q=2.7875 nterms=14
+ P1 native S growth                    13.5543 [     9.07075,     18.0378] > 5 PASS
+ P1 via9 minus half gain             -0.807271 [    -3.17015,     1.55561] > 0 UNRES
+ P2 gH fraction near                  0.983839 [    0.973062,    0.994616] > 0.7 PASS
+ P2 H L2 fraction far                  0.99809 [    0.997418,    0.998763] > 0.8 PASS
+ P3 N-K minus half gain                200.303 [     174.483,     226.124] > 0 PASS
+ P3 P-K minus half gain                200.851 [     174.811,     226.892] > 0 PASS
+ P3 N-B minus .60(N-K)                 17.1429 [     6.76858,     27.5173] > 0 PASS
+ P3 .40(N-K) minus N-F                 80.5279 [     69.5515,     91.5044] > 0 PASS
+ P4 N-K log RMS(L)                     2.33142 [     2.10828,     2.55456] > 0.02 PASS
+ P4 iid K-N lower                   -0.0320584 [  -0.0405489,  -0.0235679] > -0.005 OPP
+ P4 iid N-K lower                    0.0320584 [   0.0235679,   0.0405489] > -0.005 PASS
+ P4 Y K-N lower                     -0.0721571 [  -0.0992243,    -0.04509] > -0.01 OPP
+ P4 Y N-K lower                      0.0721571 [     0.04509,   0.0992243] > -0.01 PASS
+ P5 half zero MSE minus MSE            4.50294 [    -1.26993,     10.2758] > 0 UNRES
+status [('PASS', 10), ('OPP', 2), ('UNRES', 2), ('DEGEN', 0)]
+simultaneous paired 95% q=2.6073 nterms=8
+ Pm-G minus .5(N-K)                    73.4849 [     65.8872,     81.0825] > 0 PASS
+ F-B                                   139.087 [     116.308,     161.866] > 0 PASS
+ N-E                                   26.7739 [     23.7221,     29.8257] > 0 PASS
+ N-W                                   120.722 [     98.6989,     142.745] > 0 PASS
+ N-D                                   10.9756 [      7.0873,     14.8639] > 0 PASS
+ N-Q minus .5(N-K)                     57.3853 [     50.2616,      64.509] > 0 PASS
+ .5(N-K) minus N-J                     68.7109 [     53.7592,     83.6626] > 0 PASS
+ .5(N-K) minus N-A                     104.404 [     91.7168,     117.092] > 0 PASS
+status [('PASS', 8), ('OPP', 0), ('UNRES', 0), ('DEGEN', 0)]
+P5 N-K +128 mean, std, zero MSE 4.188921738759037 1.6339265621144508 20.216781343831183
+ native        mean    4.2695 relative MSE   0.27727 rank 0.2101
+ stale_v       mean    4.2485 relative MSE   0.26314 rank 0.2082
+ reset         mean   36.0914 relative MSE  74.27497 rank 0.3578
+ raw           mean    0.0091 relative MSE   0.99554 rank 0.3182
+ sign          mean   13.8198 relative MSE   8.37045 rank 0.4541
+ I0            mean    4.5715 relative MSE   0.30077 rank 0.2082
+ frozen_m      mean    0.0000 relative MSE   1.00000 rank constant
+ omit_gI       mean    4.2940 relative MSE   0.26773 rank 0.2192
+ H_rate        mean    2.9632 relative MSE   0.16025 rank 0.6663
+ dilute        mean    0.4669 relative MSE   0.79770 rank 0.1647
+frozen g diagnostic high means
+near=0.983839 far_energy=0.99809 excluded=0.270094 mistake=0.267961 right=0.711084 mean_gap=0.0265943 p9_low=0.010522 gH=0.000938562 gI=-0.000827604 gOther=1.93835e-06 gNear=0.000914178 gFar=2.43846e-05 gWin=0.000713805 gExcl=0.000224757 gStrong=1.49388e-07 gPenult=-7.99701e-06 threshold_rms=0.0580226 open_I=0.0483966 I_active=0.100024 H_active=0.994546 record_min=0.767011 gmin=0.000211404 frac_ties=0 v9=0.00183681 vold=0.0181026 a=13.028 c=15.4058
+accumulation 8192 high: near won, near excluded, far, I, other, a_final, a_early, H count, near, H won, H tie, output tie
+raw gradient/frequencies [ 6.57797321e-04  1.97310209e-04  3.01113748e-05 -8.47510680e-04
+  1.90168756e-06 -4.91506436e-03  4.29818360e-03  9.99970277e-02
+  1.45527495e-02  2.12793085e-03  1.05963813e-08  1.32454766e-08]
+ties totals [25.  9.]
+rms batch grad [9.85420596e-04 2.72418109e-04 1.63411842e-04 1.62160158e-03
+ 1.23831061e-05 5.48070802e-02 5.55350225e-02]
+optimizer O9,a contributions plus two inherited terms [-1.55133664e+01 -4.87143069e+00 -5.71229692e-01  1.98745349e+01
+ -3.78551557e-02  1.05868434e+01 -9.50819888e+00 -1.25691945e-03
+ -3.87834407e-04]
+base drift O9,a 0.6392387927120103 -0.5663663060290847
+residual O9,a mean and max incl float 9.262746523080614e-05 0.0025498004889335183 -2.7104012787387397e-05 0.0021651543715202285
+max matched errors and zero exceptions [2.6390344e-07 2.4083425e-07 8.2753820e-04 0.0000000e+00] 0.0
+HIGH n 45 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 190.31565514336444 13.02804455227322 15.405771666737614 239.23698182789803 0.3344868451305023 0.8858805338541667 0.4798502604166667 4.678091213695324
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   203.87 0 203.87 0 13.5399 15.8674 4.752 0.887999 0.329981 0.72439 0.908858 0.494097 4.41076 0.59133 0 0 0.484291 0
+K   -3.21064 -207.081 18.5676 35 12.4551 -0.78905 2.42058 0.855941 0.419759 0.668922 0.755597 0.42194 4.30975 0.583491 0.112294 0.0128798 0.750895 0
+P   204.418 0.547719 204.418 0 13.5466 15.8896 4.7485 0.888029 0.329455 0.717933 0.91651 0.492041 4.39886 0.592822 0.0401449 0.00406901 0.486608 0
+B   62.4787 -141.391 62.4787 0 14.4578 4.55394 3.35033 0.884158 0.335766 0.714436 0.882991 0.488645 4.38359 0.599691 0.0548041 0.00614421 0.508975 0
+F   201.566 -2.30428 201.566 0 13.5571 15.6808 4.73045 0.888398 0.329491 0.721155 0.913067 0.491851 4.39644 0.588748 0.0400391 0.00389269 0.487768 0
+E   177.096 -26.7739 177.096 0 13.6605 13.7018 4.55333 0.887592 0.330613 0.724802 0.9098 0.493956 4.41999 0.591629 0.0398763 0.00401476 0.48561 0
+W   83.1481 -120.722 83.1481 0 14.2432 6.12776 3.66895 0.884014 0.338365 0.717266 0.886375 0.489589 4.38266 0.59643 0.0516168 0.00560167 0.509514 0
+A   204.734 0.863914 204.734 0 13.539 15.942 4.75475 0.887269 0.331329 0.720742 0.913533 0.492084 4.4064 0.58967 0.0394531 0.00402832 0.487716 0
+J   169.041 -34.8294 169.041 0 12.4346 14.1511 4.42444 0.882129 0.378967 0.713298 0.894987 0.466097 4.59974 0.565522 0.0634521 0.00688205 0.641634 0
+Z   190.521 -13.3487 190.521 0 13.5867 14.7622 4.67063 0.888661 0.330111 0.719176 0.915222 0.490153 4.3997 0.590066 0.0399007 0.00397949 0.489099 0
+Q   42.9443 -160.926 42.9443 0 14.6807 3.19463 2.81634 0.878323 0.354525 0.696652 0.851028 0.471582 4.35043 0.600521 0.0698107 0.0078342 0.551501 0
+D   192.894 -10.9756 192.894 0 13.5794 14.9532 4.69022 0.889814 0.325035 0.721218 0.915666 0.494276 4.40217 0.592551 0.0391493 0.00392524 0.487411 0
+G   10.1382 -193.732 20.3475 27 12.9168 0.705735 2.50932 0.850043 0.438136 0.65918 0.74109 0.41001 4.1623 0.582655 0.119775 0.0139757 0.746804 0
+Pm  187.163 -16.7066 187.163 0 12.9635 15.2095 4.6636 0.883415 0.345144 0.715529 0.901722 0.481174 4.24525 0.580181 0.064209 0.00657552 0.543984 0
+L   229.734 25.8642 229.734 0 16.576 14.9318 4.86634 0.889209 0.327467 0.722474 0.910234 0.495931 4.48823 0.594184 0.0439535 0.00445692 0.490607 0
+T   144.41 -59.46 144.41 0 8.69442 18.5897 4.32456 0.885145 0.33568 0.719245 0.90555 0.48775 4.13672 0.585031 0.0494195 0.00547418 0.615713 0
+C   37.4293 -166.441 43.4322 13 13.2288 3.20687 3.44796 0.843734 1.35621 0.247613 0.934212 0.154769 4.44496 0.588156 0.115389 0.0222358 4.92676 0
+U   35.8505 -168.019 41.455 16 13.571 3.03278 3.5059 0.838946 1.9952 0.117614 0.935636 0.0415582 3.3042 0.263976 0.156812 0.0270942 5.73305 0
+V   197.779 -6.09131 197.779 0 13.4199 15.5338 4.71403 0.886556 0.334461 0.720834 0.914896 0.48725 4.34201 0.586529 0.0514594 0.00528429 0.502728 0
+LOW n 147 onset S,a,c,Qraw,raw CE,accuracy,Y,mean logRMS 29.68571231786426 7.52381782629052 3.643589309628424 170.7134388498383 0.3938830953650656 0.8514088740965136 0.44645514455782315 2.6905792560664317
+arm S fixed | dS | peak | identity change n | a | c | logRMS | hit | CE | Hhit | Ihit | Y | D | pair | flip | wrong | peak CE | CE>10
+N   31.08 0 31.082 1 7.66238 3.72683 2.73381 0.855986 0.382598 0.733317 0.880221 0.458941 4.44507 0.589694 0 0 0.669784 0
+K   -24.7884 -55.8684 16.9344 147 3.54511 -10.6255 2.44723 0.81489 0.499022 0.646233 0.809751 0.343649 3.94583 0.531776 0.157982 0.0180473 0.782736 0
+P   31.0964 0.0164593 31.0975 1 7.66348 3.72839 2.73257 0.855838 0.383199 0.733211 0.880885 0.458951 4.44917 0.59007 0.0141809 0.00155536 0.689631 0
+B   11.9716 -19.1084 14.0183 27 8.15845 1.01388 2.53336 0.852836 0.3913 0.720351 0.859556 0.450591 4.52495 0.600745 0.0515544 0.00627375 0.708935 0
+F   16.6845 -14.3954 24.2894 54 6.48341 -1.59358 2.67149 0.844761 0.413977 0.709599 0.853323 0.430842 4.38922 0.58203 0.0747884 0.0090249 0.716187 0
+E   14.5647 -16.5153 17.2407 49 7.75124 1.01927 2.64766 0.85025 0.39813 0.716531 0.854662 0.444485 4.55826 0.598492 0.0599963 0.0074139 0.731298 0
+W   12.0039 -19.0761 16.8729 36 7.57443 -0.249841 2.54313 0.850043 0.400146 0.715812 0.863327 0.443451 4.494 0.594419 0.0609189 0.00758912 0.767353 0
+A   34.6911 3.61116 34.6911 0 7.38302 4.40015 2.77895 0.855728 0.383314 0.733773 0.881531 0.458134 4.41706 0.585579 0.0246848 0.00284582 0.693018 0
+J   22.7827 -8.29728 22.8968 9 5.76265 3.49862 2.62696 0.845029 0.435694 0.698808 0.869519 0.405629 4.50192 0.544829 0.0877088 0.00982708 0.71765 0
+Z   29.5621 -1.51783 29.567 1 7.69041 3.53824 2.70784 0.8562 0.382229 0.733371 0.880888 0.458956 4.44859 0.590503 0.0139401 0.00149557 0.663992 0
+Q   -3.10726 -34.1872 8.5167 65 7.00613 -4.26116 2.50981 0.83999 0.428156 0.696279 0.831789 0.417728 4.41491 0.587884 0.102561 0.012344 0.72621 0
+D   30.4801 -0.599906 30.4814 1 7.66782 3.65977 2.72213 0.855637 0.383696 0.733582 0.879835 0.458199 4.44782 0.589488 0.0145272 0.0016193 0.6673 0
+G   -18.7295 -49.8095 12.9841 146 4.56935 -7.08962 2.45273 0.806275 0.520485 0.630046 0.771233 0.330669 3.93133 0.534578 0.168157 0.0193386 0.976521 0
+Pm  29.8021 -1.27792 29.8036 1 7.50912 3.66768 2.70164 0.851218 0.394354 0.729538 0.879202 0.451051 4.3752 0.583345 0.0515178 0.00530549 0.859863 0
+L   29.1602 -1.91982 29.1897 2 6.36192 4.5696 2.68508 0.856094 0.383711 0.728811 0.884887 0.453751 4.32367 0.587133 0.0294015 0.00306754 0.659346 0
+T   30.9559 -0.124026 30.9584 1 8.12737 3.63974 2.73241 0.856185 0.382422 0.73446 0.880791 0.45942 4.46521 0.590191 0.0177176 0.00185431 0.671271 0
+C   -18.1815 -49.2615 0.503634 128 7.54274 -2.19583 3.45457 0.793018 2.01134 0.0517044 0.92393 0.0214528 4.56345 0.592166 0.141221 0.0251232 6.58757 0
+U   -16.9578 -48.0378 0.620756 125 7.72254 -2.00756 3.45629 0.798968 2.10882 0.0419799 0.927505 0.0139891 4.05819 0.379288 0.166294 0.0275331 6.6299 0
+V   30.5936 -0.486334 30.5956 1 7.62356 3.69112 2.71913 0.853462 0.388832 0.731515 0.878168 0.454367 4.39619 0.586326 0.0471158 0.00480891 0.754454 0
+growth positive 42 of 45 p0/10/50/90/100 [-10.79802611   1.97405355  12.48653415  26.35190807  50.1739984 ] min/max seeds 5470059 5470186 drop abs top 5 11.08630119633392
+via9 positive 33 of 45 p0/10/50/90/100 [-25.03111517  -2.50207984   5.09430042  14.4963492   40.13746081] min/max seeds 5470059 5470186 drop abs top 5 5.012716906011815
+N-K positive 45 of 45 p0/10/50/90/100 [111.45733353 126.97906527 183.58597971 304.33555904 338.93934239] min/max seeds 5470138 5470050 drop abs top 5 192.33659957023224
+logRMS N-K positive 45 of 45 p0/10/50/90/100 [1.4339036  1.67117946 2.29408635 3.07097599 3.30405632] min/max seeds 5470138 5470042 drop abs top 5 2.2184858325521533
+iid K-N positive 2 of 45 p0/10/50/90/100 [-0.0916748  -0.05588379 -0.03137207 -0.0079834   0.00891113] min/max seeds 5470042 5470051 drop abs top 5 -0.027191162109375
+Y K-N positive 3 of 45 p0/10/50/90/100 [-0.22949219 -0.16259766 -0.06469727 -0.00268555  0.07788086] min/max seeds 5470042 5470076 drop abs top 5 -0.05714111328125
+N-D positive 42 of 45 p0/10/50/90/100 [-12.56847973   2.39971365   9.30622304  21.87844391  49.94537997] min/max seeds 5470059 5470186 drop abs top 5 8.728443040629875
+
+TRANSITION 0 N 256 high 60 switches before fork 0 cap 7 zero 1
+simultaneous paired 95% q=2.8075 nterms=14
+ R1 .65MSE0 - MSE                      35.2229 [      5.6501,     64.7956] > 0 PASS
+ R1 .80zero - MSE                      56.2678 [     39.4232,     73.1124] > 0 PASS
+ R2 sign accuracy                         0.55 [     0.36746,     0.73254] > 0.65 UNRES
+ R3 half gain                         -1.03373 [    -3.68209,     1.61462] > 0 UNRES
+ R3 negative double gain               42.9638 [      34.157,     51.7706] > 0 PASS
+ R3 half native minus root             17.7904 [     14.3226,     21.2583] > 0 PASS
+ R3 half native plus root              -7.8736 [    -11.7229,    -4.02426] > 0 OPP
+ R3 .8 rotated MSE - root              10.9159 [    -132.094,     153.926] > 0 UNRES
+ R4 iid root minus N              -0.000840251 [ -0.00302454,  0.00134403] > -0.005 PASS
+ R4 iid N minus root               0.000840251 [ -0.00134403,  0.00302454] > -0.005 PASS
+ R4 Y root minus N                 -0.00227051 [ -0.00732473,  0.00278371] > -0.01 PASS
+ R4 Y N minus root                  0.00227051 [ -0.00278371,  0.00732473] > -0.01 PASS
+ R5 .2E minus confident                4.70773 [     3.61394,     5.80152] > 0 PASS
+ R5 .1H effect - both                  9.57484 [     8.22083,     10.9288] > 5 PASS
+status [('PASS', 10), ('OPP', 1), ('UNRES', 3), ('DEGEN', 0)]
+Forecast dose high p0/10/50/90/100 [0.         0.12965476 0.2137751  0.34999999 0.34999999] mean 0.21946652
+mean prior gain/native/+10% attenuation, response prediction, no curvature prediction 10.665546190261844 9.916817097147085 9.749172248943664 5.051216205253648 18.484796120870804
+H10 squared errors response, raw, zero, oracle constant, prior gain only 29.619558414063054 99.75756313255239 107.35916625028463 12.312806710711403 56.15647774940747
+H10 sign confusion rows actual 0/1 cols predicted 0/1
+[[ 4 26]
+ [ 1 29]]
+positive native / .1 / half / root / double 57 30 23 3 1
+actual root prediction signs vs rate-only, native gain, no feedback, best constant sign, earlier-only gain without future
+0.55 0.55 0.55 0.5 0.5166666666666667
+max matched norm error 2.611483e-07
+HIGH arm | mean S gain +128 +1024 +8192 +release | gain rms | iid | Y | D | Hhit | Ihit | CE | logRMS L(H) | changed | wrong | Y release | iid release
+N           0.10897 1.47982 9.91682 12.4468 12.9192 0.903973 0.550309 5.49426 0.773258 0.926607 0.288333 4.9786 0 0 0.546667 0.902974
+H10         -0.109019 -0.738389 0.167645 5.31347 7.55624 0.904258 0.54893 5.50432 0.770899 0.929944 0.285892 4.92848 0.021759 0.00186564 0.548002 0.904392
+H20         -0.376949 -2.86459 -10.2085 -2.66248 12.3996 0.903359 0.549528 5.50979 0.772047 0.927237 0.288413 4.87738 0.0218323 0.00204875 0.546021 0.903172
+root        -0.417106 -3.07202 -12.832 -5.19188 15.7283 0.903133 0.548039 5.50334 0.772281 0.927708 0.287556 4.85602 0.0228536 0.00215658 0.547095 0.902867
+half        -0.0666237 -0.661325 -1.03373 4.3526 7.30218 0.903825 0.548755 5.50099 0.770626 0.930044 0.287825 4.92021 0.024054 0.00222168 0.544242 0.902861
+double      -1.0975 -8.47416 -42.9638 -25.1965 49.2307 0.902675 0.54718 5.49237 0.770228 0.926554 0.289307 4.65305 0.0282674 0.00262451 0.546061 0.90294
+rotate      -0.488326 -3.22281 -13.1901 -4.58496 17.9685 0.902989 0.54751 5.49392 0.77102 0.927909 0.290715 4.85885 0.0210876 0.00207723 0.547567 0.903619
+mean        -0.436935 -3.05985 -13.3361 -5.01694 15.0417 0.902989 0.547424 5.50309 0.770276 0.927453 0.29002 4.86072 0.0225077 0.00220744 0.547534 0.903499
+shift       0.110122 1.43632 10.4822 12.7579 13.5211 0.902763 0.547416 5.49743 0.770571 0.92586 0.291465 4.97908 0.0232869 0.0021464 0.545915 0.902753
+Iplus       -0.0755079 -0.397849 0.97059 5.45736 7.43426 0.902983 0.548214 5.49983 0.771863 0.928377 0.289955 4.93298 0.02217 0.00205485 0.545703 0.903359
+both        0.0693212 1.18007 9.74248 12.8199 13.2171 0.903009 0.547542 5.48858 0.77048 0.929098 0.290051 4.97624 0.0236165 0.00220947 0.549296 0.904421
+confident   0.098846 1.16634 9.58534 12.247 12.9982 0.903438 0.549207 5.50536 0.772398 0.929357 0.288002 4.97555 0.0211772 0.00205485 0.546529 0.903855
+E           -0.531823 -3.97102 -15.2792 -6.16093 18.6591 0.902881 0.547099 5.49737 0.771905 0.927791 0.29045 4.83211 0.0240356 0.00223185 0.54943 0.904055
+close       -0.497384 -3.49301 -13.6469 -5.01552 17.3257 0.902209 0.547245 5.5025 0.771964 0.925283 0.290912 4.84218 0.0233012 0.00218506 0.548075 0.903994
+won         -1.92756 -15.9804 -100.636 -64.5724 106.588 0.900417 0.540946 5.46333 0.766338 0.917845 0.297069 4.27202 0.0323385 0.00313517 0.546191 0.902596
+D           -0.0588654 -0.100527 -0.213581 4.36592 4.04663 0.904415 0.549491 5.49859 0.771037 0.930282 0.285185 4.93235 0.0208781 0.00199178 0.54777 0.903805
+match       -0.380801 -3.45137 -18.6356 -9.96688 20.5454 0.899839 0.539872 5.44418 0.768377 0.92248 0.298931 4.83002 0.0366435 0.00332235 0.545683 0.903967
+sham        0.161441 0.895813 1.75497 5.48594 7.59747 0.899597 0.542782 5.44821 0.770178 0.92453 0.302592 4.94574 0.0360291 0.00340576 0.545203 0.903062
+LOW arm | mean S gain +128 +1024 +8192 +release | gain rms | iid | Y | D | Hhit | Ihit | CE | logRMS L(H) | changed | wrong | Y release | iid release
+N           0.00408656 0.0903202 0.709681 0.883511 1.81109 0.880639 0.529823 5.46928 0.77473 0.89502 0.322843 2.86874 0 0 0.529403 0.881202
+H10         -0.23506 -1.09258 -2.29539 -0.602499 2.90521 0.880513 0.529269 5.48421 0.773515 0.89347 0.323237 2.85114 0.0110773 0.0011933 0.529826 0.881201
+H20         -0.481017 -2.35017 -5.38032 -2.02616 6.17256 0.879386 0.524935 5.50005 0.767926 0.88929 0.326177 2.83859 0.0188212 0.00222093 0.52904 0.8808
+root        -0.267654 -1.417 -3.97776 -1.9452 7.10953 0.878086 0.524202 5.48083 0.767738 0.884649 0.330672 2.83291 0.0196502 0.00236418 0.526938 0.879584
+half        -0.129816 -0.622495 -1.51758 -0.401657 3.10216 0.880141 0.527752 5.48468 0.771197 0.892676 0.324321 2.85706 0.0107982 0.00129918 0.528953 0.881053
+double      -0.555123 -3.25032 -8.48957 -4.608 14.4784 0.875358 0.519088 5.46775 0.765813 0.883986 0.337742 2.783 0.0288659 0.00338122 0.522633 0.87772
+rotate      -0.294303 -1.43451 -3.12219 -1.02152 5.70065 0.879905 0.528185 5.48668 0.771973 0.88989 0.325005 2.84828 0.0136252 0.00159127 0.529428 0.880768
+mean        -0.293418 -1.36686 -3.00368 -0.927636 3.61911 0.880214 0.528713 5.48932 0.772436 0.892447 0.323695 2.84808 0.0127644 0.00142062 0.529387 0.880992
+shift       0.00362516 0.101128 0.698065 0.882275 1.8067 0.88082 0.53026 5.46915 0.774736 0.895477 0.322534 2.86877 0.00423945 0.000409185 0.529542 0.881269
+Iplus       -0.275184 -1.24444 -2.72558 -0.944661 3.83548 0.880004 0.526841 5.49101 0.769767 0.891098 0.32479 2.86004 0.0150047 0.00177749 0.529126 0.881102
+both        0.0508576 0.376511 1.99087 1.85711 3.31313 0.880928 0.530635 5.45601 0.774889 0.895432 0.322514 2.87965 0.0109602 0.00113725 0.529104 0.881002
+confident   -0.0417812 -0.106606 0.20757 0.660523 1.60716 0.880825 0.530366 5.47059 0.774936 0.895299 0.322528 2.86572 0.00624365 0.000554299 0.529047 0.881114
+E           -1.22756 -6.61712 -14.7662 -6.18222 16.4365 0.875706 0.515459 5.52636 0.758901 0.873003 0.336793 2.81823 0.0409988 0.00479749 0.52594 0.879178
+close       -1.17842 -6.31396 -13.9983 -5.87249 15.5251 0.875981 0.515782 5.52568 0.759122 0.87381 0.335973 2.81759 0.0399905 0.00468165 0.526136 0.879244
+won         -1.28144 -7.36353 -16.4941 -7.62986 20.559 0.874007 0.516974 5.49054 0.76311 0.874946 0.341399 2.70988 0.0432035 0.00496315 0.522081 0.877014
+D           -0.00326248 0.0198871 0.306413 0.674617 0.94764 0.880866 0.529903 5.4674 0.774632 0.895449 0.322494 2.86308 0.00572485 0.000533746 0.52926 0.881193
+match       -0.266227 -1.43129 -4.07018 -1.93749 7.01804 0.876191 0.52059 5.46862 0.765943 0.885663 0.33521 2.83026 0.0287208 0.00311092 0.526391 0.879651
+sham        0.0052286 0.0564114 0.463766 0.732606 1.54192 0.879901 0.528668 5.45754 0.774396 0.89447 0.324395 2.86304 0.0157029 0.00139883 0.52957 0.881261
+forecast error min/p10/p50/p90/max [-14.19586031  -8.01334811  -4.55209182  -2.495772     5.32580422] min/max ids 5475147 5475086 drop 5 largest absolute -4.1795340646073775
+root gain min/p10/p50/p90/max [-38.88965735 -23.65194745 -12.44947806  -1.68113042   8.20519694] min/max ids 5475100 5475084 drop 5 largest absolute -11.073034793501707
+root-N iid min/p10/p50/p90/max [-0.01806641 -0.00842285 -0.0012207   0.00736084  0.01721191] min/max ids 5475151 5475090 drop 5 largest absolute -0.0011518998579545454
+root-N Y min/p10/p50/p90/max [-0.04467773 -0.01870117 -0.00146484  0.01281738  0.05126953] min/max ids 5475017 5475216 drop 5 largest absolute -0.0020374644886363637
+matched root vs shifted min/p10/p50/p90/max [ 0.          9.20442639 19.85899959 35.03594057 47.81044063] min/max ids 5475201 5475040 drop 5 largest absolute 18.274945726983542
+FAILURE 0 N 256 constraint error max 2.16066837310791e-06
+simultaneous paired 95% q=2.5376 nterms=8
+ F1 I                                 0.945312 [    0.909101,    0.981524] > 0.8 PASS
+ F1 minus shift                              0 [           0,           0] > -0.05 DEGEN
+ F1 release                           0.953125 [    0.919769,    0.986481] > 0.5 PASS
+ F2 minus binary                    -0.0351562 [  -0.0643441,  -0.0059684] > -0.1 PASS
+ F2 earlier - binary                -0.0351562 [  -0.0643441,  -0.0059684] > 0.5 OPP
+ F3 liveJ - liveErr                   0.214844 [    0.115709,    0.313978] > 0.2 UNRES
+ F4 I - .10 refreshed                 0.945312 [    0.909101,    0.981524] > 0.5 PASS
+ F5 tiny                              0.226562 [    0.160156,    0.292969] > 0.1 PASS
+status [('PASS', 5), ('OPP', 1), ('UNRES', 1), ('DEGEN', 1)]
+Two-sided exact Bonferroni for degenerate marginal counts [0, upper] or [1-upper,1]; absolute upper 0.02228054300865523
+rows CE>10 counts across (0, 1, 8, 32, 128, 512) median p95 max meanCE, max seed, I vs complement CE in worst, mean last-choice rate, hit, median block displacement a/R/O excluding one imposed weight
+N            [0 0 0 0 0 0] [0.30964439 0.48216972 0.60667744] 5475222 0.40563686026871754 0.627444862844962 0.10109138488769531 0.8845763206481934 [0. 0. 0.]
+full         [3 0 0 0 0 0] [0.31251613 0.48495953 0.64097161] 5475034 0.4913858043215211 0.6559141258043091 0.10057926177978516 0.8837323188781738 [0.0657458 0.0878795 0.4971273]
+I            [  3   3   0   4  25 242] [1.15160819e+02 1.67227955e+04 3.15951361e+05] 5475226 0.0 352241.90948906227 0.7376065254211426 0.14570379257202148 [0.5406289 2.9982772 4.3912125]
+shift        [3 0 0 0 0 0] [0.3271935  0.50042629 0.71809697] 5475034 0.5887583925234549 0.7310169305351669 0.1011800765991211 0.8795747756958008 [0.02299231 0.03778805 0.14513531]
+release      [  3   3   0   4  26 244] [1.92804745e+02 2.13811404e+04 4.71838626e+05] 5475195 0.0 521703.60733582056 0.7431278228759766 0.13994550704956055 [0.54783225 3.5228875  4.6519356 ]
+tiny         [ 0  0  0  0  0 58] [4.63897450e-01 2.36921542e+02 9.63504206e+03] 5475122 0.0 10657.61066501827 0.24300241470336914 0.6474518775939941 [0.0165753  0.05555861 0.06845015]
+zero         [0 0 0 0 0 0] [0.30964439 0.48216972 0.60667744] 5475222 0.40563686026871754 0.627444862844962 0.10109138488769531 0.8845763206481934 [0. 0. 0.]
+liveErr      [ 3  0  0  1  6 47] [3.54079746e-01 9.39213368e+05 4.31079506e+07] 5475215 0.0 47902920.71795656 0.2516036033630371 0.7261967658996582 [0.16182777 0.32899988 0.5967756 ]
+liveJ        [  3   3   0   0   1 102] [8.04842741e+00 2.74726100e+04 5.11842197e+16] 5475105 0.0 5.687752685067251e+16 0.3047366142272949 0.4383392333984375 [0.54766786 0.97136945 0.9496536 ]
+binary       [3 0 5 1 3 9] [ 0.37906024  4.2013178  44.18148751] 5475150 1.3770517379743643 48.81400220484631 0.10004568099975586 0.8119692802429199 [0.06076915 0.10195592 0.3572786 ]
+earlier      [3 3 0 0 0 0] [0.34728514 1.43097699 8.79737842] 5475074 1.3088102718141736 9.650712679583902 0.12745380401611328 0.8434147834777832 [0.0555006  0.21307385 0.2273052 ]
+onePct       [  3   3   0   1  11 161] [11.98087636 29.07284361 65.98734847] 5475225 0.1131623709081981 74.01638512137296 0.422182559967041 0.22735118865966797 [0.6067251 2.4911294 3.639844 ]
+tenPct       [3 0 0 0 0 0] [1.13331413 5.22604299 7.97150314] 5475209 1.2218354336307764 8.714149505416703 0.16339635848999023 0.6246042251586914 [0.23651464 0.73630613 1.1291255 ]
+pulse        [3 3 0 3 1 0] [3.47933541 5.52184474 6.93962465] 5475126 1.6959366294832503 7.560276873822857 0.22755765914916992 0.313232421875 [1.0641025 2.7407575 3.5304217]
+readout      [ 3  0  0  0 26 42] [  4.891098    15.86152317 105.03899848] 5475071 11.174734655812884 115.59299228947555 0.1010589599609375 0.12813854217529297 [1.3416774 4.2254157 6.6343813]
+hidden       [3 0 0 0 0 0] [0.32409862 0.65328029 3.71828538] 5475248 2.25222499133987 3.885123248165622 0.1101217269897461 0.8662919998168945 [0.1395175  0.24767265 0.34314996]
+R            [3 0 0 0 0 0] [0.33145739 0.68135494 8.73743846] 5475015 2.865108429322324 9.383553905814436 0.11243104934692383 0.8625617027282715 [0.14067227 0.2579444  0.34416983]
+Ionly        [ 3  3  3  4  7 32] [ 6.11863329 11.97555534 19.57015971] 5475119 0.00520651983932995 21.764111831986977 0.4880709648132324 0.40991973876953125 [0.06177893 0.10283796 0.22175519]
+ninePct      [3 0 0 0 0 0] [1.42729021 5.65325498 8.81100139] 5475085 0.3024699670931985 9.681088026667151 0.173583984375 0.5992741584777832 [0.2593342  0.80176115 1.2276928 ]
+noFeedback   [3 3 3 3 2 3] [ 0.35564206  2.81773361 11.42935975] 5475034 1.1672639144024556e-06 12.571067968430429 0.14911651611328125 0.8527450561523438 [0. 0. 0.]
+nonfinite values 0
+failure overlap vs I I both 242 exclusive 0
+failure overlap vs I release both 239 exclusive 5
+failure overlap vs I tiny both 57 exclusive 1
+failure overlap vs I liveErr both 45 exclusive 2
+failure overlap vs I liveJ both 96 exclusive 6
+failure overlap vs I binary both 9 exclusive 0
+failure overlap vs I earlier both 0 exclusive 0
+failure overlap vs I onePct both 161 exclusive 0
+failure overlap vs I tenPct both 0 exclusive 0
+failure overlap vs I pulse both 0 exclusive 0
+failure overlap vs I readout both 40 exclusive 2
+failure overlap vs I hidden both 0 exclusive 0
+
+COUPLING 0 new 192 high 45 switched at observation 0
+simultaneous paired 95% q=2.9051 nterms=15
+ 1 .7 full minus scalar               0.881427 [   -0.187212,     1.95006] > 0 UNRES
+ 1 .2 scalar² minus MSE                7.04168 [     4.22644,     9.85691] > 0 PASS
+ 2 hidden minus readout                2.03866 [    0.757009,     3.32032] > 2 UNRES
+ 2 receiver minus scalar               4.83543 [     2.65912,     7.01175] > 1 PASS
+ 3 .6 prior scalar minus MSE          -13.3169 [     -47.507,     20.8733] > 0 UNRES
+ 3 past H10 sign                      0.711111 [    0.514247,    0.907975] > 0.65 UNRES
+ 3 .5 native² minus MSE                31.1935 [    -3.22253,     65.6095] > 0 UNRES
+ 4 .35 native minus coupled            3.80306 [    0.600172,     7.00596] > 0 PASS
+ 4 .35 native plus coupled             2.51243 [   -0.107073,     5.13194] > 0 UNRES
+ 4 .6 rot² minus coupled²              1.70448 [    -40.1246,     43.5335] > 0 UNRES
+ 4 .8 H10² minus coupled²             -23.9074 [    -76.1337,     28.3189] > 0 UNRES
+ 4 iid coupled minus native         -0.0013265 [ -0.00396715,  0.00131415] > -0.005 PASS
+ 4 iid native minus coupled          0.0013265 [ -0.00131415,  0.00396715] > -0.005 PASS
+ 4 Y coupled minus native          -0.00153537 [ -0.00734319,  0.00427244] > -0.01 PASS
+ 4 Y native minus coupled           0.00153537 [ -0.00427244,  0.00734319] > -0.01 PASS
+status [('PASS', 7), ('OPP', 0), ('UNRES', 8), ('DEGEN', 0)]
+coupled dose range and mean [0.00225156 0.02730697 0.08020577 0.16697459 0.30000001] 0.0960199 fallback 0
+native gain forecast/actual 9.109975926073867 9.022140756404708 MSE rel zero 0.2339614219855779
+H10 gap forecast vs actual, conditional scalar vs actual 9.908999571511009 9.037111447044717 5.222442825946542 5.444551389747842 conditioned MSE rel 0.0016203479744374713
+H10 gap MSE vs past scalar, constant 10, past gain, prior H10 response, fitted constant 25.552007470618793 14.56564738046875 32.62537719146437 28.64806164406764 13.638493015056431
+H10 growth sign confusion rows actual 0/1 columns forecast 0/1
+[[19  4]
+ [ 9 13]]
+sign hits total and by sign, unconditional growth, past scalar, fixed 10, outcome-informed majority 32 22 25 31 23
+high arm gain gap 9only RMSgrowth nPositive | iid Y Hhit Ihit CE logRMS L D pair flip wrong
+N          9.022141 0 0 10.8283 44 0.9025065 0.5510905 0.7765785 0.920917 0.2854571 4.873846 5.496925 0.6530328 0 0
+H10        -0.01497069 9.037111 9.334338 4.55909 22 0.9011095 0.5488498 0.7757272 0.920004 0.2887262 4.824534 5.50094 0.6519694 0.02526042 0.002237956
+scalar     3.577589 5.444551 5.444551 5.96388 32 0.9025065 0.5508084 0.7761966 0.9212999 0.2853955 4.846266 5.496925 0.6530328 0.0001003689 2.441406e-05
+readout    2.093686 6.928455 7.028403 5.3157 28 0.9024468 0.550944 0.7764116 0.9207121 0.2854141 4.838766 5.495628 0.6530979 0.0003200955 4.340278e-05
+hidden     0.05502356 8.967117 8.929618 4.26094 23 0.9008599 0.5495171 0.7766312 0.9202092 0.2884143 4.826877 5.499118 0.6523058 0.02415365 0.001993815
+a          3.467792 5.554349 5.552677 5.88687 32 0.9025038 0.5509223 0.7763892 0.9212473 0.2853787 4.845681 5.497148 0.6531141 0.0003119575 5.967882e-05
+R          -0.08886197 9.111003 9.111003 4.53617 21 0.901747 0.5476345 0.7759919 0.9212759 0.286422 4.826016 5.496342 0.6511719 0.02363553 0.002129449
+receiver   -1.257845 10.27999 10.22846 6.85573 22 0.9023031 0.5501899 0.7757498 0.9208926 0.2855096 4.824273 5.498208 0.6525825 0.004568142 0.0004421658
+rest       0.3996099 8.622531 8.622531 4.52798 26 0.9011882 0.5483561 0.7762197 0.9205541 0.2878609 4.830545 5.499982 0.6516222 0.02046712 0.001890734
+column     3.609077 5.413064 5.525998 5.98056 32 0.9025092 0.5508138 0.7762232 0.9212999 0.2853959 4.846456 5.496925 0.6530382 0.0001030816 2.441406e-05
+scalar02   7.9682 1.053941 1.053941 9.79274 43 0.9025065 0.5510688 0.7765233 0.9209732 0.2854436 4.868569 5.496925 0.6530328 1.085069e-05 0
+full02     7.486905 1.535236 1.514877 9.65639 44 0.9019016 0.5498861 0.776338 0.9225105 0.2883967 4.863724 5.498961 0.6527181 0.02502713 0.002265082
+adaptive   -0.6453147 9.667455 9.926272 6.36676 24 0.90118 0.5495551 0.7784461 0.9203381 0.2907729 4.828711 5.496309 0.6527452 0.02631565 0.002376302
+mean       0.1634981 8.858643 9.122839 4.9047 23 0.9012885 0.5488064 0.7760561 0.9210162 0.2874113 4.826659 5.50204 0.6507921 0.02395291 0.002243381
+rotate     0.0817337 8.940407 9.268318 8.39048 24 0.8994873 0.5492405 0.7786887 0.9186358 0.2943506 4.825489 5.492678 0.6511882 0.02811957 0.00253635
+sham       9.730922 -0.7087811 -0.6113121 11.5775 45 0.9009684 0.5500922 0.7788498 0.9184873 0.2900958 4.881097 5.510044 0.6519151 0.02410482 0.002053494
+low arm gain gap 9only RMSgrowth nPositive | iid Y Hhit Ihit CE logRMS L D pair flip wrong
+N          0.5312157 0 0 1.40827 105 0.8824546 0.5300359 0.7807053 0.9022597 0.3199961 2.800592 5.501174 0.6583659 0 0
+H10        -2.624357 3.155573 5.083711 3.09841 4 0.8821008 0.5289116 0.7790459 0.8975915 0.3205987 2.791428 5.523881 0.6610597 0.0126322 0.001398411
+scalar     0.0474787 0.483737 0.483737 0.997317 60 0.8824446 0.528606 0.7792409 0.904202 0.3200387 2.796945 5.501174 0.6583659 0.000453404 5.314626e-05
+readout    -1.648493 2.179709 4.003136 2.3682 13 0.881997 0.5272441 0.7775868 0.898593 0.3209539 2.801062 5.500661 0.6591714 0.003546682 0.0004517432
+hidden     -0.9101527 1.441368 1.625973 1.33797 9 0.882428 0.5289099 0.7788877 0.9024729 0.3201134 2.786777 5.500032 0.6591099 0.008954314 0.000949159
+a          0.02371314 0.5075026 0.5082306 0.991598 56 0.8824139 0.5285611 0.7792496 0.9041747 0.3200368 2.796658 5.501111 0.6583742 0.0008461881 0.0001029709
+R          -0.8580856 1.389301 1.389301 1.31267 9 0.8823151 0.5291258 0.7789282 0.9027233 0.3200689 2.789974 5.509116 0.6593491 0.008877086 0.0009749017
+receiver   -0.1521503 0.683366 0.6812499 0.958468 51 0.882394 0.5285744 0.7790083 0.9039411 0.3200134 2.794079 5.50188 0.6584257 0.001543733 0.0001411697
+rest       -0.7615646 1.29278 1.29278 1.25884 11 0.8824139 0.5289398 0.779053 0.9023995 0.3201715 2.786131 5.489484 0.6589505 0.007432172 0.000819615
+column     0.06723518 0.4639805 2.344564 0.999373 63 0.882433 0.5287853 0.779422 0.9038949 0.3200328 2.796818 5.501244 0.6583725 0.000435135 5.64679e-05
+scalar02   0.4378372 0.09337852 0.09337852 1.30881 93 0.8824554 0.5297636 0.78047 0.902632 0.3200014 2.799877 5.501174 0.6583659 8.802349e-05 1.411697e-05
+full02     -0.09467496 0.6258907 0.9761214 1.18233 44 0.8825202 0.5304711 0.7805156 0.9014575 0.3196277 2.797379 5.506122 0.6590568 0.006752896 0.0006751236
+adaptive   -0.2042385 0.7354542 0.9714956 1.08149 62 0.8825293 0.5303698 0.7800968 0.9018539 0.3196321 2.78973 5.502911 0.6589173 0.004732508 0.0004475911
+mean       -0.2008799 0.7320956 1.147226 1.24488 35 0.8824961 0.5304146 0.7804314 0.9011101 0.3198254 2.797073 5.506265 0.6592245 0.006753727 0.0006651586
+rotate     -0.1906889 0.7219046 1.190694 1.99111 64 0.8821332 0.5296589 0.7796982 0.9012538 0.3205084 2.80064 5.507934 0.6591548 0.006406615 0.0006958838
+sham       0.5215182 0.009697503 0.008972065 1.34151 104 0.8825393 0.5308082 0.7810117 0.9018501 0.3195507 2.800003 5.502443 0.6588093 0.004658602 0.0004866204
+gap error [-17.45984428  -3.62566157   0.10826967   5.25808274  21.20652415] extremes 5477571 5477536 trim abs 5 0.5431761172496508
+root [-25.0096928   -4.8322094    0.21190872   4.40960494   9.76704762] extremes 5477571 5477666 trim abs 5 0.718064907377725
+iid diff [-0.01574707 -0.00859375 -0.00097656  0.00488281  0.01293945] extremes 5477653 5477529 trim abs 5 -0.000494384765625
+Y diff [-0.03320312 -0.02314453  0.00097656  0.01015625  0.03588867] extremes 5477711 5477571 trim abs 5 0.0004638671875
+receiver [ 0.54637445  1.07955703  2.4895005  11.45562954 22.61633217] extremes 5477672 5477571 trim abs 5 3.493826186305097
+
+TRANSITION 1 N 256 high 60 switches before fork 0 cap 7 zero 1
+simultaneous paired 95% q=2.8037 nterms=14
+ R1 .65MSE0 - MSE                      22.0224 [    -8.45778,     52.5025] > 0 UNRES
+ R1 .80zero - MSE                      56.7275 [     37.0636,     76.3914] > 0 PASS
+ R2 sign accuracy                     0.583333 [    0.402964,    0.763703] > 0.65 UNRES
+ R3 half gain                        -0.177839 [    -2.82484,     2.46916] > 0 UNRES
+ R3 negative double gain               43.1193 [     34.3518,     51.8867] > 0 PASS
+ R3 half native minus root             17.4696 [     13.8021,     21.1372] > 0 PASS
+ R3 half native plus root             -6.85713 [    -10.9887,     -2.7256] > 0 OPP
+ R3 .8 rotated MSE - root              22.0831 [    -118.769,     162.935] > 0 UNRES
+ R4 iid root minus N              -4.67936e-05 [ -0.00216996,  0.00207637] > -0.005 PASS
+ R4 iid N minus root               4.67936e-05 [ -0.00207637,  0.00216996] > -0.005 PASS
+ R4 Y root minus N                 0.000272624 [ -0.00486503,  0.00541027] > -0.01 PASS
+ R4 Y N minus root                -0.000272624 [ -0.00541027,  0.00486503] > -0.01 PASS
+ R5 .2E minus confident                4.33524 [     3.46649,     5.20398] > 0 PASS
+ R5 .1H effect - both                  9.64156 [      7.9992,     11.2839] > 5 PASS
+status [('PASS', 9), ('OPP', 1), ('UNRES', 4), ('DEGEN', 0)]
+Forecast dose high p0/10/50/90/100 [0.         0.12965476 0.2137751  0.34999999 0.34999999] mean 0.21946652
+mean prior gain/native/+10% attenuation, response prediction, no curvature prediction 10.665546190261844 10.612511305345645 10.082153798525455 5.051216205253648 18.484796120870804
+H10 squared errors response, raw, zero, oracle constant, prior gain only 39.89250950999302 95.25363835810536 120.7749979481976 19.125172731076354 56.26372936869119
+H10 sign confusion rows actual 0/1 cols predicted 0/1
+[[ 5 25]
+ [ 0 30]]
+positive native / .1 / half / root / double 57 30 27 4 0
+actual root prediction signs vs rate-only, native gain, no feedback, best constant sign, earlier-only gain without future
+0.5833333333333334 0.55 0.55 0.5 0.5166666666666667
+max matched norm error 2.8996394e-07
+HIGH arm | mean S gain +128 +1024 +8192 +release | gain rms | iid | Y | D | Hhit | Ihit | CE | logRMS L(H) | changed | wrong | Y release | iid release
+N           0.0803626 0.953478 10.6125 13.3679 13.7898 0.903766 0.544743 5.48336 0.767406 0.93008 0.285159 4.97598 0 0 0.553267 0.906757
+H10         -0.154672 -0.830436 0.530358 5.30049 7.33644 0.90507 0.54845 5.48409 0.769 0.932176 0.280579 4.92768 0.0217204 0.00199178 0.552116 0.905577
+H20         -0.405449 -2.9969 -10.7425 -3.11511 13.053 0.904128 0.546041 5.48402 0.76587 0.928945 0.285914 4.8696 0.0232727 0.00224406 0.551839 0.905255
+root        -0.480113 -3.50835 -12.1634 -3.94009 15.5805 0.903719 0.545015 5.49136 0.766373 0.93085 0.285698 4.85387 0.0236206 0.00232544 0.549194 0.905471
+half        -0.177447 -1.09657 -0.177839 4.9651 7.23486 0.904368 0.546049 5.48866 0.765938 0.930732 0.284255 4.92315 0.0233236 0.00225016 0.551904 0.904765
+double      -1.03414 -8.49337 -43.1193 -25.2751 49.3233 0.903394 0.546708 5.48614 0.768102 0.927668 0.285354 4.6509 0.0258057 0.00248006 0.550301 0.905263
+rotate      -0.505356 -3.64603 -13.3065 -5.25503 18.1946 0.904262 0.546956 5.48775 0.767573 0.929897 0.284055 4.85459 0.0225199 0.00216268 0.551587 0.904421
+mean        -0.484161 -3.53916 -12.683 -4.26726 14.4315 0.903703 0.546558 5.48843 0.768502 0.929504 0.286403 4.86234 0.0239909 0.00232137 0.553324 0.905522
+shift       0.0887383 1.2088 10.2099 12.7961 13.6116 0.903579 0.543449 5.48617 0.766156 0.931267 0.285455 4.97474 0.0205933 0.00205078 0.552091 0.905914
+Iplus       -0.167248 -0.880499 0.958847 5.6093 7.36909 0.90451 0.546863 5.48173 0.768286 0.930608 0.283465 4.93051 0.0226196 0.00214844 0.55188 0.90568
+both        0.0838861 1.23396 10.1719 13.0419 13.152 0.904036 0.546118 5.48935 0.76824 0.929466 0.285087 4.97566 0.0219137 0.00210775 0.55094 0.905137
+confident   0.100274 0.82075 9.90499 12.6331 13.3752 0.904769 0.546065 5.49357 0.767108 0.931617 0.283065 4.97272 0.0230815 0.00224609 0.55238 0.90496
+E           -0.496375 -4.18069 -14.6013 -5.43888 18.3405 0.904631 0.546179 5.48648 0.766462 0.931201 0.282464 4.83145 0.0228048 0.00220133 0.550736 0.904738
+close       -0.419466 -4.03274 -14.0737 -5.01155 18.1615 0.904488 0.544438 5.48017 0.765824 0.932778 0.284895 4.83326 0.0235433 0.00228475 0.552808 0.905509
+won         -1.86013 -16.2472 -100.529 -64.3877 106.534 0.902653 0.54163 5.456 0.762257 0.924155 0.288568 4.27005 0.0326558 0.00334066 0.550224 0.905235
+D           -0.0286795 -0.13103 -0.146157 4.73068 3.95387 0.903609 0.544507 5.47686 0.766961 0.927811 0.286039 4.93017 0.0228292 0.00216064 0.551546 0.905096
+match       -0.421613 -3.95011 -19.3283 -10.4545 21.396 0.901237 0.539746 5.41433 0.765203 0.929165 0.29392 4.82398 0.0385498 0.00367635 0.550069 0.90545
+sham        0.0779445 0.241687 1.29362 4.74892 8.37011 0.902232 0.539844 5.40671 0.765587 0.93073 0.290774 4.93677 0.0331482 0.00321655 0.551668 0.90495
+LOW arm | mean S gain +128 +1024 +8192 +release | gain rms | iid | Y | D | Hhit | Ihit | CE | logRMS L(H) | changed | wrong | Y release | iid release
+N           0.0100629 0.079986 0.705971 0.871238 1.91083 0.881406 0.531238 5.44098 0.774179 0.897886 0.321072 2.86789 0 0 0.527818 0.880719
+H10         -0.231037 -1.10673 -2.27003 -0.599585 2.92532 0.881218 0.529943 5.45477 0.77234 0.896788 0.321652 2.85184 0.011337 0.00120264 0.52669 0.880285
+H20         -0.479401 -2.38142 -5.37967 -2.0265 6.17841 0.88007 0.526432 5.47224 0.768612 0.891458 0.325063 2.8377 0.019114 0.00217048 0.52662 0.87976
+root        -0.265268 -1.43393 -3.97714 -1.93752 7.1289 0.87863 0.525677 5.45472 0.769014 0.886734 0.329139 2.83137 0.0191071 0.00234425 0.525006 0.878686
+half        -0.125993 -0.641744 -1.52311 -0.400169 3.13258 0.880645 0.528041 5.4555 0.77104 0.895668 0.323227 2.85647 0.0110144 0.00128797 0.526218 0.880094
+double      -0.552202 -3.28042 -8.4871 -4.60304 14.4927 0.87603 0.523479 5.44455 0.768533 0.88053 0.335989 2.77827 0.0283396 0.00341299 0.521905 0.876716
+rotate      -0.290659 -1.44189 -3.1151 -1.02818 5.74614 0.880249 0.527585 5.45792 0.770345 0.894374 0.324702 2.84856 0.0137528 0.00164795 0.527411 0.880021
+mean        -0.290697 -1.40031 -3.0074 -0.940557 3.64515 0.880831 0.529406 5.45957 0.771865 0.895106 0.322544 2.84797 0.0126418 0.00138948 0.527012 0.880367
+shift       0.00780943 0.0764359 0.689349 0.868001 1.85357 0.881392 0.531088 5.44075 0.774454 0.897977 0.321293 2.8676 0.00423136 0.000401088 0.527752 0.880608
+Iplus       -0.26961 -1.26742 -2.73187 -0.958277 3.86776 0.880235 0.527103 5.46358 0.769566 0.893604 0.324231 2.85935 0.015402 0.00178933 0.526772 0.88011
+both        0.0568346 0.363538 1.98525 1.84696 3.32205 0.881094 0.531651 5.42793 0.77541 0.895949 0.322148 2.87669 0.0111009 0.00119143 0.527925 0.880892
+confident   -0.0357813 -0.131382 0.200858 0.631408 1.68031 0.881255 0.530744 5.44165 0.773918 0.898166 0.321563 2.86499 0.00612656 0.00060786 0.527446 0.88066
+E           -1.23558 -6.62151 -14.7788 -6.18311 16.442 0.876176 0.517142 5.50084 0.760218 0.873238 0.336056 2.81753 0.0407073 0.00478503 0.524483 0.877832
+close       -1.18337 -6.31857 -14.0054 -5.88494 15.5258 0.876252 0.51776 5.50022 0.760801 0.87357 0.335658 2.81615 0.039453 0.00469036 0.524146 0.87798
+won         -1.27131 -7.38479 -16.5675 -7.65753 20.655 0.874837 0.519819 5.46412 0.765126 0.873573 0.339728 2.70445 0.0422444 0.00495319 0.521513 0.876075
+D           0.000131793 0.00972984 0.311549 0.659242 0.949993 0.881256 0.530993 5.44152 0.774384 0.897918 0.321479 2.86185 0.00582076 0.00058108 0.52726 0.880536
+match       -0.263971 -1.43935 -4.0623 -1.94484 7.00941 0.876514 0.521217 5.4348 0.764809 0.888128 0.335078 2.83207 0.0291997 0.00320435 0.524598 0.878604
+sham        0.00732225 0.0381777 0.452105 0.719082 1.60367 0.879896 0.52843 5.42499 0.772564 0.899441 0.325224 2.86151 0.0173745 0.0015483 0.527204 0.880625
+forecast error min/p10/p50/p90/max [-16.64550563  -9.24837602  -5.11278147  -1.47863965   7.2755721 ] min/max ids 5475017 5475235 drop 5 largest absolute -4.392841655482896
+root gain min/p10/p50/p90/max [-40.1371992  -22.68868389 -10.41362543  -1.35738928   7.98001946] min/max ids 5475100 5475084 drop 5 largest absolute -10.236231633354253
+root-N iid min/p10/p50/p90/max [-0.02026367 -0.00625    -0.00061035  0.00570068  0.02038574] min/max ids 5475147 5475072 drop 5 largest absolute 3.773082386363636e-05
+root-N Y min/p10/p50/p90/max [-0.04052734 -0.02023926  0.00073242  0.01835938  0.03271484] min/max ids 5475035 5475072 drop 5 largest absolute 0.00015980113636363636
+matched root vs shifted min/p10/p50/p90/max [-1.78757395  8.40329698 21.40503072 35.28320267 47.259755  ] min/max ids 5475084 5475040 drop 5 largest absolute 18.698005874457767
+FAILURE 1 N 256 constraint error max 2.16066837310791e-06
+simultaneous paired 95% q=2.5688 nterms=8
+ F1 I                                 0.949219 [    0.914062,    0.984375] > 0.8 PASS
+ F1 minus shift                              0 [           0,           0] > -0.05 DEGEN
+ F1 release                           0.957031 [    0.924648,    0.989415] > 0.5 PASS
+ F2 minus binary                      -0.03125 [   -0.059416, -0.00308403] > -0.1 PASS
+ F2 earlier - binary                -0.0273438 [  -0.0537302,-0.000957341] > 0.5 OPP
+ F3 liveJ - liveErr                   0.210938 [    0.108912,    0.312963] > 0.2 UNRES
+ F4 I - .10 refreshed                 0.949219 [    0.914062,    0.984375] > 0.5 PASS
+ F5 tiny                              0.214844 [    0.148699,    0.280989] > 0.1 PASS
+status [('PASS', 5), ('OPP', 1), ('UNRES', 1), ('DEGEN', 1)]
+Two-sided exact Bonferroni for degenerate marginal counts [0, upper] or [1-upper,1]; absolute upper 0.02228054300865523
+rows CE>10 counts across (0, 1, 8, 32, 128, 512) median p95 max meanCE, max seed, I vs complement CE in worst, mean last-choice rate, hit, median block displacement a/R/O excluding one imposed weight
+N            [0 0 0 0 0 0] [0.31304735 0.4887674  0.62339021] 5475222 0.574357051970576 0.6288960384383454 0.10074424743652344 0.8839192390441895 [0. 0. 0.]
+full         [3 0 0 0 0 0] [0.31325627 0.49471228 0.62645263] 5475034 0.5227473282050344 0.6381758327476136 0.10003137588500977 0.8827061653137207 [0.06525595 0.10504293 0.49527496]
+I            [  3   3   0   4  25 243] [1.11753237e+02 1.83567692e+04 1.98998575e+05] 5475226 0.0 221373.75438654743 0.7459368705749512 0.1470332145690918 [0.55282533 2.989571   4.403571  ]
+shift        [3 0 0 0 0 0] [0.32347397 0.50539938 0.67407889] 5475034 0.5728044379801206 0.6855273062386807 0.1006770133972168 0.8790764808654785 [0.02325152 0.03886477 0.14413455]
+release      [  3   3   0   4  25 245] [  214.27516827 21481.20063276 91419.40228757] 5475195 0.0 101478.01402977521 0.7506232261657715 0.13933706283569336 [0.5513068 3.465952  4.724375 ]
+tiny         [ 0  0  0  0  0 55] [4.53917294e-01 2.71942994e+02 1.15295507e+04] 5475131 0.0 12792.913383905065 0.2518343925476074 0.6509127616882324 [0.02183919 0.07833314 0.10323256]
+zero         [0 0 0 0 0 0] [0.31304735 0.4887674  0.62339021] 5475222 0.574357051970576 0.6288960384383454 0.10074424743652344 0.8839192390441895 [0. 0. 0.]
+liveErr      [ 3  0  0  1  6 47] [3.59722765e-01 1.13194145e+06 1.24486380e+08] 5475215 0.0 138785033.22566345 0.2551279067993164 0.7254238128662109 [0.15708692 0.32364476 0.60252976]
+liveJ        [  3   3   0   0   0 101] [7.68827777e+00 4.10179550e+05 1.10493294e+17] 5475105 0.0 1.2231906331575312e+17 0.29823923110961914 0.4397468566894531 [0.57315665 0.9605979  0.92157435]
+binary       [3 0 5 1 4 8] [ 0.37961939  5.97633246 41.02200893] 5475150 1.5333675852941657 45.57570249302289 0.0993046760559082 0.8082437515258789 [0.06112564 0.09773271 0.35697114]
+earlier      [3 3 0 0 0 1] [ 0.34568608  1.51849626 10.04530818] 5475074 0.886529931966372 11.080648332051087 0.12800073623657227 0.841712474822998 [0.05605877 0.21524514 0.2223925 ]
+onePct       [  3   3   0   2  15 158] [12.01539479 27.86539648 63.11872251] 5475053 0.28460381201942786 69.83427282841572 0.42300891876220703 0.22933340072631836 [0.5802181 2.496849  3.7010689]
+tenPct       [3 0 0 0 0 0] [1.097131   5.05318874 7.76939438] 5475110 1.166492667669393 8.525808426877193 0.1595902442932129 0.6306195259094238 [0.21881625 0.63622785 1.0102584 ]
+pulse        [3 3 0 3 1 0] [3.50923018 5.90443289 6.63653684] 5475226 3.4652549327259474 6.993112261590203 0.23244094848632812 0.31261157989501953 [1.1012454 2.7305212 3.5724218]
+readout      [ 3  0  0  0 25 38] [ 4.59083952 13.58691936 78.97220097] 5475071 2.9810869878649053 87.02580221755419 0.09751367568969727 0.12483787536621094 [1.3335264 4.256208  6.5743713]
+hidden       [3 0 0 0 0 0] [0.32480655 0.63736382 3.76882195] 5475248 2.137167249896651 3.955493373464476 0.10977602005004883 0.8650960922241211 [0.14181843 0.23670788 0.34790838]
+R            [3 0 0 0 0 0] [0.33680708 0.71634733 8.7878231 ] 5475015 2.52665693547421 9.48049006848203 0.11187744140625 0.861536979675293 [0.13550287 0.24715205 0.35067824]
+Ionly        [ 3  3  3  4  6 38] [ 6.13816111 11.67511079 21.92067472] 5475119 5.07902246622885e-06 24.528638563321266 0.4864935874938965 0.4105706214904785 [0.06083338 0.10117418 0.2182652 ]
+ninePct      [3 0 0 0 0 0] [1.36422381 5.38960858 8.13628995] 5475181 1.0417539365982242 8.88182395673018 0.1692519187927246 0.6044101715087891 [0.24214002 0.72545886 1.1348636 ]
+noFeedback   [3 3 2 3 3 2] [ 0.36209289  2.67231122 11.3082282 ] 5475150 2.0658726079202317e-06 12.61225372773129 0.14847326278686523 0.8520822525024414 [0. 0. 0.]
+nonfinite values 0
+failure overlap vs I I both 243 exclusive 0
+failure overlap vs I release both 240 exclusive 5
+failure overlap vs I tiny both 54 exclusive 1
+failure overlap vs I liveErr both 46 exclusive 1
+failure overlap vs I liveJ both 95 exclusive 6
+failure overlap vs I binary both 8 exclusive 0
+failure overlap vs I earlier both 1 exclusive 0
+failure overlap vs I onePct both 158 exclusive 0
+failure overlap vs I tenPct both 0 exclusive 0
+failure overlap vs I pulse both 0 exclusive 0
+failure overlap vs I readout both 35 exclusive 3
+failure overlap vs I hidden both 0 exclusive 0
+
+COUPLING 1 new 192 high 45 switched at observation 0
+simultaneous paired 95% q=2.8604 nterms=15
+ 1 .7 full minus scalar                 2.0275 [     1.11088,     2.94413] > 0 PASS
+ 1 .2 scalar² minus MSE                7.09569 [     4.30779,      9.8836] > 0 PASS
+ 2 hidden minus readout                3.65184 [     2.40916,     4.89452] > 2 PASS
+ 2 receiver minus scalar               5.10687 [     2.78395,     7.42979] > 1 PASS
+ 3 .6 prior scalar minus MSE            4.5702 [    -8.56631,     17.7067] > 0 UNRES
+ 3 past H10 sign                      0.577778 [    0.366958,    0.788597] > 0.65 UNRES
+ 3 .5 native² minus MSE                54.1842 [     19.9201,     88.4484] > 0 PASS
+ 4 .35 native minus coupled            3.95624 [     1.31299,      6.5995] > 0 PASS
+ 4 .35 native plus coupled             3.75423 [     1.37018,     6.13828] > 0 PASS
+ 4 .6 rot² minus coupled²               9.3216 [    -26.4829,     45.1261] > 0 UNRES
+ 4 .8 H10² minus coupled²             -8.85808 [    -33.9861,     16.2699] > 0 UNRES
+ 4 iid coupled minus native       -0.000227865 [ -0.00269617,  0.00224044] > -0.005 PASS
+ 4 iid native minus coupled        0.000227865 [ -0.00224044,  0.00269617] > -0.005 PASS
+ 4 Y coupled minus native          0.000683594 [ -0.00507654,  0.00644372] > -0.01 PASS
+ 4 Y native minus coupled         -0.000683594 [ -0.00644372,  0.00507654] > -0.01 PASS
+status [('PASS', 11), ('OPP', 0), ('UNRES', 4), ('DEGEN', 0)]
+coupled dose range and mean [0.00225156 0.02730697 0.08020577 0.16697459 0.30000001] 0.0960199 fallback 0
+native gain forecast/actual 9.109975926073867 11.014963563946402 MSE rel zero 0.17671583959739653
+H10 gap forecast vs actual, conditional scalar vs actual 9.908999571511009 10.702915640125866 5.236699344069222 5.464537424382514 conditioned MSE rel 0.0017230632156829434
+H10 gap MSE vs past scalar, constant 10, past gain, prior H10 response, fitted constant 41.3128534280694 18.955712933759518 26.746495503881942 20.21750726411924 18.46162253662596
+H10 growth sign confusion rows actual 0/1 columns forecast 0/1
+[[16  7]
+ [12 10]]
+sign hits total and by sign, unconditional growth, past scalar, fixed 10, outcome-informed majority 26 22 21 29 23
+high arm gain gap 9only RMSgrowth nPositive | iid Y Hhit Ihit CE logRMS L D pair flip wrong
+N          11.01496 0 0 12.9463 45 0.9040988 0.5504123 0.774872 0.9292459 0.2808958 4.879972 5.500631 0.6521376 0 0
+H10        0.3120479 10.70292 10.84984 4.936 22 0.9026693 0.5473307 0.7732367 0.9305192 0.2841676 4.822668 5.494725 0.6512478 0.02424045 0.002373589
+scalar     5.550426 5.464537 5.464537 7.51679 40 0.9040988 0.5500054 0.7745115 0.9296012 0.2809175 4.852507 5.500631 0.6521376 8.409288e-05 1.356337e-05
+readout    4.067718 6.947245 7.045973 6.4492 37 0.9040717 0.5500814 0.7744843 0.9289438 0.2809481 4.845072 5.499326 0.652143 0.0003173828 1.898872e-05
+hidden     0.4158805 10.59908 10.49342 4.87776 22 0.9023275 0.5484646 0.772468 0.9271502 0.2862024 4.825136 5.495236 0.6514214 0.0249783 0.002351888
+a          5.444963 5.570001 5.56836 7.41687 40 0.9041368 0.5501031 0.774622 0.9296281 0.2809183 4.851943 5.500751 0.6521484 0.000257704 2.983941e-05
+R          0.7059184 10.30905 10.30905 5.09294 25 0.9036919 0.550293 0.7744365 0.9306643 0.2804001 4.825403 5.502729 0.6523058 0.02291395 0.002216254
+receiver   0.4435572 10.57141 10.53879 6.04486 23 0.9037977 0.5501465 0.7736787 0.9296164 0.2816922 4.829285 5.500667 0.6521267 0.004359266 0.0004828559
+rest       1.595281 9.419682 9.419682 4.72329 28 0.9032416 0.5491645 0.7745957 0.9284329 0.2833801 4.833962 5.496426 0.6504503 0.01887207 0.001711697
+column     5.581727 5.433236 5.544863 7.54073 40 0.9040988 0.5500163 0.7745115 0.9296012 0.2809173 4.852695 5.500631 0.6521376 8.409288e-05 1.356337e-05
+scalar02   9.958601 1.056363 1.056363 11.8559 45 0.9040907 0.5503472 0.7747604 0.9292729 0.2808986 4.87472 5.500631 0.6521376 1.356337e-05 0
+full02     8.376651 2.638312 2.557321 10.723 45 0.9035943 0.5485352 0.7742019 0.92881 0.2815313 4.865787 5.49288 0.6516764 0.02332899 0.002267795
+adaptive   -0.1010074 11.11597 11.25046 5.32441 26 0.903871 0.5510959 0.7752612 0.9304987 0.2797611 4.830861 5.499126 0.6539551 0.02535265 0.002360026
+mean       0.7462382 10.26873 10.40219 4.86765 26 0.9035102 0.5510362 0.7749573 0.928302 0.2814278 4.825618 5.500924 0.6530707 0.02743598 0.002655707
+rotate     0.6026887 10.41227 10.56544 7.9237 24 0.9038113 0.5510145 0.7737721 0.9314289 0.2800266 4.824146 5.499377 0.6530056 0.02586534 0.002400716
+sham       10.46664 0.5483241 0.4917608 12.5441 45 0.9041151 0.5517795 0.7757255 0.9297721 0.2791056 4.878146 5.493962 0.652615 0.02470161 0.002370877
+low arm gain gap 9only RMSgrowth nPositive | iid Y Hhit Ihit CE logRMS L D pair flip wrong
+N          0.5421863 0 0 1.41258 108 0.8814074 0.5277822 0.7783474 0.8980165 0.3221331 2.802756 5.500178 0.6561271 0 0
+H10        -2.641529 3.183716 5.113693 3.11151 4 0.8813186 0.5263805 0.7764525 0.8944805 0.3224125 2.792759 5.522759 0.6587529 0.01239553 0.001431627
+scalar     0.05812828 0.484058 0.484058 1.01915 66 0.8814224 0.5263871 0.7770121 0.9002194 0.3221663 2.799018 5.500178 0.6561271 0.0004741643 4.567257e-05
+readout    -1.641504 2.18369 4.007851 2.38093 13 0.8810587 0.5243792 0.7749213 0.895029 0.3231569 2.802085 5.499666 0.6568927 0.003594016 0.0004617081
+hidden     -0.896441 1.438627 1.623925 1.39963 7 0.8812148 0.526314 0.7764806 0.8988087 0.3225447 2.789584 5.498266 0.656451 0.008568173 0.0009317203
+a          0.03432254 0.5078638 0.5087311 1.01194 62 0.8814058 0.5263738 0.7769251 0.9000686 0.3221563 2.798741 5.500151 0.6561205 0.0008295799 8.719308e-05
+R          -0.8529574 1.395144 1.395144 1.35608 8 0.8813294 0.5262758 0.7766666 0.8984425 0.3224583 2.791455 5.50721 0.6565639 0.008049997 0.0008320711
+receiver   -0.1404284 0.6826147 0.6804272 1.00191 53 0.8813942 0.526143 0.7768891 0.9000292 0.3222383 2.79619 5.500541 0.6560524 0.001427475 0.000143661
+rest       -0.7512935 1.29348 1.29348 1.3159 9 0.8811193 0.5260865 0.7769212 0.8981774 0.3227292 2.788223 5.48873 0.6563729 0.00710333 0.0007963635
+column     0.07787162 0.4643147 2.346082 1.02121 70 0.8814166 0.5265366 0.777212 0.8998481 0.3221608 2.798896 5.500248 0.6560839 0.0004301525 3.404682e-05
+scalar02   0.4487988 0.09338755 0.09338755 1.3158 101 0.8814041 0.5275347 0.7781559 0.898397 0.3221366 2.802024 5.500178 0.6561271 8.719308e-05 7.473693e-06
+full02     -0.07312736 0.6153137 0.9661061 1.26022 49 0.8816715 0.5279732 0.7787289 0.8977654 0.3216556 2.800505 5.504328 0.6566436 0.006502943 0.0006917318
+adaptive   -0.2091032 0.7512895 0.9868413 1.06384 62 0.8815387 0.5283253 0.7784516 0.8977045 0.321656 2.792029 5.501187 0.6566021 0.005077959 0.00048579
+mean       -0.2018207 0.744007 1.159097 1.20372 42 0.8814897 0.5278603 0.7783279 0.8969592 0.3220407 2.799331 5.504222 0.6565024 0.006795247 0.0006992055
+rotate     -0.1946065 0.7367928 1.204424 1.92179 67 0.8812713 0.5272408 0.7777873 0.8962149 0.3226599 2.802273 5.505717 0.6565639 0.006338522 0.0007000359
+sham       0.548124 -0.005937716 -0.005857054 1.45969 108 0.8813493 0.5279217 0.7782831 0.8973673 0.3222932 2.802564 5.499166 0.6559776 0.004595491 0.0004916029
+gap error [-12.84961254  -7.56661664  -0.1114383    4.11403127   7.41854486] extremes 5477531 5477701 trim abs 5 0.4457191322916948
+root [-18.62379642  -4.89537741   1.15474057   4.95811005  10.18495063] extremes 5477564 5477587 trim abs 5 0.9801940133234879
+iid diff [-0.01586914 -0.00727539 -0.00024414  0.00668945  0.0168457 ] extremes 5477587 5477571 trim abs 5 2.44140625e-05
+Y diff [-0.02856445 -0.01352539 -0.00024414  0.01728516  0.03369141] extremes 5477653 5477697 trim abs 5 0.00108642578125
+receiver [ 0.53562453  0.98158796  2.48453843 13.00481404 23.89118436] extremes 5477672 5477571 trim abs 5 3.644138654978839
+
+TERMINAL 128 high 51 zero H gradient 0
+simultaneous paired 95% q=2.6863 nterms=10
+ N gain                                1.92291 [     1.26553,     2.58028] > 0 PASS
+ N-K                                   9.81116 [     8.66903,     10.9533] > 2 PASS
+ N-E                                   1.75437 [     1.41443,      2.0943] > 0 PASS
+ N-B less .70(N-K)                     2.93786 [     2.58894,     3.28678] > 0 PASS
+ .20(N-K) less N-F                     1.93882 [     1.70069,     2.17694] > 0 PASS
+ near                                 0.996722 [    0.994379,    0.999064] > 0.95 PASS
+ far                                  0.989515 [    0.979284,    0.999747] > 0.95 PASS
+ K-N iid                           8.37737e-05 [ -0.00012132, 0.000288867] > -0.005 PASS
+ N-K iid                          -8.37737e-05 [-0.000288867,  0.00012132] > -0.005 PASS
+ pooled veto minus .5 variance         423.752 [     22.8551,     824.649] > 0 PASS
+status [('PASS', 10), ('OPP', 0), ('UNRES', 0), ('DEGEN', 0)]
+pooled veto 0.7294542659887745 mean learner 0.2648029966146557 median learner 0.003034022190808016 top 5 veto share 0.40791981427949225
+mean growth of high, p0,10,50,90,100, npositive 1.9229085136166657 [-0.06411439  0.09437024  1.44569324  4.83537265  6.43307776] 49
+high gradient means, state contributions, mean O9 first 5 pressure, inherited
+[ 3.09907719e-04  1.24292576e-04  4.31499684e-06 -4.01426891e-04
+  6.91245690e-07 -3.00136971e-03  2.47978899e-03  1.00018333e-01
+  1.45333538e-02  7.23144587e-04  9.34974820e-09  2.33743705e-09] [-3.21572303e-01 -1.04193589e-01 -2.04751104e-03  3.37065556e-01
+ -4.08356255e-04  2.79547872e-01 -2.43802189e-01 -1.25946262e-04
+  3.46245112e-05]
+high S onset 733.3105149745082 arm | S gain dS logRMS hit CE Hhit Ihit Hlast Y D flip wrong
+N 735.2334235 1.9229085 0.0 5.7964152 0.9340174 0.204141 0.8090816 0.9538396 0.0065464 0.6392032 8.247169 0.0 0.0
+K 725.4222615 -7.8882535 -9.811162 5.7645619 0.9341012 0.204174 0.8091408 0.9539582 0.0070923 0.6392032 8.2492694 0.001764 0.0001532
+B 725.4277535 -7.8827615 -9.80567 5.7646428 0.9339959 0.2044418 0.8087569 0.9539593 0.0073071 0.6391219 8.2473103 0.0021159 0.0001891
+F 735.2100063 1.8994913 -0.0234172 5.7963557 0.9339073 0.2043696 0.8092327 0.9536225 0.0064926 0.6393181 8.2470011 0.0012638 0.0001149
+E 733.4790542 0.1685392 -1.7543693 5.7881053 0.9340007 0.2042678 0.8086824 0.9538339 0.0070438 0.639141 8.2462717 0.0016731 0.0001388
+P 735.1344712 1.8239562 -0.0989523 5.7961931 0.9340318 0.2041261 0.8089619 0.9538884 0.0065954 0.6390453 8.2456522 0.0014122 0.0001197
+D 733.2399968 -0.0705182 -1.9934267 5.7937269 0.9340533 0.2043397 0.8091814 0.9537911 0.0066156 0.6394234 8.2447017 0.0016587 0.0001532
+low S onset 29.009002706363994 arm | S gain dS logRMS hit CE Hhit Ihit Hlast Y D flip wrong
+N 29.0095224 0.0005197 0.0 3.1030283 0.910979 0.2515315 0.8206008 0.9220161 0.0326096 0.6229771 7.7870571 0.0 0.0
+K 23.0226091 -5.9863937 -5.9869134 3.1361667 0.9098138 0.2556565 0.8140785 0.9156294 0.044197 0.6164614 7.8435746 0.011519 0.0012477
+B 24.427073 -4.5819298 -4.5824495 3.1187397 0.9105653 0.253084 0.8174105 0.9190582 0.0391411 0.6202916 7.8245004 0.0075668 0.0008149
+F 27.4213455 -1.5876572 -1.588177 3.1202574 0.9108395 0.252249 0.8193156 0.9206315 0.0359809 0.6220988 7.8107745 0.0042661 0.0004899
+E 25.8062734 -3.2027293 -3.203249 3.1240026 0.9106715 0.2526536 0.8182971 0.9196173 0.0375671 0.6212776 7.8200191 0.0061447 0.0007166
+P 29.0059841 -0.0030186 -0.0035383 3.1030501 0.9109933 0.2515416 0.8206331 0.9220796 0.0326558 0.6229993 7.7870059 0.0002885 2.7e-05
+D 28.9981789 -0.0108238 -0.0113436 3.1030041 0.9110298 0.2515268 0.8207453 0.9220325 0.0325761 0.6230247 7.7869799 0.0002426 1.74e-05
+
+DESCRIPTIVE high group 131072 0 n 62
+native at 0 pooled veto share, median share, top 5 share, high contribution to total 0.3180610911903422 0.0038090405848984175 0.3414455251216481 0.9845330119017688
+native at -1 pooled veto share, median share, top 5 share, high contribution to total 0.33375051949977774 0.0036221954942955103 0.3360346286858299 0.985320787168874
+S growth                        12.4295 [   10.5548,   14.4656] median    10.4761
+N-K                             188.014 [   178.255,   198.157] median    182.261
+P-K                             188.005 [   178.307,    198.13] median    182.298
+Pm-G                            159.893 [   152.342,   167.625] median    158.126
+N-B                             155.758 [    143.15,   168.927] median    154.019
+N-F                            0.790677 [ -0.156072,   1.71017] median   0.607486
+N-E                             25.1728 [   23.1756,   27.2022] median    25.1959
+N-W                             112.386 [   101.249,   124.023] median    109.563
+N-D                             12.5301 [   10.5877,   14.6715] median     10.209
+D gain                        -0.100538 [ -0.831211,  0.566505] median -0.0872055
+L-N                             24.8551 [   17.8963,   32.3984] median     22.342
+N-T                             42.7298 [   31.7727,   54.9133] median    28.4717
+native log RMS gain           0.0528183 [  0.046803, 0.0589686] median  0.0543954
+native early max log gain     0.0135659 [0.00561157, 0.0218858] median  0.0143476
+native gap log gain           0.0127299 [0.00504918, 0.0203451] median 0.00954053
+normalized N-K log RMS          1.36811 [   1.22331,   1.50829] median    1.50554
+K-N early max log RMS         -0.106035 [ -0.149857,-0.0675524] median -0.0489486
+N-K log RMS                     1.51314 [   1.35764,   1.66422] median    1.63782
+near exclusions fraction       0.245921 [  0.221853,  0.269899] median   0.235632
+native last wins among H      0.0157523 [ 0.0149005, 0.0166477] median  0.0147386
+N buried by >20 among H        0.854525 [  0.836515,   0.87159] median   0.859415
+K-N H last                    0.0557283 [ 0.0403854, 0.0725309] median  0.0325989
+K-N hit                      -0.0157038 [-0.0208111,-0.0109902] median -0.00982666
+K-N Y                         -0.042197 [-0.0531834,-0.0313482] median -0.0246582
+K-N D                         -0.170841 [ -0.312492, -0.069123] median -0.0573861
+K-N pair                     0.00284699 [-0.00477265,0.00963568] median 0.00256348
+K-N Hhit                     -0.0370518 [-0.0481414,-0.0266945] median -0.0260542
+K-N Ihit                     -0.0741851 [-0.0968528,-0.0532128] median -0.0411571
+K-N ce                        0.0432133 [ 0.0297047, 0.0579498] median  0.0246933
+K-N flip                      0.0604228 [ 0.0498695, 0.0718188] median  0.0449219
+K-N wrong                    0.00668433 [0.00525099,0.00832052] median 0.00421143
+P-N hit                      2.55954e-05 [-0.00117744,0.00125417] median -0.000183105
+P-N Y                        -0.000937185 [-0.00532778,0.00335103] median -0.000244141
+P-N D                         0.0001638 [-0.0183411,   0.01927] median -0.000196353
+P-N pair                     0.000358335 [-0.0028786,0.00387869] median -0.000244141
+P-N Hhit                     -0.00297945 [-0.00661368,0.00052209] median -0.00118662
+P-N Ihit                     0.000543067 [-0.00276771,0.00365193] median          0
+P-N ce                       0.00136959 [-0.00363744,0.00669253] median 0.000398386
+P-N flip                      0.0246267 [  0.020242, 0.0293363] median  0.0183716
+P-N wrong                    0.00239218 [0.00197084,0.00283321] median 0.00183105
+D-N hit                      -0.000687138 [-0.00230752,0.00064776] median 6.10352e-05
+D-N Y                        -0.0024926 [-0.00561917,0.000618326] median -0.00170898
+D-N D                        0.000700919 [-0.0190629, 0.0189508] median -0.000117785
+D-N pair                     -0.00125221 [-0.00333134,0.000956874] median -0.00134277
+D-N Hhit                     -0.00228232 [-0.00513356,0.00052589] median -0.00184983
+D-N Ihit                     -0.00240051 [-0.00698568,0.00135064] median -0.000558659
+D-N ce                       0.00172173 [-0.00244188,0.00682624] median -0.00012019
+D-N flip                      0.0220219 [  0.018405, 0.0259873] median  0.0188599
+D-N wrong                    0.00205944 [0.00175427,0.00237643] median 0.00170898
+E-N hit                      -0.000482375 [-0.0017208,0.000913558] median -0.000427246
+E-N Y                        -0.000220514 [-0.00366998,0.00338253] median          0
+E-N D                        0.00837049 [-0.00771392, 0.0268388] median 0.00133113
+E-N pair                     0.00120889 [-0.00132702,0.00417402] median -0.000244141
+E-N Hhit                     -0.00138503 [-0.00412695,0.00148111] median -0.00123245
+E-N Ihit                     -0.00271253 [-0.00627538,0.000762589] median -0.00242866
+E-N ce                       0.000155981 [-0.00437559,0.00464327] median 0.00062118
+E-N flip                      0.0226401 [ 0.0190744,  0.026509] median   0.017334
+E-N wrong                    0.00227602 [0.00192556,0.00265601] median 0.00183105
+L-N hit                      0.00052569 [-0.000882056,0.00218348] median -0.000244141
+L-N Y                        0.00188618 [-0.00187831, 0.0059145] median -0.000244141
+L-N D                         0.0559397 [ 0.0168798, 0.0887422] median  0.0398576
+L-N pair                     0.00181137 [-0.00114598,0.00527669] median -0.000610352
+L-N Hhit                     -0.000682836 [-0.00477313,0.00356567] median -0.000623441
+L-N Ihit                     -0.000203106 [-0.00357599,0.00316952] median          0
+L-N ce                       -0.000722906 [-0.00529311,0.00349628] median 0.000375755
+L-N flip                      0.0249398 [ 0.0205787,  0.029982] median   0.020752
+L-N wrong                    0.00244928 [ 0.0020496,0.00290212] median 0.00183105
+T-N hit                      -0.000990345 [-0.00234099, 0.0004017] median -0.00115967
+T-N Y                        -0.00235478 [-0.00568621,0.000961008] median -0.00109863
+T-N D                         -0.112741 [ -0.151928,-0.0713445] median  -0.114473
+T-N pair                     -0.000464655 [-0.00299269, 0.0021697] median -0.000366211
+T-N Hhit                     -0.00178843 [-0.00458532, 0.0010799] median -0.00123156
+T-N Ihit                     -5.08628e-05 [-0.00348038,0.00319856] median          0
+T-N ce                       0.000615544 [-0.00377346,  0.004909] median 0.00166809
+T-N flip                      0.0250382 [ 0.0211181, 0.0292437] median  0.0209351
+T-N wrong                    0.00246897 [0.00211064,0.00285093] median  0.0020752
+C-N hit                       -0.013662 [-0.0202086,-0.00784794] median -0.00494385
+C-N Y                         -0.112628 [ -0.154596,-0.0756124] median -0.0500488
+C-N D                         0.0563757 [ 0.0311879, 0.0844054] median  0.0360099
+C-N pair                     -0.0019925 [-0.00572953,0.00209892] median -0.00231934
+C-N Hhit                      -0.157603 [ -0.218698, -0.103516] median -0.0573659
+C-N Ihit                      0.0112524 [0.00521624,  0.017083] median  0.0122877
+C-N ce                         0.382114 [  0.187982,  0.615663] median  0.0429347
+C-N flip                      0.0574479 [ 0.0485898, 0.0672452] median  0.0412598
+C-N wrong                    0.00989754 [0.00704661, 0.0132092] median 0.00488281
+G-N hit                      -0.0155797 [-0.0203385,-0.0111339] median -0.00866699
+G-N Y                        -0.0399209 [ -0.051053,-0.0289147] median -0.0284424
+G-N D                         -0.203485 [ -0.318461, -0.124021] median  -0.127293
+G-N pair                     0.00159873 [-0.00513089,0.00835197] median  0.0012207
+G-N Hhit                     -0.0326353 [-0.0447989,-0.0212794] median -0.0200756
+G-N Ihit                     -0.0632893 [-0.0865892,-0.0421054] median -0.0256562
+G-N ce                        0.0430145 [ 0.0296883, 0.0572105] median   0.027684
+G-N flip                      0.0647996 [ 0.0558903, 0.0744532] median  0.0532837
+G-N wrong                    0.00728681 [0.00592041,0.00887185] median 0.00537109
+
+DESCRIPTIVE high group 131072 1 n 62
+native at 0 pooled veto share, median share, top 5 share, high contribution to total 0.3170986186267623 0.004273489560752016 0.3436039194691597 0.9838525785141986
+native at -1 pooled veto share, median share, top 5 share, high contribution to total 0.32951116125180774 0.003896575844890974 0.3395678485544153 0.98446885547785
+S growth                        12.5192 [   10.6641,   14.4668] median    10.9622
+N-K                             188.102 [   177.842,   198.933] median    179.579
+P-K                              187.55 [   177.618,   197.882] median    179.355
+Pm-G                             159.68 [   151.652,   168.203] median    156.257
+N-B                             155.548 [   142.506,   168.717] median    155.632
+N-F                            0.984585 [  0.213744,   1.72594] median   0.938097
+N-E                             25.7632 [     23.67,   27.8783] median    26.0183
+N-W                             112.131 [   100.957,   123.723] median    110.173
+N-D                             12.5282 [   10.5592,   14.6182] median    9.86391
+D gain                       -0.00904197 [ -0.774373,   0.69617] median  0.0766205
+L-N                             23.6133 [   16.6053,   31.4426] median    21.1984
+N-T                              42.909 [   31.7486,   55.9433] median    29.2301
+native log RMS gain           0.0481965 [  0.041968, 0.0542965] median  0.0488904
+native early max log gain      0.021269 [ 0.0118543,  0.030515] median  0.0209964
+native gap log gain           0.0108446 [0.00396824, 0.0180597] median  0.0102132
+normalized N-K log RMS          1.36812 [   1.22098,   1.51109] median    1.45577
+K-N early max log RMS         -0.102478 [  -0.14994,-0.0612225] median -0.0542163
+N-K log RMS                     1.51635 [   1.35903,   1.66983] median    1.63483
+near exclusions fraction       0.245631 [  0.222107,  0.269353] median   0.238218
+native last wins among H      0.0157547 [ 0.0149148,  0.016676] median  0.0147702
+N buried by >20 among H        0.851254 [  0.833191,  0.867996] median    0.85221
+K-N H last                    0.0563356 [ 0.0401876, 0.0738683] median  0.0378745
+K-N hit                        -0.01607 [ -0.022146,-0.0105019] median -0.00891113
+K-N Y                        -0.0440319 [-0.0587123,   -0.0301] median -0.0273438
+K-N D                         -0.194283 [ -0.342527,-0.0907463] median  -0.035298
+K-N pair                      0.0025556 [-0.00496157,0.00913165] median 0.00390625
+K-N Hhit                     -0.0358429 [-0.0477345,-0.0248176] median -0.0201473
+K-N Ihit                     -0.0731637 [-0.0973229,-0.0513496] median -0.0361533
+K-N ce                        0.0417748 [ 0.0257723, 0.0588962] median   0.021735
+K-N flip                      0.0604917 [ 0.0503107, 0.0715825] median  0.0493774
+K-N wrong                    0.00653667 [0.00524312,0.00801337] median 0.00494385
+P-N hit                      -0.000616258 [-0.00183105,0.000600507] median 6.10352e-05
+P-N Y                        -1.96888e-05 [-0.00457567,0.00446157] median          0
+P-N D                        -0.00409104 [ -0.018137, 0.0096195] median -0.000765796
+P-N pair                     0.000763924 [-0.00162245,0.00326046] median -0.00012207
+P-N Hhit                     0.000781285 [-0.00349421,0.00498579] median          0
+P-N Ihit                     0.000824854 [-0.00193786,0.00355744] median 0.00119617
+P-N ce                       0.00159261 [-0.00408236, 0.0071849] median 0.000692136
+P-N flip                      0.0219392 [ 0.0183341, 0.0258514] median  0.0198975
+P-N wrong                    0.00205157 [ 0.0017208,0.00240597] median 0.00170898
+D-N hit                      -0.00106516 [-0.00302616,0.000756098] median -0.000183105
+D-N Y                        -0.0017208 [-0.00678868,0.00306751] median 0.000610352
+D-N D                        0.000431952 [-0.0117027, 0.0118427] median 0.000723016
+D-N pair                     -0.000208701 [-0.00325258,0.00265011] median 0.00012207
+D-N Hhit                     0.000754393 [-0.00243707,0.00401305] median          0
+D-N Ihit                     -0.000878808 [-0.00481195,0.00250995] median          0
+D-N ce                       0.00243452 [-0.00396282,0.00946409] median -0.000519194
+D-N flip                      0.0251012 [  0.020494, 0.0302479] median  0.0199585
+D-N wrong                    0.00223271 [0.00182909,0.00267964] median 0.00189209
+E-N hit                      -0.000313051 [-0.00203779,0.00149044] median 0.00012207
+E-N Y                        -2.36265e-05 [-0.00461121,0.00465442] median 0.000732422
+E-N D                        -0.00919731 [-0.0232603,0.00477864] median -0.00240712
+E-N pair                     0.00125221 [-0.00121677,0.00375662] median 0.000976562
+E-N Hhit                     0.00177563 [-0.00157908,0.00518349] median          0
+E-N Ihit                     -0.00146579 [-0.0064852,0.00258522] median          0
+E-N ce                       -0.0012103 [-0.00759512, 0.0043723] median 9.48536e-05
+E-N flip                      0.0244771 [ 0.0209646, 0.0282691] median  0.0192261
+E-N wrong                    0.00220711 [0.00187831,0.00255954] median 0.00201416
+L-N hit                      -0.00031502 [-0.00171691,0.00121677] median -0.000488281
+L-N Y                        0.00105138 [-0.00320927,0.00550114] median -0.000610352
+L-N D                         0.0500069 [0.00989427,  0.082407] median  0.0525605
+L-N pair                     0.000771799 [-0.00163417,0.00342191] median -0.000366211
+L-N Hhit                     0.00104712 [-0.0026886,0.00460552] median -0.00119976
+L-N Ihit                     0.00130425 [-0.00139327, 0.0039298] median 0.00124125
+L-N ce                       -0.000164262 [-0.00593823,0.00493882] median -0.000458666
+L-N flip                      0.0240045 [ 0.0203208, 0.0279345] median  0.0202026
+L-N wrong                    0.00222483 [0.00184484,0.00262845] median 0.00183105
+T-N hit                      -0.00104744 [-0.00220322,0.000230408] median -0.00158691
+T-N Y                        -0.0020752 [-0.0055603,0.00154763] median -0.00195312
+T-N D                         -0.128496 [ -0.169241,-0.0848256] median  -0.126979
+T-N pair                     -0.00148847 [-0.00397713,0.00108682] median -0.00146484
+T-N Hhit                     0.00106136 [-0.00211752,0.00429764] median -0.000579374
+T-N Ihit                     -0.00136002 [-0.00435581,0.00156707] median -0.00121264
+T-N ce                        0.0032642 [-0.00157417,0.00768741] median 0.00443365
+T-N flip                      0.0239061 [   0.02062, 0.0275486] median  0.0212402
+T-N wrong                    0.00245322 [0.00210468,0.00284109] median  0.0022583
+C-N hit                      -0.0162747 [-0.0231721,-0.0101397] median -0.0055542
+C-N Y                          -0.11883 [ -0.163484,-0.0801722] median -0.0498047
+C-N D                         0.0464326 [ 0.0195618,  0.074015] median  0.0329317
+C-N pair                     -0.00337859 [-0.00733219,0.000287456] median -0.0012207
+C-N Hhit                      -0.157832 [ -0.220801, -0.102243] median -0.0453282
+C-N Ihit                      0.0133087 [0.00838372, 0.0182203] median  0.0117367
+C-N ce                         0.375628 [  0.184709,   0.60584] median  0.0613542
+C-N flip                      0.0583083 [ 0.0485879, 0.0687496] median  0.0426025
+C-N wrong                    0.00957464 [0.00672371, 0.0128589] median  0.0057373
+G-N hit                       -0.016765 [-0.0220042,-0.0119235] median -0.00799561
+G-N Y                         -0.040421 [-0.0531248,-0.0283912] median -0.0284424
+G-N D                         -0.234553 [ -0.353455, -0.150026] median  -0.132502
+G-N pair                     -0.000338647 [-0.00618631,0.00521358] median 0.00195312
+G-N Hhit                      -0.030615 [-0.0422096,-0.0198857] median -0.0189786
+G-N Ihit                     -0.0667886 [-0.0915289,-0.0443959] median -0.0309144
+G-N ce                        0.0442546 [ 0.0299843, 0.0594705] median  0.0206443
+G-N flip                      0.0677766 [  0.058131, 0.0780247] median  0.0493774
+G-N wrong                      0.007338 [0.00600507,0.00889735] median 0.00549316
+
+DESCRIPTIVE high group 65536 0 n 45
+native at 0 pooled veto share, median share, top 5 share, high contribution to total 0.19200378992161007 0.004058167772119979 0.32539269252928243 0.9383169140273335
+native at -1 pooled veto share, median share, top 5 share, high contribution to total 0.20905968771083475 0.003688051610009105 0.33869562741491765 0.939856382578152
+S growth                        13.5543 [   10.4908,   16.7885] median    12.4865
+N-K                             207.081 [   188.455,   226.415] median    183.586
+P-K                             207.628 [   188.931,   227.074] median    189.094
+Pm-G                            177.025 [   163.563,   190.618] median    165.336
+N-B                             141.391 [   125.014,   158.922] median    125.328
+N-F                             2.30428 [   1.11444,   3.63116] median    1.52967
+N-E                             26.7739 [   24.5234,   29.0849] median    25.1929
+N-W                             120.722 [   104.999,   137.632] median    102.852
+N-D                             10.9756 [   8.14133,   13.9817] median    9.30622
+D gain                          2.57866 [   1.46342,   3.74437] median    1.93804
+L-N                             25.8642 [   18.0964,   34.1527] median    18.8706
+N-T                               59.46 [   42.2277,    78.741] median    38.2808
+native log RMS gain           0.0739061 [ 0.0580059, 0.0898396] median  0.0760184
+native early max log gain     0.0263807 [ 0.0111472,  0.041069] median  0.0241808
+native gap log gain           0.0176935 [ 0.0043691, 0.0309631] median  0.0179277
+normalized N-K log RMS           2.1208 [   1.98323,   2.26094] median    2.06544
+K-N early max log RMS        -0.0169616 [-0.0763957, 0.0448986] median -0.0302119
+N-K log RMS                     2.33142 [   2.17685,    2.4889] median    2.29409
+near exclusions fraction       0.236979 [   0.21189,  0.263257] median    0.22687
+native last wins among H      0.0212805 [ 0.0202484, 0.0223448] median  0.0210161
+N buried by >20 among H        0.827465 [  0.812136,  0.842912] median   0.820878
+K-N H last                    0.0802874 [ 0.0630943,  0.100152] median  0.0680628
+K-N hit                      -0.0320584 [-0.0381186,-0.0261555] median -0.0313721
+K-N Y                        -0.0721571 [-0.0914771,-0.0534063] median -0.0646973
+K-N D                          -0.10101 [ -0.236138, 0.0329036] median -0.0237926
+K-N pair                     -0.00783963 [-0.0276424, 0.0111491] median -0.00830078
+K-N Hhit                     -0.0554683 [-0.0731845,-0.0386729] median -0.0459906
+K-N Ihit                      -0.153261 [ -0.189219, -0.121347] median     -0.125
+K-N ce                        0.0897787 [    0.0738,   0.10649] median  0.0812774
+K-N flip                       0.112294 [  0.101557,  0.122947] median   0.103394
+K-N wrong                     0.0128798 [   0.01097, 0.0150309] median  0.0108643
+P-N hit                      2.98394e-05 [-0.00361599,0.00358887] median          0
+P-N Y                        -0.00205621 [-0.00929362,0.00504015] median -0.000488281
+P-N D                        -0.0119065 [-0.0294545,0.00498543] median -0.00048477
+P-N pair                     0.00149197 [-0.00266927,0.00600043] median -0.000488281
+P-N Hhit                     -0.00645701 [-0.0114912,-0.00152063] median -0.00498753
+P-N Ihit                     0.00765277 [9.32379e-05, 0.0159283] median 0.00350877
+P-N ce                       -0.000525906 [-0.00972057,0.00935413] median -0.00263318
+P-N flip                      0.0401449 [ 0.0333116, 0.0475098] median  0.0360107
+P-N wrong                    0.00406901 [0.00350477, 0.0046658] median 0.00378418
+D-N hit                      0.00181478 [-0.00106344,0.00495076] median 0.00109863
+D-N Y                        0.000179036 [-0.00750882,0.00814901] median          0
+D-N D                        -0.00859645 [-0.0294218, 0.0113784] median 0.00234211
+D-N pair                      0.0012207 [-0.00357001,0.00661906] median -0.000244141
+D-N Hhit                     -0.00317169 [-0.00844042, 0.0021297] median          0
+D-N Ihit                     0.00680879 [-0.00110852, 0.0159292] median 0.00363196
+D-N ce                       -0.00494539 [-0.0138235,0.00387738] median -0.00240449
+D-N flip                      0.0391493 [ 0.0328124, 0.0458469] median  0.0357666
+D-N wrong                    0.00392524 [0.00339355,0.00447598] median 0.00366211
+E-N hit                      -0.000406901 [-0.00362684,0.00279141] median -0.00109863
+E-N Y                        -0.000141059 [-0.00688477,0.00647786] median          0
+E-N D                        0.00922203 [-0.0139471, 0.0317717] median 0.00176902
+E-N pair                     0.000298394 [-0.00442166,0.00473633] median 0.000244141
+E-N Hhit                     0.000411915 [-0.00356004,0.00431539] median   0.002442
+E-N Ihit                     0.000942585 [-0.00562228,0.00827073] median -0.00357569
+E-N ce                       0.000632411 [-0.0100242, 0.0115613] median 0.00131945
+E-N flip                      0.0398763 [ 0.0335693,   0.04681] median  0.0373535
+E-N wrong                    0.00401476 [0.00342882,0.00463867] median 0.00354004
+L-N hit                      0.00120985 [-0.00176053, 0.0041531] median 0.00109863
+L-N Y                        0.00183377 [-0.00466051,0.00832262] median          0
+L-N D                         0.0774672 [ 0.0431181,  0.113601] median  0.0604989
+L-N pair                     0.00285373 [-0.00105265,0.00657566] median 0.000976562
+L-N Hhit                     -0.0019158 [-0.00674532,0.00280511] median -0.0013089
+L-N Ihit                     0.00137659 [-0.00663762,0.00983578] median          0
+L-N ce                       -0.00251338 [-0.0136769,0.00907094] median -0.00453228
+L-N flip                      0.0439535 [ 0.0356662, 0.0534753] median  0.0419922
+L-N wrong                    0.00445692 [0.00377604,0.00523003] median 0.00415039
+T-N hit                      -0.00285373 [-0.00692817,0.00125597] median -0.00134277
+T-N Y                        -0.00634766 [-0.0145511,0.00180122] median -0.00317383
+T-N D                         -0.274041 [  -0.41801, -0.173618] median  -0.198598
+T-N pair                     -0.00629883 [-0.0128962,-2.69911e-05] median -0.00268555
+T-N Hhit                     -0.00514465 [-0.0110968,0.000658971] median -0.00365408
+T-N Ihit                     -0.0033073 [-0.0112076, 0.0052895] median -0.00125945
+T-N ce                       0.00569942 [-0.00577932, 0.0170209] median 0.00494662
+T-N flip                      0.0494195 [ 0.0414332, 0.0581543] median  0.0449219
+T-N wrong                    0.00547418 [0.00442708,0.00687934] median 0.00463867
+C-N hit                      -0.0442654 [ -0.054853,-0.0339323] median -0.0441895
+C-N Y                         -0.339328 [ -0.410185,  -0.26978] median  -0.373291
+C-N D                         0.0342006 [0.00151164, 0.0653357] median  0.0412115
+C-N pair                     -0.00317383 [-0.00836602,0.00240899] median -0.00366211
+C-N Hhit                      -0.476777 [ -0.570086, -0.384379] median  -0.520759
+C-N Ihit                      0.0253548 [  0.015108, 0.0359513] median   0.022864
+C-N ce                          1.02623 [  0.749567,    1.3322] median   0.792383
+C-N flip                       0.115389 [  0.102542,  0.128179] median   0.129639
+C-N wrong                     0.0222358 [ 0.0173937, 0.0277887] median  0.0167236
+G-N hit                      -0.0379557 [-0.0453533,-0.0309109] median -0.0341797
+G-N Y                        -0.0840875 [ -0.100798,-0.0671982] median  -0.081543
+G-N D                         -0.248462 [ -0.352388, -0.141633] median  -0.233469
+G-N pair                     -0.00867513 [-0.0268068,0.00853963] median -0.0012207
+G-N Hhit                     -0.0652102 [-0.0804908,-0.0495017] median -0.0593548
+G-N Ihit                      -0.167767 [ -0.211585, -0.127919] median  -0.127451
+G-N ce                         0.108155 [ 0.0883191,   0.12959] median  0.0918206
+G-N flip                       0.119775 [  0.107074,  0.132593] median   0.108032
+G-N wrong                     0.0139757 [ 0.0115397, 0.0167996] median   0.010498
+
+DESCRIPTIVE high group transition0 n 60
+N growth                        9.91682 [    7.8793,   12.0499] median    8.89203
+H10 growth                     0.167645 [  -1.75896,   2.05841] median -0.0322259
+N-H10                           9.74917 [   8.88585,   10.6648] median     8.7185
+H10-N hit                    0.000284831 [-0.00137329,0.00202235] median 0.000183105
+H10-N Y                      -0.00137939 [-0.00421143,0.00154622] median -0.000244141
+H10-N flip                     0.021759 [ 0.0180908, 0.0256185] median  0.0179443
+H10-N D                       0.0100598 [-0.00337998,  0.023491] median 0.00346686
+H10-N gap2                      0.13297 [ -0.252899,  0.501148] median -0.00980356
+H20 growth                     -10.2085 [  -12.0197,  -8.47651] median   -9.91009
+N-H20                           20.1253 [   18.8225,   21.5115] median    19.9118
+H20-N hit                    -0.000614421 [-0.00193075,0.000683594] median -0.000244141
+H20-N Y                      -0.00078125 [-0.00371501,0.00194092] median -0.000366211
+H20-N flip                    0.0218323 [ 0.0184813, 0.0253886] median  0.0202026
+H20-N D                         0.01553 [0.00253992, 0.0295356] median 0.00407278
+H20-N gap2                    -0.184993 [ -0.542392,  0.162157] median  -0.202736
+root growth                     -12.832 [   -15.146,  -10.5491] median   -12.4495
+N-root                          22.7488 [   19.9117,    25.709] median    20.5598
+root-N hit                   -0.000840251 [-0.00234375,0.000712128] median -0.0012207
+root-N Y                     -0.00227051 [-0.00569275,0.00128581] median -0.00146484
+root-N flip                   0.0228536 [ 0.0194621, 0.0264201] median  0.0187988
+root-N D                     0.00907806 [-0.00384971, 0.0225078] median 0.00304317
+root-N gap2                   -0.269815 [ -0.649073,  0.106657] median  -0.349631
+both growth                     9.74248 [   7.54479,    12.061] median    8.05931
+N-both                         0.174337 [ -0.341103,  0.673504] median  0.0331611
+both-N hit                   -0.000964355 [-0.00261642,0.000559489] median -0.000183105
+both-N Y                     -0.00276693 [-0.00654297,0.000720215] median 0.000366211
+both-N flip                   0.0236165 [ 0.0195943, 0.0279867] median  0.0175781
+both-N D                     -0.00567888 [ -0.018846,0.00762741] median -0.00404921
+both-N gap2                    0.208683 [ -0.115788,  0.564139] median  0.0524392
+Iplus growth                    0.97059 [ -0.869906,   2.83455] median -0.0809261
+N-Iplus                         8.94623 [   8.19122,    9.7805] median    8.25182
+Iplus-N hit                  -0.000990804 [-0.00237432,0.00039266] median -0.000732422
+Iplus-N Y                    -0.00209554 [-0.00518799,0.000756836] median -0.0012207
+Iplus-N flip                    0.02217 [  0.018752, 0.0257976] median  0.0210571
+Iplus-N D                    0.00556509 [-0.00898455, 0.0202446] median 0.00183859
+Iplus-N gap2                   0.186109 [ -0.210909,    0.6226] median   -0.11849
+D growth                      -0.213581 [  -1.34688,  0.680604] median -0.0246528
+N-D                             10.1304 [   8.33106,   11.9794] median    9.30037
+D-N hit                      0.000441488 [-0.000789388,0.00171712] median 0.000732422
+D-N Y                        -0.000817871 [-0.00318614,0.00159515] median -0.000610352
+D-N flip                      0.0208781 [ 0.0179972, 0.0238953] median  0.0180054
+D-N D                         0.0043239 [-0.00771575,  0.016801] median 0.00143274
+D-N gap2                     -0.0250552 [ -0.314016,   0.28162] median   -0.10468
+confident growth                9.58534 [   7.37652,   11.8376] median    9.04071
+N-confident                    0.331472 [ -0.441044,   1.02639] median   0.598483
+confident-N hit              -0.000535075 [-0.00170695,0.000722249] median -0.000671387
+confident-N Y                -0.0011027 [-0.00352783,0.00134288] median 0.000244141
+confident-N flip              0.0211772 [ 0.0176392, 0.0249797] median  0.0165405
+confident-N D                 0.0111019 [-0.00385555, 0.0277086] median -0.000372212
+confident-N gap2               0.422852 [  0.130433,  0.742505] median   0.182489
+E growth                       -15.2792 [  -17.9446,  -12.4994] median   -15.6088
+N-E                              25.196 [    23.335,   27.0743] median    24.4849
+E-N hit                      -0.00109253 [-0.0026123,0.000488281] median -0.000793457
+E-N Y                        -0.00321045 [ -0.006368,4.88281e-05] median -0.00280762
+E-N flip                      0.0240356 [  0.020459, 0.0277425] median   0.019043
+E-N D                        0.00310794 [-0.0101741, 0.0172678] median -0.000937031
+E-N gap2                       -0.16788 [ -0.590202,  0.254753] median  -0.247406
+close growth                   -13.6469 [  -16.2849,  -10.8718] median   -15.0359
+N-close                         23.5637 [   21.7667,    25.369] median    22.5645
+close-N hit                  -0.00176392 [-0.00318812,-0.000404867] median -0.000915527
+close-N Y                    -0.00306396 [-0.00641276,0.000101725] median -0.0012207
+close-N flip                  0.0233012 [ 0.0195353, 0.0273254] median  0.0175171
+close-N D                    0.00823508 [-0.0119799, 0.0280203] median 0.00249025
+close-N gap2                  -0.111542 [ -0.512239,  0.304887] median  -0.267374
+won growth                     -100.636 [  -109.686,  -91.7554] median   -96.7015
+N-won                           110.553 [   100.709,    120.78] median    107.272
+won-N hit                    -0.00355632 [-0.00544846,-0.00172119] median -0.00439453
+won-N Y                      -0.00936279 [-0.0138062,-0.00519196] median -0.00500488
+won-N flip                    0.0323385 [ 0.0283732,  0.036672] median  0.0299072
+won-N D                      -0.0309277 [-0.0574242,-0.00599985] median -0.0217005
+won-N gap2                     -3.51974 [  -4.35383,  -2.79011] median   -3.12081
+match growth                   -18.6356 [  -20.8245,  -16.4957] median   -18.5145
+N-match                         28.5524 [   25.3763,   31.8386] median     27.106
+match-N hit                  -0.00413411 [-0.00625203,-0.00231725] median -0.00219727
+match-N Y                     -0.010437 [-0.0146932,-0.00622142] median -0.00830078
+match-N flip                  0.0366435 [  0.030666, 0.0432068] median  0.0343018
+match-N D                    -0.0500835 [-0.0695903,-0.0309639] median -0.0269648
+match-N gap2                   -1.05608 [  -1.56379, -0.563498] median  -0.813633
+sham growth                     1.75497 [ -0.108518,   3.61024] median    1.99183
+N-sham                          8.16185 [   6.27571,   10.2803] median    6.68051
+sham-N hit                   -0.00437622 [-0.00730794,-0.0019633] median -0.00134277
+sham-N Y                     -0.00752767 [-0.0124879,-0.0026001] median -0.0045166
+sham-N flip                   0.0360291 [ 0.0294616, 0.0431865] median    0.02948
+sham-N D                      -0.046051 [ -0.063466,-0.0294753] median -0.0315664
+sham-N gap2                   -0.430611 [ -0.877602, 0.0158606] median  -0.286835
+
+DESCRIPTIVE high group transition1 n 60
+N growth                        10.6125 [   8.42036,   12.8495] median    9.90981
+H10 growth                     0.530358 [  -1.32702,   2.35255] median  -0.107918
+N-H10                           10.0822 [    9.0224,    11.252] median    8.48907
+H10-N hit                    0.00130412 [0.00024409,0.00246379] median 0.000610352
+H10-N Y                      0.00370687 [0.000174866,0.00729167] median 0.00183105
+H10-N flip                    0.0217204 [ 0.0183247, 0.0253195] median  0.0177612
+H10-N D                      0.000730815 [-0.0134566,  0.013851] median 0.00270314
+H10-N gap2                    -0.121283 [ -0.482189,   0.26204] median  -0.250725
+H20 growth                     -10.7425 [  -12.6351,  -8.86962] median   -9.73723
+N-H20                           21.3551 [   19.8078,   22.9884] median    20.2385
+H20-N hit                    0.000362142 [-0.00114339,0.00197561] median -0.000183105
+H20-N Y                      0.00129801 [-0.00226644,0.00475667] median 0.000976562
+H20-N flip                    0.0232727 [ 0.0190673, 0.0280111] median  0.0178833
+H20-N D                      0.000655215 [-0.00988321, 0.0113507] median 0.000452768
+H20-N gap2                    -0.306615 [ -0.641101, 0.0391915] median  -0.360071
+root growth                    -12.1634 [  -14.6671,  -9.74984] median   -10.4136
+N-root                          22.7759 [   19.7966,   25.8598] median    21.4831
+root-N hit                   -4.67936e-05 [-0.00153605,0.00145671] median -0.000610352
+root-N Y                     0.000272624 [-0.00340169,0.00381266] median 0.000732422
+root-N flip                   0.0236206 [ 0.0197245, 0.0278849] median  0.0192261
+root-N D                      0.0079984 [-0.00547986,  0.021556] median 0.00269131
+root-N gap2                   -0.454312 [ -0.926392, 0.0289401] median  -0.406209
+both growth                     10.1719 [   8.08355,   12.3146] median    8.52106
+N-both                         0.440589 [ -0.150134,     1.031] median   0.263259
+both-N hit                   0.000270589 [-0.000783285,0.00140788] median 0.00012207
+both-N Y                     0.00137533 [-0.00153809,0.00445557] median          0
+both-N flip                   0.0219137 [ 0.0177672, 0.0267538] median  0.0181274
+both-N D                     0.00599092 [-0.00423436, 0.0166381] median 0.00131748
+both-N gap2                     0.25829 [-0.0656185,  0.625051] median -0.0640196
+Iplus growth                   0.958847 [ -0.895434,   2.81523] median   0.279505
+N-Iplus                         9.65366 [   8.69389,   10.6899] median    8.38346
+Iplus-N hit                  0.000744629 [-0.000600179,0.00228271] median          0
+Iplus-N Y                    0.00211995 [-0.0016276,0.00603444] median 0.000488281
+Iplus-N flip                  0.0226196 [ 0.0185709, 0.0268778] median  0.0194092
+Iplus-N D                    -0.00163044 [-0.0157379, 0.0125811] median -0.00114226
+Iplus-N gap2                 -0.0628035 [ -0.454776,  0.321111] median   -0.11969
+D growth                      -0.146157 [  -1.24891,  0.725113] median -0.0089068
+N-D                             10.7587 [   8.79751,   12.7332] median    9.22968
+D-N hit                      -0.000156657 [-0.00133464,0.00112513] median          0
+D-N Y                        -0.000236003 [-0.00406504,0.00349528] median          0
+D-N flip                      0.0228292 [ 0.0188863, 0.0270671] median  0.0178833
+D-N D                        -0.00650675 [-0.0167713,0.00285529] median -0.000876492
+D-N gap2                      -0.153083 [ -0.565572,  0.252528] median -0.0665347
+confident growth                9.90499 [   7.63946,   12.2229] median     8.7112
+N-confident                    0.707518 [ 0.0842536,   1.30175] median   0.863039
+confident-N hit              0.00100301 [-0.000417124,0.00269989] median 0.00012207
+confident-N Y                0.00132243 [-0.00260427,0.00517985] median 0.000244141
+confident-N flip              0.0230815 [ 0.0189188, 0.0275046] median  0.0172119
+confident-N D                 0.0102037 [-0.00180395, 0.0222512] median 0.00500886
+confident-N gap2               0.367653 [ 0.0184555,  0.748808] median  0.0794954
+E growth                       -14.6013 [  -17.3834,   -11.745] median   -15.0973
+N-E                             25.2138 [   23.3479,   27.0991] median    24.7489
+E-N hit                      0.000864665 [-0.000480143,0.00234578] median -0.000732422
+E-N Y                        0.00143636 [-0.00148529, 0.0043336] median 0.000732422
+E-N flip                      0.0228048 [ 0.0196899, 0.0260845] median  0.0206299
+E-N D                        0.00311605 [-0.00983449,  0.016056] median 0.00223684
+E-N gap2                      -0.366775 [ -0.711469,-0.0202923] median  -0.415313
+close growth                   -14.0737 [  -16.9423,  -11.0995] median   -14.9866
+N-close                         24.6862 [   22.7802,   26.6222] median    25.0587
+close-N hit                  0.000722249 [-0.000939992,0.00252482] median 0.00012207
+close-N Y                    -0.000305176 [-0.00420746,0.00351573] median -0.0012207
+close-N flip                  0.0235433 [ 0.0198465, 0.0276632] median  0.0178833
+close-N D                    -0.0031961 [-0.0176657, 0.0109323] median -0.000468303
+close-N gap2                  -0.424699 [ -0.861161, 0.0218115] median  -0.470465
+won growth                     -100.529 [  -109.619,  -91.6092] median   -95.9516
+N-won                           111.142 [   101.159,   121.404] median    108.104
+won-N hit                    -0.00111287 [-0.00279134,0.000665334] median -0.00177002
+won-N Y                      -0.00311279 [-0.00765381,0.00137939] median -0.0020752
+won-N flip                    0.0326558 [ 0.0294312, 0.0362467] median  0.0323486
+won-N D                       -0.027365 [-0.0467026,-0.00787285] median -0.0122372
+won-N gap2                     -3.25713 [  -4.02343,  -2.53516] median   -2.78547
+match growth                   -19.3283 [  -21.6617,  -17.0665] median   -18.4835
+N-match                         29.9408 [    26.545,   33.4596] median    28.3857
+match-N hit                  -0.00252889 [-0.0048381,-0.000494334] median -0.000610352
+match-N Y                    -0.00499674 [-0.0106486,3.25521e-05] median -0.00170898
+match-N flip                  0.0385498 [ 0.0326131, 0.0449688] median  0.0354614
+match-N D                    -0.0690355 [-0.0952584,-0.0440633] median -0.0608101
+match-N gap2                   -1.44201 [  -1.95426,  -0.92462] median   -1.18061
+sham growth                     1.29362 [ -0.788693,   3.37725] median    1.45556
+N-sham                          9.31889 [   7.28381,   11.5521] median    7.39111
+sham-N hit                   -0.00153402 [-0.00302943,-4.06392e-05] median -0.000854492
+sham-N Y                     -0.00489909 [-0.00863444,-0.00113932] median -0.0032959
+sham-N flip                   0.0331482 [ 0.0280171, 0.0384278] median  0.0316772
+sham-N D                     -0.0766537 [ -0.101741,-0.0531346] median -0.0483069
+sham-N gap2                   -0.783441 [  -1.30926, -0.287121] median   -0.47727
+
+DESCRIPTIVE high group coupling0 n 45
+N growth                        9.02214 [   7.31389,   10.8535] median    9.09066
+H10 growth                   -0.0149707 [    -1.337,    1.3326] median  -0.108903
+N-H10                           9.03711 [   8.02923,   10.1859] median    8.31907
+H10-N hit                    -0.00139703 [-0.00298665,0.000149197] median -0.000732422
+H10-N Y                      -0.00224067 [-0.00600057, 0.0013619] median 0.000976562
+H10-N flip                    0.0252604 [ 0.0206786, 0.0301162] median  0.0240479
+H10-N D                      0.00401494 [-0.0140943, 0.0205838] median 0.00704416
+H10-N gap2                   -0.0923897 [ -0.467824,  0.291113] median -0.0411714
+scalar growth                   3.57759 [    2.1824,   4.98568] median    3.18894
+N-scalar                        5.44455 [   4.75517,   6.17845] median    5.45324
+scalar-N hit                          0 [-2.44141e-05,2.71267e-05] median          0
+scalar-N Y                   -0.000282118 [-0.000368924,-0.000200738] median -0.000244141
+scalar-N flip                0.000100369 [7.05295e-05,0.000132921] median 0.00012207
+scalar-N D                            0 [         0,         0] median          0
+scalar-N gap2                -0.00127999 [-0.00368984,0.00103991] median -0.000838738
+receiver growth                -1.25784 [  -3.32081,  0.626966] median  -0.618881
+N-receiver                        10.28 [   8.31905,   12.4192] median    8.11085
+receiver-N hit               -0.000203451 [-0.000661892,0.000184462] median          0
+receiver-N Y                 -0.000900608 [-0.00172526,-0.000103082] median -0.000732422
+receiver-N flip              0.00456814 [0.00320909,0.00616591] median 0.00244141
+receiver-N D                 0.00128324 [-0.00257783,0.00543687] median -0.000250538
+receiver-N gap2              -0.00209818 [-0.0324572, 0.0331528] median -0.0117758
+readout growth                  2.09369 [  0.650339,   3.51936] median    2.39073
+N-readout                       6.92845 [   6.14931,   7.73699] median    6.43735
+readout-N hit                -5.96788e-05 [-0.000116645,-2.71267e-06] median          0
+readout-N Y                  -0.000146484 [-0.000254991,-3.79774e-05] median -0.000244141
+readout-N flip               0.000320095 [0.000257704, 0.0003852] median 0.000244141
+readout-N D                  -0.00129702 [-0.00160631,-0.00101823] median -0.00107016
+readout-N gap2                -0.141026 [ -0.184912, -0.104616] median -0.0858656
+hidden growth                 0.0550236 [  -1.20319,   1.29983] median   0.484792
+N-hidden                        8.96712 [   7.97143,   10.0945] median    8.29051
+hidden-N hit                 -0.00164659 [-0.00405545,0.000469293] median -0.000854492
+hidden-N Y                   -0.00157335 [-0.0059299,0.00257175] median -0.00146484
+hidden-N flip                 0.0241536 [ 0.0193495,  0.029514] median  0.0183105
+hidden-N D                   0.00219258 [-0.0150433, 0.0186226] median 0.00216477
+hidden-N gap2                  0.119878 [ -0.329893,  0.704604] median -0.0601933
+adaptive growth               -0.645315 [  -2.59433,   1.07474] median   0.211909
+N-adaptive                      9.66746 [   7.02593,   12.8482] median    6.55899
+adaptive-N hit               -0.0013265 [-0.00307624,0.00041782] median -0.000976562
+adaptive-N Y                 -0.00153537 [-0.00544176,0.00222439] median 0.000976562
+adaptive-N flip               0.0263156 [ 0.0214979,  0.031231] median   0.026123
+adaptive-N D                 -0.00061627 [-0.0184691, 0.0158783] median 0.00282571
+adaptive-N gap2               -0.175795 [ -0.517983,  0.188057] median  -0.136505
+mean growth                    0.163498 [  -1.24707,   1.62111] median   0.241228
+N-mean                          8.85864 [   7.94698,   9.86299] median    8.35769
+mean-N hit                   -0.00121799 [-0.00301921,0.000501845] median -0.00109863
+mean-N Y                     -0.00228407 [-0.00631524,0.00167657] median -0.00146484
+mean-N flip                   0.0239529 [ 0.0191867, 0.0291098] median   0.019165
+mean-N D                     0.00511438 [-0.0105034,  0.020432] median 0.00129165
+mean-N gap2                  -0.0692136 [ -0.464092,  0.330446] median  0.0375979
+rotate growth                 0.0817337 [  -2.43597,   2.45364] median   0.243336
+N-rotate                        8.94041 [    6.2839,   12.1861] median    6.82747
+rotate-N hit                 -0.00301921 [-0.00527886,-0.000927734] median -0.0020752
+rotate-N Y                   -0.00185004 [-0.00674913,0.00261502] median          0
+rotate-N flip                 0.0281196 [ 0.0231798, 0.0335178] median  0.0257568
+rotate-N D                   -0.00424667 [-0.0193779, 0.0102898] median -0.00059505
+rotate-N gap2                 -0.438305 [ -0.861025,-0.00411411] median  -0.223379
+
+DESCRIPTIVE high group coupling1 n 45
+N growth                         11.015 [   9.04675,   13.0404] median    10.3965
+H10 growth                     0.312048 [  -1.11126,   1.77797] median  -0.258076
+N-H10                           10.7029 [   9.45787,   11.9777] median    10.4412
+H10-N hit                    -0.00142958 [-0.00283474,-0.000100369] median -0.000854492
+H10-N Y                      -0.0030816 [-0.00681424,0.000428602] median -0.00170898
+H10-N flip                    0.0242405 [ 0.0207654, 0.0277859] median   0.022583
+H10-N D                      -0.00590596 [-0.0218505,0.00839662] median 0.00513059
+H10-N gap2                    -0.154937 [ -0.473022,  0.159472] median  -0.136431
+scalar growth                   5.55043 [   4.07507,   7.03752] median    4.84246
+N-scalar                        5.46454 [   4.76961,   6.20084] median    5.42477
+scalar-N hit                          0 [-2.71267e-05,2.71267e-05] median          0
+scalar-N Y                   -0.000406901 [-0.000526259,-0.000298394] median -0.000244141
+scalar-N flip                8.40929e-05 [5.42535e-05,0.000116645] median          0
+scalar-N D                            0 [         0,         0] median          0
+scalar-N gap2                -0.00149676 [-0.0040009,0.00103695] median -0.000565104
+receiver growth                0.443557 [  -1.32551,    2.2071] median   0.159745
+N-receiver                      10.5714 [   8.50615,   12.8725] median    7.95483
+receiver-N hit               -0.000301107 [-0.00071072,7.05295e-05] median -0.00012207
+receiver-N Y                 -0.000265842 [-0.00128581,0.000726997] median -0.000488281
+receiver-N flip              0.00435927 [0.00326057,0.00553114] median  0.0032959
+receiver-N D                 3.65247e-05 [-0.0041279,0.00416028] median -0.000183991
+receiver-N gap2              -0.0279327 [-0.0675045,0.00561683] median  -0.007443
+readout growth                  4.06772 [   2.59749,   5.52604] median    3.81243
+N-readout                       6.94725 [   6.16578,   7.76127] median     6.5627
+readout-N hit                -2.71267e-05 [-7.86675e-05,2.44141e-05] median          0
+readout-N Y                  -0.000330946 [-0.000450304,-0.000217014] median -0.000244141
+readout-N flip               0.000317383 [0.000249566,0.000387912] median 0.000244141
+readout-N D                  -0.00130454 [-0.00162264,-0.00102164] median -0.00105478
+readout-N gap2                -0.145183 [ -0.194241, -0.105666] median -0.0853372
+hidden growth                  0.415881 [ -0.972656,   1.86715] median  -0.271563
+N-hidden                        10.5991 [    9.3887,   11.8121] median    9.87519
+hidden-N hit                 -0.00177138 [-0.00345323,-0.000249566] median -0.000854492
+hidden-N Y                   -0.0019477 [-0.00677097,0.00247938] median -0.000244141
+hidden-N flip                 0.0249783 [  0.019968, 0.0303522] median  0.0184326
+hidden-N D                   -0.00539511 [-0.0218934,0.00925241] median -0.00177887
+hidden-N gap2                -0.0563496 [ -0.421275,  0.321325] median  -0.205307
+adaptive growth               -0.101007 [  -1.71623,    1.3784] median    1.15474
+N-adaptive                       11.116 [    8.5482,   13.9802] median    8.48349
+adaptive-N hit               -0.000227865 [-0.00188538,0.00140788] median -0.000244141
+adaptive-N Y                 0.000683594 [-0.00324436,0.00457357] median -0.000244141
+adaptive-N flip               0.0253526 [ 0.0215603, 0.0292426] median  0.0233154
+adaptive-N D                 -0.00150522 [-0.0164588, 0.0147702] median -0.000404476
+adaptive-N gap2              -0.0548451 [ -0.366908,  0.265983] median -0.0673061
+mean growth                    0.746238 [  -0.64587,    2.1888] median   0.284183
+N-mean                          10.2687 [   9.18322,   11.3897] median    9.41007
+mean-N hit                   -0.00058865 [-0.00218099,0.000954861] median 0.000244141
+mean-N Y                     0.000623915 [-0.00366211,0.00481771] median -0.000488281
+mean-N flip                    0.027436 [ 0.0232882, 0.0316596] median  0.0253906
+mean-N D                     0.000293207 [-0.0169043, 0.0173297] median -0.00387951
+mean-N gap2                  -0.0363862 [ -0.425056,  0.349488] median   -0.26897
+rotate growth                  0.602689 [   -1.7222,   2.86772] median   0.531218
+N-rotate                        10.4123 [   8.26589,   12.9069] median    8.68807
+rotate-N hit                 -0.000287543 [-0.00190701,0.00116916] median          0
+rotate-N Y                   0.000602214 [-0.00365668,0.00455729] median 0.000976562
+rotate-N flip                 0.0258653 [ 0.0215251, 0.0304877] median  0.0202637
+rotate-N D                   -0.00125342 [-0.0155366, 0.0122805] median 0.00188497
+rotate-N gap2                -0.0777881 [  -0.41737,  0.296727] median  -0.108621
+
+DESCRIPTIVE terminal influence and midpoint attribution
+largest five energies [5470065 5470106 5470012 5470042 5470022] [19069.4815438  13837.22222088 12991.90938642 12875.35536162
+ 11565.37793187]
+share from high 0.9991218968941765 pooled fraction removing top five 0.6197176343352183
+N pooled energy relative to N 1.0 high relative 1.0 address changes high 0
+K pooled energy relative to N 0.9794852021260664 high relative 0.9796730004551294 address changes high 0
+B pooled energy relative to N 0.9789142481737964 high relative 0.9790895540929418 address changes high 0
+F pooled energy relative to N 1.0001585232167773 high relative 1.0001798819134224 address changes high 0
+E pooled energy relative to N 0.9971796447215954 high relative 0.9972784677263047 address changes high 0
+P pooled energy relative to N 0.9994953272502102 high relative 0.9994951485598452 address changes high 0
+D pooled energy relative to N 0.9938970877184904 high relative 0.9938932017395835 address changes high 0
+input                          0.611759 [  0.441185,  0.801192] median   0.410219
+old                          -0.00633503 [-0.00766834,-0.00508781] median -0.00516888
+last                            1.31748 [  0.994525,   1.65791] median    1.01093
+N-K log RMS                   0.0318534 [ 0.0224048, 0.0432107] median   0.014932
+N-K log RMS top gap          0.00083724 [0.000336909,0.00137827] median 0.00032182
+N-K earlier max log RMS      -6.93663e-05 [-0.000479378,0.000292629] median -5.62778e-06
+K-N hit                      8.37737e-05 [-6.7019e-05,0.000234566] median 0.00012207
+K-N Y                                 0 [-0.00031116,0.000330308] median          0
+K-N D                        0.00210037 [5.47975e-06,0.00437634] median 0.000873616
+K-N pair                     0.000435623 [0.000157973,0.00075157] median          0
+K-N Hhit                     5.92224e-05 [-0.000620116,0.000722207] median          0
+K-N Ihit                     0.000118615 [-0.000401798,0.000648509] median          0
+K-N flip                     0.00176404 [0.00134995,0.00220445] median 0.00134277
+K-N wrong                    0.000153186 [0.000110103,0.000198663] median 0.00012207
+K-N ce                       3.30161e-05 [-0.000213418,0.000343591] median -1.52003e-05

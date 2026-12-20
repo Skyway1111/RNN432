@@ -1,0 +1,2010 @@
+prefix-shift  3eefa40cb3b5617d  plan #2453  base 97af947e9a63d7639de11644b0a416b615cb50e8
+Supported on the registered panels, with an important failure on excluded position pairs.
+
+Run from this study's commit with SCIENCE set to the protocol interpreter.
+bash runs/3eefa40cb3b5617d/run.sh report     recompute tables from stored fits and counts
+bash runs/3eefa40cb3b5617d/run.sh quick      fit and verify a start, independent checks
+bash runs/3eefa40cb3b5617d/run.sh verify     replay all primary scoring, FP80 and small cases
+bash runs/3eefa40cb3b5617d/run.sh all        also refit every model and rerun every extension
+The data sources are Git objects in the research archive. No DB or GPU is needed for replay.
+The report uses NumPy, SciPy and Python. Replay additionally needs CPU PyTorch and wider long double.
+
+What the 55.7% means
+--------------------
+W is the warm network, F the later network. Y requires all four strict wins on the two
+prefix orders crossed with a high and a low arrival. G means W fails Y and F passes.
+I is ordinary Gaussian accuracy. J uses independent last-is-second rows. The iid rank
+breakdown is separate. The paired-state correction reads both prefix states, reconstructed
+by sorting the observed prefix and swapping its leaders. No test target, final value or
+later checkpoint selects a shift. The final value enters only the normal last step.
+
+#2434 allowed the shift to depend on the actual quartet and its labels. Its exact fixed-D
+oracle could rescue 5259/9444 G cases. On fresh inputs on the same 304 archived learners,
+the following fractions use 453296 G cases out of 933888 quartets. These are gross repairs.
+
+  0.84%   3800   U, clip the learned P to preserve D on every legal high and low arrival
+  0.91%   4109   locked, learn inside that universal constraint from the beginning
+  3.58%  16250   upper bound for any common physical shift satisfying it within d=1
+ 14.03%  63582   P without the D constraint, including 15932 with unchanged realized mixed terms
+ 11.12%          true tied recurrent update, which also changes the memory and order contrast
+
+The 0.91% is 1.63% of the historical 55.69% rate. The universal ceiling is 6.44% of it.
+These are ratios across input panels. P and the tied edit belong to different intervention
+classes. A fixed-D success by chance on a realized quartet does not guarantee preservation
+on other endings. None of these percentages is an estimate of how often SGD uses a rule.
+
+Proof and check
+---------------
+For the two earlier leaders let f(x) be their logit difference on one order minus
+that difference on the other. Then 4D=f(H)-f(L). If D is unchanged for every H>M,L<S,
+f' is unchanged on each open tail. Each gate contributes a fixed signed jump on the
+interval between its two knots. Every subset sum is distinct for all 10944 output pairs
+in A+B. Consequently each interval's indicator must itself agree on both tails. A moved
+interval of positive length must lie in [S,M] before and after the move. Zero-length
+intervals have zero allowed dose. The resulting translations change scores equally for
+both orders on each tail and are linear in t. A necessary condition is that each failed
+margin can separately become positive and each pair's order contrast permits reversal.
+See bounds.py. Sign availability alone still permits 36.18% of G. The 3.58% is a necessary
+upper bound, not an assertion that all remaining constraints can be met together.
+
+Direct enumeration of subset sums and an independent extended-precision calculation in
+knot coordinates reproduced the A+B count exactly. Signed subset uniqueness is certified
+with exact dyadic lifts. The numerical upper calculation grants uncertain inequalities.
+For a single linear last-use edit Delta R on fixed memory, exact symmetry requires
+Delta R (h+ - h-) = 0. Exact full-span witnesses rule out any nonzero such map on every
+one of the 304 A+B starts. Two needed extra large-scale input witnesses. This conclusion
+is specific to fixed memory and linear shifts. Fully tied edits change earlier states too.
+
+Registered results
+------------------
+Both fresh panels clear all 17 bounds. Values below are percentage-point changes with
+simultaneous 95% stratified paired start-bootstrap intervals on the first panel.
+P gained Y 6.55 [5.98,7.13], I 5.28 [5.03,5.54] and J 5.44 [4.57,6.32].
+It lost 10.55% of W's previous joint wins. I fell 2.83 points conditional on last-third.
+A literal final bias gained 0.92 points Y, a constant fraction of the box 0.66, the
+position harmonics 4.58, and the independently trained linear readout 2.03. Validation
+chose zero for all shuffled-label fits on A+B. The nonzero matched sham retains |P|
+exactly and takes signs from their unselected fits. Unordered true positions with M,S
+beat P on Y and I. On a separate archive C, refitting the same rule gained 6.08 Y and
+5.14 I. This is generalization of the fitting procedure, with separate fits per learner.
+
+Training only the original tied recurrent matrix gained 4.56 [3.97,5.16] Y and
+1.80 [1.56,2.04] I. This runs on one sequence, with no sort or extra inference parameters.
+The 4x3 model at 8192 updates gained 2.35 Y and 1.17 I with P, 1.10 Y and 0.18 I tied.
+In 4x3 there is only one position pair. The phase and constant-fraction controls coincide.
+
+Exploratory discriminators
+--------------------------
+* All endings is stringent. Restrict each conditional tail to its inner 97.5% and require
+  each gate to keep its mask on both orders throughout both intervals with zero alternating
+  mask sum. Thus D is fixed for at least .975 squared = .950625 conditional probability
+  on each prefix. Training within these widths recovered 9.83% of G, 9.77% with individually
+  certified unchanged mixed terms. D changed numerically on 0.51% of all test quartets.
+  Gains were 4.03 Y, 4.76 I and 4.68 J. The guarantee is analytical, not a count of hits.
+  Tightening the frozen fit to exclude just 1e-12 of each far tail still recovered 7.04%
+  of G. Zero D differences exceeded tolerance on 622592 draws. The always-active gates
+  alone recovered 6.40%. On the finite support those shifts equal a common logit offset.
+  An additive logit bypass is exempt from the physical gate-shift upper bound.
+* A simpler control uses the same external access to prefix ranks. Only the two leaders
+  and the final slot can be correct. Mask out the other seven scores. This cannot destroy
+  a correct answer, leaves D unchanged, and gained 6.56 Y and 8.11 I on a new paired panel.
+  P minus this control was +0.04 Y [-0.26,0.33] and -2.83 I [-2.98,-2.68]. Only 37.8% of
+  P's G hits were also filter hits. Ridge on the single hidden state recovered both leaders
+  on 70.6% of iid inputs. Filtering with those estimates cost 7.89 points of accuracy.
+* Holding a random 9-cycle of the 36 unordered leader pairs out of all extra training and
+  validation exposed brittle transfer. W had previously trained on all pairs. Fresh
+  withheld-pair P lost 1.22 Y and 3.53 I and 13.66 on last-third. Tied gained 3.70 Y
+  and 0.32 I. The full pair lookup's unseen columns are unidentifiable. A mean default
+  still lost accuracy. After seeing A, forecast and test a quarter dose on separate B+C
+  inputs. This recovered +0.71 Y and +1.01 I. Last-third still fell 2.26 points.
+* The tied treatment's common part accounts for +3.66 Y and +3.90 I by averaging both
+  orders of substitution. The opposed part adds +0.90 Y and costs 2.10 I. Separating
+  those effects again requires both prefixes. Distilling P's drive changes by unlabelled
+  BPTT reduced normalized prediction error 16.4% but lost 3.73 points I. Directly tying
+  a last-use ridge map produced extreme amplification. All instabilities are retained.
+* The main tied treatment overweighted second arrivals. On a new panel, exchange the
+  second and third values on half of the 48 bonus rows per batch. All other training rows,
+  calibration counts and costs stay matched. Gains versus W were 5.12 Y, 2.09 I,
+  1.95 J and 1.58 on last-third. Equal-row iid recurrent training still gained 0.81
+  points more I while gaining 2.18 fewer Y. There is no established ordinary-data edge.
+
+Next test
+---------
+On new tied learners, compare the balanced treatment with equal-row iid training after
+untreated continuations, holding leader pairs out of the extra training. Predict whether
+the joint advantage persists without the ordinary deficit. Separate lasting memory changes
+from the acute common shift using the same drive decomposition, including last-third.
+
+Reproduction and limits
+-----------------------
+A 2160016..2160191 from 144c9320, B 2322000..2322127 N from e446af86 with identical
+65536 join. W=16384, M=65536, F=1048576. C 1860000..1860079 from 1663b34f at W only.
+S 5130500..5130691 from 4d365a7b, W=8192, F=32768. M for S and M,F for C are unavailable.
+Stored W placeholders for missing ages never enter the reported comparisons. No exclusions.
+Historical models are development data. All new PCG64 random roots are in 5500000..5509999.
+For model index i in A,B,C,S order the offsets from 5500000+i are 0 training, 1000 validation,
+2000 and 3000 paired tests, 4000 shuffling, gauge, additional rank witnesses and pair holdouts,
+5000 separate secondary scoring, 6000 and 7000 new protected training and validation.
+Independent substreams are in cases.py and the study scripts. Pilot models 2160000..15,
+synthetics and verification use +8000..9999. The first dev replay used +9000,+9001, in the
+verification block. Subsequent dev repeats use +8920. Bootstraps use separate substreams.
+No hidden cohort or prospective evaluation. CPU only. See cost.txt for process accounting.
+
+Each quartet starts with the maximum of independent normals placed last by symmetry.
+Keep with probability min(1,Phi(S)/Phi(-M)). Sample the low ending below S. This gives the
+min-mass prefix law. The signs +H,+L,-H,-L have targets a,b,b,a. P uses
+ |r+ - r-| tanh( B [mean(h+,h-), abs(h+-h-), 1] )
+with elementwise products and a dose in {0, .5, 1}. The feature normalization is folded
+into B. Train 256 minibatches of 64 quartets, 192 iid rows, 48 extra second arrivals.
+Loss weights .20/.60/.20 on smoothed worst violation over the quartet, iid and last-second
+cross entropy. Temperature .20 rms iid winning gap. Validation maximizes I+.12Y+.05J
+at 64,144,256 steps or zero. The pilot table in pilot.txt is validation only.
+Main and repeated panels share all fits. A+B+C each use 3072,12288,2048 per model per panel.
+S uses 2048,8192,1024. Exploratory intervals are pointwise unless specified.
+The first packed-mask verification misread the ordering of rank and U in the report.
+Correcting the decoder reconciled all packed masks. No fitting or scoring changed.
+For small models the conservative floating guard accepts exact-zero margins. All 7012
+extra cases in panel one and 6952 in panel two have a completely dark ending. Exact
+integer arithmetic leaves 3036/25900 and 3053/26093 in the necessary set. See tiny.py.
+
+All four primary test archives reproduced exactly. FP80 checks covered 1572864 primary
+quartets including C and S. PyTorch gradients, native single-pass checks, six alternate
+endings, swapping and equivalent positive neuron rescalings with permutations passed.
+Refits replayed for the first three starts of each group. Secondary checks replayed the
+first two per group, three for the native balanced comparison. The brief pilot and report
+failure, validation fallbacks, exact zeros and unsuccessful transfers are included.
+
+Measured cost and raw checks
+----------------------------
+2708.94 metered CPU seconds including pilots, the failed report check, all verification
+and the replay from a Git archive. Peak individual RSS 716108 KiB. Two concurrent
+single-BLAS-thread jobs at most for sustained work. CUDA hidden. cost.txt lists user
+and system seconds, elapsed seconds, peak KiB and exit status. No GPU training.
+The archived quick check passed. The clean report exactly matched the 150344-byte output
+below, SHA-256 74fb13b97f445d0de6c1ce30046cccb007aab7bd7685df686c62a2a317d6ff7f.
+
+forward, labels, loss, all logits and tied gradients OK 16 10 full span True
+forward, labels, loss, all logits and tied gradients OK 4 3 full span True
+ternary tests matched brute force. PyTorch 2.11.0+cu128
+4x3 exact 0 G, strict support, weak support, weak-only with dark ending / order zero / cap zero [25900  3036 10048  7012   289  7012] guarded 10048
+4x3 exact 1 G, strict support, weak support, weak-only with dark ending / order zero / cap zero [26093  3053 10005  6952   285  6952] guarded 10005
+source 144c9320:runs/a0f121497e34cbd7/ordinary.npz af57f92caf6efe3e9b6cbeb0f5113f6e180fd2c9bff58b0982b9f6220229a85a
+gauge A 176 all P and tied decisions unchanged, max logit error 2.948752353404416e-13
+source e446af86:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403
+source e446af86:runs/2231b09a2ca17ca1/late_end.npz 0c7fd377d6b28263f1ee57af269d403ee1bd56734044c20535c5bddbea9e179e
+byte-identical M join 128
+gauge B 128 all P and tied decisions unchanged, max logit error 2.1671553440683056e-13
+source 1663b34f:runs/c6cbe77dbe352517/ordinary.npz 6fc31c5a898c44e03117656920302b3342c6d2f9aaa444942f4ba228ee271bd6
+gauge C 80 all P and tied decisions unchanged, max logit error 2.3092638912203256e-13
+source 4d365a7b:runs/f82d2b974f008f2b/4x3.npz 49cff9c545d3cf244c72bef1b63124aae5bda56b13ada804b5060e1fc22cbf3d
+gauge S 192 all P and tied decisions unchanged, max logit error 2.2737367544323206e-13
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502000 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503000 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502088 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503088 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502175 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503175 26624
+FP80 W,P,F bitmask parity, q / G / independent support / guarded / P G hits [540672 261366   9871   9871  38460] jump sets direct 6336 span supplements (k>=0 proves full) [(2160041, 1), (2160046, 1)]
+identical replay test_A.npz 1236083 d55f0f508dc77b3a3ce6932ac9782a14bb38034992679324bdff1a49feea0159
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502176 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503176 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502240 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503240 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502303 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503303 26624
+FP80 W,P,F bitmask parity, q / G / independent support / guarded / P G hits [393216 191930   6379   6379  25122] jump sets direct 4608 span supplements (k>=0 proves full) []
+identical replay test_B.npz 885935 33cdcf92b296ad5642858ada76666d4c8cc554e8f4d839a7eaa913f478470186
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502304 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503304 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502344 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503344 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502383 26624
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503383 26624
+FP80 W,P,F bitmask parity, q / G / independent support / guarded / P G hits [245760      0      0      0      0] jump sets direct 2880 span supplements (k>=0 proves full) []
+identical replay test_C.npz 460389 fc672ea253e0bf345c16d8b0063ed1ba9f406fca121d3819e96ef0755f1b4082
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502384 17408
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503384 17408
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502480 17408
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503480 17408
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5502575 17408
+independent prefix, symmetry, D on six tails, ranks and one-order forward checks 5503575 17408
+FP80 W,P,F bitmask parity, q / G / independent support / guarded / P G hits [393216  25900   3036  10048   5587] jump sets direct 192 span supplements (k>=0 proves full) []
+identical replay test_S.npz 645976 2aa6e2b78b2945a3af9a601d84f6f023f073433b7beab31583b9121d757c48ca
+identical replay fit_A.npz 3977070 35f964607419c72b86f886118701b47a35aa29aa06a2bb085416177c08a3bcf1
+identical replay tails_A.npz 1530057 940334b467cbe5fc4ac805a911f0266cd8849c564cd745de19b6cc0756413eaa
+identical replay pairs_A.npz 2675359 1485da3d14c05533e8bc7a0f489196ff29daa6615fd24dd0de3c9ca87ed8a373
+identical replay finite_A.npz 44613 297d415bcd7d18c869e7f15bf51149827b80e2635f8a2650e920d7b424260693
+identical replay shrink_A.npz 22031 b25926e266cd5ed49ab299a890c9d865bf91cd53eb9835a0ba83a6d126b665d2
+identical replay filter_A.npz 68652 bd32f33b166516e69aab5e8ba18019ee28fe1758e64b942c7f25a305f316d5c2
+identical replay fit_B.npz 2891968 59fb44a90a79a7b2d7eeba0872509b0bbe03b30d97608769640c689b45d71f87
+identical replay tails_B.npz 1114078 ed1ceaa80c6a3b9ece90fd946541026935e0b2e8f4666e3dd1a36ec52099b4ee
+identical replay pairs_B.npz 1946708 36eba8d918688a3c5627c52f65758addacc1c956215b052b5e9ff7bc0bf46f26
+identical replay finite_B.npz 32668 b87b8b4f604681c91c53647e99e09517533c5b1d9e420800a98c2fcf10a71bb5
+identical replay shrink_B.npz 16380 8d84bda28e480899cdf9f17155f5afae88d2635c5e3fe61e6ac713df992fd150
+identical replay filter_B.npz 50169 a84e576b09eb68d7d0480674601791f6dee2d35bb8d15a0e6d1e7fc100e517ad
+identical replay fit_C.npz 1816871 62e86bce65b21415a332f83a827c17ef43b90d88da442924cd4eaa8e3eb0757c
+identical replay tails_C.npz 691205 034e929e2c91c70030f4a24fbecaacc796739e78dfa74c58a141f49a4e62ed91
+identical replay pairs_C.npz 1218698 214131e32f2832a676886eed018cc537cac68d61b59de12a6e8ceb3f9c0d4e6f
+identical replay finite_C.npz 18661 1f9aa5fe541dc789852128a696bf951f27a10b4663733da108bf6e73ddbce770
+identical replay shrink_C.npz 10582 923def563b5d001bfe446042c8c40f636dfcdcdc83eaa9e818af537f50d131cf
+identical replay filter_C.npz 30234 31746e28f25fc4f54ef55aca9aee4794f6165d074bd9189896353bb31b4b94c9
+identical replay fit_S.npz 350775 2026cd7d67848fc265fdf3417ac28c77a20bba337552b312e333ae6523207552
+identical replay native_A.npz 721945 792cedd0bc11c80f79eede486a8b11d0a4de6c605d211cf11c7ff24a78a201ad
+identical replay native_B.npz 525733 54fbbe94dcdab774732f0aca78819f5f111b311cfad08d04f4cfab93ee76e048
+
+Raw output of run.sh report
+---------------------------
+Python 3.12.16 (main, Nov 11 2026, 00:15:59) [Clang 23.1.3 ] NumPy 2.5.5 SciPy 1.18.1
+runs/3eefa40cb3b5617d/cases.py: OK
+runs/3eefa40cb3b5617d/learn.py: OK
+runs/3eefa40cb3b5617d/study.py: OK
+runs/3eefa40cb3b5617d/score.py: OK
+runs/3eefa40cb3b5617d/bounds.py: OK
+runs/3eefa40cb3b5617d/audit.py: OK
+runs/3eefa40cb3b5617d/check.py: OK
+runs/3eefa40cb3b5617d/tails.py: OK
+runs/3eefa40cb3b5617d/pairs.py: OK
+runs/3eefa40cb3b5617d/finite.py: OK
+runs/3eefa40cb3b5617d/shrink.py: OK
+runs/3eefa40cb3b5617d/candidates.py: OK
+runs/3eefa40cb3b5617d/native.py: OK
+cohort A subset distinct pairs (array([36]), array([176]))
+exact full rank witness count by panel [174 174]
+validation choices. arm, checkpoints 64/144/256 (including zero-dose fallback at 256), dose 0/.5/1
+P          0 1 175 dose 0 29 147
+constant   49 56 71 dose 2 48 126
+fraction   46 58 72 dose 3 52 121
+rank       1 13 162 dose 0 5 171
+phase      16 39 121 dose 0 9 167
+shuffle    0 0 176 dose 176 0 0
+single     20 37 119 dose 4 59 113
+readout    39 43 94 dose 6 63 107
+tied       28 51 97 dose 5 69 102
+locked     25 49 102 dose 6 29 141
+MS         27 42 107 dose 2 71 103
+mean       0 4 172 dose 0 15 161
+iidR       24 45 107 dose 1 5 170
+temperature .2 training RMS winner gap quantiles [0.3143745  0.41458483 0.59094063 0.8004079  1.07138381]
+cohort A rep 0
+seeds 2160016 .. 2160191 starts 176 totals q/i/j/G 540672 2162688 360448 261366
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.175877  0.751008  0.813449  0.491148  0.813339  0.775700  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.244603  0.804618  0.871438  0.531784  0.871184  0.830402  0.087160  0.018434  0.082915  0.029305  0.015194  0.147150
+constant    0.185416  0.761394  0.870949  0.499549  0.871614  0.780345  0.031490  0.021952  0.037298  0.026912  0.011645  0.055868
+fraction    0.182749  0.761683  0.862396  0.493682  0.863369  0.782471  0.023428  0.016557  0.029428  0.018753  0.007502  0.041677
+rank        0.260509  0.817098  0.856967  0.550846  0.856862  0.845411  0.103236  0.018605  0.090942  0.024853  0.017873  0.169322
+phase       0.223616  0.794504  0.854900  0.521922  0.855031  0.821013  0.067501  0.019762  0.067917  0.024421  0.014778  0.113787
+shuffle     0.175877  0.751008  0.813449  0.491148  0.813339  0.775700  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.210508  0.765962  0.882904  0.530827  0.883732  0.780630  0.053225  0.018594  0.049906  0.034952  0.014263  0.094909
+readout     0.196790  0.764380  0.874631  0.506272  0.875510  0.782750  0.039490  0.018577  0.044997  0.031625  0.013011  0.070962
+tied        0.222845  0.770234  0.882027  0.550218  0.882886  0.783651  0.064139  0.017171  0.056167  0.036942  0.015491  0.114464
+locked      0.178167  0.755229  0.829640  0.491666  0.829769  0.778857  0.005649  0.003359  0.008633  0.004412  0.002715  0.009818
+MS          0.186988  0.762815  0.862862  0.498874  0.862948  0.783289  0.028857  0.017746  0.033444  0.021637  0.008518  0.051139
+mean        0.224920  0.794364  0.872531  0.520410  0.871813  0.818928  0.067878  0.018836  0.070751  0.027395  0.013903  0.116297
+iidR        0.206266  0.781262  0.845476  0.515232  0.846356  0.806381  0.051490  0.021102  0.064956  0.034702  0.015945  0.092005
+U           0.175920  0.749793  0.826130  0.493266  0.826234  0.772304  0.005205  0.005162  0.006583  0.007798  0.002840  0.009056
+sign        0.121906  0.621032  0.656752  0.465650  0.655555  0.636140  0.022265  0.076237  0.034333  0.164309  0.033144  0.038379
+perm        0.112427  0.659824  0.813826  0.472104  0.813293  0.664099  0.026600  0.090051  0.046162  0.137346  0.027863  0.045851
+drop        0.196478  0.683518  0.000000  0.531793  0.000000  0.787973  0.020600  0.000000  0.013882  0.081372  0.008146  0.030754
+singleMean  0.200578  0.770956  0.874259  0.512310  0.875552  0.790210  0.044526  0.019825  0.051430  0.031483  0.013433  0.079130
+tiedMean    0.210394  0.788532  0.866696  0.512763  0.867635  0.813116  0.051166  0.016650  0.062392  0.024868  0.012920  0.090892
+tiedDiff    0.182153  0.728957  0.828627  0.523351  0.828937  0.742158  0.019703  0.013428  0.010807  0.032858  0.006351  0.035701
+tiedBox     0.203095  0.777799  0.857211  0.510142  0.857906  0.801243  0.045623  0.018405  0.052891  0.026100  0.011740  0.081024
+M           0.463257  0.863935  0.893094  0.725409  0.892791  0.877645  0.314290  0.026911  0.165584  0.052657  0.024914  0.592885
+F           0.646096  0.924310  0.935253  0.829977  0.935111  0.934753  0.483410  0.013191  0.200007  0.026705  0.015901  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+261366 93899 9871 0 2367 2566 38460 9947 9947
+max numerical guard of any score and drive, max D error for U or locked 0.00014419640576292402 3.974711631078205e-05 1.0658141036401503e-14
+cohort A rep 1
+seeds 2160016 .. 2160191 starts 176 totals q/i/j/G 540672 2162688 360448 261165
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.176995  0.751204  0.814753  0.491264  0.815625  0.775629  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.245948  0.805070  0.872883  0.531760  0.871907  0.830864  0.087288  0.018335  0.082854  0.028987  0.015106  0.147275
+constant    0.186314  0.761213  0.872528  0.498906  0.872818  0.780039  0.031289  0.021969  0.036917  0.026908  0.011520  0.055777
+fraction    0.183829  0.761515  0.864785  0.493660  0.864524  0.782109  0.023439  0.016605  0.029212  0.018900  0.007442  0.041434
+rank        0.260705  0.817559  0.858540  0.550010  0.858690  0.845844  0.102345  0.018634  0.090989  0.024634  0.017677  0.167775
+phase       0.224397  0.794899  0.856637  0.521518  0.856409  0.821367  0.067436  0.020034  0.067692  0.023997  0.014672  0.112879
+shuffle     0.176995  0.751204  0.814753  0.491264  0.815625  0.775629  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.211376  0.765916  0.885237  0.530609  0.885110  0.780421  0.052917  0.018536  0.049670  0.034958  0.014229  0.094492
+readout     0.197791  0.764379  0.876981  0.506502  0.877666  0.782442  0.039778  0.018982  0.044836  0.031661  0.012962  0.071300
+tied        0.224265  0.769745  0.883434  0.549904  0.884115  0.782921  0.064542  0.017271  0.055712  0.037170  0.015480  0.115349
+locked      0.179591  0.755468  0.830983  0.492147  0.831114  0.778914  0.005956  0.003359  0.008682  0.004417  0.002696  0.010311
+MS          0.188047  0.762740  0.864335  0.499248  0.864306  0.782969  0.028794  0.017741  0.033179  0.021643  0.008556  0.050677
+mean        0.226359  0.794669  0.872997  0.520736  0.872568  0.819158  0.068269  0.018904  0.070628  0.027162  0.013898  0.116317
+iidR        0.207366  0.781058  0.846882  0.514413  0.847633  0.806051  0.051482  0.021111  0.064731  0.034877  0.015847  0.092689
+U           0.177327  0.750006  0.827426  0.493563  0.827154  0.772405  0.005414  0.005081  0.006636  0.007833  0.002893  0.009308
+sign        0.122470  0.621294  0.656344  0.466426  0.656671  0.636221  0.022452  0.076976  0.034158  0.164068  0.033529  0.038795
+perm        0.112826  0.660122  0.814251  0.471418  0.815015  0.664346  0.026780  0.090948  0.046206  0.137287  0.027790  0.046032
+drop        0.198079  0.683586  0.000000  0.532561  0.000000  0.787849  0.021085  0.000000  0.013905  0.081523  0.008181  0.031922
+singleMean  0.201410  0.770686  0.876509  0.512456  0.876931  0.789673  0.044215  0.019799  0.051086  0.031603  0.013385  0.078621
+tiedMean    0.211631  0.788331  0.868489  0.513076  0.868830  0.812661  0.051288  0.016652  0.062070  0.024943  0.012875  0.091023
+tiedDiff    0.183536  0.729193  0.829770  0.523239  0.830683  0.742244  0.019746  0.013204  0.010762  0.032772  0.006307  0.035644
+tiedBox     0.204292  0.777925  0.859317  0.511188  0.859735  0.801026  0.045760  0.018462  0.052696  0.025975  0.011820  0.081156
+M           0.464775  0.863481  0.893263  0.726306  0.893224  0.876901  0.315165  0.027384  0.165248  0.052971  0.025045  0.596565
+F           0.646706  0.924564  0.935120  0.831217  0.935340  0.934879  0.483038  0.013326  0.200182  0.026822  0.015664  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+261165 94136 10077 0 2431 2693 38463 10065 10065
+max numerical guard of any score and drive, max D error for U or locked 0.0001144733967871616 3.1553734629471365e-05 1.0658141036401503e-14
+cohort B subset distinct pairs (array([36]), array([128]))
+exact full rank witness count by panel [128 128]
+validation choices. arm, checkpoints 64/144/256 (including zero-dose fallback at 256), dose 0/.5/1
+P          0 1 127 dose 0 24 104
+constant   39 40 49 dose 2 41 85
+fraction   30 37 61 dose 2 50 76
+rank       0 5 123 dose 0 6 122
+phase      12 20 96 dose 0 8 120
+shuffle    0 0 128 dose 128 0 0
+single     20 38 70 dose 1 50 77
+readout    28 40 60 dose 1 61 66
+tied       24 32 72 dose 2 51 75
+locked     21 42 65 dose 2 27 99
+MS         21 36 71 dose 2 65 61
+mean       1 6 121 dose 0 16 112
+iidR       11 31 86 dose 0 5 123
+temperature .2 training RMS winner gap quantiles [0.2732348  0.3973441  0.57519667 0.80471899 1.00122211]
+cohort B rep 0
+seeds 2322000 .. 2322127 starts 128 totals q/i/j/G 393216 1572864 262144 191930
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.160962  0.746022  0.829243  0.466844  0.827688  0.770694  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.222135  0.797804  0.878807  0.508737  0.878101  0.823882  0.078336  0.017164  0.081720  0.029938  0.015691  0.130891
+constant    0.169807  0.754576  0.877747  0.476792  0.875920  0.774116  0.027740  0.018895  0.033973  0.025419  0.011122  0.049273
+fraction    0.167094  0.754367  0.873718  0.470750  0.872003  0.775099  0.020058  0.013926  0.025803  0.017457  0.006990  0.035206
+rank        0.238263  0.811895  0.867832  0.530109  0.866973  0.840215  0.094388  0.017087  0.091077  0.025204  0.018654  0.154317
+phase       0.204142  0.789375  0.866760  0.498419  0.865631  0.816195  0.061353  0.018173  0.067639  0.024286  0.015394  0.102454
+shuffle     0.160962  0.746022  0.829243  0.466844  0.827688  0.770694  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.191320  0.758214  0.889858  0.506917  0.889261  0.773232  0.047335  0.016978  0.046424  0.034231  0.014241  0.084276
+readout     0.180331  0.756872  0.880596  0.484457  0.879347  0.775599  0.035848  0.016479  0.040581  0.029731  0.012493  0.064159
+tied        0.204798  0.762409  0.891003  0.528888  0.890570  0.775566  0.060326  0.016490  0.054581  0.038195  0.016088  0.106737
+locked      0.162740  0.749830  0.844208  0.467232  0.843044  0.773486  0.004659  0.002881  0.007971  0.004163  0.002553  0.008039
+MS          0.171506  0.755697  0.872677  0.476907  0.871131  0.776101  0.025297  0.014753  0.029864  0.020189  0.008075  0.044563
+mean        0.204758  0.787734  0.882545  0.498184  0.881916  0.812137  0.060649  0.016853  0.069063  0.027351  0.014343  0.103027
+iidR        0.188858  0.774109  0.853035  0.492936  0.851235  0.799597  0.046789  0.018893  0.062901  0.034814  0.016501  0.082853
+U           0.160599  0.744384  0.841015  0.468504  0.839617  0.766949  0.004331  0.004695  0.006592  0.008230  0.002931  0.007466
+sign        0.113681  0.618023  0.667534  0.449790  0.666071  0.633036  0.021044  0.068326  0.035028  0.163027  0.033204  0.036096
+perm        0.103490  0.655290  0.820057  0.452627  0.820044  0.660019  0.024157  0.081629  0.045198  0.135930  0.028152  0.041468
+drop        0.181867  0.677880  0.000000  0.506727  0.000000  0.783977  0.020905  0.000000  0.014613  0.082755  0.008415  0.031595
+singleMean  0.182805  0.764384  0.880814  0.487529  0.880123  0.784508  0.039434  0.017591  0.048144  0.029782  0.013352  0.070083
+tiedMean    0.193657  0.782537  0.874954  0.490157  0.873809  0.807659  0.047846  0.015152  0.061454  0.024939  0.013385  0.084109
+tiedDiff    0.166946  0.721878  0.843475  0.500798  0.843083  0.734351  0.019254  0.013270  0.010921  0.035065  0.006527  0.034674
+tiedBox     0.188087  0.772896  0.865494  0.488744  0.863501  0.797072  0.043719  0.016594  0.052579  0.025705  0.012177  0.076773
+M           0.448680  0.858418  0.890148  0.713964  0.889807  0.872541  0.314382  0.026665  0.167112  0.054717  0.025997  0.588433
+F           0.636286  0.920552  0.932850  0.820292  0.932965  0.931526  0.488103  0.012779  0.202775  0.028245  0.016554  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+191930 70089 6379 0 1433 1543 25122 5985 5985
+max numerical guard of any score and drive, max D error for U or locked 0.0002514905928101742 6.608302146152174e-05 8.43769498715119e-15
+cohort B rep 1
+seeds 2322000 .. 2322127 starts 128 totals q/i/j/G 393216 1572864 262144 191165
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.161235  0.745526  0.828491  0.468289  0.829020  0.769683  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.222059  0.797255  0.879269  0.509102  0.878105  0.823101  0.078367  0.017543  0.081732  0.030003  0.015796  0.130835
+constant    0.169818  0.754009  0.877499  0.476193  0.876585  0.773380  0.027740  0.019157  0.033905  0.025422  0.011178  0.048733
+fraction    0.167010  0.753702  0.874462  0.471789  0.873110  0.773977  0.019923  0.014147  0.025901  0.017725  0.007104  0.034499
+rank        0.238337  0.811158  0.868660  0.529448  0.866875  0.839326  0.094475  0.017372  0.090946  0.025314  0.018898  0.153412
+phase       0.203868  0.788684  0.866512  0.498693  0.866083  0.815188  0.061254  0.018621  0.067591  0.024433  0.015280  0.102069
+shuffle     0.161235  0.745526  0.828491  0.468289  0.829020  0.769683  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.191729  0.757992  0.889862  0.508350  0.887930  0.772939  0.047729  0.017235  0.046497  0.034032  0.014329  0.084105
+readout     0.181201  0.756436  0.880886  0.485282  0.879044  0.774974  0.036512  0.016546  0.040595  0.029685  0.012625  0.064651
+tied        0.204796  0.761845  0.891117  0.529518  0.889610  0.774905  0.060277  0.016716  0.054474  0.038155  0.016230  0.106751
+locked      0.162801  0.749215  0.843735  0.468863  0.844236  0.772328  0.004595  0.003029  0.007841  0.004152  0.002576  0.007820
+MS          0.171481  0.754913  0.872353  0.477385  0.872318  0.774892  0.024925  0.014679  0.029889  0.020501  0.008168  0.043439
+mean        0.204971  0.786919  0.883030  0.497342  0.882717  0.811084  0.060905  0.017169  0.068928  0.027535  0.014357  0.102111
+iidR        0.188751  0.774109  0.852993  0.493792  0.852649  0.799266  0.046857  0.019341  0.063168  0.034585  0.016631  0.082322
+U           0.160856  0.743860  0.840611  0.470042  0.840723  0.765929  0.004448  0.004827  0.006449  0.008116  0.002872  0.007533
+sign        0.114334  0.618276  0.666859  0.449805  0.669245  0.632927  0.021222  0.068123  0.035064  0.162314  0.032963  0.035917
+perm        0.103610  0.654648  0.821075  0.454713  0.820480  0.658941  0.024554  0.082179  0.045415  0.136293  0.028110  0.042257
+drop        0.181379  0.677812  0.000000  0.507795  0.000000  0.783242  0.020144  0.000000  0.014797  0.082511  0.008523  0.030241
+singleMean  0.182190  0.764184  0.881184  0.489043  0.879153  0.784168  0.039106  0.018150  0.048295  0.029637  0.013420  0.068794
+tiedMean    0.193456  0.781976  0.874641  0.490790  0.873723  0.806845  0.047862  0.015640  0.061452  0.025002  0.013561  0.083347
+tiedDiff    0.167084  0.721157  0.843464  0.502951  0.843182  0.733172  0.019178  0.013329  0.010959  0.035328  0.006603  0.034196
+tiedBox     0.188103  0.772577  0.865059  0.489470  0.864129  0.796464  0.043719  0.016851  0.052768  0.025717  0.012286  0.076159
+M           0.447973  0.858346  0.890251  0.716243  0.888971  0.872242  0.313505  0.026766  0.167373  0.054553  0.026266  0.587597
+F           0.634539  0.920448  0.932739  0.822020  0.932364  0.931228  0.486158  0.012853  0.202933  0.028011  0.016729  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+191165 69914 6210 0 1440 1495 25011 5983 5983
+max numerical guard of any score and drive, max D error for U or locked 0.00030240208367179964 7.945846743152809e-05 1.0658141036401503e-14
+cohort C subset distinct pairs (array([36]), array([80]))
+exact full rank witness count by panel [80 80]
+validation choices. arm, checkpoints 64/144/256 (including zero-dose fallback at 256), dose 0/.5/1
+P          0 1 79 dose 0 13 67
+constant   29 23 28 dose 0 30 50
+fraction   18 31 31 dose 0 27 53
+rank       1 4 75 dose 0 4 76
+phase      5 14 61 dose 0 3 77
+shuffle    0 0 80 dose 80 0 0
+single     8 21 51 dose 3 32 45
+readout    14 22 44 dose 1 30 49
+tied       16 22 42 dose 2 31 47
+locked     19 15 46 dose 1 15 64
+MS         13 28 39 dose 0 38 42
+mean       1 0 79 dose 0 6 74
+iidR       9 11 60 dose 0 8 72
+temperature .2 training RMS winner gap quantiles [0.27795254 0.39939144 0.55786351 0.72322725 0.860571  ]
+cohort C rep 0
+seeds 1860000 .. 1860079 starts 80 totals q/i/j/G 245760 983040 163840 0
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.161902  0.739795  0.825970  0.486143  0.825744  0.760710  0.000000  0.000000  0.000000  0.000000  0.000000       nan
+P           0.222681  0.791200  0.875751  0.522081  0.874989  0.814319  0.079492  0.018713  0.082376  0.030971  0.016252       nan
+constant    0.169893  0.747692  0.872748  0.490733  0.871979  0.764208  0.027283  0.019291  0.033403  0.025506  0.011297       nan
+fraction    0.165828  0.748217  0.870349  0.487680  0.869739  0.765527  0.019340  0.015413  0.026325  0.017904  0.007294       nan
+rank        0.239433  0.805766  0.863086  0.542518  0.862341  0.831567  0.095768  0.018237  0.091556  0.025585  0.018683       nan
+phase       0.205717  0.782993  0.861395  0.515740  0.859391  0.806806  0.062785  0.018970  0.067734  0.024536  0.015557       nan
+shuffle     0.161902  0.739795  0.825970  0.486143  0.825744  0.760710  0.000000  0.000000  0.000000  0.000000  0.000000       nan
+single      0.191634  0.751364  0.883466  0.520035  0.881444  0.763950  0.046195  0.016463  0.043841  0.032271  0.013585       nan
+readout     0.180831  0.749782  0.876160  0.499954  0.874320  0.765376  0.036414  0.017485  0.041530  0.031543  0.013383       nan
+tied        0.204447  0.754978  0.888519  0.541612  0.886360  0.765156  0.059347  0.016801  0.053133  0.037950  0.015730       nan
+locked      0.163908  0.743768  0.842139  0.487028  0.840450  0.763722  0.005139  0.003133  0.008463  0.004489  0.002932       nan
+MS          0.170577  0.749103  0.868140  0.492127  0.867834  0.766318  0.025073  0.016398  0.030517  0.021209  0.008353       nan
+mean        0.204789  0.781377  0.879187  0.512330  0.878059  0.802869  0.060779  0.017891  0.070078  0.028495  0.014870       nan
+iidR        0.188379  0.765303  0.846704  0.507170  0.844666  0.787604  0.046297  0.019820  0.059818  0.034310  0.015943       nan
+U           0.162394  0.738718  0.838062  0.488341  0.837977  0.757552  0.004631  0.004138  0.006706  0.007783  0.003036       nan
+sign        0.116545  0.620115  0.674152  0.463507  0.673663  0.632968  0.022465  0.067822  0.035173  0.154852  0.033056       nan
+perm        0.105176  0.651234  0.814514  0.468892  0.814454  0.653537  0.025289  0.082015  0.045828  0.134389  0.028584       nan
+drop        0.183512  0.672538  0.000000  0.531648  0.000000  0.774563  0.021611  0.000000  0.015626  0.082883  0.009056       nan
+singleMean  0.182414  0.756087  0.874677  0.501939  0.873124  0.773162  0.038013  0.017501  0.045388  0.029095  0.012870       nan
+tiedMean    0.192175  0.774343  0.872845  0.503089  0.870479  0.796179  0.046415  0.016142  0.059598  0.025050  0.013331       nan
+tiedDiff    0.169303  0.717163  0.841187  0.519384  0.841007  0.726338  0.020138  0.012736  0.010789  0.033421  0.006450       nan
+tiedBox     0.187146  0.765721  0.864923  0.502061  0.862533  0.786523  0.042468  0.017224  0.050943  0.025017  0.011985       nan
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+0 0 0 0 0 0 0 0 0
+max numerical guard of any score and drive, max D error for U or locked 9.530717888557014e-05 1.3786413193603794e-05 7.993605777301127e-15
+cohort C rep 1
+seeds 1860000 .. 1860079 starts 80 totals q/i/j/G 245760 983040 163840 0
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.160722  0.739850  0.823718  0.486017  0.825228  0.760955  0.000000  0.000000  0.000000  0.000000  0.000000       nan
+P           0.221814  0.792057  0.873639  0.522669  0.875351  0.815375  0.080444  0.019352  0.082717  0.030509  0.016335       nan
+constant    0.168937  0.747715  0.870508  0.491070  0.872009  0.764282  0.027637  0.019421  0.033054  0.025188  0.011385       nan
+fraction    0.165263  0.748177  0.868109  0.487224  0.868566  0.765775  0.019999  0.015458  0.026155  0.017827  0.007318       nan
+rank        0.238135  0.806253  0.860736  0.545348  0.861559  0.832025  0.095671  0.018258  0.091488  0.025084  0.018757       nan
+phase       0.203634  0.783240  0.859064  0.517240  0.859868  0.806971  0.062602  0.019690  0.067754  0.024364  0.015568       nan
+shuffle     0.160722  0.739850  0.823718  0.486017  0.825228  0.760955  0.000000  0.000000  0.000000  0.000000  0.000000       nan
+single      0.191329  0.751746  0.881000  0.523308  0.882459  0.763967  0.046790  0.016182  0.044094  0.032198  0.013826       nan
+readout     0.180054  0.750438  0.873505  0.500589  0.874085  0.766234  0.037276  0.017944  0.041912  0.031323  0.013486       nan
+tied        0.204146  0.755505  0.886023  0.542893  0.887988  0.765520  0.060034  0.016610  0.053065  0.037409  0.015972       nan
+locked      0.162830  0.743642  0.839606  0.487296  0.841004  0.763556  0.005318  0.003210  0.008370  0.004578  0.003049       nan
+MS          0.169194  0.749172  0.866284  0.491527  0.866966  0.766681  0.025175  0.016703  0.030329  0.021007  0.008489       nan
+mean        0.203507  0.782054  0.876923  0.512847  0.877943  0.803766  0.061418  0.018632  0.070207  0.028003  0.015024       nan
+iidR        0.188456  0.766193  0.845099  0.509518  0.845925  0.788364  0.047538  0.019804  0.060009  0.033666  0.016192       nan
+U           0.161121  0.738810  0.836145  0.488402  0.838310  0.757711  0.004537  0.004138  0.006622  0.007662  0.003114       nan
+sign        0.116414  0.620727  0.672351  0.465874  0.672611  0.633627  0.022241  0.066549  0.035344  0.154468  0.033063       nan
+perm        0.104289  0.651758  0.812482  0.468797  0.813846  0.654333  0.025134  0.081567  0.045988  0.134080  0.028320       nan
+drop        0.182780  0.672398  0.000000  0.531020  0.000000  0.774642  0.022058  0.000000  0.015451  0.082903  0.008988       nan
+singleMean  0.181986  0.756441  0.872614  0.505297  0.873741  0.773197  0.039010  0.017745  0.045682  0.029090  0.013130       nan
+tiedMean    0.190987  0.775137  0.870789  0.504901  0.872708  0.796767  0.046785  0.016520  0.059757  0.024470  0.013523       nan
+tiedDiff    0.167810  0.717277  0.838593  0.519706  0.840305  0.726594  0.020072  0.012984  0.010579  0.033152  0.006435       nan
+tiedBox     0.185331  0.766416  0.862219  0.502973  0.864121  0.787178  0.042208  0.017598  0.051159  0.024592  0.012197       nan
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+0 0 0 0 0 0 0 0 0
+max numerical guard of any score and drive, max D error for U or locked 9.96026532949757e-05 1.440731633278533e-05 7.549516567451064e-15
+cohort S subset distinct pairs (array([1]), array([192]))
+exact full rank witness count by panel [192 192]
+validation choices. arm, checkpoints 64/144/256 (including zero-dose fallback at 256), dose 0/.5/1
+P          12 39 141 dose 32 65 95
+constant   49 36 107 dose 72 71 49
+fraction   44 44 104 dose 46 66 80
+rank       28 36 128 dose 42 68 82
+phase      44 44 104 dose 46 66 80
+shuffle    0 0 192 dose 192 0 0
+single     38 47 107 dose 36 75 81
+readout    46 41 105 dose 54 80 58
+tied       48 47 97 dose 33 67 92
+locked     36 38 118 dose 75 58 59
+MS         28 36 128 dose 42 68 82
+mean       17 46 129 dose 29 66 97
+iidR       58 45 89 dose 50 75 67
+temperature .2 training RMS winner gap quantiles [0.6965016  1.10232565 2.08968595 3.27105823 4.42317817]
+cohort S rep 0
+seeds 5130500 .. 5130691 starts 192 totals q/i/j/G 393216 1572864 196608 25900
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.567851  0.849459  0.777532  0.876284  0.777448  0.894610  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.591319  0.861184  0.805532  0.879287  0.804965  0.899277  0.030230  0.006762  0.022277  0.010551  0.003852  0.215714
+constant    0.572873  0.851630  0.786504  0.874612  0.785936  0.894312  0.008860  0.003838  0.007739  0.005568  0.001330  0.076255
+fraction    0.575531  0.856730  0.801366  0.874593  0.801145  0.894427  0.012662  0.004982  0.012941  0.005670  0.002171  0.103784
+rank        0.582199  0.858621  0.802719  0.876655  0.802340  0.896844  0.019984  0.005636  0.016816  0.007654  0.002350  0.141969
+phase       0.575531  0.856730  0.801366  0.874593  0.801145  0.894427  0.012662  0.004982  0.012941  0.005670  0.002171  0.103784
+shuffle     0.567851  0.849459  0.777532  0.876284  0.777448  0.894610  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.588160  0.851655  0.780772  0.877866  0.780578  0.896487  0.025350  0.005040  0.007601  0.005405  0.002031  0.187722
+readout     0.576686  0.850655  0.778102  0.878294  0.777685  0.895951  0.011093  0.002258  0.004956  0.003759  0.000177  0.102124
+tied        0.578898  0.851212  0.779938  0.877803  0.779486  0.896312  0.014966  0.003919  0.005647  0.003894  0.001415  0.121892
+locked      0.570178  0.851606  0.784459  0.876139  0.784007  0.894641  0.002820  0.000493  0.003147  0.001000  0.000518  0.024324
+MS          0.582199  0.858621  0.802719  0.876655  0.802340  0.896844  0.019984  0.005636  0.016816  0.007654  0.002350  0.141969
+mean        0.587153  0.860909  0.805410  0.879440  0.805007  0.898256  0.025645  0.006343  0.020732  0.009282  0.003504  0.181120
+iidR        0.568998  0.851084  0.780385  0.876943  0.780328  0.895947  0.006505  0.005358  0.004353  0.002728  0.001298  0.059151
+U           0.558118  0.844577  0.779424  0.867947  0.779408  0.886345  0.002022  0.011754  0.001930  0.006812  0.001844  0.016100
+sign        0.549637  0.828504  0.758799  0.854342  0.758518  0.872619  0.016553  0.034767  0.009661  0.030615  0.009040  0.122587
+perm        0.547368  0.836435  0.768580  0.859677  0.768722  0.880877  0.019119  0.039602  0.015137  0.028160  0.005536  0.130347
+drop        0.622640  0.607591  0.000000  0.903619  0.000000  0.918793  0.054789  0.000000  0.017177  0.259045  0.003045  0.227529
+singleMean  0.537033  0.820859  0.733083  0.863018  0.732905  0.866603  0.020521  0.051338  0.009663  0.038262  0.009507  0.150772
+tiedMean    0.559230  0.841403  0.769155  0.870749  0.768888  0.884536  0.012784  0.021406  0.007404  0.015460  0.007203  0.093205
+tiedDiff    0.563189  0.845894  0.775386  0.869468  0.775193  0.892990  0.008868  0.013529  0.007028  0.010593  0.001723  0.066641
+tiedBox     0.558901  0.841263  0.769160  0.870505  0.768900  0.884349  0.012817  0.021767  0.007277  0.015472  0.007174  0.093320
+F           0.612541  0.867233  0.803614  0.890329  0.803355  0.907987  0.065867  0.021177  0.032992  0.015217  0.004310  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+25900 11520 10048 0 417 630 5587 1431 1431
+max numerical guard of any score and drive, max D error for U or locked 1.708998235370762e-08 2.011011930329119e-09 1.4210854715202004e-14
+arm           bothH    bothL   fourPair  wrongLast  lastcall      tieI   anyTieQ     sameD
+W           0.750252  0.748299  0.622640  0.020222  0.279267  0.071919  0.188138  1.000000
+P           0.756556  0.760048  0.641134  0.020846  0.289059  0.071481  0.184903  0.465780
+constant    0.746478  0.748352  0.624774  0.021463  0.283336  0.071585  0.187734  0.600983
+fraction    0.748370  0.752627  0.630740  0.022617  0.289558  0.070698  0.186752  0.536474
+rank        0.750933  0.754913  0.635872  0.021769  0.289108  0.070752  0.185023  0.504122
+phase       0.748370  0.752627  0.630740  0.022617  0.289558  0.070698  0.186752  0.536474
+shuffle     0.750252  0.748299  0.622640  0.020222  0.279267  0.071919  0.188138  1.000000
+single      0.760694  0.761444  0.637967  0.019953  0.280040  0.069850  0.185104  0.267581
+readout     0.754941  0.753047  0.624077  0.019169  0.278292  0.071919  0.188138  0.288498
+tied        0.755920  0.755913  0.629402  0.019756  0.279479  0.070213  0.185038  0.252118
+locked      0.750341  0.748884  0.623797  0.020345  0.281575  0.071808  0.188138  1.000000
+MS          0.750933  0.754913  0.635872  0.021769  0.289108  0.070752  0.185023  0.504122
+mean        0.755582  0.757558  0.638512  0.021332  0.289559  0.070208  0.184362  0.458227
+iidR        0.751147  0.750559  0.624329  0.020151  0.280155  0.070257  0.185351  0.331652
+U           0.743538  0.742256  0.618960  0.025522  0.285219  0.071902  0.188138  1.000000
+sign        0.726064  0.717232  0.598501  0.023541  0.276278  0.084243  0.200712  0.457812
+perm        0.722160  0.729301  0.609329  0.027244  0.283381  0.072226  0.186796  0.459063
+drop        0.788322  0.780823  0.622640  0.000000  0.000000  0.071919  0.188138  1.000000
+singleMean  0.726718  0.709567  0.597132  0.024286  0.268489  0.076881  0.187658  0.487635
+tiedMean    0.740227  0.736720  0.618657  0.023211  0.279403  0.074675  0.185837  0.501526
+tiedDiff    0.741290  0.747375  0.623706  0.023480  0.281773  0.071350  0.187958  0.251208
+tiedBox     0.739833  0.736407  0.618294  0.023249  0.279446  0.074685  0.185819  0.501673
+F           0.779477  0.775864  0.672722  0.018850  0.286526  0.061040  0.161819  0.007139
+actual preactivation RMS in warm iid recurrent-drive units, RMS of order-opposed piece, fraction within d=1 if common
+P           0.075029  0.152363  0.000000  1.000000
+constant    0.009484  0.009484  0.000000  0.937904
+fraction    0.039446  0.059029  0.000000  1.000000
+rank        0.056344  0.110439  0.000000  1.000000
+phase       0.039446  0.059029  0.000000  1.000000
+shuffle     0.000000  0.000000  0.000000  1.000000
+single      0.042898  0.064010  0.030605       nan
+tied        0.015761  0.023383  0.010571       nan
+locked      0.011416  0.018630  0.000000  1.000000
+MS          0.056344  0.110439  0.000000  1.000000
+mean        0.065998  0.134697  0.000000  1.000000
+U           0.025544  0.051670  0.000000  1.000000
+sign        0.075029  0.152363  0.000000  1.000000
+perm        0.085221  0.128312  0.000000  1.000000
+singleMean  0.030060  0.044783  0.000000  0.943837
+tiedMean    0.011690  0.017142  0.000000  0.962372
+tiedDiff    0.010571  0.015903  0.010571       nan
+tiedBox     0.011415  0.016816  0.000000  1.000000
+rank distribution [524668 524076 524120]
+W          [0.876284 0.777448 0.89461 ]
+P          [0.879287 0.804965 0.899277]
+U          [0.867947 0.779408 0.886345]
+rank       [0.876655 0.80234  0.896844]
+phase      [0.874593 0.801145 0.894427]
+single     [0.877866 0.780578 0.896487]
+tied       [0.877803 0.779486 0.896312]
+iidR       [0.876943 0.780328 0.895947]
+readout    [0.878294 0.777685 0.895951]
+F          [0.890329 0.803355 0.907987]
+positive starts P Y,I,J,both,all 117 142 102 99 62 Y,I 10/50/90% [[0.      0.     ]
+ [0.01343 0.00671]
+ [0.06001 0.02629]]
+positive starts tied Y,I,J,both,all 110 123 94 86 48 Y,I 10/50/90% [[ 0.      -0.00061]
+ [ 0.00293  0.00116]
+ [ 0.03848  0.00557]]
+positive starts single Y,I,J,both,all 122 113 99 90 59 Y,I 10/50/90% [[ 0.      -0.0011 ]
+ [ 0.00757  0.00092]
+ [ 0.05259  0.00671]]
+positive starts rank Y,I,J,both,all 98 124 82 80 37 Y,I 10/50/90% [[ 0.      -0.00048]
+ [ 0.00098  0.00171]
+ [ 0.04438  0.01276]]
+cohort S rep 1
+seeds 5130500 .. 5130691 starts 192 totals q/i/j/G 393216 1572864 196608 26093
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.567403  0.849761  0.776581  0.876825  0.777614  0.894822  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.591426  0.861319  0.804362  0.880037  0.805049  0.898862  0.030530  0.006508  0.022164  0.010606  0.003939  0.216380
+constant    0.572680  0.851945  0.784953  0.875437  0.786003  0.894381  0.009061  0.003784  0.007687  0.005503  0.001322  0.076381
+fraction    0.575101  0.856948  0.800176  0.875123  0.801030  0.894683  0.012517  0.004819  0.012888  0.005701  0.002147  0.103208
+rank        0.582029  0.858776  0.801915  0.877242  0.802545  0.896533  0.020164  0.005539  0.016723  0.007708  0.002416  0.143295
+phase       0.575101  0.856948  0.800176  0.875123  0.801030  0.894683  0.012517  0.004819  0.012888  0.005701  0.002147  0.103208
+shuffle     0.567403  0.849761  0.776581  0.876825  0.777614  0.894822  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.588003  0.851904  0.780512  0.878060  0.780925  0.896707  0.025589  0.004990  0.007637  0.005494  0.001969  0.187368
+readout     0.576416  0.851023  0.776698  0.879109  0.777694  0.896241  0.011429  0.002416  0.005014  0.003752  0.000170  0.103553
+tied        0.579089  0.851391  0.779048  0.877948  0.779685  0.896520  0.015317  0.003632  0.005653  0.004023  0.001423  0.123941
+locked      0.569951  0.851770  0.783279  0.876648  0.783881  0.894765  0.003029  0.000481  0.003065  0.001055  0.000546  0.024988
+MS          0.582029  0.858776  0.801915  0.877242  0.802545  0.896533  0.020164  0.005539  0.016723  0.007708  0.002416  0.143295
+mean        0.586952  0.861111  0.804677  0.879938  0.805335  0.898052  0.025597  0.006048  0.020693  0.009342  0.003592  0.180815
+iidR        0.569166  0.851419  0.779978  0.877440  0.780719  0.896079  0.006788  0.005025  0.004443  0.002785  0.001264  0.062699
+U           0.557704  0.844620  0.778941  0.868055  0.779601  0.886187  0.002088  0.011787  0.001975  0.007116  0.001864  0.016594
+sign        0.548826  0.828690  0.758275  0.854640  0.758872  0.872537  0.016647  0.035225  0.009557  0.030628  0.008961  0.120990
+perm        0.546951  0.836915  0.767965  0.860525  0.768846  0.881361  0.019178  0.039630  0.015085  0.027930  0.005563  0.129882
+drop        0.622693  0.607808  0.000000  0.903988  0.000000  0.919046  0.055290  0.000000  0.017134  0.259087  0.002905  0.234776
+singleMean  0.536560  0.821021  0.732788  0.863417  0.732907  0.866685  0.020968  0.051811  0.009606  0.038345  0.009471  0.151497
+tiedMean    0.559853  0.841684  0.768646  0.871202  0.769165  0.884656  0.013357  0.020907  0.007450  0.015527  0.007307  0.097804
+tiedDiff    0.562620  0.846128  0.774745  0.870275  0.775118  0.892977  0.008812  0.013596  0.007011  0.010644  0.001741  0.064270
+tiedBox     0.559458  0.841559  0.768677  0.871050  0.769188  0.884411  0.013303  0.021248  0.007333  0.015535  0.007287  0.097152
+F           0.612673  0.867608  0.804418  0.891100  0.803705  0.908003  0.066358  0.021088  0.032899  0.015051  0.004234  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+26093 11478 10005 0 433 652 5646 1433 1433
+max numerical guard of any score and drive, max D error for U or locked 1.7408511249001187e-08 1.8918944138630387e-09 1.4210854715202004e-14
+cohort AB subset distinct pairs (array([36]), array([304]))
+exact full rank witness count by panel [302 302]
+validation choices. arm, checkpoints 64/144/256 (including zero-dose fallback at 256), dose 0/.5/1
+P          0 2 302 dose 0 53 251
+constant   88 96 120 dose 4 89 211
+fraction   76 95 133 dose 5 102 197
+rank       1 18 285 dose 0 11 293
+phase      28 59 217 dose 0 17 287
+shuffle    0 0 304 dose 304 0 0
+single     40 75 189 dose 5 109 190
+readout    67 83 154 dose 7 124 173
+tied       52 83 169 dose 7 120 177
+locked     46 91 167 dose 8 56 240
+MS         48 78 178 dose 4 136 164
+mean       1 10 293 dose 0 31 273
+iidR       35 76 193 dose 1 10 293
+temperature .2 training RMS winner gap quantiles [0.2732348  0.40204533 0.58557864 0.80489329 1.07138381]
+cohort AB rep 0
+seeds 2160016 .. 2322127 starts 304 totals q/i/j/G 933888 3735552 622592 453296
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.169597  0.748909  0.820099  0.480918  0.819378  0.773592  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.235143  0.801749  0.874541  0.522083  0.874095  0.827657  0.083445  0.017899  0.082412  0.029572  0.015403  0.140266
+constant    0.178844  0.758524  0.873811  0.489971  0.873426  0.777722  0.029912  0.020665  0.035898  0.026283  0.011425  0.053076
+fraction    0.176157  0.758603  0.867163  0.484029  0.867003  0.779367  0.022009  0.015449  0.027901  0.018207  0.007286  0.038937
+rank        0.251143  0.814907  0.861542  0.542118  0.861117  0.843223  0.099511  0.017966  0.090999  0.025001  0.018202  0.162969
+phase       0.215417  0.792345  0.859894  0.512029  0.859493  0.818984  0.064912  0.019093  0.067800  0.024364  0.015038  0.108988
+shuffle     0.169597  0.748909  0.820099  0.480918  0.819378  0.773592  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.202429  0.762700  0.885832  0.520763  0.886059  0.777515  0.050745  0.017913  0.048440  0.034648  0.014254  0.090407
+readout     0.189860  0.761219  0.877143  0.497090  0.877125  0.779739  0.037956  0.017694  0.043138  0.030828  0.012793  0.068081
+tied        0.215246  0.766939  0.885806  0.541240  0.886121  0.780246  0.062533  0.016884  0.055499  0.037469  0.015743  0.111192
+locked      0.171672  0.752955  0.835774  0.481382  0.835357  0.776595  0.005232  0.003158  0.008354  0.004307  0.002647  0.009065
+MS          0.180469  0.759818  0.866995  0.489628  0.866393  0.780262  0.027358  0.016486  0.031937  0.021027  0.008331  0.048355
+mean        0.216431  0.791572  0.876748  0.511055  0.876065  0.816068  0.064834  0.018001  0.070040  0.027376  0.014088  0.110678
+iidR        0.198936  0.778250  0.848659  0.505847  0.848410  0.803524  0.049510  0.020172  0.064091  0.034749  0.016179  0.088130
+U           0.169469  0.747515  0.832397  0.482843  0.831867  0.770049  0.004837  0.004965  0.006587  0.007980  0.002879  0.008383
+sign        0.118442  0.619765  0.661292  0.458975  0.659981  0.634833  0.021751  0.072906  0.034626  0.163769  0.033169  0.037413
+perm        0.108664  0.657915  0.816450  0.463906  0.816135  0.662381  0.025572  0.086505  0.045756  0.136750  0.027984  0.043996
+drop        0.190326  0.681144  0.000000  0.521242  0.000000  0.786290  0.020728  0.000000  0.014190  0.081955  0.008260  0.031110
+singleMean  0.193095  0.768189  0.877019  0.501880  0.877476  0.787809  0.042382  0.018884  0.050047  0.030767  0.013399  0.075300
+tiedMean    0.203347  0.786008  0.870173  0.503248  0.870233  0.810818  0.049768  0.016019  0.061997  0.024898  0.013116  0.088020
+tiedDiff    0.175750  0.725977  0.834879  0.513858  0.834891  0.738870  0.019514  0.013361  0.010855  0.033788  0.006425  0.035266
+tiedBox     0.196776  0.775734  0.860698  0.501135  0.860261  0.799486  0.044821  0.017642  0.052759  0.025934  0.011924  0.079224
+M           0.457119  0.861612  0.891854  0.720592  0.891535  0.875496  0.314329  0.026807  0.166227  0.053524  0.025370  0.591000
+F           0.641966  0.922728  0.934241  0.825901  0.934208  0.933394  0.485386  0.013018  0.201173  0.027354  0.016176  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+453296 163988 16250 0 3800 4109 63582 15932 15932
+max numerical guard of any score and drive, max D error for U or locked 0.0002514905928101742 6.608302146152174e-05 1.0658141036401503e-14
+arm           bothH    bothL   fourPair  wrongLast  lastcall      tieI   anyTieQ     sameD
+W           0.272097  0.551170  0.269211  0.022450  0.104404  0.000000  0.000000  1.000000
+P           0.333402  0.620816  0.311538  0.030250  0.117678  0.000000  0.000000  0.427447
+constant    0.287806  0.559503  0.284483  0.028979  0.116340  0.000000  0.000000  0.443537
+fraction    0.278878  0.560426  0.277835  0.027819  0.114537  0.000000  0.000000  0.476787
+rank        0.351667  0.639681  0.300222  0.026729  0.112859  0.000000  0.000000  0.404723
+phase       0.316249  0.609139  0.283226  0.028615  0.114582  0.000000  0.000000  0.433470
+shuffle     0.272097  0.551170  0.269211  0.022450  0.104404  0.000000  0.000000  1.000000
+single      0.323155  0.563094  0.304361  0.029163  0.117787  0.000000  0.000000  0.023852
+readout     0.302442  0.565575  0.291852  0.029121  0.116851  0.000000  0.000000  0.027512
+tied        0.344269  0.566130  0.309458  0.027672  0.116302  0.000000  0.000000  0.030180
+locked      0.273063  0.554003  0.270614  0.023628  0.107181  0.000000  0.000000  1.000000
+MS          0.286003  0.560758  0.284246  0.027033  0.113691  0.000000  0.000000  0.469884
+mean        0.317704  0.603355  0.303242  0.030108  0.117732  0.000000  0.000000  0.441760
+iidR        0.305152  0.595030  0.297679  0.019822  0.104681  0.000000  0.000000  0.010321
+U           0.274028  0.548418  0.269008  0.025093  0.108297  0.000000  0.000000  1.000000
+sign        0.232339  0.440060  0.219280  0.026896  0.092908  0.000000  0.000000  0.422146
+perm        0.231482  0.416425  0.191421  0.040259  0.121889  0.000000  0.000000  0.411548
+drop        0.302576  0.565360  0.269211  0.000000  0.000000  0.000000  0.000000  1.000000
+singleMean  0.305282  0.576649  0.296680  0.028402  0.116168  0.000000  0.000000  0.430058
+tiedMean    0.309445  0.607417  0.300843  0.025881  0.112922  0.000000  0.000000  0.423939
+tiedDiff    0.300426  0.504834  0.272835  0.023861  0.107367  0.000000  0.000000  0.031729
+tiedBox     0.302465  0.588898  0.294436  0.025136  0.111180  0.000000  0.000000  0.439616
+M           0.573878  0.728643  0.584618  0.013241  0.102413  0.000000  0.000000  0.000434
+F           0.730617  0.838311  0.733360  0.007245  0.100685  0.000000  0.000000  0.000218
+actual preactivation RMS in warm iid recurrent-drive units, RMS of order-opposed piece, fraction within d=1 if common
+P           0.073477  0.149129  0.000000  1.000000
+constant    0.017025  0.017025  0.000000  0.289760
+fraction    0.018298  0.028306  0.000000  1.000000
+rank        0.066612  0.106324  0.000000  1.000000
+phase       0.045578  0.070610  0.000000  1.000000
+shuffle     0.000000  0.000000  0.000000  1.000000
+single      0.027945  0.037276  0.005464       nan
+tied        0.037652  0.049028  0.010851       nan
+locked      0.006921  0.011909  0.000000  1.000000
+MS          0.020350  0.033796  0.000000  1.000000
+mean        0.047816  0.096698  0.000000  1.000000
+U           0.007295  0.013646  0.000000  1.000000
+sign        0.073477  0.149129  0.000000  1.000000
+perm        0.067718  0.105836  0.000000  1.000000
+singleMean  0.027406  0.036251  0.000000  0.237290
+tiedMean    0.036055  0.046425  0.000000  0.212476
+tiedDiff    0.010851  0.015763  0.010851       nan
+tiedBox     0.028966  0.038737  0.000000  1.000000
+rank distribution [373500 373632 373949 373922 372058 373254 373103 372911 374199 375024]
+W          [0.480918 0.819378 0.764607 0.774616 0.77328  0.772787 0.774472 0.773622
+ 0.776728 0.778606]
+P          [0.522083 0.874095 0.736333 0.823206 0.837294 0.840693 0.842888 0.843778
+ 0.846598 0.850538]
+U          [0.482843 0.831867 0.746984 0.769941 0.771874 0.771823 0.773773 0.772855
+ 0.775737 0.777406]
+rank       [0.542118 0.861117 0.759539 0.838327 0.850115 0.85388  0.856868 0.857832
+ 0.861443 0.867824]
+phase      [0.512029 0.859493 0.741379 0.816839 0.827524 0.830199 0.831955 0.83148
+ 0.834155 0.838402]
+single     [0.520763 0.886059 0.714172 0.777122 0.783085 0.784594 0.786994 0.788113
+ 0.791467 0.794602]
+tied       [0.54124  0.886121 0.725781 0.781489 0.785929 0.786529 0.788222 0.78858
+ 0.791638 0.79384 ]
+iidR       [0.505847 0.84841  0.792223 0.804681 0.804428 0.804195 0.805129 0.804624
+ 0.806443 0.806474]
+readout    [0.49709  0.877125 0.7265   0.779184 0.785316 0.786505 0.788517 0.789333
+ 0.790662 0.791941]
+F          [0.825901 0.934208 0.923992 0.932957 0.934002 0.935307 0.935656 0.935003
+ 0.935136 0.935108]
+positive starts P Y,I,J,both,all 297 304 271 297 264 Y,I 10/50/90% [[0.01051 0.03601]
+ [0.06755 0.05017]
+ [0.11025 0.07246]]
+positive starts tied Y,I,J,both,all 292 289 285 284 272 Y,I 10/50/90% [[0.00358 0.00244]
+ [0.0389  0.01485]
+ [0.09105 0.03684]]
+positive starts single Y,I,J,both,all 292 287 282 281 264 Y,I 10/50/90% [[0.00335 0.00184]
+ [0.02865 0.01082]
+ [0.07067 0.02976]]
+positive starts rank Y,I,J,both,all 300 304 239 300 235 Y,I 10/50/90% [[0.0137  0.04415]
+ [0.08545 0.06356]
+ [0.13239 0.09131]]
+cohort AB rep 1
+seeds 2160016 .. 2322127 starts 304 totals q/i/j/G 933888 3735552 622592 452330
+arm             Y         I         J     last1     iidJ    last3+       Y+        Y-        I+        I-      WWsw     G hit
+W           0.170359  0.748813  0.820537  0.481602  0.821251  0.773124  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+P           0.235889  0.801780  0.875572  0.522231  0.874510  0.827594  0.083531  0.018001  0.082382  0.029415  0.015397  0.140327
+constant    0.179368  0.758180  0.874621  0.489354  0.874400  0.777234  0.029795  0.020785  0.035649  0.026282  0.011376  0.052800
+fraction    0.176747  0.758225  0.868860  0.484462  0.868130  0.778684  0.021959  0.015570  0.027818  0.018405  0.007299  0.038503
+rank        0.251287  0.814864  0.862801  0.541363  0.862128  0.843098  0.099031  0.018103  0.090971  0.024920  0.018191  0.161705
+phase       0.215753  0.792282  0.860795  0.511919  0.860473  0.818764  0.064833  0.019439  0.067649  0.024180  0.014928  0.108310
+shuffle     0.170359  0.748813  0.820537  0.481602  0.821251  0.773124  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+single      0.203104  0.762579  0.887185  0.521248  0.886294  0.777269  0.050733  0.017988  0.048334  0.034568  0.014271  0.090102
+readout     0.190806  0.761035  0.878625  0.497578  0.878245  0.779296  0.038403  0.017956  0.043050  0.030829  0.012820  0.068490
+tied        0.216068  0.766419  0.886669  0.541331  0.886423  0.779544  0.062746  0.017037  0.055191  0.037585  0.015796  0.111715
+locked      0.172522  0.752835  0.836352  0.482355  0.836625  0.776140  0.005383  0.003220  0.008328  0.004305  0.002645  0.009259
+MS          0.181072  0.759445  0.867711  0.490054  0.867671  0.779567  0.027165  0.016452  0.031794  0.021162  0.008392  0.047618
+mean        0.217354  0.791406  0.877221  0.510898  0.876831  0.815757  0.065168  0.018173  0.069912  0.027319  0.014091  0.110313
+iidR        0.199528  0.778132  0.849455  0.505740  0.849740  0.803193  0.049535  0.020365  0.064073  0.034754  0.016177  0.088307
+U           0.170392  0.747418  0.832977  0.483671  0.832853  0.769677  0.005007  0.004974  0.006558  0.007952  0.002884  0.008558
+sign        0.119044  0.620023  0.660771  0.459436  0.661953  0.634833  0.021934  0.073249  0.034539  0.163330  0.033291  0.037579
+perm        0.108946  0.657817  0.817124  0.464392  0.817310  0.662069  0.025842  0.087256  0.045873  0.136869  0.027925  0.044437
+drop        0.191048  0.681155  0.000000  0.522146  0.000000  0.785908  0.020689  0.000000  0.014281  0.081939  0.008325  0.031212
+singleMean  0.193318  0.767948  0.878477  0.502610  0.877864  0.787354  0.042064  0.019105  0.049910  0.030775  0.013400  0.074468
+tiedMean    0.203978  0.785655  0.871079  0.503703  0.870886  0.810211  0.049845  0.016226  0.061810  0.024968  0.013164  0.087779
+tiedDiff    0.176609  0.725810  0.835536  0.514707  0.835933  0.738422  0.019507  0.013256  0.010845  0.033848  0.006431  0.035032
+tiedBox     0.197476  0.775673  0.861734  0.502055  0.861581  0.799104  0.044900  0.017784  0.052726  0.025867  0.012016  0.079044
+M           0.457700  0.861319  0.891995  0.722074  0.891438  0.874938  0.314466  0.027124  0.166143  0.053637  0.025559  0.592775
+F           0.641583  0.922831  0.934117  0.827349  0.934090  0.933341  0.484351  0.013127  0.201341  0.027322  0.016113  1.000000
+G raw counts [G, simple necessary, margin+order support, uncertain, U, locked, P, P certified stable, P numerically same D]
+452330 164050 16287 0 3871 4188 63474 16048 16048
+max numerical guard of any score and drive, max D error for U or locked 0.00030240208367179964 7.945846743152809e-05 1.0658141036401503e-14
+registered panel 0
+paired 95% simultaneous max-absolute-standardized bands, 20000 stratified start bootstraps, multiplier 2.839704533202504
+universal support / G    < 0.2500   0.0358485 [ 0.0300922,  0.0416049] pass
+U / G                    < 0.1000   0.0083830 [ 0.0068729,  0.0098931] pass
+P-W Y                    > 0.0250   0.0655453 [ 0.0597844,  0.0713063] pass
+P-W I                    > 0.0020   0.0528401 [ 0.0503101,  0.0553701] pass
+P-W J                    >-0.0050   0.0544418 [ 0.0457228,  0.0631607] pass
+P-constant Y             > 0.0100   0.0562990 [ 0.0514099,  0.0611881] pass
+P-fraction Y             > 0.0100   0.0589857 [ 0.0539501,  0.0640212] pass
+P-sign Y                 > 0.0200   0.1167003 [ 0.1048773,  0.1285233] pass
+P / G                    > 0.0800   0.1402660 [ 0.1260803,  0.1544517] pass
+P / G                    < 0.3000   0.1402660 [ 0.1260803,  0.1544517] pass
+P lost / W               < 0.1500   0.1055403 [ 0.0963551,  0.1147255] pass
+P-phase Y                > 0.0050   0.0197261 [ 0.0169524,  0.0224999] pass
+P-readout Y              > 0.0000   0.0452827 [ 0.0410401,  0.0495254] pass
+tied-W Y                 > 0.0000   0.0456489 [ 0.0396809,  0.0516169] pass
+tied-W I                 > 0.0000   0.0180303 [ 0.0156498,  0.0204107] pass
+C P-W Y                  > 0.0000   0.0607788 [ 0.0515904,  0.0699672] pass
+C P-W I                  > 0.0000   0.0514048 [ 0.0478217,  0.0549880] pass
+tally {'pass': 17, 'refuted': 0, 'unresolved': 0}
+Exploratory paired estimates and pointwise 95% intervals
+U recovered G                     0.0083830 [ 0.0073796,  0.0094699]
+locked recovered G                0.0090647 [ 0.0079193,  0.0103025]
+P recovered G                     0.1402660 [ 0.1305944,  0.1502034]
+tied recovered G                  0.1111922 [ 0.1012058,  0.1218047]
+rank recovered G                  0.1629686 [ 0.1520547,  0.1742933]
+readout recovered G               0.0680813 [ 0.0621911,  0.0743691]
+single recovered G                0.0904067 [ 0.0828566,  0.0983623]
+simpleG                           0.3617680 [ 0.3359280,  0.3878758]
+supportG                          0.0358485 [ 0.0319616,  0.0399621]
+stableG P                         0.0351470 [ 0.0316798,  0.0387648]
+fixedG P                          0.0351470 [ 0.0316798,  0.0387648]
+P net / F net                     0.1387590 [ 0.1283960,  0.1494695]
+P-W Y                             0.0655453 [ 0.0615577,  0.0694956]
+P-W I                             0.0528401 [ 0.0511351,  0.0545842]
+P-W J                             0.0544418 [ 0.0485631,  0.0605341]
+U-W Y                            -0.0001285 [-0.0007720,  0.0005172]
+U-W I                            -0.0013931 [-0.0019478, -0.0008735]
+U-W J                             0.0122986 [ 0.0091729,  0.0153761]
+locked-W Y                        0.0020741 [ 0.0015794,  0.0026010]
+locked-W I                        0.0040468 [ 0.0036487,  0.0044639]
+locked-W J                        0.0156748 [ 0.0130069,  0.0184423]
+mean-W Y                          0.0468332 [ 0.0437868,  0.0498679]
+mean-W I                          0.0426638 [ 0.0411510,  0.0442136]
+mean-W J                          0.0566487 [ 0.0510527,  0.0623860]
+rank-W Y                          0.0815451 [ 0.0766687,  0.0863508]
+rank-W I                          0.0659983 [ 0.0638960,  0.0681230]
+rank-W J                          0.0414429 [ 0.0356638,  0.0473056]
+MS-W Y                            0.0108718 [ 0.0095696,  0.0122049]
+MS-W I                            0.0109092 [ 0.0099144,  0.0119447]
+MS-W J                            0.0468959 [ 0.0420933,  0.0519377]
+phase-W Y                         0.0458192 [ 0.0427032,  0.0489213]
+phase-W I                         0.0434362 [ 0.0419245,  0.0449302]
+phase-W J                         0.0397949 [ 0.0343226,  0.0453909]
+fraction-W Y                      0.0065597 [ 0.0054535,  0.0077065]
+fraction-W I                      0.0096941 [ 0.0087352,  0.0106945]
+fraction-W J                      0.0470645 [ 0.0422587,  0.0520582]
+constant-W Y                      0.0092463 [ 0.0077900,  0.0108086]
+constant-W I                      0.0096149 [ 0.0086365,  0.0106349]
+constant-W J                      0.0537125 [ 0.0480025,  0.0595961]
+readout-W Y                       0.0202626 [ 0.0183448,  0.0222961]
+readout-W I                       0.0123104 [ 0.0110792,  0.0136100]
+readout-W J                       0.0570438 [ 0.0506784,  0.0637866]
+single-W Y                        0.0328316 [ 0.0301053,  0.0356874]
+single-W I                        0.0137913 [ 0.0124637,  0.0151755]
+single-W J                        0.0657333 [ 0.0594529,  0.0723029]
+tied-W Y                          0.0456489 [ 0.0416538,  0.0498797]
+tied-W I                          0.0180303 [ 0.0164069,  0.0197243]
+tied-W J                          0.0657076 [ 0.0596618,  0.0719958]
+iidR-W Y                          0.0293386 [ 0.0263447,  0.0325221]
+iidR-W I                          0.0293418 [ 0.0276789,  0.0310870]
+iidR-W J                          0.0285596 [ 0.0221364,  0.0352350]
+tiedMean-W Y                      0.0337492 [ 0.0306246,  0.0370484]
+tiedMean-W I                      0.0370995 [ 0.0349203,  0.0393666]
+tiedMean-W J                      0.0500745 [ 0.0441268,  0.0562600]
+tiedDiff-W Y                      0.0061528 [ 0.0052501,  0.0070747]
+tiedDiff-W I                     -0.0229321 [-0.0244095, -0.0214814]
+tiedDiff-W J                      0.0147801 [ 0.0136012,  0.0159751]
+tiedBox-W Y                       0.0271788 [ 0.0246132,  0.0298815]
+tiedBox-W I                       0.0268258 [ 0.0252458,  0.0284127]
+tiedBox-W J                       0.0405996 [ 0.0354807,  0.0459129]
+singleMean-W Y                    0.0234975 [ 0.0212724,  0.0258147]
+singleMean-W I                    0.0192801 [ 0.0177063,  0.0209105]
+singleMean-W J                    0.0569201 [ 0.0507411,  0.0633963]
+perm-W Y                         -0.0609334 [-0.0667031, -0.0552550]
+perm-W I                         -0.0909938 [-0.0948336, -0.0872248]
+perm-W J                         -0.0036493 [-0.0105688,  0.0032992]
+drop-W Y                          0.0207284 [ 0.0187399,  0.0227918]
+drop-W I                         -0.0677645 [-0.0689130, -0.0665740]
+drop-W J                         -0.8200989 [-0.8301665, -0.8095108]
+P-phase Y                         0.0197261 [ 0.0178372,  0.0216472]
+P-phase I                         0.0094040 [ 0.0083945,  0.0104097]
+P-phase J                         0.0146468 [ 0.0129635,  0.0163671]
+P-rank Y                         -0.0159998 [-0.0180289, -0.0140274]
+P-rank I                         -0.0131582 [-0.0143438, -0.0119768]
+P-rank J                          0.0129989 [ 0.0114296,  0.0146131]
+P-mean Y                          0.0187121 [ 0.0172130,  0.0202284]
+P-mean I                          0.0101763 [ 0.0096120,  0.0107307]
+P-mean J                         -0.0022069 [-0.0034068, -0.0009798]
+P-tied Y                          0.0198964 [ 0.0168810,  0.0228636]
+P-tied I                          0.0348098 [ 0.0334275,  0.0361757]
+P-tied J                         -0.0112658 [-0.0140413, -0.0084293]
+P-perm Y                          0.1264788 [ 0.1176811,  0.1353546]
+P-perm I                          0.1438339 [ 0.1395628,  0.1480774]
+P-perm J                          0.0580910 [ 0.0543020,  0.0618270]
+tied-iidR Y                       0.0163103 [ 0.0144867,  0.0181318]
+tied-iidR I                      -0.0113116 [-0.0119640, -0.0106589]
+tied-iidR J                       0.0371479 [ 0.0345025,  0.0397612]
+tied-single Y                     0.0128174 [ 0.0105526,  0.0151999]
+tied-single I                     0.0042390 [ 0.0035082,  0.0049709]
+tied-single J                    -0.0000257 [-0.0023017,  0.0021395]
+tied-readout Y                    0.0253863 [ 0.0225958,  0.0283610]
+tied-readout I                    0.0057199 [ 0.0048833,  0.0065637]
+tied-readout J                    0.0086638 [ 0.0058481,  0.0114232]
+tiedMean-singleMean Y             0.0102518 [ 0.0085246,  0.0120528]
+tiedMean-singleMean I             0.0178193 [ 0.0164573,  0.0192363]
+tiedMean-singleMean J            -0.0068456 [-0.0090654, -0.0047302]
+tied common Shapley Y             0.0366227 [ 0.0332148,  0.0402217]
+tied opposed Shapley Y            0.0090262 [ 0.0079924,  0.0100949]
+tied common Shapley I             0.0390309 [ 0.0367342,  0.0414075]
+tied opposed Shapley I           -0.0210006 [-0.0223583, -0.0196682]
+tied common Shapley J             0.0505010 [ 0.0446392,  0.0565515]
+tied opposed Shapley J            0.0152066 [ 0.0140935,  0.0163486]
+P-W last rank 1                   0.0411647 [ 0.0381055,  0.0443087]
+P-W last rank 2                   0.0547169 [ 0.0486856,  0.0609504]
+P-W last rank 3                  -0.0282739 [-0.0319190, -0.0246848]
+tied-W last rank 1                0.0603213 [ 0.0556163,  0.0651945]
+tied-W last rank 2                0.0667421 [ 0.0605166,  0.0731629]
+tied-W last rank 3               -0.0388262 [-0.0431300, -0.0345328]
+rank-W last rank 1                0.0611995 [ 0.0577772,  0.0646645]
+rank-W last rank 2                0.0417389 [ 0.0358163,  0.0478125]
+rank-W last rank 3               -0.0050675 [-0.0089714, -0.0011718]
+U-W last rank 1                   0.0019250 [ 0.0013361,  0.0025442]
+U-W last rank 2                   0.0124882 [ 0.0092132,  0.0157077]
+U-W last rank 3                  -0.0176227 [-0.0205330, -0.0148080]
+P lost / W                        0.1055403 [ 0.0993576,  0.1120912]
+tied lost / W                     0.0995549 [ 0.0941563,  0.1051558]
+mean-square tied drive share common  0.9169484 [ 0.9062022,  0.9268836]
+registered panel 1
+paired 95% simultaneous max-absolute-standardized bands, 20000 stratified start bootstraps, multiplier 2.8426894164647134
+universal support / G    < 0.2500   0.0360069 [ 0.0302335,  0.0417803] pass
+U / G                    < 0.1000   0.0085579 [ 0.0069725,  0.0101433] pass
+P-W Y                    > 0.0250   0.0655303 [ 0.0598313,  0.0712294] pass
+P-W I                    > 0.0020   0.0529667 [ 0.0504290,  0.0555045] pass
+P-W J                    >-0.0050   0.0550344 [ 0.0462229,  0.0638459] pass
+P-constant Y             > 0.0100   0.0565207 [ 0.0516824,  0.0613590] pass
+P-fraction Y             > 0.0100   0.0591420 [ 0.0542158,  0.0640682] pass
+P-sign Y                 > 0.0200   0.1168448 [ 0.1049133,  0.1287764] pass
+P / G                    > 0.0800   0.1403268 [ 0.1261304,  0.1545231] pass
+P / G                    < 0.3000   0.1403268 [ 0.1261304,  0.1545231] pass
+P lost / W               < 0.1500   0.1056658 [ 0.0967393,  0.1145922] pass
+P-phase Y                > 0.0050   0.0201362 [ 0.0174078,  0.0228646] pass
+P-readout Y              > 0.0000   0.0450836 [ 0.0409015,  0.0492656] pass
+tied-W Y                 > 0.0000   0.0457089 [ 0.0396556,  0.0517622] pass
+tied-W I                 > 0.0000   0.0176057 [ 0.0151745,  0.0200369] pass
+C P-W Y                  > 0.0000   0.0610921 [ 0.0515079,  0.0706763] pass
+C P-W I                  > 0.0000   0.0522074 [ 0.0485397,  0.0558752] pass
+tally {'pass': 17, 'refuted': 0, 'unresolved': 0}
+Exploratory paired estimates and pointwise 95% intervals
+U recovered G                     0.0161004 [ 0.0097289,  0.0252329]
+locked recovered G                0.0243243 [ 0.0144976,  0.0385880]
+P recovered G                     0.2157143 [ 0.1567700,  0.2957432]
+tied recovered G                  0.1218919 [ 0.0863896,  0.1718785]
+rank recovered G                  0.1419691 [ 0.1019302,  0.1998514]
+readout recovered G               0.1021236 [ 0.0656082,  0.1534418]
+single recovered G                0.1877220 [ 0.1335292,  0.2643409]
+simpleG                           0.4447876 [ 0.3322232,  0.5396863]
+supportG                          0.3879537 [ 0.2616369,  0.4923639]
+stableG P                         0.0552510 [ 0.0379344,  0.0793498]
+fixedG P                          0.0552510 [ 0.0379344,  0.0793498]
+P net / F net                     0.5251238 [ 0.3411438,  0.8813332]
+P-W Y                             0.0234680 [ 0.0194295,  0.0277481]
+P-W I                             0.0117257 [ 0.0090402,  0.0147362]
+P-W J                             0.0279999 [ 0.0170186,  0.0403086]
+U-W Y                            -0.0097326 [-0.0140610, -0.0058949]
+U-W I                            -0.0048822 [-0.0064780, -0.0034510]
+U-W J                             0.0018921 [ 0.0007477,  0.0030874]
+locked-W Y                        0.0023270 [ 0.0015615,  0.0031942]
+locked-W I                        0.0021470 [ 0.0010974,  0.0033964]
+locked-W J                        0.0069275 [ 0.0031077,  0.0115256]
+mean-W Y                          0.0193024 [ 0.0157750,  0.0230281]
+mean-W I                          0.0114504 [ 0.0082531,  0.0150827]
+mean-W J                          0.0278778 [ 0.0161641,  0.0410309]
+rank-W Y                          0.0143483 [ 0.0113881,  0.0174079]
+rank-W I                          0.0091623 [ 0.0060672,  0.0126705]
+rank-W J                          0.0251872 [ 0.0135396,  0.0384726]
+MS-W Y                            0.0143483 [ 0.0113881,  0.0174079]
+MS-W I                            0.0091623 [ 0.0060672,  0.0126705]
+MS-W J                            0.0251872 [ 0.0135396,  0.0384726]
+phase-W Y                         0.0076803 [ 0.0055236,  0.0099666]
+phase-W I                         0.0072708 [ 0.0047347,  0.0102184]
+phase-W J                         0.0238342 [ 0.0132497,  0.0359149]
+fraction-W Y                      0.0076803 [ 0.0055236,  0.0099666]
+fraction-W I                      0.0072708 [ 0.0047347,  0.0102184]
+fraction-W J                      0.0238342 [ 0.0132497,  0.0359149]
+constant-W Y                      0.0050227 [ 0.0035324,  0.0067113]
+constant-W I                      0.0021712 [ 0.0012506,  0.0032145]
+constant-W J                      0.0089722 [ 0.0035960,  0.0151880]
+readout-W Y                       0.0088348 [ 0.0058136,  0.0129700]
+readout-W I                       0.0011965 [ 0.0008729,  0.0015297]
+readout-W J                       0.0005697 [-0.0007375,  0.0018361]
+single-W Y                        0.0203094 [ 0.0158894,  0.0252177]
+single-W I                        0.0021960 [ 0.0015551,  0.0029729]
+single-W J                        0.0032399 [ 0.0014496,  0.0052644]
+tied-W Y                          0.0110474 [ 0.0087306,  0.0136236]
+tied-W I                          0.0017529 [ 0.0013752,  0.0021515]
+tied-W J                          0.0024058 [ 0.0013428,  0.0035248]
+iidR-W Y                          0.0011470 [ 0.0001424,  0.0022278]
+iidR-W I                          0.0016251 [ 0.0012944,  0.0019868]
+iidR-W J                          0.0028534 [ 0.0019480,  0.0038045]
+tiedMean-W Y                     -0.0086212 [-0.0163373, -0.0021845]
+tiedMean-W I                     -0.0080554 [-0.0117105, -0.0048205]
+tiedMean-W J                     -0.0083771 [-0.0145213, -0.0031789]
+tiedDiff-W Y                     -0.0046616 [-0.0109050,  0.0004274]
+tiedDiff-W I                     -0.0035648 [-0.0067393, -0.0007260]
+tiedDiff-W J                     -0.0021464 [-0.0110270,  0.0064087]
+tiedBox-W Y                      -0.0089493 [-0.0166143, -0.0025457]
+tiedBox-W I                      -0.0081952 [-0.0118517, -0.0049585]
+tiedBox-W J                      -0.0083720 [-0.0145163, -0.0031789]
+singleMean-W Y                   -0.0308177 [-0.0459448, -0.0174026]
+singleMean-W I                   -0.0285994 [-0.0361634, -0.0217316]
+singleMean-W J                   -0.0444489 [-0.0572001, -0.0326486]
+perm-W Y                         -0.0204824 [-0.0282619, -0.0132749]
+perm-W I                         -0.0130234 [-0.0158170, -0.0102984]
+perm-W J                         -0.0089518 [-0.0184836,  0.0012665]
+drop-W Y                          0.0547892 [ 0.0409596,  0.0715844]
+drop-W I                         -0.2418677 [-0.2540251, -0.2296357]
+drop-W J                         -0.7775319 [-0.8135478, -0.7405598]
+P-phase Y                         0.0157878 [ 0.0121460,  0.0196584]
+P-phase I                         0.0044549 [ 0.0028108,  0.0059980]
+P-phase J                         0.0041656 [-0.0008801,  0.0086466]
+P-rank Y                          0.0091197 [ 0.0062180,  0.0122580]
+P-rank I                          0.0025635 [ 0.0004602,  0.0043793]
+P-rank J                          0.0028127 [-0.0026704,  0.0074259]
+P-mean Y                          0.0041656 [ 0.0019506,  0.0064112]
+P-mean I                          0.0002753 [-0.0012856,  0.0015488]
+P-mean J                          0.0001221 [-0.0035198,  0.0029756]
+P-tied Y                          0.0124207 [ 0.0086823,  0.0163905]
+P-tied I                          0.0099729 [ 0.0072219,  0.0130495]
+P-tied J                          0.0255941 [ 0.0146584,  0.0378623]
+P-perm Y                          0.0439504 [ 0.0357437,  0.0525437]
+P-perm I                          0.0247491 [ 0.0212536,  0.0283426]
+P-perm J                          0.0369517 [ 0.0314126,  0.0427705]
+tied-iidR Y                       0.0099004 [ 0.0079625,  0.0119986]
+tied-iidR I                       0.0001278 [-0.0001704,  0.0004095]
+tied-iidR J                      -0.0004476 [-0.0011597,  0.0002645]
+tied-single Y                    -0.0092621 [-0.0136237, -0.0056051]
+tied-single I                    -0.0004431 [-0.0011146,  0.0000884]
+tied-single J                    -0.0008341 [-0.0024363,  0.0006866]
+tied-readout Y                    0.0022125 [-0.0020396,  0.0056789]
+tied-readout I                    0.0005563 [ 0.0001468,  0.0009651]
+tied-readout J                    0.0018361 [ 0.0005951,  0.0030924]
+tiedMean-singleMean Y             0.0221965 [ 0.0128911,  0.0324226]
+tiedMean-singleMean I             0.0205441 [ 0.0154851,  0.0261263]
+tiedMean-singleMean J             0.0360718 [ 0.0268860,  0.0459086]
+tied common Shapley Y             0.0035439 [-0.0002137,  0.0072175]
+tied opposed Shapley Y            0.0075035 [ 0.0037511,  0.0117137]
+tied common Shapley I            -0.0013688 [-0.0031659,  0.0001974]
+tied opposed Shapley I            0.0031217 [ 0.0016053,  0.0048793]
+tied common Shapley J            -0.0019124 [-0.0065079,  0.0025203]
+tied opposed Shapley J            0.0043182 [-0.0000764,  0.0088755]
+P-W last rank 1                   0.0030038 [-0.0009051,  0.0064958]
+P-W last rank 2                   0.0275170 [ 0.0164415,  0.0399093]
+P-W last rank 3                   0.0046669 [ 0.0018921,  0.0073013]
+tied-W last rank 1                0.0015191 [ 0.0007035,  0.0023989]
+tied-W last rank 2                0.0020379 [ 0.0010112,  0.0031107]
+tied-W last rank 3                0.0017019 [ 0.0008809,  0.0025555]
+rank-W last rank 1                0.0003717 [-0.0030042,  0.0033333]
+rank-W last rank 2                0.0248914 [ 0.0133779,  0.0379919]
+rank-W last rank 3                0.0022342 [ 0.0000916,  0.0042844]
+U-W last rank 1                  -0.0083367 [-0.0114074, -0.0055494]
+U-W last rank 2                   0.0019596 [ 0.0009549,  0.0030081]
+U-W last rank 3                  -0.0082653 [-0.0113049, -0.0055089]
+P lost / W                        0.0119084 [ 0.0095564,  0.0145352]
+tied lost / W                     0.0069014 [ 0.0057946,  0.0081094]
+mean-square tied drive share common  0.5501193 [ 0.5050669,  0.5933083]
+Exploratory A IDs 2160016 2160191 176
+q iid second G totals [ 360448 1441792  180224  174617]
+conditional coverage required vs actual [(0.990025, np.float64(0.989882)), (0.950625, np.float64(0.950254)), (0.81, np.float64(0.809507))]
+fit95 dose counts (array([0.5, 1. ]), array([ 17, 159])) unlabelled student choices (array([  0, 256]), array([  1, 175]))
+arm            Y         I         J       Dsame       Ghit       Gstay    Gmatched   Gcovered    gainY     lostY     norm      P MSE fraction
+W            0.175182   0.751056   0.812955   1.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   1.000000
+P            0.244776   0.804746   0.871671   0.426713   0.146927   0.038564   0.038564   0.000000   0.087852   0.018258   0.151371   0.000000
+U            0.175068   0.749951   0.826039   1.000000   0.009140   0.009140   0.009140   0.009140   0.005205   0.005318   0.013653   0.990859
+locked       0.177426   0.755181   0.829496   1.000000   0.009982   0.009982   0.009982   0.009982   0.005682   0.003437   0.012158   0.998674
+clip99       0.199871   0.770324   0.793257   0.998582   0.089338   0.089167   0.089167   0.088474   0.052920   0.028232   0.110588   0.380831
+clip95       0.202173   0.772320   0.798140   0.992504   0.092878   0.091933   0.091933   0.088153   0.054962   0.027971   0.112587   0.360185
+clip81       0.204867   0.774511   0.803572   0.967932   0.096629   0.092293   0.092293   0.077203   0.057329   0.027643   0.114764   0.337308
+fit95        0.217765   0.798808   0.862904   0.995056   0.103123   0.102510   0.102510   0.097917   0.061091   0.018508   0.091693   0.783716
+sym95        0.215862   0.797810   0.860257   0.995062   0.100282   0.099704   0.099704   0.095168   0.059215   0.018535   0.082407   0.802159
+sham95       0.144565   0.675227   0.736256   0.994135   0.037362   0.037121   0.037121   0.035518   0.021770   0.052388   0.082407   1.476818
+LS           0.161632   0.676269   0.914678   0.010468   0.094739   0.000000   0.000011   0.000000   0.054013   0.067563   0.086213   0.673409
+LS_tied      0.025998   0.379089   0.528886   0.008609   0.016115   0.000000   0.000000   0.000000   0.009558   0.158741 21362264045.881428 19916412774562352070656.000000
+distill      0.174494   0.714018   0.898560   0.016466   0.082191   0.000000   0.000000   0.000000   0.046739   0.047427   0.051732   0.835913
+single       0.209858   0.765803   0.882685   0.033186   0.095174   0.000000   0.000006   0.000000   0.053314   0.018638   0.038265   1.000386
+tied         0.223386   0.770117   0.881719   0.038630   0.116134   0.000000   0.000011   0.000000   0.065247   0.017043   0.049864   1.056840
+iidR         0.206632   0.781254   0.845082   0.015897   0.093399   0.000000   0.000011   0.000000   0.052493   0.021043   0.051536   1.084270
+D violations on guaranteed cases 0
+zero stayG on one-order models denotes no common-shift certificate. Zero Gcovered outside protected rules denotes no guarantee.
+Exploratory B IDs 2322000 2322127 128
+q iid second G totals [ 262144 1048576  131072  127643]
+conditional coverage required vs actual [(0.990025, np.float64(0.989613)), (0.950625, np.float64(0.950211)), (0.81, np.float64(0.809975))]
+fit95 dose counts (array([0.5, 1. ]), array([  8, 120])) unlabelled student choices (array([256]), array([128]))
+arm            Y         I         J       Dsame       Ghit       Gstay    Gmatched   Gcovered    gainY     lostY     norm      P MSE fraction
+W            0.160637   0.745234   0.829391   1.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   1.000000
+P            0.221680   0.797483   0.877037   0.427124   0.132009   0.031290   0.031290   0.000000   0.078346   0.017303   0.146814   0.000000
+U            0.160244   0.743774   0.841103   1.000000   0.007842   0.007842   0.007842   0.007842   0.004490   0.004883   0.013662   0.990270
+locked       0.162334   0.749105   0.844025   1.000000   0.008062   0.008062   0.008062   0.008062   0.004681   0.002983   0.011493   0.998208
+clip99       0.180668   0.762461   0.801407   0.998470   0.078077   0.077842   0.077842   0.077333   0.046215   0.026184   0.107475   0.391820
+clip95       0.182701   0.764689   0.807869   0.992203   0.081595   0.080608   0.080608   0.077106   0.048317   0.026253   0.109407   0.371088
+clip81       0.184875   0.767262   0.815666   0.967331   0.084650   0.080796   0.080796   0.067172   0.050289   0.026051   0.111426   0.348758
+fit95        0.197800   0.792698   0.871880   0.994633   0.091701   0.091113   0.091113   0.086734   0.054546   0.017384   0.091139   0.810839
+sym95        0.196156   0.791865   0.867874   0.994640   0.088959   0.088387   0.088387   0.084086   0.052826   0.017307   0.082306   0.825138
+sham95       0.134800   0.669247   0.744217   0.993980   0.034557   0.034283   0.034283   0.032810   0.020309   0.046146   0.082306   1.472483
+LS           0.147808   0.671996   0.919411   0.002987   0.086585   0.000000   0.000000   0.000000   0.049210   0.062038   0.084126   0.673045
+LS_tied      0.025208   0.380340   0.516151   0.002331   0.015528   0.000000   0.000000   0.000000   0.009670   0.145100   0.493042  11.371109
+distill      0.160290   0.707661   0.904350   0.003120   0.076816   0.000000   0.000000   0.000000   0.043579   0.043926   0.050770   0.835728
+single       0.190201   0.758176   0.889153   0.010868   0.083263   0.000000   0.000000   0.000000   0.046730   0.017166   0.035876   0.994479
+tied         0.204029   0.762177   0.890259   0.018486   0.105403   0.000000   0.000000   0.000000   0.059505   0.016113   0.047888   1.048594
+iidR         0.187954   0.773994   0.852615   0.002579   0.082269   0.000000   0.000000   0.000000   0.046291   0.018974   0.050812   1.085085
+D violations on guaranteed cases 0
+zero stayG on one-order models denotes no common-shift certificate. Zero Gcovered outside protected rules denotes no guarantee.
+Exploratory C IDs 1860000 1860079 80
+q iid second G totals [163840 655360  81920      0]
+conditional coverage required vs actual [(0.990025, np.float64(0.989966)), (0.950625, np.float64(0.950745)), (0.81, np.float64(0.810339))]
+fit95 dose counts (array([0.5, 1. ]), array([ 5, 75])) unlabelled student choices (array([256]), array([80]))
+arm            Y         I         J       Dsame       Ghit       Gstay    Gmatched   Gcovered    gainY     lostY     norm      P MSE fraction
+W            0.161938   0.740154   0.826343   1.000000        nan        nan        nan        nan   0.000000   0.000000   0.000000   1.000000
+P            0.221729   0.791905   0.875073   0.428375        nan        nan        nan        nan   0.079034   0.019244   0.145034   0.000000
+U            0.162439   0.739148   0.838550   1.000000        nan        nan        nan        nan   0.004761   0.004260   0.013409   0.990417
+locked       0.163751   0.743987   0.841309   1.000000        nan        nan        nan        nan   0.005334   0.003522   0.011978   0.998034
+clip99       0.183026   0.758713   0.802246   0.998486        nan        nan        nan        nan   0.048969   0.027881   0.101670   0.431285
+clip95       0.185260   0.760788   0.807385   0.992474        nan        nan        nan        nan   0.050989   0.027667   0.103605   0.411288
+clip81       0.187988   0.763016   0.813232   0.967346        nan        nan        nan        nan   0.053284   0.027234   0.105734   0.388979
+fit95        0.200629   0.787677   0.868066   0.994812        nan        nan        nan        nan   0.056799   0.018109   0.086031   0.827713
+sym95        0.198975   0.787128   0.865161   0.994836        nan        nan        nan        nan   0.055133   0.018097   0.078776   0.837315
+sham95       0.136310   0.669395   0.747253   0.994299        nan        nan        nan        nan   0.021173   0.046802   0.078776   1.416694
+LS           0.151556   0.670276   0.914075   0.004443        nan        nan        nan        nan   0.051379   0.061761   0.083428   0.674048
+LS_tied      0.028760   0.392963   0.511560   0.003534        nan        nan        nan        nan   0.011469   0.144647   0.324073   5.175414
+distill      0.161157   0.706067   0.903577   0.004956        nan        nan        nan        nan   0.043176   0.043958   0.048908   0.839820
+single       0.191943   0.751965   0.882654   0.042242        nan        nan        nan        nan   0.046124   0.016119   0.033635   1.003059
+tied         0.205273   0.755656   0.887769   0.029620        nan        nan        nan        nan   0.059760   0.016425   0.045213   1.036522
+iidR         0.189661   0.766226   0.845911   0.004565        nan        nan        nan        nan   0.047070   0.019348   0.047695   1.071603
+D violations on guaranteed cases 0
+zero stayG on one-order models denotes no common-shift certificate. Zero Gcovered outside protected rules denotes no guarantee.
+Exploratory AB IDs 2160016 2322127 304
+q iid second G totals [ 622592 2490368  311296  302260]
+conditional coverage required vs actual [(0.990025, np.float64(0.989769)), (0.950625, np.float64(0.950235)), (0.81, np.float64(0.809704))]
+fit95 dose counts (array([0.5, 1. ]), array([ 25, 279])) unlabelled student choices (array([  0, 256]), array([  1, 303]))
+arm            Y         I         J       Dsame       Ghit       Gstay    Gmatched   Gcovered    gainY     lostY     norm      P MSE fraction
+W            0.169058   0.748605   0.819876   1.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   0.000000   1.000000
+P            0.235051   0.801688   0.873930   0.426886   0.140627   0.035493   0.035493   0.000000   0.083849   0.017856   0.149469   0.000000
+U            0.168826   0.747351   0.832381   1.000000   0.008592   0.008592   0.008592   0.008592   0.004904   0.005135   0.013657   0.990620
+locked       0.171072   0.752623   0.835613   1.000000   0.009171   0.009171   0.009171   0.009171   0.005260   0.003246   0.011883   0.998485
+clip99       0.191785   0.767013   0.796689   0.998535   0.084583   0.084384   0.084384   0.083769   0.050097   0.027369   0.109288   0.385295
+clip95       0.193975   0.769107   0.802236   0.992377   0.088113   0.087150   0.087150   0.083488   0.052164   0.027247   0.111259   0.364614
+clip81       0.196450   0.771459   0.808664   0.967679   0.091570   0.087438   0.087438   0.072967   0.054365   0.026973   0.113371   0.341959
+fit95        0.209359   0.796235   0.866683   0.994878   0.098299   0.097697   0.097697   0.093195   0.058335   0.018034   0.091460   0.794734
+sym95        0.207565   0.795307   0.863464   0.994884   0.095501   0.094925   0.094925   0.090488   0.056525   0.018018   0.082364   0.811493
+sham95       0.140453   0.672709   0.739608   0.994070   0.036177   0.035923   0.035923   0.034374   0.021155   0.049760   0.082364   1.475057
+LS           0.155812   0.674470   0.916671   0.007318   0.091296   0.000000   0.000007   0.000000   0.051991   0.065237   0.085340   0.673261
+LS_tied      0.025665   0.379615   0.523524   0.005965   0.015867   0.000000   0.000000   0.000000   0.009605   0.152997 16254245723.608633 11825799791930630995968.000000
+distill      0.168513   0.711341   0.900998   0.010847   0.079921   0.000000   0.000000   0.000000   0.045409   0.045953   0.051329   0.835838
+single       0.201581   0.762592   0.885408   0.023789   0.090144   0.000000   0.000003   0.000000   0.050542   0.018018   0.037278   0.997986
+tied         0.215236   0.766773   0.885315   0.030148   0.111603   0.000000   0.000007   0.000000   0.062829   0.016651   0.049042   1.053490
+iidR         0.198767   0.778197   0.848254   0.010289   0.088698   0.000000   0.000007   0.000000   0.049882   0.020172   0.051232   1.084601
+D violations on guaranteed cases 0
+zero stayG on one-order models denotes no common-shift certificate. Zero Gcovered outside protected rules denotes no guarantee.
+pointwise 95% paired intervals over learners, 20000 stratified resamples
+clip99-U Y                        0.0229589 [ 0.0208740,  0.0250759]
+clip99-U I                        0.0196626 [ 0.0178126,  0.0214920]
+clip99-U J                       -0.0356927 [-0.0421432, -0.0291555]
+clip99-U Ghit                     0.0759909 [ 0.0703730,  0.0816244]
+clip99-U certified G              0.0757924 [ 0.0701761,  0.0814262]
+clip95-U Y                        0.0251481 [ 0.0230006,  0.0273214]
+clip95-U I                        0.0217566 [ 0.0199111,  0.0235894]
+clip95-U J                       -0.0301449 [-0.0367112, -0.0235017]
+clip95-U Ghit                     0.0795209 [ 0.0737675,  0.0853064]
+clip95-U certified G              0.0785582 [ 0.0728396,  0.0843280]
+clip81-U Y                        0.0276232 [ 0.0253906,  0.0298880]
+clip81-U I                        0.0241081 [ 0.0222505,  0.0259608]
+clip81-U J                       -0.0237170 [-0.0304052, -0.0168714]
+clip81-U Ghit                     0.0829782 [ 0.0770499,  0.0889576]
+clip81-U certified G              0.0788460 [ 0.0731050,  0.0846223]
+fit95-U Y                         0.0405322 [ 0.0377631,  0.0432756]
+fit95-U I                         0.0488847 [ 0.0473420,  0.0504837]
+fit95-U J                         0.0343018 [ 0.0287540,  0.0401933]
+fit95-U Ghit                      0.0897075 [ 0.0831416,  0.0963381]
+fit95-U certified G               0.0891054 [ 0.0825611,  0.0956972]
+fit95-locked Y                    0.0382867 [ 0.0357553,  0.0407940]
+fit95-locked I                    0.0436124 [ 0.0421640,  0.0451271]
+fit95-locked J                    0.0310701 [ 0.0265407,  0.0358888]
+fit95-locked Ghit                 0.0891286 [ 0.0826968,  0.0955712]
+fit95-locked certified G          0.0885264 [ 0.0821292,  0.0949411]
+fit95-W Y                         0.0403009 [ 0.0375831,  0.0430058]
+fit95-W I                         0.0476303 [ 0.0461237,  0.0492024]
+fit95-W J                         0.0468075 [ 0.0412211,  0.0527344]
+fit95-W Ghit                      0.0982995 [ 0.0910105,  0.1056119]
+fit95-W certified G               0.0976973 [ 0.0904472,  0.1049776]
+fit95-P Y                        -0.0256926 [-0.0277019, -0.0236993]
+fit95-P I                        -0.0054526 [-0.0061706, -0.0047334]
+fit95-P J                        -0.0072471 [-0.0092581, -0.0052265]
+fit95-P Ghit                     -0.0423278 [-0.0461400, -0.0385384]
+fit95-P certified G               0.0622047 [ 0.0569311,  0.0675155]
+sym95-sham95 Y                    0.0671114 [ 0.0621786,  0.0720601]
+sym95-sham95 I                    0.1225979 [ 0.1191260,  0.1260288]
+sym95-sham95 J                    0.1238564 [ 0.1164422,  0.1313832]
+sym95-sham95 Ghit                 0.0593231 [ 0.0546128,  0.0640770]
+sym95-sham95 certified G          0.0590022 [ 0.0543158,  0.0637399]
+LS-W Y                           -0.0132462 [-0.0175654, -0.0091103]
+LS-W I                           -0.0741352 [-0.0787025, -0.0697098]
+LS-W J                            0.0967953 [ 0.0896574,  0.1042641]
+LS_tied-W Y                      -0.1433925 [-0.1569795, -0.1300354]
+LS_tied-W I                      -0.3689896 [-0.3790878, -0.3588320]
+LS_tied-W J                      -0.2963514 [-0.3219289, -0.2702695]
+distill-W Y                      -0.0005445 [-0.0034597,  0.0022181]
+distill-W I                      -0.0372640 [-0.0404772, -0.0341483]
+distill-W J                       0.0811221 [ 0.0749994,  0.0874987]
+distill-single Y                 -0.0330682 [-0.0369761, -0.0292551]
+distill-single I                 -0.0512507 [-0.0545895, -0.0480523]
+distill-single J                  0.0155897 [ 0.0112883,  0.0197369]
+distill-LS_tied Y                 0.1428480 [ 0.1304448,  0.1555273]
+distill-LS_tied I                 0.3317257 [ 0.3226569,  0.3409035]
+distill-LS_tied J                 0.3774735 [ 0.3521149,  0.4024274]
+distill-tied Y                   -0.0467224 [-0.0515057, -0.0419729]
+distill-tied I                   -0.0554324 [-0.0588765, -0.0520890]
+distill-tied J                    0.0156828 [ 0.0117476,  0.0194928]
+clip95 gross G hit                0.0881129 [ 0.0816514,  0.0946499]
+clip95 certified G                0.0871501 [ 0.0807330,  0.0936271]
+clip95 mixed discrepancy          0.0076230 [ 0.0073081,  0.0079426]
+fit95 gross G hit                 0.0982995 [ 0.0910105,  0.1056119]
+fit95 certified G                 0.0976973 [ 0.0904472,  0.1049776]
+fit95 mixed discrepancy           0.0051221 [ 0.0048764,  0.0053663]
+P gross G hit                     0.1406273 [ 0.1308997,  0.1503713]
+P certified G                     0.0354926 [ 0.0320025,  0.0391201]
+P mixed discrepancy               0.5731137 [ 0.5561633,  0.5902180]
+U gross G hit                     0.0085919 [ 0.0075269,  0.0096961]
+U certified G                     0.0085919 [ 0.0075269,  0.0096961]
+U mixed discrepancy               0.0000000 [ 0.0000000,  0.0000000]
+locked gross G hit                0.0091709 [ 0.0079915,  0.0104406]
+locked certified G                0.0091709 [ 0.0079915,  0.0104406]
+locked mixed discrepancy          0.0000000 [ 0.0000000,  0.0000000]
+distill gross G hit               0.0799213 [ 0.0737021,  0.0862949]
+tied gross G hit                  0.1116026 [ 0.1014781,  0.1219682]
+distilled drive explained         0.1641620 [ 0.1592081,  0.1696611]
+finite A starts 176 on vs additive winner mismatches 95, 12 [44  0]
+totals q/i/j/G/last3 [ 360448 1441792  180224  174269  143831] bonus medians [[1.3601905  0.        ]
+ [3.57261684 3.5456438 ]]
+arm        Y         I         J        Ghit        Gsame    Dchanged      Ygain      Yloss     last3
+W           0.176686  0.750968  0.813765  0.000000  0.000000  0.000000  0.000000  0.000000  0.770321
+guard95     0.219674  0.798488  0.862144  0.102870  0.102348  0.004944  0.060969  0.017980  0.758918
+4           0.212907  0.794486  0.855263  0.091783  0.091783  0.000008  0.054282  0.018061  0.758981
+12          0.201255  0.783310  0.836420  0.073857  0.073857  0.000000  0.043715  0.019146  0.759356
+32          0.192605  0.771963  0.823503  0.059529  0.059529  0.000000  0.035001  0.019082  0.756944
+128         0.185478  0.760526  0.817533  0.043243  0.043243  0.000000  0.025435  0.016643  0.753565
+high        0.189220  0.764372  0.818443  0.057314  0.057164  0.002702  0.033500  0.020966  0.751152
+low         0.190163  0.763066  0.836465  0.061176  0.061072  0.001787  0.035464  0.021987  0.739479
+both        0.178142  0.751174  0.827381  0.009789  0.009789  0.000000  0.005779  0.004322  0.755588
+on          0.210610  0.792858  0.842990  0.090268  0.089861  0.004309  0.052812  0.018888  0.767936
+rest        0.182157  0.751057  0.819980  0.018804  0.018787  0.000768  0.011552  0.006081  0.753829
+offset      0.210602  0.792864  0.842990  0.090268  0.090268  0.000000  0.052812  0.018896  0.767936
+on12        0.196683  0.779434  0.819586  0.066874  0.066874  0.000000  0.039087  0.019090  0.769584
+offset12    0.196683  0.779434  0.819586  0.066874  0.066874  0.000000  0.039087  0.019090  0.769584
+bonus       0.250158  0.804099  0.593994  0.116521  0.116521  0.000000  0.073472  0.000000  0.865683
+bonusLast   0.244446  0.830065  0.828536  0.107552  0.107552  0.000000  0.068204  0.000444  0.792409
+raw D differences by arm [   0 1782    3    0    0    0  974  644    0 1553  277    0    0    0
+    0    0]
+finite B starts 128 on vs additive winner mismatches 95, 12 [40  0]
+totals q/i/j/G/last3 [ 262144 1048576  131072  127751  105099] bonus medians [[1.46003979 0.        ]
+ [3.48539391 3.45118   ]]
+arm        Y         I         J        Ghit        Gsame    Dchanged      Ygain      Yloss     last3
+W           0.160683  0.745489  0.827942  0.000000  0.000000  0.000000  0.000000  0.000000  0.757010
+guard95     0.197800  0.792761  0.871185  0.091138  0.090629  0.005466  0.054749  0.017632  0.747495
+4           0.190941  0.788363  0.864586  0.080344  0.080344  0.000015  0.048035  0.017776  0.747238
+12          0.180813  0.777396  0.848602  0.065581  0.065581  0.000000  0.038929  0.018799  0.744603
+32          0.173176  0.766342  0.837067  0.052696  0.052696  0.000000  0.031326  0.018833  0.741900
+128         0.167366  0.755275  0.829376  0.038935  0.038935  0.000000  0.023331  0.016647  0.739931
+high        0.171875  0.758862  0.834053  0.053737  0.053581  0.002930  0.031654  0.020462  0.736563
+low         0.170780  0.757031  0.843979  0.052211  0.052140  0.002083  0.030876  0.020779  0.727400
+both        0.161804  0.745388  0.842514  0.008274  0.008274  0.000000  0.005028  0.003906  0.740102
+on          0.190231  0.787806  0.847923  0.080618  0.080219  0.004848  0.047543  0.017994  0.758780
+rest        0.164822  0.743773  0.835457  0.015929  0.015914  0.000763  0.010117  0.005978  0.736173
+offset      0.190239  0.787808  0.847923  0.080641  0.080641  0.000000  0.047554  0.017998  0.758780
+on12        0.177761  0.774658  0.828751  0.060195  0.060195  0.000000  0.035511  0.018433  0.758000
+offset12    0.177761  0.774658  0.828751  0.060195  0.060195  0.000000  0.035511  0.018433  0.758000
+bonus       0.231827  0.800921  0.591537  0.109933  0.109933  0.000000  0.071144  0.000000  0.861312
+bonusLast   0.223404  0.826129  0.831459  0.097909  0.097909  0.000000  0.062946  0.000225  0.787077
+raw D differences by arm [   0 1433    4    0    0    0  768  546    0 1271  200    0    0    0
+    0    0]
+finite C starts 80 on vs additive winner mismatches 95, 12 [17  0]
+totals q/i/j/G/last3 [163840 655360  81920      0  65405] bonus medians [[1.33983805 0.        ]
+ [3.40576695 3.34718104]]
+arm        Y         I         J        Ghit        Gsame    Dchanged      Ygain      Yloss     last3
+W           0.163837  0.740538  0.824695       nan       nan  0.000000  0.000000  0.000000  0.745815
+guard95     0.202295  0.787909  0.867322       nan       nan  0.005383  0.056940  0.018481  0.740050
+4           0.195886  0.783575  0.860608       nan       nan  0.000012  0.050665  0.018616  0.740173
+12          0.185870  0.772186  0.842358       nan       nan  0.000000  0.040985  0.018951  0.739500
+32          0.178375  0.761334  0.830969       nan       nan  0.000000  0.032715  0.018176  0.736228
+128         0.171735  0.751196  0.826807       nan       nan  0.000000  0.023407  0.015509  0.734852
+high        0.178070  0.755363  0.823877       nan       nan  0.002795  0.034125  0.019891  0.731825
+low         0.172552  0.752365  0.848840       nan       nan  0.002039  0.030688  0.021973  0.713218
+both        0.165247  0.741145  0.838562       nan       nan  0.000000  0.005127  0.003717  0.732452
+on          0.194525  0.782014  0.847119       nan       nan  0.004547  0.049652  0.018964  0.746762
+rest        0.168146  0.741945  0.832104       nan       nan  0.000934  0.010229  0.005920  0.732574
+offset      0.194513  0.782011  0.847119       nan       nan  0.000000  0.049652  0.018976  0.746762
+on12        0.181714  0.768695  0.824365       nan       nan  0.000000  0.036670  0.018793  0.748414
+offset12    0.181714  0.768695  0.824365       nan       nan  0.000000  0.036670  0.018793  0.748414
+bonus       0.237195  0.795343  0.601282       nan       nan  0.000000  0.073358  0.000000  0.846342
+bonusLast   0.230597  0.821793  0.829224       nan       nan  0.000000  0.067328  0.000568  0.776577
+raw D differences by arm [  0 882   2   0   0   0 458 334   0 745 153   0   0   0   0   0]
+finite AB starts 304 on vs additive winner mismatches 95, 12 [84  0]
+totals q/i/j/G/last3 [ 622592 2490368  311296  302020  248930] bonus medians [[1.37977845 0.        ]
+ [3.52934186 3.51347185]]
+arm        Y         I         J        Ghit        Gsame    Dchanged      Ygain      Yloss     last3
+W           0.169948  0.748661  0.819734  0.000000  0.000000  0.000000  0.000000  0.000000  0.764701
+guard95     0.210464  0.796077  0.865951  0.097907  0.097391  0.005164  0.058350  0.017834  0.754096
+4           0.203658  0.791908  0.859189  0.086945  0.086945  0.000011  0.051652  0.017941  0.754023
+12          0.192648  0.780820  0.841550  0.070356  0.070356  0.000000  0.041700  0.019000  0.753127
+32          0.184424  0.769596  0.829214  0.056639  0.056639  0.000000  0.033454  0.018977  0.750593
+128         0.177852  0.758315  0.822519  0.041421  0.041421  0.000000  0.024549  0.016645  0.747809
+high        0.181917  0.762052  0.825015  0.055801  0.055649  0.002798  0.032723  0.020754  0.744993
+low         0.182002  0.760525  0.839629  0.057384  0.057294  0.001911  0.033532  0.021478  0.734379
+both        0.171263  0.748738  0.833753  0.009148  0.009148  0.000000  0.005463  0.004147  0.749050
+on          0.202030  0.790731  0.845067  0.086186  0.085782  0.004536  0.050593  0.018511  0.764070
+rest        0.174858  0.747990  0.826496  0.017588  0.017572  0.000766  0.010948  0.006038  0.746374
+offset      0.202028  0.790735  0.845067  0.086196  0.086196  0.000000  0.050598  0.018518  0.764070
+on12        0.188716  0.777423  0.823445  0.064049  0.064049  0.000000  0.037582  0.018813  0.764693
+offset12    0.188716  0.777423  0.823445  0.064049  0.064049  0.000000  0.037582  0.018813  0.764693
+bonus       0.242440  0.802761  0.592960  0.113734  0.113734  0.000000  0.072492  0.000000  0.863837
+bonusLast   0.235586  0.828408  0.829767  0.103473  0.103473  0.000000  0.065990  0.000352  0.790158
+raw D differences by arm [   0 3215    7    0    0    0 1742 1190    0 2824  477    0    0    0
+    0    0]
+pointwise paired 95% stratified start intervals
+guard95-W Y                                  0.0405161 [ 0.0378289, 0.0432884]
+guard95-W I                                  0.0474155 [ 0.0459041, 0.0489518]
+guard95-W J                                  0.0462165 [ 0.0405625, 0.0520020]
+guard95-W Ghit                               0.0979074 [ 0.0907785, 0.1053798]
+4-W Y                                        0.0337107 [ 0.0312934, 0.0361842]
+4-W I                                        0.0432466 [ 0.0418966, 0.0446175]
+4-W J                                        0.0394544 [ 0.0341636, 0.0448769]
+4-W Ghit                                     0.0869446 [ 0.0803253, 0.0938876]
+12-W Y                                       0.0227003 [ 0.0207278, 0.0247643]
+12-W I                                       0.0321587 [ 0.0309741, 0.0333806]
+12-W J                                       0.0218152 [ 0.0166883, 0.0270741]
+12-W Ghit                                    0.0703563 [ 0.0646243, 0.0763511]
+32-W Y                                       0.0144766 [ 0.0128398, 0.0161872]
+32-W I                                       0.0209351 [ 0.0197376, 0.0221393]
+32-W J                                       0.0094797 [ 0.0043335, 0.0147418]
+32-W Ghit                                    0.0566386 [ 0.0518855, 0.0616507]
+128-W Y                                      0.0079041 [ 0.0065934, 0.0092613]
+128-W I                                      0.0096540 [ 0.0084682, 0.0108277]
+128-W J                                      0.0027851 [-0.0019339, 0.0075460]
+128-W Ghit                                   0.0414211 [ 0.0376933, 0.0453647]
+high-W Y                                     0.0119693 [ 0.0104097, 0.0135274]
+high-W I                                     0.0133908 [ 0.0119701, 0.0147753]
+high-W J                                     0.0052811 [ 0.0001284, 0.0104404]
+high-W Ghit                                  0.0558009 [ 0.0512587, 0.0605933]
+low-W Y                                      0.0120544 [ 0.0103005, 0.0138229]
+low-W I                                      0.0118641 [ 0.0104346, 0.0132808]
+low-W J                                      0.0198942 [ 0.0146484, 0.0251850]
+low-W Ghit                                   0.0573836 [ 0.0526626, 0.0624035]
+both-W Y                                     0.0013155 [ 0.0007453, 0.0019017]
+both-W I                                     0.0000767 [-0.0003265, 0.0004815]
+both-W J                                     0.0140188 [ 0.0111340, 0.0169292]
+both-W Ghit                                  0.0091484 [ 0.0079943, 0.0103909]
+on-W Y                                       0.0320820 [ 0.0297401, 0.0344656]
+on-W I                                       0.0420693 [ 0.0405691, 0.0436096]
+on-W J                                       0.0253328 [ 0.0195857, 0.0312115]
+on-W Ghit                                    0.0861863 [ 0.0796314, 0.0930178]
+rest-W Y                                     0.0049101 [ 0.0041295, 0.0057148]
+rest-W I                                    -0.0006714 [-0.0014757, 0.0001161]
+rest-W J                                     0.0067621 [ 0.0035690, 0.0099873]
+rest-W Ghit                                  0.0175882 [ 0.0159153, 0.0194017]
+offset-W Y                                   0.0320804 [ 0.0297402, 0.0344624]
+offset-W I                                   0.0420741 [ 0.0405739, 0.0436136]
+offset-W J                                   0.0253328 [ 0.0195857, 0.0312115]
+offset-W Ghit                                0.0861963 [ 0.0796453, 0.0930341]
+on12-W Y                                     0.0187683 [ 0.0170432, 0.0205656]
+on12-W I                                     0.0287616 [ 0.0276068, 0.0299309]
+on12-W J                                     0.0037103 [-0.0006201, 0.0080535]
+on12-W Ghit                                  0.0640487 [ 0.0588471, 0.0695170]
+offset12-W Y                                 0.0187683 [ 0.0170432, 0.0205656]
+offset12-W I                                 0.0287616 [ 0.0276068, 0.0299309]
+offset12-W J                                 0.0037103 [-0.0006201, 0.0080535]
+offset12-W Ghit                              0.0640487 [ 0.0588471, 0.0695170]
+bonus-W Y                                    0.0724921 [ 0.0677875, 0.0771710]
+bonus-W I                                    0.0540996 [ 0.0523726, 0.0558725]
+bonus-W J                                   -0.2267745 [-0.2359492,-0.2178602]
+bonus-W Ghit                                 0.1137342 [ 0.1050103, 0.1227927]
+bonusLast-W Y                                0.0656385 [ 0.0611909, 0.0700748]
+bonusLast-W I                                0.0797464 [ 0.0779623, 0.0815109]
+bonusLast-W J                                0.0100323 [ 0.0041342, 0.0158788]
+bonusLast-W Ghit                             0.1034733 [ 0.0952348, 0.1120130]
+on-guard95 Y                                -0.0084341 [-0.0093914,-0.0075073]
+on-guard95 I                                -0.0053462 [-0.0059096,-0.0048009]
+on-guard95 J                                -0.0208837 [-0.0242663,-0.0175331]
+on-guard95 Ghit                             -0.0117211 [-0.0131047,-0.0104222]
+on12-12 Y                                   -0.0039319 [-0.0046563,-0.0032332]
+on12-12 I                                   -0.0033971 [-0.0038163,-0.0029855]
+on12-12 J                                   -0.0181050 [-0.0213881,-0.0148894]
+on12-12 Ghit                                -0.0063075 [-0.0073684,-0.0053292]
+guard95-bonusLast Y                         -0.0251224 [-0.0280104,-0.0222859]
+guard95-bonusLast I                         -0.0323310 [-0.0339577,-0.0307264]
+guard95-bonusLast J                          0.0361842 [ 0.0305369, 0.0419569]
+guard95-bonusLast Ghit                      -0.0055659 [-0.0095890,-0.0015957]
+offset12-bonusLast Y                        -0.0468702 [-0.0503701,-0.0433863]
+offset12-bonusLast I                        -0.0509848 [-0.0527769,-0.0491895]
+offset12-bonusLast J                        -0.0063220 [-0.0122328,-0.0003661]
+offset12-bonusLast Ghit                     -0.0394245 [-0.0441503,-0.0347952]
+pairs A starts 176 q/i/J (2048, 8192, 1024)
+unseen inputs on calibration pairs Y I J last1 last2 last3
+W                    [0.175163 0.750219 0.812972 0.491867 0.811673 0.769305]
+P                    [0.253687 0.809387 0.872919 0.537204 0.870854 0.742992]
+fraction             [0.183563 0.76107  0.862216 0.494777 0.861123 0.739188]
+phase                [0.22697  0.796826 0.856628 0.525565 0.856463 0.746251]
+rank                 [0.263594 0.818606 0.859037 0.552546 0.857982 0.765341]
+occupancy            [0.254164 0.816612 0.860318 0.542698 0.858915 0.758209]
+lookup               [0.26843  0.823954 0.866106 0.550088 0.864906 0.761827]
+tied                 [0.227145 0.771258 0.882191 0.552581 0.883052 0.729315]
+fraction_Pmin        [0.212372 0.7871   0.847917 0.509626 0.847282 0.776865]
+fraction_Rmin        [0.18361  0.761057 0.862044 0.494784 0.860991 0.739208]
+fraction_sign        [0.163017 0.691704 0.781339 0.494722 0.778809 0.638122]
+phase_Pmin           [0.245209 0.809635 0.869019 0.529482 0.867629 0.767931]
+phase_Rmin           [0.224898 0.79562  0.856473 0.522724 0.856219 0.748315]
+phase_sign           [0.200603 0.747044 0.779058 0.523502 0.778892 0.698424]
+rank_Pmin            [0.252566 0.812268 0.872486 0.535239 0.871036 0.758479]
+rank_Rmin            [0.254966 0.815355 0.858249 0.542448 0.85739  0.770347]
+rank_sign            [0.223977 0.771098 0.794278 0.536121 0.794934 0.724771]
+occupancy_Pmin       [0.251845 0.81211  0.872897 0.534565 0.870778 0.75901 ]
+occupancy_Rmin       [0.247536 0.81317  0.858731 0.534892 0.857661 0.763581]
+occupancy_sign       [0.216372 0.767326 0.789473 0.531898 0.788603 0.719427]
+lookup_Pmin          [0.253701 0.811781 0.873824 0.536538 0.871927 0.752182]
+lookup_Rmin          [0.25329  0.817693 0.861417 0.537482 0.860496 0.770333]
+lookup_sign          [0.216286 0.765913 0.793146 0.532093 0.791654 0.716182]
+unseen inputs on withheld pairs Y I J last1 last2 last3
+W                    [0.178938 0.752559 0.814231 0.497806 0.814641 0.76988 ]
+P                    [0.166349 0.717745 0.85432  0.502576 0.85364  0.628318]
+fraction             [0.181721 0.758996 0.863714 0.498334 0.862233 0.734335]
+phase                [0.186892 0.762469 0.835283 0.513963 0.835002 0.702367]
+rank                 [0.194963 0.762713 0.795959 0.541133 0.796302 0.702652]
+occupancy            [0.188468 0.760256 0.798578 0.534495 0.798066 0.693429]
+lookup               [0.093076 0.657406 0.875416 0.45275  0.875591 0.530586]
+tied                 [0.217199 0.75682  0.888528 0.557005 0.88722  0.707805]
+fraction_Pmin        [0.188712 0.765766 0.856795 0.503486 0.855418 0.745948]
+fraction_Rmin        [0.181746 0.758988 0.863586 0.498347 0.862129 0.734398]
+fraction_sign        [0.138611 0.669324 0.774436 0.484495 0.773676 0.611282]
+phase_Pmin           [0.179893 0.751691 0.869246 0.5062   0.868242 0.689261]
+phase_Rmin           [0.189517 0.763661 0.837253 0.512449 0.837058 0.706853]
+phase_sign           [0.155384 0.697921 0.758833 0.503909 0.759817 0.640166]
+rank_Pmin            [0.172322 0.737043 0.864879 0.505513 0.864011 0.660023]
+rank_Rmin            [0.20535  0.769538 0.805675 0.534863 0.806055 0.717264]
+rank_sign            [0.173892 0.717017 0.75106  0.523788 0.75385  0.662426]
+occupancy_Pmin       [0.172607 0.737556 0.865739 0.505742 0.864449 0.660536]
+occupancy_Rmin       [0.198872 0.766661 0.806868 0.530287 0.806083 0.70843 ]
+occupancy_sign       [0.16935  0.714503 0.750699 0.519455 0.751711 0.658578]
+lookup_Pmin          [0.171919 0.736403 0.865556 0.505687 0.86456  0.658835]
+lookup_Rmin          [0.119978 0.679845 0.873197 0.466706 0.873834 0.569729]
+lookup_sign          [0.1226   0.657619 0.814126 0.468574 0.814773 0.578244]
+pairs B starts 128 q/i/J (2048, 8192, 1024)
+unseen inputs on calibration pairs Y I J last1 last2 last3
+W                    [0.162815 0.745571 0.827248 0.466801 0.828443 0.757868]
+P                    [0.234287 0.803403 0.878746 0.514385 0.879674 0.734529]
+fraction             [0.169525 0.755    0.87178  0.470862 0.872604 0.729472]
+phase                [0.211075 0.791991 0.865143 0.500521 0.866316 0.737319]
+rank                 [0.245213 0.814183 0.867233 0.531584 0.868663 0.757715]
+occupancy            [0.234928 0.811694 0.869736 0.518809 0.871211 0.747022]
+lookup               [0.246571 0.819036 0.874062 0.527762 0.875285 0.751793]
+tied                 [0.209015 0.764337 0.890869 0.528679 0.891106 0.72075 ]
+fraction_Pmin        [0.194553 0.780239 0.857117 0.483178 0.8581   0.765657]
+fraction_Rmin        [0.169548 0.755007 0.871704 0.470862 0.87248  0.729577]
+fraction_sign        [0.153107 0.686723 0.794647 0.473346 0.796735 0.62468 ]
+phase_Pmin           [0.226444 0.804061 0.877892 0.504773 0.878892 0.758325]
+phase_Rmin           [0.208981 0.790725 0.865425 0.497807 0.865867 0.739918]
+phase_sign           [0.186642 0.741419 0.79071  0.50204  0.791363 0.68546 ]
+rank_Pmin            [0.233345 0.806271 0.880081 0.512025 0.881249 0.747727]
+rank_Rmin            [0.236576 0.810526 0.867035 0.519602 0.868358 0.762153]
+rank_sign            [0.206944 0.765847 0.804298 0.514806 0.807202 0.713351]
+occupancy_Pmin       [0.232635 0.806293 0.880241 0.510878 0.881106 0.749241]
+occupancy_Rmin       [0.228008 0.807804 0.868408 0.510439 0.869092 0.752554]
+occupancy_sign       [0.198711 0.760015 0.80072  0.50826  0.801172 0.704181]
+lookup_Pmin          [0.23423  0.805833 0.880096 0.513353 0.881373 0.743232]
+lookup_Rmin          [0.232193 0.812034 0.870651 0.512159 0.87164  0.760486]
+lookup_sign          [0.199242 0.759673 0.801804 0.510448 0.803471 0.704724]
+unseen inputs on withheld pairs Y I J last1 last2 last3
+W                    [0.157536 0.745715 0.829926 0.464884 0.829088 0.754255]
+P                    [0.145935 0.709708 0.850945 0.478031 0.84974  0.624486]
+fraction             [0.15963  0.750395 0.874069 0.467784 0.875296 0.720557]
+phase                [0.169403 0.757727 0.834732 0.489242 0.835016 0.69589 ]
+rank                 [0.169632 0.757808 0.805847 0.511607 0.806056 0.691394]
+occupancy            [0.162792 0.755098 0.804924 0.502953 0.807127 0.683576]
+lookup               [0.082668 0.647613 0.877548 0.437835 0.880823 0.517188]
+tied                 [0.192837 0.747562 0.896065 0.530765 0.89764  0.695709]
+fraction_Pmin        [0.165508 0.75843  0.862289 0.470923 0.863202 0.735173]
+fraction_Rmin        [0.159641 0.750413 0.874046 0.467717 0.875172 0.720691]
+fraction_sign        [0.123711 0.661446 0.7882   0.464903 0.788808 0.59517 ]
+phase_Pmin           [0.156651 0.74198  0.869408 0.478203 0.868135 0.678488]
+phase_Rmin           [0.171864 0.759441 0.838997 0.486838 0.839127 0.701847]
+phase_sign           [0.136585 0.694047 0.769264 0.479682 0.768826 0.632581]
+rank_Pmin            [0.151539 0.728566 0.863876 0.479262 0.862542 0.653449]
+rank_Rmin            [0.178291 0.764922 0.81781  0.503917 0.817271 0.706009]
+rank_sign            [0.148319 0.710902 0.769119 0.491609 0.770709 0.652981]
+occupancy_Pmin       [0.151661 0.729342 0.864639 0.479043 0.863049 0.654919]
+occupancy_Rmin       [0.173054 0.762262 0.816338 0.496694 0.817558 0.699136]
+occupancy_sign       [0.14399  0.706965 0.763039 0.488632 0.765575 0.646461]
+lookup_Pmin          [0.150169 0.727031 0.863792 0.479014 0.862838 0.651358]
+lookup_Rmin          [0.108349 0.672438 0.876434 0.446326 0.878949 0.560183]
+lookup_sign          [0.110031 0.650716 0.814362 0.44875  0.817022 0.569233]
+pairs C starts 80 q/i/J (2048, 8192, 1024)
+unseen inputs on calibration pairs Y I J last1 last2 last3
+W                    [0.163715 0.7408   0.825879 0.48551  0.826857 0.745575]
+P                    [0.234003 0.798042 0.874707 0.52629  0.874884 0.725473]
+fraction             [0.167981 0.749353 0.867273 0.485709 0.866579 0.720119]
+phase                [0.209198 0.786946 0.863428 0.517012 0.860976 0.727676]
+rank                 [0.243292 0.809137 0.865723 0.544876 0.86506  0.746523]
+occupancy            [0.23382  0.806305 0.866187 0.53355  0.865926 0.737406]
+lookup               [0.246277 0.814168 0.872107 0.542507 0.871316 0.741246]
+tied                 [0.209161 0.758336 0.889575 0.545274 0.886394 0.708767]
+fraction_Pmin        [0.193677 0.773665 0.85531  0.500061 0.854659 0.754433]
+fraction_Rmin        [0.167963 0.749347 0.867004 0.485861 0.866229 0.720348]
+fraction_sign        [0.146063 0.682036 0.795312 0.484211 0.794379 0.614683]
+phase_Pmin           [0.227026 0.798448 0.875317 0.518739 0.874823 0.74842 ]
+phase_Rmin           [0.207385 0.785583 0.863342 0.513833 0.861507 0.729542]
+phase_sign           [0.181586 0.737917 0.793335 0.515591 0.794349 0.675999]
+rank_Pmin            [0.233099 0.800647 0.876917 0.523906 0.876889 0.738767]
+rank_Rmin            [0.234967 0.805563 0.865771 0.534636 0.864984 0.750776]
+rank_sign            [0.203558 0.759908 0.805103 0.527574 0.804431 0.701485]
+occupancy_Pmin       [0.232794 0.800583 0.877136 0.523294 0.877329 0.73915 ]
+occupancy_Rmin       [0.227032 0.802769 0.864893 0.526749 0.865273 0.742607]
+occupancy_sign       [0.197968 0.755939 0.798792 0.522087 0.79734  0.694678]
+lookup_Pmin          [0.234058 0.800124 0.876819 0.525419 0.87701  0.733   ]
+lookup_Rmin          [0.23288  0.807161 0.868372 0.529072 0.868127 0.749415]
+lookup_sign          [0.199005 0.757898 0.80061  0.523309 0.802001 0.697615]
+unseen inputs on withheld pairs Y I J last1 last2 last3
+W                    [0.157703 0.738687 0.825195 0.480107 0.824876 0.74394 ]
+P                    [0.146136 0.705618 0.848645 0.487273 0.846667 0.618656]
+fraction             [0.157233 0.743716 0.86687  0.478976 0.86564  0.713264]
+phase                [0.164703 0.752905 0.844226 0.499404 0.841669 0.681428]
+rank                 [0.168066 0.752573 0.806921 0.522811 0.806711 0.68007 ]
+occupancy            [0.163605 0.750761 0.808557 0.515233 0.808555 0.671589]
+lookup               [0.078827 0.64173  0.864917 0.439435 0.863643 0.517062]
+tied                 [0.192993 0.741144 0.890796 0.539053 0.89086  0.688308]
+fraction_Pmin        [0.164441 0.750061 0.856116 0.483575 0.854104 0.72652 ]
+fraction_Rmin        [0.157245 0.743762 0.866504 0.479099 0.865335 0.713584]
+fraction_sign        [0.121167 0.657515 0.786401 0.470298 0.782116 0.592068]
+phase_Pmin           [0.156573 0.737209 0.866333 0.489091 0.865502 0.672458]
+phase_Rmin           [0.166949 0.753847 0.846472 0.497082 0.843985 0.686538]
+phase_sign           [0.136823 0.689362 0.777026 0.492162 0.774999 0.618671]
+rank_Pmin            [0.151031 0.723389 0.861646 0.489305 0.859544 0.645168]
+rank_Rmin            [0.177307 0.758086 0.816785 0.516348 0.817912 0.694104]
+rank_sign            [0.150183 0.709557 0.766516 0.505378 0.762625 0.64468 ]
+occupancy_Pmin       [0.151404 0.724751 0.863208 0.488892 0.862074 0.64709 ]
+occupancy_Rmin       [0.172693 0.755551 0.816125 0.511031 0.816342 0.685882]
+occupancy_sign       [0.145575 0.704405 0.763037 0.500229 0.760644 0.635466]
+lookup_Pmin          [0.149365 0.721063 0.860913 0.487441 0.860245 0.642011]
+lookup_Rmin          [0.106744 0.66723  0.868201 0.45482  0.866584 0.558249]
+lookup_sign          [0.111749 0.65372  0.817737 0.458915 0.813614 0.567966]
+pairs AB starts 304 q/i/J (2048, 8192, 1024)
+unseen inputs on calibration pairs Y I J last1 last2 last3
+W                    [0.169964 0.748262 0.818983 0.481317 0.81875  0.764498]
+P                    [0.245519 0.806867 0.875373 0.5276   0.874576 0.739435]
+fraction             [0.177652 0.758514 0.866243 0.484711 0.865968 0.735104]
+phase                [0.220277 0.79479  0.860213 0.515023 0.860621 0.742497]
+rank                 [0.255855 0.816744 0.862488 0.543723 0.862489 0.762136]
+occupancy            [0.246065 0.814541 0.864284 0.532643 0.864103 0.753507]
+lookup               [0.259226 0.821884 0.869455 0.540691 0.869285 0.757609]
+tied                 [0.219511 0.768344 0.885845 0.54252  0.88645  0.725715]
+fraction_Pmin        [0.204869 0.784211 0.851791 0.498494 0.851847 0.772154]
+fraction_Rmin        [0.177689 0.75851  0.866111 0.484715 0.865839 0.73516 ]
+fraction_sign        [0.158844 0.689607 0.786942 0.485725 0.786373 0.632472]
+phase_Pmin           [0.237308 0.807288 0.872755 0.519081 0.872382 0.763893]
+phase_Rmin           [0.218196 0.793559 0.860242 0.512236 0.86029  0.744786]
+phase_sign           [0.194725 0.744675 0.783964 0.514468 0.784154 0.692975]
+rank_Pmin            [0.244473 0.809743 0.875684 0.525468 0.875345 0.753959]
+rank_Rmin            [0.247223 0.813322 0.861948 0.532832 0.862018 0.766903]
+rank_sign            [0.216805 0.768887 0.798497 0.527149 0.800111 0.719971]
+occupancy_Pmin       [0.243757 0.809661 0.875989 0.524595 0.875136 0.754904]
+occupancy_Rmin       [0.239314 0.810911 0.862806 0.524599 0.862485 0.758946]
+occupancy_sign       [0.208936 0.764248 0.794209 0.521949 0.793906 0.713019]
+lookup_Pmin          [0.245503 0.809277 0.876465 0.526779 0.875913 0.74842 ]
+lookup_Rmin          [0.244407 0.81531  0.865305 0.526823 0.865199 0.766195]
+lookup_sign          [0.20911  0.763286 0.796791 0.522983 0.79664  0.711366]
+unseen inputs on withheld pairs Y I J last1 last2 last3
+W                    [0.169927 0.749677 0.820839 0.483939 0.820721 0.7633  ]
+P                    [0.157753 0.714361 0.852899 0.492238 0.851999 0.626704]
+fraction             [0.172419 0.755374 0.868074 0.485466 0.86773  0.728533]
+phase                [0.179528 0.760472 0.835051 0.503551 0.835008 0.699639]
+rank                 [0.184297 0.760648 0.800123 0.528696 0.800406 0.697911]
+occupancy            [0.177657 0.758084 0.80125  0.521209 0.801879 0.689279]
+lookup               [0.088694 0.653282 0.876314 0.446468 0.877793 0.524944]
+tied                 [0.206941 0.752922 0.891701 0.545953 0.891605 0.702711]
+fraction_Pmin        [0.178942 0.762678 0.859108 0.48977  0.858694 0.74141 ]
+fraction_Rmin        [0.172439 0.755378 0.867991 0.485446 0.867618 0.728625]
+fraction_sign        [0.132337 0.666007 0.780232 0.476243 0.780044 0.604496]
+phase_Pmin           [0.170107 0.747602 0.869314 0.494408 0.868197 0.684724]
+phase_Rmin           [0.182084 0.761884 0.837987 0.501662 0.837929 0.704745]
+phase_sign           [0.147469 0.69629  0.763225 0.493705 0.763608 0.636972]
+rank_Pmin            [0.163571 0.733474 0.864457 0.494456 0.863393 0.657254]
+rank_Rmin            [0.193957 0.767595 0.810785 0.521828 0.810775 0.712524]
+rank_sign            [0.163124 0.714442 0.758664 0.510234 0.760945 0.658448]
+occupancy_Pmin       [0.163788 0.734098 0.865276 0.494496 0.86386  0.658171]
+occupancy_Rmin       [0.188001 0.764809 0.810855 0.516137 0.810912 0.704516]
+occupancy_sign       [0.158672 0.711329 0.755895 0.506472 0.757545 0.653475]
+lookup_Pmin          [0.162761 0.732457 0.864814 0.494452 0.863836 0.655686]
+lookup_Rmin          [0.115082 0.676726 0.87456  0.458122 0.875986 0.565709]
+lookup_sign          [0.117308 0.654712 0.814225 0.460224 0.815719 0.574449]
+pointwise paired 95% stratified start intervals
+unseen P-W Y                                -0.0121733 [-0.0156395,-0.0088003]
+unseen P-W I                                -0.0353161 [-0.0388148,-0.0318897]
+unseen P-W J                                 0.0320595 [ 0.0246485, 0.0394801]
+unseen P-W last1                             0.0082988 [ 0.0046250, 0.0119077]
+unseen P-W last2                             0.0312780 [ 0.0238526, 0.0387279]
+unseen P-W last3                            -0.1365959 [-0.1432039,-0.1299290]
+unseen rank-W Y                              0.0143706 [ 0.0104386, 0.0182961]
+unseen rank-W I                              0.0109707 [ 0.0075710, 0.0142819]
+unseen rank-W J                             -0.0207166 [-0.0289950,-0.0124704]
+unseen rank-W last1                          0.0447573 [ 0.0406883, 0.0488502]
+unseen rank-W last2                         -0.0203142 [-0.0284881,-0.0120293]
+unseen rank-W last3                         -0.0653893 [-0.0713708,-0.0594440]
+unseen occupancy-W Y                         0.0077306 [ 0.0038581, 0.0115582]
+unseen occupancy-W I                         0.0084072 [ 0.0050442, 0.0116902]
+unseen occupancy-W J                        -0.0195891 [-0.0276651,-0.0114938]
+unseen occupancy-W last1                     0.0372703 [ 0.0334427, 0.0410975]
+unseen occupancy-W last2                    -0.0188417 [-0.0268963,-0.0107056]
+unseen occupancy-W last3                    -0.0740208 [-0.0799554,-0.0681337]
+unseen lookup-W Y                           -0.0812330 [-0.0889829,-0.0735666]
+unseen lookup-W I                           -0.0963950 [-0.1015762,-0.0910966]
+unseen lookup-W J                            0.0554745 [ 0.0464316, 0.0646009]
+unseen lookup-W last1                       -0.0374712 [-0.0435036,-0.0315468]
+unseen lookup-W last2                        0.0570722 [ 0.0478926, 0.0664224]
+unseen lookup-W last3                       -0.2383564 [-0.2477378,-0.2288179]
+unseen tied-W Y                              0.0370146 [ 0.0334520, 0.0406992]
+unseen tied-W I                              0.0032449 [ 0.0010958, 0.0053783]
+unseen tied-W J                              0.0708618 [ 0.0645236, 0.0774826]
+unseen tied-W last1                          0.0620140 [ 0.0572503, 0.0669979]
+unseen tied-W last2                          0.0708845 [ 0.0645324, 0.0775079]
+unseen tied-W last3                         -0.0605891 [-0.0662597,-0.0549486]
+unseen P-lookup Y                            0.0690597 [ 0.0620598, 0.0761158]
+unseen P-lookup I                            0.0610789 [ 0.0555500, 0.0664047]
+unseen P-lookup J                           -0.0234150 [-0.0311087,-0.0156698]
+unseen P-lookup last1                        0.0457700 [ 0.0402038, 0.0514451]
+unseen P-lookup last2                       -0.0257941 [-0.0333559,-0.0180554]
+unseen P-lookup last3                        0.1017605 [ 0.0918669, 0.1114434]
+unseen occupancy-lookup Y                    0.0889636 [ 0.0802049, 0.0977783]
+unseen occupancy-lookup I                    0.1048022 [ 0.0996692, 0.1099075]
+unseen occupancy-lookup J                   -0.0750636 [-0.0841356,-0.0659886]
+unseen occupancy-lookup last1                0.0747415 [ 0.0686985, 0.0808067]
+unseen occupancy-lookup last2               -0.0759138 [-0.0850128,-0.0668020]
+unseen occupancy-lookup last3                0.1643356 [ 0.1546310, 0.1736053]
+unseen P-occupancy Y                        -0.0199039 [-0.0246598,-0.0151351]
+unseen P-occupancy I                        -0.0437233 [-0.0478536,-0.0396680]
+unseen P-occupancy J                         0.0516486 [ 0.0451788, 0.0583335]
+unseen P-occupancy last1                    -0.0289715 [-0.0327905,-0.0251609]
+unseen P-occupancy last2                     0.0501197 [ 0.0436515, 0.0567250]
+unseen P-occupancy last3                    -0.0625751 [-0.0692718,-0.0560215]
+unseen P-rank Y                             -0.0265439 [-0.0313528,-0.0217796]
+unseen P-rank I                             -0.0462867 [-0.0503416,-0.0422885]
+unseen P-rank J                              0.0527761 [ 0.0461458, 0.0594869]
+unseen P-rank last1                         -0.0364585 [-0.0401684,-0.0328204]
+unseen P-rank last2                          0.0515923 [ 0.0450905, 0.0582215]
+unseen P-rank last3                         -0.0712066 [-0.0778297,-0.0646021]
+unseen P-fraction matched RMS Y              0.0065035 [ 0.0052265, 0.0077884]
+unseen P-fraction matched abs Y              0.0254163 [ 0.0220594, 0.0288424]
+unseen P-fraction matched RMS I              0.0073001 [ 0.0062139, 0.0083703]
+unseen P-fraction matched abs I              0.0483543 [ 0.0445721, 0.0521321]
+unseen P-phase matched RMS Y                -0.0119773 [-0.0151255,-0.0088774]
+unseen P-phase matched abs Y                 0.0102844 [ 0.0069837, 0.0136061]
+unseen P-phase matched RMS I                -0.0142822 [-0.0170675,-0.0115496]
+unseen P-phase matched abs I                 0.0180712 [ 0.0144347, 0.0217162]
+unseen P-rank matched RMS Y                 -0.0303859 [-0.0348191,-0.0260620]
+unseen P-rank matched abs Y                 -0.0053711 [-0.0086928,-0.0020848]
+unseen P-rank matched RMS I                 -0.0341211 [-0.0375358,-0.0306995]
+unseen P-rank matched abs I                 -0.0000811 [-0.0035224, 0.0033742]
+unseen P-occupancy matched RMS Y            -0.0242133 [-0.0284793,-0.0199632]
+unseen P-occupancy matched abs Y            -0.0009187 [-0.0045215, 0.0026582]
+unseen P-occupancy matched RMS I            -0.0307107 [-0.0341677,-0.0272241]
+unseen P-occupancy matched abs I             0.0030321 [-0.0005658, 0.0066789]
+unseen P-lookup matched RMS Y                0.0476797 [ 0.0426811, 0.0528035]
+unseen P-lookup matched abs Y                0.0404454 [ 0.0362981, 0.0447228]
+unseen P-lookup matched RMS I                0.0557307 [ 0.0514703, 0.0599732]
+unseen P-lookup matched abs I                0.0596486 [ 0.0557046, 0.0635818]
+P change in lift, unseen - seen Y           -0.0877284 [-0.0936877,-0.0818112]
+P change in lift, unseen - seen I           -0.0939215 [-0.0976719,-0.0902596]
+occupancy change in lift, unseen - seen Y   -0.0683706 [-0.0737996,-0.0630300]
+occupancy change in lift, unseen - seen I   -0.0578722 [-0.0611629,-0.0546899]
+lookup change in lift, unseen - seen Y      -0.1704953 [-0.1822930,-0.1586994]
+lookup change in lift, unseen - seen I      -0.1700166 [-0.1754223,-0.1644568]
+rank change in lift, unseen - seen Y        -0.0715204 [-0.0770506,-0.0660657]
+rank change in lift, unseen - seen I        -0.0575112 [-0.0607264,-0.0543807]
+phase change in lift, unseen - seen Y       -0.0407121 [-0.0441429,-0.0372780]
+phase change in lift, unseen - seen I       -0.0357333 [-0.0378543,-0.0336006]
+tied change in lift, unseen - seen Y        -0.0125331 [-0.0148251,-0.0102988]
+tied change in lift, unseen - seen I        -0.0168369 [-0.0188539,-0.0149074]
+Excluded pairs in a new panel A 176 Y I J last1 last3
+W                [0.179402 0.751762 0.813388 0.495536 0.768637]
+P                [0.167328 0.716453 0.854786 0.500885 0.625587]
+quarter          [0.187736 0.762783 0.849282 0.500435 0.743663]
+half             [0.186357 0.753874 0.860313 0.503137 0.705395]
+rank             [0.195215 0.762276 0.795743 0.541179 0.702255]
+rankQuarter      [0.208321 0.782364 0.832675 0.514857 0.770363]
+lookup           [0.093031 0.656807 0.876887 0.45133  0.528083]
+prior            [0.127036 0.689176 0.947515 0.460093 0.49102 ]
+fraction         [0.181804 0.758622 0.863792 0.497056 0.733432]
+minDose          [0.189814 0.765606 0.85412  0.500974 0.748203]
+tied             [0.216414 0.756753 0.888206 0.556174 0.707786]
+Excluded pairs in a new panel B 128 Y I J last1 last3
+W                [0.158504 0.745439 0.830757 0.467125 0.754627]
+P                [0.14743  0.709521 0.850945 0.481396 0.622629]
+quarter          [0.166027 0.755831 0.859589 0.472902 0.731956]
+half             [0.164173 0.747025 0.865509 0.478345 0.696832]
+rank             [0.170269 0.757535 0.806252 0.513828 0.695016]
+rankQuarter      [0.182755 0.776381 0.846931 0.485838 0.758154]
+lookup           [0.083847 0.647308 0.878212 0.439736 0.515756]
+prior            [0.112164 0.681237 0.959274 0.437238 0.474938]
+fraction         [0.16066  0.749914 0.874184 0.470395 0.720729]
+minDose          [0.167107 0.758205 0.862587 0.472988 0.738239]
+tied             [0.193413 0.747296 0.897346 0.533342 0.695777]
+Excluded pairs in a new panel C 80 Y I J last1 last3
+W                [0.159076 0.739331 0.824561 0.482    0.744989]
+P                [0.146924 0.70526  0.849463 0.486619 0.615607]
+quarter          [0.165503 0.748837 0.854797 0.484707 0.722611]
+half             [0.162476 0.740192 0.861926 0.486726 0.68677 ]
+rank             [0.170789 0.753185 0.80719  0.527741 0.679504]
+rankQuarter      [0.183221 0.769894 0.843835 0.501055 0.745325]
+lookup           [0.079102 0.642516 0.863953 0.437483 0.51773 ]
+prior            [0.108795 0.678488 0.955164 0.443875 0.466044]
+fraction         [0.158649 0.743784 0.867407 0.479492 0.711316]
+minDose          [0.166614 0.751193 0.856091 0.484095 0.728091]
+tied             [0.194342 0.741515 0.891785 0.542958 0.68764 ]
+Excluded pairs in a new panel BC 208 Y I J last1 last3
+W                [0.158724 0.74309  0.828374 0.472837 0.750928]
+P                [0.147236 0.707882 0.850375 0.483402 0.619934]
+quarter          [0.165825 0.753141 0.857746 0.477435 0.72837 ]
+half             [0.16352  0.744397 0.864131 0.481563 0.692971]
+rank             [0.170469 0.755862 0.806612 0.519171 0.689063]
+rankQuarter      [0.182934 0.773886 0.845741 0.491682 0.753231]
+lookup           [0.082022 0.645465 0.872728 0.438871 0.516513]
+prior            [0.110868 0.68018  0.957693 0.439787 0.471525]
+fraction         [0.159886 0.747556 0.871577 0.473888 0.717117]
+minDose          [0.166917 0.755508 0.860089 0.477253 0.734345]
+tied             [0.19377  0.745073 0.895207 0.537035 0.692654]
+B+C forecast check, pointwise stratified intervals
+P-W Y                    -0.0114887 [-0.0154560, -0.0075684]
+P-W I                    -0.0352073 [-0.0392251, -0.0312282]
+P-W J                     0.0220008 [ 0.0131883,  0.0308228]
+P-W last1                 0.0105645 [ 0.0059073,  0.0152547]
+P-W last3                -0.1309941 [-0.1392710, -0.1226082]
+quarter-W Y               0.0071012 [ 0.0056997,  0.0085308]
+quarter-W I               0.0100514 [ 0.0085355,  0.0115538]
+quarter-W J               0.0293720 [ 0.0260151,  0.0327619]
+quarter-W last1           0.0045981 [ 0.0031215,  0.0060934]
+quarter-W last3          -0.0225587 [-0.0252893, -0.0198394]
+quarter-P Y               0.0185899 [ 0.0152282,  0.0220595]
+quarter-P I               0.0452587 [ 0.0421048,  0.0484214]
+quarter-P J               0.0073712 [ 0.0012677,  0.0135687]
+quarter-P last1          -0.0059664 [-0.0096983, -0.0022274]
+quarter-P last3           0.1084354 [ 0.1019287,  0.1149194]
+half-W Y                  0.0047960 [ 0.0024696,  0.0071200]
+half-W I                  0.0013076 [-0.0012377,  0.0038047]
+half-W J                  0.0357572 [ 0.0303109,  0.0412223]
+half-W last1              0.0087264 [ 0.0062580,  0.0112234]
+half-W last3             -0.0579579 [-0.0628064, -0.0530511]
+P-tied Y                 -0.0465346 [-0.0522720, -0.0411353]
+P-tied I                 -0.0371904 [-0.0415984, -0.0327929]
+P-tied J                 -0.0448327 [-0.0510396, -0.0386963]
+P-tied last1             -0.0536330 [-0.0600336, -0.0472713]
+P-tied last3             -0.0727198 [-0.0806118, -0.0648374]
+rankQuarter-W Y           0.0242098 [ 0.0219304,  0.0266301]
+rankQuarter-W I           0.0307969 [ 0.0293749,  0.0322043]
+rankQuarter-W J           0.0173668 [ 0.0143198,  0.0205126]
+rankQuarter-W last1       0.0188447 [ 0.0170485,  0.0207021]
+rankQuarter-W last3       0.0023021 [-0.0000059,  0.0046048]
+prior-lookup Y            0.0288462 [ 0.0233529,  0.0346165]
+prior-lookup I            0.0347149 [ 0.0295098,  0.0400215]
+prior-lookup J            0.0849656 [ 0.0756648,  0.0946937]
+prior-lookup last1        0.0009161 [-0.0059437,  0.0079937]
+prior-lookup last3       -0.0449886 [-0.0563308, -0.0336545]
+prior-W Y                -0.0478563 [-0.0542603, -0.0417972]
+prior-W I                -0.0629096 [-0.0669544, -0.0589999]
+prior-W J                 0.1293194 [ 0.1204787,  0.1382587]
+prior-W last1            -0.0330501 [-0.0387145, -0.0275579]
+prior-W last3            -0.2794037 [-0.2893953, -0.2693540]
+tied-W Y                  0.0350459 [ 0.0311232,  0.0391330]
+tied-W I                  0.0019831 [-0.0004648,  0.0043987]
+tied-W J                  0.0668335 [ 0.0586642,  0.0753363]
+tied-W last1              0.0641975 [ 0.0585290,  0.0699409]
+tied-W last3             -0.0582743 [-0.0655598, -0.0509365]
+Filter A all pairs starts 176
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 360448 1441792  180224  143999  144304  174114  151798 1015911  218153]
+ordinary impossible, ridge pair recovery and both orders 0.10528425736860796 0.7046168934215199 0.6052273837002841
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.175828  0.751364  0.813504  0.492809  0.770020  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.244879  0.831915  0.826394  0.543643  0.791399  0.108429  0.069050  0.000000  0.080551  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.142611  0.670429  0.838224  0.525913  0.696024  0.035316  0.021110  0.054327  0.042176  0.123111  0.829499  0.821540  1.000000  1.000000
+P            0.245342  0.804934  0.873347  0.533900  0.741248  0.147627  0.088035  0.018521  0.082787  0.029217  0.615615  0.556718  0.388422  0.390395
+Pfilter      0.284360  0.841974  0.876509  0.568275  0.750007  0.200271  0.124137  0.015606  0.114786  0.024175  0.718587  0.651456  0.475997  0.481931
+tied         0.223547  0.770015  0.882635  0.551177  0.729536  0.116320  0.064861  0.017143  0.055808  0.037158  0.480762  0.439911  0.278477  0.277942
+tiedFilter   0.284507  0.832311  0.889759  0.592296  0.742329  0.200972  0.121421  0.012742  0.108634  0.027686  0.727020  0.674941  0.485911  0.501828
+Filter A withheld pairs starts 176
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 360448 1441792  180224  143734  144404  175129  152530  744134  147115]
+ordinary impossible, ridge pair recovery and both orders 0.10579195889559659 0.5161174427379261 0.4081448641690341
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.179349  0.751371  0.813610  0.495958  0.769369  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.248840  0.832640  0.826982  0.547817  0.790878  0.107938  0.069491  0.000000  0.081270  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.090224  0.567064  0.853715  0.532205  0.587442  0.013664  0.008093  0.097218  0.033567  0.217873  0.594016  0.577651  1.000000  1.000000
+P            0.167128  0.717124  0.852722  0.499986  0.628300  0.079085  0.046606  0.058827  0.064042  0.098288  0.531023  0.471013  0.348953  0.352700
+Pfilter      0.221522  0.784033  0.865190  0.550357  0.648881  0.139549  0.087297  0.045124  0.103493  0.070831  0.697034  0.630191  0.516429  0.523454
+tied         0.216198  0.756131  0.886874  0.556020  0.706622  0.107412  0.060439  0.023590  0.052114  0.047354  0.455216  0.414783  0.267078  0.264907
+tiedFilter   0.281586  0.824800  0.894431  0.599121  0.721594  0.194285  0.118902  0.016665  0.107128  0.033698  0.727767  0.677623  0.488788  0.502777
+Filter B all pairs starts 128
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 262144 1048576  131072  105535  104221  128047  112632  741064  158721]
+ordinary impossible, ridge pair recovery and both orders 0.10741424560546875 0.7067337036132812 0.6054725646972656
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.161324  0.745770  0.827393  0.467125  0.758475  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.222134  0.827708  0.840080  0.516729  0.779277  0.094426  0.060810  0.000000  0.081939  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.131035  0.669602  0.851013  0.506183  0.688786  0.030903  0.018394  0.048683  0.044246  0.120413  0.830650  0.822524  1.000000  1.000000
+P            0.222481  0.797603  0.877068  0.509622  0.731350  0.131061  0.078575  0.017418  0.082113  0.030280  0.613006  0.552693  0.362591  0.365812
+Pfilter      0.259174  0.836945  0.880447  0.544928  0.740714  0.180075  0.112595  0.014744  0.116090  0.024915  0.721882  0.653846  0.460274  0.465951
+tied         0.205513  0.762286  0.889626  0.528801  0.720421  0.106555  0.060341  0.016151  0.054844  0.038327  0.470995  0.430131  0.264585  0.262675
+tiedFilter   0.260338  0.826375  0.896484  0.570578  0.733864  0.182183  0.111305  0.012291  0.109451  0.028846  0.728783  0.675380  0.463692  0.476146
+Filter B withheld pairs starts 128
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 262144 1048576  131072  105110  105076  127079  112232  546554  108626]
+ordinary impossible, ridge pair recovery and both orders 0.10703277587890625 0.5212345123291016 0.41437530517578125
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.158070  0.745146  0.829521  0.462829  0.753312  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.216843  0.826474  0.842209  0.513434  0.773573  0.090330  0.058773  0.000000  0.081328  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.083542  0.567909  0.866989  0.510836  0.581417  0.012960  0.007839  0.082367  0.035537  0.212773  0.601723  0.585299  1.000000  1.000000
+P            0.145607  0.710005  0.848106  0.477852  0.625281  0.068170  0.040184  0.052647  0.064174  0.099315  0.517766  0.459794  0.313748  0.312797
+Pfilter      0.194111  0.776426  0.862228  0.527267  0.645676  0.121224  0.076057  0.040016  0.103881  0.072600  0.690132  0.624740  0.494255  0.499549
+tied         0.193550  0.747152  0.895737  0.529731  0.693736  0.098057  0.055561  0.020081  0.050254  0.048247  0.439700  0.400911  0.241072  0.234192
+tiedFilter   0.249504  0.815772  0.903160  0.572819  0.707935  0.172759  0.106037  0.014603  0.105900  0.035274  0.727216  0.677407  0.457138  0.470410
+Filter C all pairs starts 80
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [163840 655360  81920  65590  65816      0  71670 459427  97831]
+ordinary impossible, ridge pair recovery and both orders 0.1093597412109375 0.7010299682617187 0.597113037109375
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.162634  0.739932  0.826575  0.485501  0.747539       nan  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.227460  0.822841  0.838708  0.536667  0.767883       nan  0.064825  0.000000  0.082909  0.000000  1.000000  1.000000       nan  1.000000
+decoded      0.130811  0.662650  0.849060  0.518997  0.674669       nan  0.019556  0.051379  0.043794  0.121077  0.836103  0.828856       nan  1.000000
+P            0.223712  0.791200  0.876294  0.522229  0.718959       nan  0.079980  0.018903  0.082542  0.031274  0.608762  0.550088       nan  0.368819
+Pfilter      0.262939  0.831848  0.879687  0.559003  0.728030       nan  0.116699  0.016394  0.117839  0.025923  0.721082  0.652440       nan  0.476674
+tied         0.205829  0.756023  0.888635  0.540372  0.710617       nan  0.059967  0.016772  0.053400  0.037309  0.473254  0.436021       nan  0.273893
+tiedFilter   0.264032  0.821558  0.895264  0.583077  0.724170       nan  0.114386  0.012988  0.109662  0.028036  0.737853  0.689458       nan  0.499120
+Filter C withheld pairs starts 80
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [163840 655360  81920  65619  64941      0  72011 336398  66685]
+ordinary impossible, ridge pair recovery and both orders 0.10988006591796876 0.5133026123046875 0.407012939453125
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.159119  0.738661  0.826440  0.482238  0.744014       nan  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.222864  0.822212  0.838354  0.534708  0.764725       nan  0.063745  0.000000  0.083551  0.000000  1.000000  1.000000       nan  1.000000
+decoded      0.080487  0.559796  0.862878  0.520718  0.568100       nan  0.007935  0.086566  0.034558  0.213423  0.608354  0.591929       nan  1.000000
+P            0.145819  0.704468  0.849109  0.487100  0.616267       nan  0.041174  0.054474  0.063515  0.097708  0.508949  0.453381       nan  0.329973
+Pfilter      0.196783  0.774220  0.860352  0.538838  0.638379       nan  0.080060  0.042395  0.106287  0.070728  0.694585  0.629077       nan  0.520470
+tied         0.193201  0.741165  0.890442  0.542922  0.686007       nan  0.053937  0.019855  0.050636  0.048132  0.432123  0.396203       nan  0.256422
+tiedFilter   0.254071  0.813620  0.897876  0.588320  0.702160       nan  0.109180  0.014227  0.109509  0.034550  0.730646  0.681641       nan  0.503298
+Filter AB all pairs starts 304
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 622592 2490368  311296  249534  248525  302161  264430 1756975  376874]
+ordinary impossible, ridge pair recovery and both orders 0.1061810945209704 0.7055081819233141 0.6053306178042763
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.169721  0.749009  0.819352  0.481946  0.765179  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.235302  0.830144  0.832157  0.532260  0.786315  0.102495  0.065581  0.000000  0.081135  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.137737  0.670081  0.843609  0.517569  0.692989  0.033446  0.019967  0.051951  0.043047  0.121975  0.829997  0.821966  1.000000  1.000000
+P            0.235716  0.801847  0.874913  0.523632  0.737097  0.140607  0.084052  0.018057  0.082503  0.029665  0.614521  0.555032  0.378219  0.380719
+Pfilter      0.273756  0.839857  0.878167  0.558401  0.746110  0.191712  0.119277  0.015243  0.115335  0.024487  0.719984  0.652469  0.469738  0.475579
+tied         0.215954  0.766761  0.885578  0.541714  0.725714  0.112182  0.062958  0.016725  0.055402  0.037650  0.476691  0.435835  0.272886  0.271781
+tiedFilter   0.274331  0.829812  0.892591  0.583111  0.738779  0.193010  0.117162  0.012552  0.108978  0.028175  0.727766  0.675127  0.477023  0.491555
+Filter AB withheld pairs starts 304
+q,i,j,record,third,G,impossible warm ordinary choice,correct decoded pair iid/both q [ 622592 2490368  311296  248844  249480  302208  264762 1290688  255741]
+ordinary impossible, ridge pair recovery and both orders 0.10631440815172698 0.5182719983552632 0.41076820775082235
+arm           Y         I         J      record     third      Ghit      Y+        Y-        I+        I-   I+outside  I+filter   G+filter   Y+filter
+W            0.170389  0.748750  0.820309  0.481965  0.762606  0.000000  0.000000  0.000000  0.000000  0.000000       nan       nan       nan       nan
+filter       0.235368  0.830044  0.833393  0.533294  0.783590  0.100533  0.064978  0.000000  0.081294  0.000000  1.000000  1.000000  1.000000  1.000000
+decoded      0.087410  0.567420  0.859304  0.523179  0.584905  0.013368  0.007986  0.090965  0.034396  0.215726  0.597369  0.580978  1.000000  1.000000
+P            0.158067  0.714127  0.850779  0.490637  0.627028  0.074495  0.043902  0.056225  0.064097  0.098720  0.525434  0.466284  0.335406  0.337321
+Pfilter      0.209980  0.780830  0.863943  0.540604  0.647531  0.131843  0.082565  0.042974  0.103656  0.071576  0.694122  0.627891  0.507856  0.514182
+tied         0.206662  0.752351  0.890606  0.544916  0.701194  0.103478  0.058385  0.022112  0.051331  0.047730  0.448820  0.409065  0.256715  0.252600
+tiedFilter   0.268078  0.820999  0.898107  0.588011  0.715841  0.185233  0.113485  0.015797  0.106611  0.034362  0.727537  0.677533  0.476375  0.490043
+pointwise paired 95%, 0 all pairs, 1 held out
+0 filter-W Y                        0.0655807 [ 0.0613516,  0.0698500]
+0 filter-W I                        0.0811354 [ 0.0792814,  0.0830324]
+0 filter-W J                        0.0128045 [ 0.0120207,  0.0136205]
+0 filter-W H                        0.0503138 [ 0.0483297,  0.0522828]
+0 filter-W last3                    0.0211367 [ 0.0200270,  0.0222767]
+0 filter-W Ghit                     0.1024950 [ 0.0946214,  0.1107419]
+0 decoded-W Y                      -0.0319840 [-0.0357522, -0.0283476]
+0 decoded-W I                      -0.0789277 [-0.0823272, -0.0755290]
+0 decoded-W J                       0.0242567 [ 0.0226408,  0.0259464]
+0 decoded-W H                       0.0356224 [ 0.0328713,  0.0383372]
+0 decoded-W last3                  -0.0721899 [-0.0760196, -0.0682575]
+0 decoded-W Ghit                    0.0334457 [ 0.0306619,  0.0364041]
+0 P-filter Y                        0.0004144 [-0.0025667,  0.0033071]
+0 P-filter I                       -0.0282966 [-0.0298390, -0.0267587]
+0 P-filter J                        0.0427567 [ 0.0372249,  0.0485070]
+0 P-filter H                       -0.0086281 [-0.0118167, -0.0053855]
+0 P-filter last3                   -0.0492184 [-0.0532084, -0.0451956]
+0 P-filter Ghit                     0.0381121 [ 0.0331532,  0.0430889]
+0 Pfilter-filter Y                  0.0384538 [ 0.0356767,  0.0413401]
+0 Pfilter-filter I                  0.0097126 [ 0.0086433,  0.0108398]
+0 Pfilter-filter J                  0.0460109 [ 0.0404438,  0.0518188]
+0 Pfilter-filter H                  0.0261407 [ 0.0230280,  0.0293201]
+0 Pfilter-filter last3             -0.0402052 [-0.0441466, -0.0362446]
+0 Pfilter-filter Ghit               0.0892173 [ 0.0832553,  0.0952953]
+0 tied-filter Y                    -0.0193481 [-0.0229975, -0.0156747]
+0 tied-filter I                    -0.0633834 [-0.0655201, -0.0612552]
+0 tied-filter J                     0.0534218 [ 0.0474788,  0.0596667]
+0 tied-filter H                     0.0094536 [ 0.0049248,  0.0140538]
+0 tied-filter last3                -0.0606015 [-0.0654910, -0.0557244]
+0 tied-filter Ghit                  0.0096869 [ 0.0029470,  0.0164938]
+0 tiedFilter-filter Y               0.0390288 [ 0.0354903,  0.0427938]
+0 tiedFilter-filter I              -0.0003321 [-0.0016821,  0.0010794]
+0 tiedFilter-filter J               0.0604344 [ 0.0544980,  0.0666600]
+0 tiedFilter-filter H               0.0508508 [ 0.0465405,  0.0552254]
+0 tiedFilter-filter last3          -0.0475365 [-0.0524671, -0.0426394]
+0 tiedFilter-filter Ghit            0.0905147 [ 0.0823793,  0.0989361]
+0 filter among P G hits             0.3782187 [ 0.3629779,  0.3936546]
+0 filter among P I gains            0.5550315 [ 0.5452595,  0.5648784]
+0 filter among tied G hits          0.2728855 [ 0.2586189,  0.2871937]
+0 filter among tied I gains         0.4358348 [ 0.4251946,  0.4466429]
+1 filter-W Y                        0.0649783 [ 0.0602915,  0.0697552]
+1 filter-W I                        0.0812944 [ 0.0792437,  0.0834041]
+1 filter-W J                        0.0130840 [ 0.0122841,  0.0138967]
+1 filter-W H                        0.0513293 [ 0.0489864,  0.0537063]
+1 filter-W last3                    0.0209836 [ 0.0196870,  0.0223173]
+1 filter-W Ghit                     0.1005334 [ 0.0917709,  0.1097360]
+1 decoded-W Y                      -0.0829789 [-0.0910100, -0.0752387]
+1 decoded-W I                      -0.1813294 [-0.1880317, -0.1747043]
+1 decoded-W J                       0.0389950 [ 0.0361102,  0.0420275]
+1 decoded-W H                       0.0412146 [ 0.0362889,  0.0461405]
+1 decoded-W last3                  -0.1777016 [-0.1858909, -0.1695316]
+1 decoded-W Ghit                    0.0133683 [ 0.0119420,  0.0148751]
+1 P-filter Y                       -0.0773010 [-0.0839619, -0.0706996]
+1 P-filter I                       -0.1159174 [-0.1198036, -0.1120509]
+1 P-filter J                        0.0173854 [ 0.0100483,  0.0246456]
+1 P-filter H                       -0.0426572 [-0.0470205, -0.0382981]
+1 P-filter last3                   -0.1565616 [-0.1631578, -0.1499391]
+1 P-filter Ghit                    -0.0260384 [-0.0317179, -0.0206812]
+1 Pfilter-filter Y                 -0.0253874 [-0.0293836, -0.0214795]
+1 Pfilter-filter I                 -0.0492140 [-0.0522509, -0.0461972]
+1 Pfilter-filter J                  0.0305497 [ 0.0232382,  0.0377969]
+1 Pfilter-filter H                  0.0073098 [ 0.0036894,  0.0109554]
+1 Pfilter-filter last3             -0.1360590 [-0.1423497, -0.1297245]
+1 Pfilter-filter Ghit               0.0313096 [ 0.0273273,  0.0354435]
+1 tied-filter Y                    -0.0287058 [-0.0329817, -0.0245040]
+1 tied-filter I                    -0.0776933 [-0.0803508, -0.0750334]
+1 tied-filter J                     0.0572124 [ 0.0513143,  0.0634028]
+1 tied-filter H                     0.0116217 [ 0.0064206,  0.0169228]
+1 tied-filter last3                -0.0823954 [-0.0881382, -0.0766850]
+1 tied-filter Ghit                  0.0029450 [-0.0037566,  0.0096394]
+1 tiedFilter-filter Y               0.0327100 [ 0.0293178,  0.0363175]
+1 tiedFilter-filter I              -0.0090452 [-0.0110257, -0.0070897]
+1 tiedFilter-filter J               0.0647133 [ 0.0587800,  0.0709294]
+1 tiedFilter-filter H               0.0547170 [ 0.0498931,  0.0597683]
+1 tiedFilter-filter last3          -0.0677489 [-0.0734707, -0.0620515]
+1 tiedFilter-filter Ghit            0.0846999 [ 0.0772207,  0.0926319]
+1 filter among P G hits             0.3354062 [ 0.3157308,  0.3551046]
+1 filter among P I gains            0.4662837 [ 0.4528558,  0.4798482]
+1 filter among tied G hits          0.2567153 [ 0.2401448,  0.2738994]
+1 filter among tied I gains         0.4090650 [ 0.3969137,  0.4211636]
+native A 176 Y I J Ghit last 1..10
+W [0.176367 0.751058 0.814359 0.       0.490639 0.812322 0.769181 0.777556
+ 0.771941 0.775877 0.775765 0.776607 0.779467 0.781029]
+tied [0.223944 0.76963  0.881664 0.115046 0.548524 0.881784 0.728117 0.785476
+ 0.786782 0.790832 0.79275  0.79157  0.793884 0.796379]
+split [0.230469 0.772837 0.837108 0.123872 0.554693 0.836405 0.78254  0.793188
+ 0.789953 0.792435 0.793925 0.792356 0.795185 0.797499]
+ordinary [0.232996 0.772344 0.818287 0.126425 0.559134 0.818879 0.785251 0.793452
+ 0.791049 0.793264 0.79462  0.793767 0.79603  0.797854]
+iidR [0.2072   0.780881 0.845759 0.092638 0.514301 0.845086 0.795033 0.807415
+ 0.80501  0.807887 0.807823 0.807249 0.80925  0.809551]
+native B 128 Y I J Ghit last 1..10
+W [0.161095 0.745703 0.828529 0.       0.465416 0.826138 0.75629  0.773633
+ 0.770701 0.77222  0.773042 0.773343 0.772341 0.773237]
+tied [0.204292 0.762125 0.890358 0.105283 0.528017 0.888121 0.718987 0.778922
+ 0.779865 0.782807 0.784794 0.785975 0.785637 0.787556]
+split [0.208294 0.765452 0.843452 0.109772 0.529412 0.841929 0.775448 0.787281
+ 0.782723 0.785588 0.786075 0.78856  0.787878 0.789077]
+ordinary [0.210629 0.764656 0.826462 0.1116   0.533217 0.824438 0.778063 0.787702
+ 0.783123 0.785579 0.787328 0.78933  0.788116 0.789096]
+iidR [0.188465 0.773707 0.853043 0.08218  0.490852 0.85036  0.788343 0.802183
+ 0.799061 0.800961 0.800788 0.80181  0.800897 0.801154]
+native AB 304 Y I J Ghit last 1..10
+W [0.169936 0.748803 0.820325 0.       0.480031 0.818126 0.763764 0.775905
+ 0.771418 0.774346 0.774614 0.775228 0.77647  0.777735]
+tied [0.215669 0.76647  0.885325 0.110923 0.539899 0.884446 0.724281 0.782717
+ 0.783867 0.787472 0.789386 0.789206 0.790416 0.792649]
+split [0.221132 0.769728 0.83978  0.117918 0.54406  0.838726 0.77956  0.790702
+ 0.786906 0.789568 0.790606 0.790752 0.792112 0.793939]
+ordinary [0.223578 0.769107 0.821729 0.120165 0.548233 0.821214 0.782231 0.791032
+ 0.787709 0.790046 0.791537 0.791893 0.792702 0.794152]
+iidR [0.199312 0.777861 0.848826 0.088222 0.504439 0.847301 0.792222 0.805213
+ 0.802503 0.804987 0.804849 0.804951 0.805737 0.806001]
+pointwise paired 95% intervals
+split-W Y                  0.0511956 [ 0.0470179,  0.0556271]
+split-W I                  0.0209242 [ 0.0192128,  0.0227433]
+split-W J                  0.0194542 [ 0.0133474,  0.0257184]
+split-W Ghit               0.1179184 [ 0.1077462,  0.1287418]
+split-W rank1              0.0640293 [ 0.0592761,  0.0689375]
+split-W rank2              0.0205999 [ 0.0144666,  0.0268322]
+split-W rank3              0.0157950 [ 0.0112351,  0.0204330]
+ordinary-W Y               0.0536419 [ 0.0491395,  0.0583432]
+ordinary-W I               0.0203038 [ 0.0186269,  0.0220895]
+ordinary-W J               0.0014038 [-0.0043367,  0.0073499]
+ordinary-W Ghit            0.1201650 [ 0.1094758,  0.1314246]
+ordinary-W rank1           0.0682025 [ 0.0634484,  0.0731232]
+ordinary-W rank2           0.0030884 [-0.0027291,  0.0091458]
+ordinary-W rank3           0.0184663 [ 0.0139840,  0.0229830]
+split-tied Y               0.0054626 [ 0.0042708,  0.0066850]
+split-tied I               0.0032578 [ 0.0028980,  0.0036183]
+split-tied J              -0.0455451 [-0.0478965, -0.0432097]
+split-tied Ghit            0.0069950 [ 0.0046682,  0.0094731]
+split-tied rank1           0.0041611 [ 0.0023151,  0.0060645]
+split-tied rank2          -0.0457202 [-0.0481461, -0.0432882]
+split-tied rank3           0.0552786 [ 0.0521929,  0.0584443]
+ordinary-tied Y            0.0079089 [ 0.0064055,  0.0094091]
+ordinary-tied I            0.0026374 [ 0.0022507,  0.0030148]
+ordinary-tied J           -0.0635954 [-0.0669556, -0.0602481]
+ordinary-tied Ghit         0.0092417 [ 0.0063126,  0.0122416]
+ordinary-tied rank1        0.0083343 [ 0.0060544,  0.0106147]
+ordinary-tied rank2       -0.0632317 [-0.0666565, -0.0598702]
+ordinary-tied rank3        0.0579499 [ 0.0547051,  0.0612395]
+split-iidR Y               0.0218201 [ 0.0199119,  0.0237844]
+split-iidR I              -0.0081329 [-0.0087879, -0.0074880]
+split-iidR J              -0.0090461 [-0.0109800, -0.0071379]
+split-iidR Ghit            0.0296966 [ 0.0260680,  0.0334512]
+split-iidR rank1           0.0396213 [ 0.0369735,  0.0422620]
+split-iidR rank2          -0.0085753 [-0.0105312, -0.0066861]
+split-iidR rank3          -0.0126625 [-0.0146747, -0.0106777]
+ordinary-iidR Y            0.0242663 [ 0.0219614,  0.0265792]
+ordinary-iidR I           -0.0087533 [-0.0094066, -0.0081113]
+ordinary-iidR J           -0.0270964 [-0.0298655, -0.0242920]
+ordinary-iidR Ghit         0.0319433 [ 0.0277980,  0.0362233]
+ordinary-iidR rank1        0.0437945 [ 0.0408641,  0.0466826]
+ordinary-iidR rank2       -0.0260869 [-0.0288104, -0.0233327]
+ordinary-iidR rank3       -0.0099912 [-0.0121978, -0.0078000]
+tied-iidR Y                0.0163574 [ 0.0145087,  0.0182608]
+tied-iidR I               -0.0113907 [-0.0120789, -0.0107004]
+tied-iidR J                0.0364990 [ 0.0338198,  0.0391140]
+tied-iidR Ghit             0.0227016 [ 0.0190666,  0.0264579]
+tied-iidR rank1            0.0354601 [ 0.0326302,  0.0383118]
+tied-iidR rank2            0.0371449 [ 0.0343764,  0.0398807]
+tied-iidR rank3           -0.0679411 [-0.0714537, -0.0644140]

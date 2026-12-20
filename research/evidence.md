@@ -76,6 +76,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `interaction-cubes` | mixed | 645 → 769 | `62ca015b` | Removing higher-order score terms costs more accuracy than matched rotations on four trained networks. |
 | `decision-fidelity` | mixed | 923 → 1053 | `da647576` | A pairwise fit reproduces many answers but fewer than half of the network’s specific errors. |
 | `gate-rhythm` | mixed | 1096 → 1265 | `1663b34f` | Different lags rely on several signals. One leading recurrent pair misses most choices after a timing edit. |
+| `gate-decoder` | mixed | 2542 → 2650 | `7c9745a6` | [Two live gates per side](findings/gate_memory.md#can-we-write-the-final-decision-before-the-last-input) reproduce 99.94% of choices given the true prefix. Freezing a single mask misses 3%. |
 | `clock-persistence` | mixed | 1119 → 1299 | `7e2caa36` | Brief training on delay changes later behavior even as the units carrying the early signal change. |
 | `revision-clock` | mixed | 2117 → 2182 | `4a731336` | [Forecasting the last pair gain](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice) showed no advantage over a performance regression. |
 | `revision-audit` | supported | 2118 → 2188 | `eac884d3` | Switching earlier leaders contributed 67–68% of net improvement. Previously choosing the same leader twice accounts for 38–39%. |
@@ -124,6 +125,7 @@ All original study commits are ancestors of `master`. The snapshot
 `549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study.
 `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
 `9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests.
+`c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

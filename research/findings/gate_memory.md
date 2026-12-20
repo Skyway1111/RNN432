@@ -117,3 +117,27 @@ condition on those fixed networks. Of 35 pointwise predictions, 34
 passed. Pulse disagreement was **2.108 times** the two-input control,
 missing the predicted ratio below .90. Source ranking controls and
 the strongest edge's delay-average comparison were exploratory.
+
+## Can we write the final decision before the last input?
+
+Yes, given the true state after nine inputs. In [gate-decoder](../evidence.md)
+we used that state to compute each last gate’s threshold and converted it to
+a Gaussian percentile $v_i$. Try splitting the unit interval at each $v_i$.
+Inside either side $[l,h]$, freezing gate $i$ at the side’s median gives the
+wrong activation flag on mass $d_i=\max(0,\min(v_i-l,h-v_i))$. Keep the two
+largest $d_i$ on each side live and pick the split with the smallest sum of
+dropped masses. Each score now needs one line plus two ReLU terms per side.
+
+The sum counts simultaneous mistakes more than once. Each mismatch starts
+at one end of its side, so the union needs only the largest length from
+each end. This predicted an incorrect flag on **0.518%** of inputs. We saw
+0.517%. Only 1,425 of 2,490,368 decisions changed. On the first panel the
+two cohorts retained 99.80% and 99.76% of the network’s particular wrong
+answers. Changing how near-tied split costs were summed gave 1,426 misses.
+
+With a single mask at zero, even three live gates missed 3.1% of decisions.
+Splitting at the pulse gate and keeping the same two live identities on
+both sides missed 0.64%. Changing the frozen mask explains most of the gain.
+These exploratory tests reuse 304 known learners. Choosing the split costs
+extra and still needs the first nine inputs. Recovering their distribution
+from the weights remains the obstacle to predicting accuracy.

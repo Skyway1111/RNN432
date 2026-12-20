@@ -29,7 +29,39 @@ if [[ -f $D/fast.py && $D/fast.py -nt $TMPDIR/fast.so ]]; then
     build optimized "$TMPDIR/shared.cpp" "$TMPDIR/fast.so"
 fi
 if [ ! -f "$TMPDIR/choices.so" ]; then measure choices g++ -std=c++17 -O3 -march=native -mprefer-vector-width=512 -fopenmp-simd -fPIC -shared az/panel.cpp -o "$TMPDIR/choices.so"; fi
+replay() { bash "$D/run.sh" "$@"; }
 case "${1:-quick}" in
     build) ;;
+    quick)
+        replay nodes
+        replay nulls
+        replay audit quick
+        replay score
+        replay diagnose
+        ;;
+    all)
+        replay nodes
+        replay grid pilot
+        replay experiment smoke
+        replay pack smoke
+        replay controls pilot
+        replay coupled pilot
+        replay reference pilot
+        replay sign pilot
+        replay nulls
+        replay experiment run 0 18
+        replay additional 18 24
+        replay controls predict_controls 0 24
+        replay sign run
+        replay reference lock
+        replay reference run 0 24
+        replay controls truth_controls 0 24
+        replay coupled run 0 18
+        replay pack assemble
+        replay audit deep
+        replay score fresh
+        replay diagnose fresh
+        replay verify
+        ;;
     *) measure "$1" "$SCIENCE" -u "$D/$1.py" "${@:2}";;
 esac

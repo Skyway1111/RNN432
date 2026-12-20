@@ -29,7 +29,7 @@ def advance(state, step, batches):
         raise ValueError("expected batches in blocks of 128 and a nonnegative step")
     fn = kernel(
         __file__,
-        "advance",
+        "rnn432_advance",
         (F32, INT, INT, INT, F32),
         "-march=native",
         "-mprefer-vector-width=512",

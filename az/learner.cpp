@@ -135,7 +135,7 @@ static void adam(int t,Learner &s,const W &grad) {
 }
 }  // namespace
 
-extern "C" void advance(Learner *s,int t,int count,int n,const float *x) {
+extern "C" void rnn432_advance(Learner *s,int t,int count,int n,const float *x) {
     Batch batch;
     for(int k=0;k<count;++k) {
         W g={};

@@ -1,7 +1,6 @@
 """Exploratory crossed substitutions at the observed GA endpoints."""
 import sys
 from time import process_time
-from score import scores
 from common import *
 from report import Stats
 
@@ -21,6 +20,7 @@ def cross(initial,live):
     return np.stack([end for c,z in zip(centers,offsets) for end in (c+z,c-z)])
 
 def run(name,n=None):
+    from score import scores
     d=load(HOME/f'live_{name}.npz')
     t,j,m,_=d['config']
     n=n or len(d['ids'])

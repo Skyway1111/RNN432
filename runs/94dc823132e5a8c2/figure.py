@@ -12,6 +12,8 @@ yoke=d['yoke'][:,:,0,:2]-d['yoke'][:,:,1,:2]
 data={'t':d['taps'].tolist(),'yt':d['ytimes'][0].tolist(),
       'live':[interval(a) for a in live.transpose(1,0,2)],
       'yoke':[interval(a) for a in yoke.transpose(1,0,2)]}
+s=Stats(len(d['ids']),5499070)
+data['rescue']=interval(load(HOME/'carry_live.npz')['effect'][:,[2,3,6,4],0])
 print('''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -21,13 +23,16 @@ body{margin:0}p{margin:0 0 9px}b{font-size:15px}small,footer{font-size:12px;colo
 #plot{width:100%;height:254px;display:block;margin:6px 0}text{fill:currentColor;font-size:11px}
 i{display:inline-block;width:10px;height:10px;border-radius:100%}.g{background:var(--chart-1,#219284)}
 .a{background:var(--chart-2,#c17422)}.h{box-sizing:border-box;border:1.5px solid currentColor;border-radius:0;transform:rotate(45deg);width:8px;height:8px}
+#rescue{height:124px;display:block;width:100%;margin-top:2px}
 footer{line-height:1.45}.grid{stroke:var(--border,#a5aaaf);opacity:.7}.tick{fill:var(--muted-foreground,#888)}
 </style>
 <p><b>What survives one edited update?</b><br><small>Difference between opposing rotations, in percentage points</small></p>
 <div class="legend"><div><i class="g"></i>Pair contribution G</div><div><i class="a"></i>Accuracy A</div>
 <div><i class="h"></i>Same untreated shift on both arms</div></div>
 <svg id="plot" role="img" aria-label="Mean change in final pair contribution and accuracy by subsequent ordinary updates"></svg>
-<footer>Paired 95% intervals across 160 fresh learners. Each tick doubles the number of ordinary updates after the first. Diamonds remove differential training feedback.</footer>
+<p><b>What caused the reversal at step two?</b><br><small>Pair contribution in a fresh continuation after matching each listed part of Adam’s state at step one</small></p>
+<svg id="rescue" role="img" aria-label="Equalizing first moments reverses the sign of the step-two pair effect"></svg>
+<footer>Points show mean differences across 160 fresh learners. Whiskers show paired 95% bootstrap intervals. The momentum test was exploratory.</footer>
 <script>const z='''+json.dumps(data)+''';
 const el=document.getElementById('plot');
 function draw(){
@@ -59,6 +64,20 @@ function draw(){
   z.yoke.forEach((r,i)=>shape(z.t.indexOf(z.yt[i]),r[m],true));
  }
  el.innerHTML=svg;
+ svg='';
+ const start=w<450?143:180, width=w-start-53, center=start+width/2;
+ const map=v=>center+width*v/.35;
+ line(center,2,center,112,'stroke="currentColor" opacity=".55"');
+ z.rescue.forEach(([v,a,b],i)=>{
+   const y=14+28*i;
+   text(0,y+4,['Ordinary updates','All momentum','Recurrent momentum','Squared gradients'][i],'start');
+   const c='var(--chart-1,#219284)';
+   line(map(a),y,map(b),y,'stroke="'+c+'" stroke-width="2.2"');
+   svg+='<circle cx="'+map(v)+'" cy="'+y+'" r="4.2" fill="'+c+'"/>';
+   text(w-3,y+4,(v>0?'+':'')+v.toFixed(3),'end');
+ });
+ text(center,122,'0');
+ document.getElementById('rescue').innerHTML=svg;
 }
 new ResizeObserver(draw).observe(el);draw();
 </script></html>''')

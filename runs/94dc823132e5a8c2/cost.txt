@@ -1,0 +1,51 @@
+0.58 0.10 0.69 195888 0 bash runs/94dc823132e5a8c2/build.sh train
+2.32 0.29 2.19 845560 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/train.py pilot
+0.40 0.06 0.47 99576 0 bash runs/94dc823132e5a8c2/build.sh score
+0.42 0.06 0.48 99856 0 bash runs/94dc823132e5a8c2/build.sh score
+1.23 0.27 1.53 729728 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/smoke.py
+628.79 1.13 355.24 691608 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/train.py 0 80
+651.14 1.49 335.21 691612 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/train.py 80 160
+0.99 0.22 1.24 666100 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/train.py pack 160
+Command exited with non-zero status 1
+9.73 0.42 10.25 874288 1 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/smoke.py timed
+17.03 0.52 17.71 882428 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/smoke.py timed
+23.76 3.28 16.45 786448 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py prior main
+23.72 3.54 16.62 784924 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py prior repeat
+24.06 3.68 17.04 778600 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py prior earlier
+0.05 0.01 0.07 34848 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python runs/94dc823132e5a8c2/.cache/lock.py
+310.86 8.10 168.23 938172 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py live main
+0.56 0.05 0.62 144372 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/report.py main
+2.82 0.44 3.30 739484 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/verify.py main quick
+173.14 21.92 201.61 746288 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/verify.py main full
+1.43 0.30 1.79 708604 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py prior 1
+17.79 6.34 25.27 709052 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py prior 160
+1.87 0.37 2.27 845984 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py live 1
+34.88 0.65 39.61 871076 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py live 160
+1.43 0.31 1.81 705268 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py report
+0.43 0.06 0.50 106460 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/exchange.py main 1
+46.00 2.57 53.98 106760 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/exchange.py main
+0.34 0.05 0.44 109376 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/exchange.py report main
+338.76 1.63 367.78 951240 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py live repeat 0 160 1
+0.52 0.05 0.59 144852 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/report.py repeat
+1.95 0.40 2.40 701260 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/recount.py 2
+49.45 7.49 58.78 701156 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/recount.py 160
+1.36 0.25 1.97 710844 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/recount.py report
+2.33 0.55 3.15 729196 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/native.py 2
+2.12 1.34 3.51 170824 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/calibrate.py 2 16384
+0.98 0.20 1.21 167444 0 bash runs/94dc823132e5a8c2/build.sh score
+69.92 24.15 97.65 736124 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/native.py 160
+0.42 0.06 0.51 128712 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/native.py report
+1.18 0.31 1.54 168624 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/calibrate.py 4 16384
+1.62 0.31 1.98 194404 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/calibrate.py 4 32768
+0.33 0.04 0.38 169012 0 bash runs/94dc823132e5a8c2/run.sh figure
+53.63 5.97 60.53 310012 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/calibrate.py 160 32768
+0.43 0.04 0.48 127488 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/calibrate.py report
+339.58 1.64 355.60 922352 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/trial.py live earlier 0 160 1
+0.59 0.04 0.64 144512 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/report.py earlier
+15.75 0.24 16.14 670540 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/train.py audit
+0.31 0.06 0.38 78596 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/dose.py 2
+1.25 0.25 1.53 706008 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/carry.py report
+13.76 0.83 14.71 78148 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/dose.py 160
+0.29 0.05 0.34 109448 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/94dc823132e5a8c2/dose.py report
+2.89 0.31 3.24 159356 0 bash runs/94dc823132e5a8c2/run.sh report
+19.07 2.79 22.08 861184 0 bash runs/94dc823132e5a8c2/run.sh audit

@@ -1,10 +1,10 @@
 """Independent checks on the surprising +2 reversal and its first-moment control."""
 import sys
 from time import process_time
-from verify import inequalities,direct
 from common import *
 
 def check(n):
+    from verify import inequalities,direct
     d=load(HOME/'live_main.npz')
     c=load(HOME/'carry_live.npz')
     rows=[]

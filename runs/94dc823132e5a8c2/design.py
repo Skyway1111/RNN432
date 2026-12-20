@@ -125,7 +125,7 @@ def match(center,radius,direction,axis,x,y):
     theta=brentq(gap,left,right,xtol=1.e-13)
     return at(theta),np.cos(theta)
 
-def double_match(w,delta,g,cal0,radius,scores,batches):
+def double_match(w,delta,g,cal0,radius,scores,batches,value=loss):
     # Match both native slopes. Use the same edit distance in the smaller free subspace.
     q=basis(g[R],cal0)
     e=delta[R]-q@(q.T@delta[R])
@@ -142,7 +142,7 @@ def double_match(w,delta,g,cal0,radius,scores,batches):
         return pair(center,radius,unit(direction+axes@z))
     def gaps(z):
         hi,lo=at(z)
-        return np.array([loss(hi,x,y)-loss(lo,x,y) for x,y in batches])
+        return np.array([value(hi,x,y)-value(lo,x,y) for x,y in batches])
     res=root(gaps,np.zeros(2),tol=1.e-10)
     if np.max(abs(gaps(res.x)))>1.e-10:
         raise RuntimeError(f'Double loss match failed: {res.message}, {gaps(res.x)}')

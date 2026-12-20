@@ -2,7 +2,6 @@
 import sys
 from time import process_time
 from design import *
-from score import scores
 from report import Stats
 
 def matched(w,native,g,x,f):
@@ -44,6 +43,7 @@ def matched(w,native,g,x,f):
     return (z,chord,err),bracket
 
 def run(count):
+    from score import scores
     p=load(HOME/'prior_main.npz')
     d=load(HOME/'live_main.npz')
     w=load(HOME/'starts.npz')['states'][:,1,0].astype(float)

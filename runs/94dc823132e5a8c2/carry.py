@@ -1,10 +1,7 @@
 """Does the first correction carry into the second via Adam's first moment?"""
 import sys
 from time import process_time
-import torch
-from trial import follow
 from design import gradient,labels,adam
-from score import scores
 from report import Stats
 from common import *
 
@@ -34,6 +31,7 @@ def meanstep(s,inputs,t):
     return np.stack(adam(s.transpose(1,0,2),g,t),axis=1)
 
 def estimate(i,initial):
+    from score import scores
     # Before the two fresh held batches. Plug the mean gradient into AdamW.
     xx=stream(i,AGE,26).standard_normal((2,8192,10),dtype=np.float32).astype(float)
     one=meanstep(initial,xx[0],AGE+1)
@@ -46,12 +44,15 @@ def estimate(i,initial):
     return dict(proj=project(pred,start),effect=z[::2]-z[1::2])
 
 def steps(i,s,b,t):
+    import torch
+    from trial import follow
     x=torch.tensor(b[None])
     y=x.argsort(dim=2,stable=True)[:,:,-2]
     results=[follow(i,state,t,x,y,(1,)) for state in s]
     return np.stack([r[1] for r in results]),np.stack([r[2] for r in results])
 
 def measure(i,initial):
+    from score import scores
     seq=stream(i,AGE,24).standard_normal((2,1024,10),dtype=np.float32).astype(float)
     first,g1=steps(i,initial,seq[0],AGE+1)
     states=treatments(first)
@@ -114,6 +115,8 @@ def report():
     for k,label in enumerate(ARMS[1:],3):
         print(label,'minus ordinary G A projection',*[s.mean(a) for a in (d['effect'][:,k,:2]-d['effect'][:,2,:2]).T],
               s.mean(d['proj'][:,k]-d['proj'][:,2]))
+    print('Share of total mean m rescue from R alone',s.ratio(d['effect'][:,6,0]-d['effect'][:,2,0],
+           d['effect'][:,3,0]-d['effect'][:,2,0]))
     print('G difference m+v vs m',s.mean(d['effect'][:,5,0]-d['effect'][:,3,0]))
     print('G nonadditivity of mR,maO',s.mean(d['effect'][:,3,0]+d['effect'][:,2,0]-d['effect'][:,6,0]-d['effect'][:,7,0]))
     print('exact m correction max',d['err'][:,0].max(),'-.9 proxy fractional norm error mean/median/max',
@@ -139,6 +142,11 @@ def report():
             print(key,label,'plug, calibrated plug, plain regression, copy, mean, sign',
                   *[sub.ratio((a[m:]-ref)**2,ref**2) for a in (pred[:,k],cal,ols,truth[:,0],np.full(n,target[:m].mean()))],
                   sub.mean(ref*pred[m:,k]>0))
+            if key=='G':
+                scalar=p['proj'][m:,k]*init[m:,0]
+                num=(pred[m:,k]-ref)**2
+                print('  rollout MSE / OLS and scalar projection MSE / zero',
+                      sub.ratio(num,(ols[m:]-ref)**2),sub.ratio((scalar-ref)**2,ref**2))
 
 if __name__=='__main__':
     if sys.argv[1]=='report': report()

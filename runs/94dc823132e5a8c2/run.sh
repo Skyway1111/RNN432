@@ -13,9 +13,15 @@ build() { bash "$dir/build.sh"; }
 studies=(main repeat earlier)
 report() {
     cat "$dir/summary.txt"
+    echo
     cat "$dir/plan.txt" "$dir/locks.txt"
     run report "${studies[@]}"
     run exchange report main
+    run native report
+    run calibrate report
+    run carry report
+    run recount report
+    run dose report
     cat "$dir/cost.txt"
 }
 audit() {
@@ -24,10 +30,16 @@ audit() {
     run trial live main 0 2 1
     run verify main quick
     run exchange main 2
+    run carry prior 2
+    run carry live 2
+    run recount 2
+    run dose 2
+    run calibrate 1 32768
     report | diff -u "$dir/result.txt" -
 }
 case ${1:-report} in
   report) report ;;
+  figure) run figure > "$dir/.cache/figure.html"; echo "$dir/.cache/figure.html" ;;
   audit) build; audit ;;
   primary)
     build; run smoke
@@ -44,6 +56,12 @@ case ${1:-report} in
     for name in "${studies[@]}"; do run trial live "$name"; done
     run verify main full
     run exchange main
+    run native 160
+    run calibrate 160 32768
+    run carry prior 160
+    run carry live 160
+    run recount 160
+    run dose 160
     audit ;;
-  *) echo 'Choose report, audit, primary or all' >&2; exit 2 ;;
+  *) echo 'Choose report, figure, audit, primary or all' >&2; exit 2 ;;
 esac

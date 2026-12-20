@@ -8,5 +8,6 @@ if [[ ${1:-all} != score ]]; then
     -Wall -Wextra -Wno-uninitialized -fPIC -shared .cache/trainer.cpp -o .cache/trainer.so -lmvec
 fi
 if [[ ${1:-all} != train ]]; then
+  g++ -std=c++20 -Wall -Wextra -Wno-uninitialized -O3 -march=native -fPIC -shared ce.cpp -o .cache/ce.so -lmvec
   g++ -std=c++20 -Wall -Wextra -O3 -march=native -ffp-contract=off -fPIC -shared score.cpp -o .cache/score.so
 fi

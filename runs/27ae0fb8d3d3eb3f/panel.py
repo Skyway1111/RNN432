@@ -119,7 +119,7 @@ def derive(w,q,y,x,local=False):
     cos = np.sum(gd*(gt@inv))/max(np.sqrt(np.sum(gd*(gd@inv))*np.sum(gt*(gt@inv))),1e-30)
     return ps,qdirs,np.stack([gd,gt,gm]),np.array([np.mean(sigma),cos,*stats]),cov
 
-def crossing(w,q,y,qd):
+def crossing(w,q,y,qd,names=BASE):
     h = hidden(q,w)
     z = h@split(w)[2].T
     i,k = np.arange(len(y))[:,None],np.arange(4)
@@ -132,7 +132,7 @@ def crossing(w,q,y,qd):
     limit = CAP*np.linalg.norm(w[272:])
     index = (len(y)-1)//20
     doses,diag = {},[]
-    for name in BASE:
+    for name in names:
         dz = (h@qd[name].reshape(10,16).T).reshape(len(y),4,10)
         slope = dz[i,k,y,None]-dz
         exits = np.divide(-val,slope,out=np.full_like(val,np.inf),where=slope<0).min((1,2))

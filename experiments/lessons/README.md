@@ -1,0 +1,82 @@
+# Which training set reaches the target first?
+
+Each batch contains 1,024 pairs of independent Gaussian rows. Choose one
+member of each pair for 8,192 updates. Always teach the true runner-up.
+Two starts see the same stream. Each learner uses its own weights unless
+the rule names another source. Resolve ties by taking the first member.
+
+| Rule | Prefer |
+|---|---|
+| iid | First member |
+| easy | Higher probability on the true class |
+| -easy | Lower probability on the true class |
+| correct | Correct choice |
+| margin | Larger logit advantage over the strongest wrong answer |
+| confident | Higher largest probability, ignoring labels |
+| gap | Greater distance from the runner-up to its closest neighbor, divided by input norm |
+| -upper | Smaller gap between the two largest values, divided by input norm |
+| other | The easy choices made from the other initialization |
+| rejected | The rows declined by a separate easy learner from the same initialization |
+
+**Selection** continues with 16,384 fresh ordinary batches.
+**Permutation** instead uses the declined rows in the same pair order for
+8,192 updates, then the last 8,192 ordinary batches. By update 16,384 all
+permutation arms have seen exactly the same examples. The iid control here
+presents all first members, then all second members.
+
+The [native trainer](../../az/learner.py) uses float32 AdamW with ARC’s
+learning-rate schedule. The input stream and floating-point arithmetic
+differ from upstream CUDA. The saved bits specify a fixed training set
+without calling a selector on replay. A fresh easy or hard run needs
+two scored rows per trained row during selection. Charge the teacher run
+for transferred and rejected sets. Report design, data and replay costs
+separately from the number of updates.
+
+## Locked comparison
+
+Data indices 32–63 pair starts 5620000 + index and 5620200 + index.
+Use PCG64 with 5620000 + index plus 1000 for candidate pairs, 3000 for
+ordinary continuation, 4000 and 5000 for evaluation. Development used
+indices 0–15. Use every start. Check every 512 updates on two fresh
+panels of 16,384 Gaussian rows, pooled and shared across treatments.
+Take the first of three consecutive checks at or above 75%. A miss has
+restricted time 24,064, the first untestable start. Report the count of
+misses as well as restricted means. Repeat descriptively by panel.
+
+Predict that easy beats iid by at least 1,536 updates on selection and
+1,024 on permutation. On selection expect easy to beat -easy by 2,048
+and rejected to beat -easy by 1,536. Compare all 45 pairs in both
+schedules as one simultaneous family. Repeat for 60% and 80% as separate
+secondary families. Reserve the fastest or slowest designation for a
+rule beating every other one in its schedule. Report empirical extrema
+for individual starts separately. They use hindsight.
+
+At update 8,192 predict easy increases confidence minus accuracy by over
+0.10 versus iid. Predict the difference lies within ±0.02 after 512 fresh
+updates. Predict that fitting one positive multiplier on the logits
+removes over half the initial excess cross-entropy. Fit on 4,096 fresh
+rows from one panel, score on 4,096 from the other. Treat the two gap
+contrasts, excess loss and residual loss minus half the excess as a
+separate family. For all families use 20,000 paired bootstrap draws,
+PCG64 5629026, resampling whole data indices. Use the 95th percentile of
+the maximum absolute deviation divided by its bootstrap standard deviation.
+Only claim an effect beyond a threshold if the entire band clears it.
+
+## Replay
+
+Use the [science environment](../../swarm/README.md) with GCC, libmvec and
+AVX-512. Full replay takes hours of CPU time. Split at any data index.
+
+```sh
+out=$(mktemp -d)
+"$SCIENCE" -m experiments.lessons.choose
+"$SCIENCE" -m experiments.lessons.train "$out" --check
+for stage in train measure permute; do
+    "$SCIENCE" -m experiments.lessons.$stage "$out" $(seq 32 63)
+done
+```
+
+To recover a data stream, use `batches(i, bits, permutation=True)` from
+[train.py](train.py) with `bits` equal to one policy and start in the
+saved training file. Leave out the flag for selection. Each chunk has
+shape (128, 10, 1024) in update, position and batch order.

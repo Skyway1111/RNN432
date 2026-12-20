@@ -41,7 +41,7 @@ struct Batch {
         }
     }
 
-    void forward(const W &w) {
+    void logits(const W &w) {
         for(int t=0;t<N;++t) for(int i=0;i<D;++i) {
             Block z;
             for(int k=0;k<B;++k) z[k]=x[t][k]*scalar(w.a[i]);
@@ -61,6 +61,10 @@ struct Batch {
             }
             for(int k=0;k<B;++k) p[i][k]=z[k];
         }
+    }
+
+    void forward(const W &w) {
+        logits(w);
         for(int k=0;k<B;++k) {
             V m=p[0][k], den=scalar(0);
             for(int i=1;i<N;++i) m=bigger(m,p[i][k]);

@@ -43,3 +43,4 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Can training sets be optimized?](evidence/curricula.md#exact-extremes-for-two-inputs) | 2657, 2674, 2679, 2782, 2706, 2717, 2722, 2795 |
 | [Can a decision integral beat every raw count?](evidence/symbolic.md) | 2656, 2671, 2677, 2728, 2733, 2778 |
 | [Which of ten training rules teaches RNN432 fastest?](evidence/training_sets.md) | 2633, 2667, 2681, 2700, 2718, 2731, 2749, 2854 |
+| [How much does tracking the strongest rival explain?](evidence/competition.md) | 2761, 2771, 2777, 2825, 2838 |

@@ -43,8 +43,8 @@ def price():
     np.save(TMP/'prices.npy',a)
     report_prices(a)
 
-def report_prices(a):
-    z=np.load(TMP/'summary.npz')
+def report_prices(a,path=TMP):
+    z=np.load(path/'summary.npz')
     v=z['metrics'][...,0]
     q=z['tab'][...,MAIN,:]
     info=np.stack([a.mean(-1),v,q[...,3],q[...,4]],-1)
@@ -54,24 +54,5 @@ def report_prices(a):
     print('Exploratory shared-prefix pricing. Independent PCG64 5458000+b,j A,B,U quartets, all 240 placements, same main models.')
     print('scale charge, ratio to 240 unshared mean costs [percentile lower/upper, joint lower/upper], ideal bias^2 vs dense iid at that charge [same intervals].')
     for s,sigma in enumerate(SCALES): print(sigma,cost[0,s],fmt(ratio[s]))
-
-def grid_price():
-    c,m=splitgrid(LEVEL)
-    out=[]
-    start=time.perf_counter()
-    for i,(b,j,s,w) in enumerate(copies()):
-        p,cost=all_at_once(w,c[::240])
-        values=cond(p.reshape(-1,7,3),c)
-        y=values@m
-        with np.load(loc('integrated',i)) as z:
-            v,old,wall=z['table'][1]
-        discrepancy=abs(v-y)
-        assert discrepancy<1e-9
-        charge=32768+cost[:,:3].sum()
-        out.append([y,charge,v,old,discrepancy])
-        print('shared whole',i+1,NETS[b],j,s,fmt(out[-1]),'elapsed',round(time.perf_counter()-start,1))
-    a=np.stack(out).reshape(6,REP,2,-1)
-    np.save(TMP/'shared_grid.npy',a)
-    print('post hoc shared grid whole maximum abs error, work ratio',a[...,4].max(),a[...,1].mean()/a[...,3].mean())
 
 if __name__=='__main__': globals()[sys.argv[1]]()

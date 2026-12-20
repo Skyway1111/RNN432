@@ -24,9 +24,9 @@ def predict(quick=False):
     np.save(TMP/'live.npy',a)
     print('whole control PCG64 5457400+b,j,s, before validation, elapsed',round(time.perf_counter()-start,3),'SHA256 excluding clocks',digest(a[...,:4]))
 
-def score():
-    z=np.load(TMP/'live.npy')
-    t=np.load(TMP/'integrated.npz')['values']
+def score(path=TMP):
+    z=np.load(path/'live.npy')
+    t=np.load(path/'integrated.npz')['values']
     p=z[...,0]
     y=t[...,8:10]/(FULL//2)
     risk=(p[...,None]-y[...,None,:]).prod(-1)

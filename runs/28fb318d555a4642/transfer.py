@@ -170,11 +170,11 @@ if __name__ == '__main__':
             np.testing.assert_allclose(ls, total, atol=1e-14)
         print("known span energy, equal-L2, Gram and additive shares passed")
     elif sys.argv[1] == "run":
-        result = []
-        for i in INDEX:
-            result.append(analyze(i))
+        for i in (map(int, sys.argv[2:]) if sys.argv[2:] else INDEX):
+            np.savez(TMP/f"mask-{i}.npz", **analyze(i))
             print("transfer", i, round(process_time(), 3), flush=True)
-        np.savez(TMP/"transfer.npz", **stack(result))
+    elif sys.argv[1] == "pack":
+        np.savez(TMP/"transfer.npz", **stack([load(TMP/f"mask-{i}.npz") for i in INDEX]))
         np.savez(TMP/"tilt.npz", **tilt())
     elif sys.argv[1] == "score":
         report(load(HERE/"transfer.npz"))

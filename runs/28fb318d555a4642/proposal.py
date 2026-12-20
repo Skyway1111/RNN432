@@ -176,10 +176,12 @@ if __name__ == '__main__':
         np.savez(TMP/"proposal-forecast.npz", **fit, values=np.stack(out))
     elif cmd == "test":
         fit = load(HERE/"proposal-forecast.npz")
-        out = []
-        for i, j in zip(EVAL, TEST):
-            out.append({**test(i, fit), **stronger(j)})
+        for i in (map(int, sys.argv[2:]) if sys.argv[2:] else EVAL):
+            j = TEST[EVAL.index(i)]
+            np.savez(TMP/f"proposal-{i}.npz", **test(i, fit), **stronger(j))
             print("density layouts", i, j, round(process_time(), 3), flush=True)
-        np.savez_compressed(TMP/"proposal-test.npz", **stack(out))
+    elif cmd == "pack":
+        z = stack([load(TMP/f"proposal-{i}.npz") for i in EVAL])
+        np.savez_compressed(TMP/"proposal-test.npz", **z)
     elif cmd == "score":
         score(load(HERE/"proposal-forecast.npz"), load(HERE/"proposal-test.npz"))

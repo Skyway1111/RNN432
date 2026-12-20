@@ -28,7 +28,9 @@ def threshold_report(p, d, k, s):
     hp,hy = h(f),h(y)
     fp,fy = h(s.B@f),h(s.B@y)
     print('\n',key,'pooled forecast h, observed h, error',band(fp),band(fy),band(fp-fy))
-    print('  pooled forecast and observed means, observed joint crossing pattern')
+    z = .52 if k==0 else .5
+    print('  pooled absolute error vs fixed',z,'and forecast advantage over fixed',band(abs(z-fy)),band(abs(z-fy)-abs(fp-fy)))
+    print('  pooled forecast and observed means, sign counts')
     for i,c in enumerate(C):
         print(f'  {c:4.2f}',s.mean(f[:,i]),s.mean(y[:,i]),'MAE',s.mean(abs(f[:,i]-y[:,i])),
               'sign',s.mean(f[:,i]*y[:,i]>0),'pos count forecast vs observed',sum(f[:,i]>0),sum(y[:,i]>0))
@@ -40,11 +42,11 @@ def threshold_report(p, d, k, s):
     print('  MAE h all',s.mean(abs(hp-hy)),'correlation',round(np.corrcoef(hp,hy)[0,1],6))
     for label,mask in [('true descending',cy[2]),('both descending',cy[2]&cp[2])]:
         if mask.any():
-            print('  conditional',label,sum(mask),'MAE full vs .52, within .15',
-                  *np.round([abs(hp-hy)[mask].mean(),abs(.52-hy)[mask].mean(),
+            print('  conditional',label,sum(mask),'MAE full vs fixed, within .15',
+                  *np.round([abs(hp-hy)[mask].mean(),abs(z-hy)[mask].mean(),
                              (abs(hp-hy)[mask]<.15).mean()],7))
-    z = .52 if k==0 else .5
     print('  h MSE fixed',z,s.mean((z-hy)**2))
+    print('  absolute integrated MSE x 1e6 forecast vs rank1',s.mean(1.e6*mse(f,y)),s.mean(1.e6*mse(emulators(p,k)['rank1'],y)))
     print('  method | integrated MSE / zero, equal-grid MSE / zero, sign rate, h MSE, h MSE / fixed')
     for name,m in emulators(p,k).items():
         v = (h(m)-hy)**2

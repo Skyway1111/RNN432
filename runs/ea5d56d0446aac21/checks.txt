@@ -1,0 +1,36 @@
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 16384
+all affine pair crossings actual/conditional/forecast/top2, max abs errors across 36 metrics 0 False 1536 [7.20534743e-14 7.21644966e-14 7.17204074e-14 5.96189764e-14]
+inequality intersections G A, primary endpoints, selected L/smooth.25/first max abs, starts 128 x 4096 1.3444106938820255e-15 [4.02455846e-16 6.52256027e-16 2.51014487e-15]
+independent central derivative eps=1e-6, max over 256-row means, G A by prefix,lastR,lastA,readout [[1.36601586e-10 5.41704459e-11 4.76864425e-12 4.32934574e-11]
+ [8.89122762e-10 3.05158870e-10 6.97179348e-11 1.71208932e-10]]
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 4096
+all affine pair crossings actual/conditional/forecast/top2, max abs errors across 36 metrics 1 False 512 [2.43138842e-14 2.25375274e-14 2.24265051e-14 2.23154828e-14]
+inequality intersections G A, primary endpoints, selected L/smooth.25/first max abs, starts 8 x 4096 2.0643209364124004e-16 [1.66533454e-16 2.56739074e-16 2.35922393e-16]
+independent central derivative eps=1e-6, max over 256-row means, G A by prefix,lastR,lastA,readout [[2.19251187e-10 3.48395277e-11 2.80360277e-12 9.85070649e-11]
+ [5.82028495e-10 1.93912723e-10 8.66281339e-11 2.19042469e-10]]
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 65536
+all affine pair crossings actual/conditional/forecast/top2, max abs errors across 36 metrics 2 False 512 [2.55351296e-14 5.26800825e-14 2.56600297e-14 2.57016630e-14]
+inequality intersections G A, primary endpoints, selected L/smooth.25/first max abs, starts 8 x 4096 2.8449465006019636e-16 [3.05311332e-16 3.05311332e-16 4.42354486e-16]
+independent central derivative eps=1e-6, max over 256-row means, G A by prefix,lastR,lastA,readout [[1.00690073e-10 5.21153173e-11 4.95898754e-11 1.58545787e-11]
+ [2.88880760e-10 3.67142943e-10 6.03878296e-11 1.20239027e-10]]
+source 4d365a7be2985586d7537df6b116ee7b31a0d75f:runs/f82d2b974f008f2b/4x3.npz 49cff9c545d3cf244c72bef1b63124aae5bda56b13ada804b5060e1fc22cbf3d init [5130500 5130691] age 8192
+all affine pair crossings actual/conditional/forecast/top2, max abs errors across 36 metrics 3 False 1024 [2.75127143e-15 4.08353906e-15 3.05311332e-15 2.90045765e-15]
+inequality intersections G A, primary endpoints, selected L/smooth.25/first max abs, starts 8 x 4096 2.505049119527758e-16 [1.95156391e-16 1.95156391e-16 1.24032729e-16]
+independent central derivative eps=1e-6, max over 256-row means, G A by prefix,lastR,lastA,readout [[3.59152515e-11 3.85787634e-11 2.81822083e-11 3.66634283e-11]
+ [4.77792767e-11 8.41430554e-11 5.24425607e-11 4.57475474e-11]]
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 16384
+all affine pair crossings actual/conditional/forecast/top2, max abs errors across 36 metrics 0 True 512 [2.73114864e-14 2.73114864e-14 2.21905827e-14 2.21905827e-14]
+inequality intersections G A, primary endpoints, selected L/smooth.25/first max abs, starts 8 x 4096 2.3765711620882257e-16 [2.77555756e-16 2.49800181e-16 3.20923843e-16]
+source 4d365a7be2985586d7537df6b116ee7b31a0d75f:runs/f82d2b974f008f2b/16x10.npz 64fd5cd11199bbc812175211f7fa16ca1235c86e6c225a93c6c524c11ae2d9ac init [5130000 5130191] age 32768
+independent autograd max abs, starts 12 8.493206138382448e-15
+independent matched reconstruction G A B CE test [2.53052787e-16 7.64362532e-16 3.33066907e-16 5.55111512e-16]
+independent matched reconstruction G A B CE repeat [1.71737624e-16 8.58688121e-16 1.94289029e-16 7.77156117e-16]
+independent matched reconstruction G A B CE balance [1.96891115e-16 7.52869989e-16 2.22044605e-16 8.32667268e-16]
+independent matched reconstruction G A B CE balance-repeat [1.45716772e-16 8.40039843e-16 1.11022302e-16 4.99600361e-16]
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 16384
+Stock double AdamW next displacement, mean gradient independent deviations. Starts 128 x 32 batches [5.55111512e-17 3.55271368e-15]
+source 4d365a7be2985586d7537df6b116ee7b31a0d75f:runs/f82d2b974f008f2b/16x10.npz 64fd5cd11199bbc812175211f7fa16ca1235c86e6c225a93c6c524c11ae2d9ac init [5130128 5130183] age 32768
+Last 56, two batches. Max deviations all norm, CE slope, post CE. Independent inequality G A B on 16 starts both [3.46944695e-18 1.29453739e-16 1.94844141e-14 2.59883261e-16
+ 1.08073273e-15 2.77555756e-16]
+source e446af8670b16cb9cb44cd9d18c63e25e04e9b46:runs/2231b09a2ca17ca1/prefix.npz faa508bc3d9bfac3650b00acde46e6ae9c235a78534ef95d1106a9a59f6cb403 init [2322000 2322127] age 16384
+Unbounded real-line inequalities, 4096 rows per start, n, absent share, max discrepancy 128 0.10371862125746342 1.5612511283791264e-16

@@ -203,6 +203,13 @@ NVIDIA RTX 5080 and a nonblocking exclusive lock for every GPU command. The repo
 Full regeneration checks replay.sha256 and runs the direct recounts. GPU kernels and
 floating point reductions may differ on other hardware. Prefix kernel adapted from
 pulse-growth 144c9320. No other study object is required.
+Every one of the 117 cached data bundles in replay.sha256 was regenerated exactly,
+including all four cohorts from initialization and all edited paths. The 57 compact
+tables and the numerical report also regenerated exactly. Timed jobs including pilots,
+failures and replays used 1827.22 seconds inside the GPU lock and 1545.96 CPU seconds
+in total. Peak per process RSS 1864164 KiB. See cost.txt. Computation stopped
+00:50:17 UTC on 2026-12-20. The CPU total excludes minor shell and publication work.
+
 The strongest next test is a repeated readout policy. Refresh the worst case with
 64 unlabelled rows per eight ordinary updates versus an equally frequent stale or
 mean-shift policy. Test at the end of each interval and after release. Match cumulative

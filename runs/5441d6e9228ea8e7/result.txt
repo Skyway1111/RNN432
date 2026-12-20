@@ -1,0 +1,153 @@
+arc-fast 5441d6e9228ea8e7 | mixed | development only
+Idea #2374, plan #2417, base c57f4a6a, kernel d12eb1e, forecasts and prices be313e3.
+
+Use all-points for warm CPU work among the two frozen rules. The hybrid H saves
+error per nominal operation but spends most of its time resolving late intervals.
+The simpler shifted lattice is also competitive. Grid reuse changes the decision
+against fresh iid. None of these data measure performance on new trained models.
+
+Design
+data/models.npz example,s0,s1,s2,s3,s4. For each base, 128 independent Gaussian
+directions on all 432 weights, paired scales .002 and .004, 1536 copies. PCG64
+5461000+b for directions, 5462000 shared grid, 5463000+i by base-direction
+(shared across scales). Reference [5465000+b,j,s] two independent halves of
+2^20 FP64 iid decisions per weight, 3,221,225,472 total. No exclusions.
+Forecast SHA256 a0da42ba4883fb13ab67954d54b061a789c88d5c34ac51ed60dc5a1cdfe7986f
+Reference SHA256 dc60b0fdb4a9ad3d8c7e4ff6725e0263a20e9d152b0c075476a761a3c6110293
+Other seeds in plan.txt and scripts, all within 5460000–5469999.
+
+H uses the original layouts and cuts, 1/6 early k=2..5 prefix-shared point
+histories, 5/6 late k=6..9 dynamic slope jumps against every rival. FP32 AVX-512
+lanes are grouped by k then restored to original row order for each subcap.
+Each stratum returns one minus the sum of tilted errors divided by completed
+mass, with FP64 accumulation. P uses the native all-point schedule and smallest
+cap override. P-time expands P to pilot-frozen caps
+5765760, 24508800, 86359680 and 309591360.
+The shifted family lattice uses 720 × 4^j points and the direct labelled kernel.
+
+P1 passed. Across 12288 H queries the median absolute FP32 vs native FP64
+difference was 1.36e-7 (target <2e-6), RMS 8.38e-6 (<1e-4), max .000752.
+Identical completed counts on all E,L,P queries (target >=99%). H stopped early
+on 18.33%, 16.67%, 0%, 0%. The exact total spent agreed only 98.47%, 93.68%,
+77.18%, 40.63%. Worst differences were 231, 94, 35, 9 ppm of the cap.
+A single early point flipped the worst H history at i=571, new grid, .004,
+smallest cap, row 16, minimum FP64 top-two gap 3.14e-5. Large individual
+late row errors also occur (up to .00824 in six large-cap checks). Counts alone cannot detect these failures.
+
+P2 passed on four levels (target >=3). Medians in microseconds, then matched iid rows.
+cap          H       P       P-time    double   early    late     fresh   plain   ordered
+2160000     115.81   44.94    105.98    501.25   17.64    98.14    2432    2800    3008
+8640000     390.89  134.25    359.09   1779.44   38.09   337.97   10032   11264   12320
+34560000   1585.20  504.99   1265.44   7288.89  141.50  1361.14   38784   44800   48480
+138240000  5827.52 1907.91   4521.64  27508.01  526.01  5153.56  153104  174672  195328
+
+H speedup 4.33–4.72x (>2), fresh rows 3.19–3.34x B/2880 (<4), late 88.4%
+at largest (>65%), rebuild + query 4.86–13.98x resident (>1.5). Separate
+late calls cost 727 us through prefix, 3238 through layers, 5154 through
+readout. Differences are approximate. Replacing erfc with a sixth-order
+survival table saves 38–44% of H time, worst tested absolute survival error
+<3.5e-14. The late path would need about 2.9x more speed at the largest cap
+with early time and errors unchanged to tie P on time × MSE.
+
+Ryzen 7 7800X3D, GCC 16.2.1 -O3 -march=native. One pinned hardware thread,
+18 weights (six bases clean and perturbed), 7 interleaved blocks on CPU14,
+5 on CPU15. Native clocks include weight packing, allocations and reduction
+to stratum results. Batch clocks include Python overhead and the scalar mix.
+The standalone native process also returns the combined result. #2410 optimized fresh includes RNG and labels. Plain
+and sorted labelled banks compete at every price. The larger grant wins.
+Monotone median interpolation and upward rounding to 16, no extrapolation
+for H. Three reratings gave actual fresh/H times .986–1.086, ordered/H
+.986–1.106. Busy host, no outlier removal. prices.tsv includes 5000 paired
+timing bootstrap draws summarized as bounds, curves.tsv the raw medians.
+
+P3 mixed. Pool corrected MSE within each cap and scale, then average eight
+ratios equally. Subtract estimated reference Bernoulli variance / N. A product
+of errors against separate halves changed nominal ratios by <=.00127.
+Use mean Bernoulli variance / granted rows for iid. Joint 95% max-standardized
+bounds across three primary means, 20000 within-base paired direction bootstraps,
+conditional on clocks and the six bases. New draws priced as prepared grids.
+phase	fresh	target	ratio	lo	hi	critical
+0	1	fresh	0.844780052	0.799778397	0.889781707	2.192471135
+0	1	bank	1.05237652	0.9963845838	1.108368457	2.192471135
+0	1	H/P	2.351576645	2.193332912	2.509820377	2.192471135
+
+H/fresh <1 as predicted, with simultaneous wins in 6/8 cells and losses by
+point estimate at the smallest cap (1.054, 1.268). H/bank >1 by point estimate
+as predicted, unresolved. H/P time × MSE >1 as predicted. CPU15 repeat means
+.83991, 1.03509, 2.27122. Using outer call clocks gives .822, 1.022, 2.234.
+The original fixed grid gives .733, .916, 2.075. Mean signed H errors for
+the new and fixed grids were -1.75e-5 and -1.06e-4. One base (s2) loses to
+fresh under the per-base perturbed clock sensitivity in paired.tsv.
+
+P-time used 77.6–91.9% of H time and had less MSE in all eight cells under
+simultaneous bounds. Mean H/P-time MSE 2.350 [2.121,2.579]. P/fresh .374
+[.350,.398], P/bank .449 [.420,.477]. Exploratory shifted lattice/fresh
+.389, lattice/bank .471. H/lattice time × MSE 2.209 [2.010,2.408], P/lattice
+.944 [.867,1.021]. P and the lattice remain unresolved on this metric.
+See risk.tsv, bases.tsv, controls.tsv and rivals.tsv for bounds and splits.
+
+Setup
+Generated H advice takes 1.40, 2.52, 6.56, 23.09 ms to build and pack.
+Packed grids occupy 33504 to 1859968 bytes plus a 16-byte wrapper. Reprice
+both sides at setup/A plus query with bank generation and sorting charged.
+Mean H/fresh is 6.815 at A=1, 1.619 at 8, 1.038 at 32, .880 at 192. A=64
+first tested below one on CPU14, 32 on CPU15. Loading raw grids from warm
+file cache gives 1.009 at A=1 before original construction cost. Fresh
+native processes including mmap of prebuilt grids take 1.63–8.28 ms for H.
+No cold disk, interpreter or compiler startup claim. Live batches at warm
+grants include setup, model checks and final scalar mix (batch.txt). Reuse
+projections price expected MSE across grid draws, not a selected grid.
+
+Exploratory controls
+* H and P nominal ratios to B/2880 iid are .260 and .323. Active-column
+  pricing defines the estimator's cutoff. Including speculation, padded
+  lanes and dense matrices gives 1.265, 1.157, 1.133, 1.126 times B for H.
+  The proxy retains native geometry prices. It is not a CPU instruction count.
+  A separate strict reservation changes the stop and charges partially
+  completed work. H spends .977–.999 of B, nominal ratio .391 [.364,.419],
+  below 1 in all eight cells. Mean cell risk inflation vs H 1.471x.
+* Retry histories with FP32 top-two gap <=2^-17 of score range in original
+  double. 6606/16693248 early histories. H RMS 5.39e-7, max 1.75e-5, no
+  stop changes. On 768 extra development queries RMS 2.36e-6 to 5.81e-7.
+  H warm time .967–1.049x, additional proxy .45–.77% of B plus up to
+  841800 bytes of original advice. This guard is separate from primary H.
+* Realized versus theoretical iid risk .982 fresh, 1.001 regenerated sorted
+  bank, .932–1.184 over eight shared banks. Independent cross-half scoring
+  against measured fresh and sorted losses gives H ratios .866 [.800,.932]
+  and 1.049 [.975,1.124]. Among 32 extra shared grids on 384 existing copies,
+  H beat fresh 26 times, bank 10 times. H/bank p10/50/90 .935/1.070/1.306.
+  P won time × MSE on all 32. No grid selection.
+
+Replay
+From the project root at this commit, set SCIENCE to the protocol interpreter
+(Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1). Keep Git objects e98d0172 and
+0aeafc66 for the original controls. The command
+bash runs/5441d6e9228ea8e7/run.sh verify
+rebuilds all variants, reruns decisive checks and reproduces report.txt from
+the saved arrays. Modes regenerate and reprice are expensive and replace
+outputs in a disposable checkout. For the minimal reusable H, run
+bash runs/5441d6e9228ea8e7/build.sh
+then add the run directory to PYTHONPATH alongside the project root.
+from reuse import Prepared
+query = Prepared.build(2160000, 5462000)
+accuracy, active_price = query(w)
+Use 432 finite development weights and trusted host-native tables only.
+AVX-512 required. The 128-knot buffer raises on exhaustion. No such failures.
+
+verify.txt includes 30 exact forecast replays, six exact independent reference
+count replays, explicit affine-segment and direct point checks, zero ties and
+forced stops below, equal to and above row boundaries. A pilot rank check
+initially compared unbounded and 5.5-truncated tails. Corrected to the analytic
+tail bound and checked finite affine segments directly. A pilot module name
+collision required Python -P. A shadowed supplementary TSV critical value was
+fixed and all table fields checked. GCC sanitizer libraries were unavailable.
+Clang ASan+UBSan passed the largest H and P native client (GCC noipa ignored).
+
+Cost from meter.txt including pilots, unsuccessful commands and verification
+is 2473.66 CPU seconds plus unmetered orchestration (allow 100 s, 2574 charged).
+Largest job 1455708 KiB peak RSS, estimated concurrent peak under 2.4 GiB.
+CPU only, OMP_NUM_THREADS=2, OPENBLAS_NUM_THREADS=1, CUDA hidden.
+
+Next freeze the reuse cadence and test on another CPU, pairing all-points
+with the shifted lattice and H on development data. Reconsider the dynamic
+sweep for elapsed time if it can reach about 1.76 ms at the largest cap.

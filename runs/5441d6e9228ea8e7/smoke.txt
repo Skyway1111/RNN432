@@ -1,0 +1,9 @@
+models ('example', 's0', 's1', 's2', 's3', 's4') weights (1, 2, 432) 03efb8ad98a23f2d892a581104cdc9fc8257103b58e8ed3c114f642266902b36 D,N 128 2097152 scales [0.002 0.004] timed P caps [  5765760  24508800  86359680 309591360]
+methods ('H', 'P', 'P-time', 'lattice', 'H64', 'P64', 'H-dense', 'P-dense') fields ('estimate', 'paid', 'done', 'spent', 'rows', 'setup', 'nodes', 'full_active', 'full_SIMD', 'pad', 'dense_done', 'dense_est', 'roots', 'pieces', 'arcs')
+through 0 cpu 0.8 rss KiB 745032
+est (1, 2, 4, 2, 8) 9ce8c1307e2a404d5d326fb5b95bdebc13143e91fe0a09e39eb6823685cd86de
+stats (1, 2, 4, 2, 3, 15) 8dbc864028fc58e858c8899a6e68024197d81ce47dc38d53164c90abf44ec22f
+original (1, 2, 4, 2, 3, 4) 71f27acbc1b9e3b6d7b980a6676c7ce0c4a9878718c5c668ed40e7f112452eb5
+pt (1, 2, 4, 2, 4) 74a6a5241ef577e20251e1caf1f115e49da895b9efb6f54a451c4b69dad72f28
+P1 smoke max 4.7321161755764507e-07
+synthetic ref count check [6518 6534]

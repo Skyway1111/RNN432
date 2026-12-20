@@ -1,0 +1,32 @@
+normal table max absolute error 3.441691376337985e-14
+cpu 4 siblings [4, 12] recent load [0.33 0.   0.   0.   0.   0.25 0.   0.   0.25 0.5  1.   1.   0.   0.
+ 1.   0.  ] host (6.6103515625, 7.4013671875, 9.70947265625)
+n 256 ns/row fresh4/8, bank4/8, ordered4/8 [44.28 44.32 38.67 39.16 38.48 38.95]
+n 512 ns/row fresh4/8, bank4/8, ordered4/8 [36.85 36.26 32.98 31.69 30.41 30.82]
+n 1024 ns/row fresh4/8, bank4/8, ordered4/8 [35.65 35.23 31.8  31.25 28.59 29.  ]
+n 2048 ns/row fresh4/8, bank4/8, ordered4/8 [42.92 42.97 37.45 37.94 31.61 35.19]
+n 4096 ns/row fresh4/8, bank4/8, ordered4/8 [42.86 43.04 37.36 37.83 34.51 34.99]
+n 8192 ns/row fresh4/8, bank4/8, ordered4/8 [42.8  43.01 37.34 38.06 34.27 34.77]
+n 16384 ns/row fresh4/8, bank4/8, ordered4/8 [43.04 43.21 37.66 37.94 34.42 34.52]
+n 32768 ns/row fresh4/8, bank4/8, ordered4/8 [42.95 43.07 37.6  37.98 34.26 34.62]
+n 65536 ns/row fresh4/8, bank4/8, ordered4/8 [42.96 43.12 37.55 38.09 34.2  34.62]
+n 131072 ns/row fresh4/8, bank4/8, ordered4/8 [42.95 43.11 37.62 38.2  34.27 34.6 ]
+n 262144 ns/row fresh4/8, bank4/8, ordered4/8 [42.96 43.13 37.59 38.07 34.29 34.6 ]
+n 524288 ns/row fresh4/8, bank4/8, ordered4/8 [42.96 43.11 37.53 38.01 34.25 34.57]
+cap 2160000 H, erfc, P us [ 78.961 130.508  33.28 ] max erfc change [2.99760217e-15 0.00000000e+00 0.00000000e+00 0.00000000e+00]
+new cap and price ratio to H 5123520 0.888805866187105
+new cap and price ratio to H 5765760 0.998993173845316
+new cap and price ratio to H 5771520 1.020212509973278
+cap 8640000 H, erfc, P us [323.557 542.892 118.273] max erfc change [2.10942375e-15 0.00000000e+00 0.00000000e+00 0.00000000e+00]
+new cap and price ratio to H 23636160 0.9643648568876582
+new cap and price ratio to H 24508800 1.001174445306391
+new cap and price ratio to H 24480000 0.9866175047982272
+cap 34560000 H, erfc, P us [1247.912 2126.346  449.79 ] max erfc change [1.33226763e-15 0.00000000e+00 0.00000000e+00 0.00000000e+00]
+new cap and price ratio to H 95883840 1.2265627598088809
+new cap and price ratio to H 78171840 0.905187262728757
+new cap and price ratio to H 86359680 1.0589348211513228
+cap 138240000 H, erfc, P us [4902.72  8391.906 1773.418] max erfc change [1.88737914e-15 0.00000000e+00 0.00000000e+00 0.00000000e+00]
+new cap and price ratio to H 382173120 1.23717648191448
+new cap and price ratio to H 308908800 0.9977920421937168
+new cap and price ratio to H 309591360 1.0008494263542047
+selected [5765760, 24508800, 86359680, 309591360] [array([4, 4, 4]), array([8, 8, 4]), array([8, 8, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4]), array([4, 4, 4])]

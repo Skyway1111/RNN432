@@ -1,0 +1,904 @@
+ARC starts | mixed | e66a82914323b44c | slot 3
+Idea 2146, claim 2203, plan 2213, notes 2221, 2228, 2231, 2237.
+Base 2f48dc7de595f8f750b69048da00fea84a82fc43
+Acquisition freeze 0f9fd2ff30937198c89101309991fcbd51fd46e4
+
+Blind panels
+192 ordinary seeds 5300000..5300191, 48 transfer seeds 5301000..5301047.
+Every seed trains for 1,048,576 updates of 1,024 sequences each. No filtering,
+replacement, held outcome logging, reference assay, tuning or role decoding.
+The transfer panel changes only warmup, assigned 24 each to 8192 and 32768
+by permutation of the sorted vector with NumPy PCG64(5179999).
+The two archives are separate. SHA256SUMS covers code, inputs and archives.
+
+Usage from the repository root
+bash runs/e66a82914323b44c/replay.sh         # offline CPU verification
+bash runs/e66a82914323b44c/replay.sh full    # additionally retrain and compare
+Use the protocol SCIENCE, RNN432_DB, GPU lock and matching hardware for full replay.
+The full check downloads three SHA256-pinned public ARC modules on cache miss.
+Offline audit has no held model evaluation. It checks the scale code on development only.
+Archive and array hashes below use SHA256. Arrays use C-order bytes without a header.
+
+Layout
+np.load(path, allow_pickle=False). Each model axis is sorted by CPU seed, init.
+W [N,432] raw FP32 terminal weights in az.field order, Wi[16], Wh[16,16], Wo[10,16].
+earlier [N,3,432] includes the initial weights. steps are [0,16384,65536,1048576].
+m,v [N,4,432] are raw Adam exp_avg, exp_avg_sq at those completed-update counts.
+rms [N,4] is the FP64 RMS of all weights. hidden_rms [N,4,16] is each unit's
+FP64 scale over all ten positions of its own first training minibatch, no readout.
+warmup [N] is in updates. data_keys [N] equal init. batch_sha256 [N,4] hashes
+the FP32 training inputs on updates 1,16384,65536,1048576, all checked against
+separate per-seed CUDA torch.randn calls. Block state hashes cover [Nblock,4,3,432]
+in training order, axis 2 = W,m,v. Transfer trains the shorter warmup first.
+
+Training
+Public https://github.com/alignment-research-center/alg-zoo/tree/4433f505a90e85a37d35d34f80f6cccf4a37cef4/alg_zoo
+training.py blob 18f905cdfee6aeb00d2625951c61780f04a0ab63 matches the supplied copy.
+The public RNN is biasless. CPU initialized nn.RNN(1,16, ReLU), Linear(16,10).
+Inputs are fresh standard normals per seed per step. CUDA Philox4x32-10 uses
+seed = init, subsequence = flat element 0..10239, offset = 4*t, first normal
+of curand_normal4. Each (key,subsequence,offset) tuple is disjoint. This is
+pseudorandom independence. The mapping matches torch.randn(1024,10) here.
+GPU x.argsort(-1)[...,-2] supplies the target, including the CUDA tie rule.
+Mean softmax cross entropy, explicit FP32 BPTT adapted from 144c9320 grad.cu.
+CUDA graph, stock torch.optim.AdamW foreach capturable, betas .9/.999, epsilon
+1e-8, weight decay .001. LR at zero-based t before update t+1 is
+.01 * min(1,t/warmup) * max(.01,.01**(2*t/1048576)), warmup 16384 for ordinary.
+All FP32 rates agree exactly with the public function. First LR zero, moments advance.
+The public validation loop is intentionally omitted. Each model is unselected.
+
+Development falsification
+Before acquisition, matched input draws and independent stock ARC DistRNN,
+task_2nd_argmax, autograd, unspecialized AdamW and LambdaLR. Four fresh starts
+5170000..3, two each 5170004..5 and 5170006..7 for the alternate warmups.
+Through 64 consecutive ordinary updates, maximum absolute errors W 1.34e-7,
+m 1.76e-7, v 3.73e-11, CE 4.77e-7. At 256 steps max W drift 3.91e-5.
+All three 64-step checks pass. CUDA graph replay with order reversed and the
+loss write disabled recovers the full prefix state exactly.
+
+First fused path 85f3058, diagnostic repeat 104cb57. The absolute v bound
+failed in 9/28 shared-state steps. With identical gradients, fused AdamW
+still differed in v by up to 7.63e-6. The installed fused implementation uses
+a different FP32 FMA expression. Before generation, switched to the stock
+CUDA foreach implementation with graph capture. No hyperparameter changes.
+The first curand compilation needed the installed CCCL include directory.
+
+Released path, 28 one-step tests from the same W,m,v as stock at seven ages.
+All steps and input draws exact. W, first moment, loss and both gradient
+criteria pass. The registered absolute second-moment tolerance 2e-6 fails
+11/28 times, across all four starts. Worst 4.58e-5. Relative L2 error of v
+is at most 7.31e-7 from t=16383 on. Same-gradient controls give exactly the
+same m,v at all 28 tests and at most 5.96e-8 W error. Allowing cuDNN TF32
+as in stock increases median relative gradient error to 8.29e-5 vs 1.38e-6
+with TF32 disabled. Residual differences remain even with TF32 disabled.
+This is local numerical agreement with a failed bound. No claim of bitwise
+stock trajectories, cross-hardware equality, or held model performance.
+The four starts are independent units. Ages are repeated measures. Counts
+and extrema describe this fixed test, with no population confidence claim.
+development.npz errors [7,4,6] ordered by t, seed, then W,m,v,CE absolute
+maxima and relative L2 gradient,v errors. controls [7,3,4,6] adds the axis
+matched-gradient optimizer, CPU, CUDA without TF32. For matched gradients
+column five reports the original gradient disagreement.
+
+Integrity and recovery
+Initial CPU weights checked for every seed. All 960 audited full training
+batches are distinct. All four prepack W,m,v state hashes match unpacked
+states. Repacking reproduced each archive byte for byte. Both panels have
+all rows and zero exclusions. No held labels or behavioral results inspected.
+At 23:53:46 UTC the shell piping the second ordinary log ended with status
+143. The original Python process and lock continued. A replacement log
+reader captured subsequent output. The timed training command succeeded
+and the output passed all integrity checks. No model restarted or replaced.
+The released development replay reproduced all recorded error arrays.
+The held cohorts were generated once. To distinguish cumulative trajectory
+drift from local rounding in future work, pair unbroken stock and grouped
+runs on new development seeds through warmup, measuring restart error
+at the same states separately from cumulative differences.
+
+SHA256 of sealed arrays and archives
+ordinary 192 archive SHA256 71ddccbea63ad292b88ef07dcca80b4cbff6232d2167f004da580dd62951babd
+ordinary W SHA256 1e3269efd3fa0d033d68f02569be4f395829bcfea15e07417ee72fd5973963f3
+transfer 48 archive SHA256 a80d64eefb86d018b0d5d5b96618831ffd942753a1e58dbc1d3b805222ce8960
+transfer W SHA256 1908f93e9bf27e1b1699bf2ec05ebccf097f870bc3dba154af434d8a11459ae9
+e507edc5858e50d89b7471ced93833e52ff4b472b8e0dbcdd6fd2512d4bfb0b7  SHA256SUMS
+
+Metered jobs, including failed development checks
+Exclusive GPU wall 1917.78s including 1595.57s for both held panels. CPU-only jobs 14.42s wall.
+Total job user + system 145.62s. Peak single-process RSS 1713.4 MiB.
+kind elapsed_s user_s system_s maxRSS_KiB status command
+Command exited with non-zero status 1
+gpu 1.49 1.09 0.38 882992 1 smoke
+gpu 10.37 9.75 0.56 1124776 0 smoke
+cpu 2.68 2.39 0.25 668684 0 check
+gpu 19.91 18.05 1.07 1754552 0 smoke
+Command exited with non-zero status 1
+gpu 59.11 10.60 1.23 1717332 1 dev
+gpu 57.12 7.93 1.35 1708320 0 dev
+gpu 6.68 5.03 0.85 1742908 0 smoke
+gpu 78.88 9.07 1.47 1737064 0 dev
+gpu 5.19 3.51 0.82 1733184 0 smoke
+cpu 1.17 0.96 0.18 680016 0 audit
+cpu 1.06 0.84 0.20 667180 0 dry-pack
+cpu 0.06 0.05 0.00 32300 0 dev-reduction
+gpu 623.42 9.50 4.80 1423768 0 ordinary 0
+gpu 586.31 9.35 4.33 1423736 0 ordinary 1
+cpu 1.35 1.06 0.24 667272 0 pack ordinary
+cpu 1.43 1.12 0.26 668288 0 pack ordinary
+cpu 1.40 1.11 0.25 685156 0 audit ordinary
+gpu 191.05 7.57 2.09 1384304 0 transfer 0
+gpu 194.79 7.55 1.93 1377972 0 transfer 1
+cpu 1.25 0.98 0.24 668284 0 pack transfer
+cpu 1.35 1.09 0.24 668908 0 pack transfer
+cpu 1.32 1.06 0.23 688796 0 audit ordinary transfer
+cpu 1.35 1.09 0.22 688328 0 audit ordinary transfer
+gpu 83.46 10.03 1.65 1736640 0 dev
+
+--- runtime ---
+Python 3.12.16 (main, Nov 11 2026, 00:15:59) [Clang 23.1.3 ]
+numpy 2.5.5
+torch 2.11.0+cu128
+nvidia-cuda-nvrtc-cu12 12.8.93
+nvidia-curand-cu12 10.3.9.90
+nvidia-cudnn-cu12 9.19.0.56
+nvidia-cublas-cu12 12.8.4.1
+7e5c8482c91b88e355a8bdf1d4b1930e8d961fb99f00c2179946b164a03652b6 torch/optim/adam.py
+54299056b7745c162192132bb6028f3387c05ff4203518ff0240058584968312 torch/optim/adamw.py
+e5618b99182cb3fcbf6155e5b6f00fd471a0933272db098c375bdb90a64b2084 torch/optim/lr_scheduler.py
+d554022b6e8b61880ca02c7b572d86ef266a649ca044c661384b89bc59bc9c78 torch/include/ATen/native/cuda/DistributionTemplates.h
+5ead25c9fbd21201cd78a89ff5a996dbd133e64e4a2da0f94c62af9421de0538 torch/include/ATen/native/cuda/fused_adam_utils.cuh
+4a37c07a1d77c9b5c8c627a4720733cee6b4da4200a844e8a49291858bc26adf nvidia/curand/include/curand_kernel.h
+967998564d9f9f4a045563b2b5d2a15eb1cbdfa18b0a332707c3a765e09a61c0 nvidia/curand/include/curand_normal.h
+
+--- check ---
+RUN check 2026-12-19T23:30:04Z
+ARC 4433f505a90e85a37d35d34f80f6cccf4a37cef4 {'training': 'ee437fae59ae9409ba415f3835c14ee55399be3c81f5901c0f7777587d092bcb', 'architectures': 'ee89533b888742cd758322e2d9c4ef2c9543b065d47d1cb6f36d557b47ea378c', 'tasks': '0fa51bc7306f6fe4cdc1272a7fcc4abb347f77179828574025cdb3cf665dfe96'}
+exact initial W for all 5 public starts and 8 fresh development starts
+exact FP32 rates 16384 1048576 515b6676837a394d6ee1911e8aa9533ad7c77db5d5e18c4ba875f2de143eb1a9
+exact FP32 rates 8192 1048576 0e7e6434008eceb43c0cd0f1ac54962ee7adf27ab255c16a78f388c63884c976
+exact FP32 rates 32768 1048576 fab755b8852a544176e3461f149010b7d87a804fe997e80c46b71ec101783939
+cpu 2.68 2.39 0.25 668684 0 check
+
+--- first ---
+RUN smoke 2026-12-19T23:28:38Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+Traceback (most recent call last):
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 52, in <module>
+    main()
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 45, in main
+    smoke()
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 33, in smoke
+    x = draw(a, th.tensor([t], device='cuda'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 18, in draw
+    draw_kernel()(grid=(40,len(seeds),1), block=(256,1,1), args=[seeds, t, x])
+    ^^^^^^^^^^^^^
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 13, in draw_kernel
+    return th.cuda._compile_kernel((HERE / 'draw.cu').read_text(), 'draw', cuda_include_dirs=[inc])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/claude-code/RNN432/.git/science/lib/python3.12/site-packages/torch/cuda/__init__.py", line 1860, in _compile_kernel
+    ptx, mangled_name = _nvrtc_compile(
+                        ^^^^^^^^^^^^^^^
+  File "/home/Matthew/claude-code/RNN432/.git/science/lib/python3.12/site-packages/torch/cuda/_utils.py", line 264, in _nvrtc_compile
+    raise RuntimeError(f"Kernel compilation failed:\n{log.value.decode()}")
+RuntimeError: Kernel compilation failed:
+/home/Matthew/claude-code/RNN432/.git/science/lib/python3.12/site-packages/torch/../nvidia/curand/include/curand_kernel.h(82): catastrophic error: cannot open source file "cuda/std/type_traits"
+  #       include <cuda/std/type_traits>
+                                        ^
+
+1 catastrophic error detected in the compilation of "draw.cu".
+Compilation terminated.
+
+
+--- second ---
+RUN smoke 2026-12-19T23:28:48Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+peak CUDA reserved MiB 2.0 peak RSS MiB 962.03125
+gpu 10.37 9.75 0.56 1124776 0 smoke
+
+--- smoke ---
+RUN smoke 2026-12-19T23:31:15Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel [0.00000000e+00 6.02303771e-08 9.94759830e-12 2.38418579e-07
+ 3.79991397e-05]
+through 2 worst W m v CE grad-rel [1.86264515e-09 8.85920599e-08 1.51203494e-11 2.38418579e-07
+ 3.99960627e-05]
+through 8 worst W m v CE grad-rel [1.49011612e-08 1.17637683e-07 6.68478606e-11 2.38418579e-07
+ 3.99960627e-05]
+prefix errors SHA256 f5d718d1e45a4ed363e1bb29e88df28a656f0363eb0a9d998c77a287b4a41c38
+reversed seeds, unmeasured path exact 8 e7e3eb17f507a5340f9b69d4ef81b8e7fb6f0933667eb0c70a57e2a3c68589cb
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel [0.00000000e+00 5.53709469e-08 6.93489710e-12 0.00000000e+00
+ 3.82135040e-05]
+through 2 worst W m v CE grad-rel [1.49011612e-08 7.16245268e-08 8.18545232e-12 0.00000000e+00
+ 3.95306888e-05]
+through 8 worst W m v CE grad-rel [2.98023224e-08 1.25379302e-07 2.84217094e-11 2.38418579e-07
+ 4.12657137e-05]
+prefix errors SHA256 68623ea65b54944f9a7c152907da788eb052270fa36a3162e43201fa9e78efab
+reversed seeds, unmeasured path exact 8 c21c88307f2881717fba243ca9bdfde9b3d0b7c4faecb83726801c592aa885bb
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel [0.00000000e+00 5.27579687e-08 9.60653779e-12 2.38418579e-07
+ 2.95258669e-05]
+through 2 worst W m v CE grad-rel [1.49011612e-08 8.05521267e-08 1.75077730e-11 2.38418579e-07
+ 3.15143770e-05]
+through 8 worst W m v CE grad-rel [1.49011612e-08 1.63214281e-07 8.41282599e-11 2.38418579e-07
+ 4.10780085e-05]
+prefix errors SHA256 96a6e6121c9cea0eef001ce05220f23864a629cdab26de5b6d187a98135a8fd4
+reversed seeds, unmeasured path exact 8 8ae9bf4a9cd8d7f2c227448e0e89d6c534017452b71cc5ba60b28eee09101fa9
+pilot n seconds/1024 extrapolated seconds 24 0.14429517902317457 147.75826331973076
+pilot n seconds/1024 extrapolated seconds 96 0.5203695379896089 532.8584069013596
+bounds by test [np.True_, np.True_, np.True_]
+peak CUDA reserved MiB 156.0 peak RSS MiB 1577.16015625
+gpu 19.91 18.05 1.07 1754552 0 smoke
+
+--- dev ---
+RUN dev 2026-12-19T23:31:47Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel [0.00000000e+00 6.02303771e-08 9.94759830e-12 2.38418579e-07
+ 3.79991397e-05]
+through 2 worst W m v CE grad-rel [1.86264515e-09 8.85920599e-08 1.51203494e-11 2.38418579e-07
+ 3.99960627e-05]
+through 8 worst W m v CE grad-rel [1.49011612e-08 1.17637683e-07 6.68478606e-11 2.38418579e-07
+ 3.99960627e-05]
+through 32 worst W m v CE grad-rel [5.96046448e-08 1.69035047e-07 2.41925591e-10 4.76837158e-07
+ 4.62815187e-05]
+through 64 worst W m v CE grad-rel [4.76837158e-07 1.76252797e-07 4.65661287e-10 4.76837158e-07
+ 4.80587987e-05]
+through 128 worst W m v CE grad-rel [1.86264515e-06 4.33216337e-06 1.41153578e-09 4.76837158e-07
+ 1.78845506e-03]
+through 256 worst W m v CE grad-rel [3.96817923e-05 3.26950103e-05 4.84487828e-09 4.76837158e-07
+ 7.46020395e-03]
+prefix errors SHA256 011865d8731e062d0e736006519bb6d66d513667161a2157ca30cb39be7ebbfe
+reversed seeds, unmeasured path exact 256 c723c33b0528cbb4b222d7c7239b760cd7fb28be99c53a594ffb7538560c829f
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel [0.00000000e+00 5.53709469e-08 6.93489710e-12 0.00000000e+00
+ 3.82135040e-05]
+through 2 worst W m v CE grad-rel [1.49011612e-08 7.16245268e-08 8.18545232e-12 0.00000000e+00
+ 3.95306888e-05]
+through 8 worst W m v CE grad-rel [2.98023224e-08 1.25379302e-07 2.84217094e-11 2.38418579e-07
+ 4.12657137e-05]
+through 32 worst W m v CE grad-rel [2.08616257e-07 2.06055120e-07 1.00044417e-10 4.76837158e-07
+ 4.81313873e-05]
+through 64 worst W m v CE grad-rel [6.21378422e-06 8.54814425e-06 1.47292667e-09 4.76837158e-07
+ 3.38722928e-03]
+prefix errors SHA256 a6bb3d11cccc0d52d465fa433ca98af92835b87e591c6a98a4429ec6d9c12c28
+reversed seeds, unmeasured path exact 64 0156489facbb6549c8f0447d9bcf9757ec66e14b21facba105651b3c5b8be62e
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel [0.00000000e+00 5.27579687e-08 9.60653779e-12 2.38418579e-07
+ 2.95258669e-05]
+through 2 worst W m v CE grad-rel [1.49011612e-08 8.05521267e-08 1.75077730e-11 2.38418579e-07
+ 3.15143770e-05]
+through 8 worst W m v CE grad-rel [1.49011612e-08 1.63214281e-07 8.41282599e-11 2.38418579e-07
+ 4.10780085e-05]
+through 32 worst W m v CE grad-rel [4.47034836e-08 2.39233486e-07 3.23780114e-10 4.76837158e-07
+ 4.15049071e-05]
+through 64 worst W m v CE grad-rel [8.94069672e-08 2.39233486e-07 6.51198206e-10 4.76837158e-07
+ 4.43726021e-05]
+prefix errors SHA256 b3f113b62d34d1287caa1688a071b39f35bd6ccb85fef2eeef92f3b9e8ad9682
+reversed seeds, unmeasured path exact 64 910c25c3d5bf700503780189de4db31b27ec9c973f2393fcf027560ff5a9916d
+t 0 worst W m v CE grad-rel [0.00000000e+00 6.02303771e-08 9.94759830e-12 2.38418579e-07
+ 3.79991397e-05] elapsed 0.009
+t 1 worst W m v CE grad-rel [1.49011612e-08 5.32163540e-08 6.25277607e-12 2.38418579e-07
+ 3.99960627e-05] elapsed 0.015
+t 16383 worst W m v CE grad-rel [5.66244125e-07 6.06775284e-05 7.62939453e-06 1.19209290e-07
+ 1.31795066e-04] elapsed 0.832
+t 16384 worst W m v CE grad-rel [5.96046448e-07 4.57912683e-05 3.81469727e-06 1.78813934e-07
+ 2.54507788e-04] elapsed 0.839
+t 65536 worst W m v CE grad-rel [9.53674316e-07 4.34909016e-05 3.81469727e-06 2.68220901e-07
+ 1.56616545e-04] elapsed 3.378
+t 524288 worst W m v CE grad-rel [1.90734863e-06 1.05887651e-04 2.47955322e-05 3.27825546e-07
+ 5.96398604e-04] elapsed 25.803
+t 1048575 worst W m v CE grad-rel [3.81469727e-06 1.49197876e-04 1.52587891e-05 4.47034836e-07
+ 3.64698644e-04] elapsed 50.996
+local grad-rel median max 9.562930063111708e-05 0.0005963986041024327 local errors SHA256 b3368a172dcd8890b501ccfdcb3e8b32e25848b4a4014e91d039f45667c655b3 terminal state SHA256 82cd73a2bbfbad708b40086cbfa4d69862c376b80cc23eb90a6d2471fbf01ab4
+bounds by test [np.True_, np.True_, np.True_, np.False_]
+Traceback (most recent call last):
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 128, in <module>
+    main()
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/train.py", line 118, in main
+    validate(Chain, stock_x, full=sys.argv[1] == 'dev')
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-e1592e56-dbf3e96da3e507ed/runs/e66a82914323b44c/development.py", line 117, in validate
+    assert all(results)
+           ^^^^^^^^^^^^
+AssertionError
+
+--- repeat ---
+RUN dev 2026-12-19T23:33:14Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02303771e-08 9.94759830e-12 2.38418579e-07
+ 3.79991397e-05 1.69848026e-05]
+through 2 worst W m v CE grad-rel v-rel [1.86264515e-09 8.85920599e-08 1.51203494e-11 2.38418579e-07
+ 3.99960627e-05 1.69848026e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.17637683e-07 6.68478606e-11 2.38418579e-07
+ 3.99960627e-05 1.69848026e-05]
+through 32 worst W m v CE grad-rel v-rel [5.96046448e-08 1.69035047e-07 2.41925591e-10 4.76837158e-07
+ 4.62815187e-05 1.69848026e-05]
+through 64 worst W m v CE grad-rel v-rel [4.76837158e-07 1.76252797e-07 4.65661287e-10 4.76837158e-07
+ 4.80587987e-05 1.69848026e-05]
+through 128 worst W m v CE grad-rel v-rel [1.86264515e-06 4.33216337e-06 1.41153578e-09 4.76837158e-07
+ 1.78845506e-03 2.23726256e-05]
+through 256 worst W m v CE grad-rel v-rel [3.96817923e-05 3.26950103e-05 4.84487828e-09 4.76837158e-07
+ 7.46020395e-03 5.29451027e-05]
+prefix errors SHA256 023739c69f528e495157fb90d48423ab3c10d87ad3da4f8c8b4447bca67ffc42
+reversed seeds, unmeasured path exact 256 c723c33b0528cbb4b222d7c7239b760cd7fb28be99c53a594ffb7538560c829f
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.53709469e-08 6.93489710e-12 0.00000000e+00
+ 3.82135040e-05 1.61816461e-05]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 7.16245268e-08 8.18545232e-12 0.00000000e+00
+ 3.95306888e-05 1.61816461e-05]
+through 8 worst W m v CE grad-rel v-rel [2.98023224e-08 1.25379302e-07 2.84217094e-11 2.38418579e-07
+ 4.12657137e-05 1.61816461e-05]
+through 32 worst W m v CE grad-rel v-rel [2.08616257e-07 2.06055120e-07 1.00044417e-10 4.76837158e-07
+ 4.81313873e-05 1.61816461e-05]
+through 64 worst W m v CE grad-rel v-rel [6.21378422e-06 8.54814425e-06 1.47292667e-09 4.76837158e-07
+ 3.38722928e-03 6.72893148e-05]
+prefix errors SHA256 283922c68be642d86950320d7fa9883f545670e6bf33dcda0872b9d5aeb8337d
+reversed seeds, unmeasured path exact 64 0156489facbb6549c8f0447d9bcf9757ec66e14b21facba105651b3c5b8be62e
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.27579687e-08 9.60653779e-12 2.38418579e-07
+ 2.95258669e-05 1.39584099e-05]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 8.05521267e-08 1.75077730e-11 2.38418579e-07
+ 3.15143770e-05 1.39584099e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.63214281e-07 8.41282599e-11 2.38418579e-07
+ 4.10780085e-05 1.39584099e-05]
+through 32 worst W m v CE grad-rel v-rel [4.47034836e-08 2.39233486e-07 3.23780114e-10 4.76837158e-07
+ 4.15049071e-05 1.39584099e-05]
+through 64 worst W m v CE grad-rel v-rel [8.94069672e-08 2.39233486e-07 6.51198206e-10 4.76837158e-07
+ 4.43726021e-05 1.39584099e-05]
+prefix errors SHA256 096d0a72596cbd0d83ff87aa6a0f6208be2272e1b97d93edff53d1cce65ebcf7
+reversed seeds, unmeasured path exact 64 910c25c3d5bf700503780189de4db31b27ec9c973f2393fcf027560ff5a9916d
+t 0 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02303771e-08 9.94759830e-12 2.38418579e-07
+ 3.79991397e-05 1.69848026e-05] elapsed 0.008
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[0.00000000e+00 6.98491931e-10 9.94759830e-12] [0.00000000e+00 1.86264515e-09 9.43600753e-12 2.38418579e-07
+ 4.63362682e-07 1.31197366e-05] [0.00000000e+00 9.31322575e-10 9.94759830e-12 2.38418579e-07
+ 1.76035215e-07 1.29872187e-05]
+t 1 worst W m v CE grad-rel v-rel [1.49011612e-08 5.32163540e-08 6.25277607e-12 2.38418579e-07
+ 3.99960627e-05 1.01104724e-05] elapsed 0.04
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.86264515e-09 4.65661287e-10 6.25277607e-12] [1.86264515e-09 1.39698386e-09 6.48014975e-12 2.38418579e-07
+ 3.05920310e-07 7.28644818e-06] [1.86264515e-09 4.65661287e-10 6.25277607e-12 2.38418579e-07
+ 1.77226426e-07 7.28607802e-06]
+t 16383 worst W m v CE grad-rel v-rel [5.66244125e-07 6.06775284e-05 7.62939453e-06 1.19209290e-07
+ 1.31795066e-04 2.27141655e-07] elapsed 0.859
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[4.76837158e-07 1.78813934e-07 1.90734863e-06] [4.76837158e-07 5.36441803e-07 1.90734863e-06 1.19209290e-07
+ 1.54194731e-06 6.13437621e-08] [4.76837158e-07 5.06639481e-07 1.90734863e-06 1.19209290e-07
+ 1.69987095e-06 6.15466789e-08]
+t 16384 worst W m v CE grad-rel v-rel [5.96046448e-07 4.57912683e-05 3.81469727e-06 1.78813934e-07
+ 2.54507788e-04 2.67713460e-07] elapsed 0.888
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[4.76837158e-07 1.78813934e-07 3.81469727e-06] [4.76837158e-07 7.45058060e-07 3.81469727e-06 1.78813934e-07
+ 3.95491634e-06 6.21581222e-08] [4.76837158e-07 8.49366188e-07 3.81469727e-06 1.78813934e-07
+ 3.44749878e-06 6.17872828e-08]
+t 65536 worst W m v CE grad-rel v-rel [9.53674316e-07 4.34909016e-05 3.81469727e-06 2.68220901e-07
+ 1.56616545e-04 4.56535588e-07] elapsed 3.302
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[9.53674316e-07 1.49011612e-07 1.90734863e-06] [9.53674316e-07 6.78002834e-07 1.90734863e-06 2.68220901e-07
+ 2.17649199e-06 6.54003145e-08] [9.53674316e-07 6.78002834e-07 1.90734863e-06 2.68220901e-07
+ 2.56831299e-06 6.56430501e-08]
+t 524288 worst W m v CE grad-rel v-rel [1.90734863e-06 1.05887651e-04 2.47955322e-05 3.27825546e-07
+ 5.96398604e-04 6.98015413e-07] elapsed 26.193
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.90734863e-06 4.17232513e-07 7.62939453e-06] [1.90734863e-06 5.93066216e-05 7.62939453e-06 3.72529030e-07
+ 1.35269962e-04 1.13292749e-07] [1.90734863e-06 5.88297844e-05 7.62939453e-06 3.27825546e-07
+ 1.33763402e-04 1.13263738e-07]
+t 1048575 worst W m v CE grad-rel v-rel [3.81469727e-06 1.49197876e-04 1.52587891e-05 4.47034836e-07
+ 3.64698644e-04 7.88475461e-07] elapsed 51.513
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[3.81469727e-06 2.38418579e-07 3.81469727e-06] [3.81469727e-06 1.02184713e-05 3.81469727e-06 3.27825546e-07
+ 2.28248737e-05 8.20674231e-08] [3.81469727e-06 1.01327896e-05 1.90734863e-06 4.47034836e-07
+ 2.27792461e-05 8.24167756e-08]
+local grad-rel median max 9.562930063111708e-05 0.0005963986041024327 local errors SHA256 55becebb0405010a552f96b00620f91948b27aa317ee17a26c2b786a15696049 terminal state SHA256 82cd73a2bbfbad708b40086cbfa4d69862c376b80cc23eb90a6d2471fbf01ab4
+overall primary [3.81469727e-06 1.49197876e-04 2.47955322e-05 4.47034836e-07
+ 5.96398604e-04 1.69848026e-05] excursions [0 0 9 0]
+exploratory matched, CPU, CUDA no-TF32 maxima [[3.81469727e-06 4.17232513e-07 7.62939453e-06 4.47034836e-07
+  5.96398604e-04 1.29517111e-05]
+ [3.81469727e-06 5.93066216e-05 7.62939453e-06 3.72529030e-07
+  1.35269962e-04 1.31197366e-05]
+ [3.81469727e-06 5.88297844e-05 7.62939453e-06 4.47034836e-07
+  1.33763402e-04 1.29872187e-05]]
+bounds by test [np.True_, np.True_, np.True_, np.False_]
+REFUTED absolute second-moment bound, retained all seeds
+peak CUDA reserved MiB 112.0 peak RSS MiB 1531.78515625
+gpu 57.12 7.93 1.35 1708320 0 dev
+
+--- foreach-smoke ---
+RUN smoke 2026-12-19T23:34:24Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05]
+through 2 worst W m v CE grad-rel v-rel [1.86264515e-09 8.87084752e-08 5.71986902e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.17579475e-07 8.91020591e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+prefix errors SHA256 61c5b35d2b8eb680301f87556bb598d75598d9132d4a8727fcbca5baf47800fb
+reversed seeds, unmeasured path exact 8 f41a9a2fa3e1308621001b167584a7393d79218bf6a5f33eb115100074a3c1e8
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.53691279e-08 1.94910754e-12 0.00000000e+00
+ 3.82135040e-05 9.65481559e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 7.15663191e-08 3.87245791e-12 0.00000000e+00
+ 3.95306888e-05 9.65481559e-06]
+through 8 worst W m v CE grad-rel v-rel [2.98023224e-08 1.25321094e-07 7.92965693e-12 2.38418579e-07
+ 4.12634436e-05 9.65481559e-06]
+prefix errors SHA256 d8e6574e0b9cba566a9001fb4fe419aef5481003f034caf740668b39242a6c9f
+reversed seeds, unmeasured path exact 8 1591e2b66b3b49981c3b77eabac12bcad826523a945853beb241f6016bd2704b
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.27361408e-08 1.73816517e-12 2.38418579e-07
+ 2.95258669e-05 5.89065439e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 8.05521267e-08 2.31281660e-12 2.38418579e-07
+ 3.15143770e-05 5.89065439e-06]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.63679942e-07 1.76925141e-11 2.38418579e-07
+ 4.10779030e-05 5.89065439e-06]
+prefix errors SHA256 7e17dbf98c52421692d198f04a0bf4e5775ce0c6fec2165b8ec69706285d8e00
+reversed seeds, unmeasured path exact 8 ad7f06a04501ec7f669febd24379922a0f330c2695512c37ea487de10b1a3e68
+pilot n seconds/1024 extrapolated seconds 24 0.16910352002014406 173.16200450062752
+pilot n seconds/1024 extrapolated seconds 96 0.5525261920120101 565.7868206202984
+bounds by test [np.True_, np.True_, np.True_]
+peak CUDA reserved MiB 156.0 peak RSS MiB 1566.0390625
+gpu 6.68 5.03 0.85 1742908 0 smoke
+
+--- foreach-dev ---
+RUN dev 2026-12-19T23:34:45Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05]
+through 2 worst W m v CE grad-rel v-rel [1.86264515e-09 8.87084752e-08 5.71986902e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.17579475e-07 8.91020591e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 32 worst W m v CE grad-rel v-rel [7.45058060e-08 1.69035047e-07 3.18323146e-11 4.76837158e-07
+ 4.62856478e-05 1.13979650e-05]
+through 64 worst W m v CE grad-rel v-rel [1.34110451e-07 1.76252797e-07 3.73461262e-11 4.76837158e-07
+ 4.80595772e-05 1.13979650e-05]
+through 128 worst W m v CE grad-rel v-rel [1.14738941e-06 4.45614569e-06 2.83534973e-10 4.76837158e-07
+ 1.22824626e-03 1.13979650e-05]
+through 256 worst W m v CE grad-rel v-rel [3.90559435e-05 3.29837203e-05 4.84669727e-09 4.76837158e-07
+ 7.46090338e-03 4.84695884e-05]
+prefix errors SHA256 90b41d8320e31fb33f24804eea9e73c2682cf6e91a356913e424f9b8f5bcba8f
+reversed seeds, unmeasured path exact 256 0064c77691186943332207a9ce5c54c6bfc50b198fece29e6ab7fd5ced15289d
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.53691279e-08 1.94910754e-12 0.00000000e+00
+ 3.82135040e-05 9.65481559e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 7.15663191e-08 3.87245791e-12 0.00000000e+00
+ 3.95306888e-05 9.65481559e-06]
+through 8 worst W m v CE grad-rel v-rel [2.98023224e-08 1.25321094e-07 7.92965693e-12 2.38418579e-07
+ 4.12634436e-05 9.65481559e-06]
+through 32 worst W m v CE grad-rel v-rel [1.04308128e-07 2.06055120e-07 2.54658516e-11 4.76837158e-07
+ 4.81204806e-05 9.65481559e-06]
+through 64 worst W m v CE grad-rel v-rel [3.27825546e-07 2.33994797e-07 2.87627699e-11 4.76837158e-07
+ 5.27022821e-05 9.65481559e-06]
+prefix errors SHA256 0128fc0cfbfec5ecf1d78538daf471dffaf3ae210346e9149f248f6030a58263
+reversed seeds, unmeasured path exact 64 4d99831cbc0b2e8cb1c0388bcf8b8de0e4c879876114c3ea6fb3046cb6d833ca
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.27361408e-08 1.73816517e-12 2.38418579e-07
+ 2.95258669e-05 5.89065439e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 8.05521267e-08 2.31281660e-12 2.38418579e-07
+ 3.15143770e-05 5.89065439e-06]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.63679942e-07 1.76925141e-11 2.38418579e-07
+ 4.10779030e-05 5.89065439e-06]
+through 32 worst W m v CE grad-rel v-rel [4.47034836e-08 2.39233486e-07 3.27702310e-11 4.76837158e-07
+ 4.15069298e-05 5.89065439e-06]
+through 64 worst W m v CE grad-rel v-rel [8.94069672e-08 2.39233486e-07 3.27702310e-11 4.76837158e-07
+ 4.43698736e-05 5.89065439e-06]
+prefix errors SHA256 2daca1c3133b00067cf644854c468af3043856e5ebdfb19a3e1fa724ab693a3b
+reversed seeds, unmeasured path exact 64 13fb0e9fceaf2a51b7352531defcf7917c224b04b2a00af4b3248620ee7a1fb7
+t 0 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05] elapsed 0.007
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[0. 0. 0.] [0.00000000e+00 2.21189111e-09 7.67386155e-13 2.38418579e-07
+ 4.63362682e-07 9.91864681e-07] [0.00000000e+00 6.98491931e-10 1.56319402e-13 2.38418579e-07
+ 1.76035215e-07 3.11328648e-07]
+t 1 worst W m v CE grad-rel v-rel [1.49011612e-08 5.32163540e-08 3.94351218e-12 2.38418579e-07
+ 3.99960627e-05 7.38050494e-06] elapsed 0.035
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.86264515e-09 0.00000000e+00 0.00000000e+00] [1.86264515e-09 9.31322575e-10 3.41060513e-13 2.38418579e-07
+ 3.05920310e-07 3.99603010e-07] [1.86264515e-09 3.49245965e-10 7.10542736e-14 2.38418579e-07
+ 1.77226426e-07 1.11605075e-07]
+t 16383 worst W m v CE grad-rel v-rel [4.28408384e-07 3.51518393e-05 2.38418579e-06 8.94069672e-08
+ 1.08618726e-04 2.50029046e-07] elapsed 1.155
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[7.4505806e-09 0.0000000e+00 0.0000000e+00] [2.38418579e-07 5.06639481e-07 4.76837158e-07 1.78813934e-07
+ 1.75655919e-06 1.83964719e-08] [2.38418579e-07 4.76837158e-07 4.76837158e-07 8.94069672e-08
+ 1.61680441e-06 1.83960864e-08]
+t 16384 worst W m v CE grad-rel v-rel [5.96046448e-07 4.63966280e-05 3.81469727e-06 1.78813934e-07
+ 1.08818131e-04 2.36200307e-07] elapsed 1.185
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.49011612e-08 0.00000000e+00 0.00000000e+00] [1.19209290e-07 8.34465027e-07 4.76837158e-07 1.78813934e-07
+ 2.15555951e-06 3.17667066e-08] [1.19209290e-07 6.55651093e-07 4.76837158e-07 1.78813934e-07
+ 1.97328973e-06 3.17876783e-08]
+t 65536 worst W m v CE grad-rel v-rel [3.57627869e-07 4.82797623e-05 3.81469727e-06 2.08616257e-07
+ 1.49363157e-04 6.58311762e-07] elapsed 4.564
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[5.96046448e-08 0.00000000e+00 0.00000000e+00] [2.38418579e-07 3.30805779e-06 9.53674316e-07 1.78813934e-07
+ 1.05642421e-05 2.66953801e-08] [5.96046448e-08 3.33786011e-06 9.53674316e-07 2.08616257e-07
+ 1.04657829e-05 2.36295232e-08]
+t 524288 worst W m v CE grad-rel v-rel [1.19209290e-07 1.53161585e-04 4.57763672e-05 4.17232513e-07
+ 4.20321274e-04 5.06800347e-07] elapsed 36.485
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[7.27595761e-12 0.00000000e+00 0.00000000e+00] [2.98023224e-08 5.04255295e-05 7.62939453e-06 5.81145287e-07
+ 8.56521729e-05 2.09588549e-07] [2.98023224e-08 4.92334366e-05 3.81469727e-06 4.17232513e-07
+ 8.37953630e-05 1.93684841e-07]
+t 1048575 worst W m v CE grad-rel v-rel [5.96046448e-08 1.10439956e-04 1.04904175e-05 1.04308128e-07
+ 2.82033376e-04 7.30610452e-07] elapsed 72.603
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.8189894e-12 0.0000000e+00 0.0000000e+00] [5.96046448e-08 3.16165388e-05 1.52587891e-05 1.49011612e-07
+ 4.00522295e-05 6.29084056e-08] [5.96046448e-08 3.42391431e-05 1.52587891e-05 1.04308128e-07
+ 4.30153596e-05 6.42936442e-08]
+local grad-rel median max 8.293790233437903e-05 0.00042032127385027707 local errors SHA256 05740c34bad49d07b1cca77a38ce3113fb3a751318ca5bc996ba0c0190e15561 terminal state SHA256 94a60001a78f36c859579d8379ef5bfc43531d7bbcb6f2f5071caf6dfc12b804
+overall primary [5.96046448e-07 1.53161585e-04 4.57763672e-05 4.17232513e-07
+ 4.20321274e-04 1.13979650e-05] excursions [ 0  0 11  0]
+exploratory matched, CPU, CUDA no-TF32 maxima [[5.96046448e-08 0.00000000e+00 0.00000000e+00 4.17232513e-07
+  4.20321274e-04 0.00000000e+00]
+ [2.38418579e-07 5.04255295e-05 1.52587891e-05 5.81145287e-07
+  8.56521729e-05 9.91864681e-07]
+ [2.38418579e-07 4.92334366e-05 1.52587891e-05 4.17232513e-07
+  8.37953630e-05 3.11328648e-07]]
+registered W m v CE median-grad max-grad [ True  True False  True  True  True]
+bounds by test [np.True_, np.True_, np.True_, False]
+REFUTED joint numerical prediction, retained all seeds
+peak CUDA reserved MiB 112.0 peak RSS MiB 1559.640625
+gpu 78.88 9.07 1.47 1737064 0 dev
+
+--- dev-reduction ---
+Steps [      0       1   16383   16384   65536  524288 1048575]
+Ordinary development seed count 4
+Excursions above abs v tolerance by age [0 0 1 3 2 3 2]
+Excursions by start [1 1 4 5]
+Range of maxima across the four starts (W m v CE grad-rel v-rel)
+[3.57627869e-07 4.63966280e-05 2.38418579e-06 8.94069672e-08
+ 1.86115576e-04 4.10026905e-06] [5.96046448e-07 1.53161585e-04 4.57763672e-05 4.17232513e-07
+ 4.20321274e-04 1.13979650e-05]
+Maximum v relative L2 from t>=16383 7.306104521376255e-07
+Stock-optimizer same gradients exact moments 28
+Per-start maximum relative v L2 for all age>=16383 [7.30610452e-07 2.36200307e-07 2.71742238e-07 3.34022104e-07]
+CUDA default, CUDA no-TF32, CPU gradient-relative medians 8.293790233437903e-05 1.3755297345596773e-06 1.4145689419819973e-06
+
+--- preflight ---
+RUN smoke 2026-12-19T23:36:12Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05]
+through 2 worst W m v CE grad-rel v-rel [1.86264515e-09 8.87084752e-08 5.71986902e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.17579475e-07 8.91020591e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+prefix errors SHA256 61c5b35d2b8eb680301f87556bb598d75598d9132d4a8727fcbca5baf47800fb
+reversed seeds, unmeasured path exact 8 f41a9a2fa3e1308621001b167584a7393d79218bf6a5f33eb115100074a3c1e8
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.53691279e-08 1.94910754e-12 0.00000000e+00
+ 3.82135040e-05 9.65481559e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 7.15663191e-08 3.87245791e-12 0.00000000e+00
+ 3.95306888e-05 9.65481559e-06]
+through 8 worst W m v CE grad-rel v-rel [2.98023224e-08 1.25321094e-07 7.92965693e-12 2.38418579e-07
+ 4.12634436e-05 9.65481559e-06]
+prefix errors SHA256 d8e6574e0b9cba566a9001fb4fe419aef5481003f034caf740668b39242a6c9f
+reversed seeds, unmeasured path exact 8 1591e2b66b3b49981c3b77eabac12bcad826523a945853beb241f6016bd2704b
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.27361408e-08 1.73816517e-12 2.38418579e-07
+ 2.95258669e-05 5.89065439e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 8.05521267e-08 2.31281660e-12 2.38418579e-07
+ 3.15143770e-05 5.89065439e-06]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.63679942e-07 1.76925141e-11 2.38418579e-07
+ 4.10779030e-05 5.89065439e-06]
+prefix errors SHA256 7e17dbf98c52421692d198f04a0bf4e5775ce0c6fec2165b8ec69706285d8e00
+reversed seeds, unmeasured path exact 8 ad7f06a04501ec7f669febd24379922a0f330c2695512c37ea487de10b1a3e68
+pilot n seconds/1024 extrapolated seconds 24 0.1798712220042944 184.18813133239746
+pilot n seconds/1024 extrapolated seconds 96 0.6101625509909354 624.8064522147179
+bounds by test [np.True_, np.True_, np.True_]
+completed 8 of 64 elapsed 0.001
+completed 32 of 64 elapsed 0.003
+completed 64 of 64 elapsed 0.005
+matched per-seed stock input batches 16 state SHA256 87b507683fd1fa0bc507ab97314b40a0263a8ff5a560de61595b69eb17a072a1
+completed 8 of 64 elapsed 0.001
+completed 32 of 64 elapsed 0.003
+completed 64 of 64 elapsed 0.005
+matched per-seed stock input batches 16 state SHA256 bba040db1b759e0326ee8f585ee8e2e207d9fcea15e489cf1ed37f9e27ceabc4
+blind acquisition smoke exact after reversing development seeds
+peak CUDA reserved MiB 158.0 peak RSS MiB 1556.21875
+gpu 5.19 3.51 0.82 1733184 0 smoke
+
+--- audit-smoke ---
+RUN audit 2026-12-19T23:37:53Z
+development hidden RMS agrees with independent float64 torch RNN
+cpu 1.17 0.96 0.18 680016 0 audit
+
+--- fixture ---
+dev 8 archive SHA256 e37a355a5db137b6a702435b5ccca04ef70b484d7e1491a03782088a6415421c
+dev W SHA256 842f1dfdc423b26cbc5bffba500f7c33003f9d4e7c01fec064e43e97e8341163
+byte-exact repack dev.npz
+dev 8 archive SHA256 e37a355a5db137b6a702435b5ccca04ef70b484d7e1491a03782088a6415421c
+dev W SHA256 842f1dfdc423b26cbc5bffba500f7c33003f9d4e7c01fec064e43e97e8341163
+Synthetic scrambled cohorts, fields, ordering, byte-exact repack OK.
+
+--- ordinary-0 ---
+RUN ordinary 0 2026-12-19T23:36:34Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+ordinary block 0 models 96 warmup 16384
+completed 16384 of 1048576 elapsed 9.602
+completed 65536 of 1048576 elapsed 36.576
+completed 327680 of 1048576 elapsed 192.228
+completed 589824 of 1048576 elapsed 348.999
+completed 851968 of 1048576 elapsed 503.074
+completed 1048576 of 1048576 elapsed 619.169
+matched per-seed stock input batches 384 state SHA256 6d1903bf193d544e80e27de57b2074c066bb6e484354c84761fd8f68c86e2f90
+saved ordinary-0.npz
+peak CUDA reserved MiB 68.0 peak RSS MiB 1254.703125
+gpu 623.42 9.50 4.80 1423768 0 ordinary 0
+
+--- ordinary-1 ---
+RUN ordinary 1 2026-12-19T23:47:04Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+ordinary block 1 models 96 warmup 16384
+completed 16384 of 1048576 elapsed 9.871
+completed 65536 of 1048576 elapsed 37.809
+completed 327680 of 1048576 elapsed 189.592
+completed 589824 of 1048576 elapsed 326.454
+completed 851968 of 1048576 elapsed 473.362
+completed 1048576 of 1048576 elapsed 581.947
+matched per-seed stock input batches 384 state SHA256 28d99088c6025554e171c3ef16d646483cc4885a227ef3d52df8a8933ec48f99
+saved ordinary-1.npz
+peak CUDA reserved MiB 68.0 peak RSS MiB 1254.70703125
+gpu 586.31 9.35 4.33 1423736 0 ordinary 1
+
+--- repack-ordinary ---
+RUN pack ordinary 2026-12-19T23:56:56Z
+byte-exact repack ordinary.npz
+ordinary 192 archive SHA256 71ddccbea63ad292b88ef07dcca80b4cbff6232d2167f004da580dd62951babd
+ordinary W SHA256 1e3269efd3fa0d033d68f02569be4f395829bcfea15e07417ee72fd5973963f3
+cpu 1.43 1.12 0.26 668288 0 pack ordinary
+
+--- transfer-0 ---
+RUN transfer 0 2026-12-19T23:57:08Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+transfer block 0 models 24 warmup 8192
+completed 16384 of 1048576 elapsed 3.006
+completed 65536 of 1048576 elapsed 11.594
+completed 327680 of 1048576 elapsed 57.483
+completed 589824 of 1048576 elapsed 104.345
+completed 851968 of 1048576 elapsed 150.987
+completed 1048576 of 1048576 elapsed 186.8
+matched per-seed stock input batches 96 state SHA256 5d7f0a1dbb3dd74866e85f5c308fb00d06f566b19509ed9ef871b79412145e91
+saved transfer-0.npz
+peak CUDA reserved MiB 48.0 peak RSS MiB 1216.390625
+gpu 191.05 7.57 2.09 1384304 0 transfer 0
+
+--- transfer-1 ---
+RUN transfer 1 2026-12-20T00:00:24Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+transfer block 1 models 24 warmup 32768
+completed 16384 of 1048576 elapsed 2.965
+completed 65536 of 1048576 elapsed 11.595
+completed 327680 of 1048576 elapsed 58.642
+completed 589824 of 1048576 elapsed 106.717
+completed 851968 of 1048576 elapsed 154.575
+completed 1048576 of 1048576 elapsed 190.916
+matched per-seed stock input batches 96 state SHA256 eb53e7a53a6a861e7f84914ee3a22aefb7b91a2f16f8ee02ccabc53adc5f2927
+saved transfer-1.npz
+peak CUDA reserved MiB 48.0 peak RSS MiB 1210.1328125
+gpu 194.79 7.55 1.93 1377972 0 transfer 1
+
+--- repack-transfer ---
+RUN pack transfer 2026-12-20T00:03:47Z
+byte-exact repack transfer.npz
+transfer 48 archive SHA256 a80d64eefb86d018b0d5d5b96618831ffd942753a1e58dbc1d3b805222ce8960
+transfer W SHA256 1908f93e9bf27e1b1699bf2ec05ebccf097f870bc3dba154af434d8a11459ae9
+cpu 1.35 1.09 0.24 668908 0 pack transfer
+
+--- dev-replay ---
+RUN dev 2026-12-20T00:03:58Z
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 threads 1
+draw step 0 different 0 max 0.0
+draw step 1 different 0 max 0.0
+draw step 16383 different 0 max 0.0
+draw step 65536 different 0 max 0.0
+draw step 524288 different 0 max 0.0
+draw step 1048575 different 0 max 0.0
+TF32 cudnn matmul True False
+development [5170000 5170001 5170002 5170003] warmup 16384
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05]
+through 2 worst W m v CE grad-rel v-rel [1.86264515e-09 8.87084752e-08 5.71986902e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.17579475e-07 8.91020591e-12 2.38418579e-07
+ 3.99960627e-05 1.13979650e-05]
+through 32 worst W m v CE grad-rel v-rel [7.45058060e-08 1.69035047e-07 3.18323146e-11 4.76837158e-07
+ 4.62856478e-05 1.13979650e-05]
+through 64 worst W m v CE grad-rel v-rel [1.34110451e-07 1.76252797e-07 3.73461262e-11 4.76837158e-07
+ 4.80595772e-05 1.13979650e-05]
+through 128 worst W m v CE grad-rel v-rel [1.14738941e-06 4.45614569e-06 2.83534973e-10 4.76837158e-07
+ 1.22824626e-03 1.13979650e-05]
+through 256 worst W m v CE grad-rel v-rel [3.90559435e-05 3.29837203e-05 4.84669727e-09 4.76837158e-07
+ 7.46090338e-03 4.84695884e-05]
+prefix errors SHA256 90b41d8320e31fb33f24804eea9e73c2682cf6e91a356913e424f9b8f5bcba8f
+reversed seeds, unmeasured path exact 256 0064c77691186943332207a9ce5c54c6bfc50b198fece29e6ab7fd5ced15289d
+development [5170004 5170005] warmup 8192
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.53691279e-08 1.94910754e-12 0.00000000e+00
+ 3.82135040e-05 9.65481559e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 7.15663191e-08 3.87245791e-12 0.00000000e+00
+ 3.95306888e-05 9.65481559e-06]
+through 8 worst W m v CE grad-rel v-rel [2.98023224e-08 1.25321094e-07 7.92965693e-12 2.38418579e-07
+ 4.12634436e-05 9.65481559e-06]
+through 32 worst W m v CE grad-rel v-rel [1.04308128e-07 2.06055120e-07 2.54658516e-11 4.76837158e-07
+ 4.81204806e-05 9.65481559e-06]
+through 64 worst W m v CE grad-rel v-rel [3.27825546e-07 2.33994797e-07 2.87627699e-11 4.76837158e-07
+ 5.27022821e-05 9.65481559e-06]
+prefix errors SHA256 0128fc0cfbfec5ecf1d78538daf471dffaf3ae210346e9149f248f6030a58263
+reversed seeds, unmeasured path exact 64 4d99831cbc0b2e8cb1c0388bcf8b8de0e4c879876114c3ea6fb3046cb6d833ca
+development [5170006 5170007] warmup 32768
+through 1 worst W m v CE grad-rel v-rel [0.00000000e+00 5.27361408e-08 1.73816517e-12 2.38418579e-07
+ 2.95258669e-05 5.89065439e-06]
+through 2 worst W m v CE grad-rel v-rel [1.49011612e-08 8.05521267e-08 2.31281660e-12 2.38418579e-07
+ 3.15143770e-05 5.89065439e-06]
+through 8 worst W m v CE grad-rel v-rel [1.49011612e-08 1.63679942e-07 1.76925141e-11 2.38418579e-07
+ 4.10779030e-05 5.89065439e-06]
+through 32 worst W m v CE grad-rel v-rel [4.47034836e-08 2.39233486e-07 3.27702310e-11 4.76837158e-07
+ 4.15069298e-05 5.89065439e-06]
+through 64 worst W m v CE grad-rel v-rel [8.94069672e-08 2.39233486e-07 3.27702310e-11 4.76837158e-07
+ 4.43698736e-05 5.89065439e-06]
+prefix errors SHA256 2daca1c3133b00067cf644854c468af3043856e5ebdfb19a3e1fa724ab693a3b
+reversed seeds, unmeasured path exact 64 13fb0e9fceaf2a51b7352531defcf7917c224b04b2a00af4b3248620ee7a1fb7
+t 0 worst W m v CE grad-rel v-rel [0.00000000e+00 6.02740329e-08 2.84217094e-12 2.38418579e-07
+ 3.79991397e-05 1.13979650e-05] elapsed 0.009
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[0. 0. 0.] [0.00000000e+00 2.21189111e-09 7.67386155e-13 2.38418579e-07
+ 4.63362682e-07 9.91864681e-07] [0.00000000e+00 6.98491931e-10 1.56319402e-13 2.38418579e-07
+ 1.76035215e-07 3.11328648e-07]
+t 1 worst W m v CE grad-rel v-rel [1.49011612e-08 5.32163540e-08 3.94351218e-12 2.38418579e-07
+ 3.99960627e-05 7.38050494e-06] elapsed 0.045
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.86264515e-09 0.00000000e+00 0.00000000e+00] [1.86264515e-09 9.31322575e-10 3.41060513e-13 2.38418579e-07
+ 3.05920310e-07 3.99603010e-07] [1.86264515e-09 3.49245965e-10 7.10542736e-14 2.38418579e-07
+ 1.77226426e-07 1.11605075e-07]
+t 16383 worst W m v CE grad-rel v-rel [4.28408384e-07 3.51518393e-05 2.38418579e-06 8.94069672e-08
+ 1.08618726e-04 2.50029046e-07] elapsed 1.307
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[7.4505806e-09 0.0000000e+00 0.0000000e+00] [2.38418579e-07 5.06639481e-07 4.76837158e-07 1.78813934e-07
+ 1.75655919e-06 1.83964719e-08] [2.38418579e-07 4.76837158e-07 4.76837158e-07 8.94069672e-08
+ 1.61680441e-06 1.83960864e-08]
+t 16384 worst W m v CE grad-rel v-rel [5.96046448e-07 4.63966280e-05 3.81469727e-06 1.78813934e-07
+ 1.08818131e-04 2.36200307e-07] elapsed 1.34
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.49011612e-08 0.00000000e+00 0.00000000e+00] [1.19209290e-07 8.34465027e-07 4.76837158e-07 1.78813934e-07
+ 2.15555951e-06 3.17667066e-08] [1.19209290e-07 6.55651093e-07 4.76837158e-07 1.78813934e-07
+ 1.97328973e-06 3.17876783e-08]
+t 65536 worst W m v CE grad-rel v-rel [3.57627869e-07 4.82797623e-05 3.81469727e-06 2.08616257e-07
+ 1.49363157e-04 6.58311762e-07] elapsed 5.031
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[5.96046448e-08 0.00000000e+00 0.00000000e+00] [2.38418579e-07 3.30805779e-06 9.53674316e-07 1.78813934e-07
+ 1.05642421e-05 2.66953801e-08] [5.96046448e-08 3.33786011e-06 9.53674316e-07 2.08616257e-07
+ 1.04657829e-05 2.36295232e-08]
+t 524288 worst W m v CE grad-rel v-rel [1.19209290e-07 1.53161585e-04 4.57763672e-05 4.17232513e-07
+ 4.20321274e-04 5.06800347e-07] elapsed 38.738
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[7.27595761e-12 0.00000000e+00 0.00000000e+00] [2.98023224e-08 5.04255295e-05 7.62939453e-06 5.81145287e-07
+ 8.56521729e-05 2.09588549e-07] [2.98023224e-08 4.92334366e-05 3.81469727e-06 4.17232513e-07
+ 8.37953630e-05 1.93684841e-07]
+t 1048575 worst W m v CE grad-rel v-rel [5.96046448e-08 1.10439956e-04 1.04904175e-05 1.04308128e-07
+ 2.82033376e-04 7.30610452e-07] elapsed 76.207
+matched-gradient CUDA W m v, CPU, no-TF32 CUDA
+[1.8189894e-12 0.0000000e+00 0.0000000e+00] [5.96046448e-08 3.16165388e-05 1.52587891e-05 1.49011612e-07
+ 4.00522295e-05 6.29084056e-08] [5.96046448e-08 3.42391431e-05 1.52587891e-05 1.04308128e-07
+ 4.30153596e-05 6.42936442e-08]
+local grad-rel median max 8.293790233437903e-05 0.00042032127385027707 local errors SHA256 05740c34bad49d07b1cca77a38ce3113fb3a751318ca5bc996ba0c0190e15561 terminal state SHA256 94a60001a78f36c859579d8379ef5bfc43531d7bbcb6f2f5071caf6dfc12b804
+overall primary [5.96046448e-07 1.53161585e-04 4.57763672e-05 4.17232513e-07
+ 4.20321274e-04 1.13979650e-05] excursions [ 0  0 11  0]
+exploratory matched, CPU, CUDA no-TF32 maxima [[5.96046448e-08 0.00000000e+00 0.00000000e+00 4.17232513e-07
+  4.20321274e-04 0.00000000e+00]
+ [2.38418579e-07 5.04255295e-05 1.52587891e-05 5.81145287e-07
+  8.56521729e-05 9.91864681e-07]
+ [2.38418579e-07 4.92334366e-05 1.52587891e-05 4.17232513e-07
+  8.37953630e-05 3.11328648e-07]]
+registered W m v CE median-grad max-grad [ True  True False  True  True  True]
+development replay exact
+bounds by test [np.True_, np.True_, np.True_, False]
+REFUTED joint numerical prediction, retained all seeds
+peak CUDA reserved MiB 112.0 peak RSS MiB 1559.953125
+gpu 83.46 10.03 1.65 1736640 0 dev
+
+--- verify ---
+acquire.py: OK
+audit.py: OK
+check.py: OK
+development.py: OK
+pack.py: OK
+recipe.py: OK
+train.py: OK
+draw.cu: OK
+grad.cu: OK
+run.sh: OK
+replay.sh: OK
+plan.txt: OK
+development.npz: OK
+ordinary.npz: OK
+transfer.npz: OK
+../../az/zoo.py: OK
+../../az/model.py: OK
+../../data/checkpoints.npz: OK
+RUN audit ordinary transfer 2026-12-20T00:04:06Z
+development hidden RMS agrees with independent float64 torch RNN
+ordinary archive SHA256 71ddccbea63ad292b88ef07dcca80b4cbff6232d2167f004da580dd62951babd
+ordinary W (192, 432) <f4 1e3269efd3fa0d033d68f02569be4f395829bcfea15e07417ee72fd5973963f3
+ordinary earlier (192, 3, 432) <f4 81330e6ad6cb78e5dd88ceeab4a50b32cf686a0d499d3200e43bc21ca8dea805
+ordinary m (192, 4, 432) <f4 6fff1dcd4dc577c82a4bd00a2a290e92aa8fe072877f771eec698554e73eac9e
+ordinary v (192, 4, 432) <f4 f588856ff8cf73f08bd5ddfa686b54cf4315af2ecfb4b5d521cfe944ead0f927
+ordinary steps (4,) <i8 bb25248b57116c8f7b38cc01c6b0377d9359e27eeb10822739979691c36776c0
+ordinary init (192,) <i8 badeb4967228067e8a45e93c3654c88c2cd94dc8a5619a20a9cabfc0c4942b15
+ordinary data_keys (192,) <i8 badeb4967228067e8a45e93c3654c88c2cd94dc8a5619a20a9cabfc0c4942b15
+ordinary warmup (192,) <i8 4fc83f0c7e7beb3c67f3bf7931b38045645196c8bea75c10fa67844038225826
+ordinary batch_sha256 (192, 4) |S64 409345f67f59d1e0168246383b5317da27b083efb1534222060af5a312690028
+ordinary rms (192, 4) <f8 fd8997bebb97157caad08ded3e7156795907320c5ef0c942a98639a1390e3e74
+ordinary hidden_rms (192, 4, 16) <f8 a7a754215c4c6ee864aa667ec9cdbe66a72f91a70af1e97d0a5e7874c3370d3c
+ordinary block 0 state SHA256 6d1903bf193d544e80e27de57b2074c066bb6e484354c84761fd8f68c86e2f90
+ordinary block 1 state SHA256 28d99088c6025554e171c3ef16d646483cc4885a227ef3d52df8a8933ec48f99
+ordinary all initializations exact, nonfinite state rows retained 0
+transfer archive SHA256 a80d64eefb86d018b0d5d5b96618831ffd942753a1e58dbc1d3b805222ce8960
+transfer W (48, 432) <f4 1908f93e9bf27e1b1699bf2ec05ebccf097f870bc3dba154af434d8a11459ae9
+transfer earlier (48, 3, 432) <f4 3112e7e23fa76a9d69f523b18d74241ce76c9e24a5c2da9bd1165b052b8cdf71
+transfer m (48, 4, 432) <f4 002d62c9a7fc3df948ea720fd9a90e82fa824b4c9931f31b5d20e87b63edab41
+transfer v (48, 4, 432) <f4 ca184603759835e74bfcca94d6a7de019b168f0b0784db11dbfe7afabba5d9e6
+transfer steps (4,) <i8 bb25248b57116c8f7b38cc01c6b0377d9359e27eeb10822739979691c36776c0
+transfer init (48,) <i8 6f07d92911fe7888ef66576c388f5e3a924fa1b346b70fba2f76f0b0d6ab37db
+transfer data_keys (48,) <i8 6f07d92911fe7888ef66576c388f5e3a924fa1b346b70fba2f76f0b0d6ab37db
+transfer warmup (48,) <i8 4c444f3ac62ae3d902ec9e7022b7a641b45a9fa03788e0faace79866f9bc7dae
+transfer batch_sha256 (48, 4) |S64 fc2821fb1771ae54d223c5632bbe00a1628832cec23c9ba689ad30d04ca05c5c
+transfer rms (48, 4) <f8 1ab72717c568f776f3f482d4575afb962f862880f1a42f543af5e8d3e0e34d48
+transfer hidden_rms (48, 4, 16) <f8 28f091f8ef7c092bd4d667508f78e3eecb1ef87ded616fceeb836e1f14dd1703
+transfer block 0 state SHA256 5d7f0a1dbb3dd74866e85f5c308fb00d06f566b19509ed9ef871b79412145e91
+transfer block 1 state SHA256 eb53e7a53a6a861e7f84914ee3a22aefb7b91a2f16f8ee02ccabc53adc5f2927
+transfer all initializations exact, nonfinite state rows retained 0
+all sampled training batch hashes distinct 960
+cpu 1.35 1.09 0.22 688328 0 audit ordinary transfer

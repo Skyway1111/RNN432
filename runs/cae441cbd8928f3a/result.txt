@@ -1,0 +1,634 @@
+TEACHING SEARCH  |  cae441cbd8928f3a  |  supported within the finite families
+Base 6a53d8249c80352c93eef9e42c0af2ef889088a4. Ledger idea 2582, plan 2657.
+Primary lock 2674/2679. Supplements 2683, 2687/2689, 2702, 2724/2734,
+2732/2736, 2743, 2747. All prior results and pilots are development data.
+
+What can be constructed?
+------------------------
+Choose an initialization, a finite set of admissible courses and a test rule.
+For each course let T be the first END of 32 consecutive updates with at
+least 90% population accuracy. Count initialization as t=0. Report min T,
+max T among successes, and any course with no T through the stated horizon.
+A miss has no finite rank. Only averages and prediction scores encode it
+as H+1. For an unordered set minimize or maximize mean capped T over all
+720 equally likely block orders. These are distinct optimization problems.
+
+Example with no censoring. At seed 5593006 all 46,080 courses hit by H=4096.
+Among 64 sets, GHCDEF is fastest on average (974.49) and GHIJKL slowest
+(1736.76). They have the same label, signed gap and norm for every paired
+example. The faster set wins all 720 matched permutations, by 164 to 1303
+updates. The best ordered course FEGBCD hits at 558, tied with 47 others.
+DFKCBA alone takes 2632. All statements are exhaustive in this family.
+The sets and orders were selected after enumeration. Fixed-set sensitivity
+to counting every logit tie as wrong still favors GHCDEF in 718/720 pairs.
+
+Example with failures. At W0 and pool seed 5591000, 568/720 hit by 4096.
+502341 is fastest (1140), 321054 slowest among those that hit (3922).
+By 2^20, 694 hit. Latest is now 453102 at 69421. The 26 final failures
+include 043125. Their maximum accuracy over the whole regimen was <=.74546.
+Changing only W0 to 5591062 on this pool, 502341 fails through 2^20 and
+453102 succeeds at 7346. On the second pool the pair also reverses.
+This cross was selected after seeing outcomes. No universal optimum follows.
+
+Two entire families missed by 4096. One, 5591054, has its first success
+at 17035, its last at 237936 and 71 hits altogether through 2^20. The other
+has 274 hits. Only those two outcome-selected starts and the first held
+start have complete 2^20 reachability. Other H=4096 misses are failures of
+that finite recipe and censored for later training. Of 79 single crossings
+without sustained success, 74 first arrived too late to fit 32 checks.
+
+How to use this run
+-------------------
+The actual examples and W0 are in evidence/courses5593006.npz. Keys
+earliest, latest, fast_set and slow_set index the twelve blocks A..L (0..11).
+For any such key the following constructs the ordered batches and classes.
+  z = np.load('evidence/courses5593006.npz')
+  order = z['earliest']
+  x = np.concatenate([z['blocks'][order].reshape(-1,16,2), z['suffix']])
+  y = np.concatenate([z['block_class'][order].reshape(-1,16), z['suffix_class']])
+  w0 = z['weights']
+All four reconstructed inputs and label streams match the solver output.
+From the checkout with SCIENCE set as in swarm/README.md, use
+  R=runs/cae441cbd8928f3a
+  bash "$R/replay.sh" scores
+  bash "$R/replay.sh" check
+  bash "$R/replay.sh" solve --seed 5591000 --target .90 --span 32 --emit
+  bash "$R/replay.sh" solve --family matched --seed 5593006 --emit
+  bash "$R/replay.sh" full
+The first command rescores the saved arrays and rebuilds example paths.
+Check also compares with stock training and reruns the first family. Full
+reacquires in tmp/ and uses checkpoints there. Use a fresh run directory
+for a cold acquisition. Solve also accepts --weights followed by ten
+numbers (flat input, recurrence and readout, row order), --horizon, and
+--family choose. Use --span 1 for first crossing. The optional emit writes
+tmp/witnesses.npz with W0, order table, completion times, inputs and true
+classes for the selected courses and sets. Set files use canonical order.
+A numerical guard may decline a requested threshold that cannot be separated.
+The exact optimization proof here concerns the registered threshold.
+The 4096-update example and the matched example were independently invoked
+via solve and every clock compared with the evidence arrays. Arrays emitted
+for the matched sets have bit-identical labels, gaps and squared norms.
+Supplying W0 explicitly gave the same answer as the native initialization.
+
+Family and proof
+----------------
+The ten-parameter model has z = d^T [R[ax]_+ + ay]_+, d = O_1 - O_0.
+The second position wins iff z>0, and is correct iff y<x. CPU float64
+replay of ARC initializations with AdamW, CE, eps 1e-8, betas .9/.999,
+decay .001, rate .04/sqrt(dimension) min(t/16384,1) max(.01^(2t/2^20),.01).
+The first step has zero rate but updates both moments. The pool and batch
+size are interventions. This is not ARC's original iid training stream.
+
+For the primary 256 W0 seeds 5591000..5591255, PCG64 [seed,1] gives 256x8
+Rayleigh radii and independent jitter U. Block j uses angle pi/4+pi(j+U)/6.
+Add each antipode. All B16 batches have eight labels per class, radii and
+offsets match between blocks, and each block has 256 updates. Use all six
+blocks exactly once. After t=1536, every course receives the same iid N(0,I)
+batches, PCG64 [seed,2]. H=4096. Extend all first 32 families to 16384.
+The 2^20 extensions use identical prefixes and skip already certified hits.
+The pilot 5590000..23 set the horizon and threshold. No starts excluded.
+
+Matched sets (5593000..11) use denominator 12 in the angular formula.
+Letters A..F are j=0..5. G..L respectively replace (x,y) with (-y,-x),
+subtracting x+y from both inputs. Pick one block per pair. This gives
+2^6 sets and 6! orders each. The separate 8-choose-6 test (5593100..03)
+uses denominator 8 with A..D and their reflections E..H, taking any six.
+Its sets can change the gap distribution. Each letter always denotes a
+block, and in the original order-only experiment digits 0..5 are blocks.
+
+Every candidate is represented once by the set and its permutation.
+Sorting these routes lexicographically lets siblings reuse an identical
+prefix, including weights, moments, step and accumulated streak. Induct
+on prefix length. Each child applies precisely the specified next block
+to the state and hit history of its parent. The common suffix is run
+separately at each leaf. Min and max over these disjoint leaves therefore
+attain the stated finite optima. Ties return one witness. The primary
+traversal uses 1956 non-root prefixes, 1956*256 + 720*2560 = 2343936
+updates per start. No candidate is discarded on a forecast.
+
+Exact scoring of stored weights
+--------------------------------
+Fix s=sign(x), v=y/|x|, c=R[sa]_+, u_i=a_i v+c_i. The joint angular mass
+on either half is d atan(v)/(2 pi). If neither d_i is positive, A=.5.
+If only d_j>0 the winning set for class 1 is u_j>0 intersect d^T u>0.
+If both are positive its complement is the intersection u_0<=0, u_1<=0.
+Each intersection is one interval [l,h] in angle after clipping to
+[-pi/2,pi/2], with zero contribution if empty. Relative to constant
+prediction, add (|l-s pi/4|-|h-s pi/4|)/(2 pi) for each sign, negating the
+change for the complement. This includes open regions tied on the logits.
+
+The certificate is for the implemented FP64 training recurrence. It does
+not assume neighboring platforms, reductions or real arithmetic train
+identically. For M=max(1,max |W|)<1e6 and machine epsilon e, every linear
+cut p v+b in sweep.cpp has absolute coefficient errors <=64 e M^3.
+Indeed c uses two products and an addition (<=5 e M^2), d a subtraction
+(<=2 e M), and d^T c two such products and a sum (<=48 e M^3).
+The code reserves 4 times the coefficient bound divided by max(|p|,|b|)
+for each root angle. This bounds the angle of a perturbed vector by the
+disc tangent bound asin(sqrt(2) error/norm) whenever the guard passes.
+Uncertain slope signs force fallback. Max, min and absolute distances
+propagate endpoint errors additively, including an empty intersection.
+The atan series is reduced to |t|<=3/7. The first omitted term is bounded
+by (3/7)^31/31. A 1e-10 floor covers the series, binary64 arithmetic and
+pi constants. All decision tests separate from the target after checking
+this bound or replaying the unresolved route with rational linear sectors.
+The matched 5593005 guard was inconclusive for one comparison on one
+course. Full replay and exact Fraction sectors confirmed .874800743938,
+leaving the clocks unchanged. No primary comparison needed fallback.
+
+Why can order cost thousands of updates?
+-----------------------------------------
+If the two input weights have the same weak sign, one entire quadrant
+silences both steps. Half that quadrant has label 1, so A<=7/8. If d<=0
+elementwise the prediction is constant. Let b be one plus the last time
+before T that either obstruction holds, or zero if absent. Necessarily
+T>=b+31 on a success. Across the 254 reachable primary starts, comparing
+one earliest with one latest hit, mean delay 2277 decomposes into 1938
+until the last obstruction clears and 339 more to complete the streak.
+This is a trajectory identity, not a causal attribution or an oracle
+available at initialization.
+
+When a has opposite signs and a_i d_i<0, let l,h be the raw v roots for
+positive and negative input units, A,B their respective -a_i d_i. The logit
+difference divided by |x| is B[h-v]_+ - A[v-l]_+. Its class-1 cutoff is h
+for disjoint gates (first-index ties), else (A l+B h)/(A+B). For cutoffs
+k_s, error is sum_s |atan(k_s)-s pi/4|/(2 pi). In 5591000's earliest course
+the input signs separate at 944. The positive-side cutoff moves from .59849
+to .60476 at 1109 while the other stays near -.42423, enough for .89969 to
+become .90042. At 1140 the streak completes. On 453102 the read contrast
+is still nonpositive at 69137. It first clears its last obstruction at 69138
+and crosses for the qualifying streak at 69390. Exact witness trace below.
+
+There is a distinct infinite no-hit certificate under restricted future
+training. Suppose q in {-1,+1} has q a>0, q d<0, q m_a<=0, q m_O0<=0,
+q m_O1>=0 elementwise. If every future example has qx<0, the first state
+is zero. For qy<=0 both steps are silent. Otherwise the sign of dCE/dz is q,
+so q g_a<=0, q g_O0<=0 and q g_O1>=0. Positive Adam denominators and positive
+multiplicative decay preserve all these signs by induction in exact real
+updates. The quadrant ceiling remains. At 4096, 22822 misses satisfy one
+of these two certificates. The sign restriction matters. Of 2291 such
+states in the extended subset, 160 hit with ordinary iid continuation.
+
+Forecast and interventions
+--------------------------
+The designer sees W0, the distribution of each block and the recipe.
+It never sees the physical jitter, radii or suffix. Each sector uses six
+angular midpoint pairs at mean radius sqrt(pi/2). Every 16 steps take the
+current gradient g there, advance m and v with beta^16 and g,g^2, then
+move once with summed rates and end bias corrections. Use the full circle
+representatives for the suffix. Count each successful coarse check as 16
+ticks. Fast minimizes predicted T (higher peak breaks ties). Slow maximizes
+capped T (lower peak), late maximizes predicted finite T (lower peak).
+If no finite T is predicted use the low-peak order as a fallback. Report
+its actual failures. Controls use frozen W0 gradients, sign, short v,
+zero momentum, gap, CE, margin, greedy representative CE and the adjacent
+initialization's picks. All use the same admissible physical courses.
+
+Predictions met. 252/256 starts had finite spread >=128 (required >=1/3),
+194 mixed success and failure (>=10%). Mean slow-fast 2189 exceeds 128
+and the absolute gap and CE contrasts. The fast proposal attains the
+minimum for 152/254 reachable families. Late attains the finite maximum
+for only 42/254, reaching at all in 190. The exact census remains essential
+for optimality. On this small task design can cost more than training.
+An equal expected example budget with early stopping and execution of both
+proposals buys 49 random distinct trials. Expected improvement over that
+search is +62 updates [-48,171]. With equal measured full-trajectory CPU
+the design alone buys 18 trials. Random extrema use the exact first drawn
+order statistic C(719-j,k-1)/C(720,k) at zero-based rank j. For latest
+finite hits, sort successes descending before misses and condition on any hit.
+
+Swap parts of the two predicted courses at 1536 and restart the streak.
+Transfer is half the sum of fast's added delay and slow's removed delay.
+W transfers 1682 updates and both moments transfer 17. These are complementary
+swaps and sum to the original suffix gap. No-momentum forecasts are competitive.
+To test whether Adam's second moment mattered earlier, cross full, shortened
+beta2 and no-momentum designs with actual optimizer changes on 192 fresh starts
+5591300..1491. Beta2=.9 replaces .999, with bias correction by the product
+of actual betas. The stock design's 2095 contrast falls to 713 changing
+only the first 1536 betas and stays 2031 changing only later ones. Short-v
+design wins on short-v training. This identifies a dependence on early
+normalization, compatible with later storage in W. Changing beta2 also changes
+step sizes. It does not isolate a unique microscopic cause.
+
+Transfer, controls and limits
+-----------------------------
+B1024 (5592000..63) uses independent angles and radii inside each sector
+plus its antipode, PCG [seed,5], and iid suffix [seed,6]. Unstructured iid
+blocks with the same orders give negligible separation. For the 4-unit
+3-input median use six equal bins of the normalized projection on (1,1,1).
+Share chi3 radii and phases, include all six permutations per draw (B24),
+PCG [seed,7], 512 updates per block, iid [seed,8] through 6144. Integrate
+solid angles with az.median every 128 steps, score three checks >=.65,
+stress .75. Forecast 32 steps per update using 96 representative points.
+These longer-task scores have no certified interval guard. They only concern
+the candidate panel and grid. The held 12-order effect at .65 is 1696,
+but clock MAE is 1031 and agreement about reaching .75 is only 60%.
+
+Correction. The original twelve-slot cheap panel used six shifts of 024153
+and their reversals. Reversal duplicates shift +3. Costs include duplicated
+slots. Six distinct orders were scored on the original M4,3 starts
+5592200..2327. No uncertainty calculation treats duplicates as extra starts.
+dozen.py unions shifts with negated shifts, checks uniqueness and re-tests
+twelve distinct orders on untouched 5592400..2463 and M2,2 5591500..1627.
+This issue never affected the complete 720-order or set searches. The
+strict and mirror robustness tests rescore fixed selected choices. They
+do not establish the optima under alternative policies.
+
+All intervals are pointwise percentile intervals from 8192 bootstrap draws
+of whole starts, PCG [5599000,n], grouping exchanged W0 pairs for wrong-start
+contrasts. No multiplicity adjustment. Exact finite counts have no sampling
+error conditional on the inputs. The optimization does not extend to other
+pools, labelings, arbitrary schedules, precision or the 432-weight task.
+
+Evidence and checks
+-------------------
+Inputs are reconstructed by common.py, catalog.py, transfer.py and median.py.
+evidence/ stores the raw per-order clocks, proposal hashes' input arrays,
+intervention panels and checks. proof counts fields are single hit, T,
+last blocked, same-sign count and additional no-readout count. Intervention
+fields use sweep.cpp Summary.save order. Prediction and outcome arrays use
+int16 for clocks through 16384 and int32 for full schedules. No holdout
+files or GPU used. The two first families were independently run with
+torch autograd, stock AdamW and a second sorted-sector scorer on every
+update. Critical exact-rational checks cover all 256 closest comparisons
+and entry/completion at both finite extrema. Direct no-sharing replays,
+explicit six-block copies, custom-weight CLI and a fresh empty-tmp report
+and check replay agree. The first attempt to extend 5591000 was terminated
+before a timing record. It was restarted with the same inputs and per-48
+checkpoints. The cost below includes a conservative interruption allowance.
+
+Environment and cost
+--------------------
+Ryzen 7 7800X3D, g++ 16.2.1, glibc 2.44, Python 3.12.16, NumPy 2.5.5,
+torch 2.11.0+cu128 CPU only. OMP 2, BLAS 1, at most two scientific jobs.
+cpu.tsv fields are job, user s, system s, wall s, peak KiB, exit code.
+2844.78 metered CPU s including pilots, checks, full repeats and compilation.
+2984.31 aggregate process wall s with overlapping work. Peak 1058796 KiB
+per invocation. Charge 75 more CPU s for the interrupted single-thread run
+and 50 for small unmetered shell and packaging work, 2969.78 total charged,
+below 3050. No nonfinite trajectories or omitted starts. All experiments
+ended before 03:07 UTC on 2026-12-20.
+
+Selected raw preflights and verifications
+----------------------------------------
+independent Fraction sectors n 240 max error 1.4654943925052066e-14
+stock torch FP64 max parameter error 2.6645352591003757e-15 updates 4096 full trace min slack 0.00010496934032073183 CPU s 0.002324201999999942
+shared vs direct paths 0 6 work 23808
+shared vs direct paths 1 6 work 1488
+shared vs direct paths 2 6 work 1488
+shared vs direct paths 3 6 work 1488
+shared vs direct paths 4 6 work 1488
+shared vs direct paths 5 6 work 1488
+torch independent 5591000 720 4096 first mismatches 0 sustained mismatches 0 max |W| delta 1.1563666690861396e-13 max final accuracy delta 6.661338147750939e-16 min distance 7.108141175660165e-08
+torch independent 5591001 720 4096 first mismatches 0 sustained mismatches 0 max |W| delta 1.1546319456101628e-14 max final accuracy delta 2.220446049250313e-16 min distance 4.7311548689865646e-07
+independent rational sectors 1272 max discrepancy 1.532107773982716e-14 all closest thresholds and finite extreme entry/completion checks passed
+resolved 1 comparisons in 1 orders, slack 0.00033201972271251567
+rerun catalog seed 5593005 guarded minimum 7.791153093970953e-08
+median 5590024 1 forecast False CPU train,score 0.8663 0.0055
+matched orders, stock 256 parameter error 0.0 analytic 0.36742004211064583 independent 65536 0.366302490234375
+family order seed 5591000 target 0.95 span 1 H 4096
+W0 -0.5964237451553345 0.1379813551902771 -0.3279765844345093 -0.41837918758392334 0.6621457934379578 -0.4080516993999481 0.5520226955413818 -0.47036606073379517 -0.6195120215415955 0.19511108100414276
+568 successful orders of 720 minimum score slack 4.305899651516131e-07 updates searched 2343936 kernel CPU s 1.07126
+earliest 504132 multiplicity 1 single hit 1286 sustained 1286 end accuracy 0.9963762868319482
+latest 321054 multiplicity 1 single hit 3990 sustained 3990 end accuracy 0.9947107516040803
+miss 032514 multiplicity 152 single hit none sustained none end accuracy 0.5
+family matched seed 5593006 target 0.9 span 32 H 4096
+W0 0.4072985351085663 -0.5359261631965637 0.4978232979774475 -0.4788627028465271 0.6847663521766663 -0.28492289781570435 -0.06740123778581619 -0.41475480794906616 0.2339748591184616 0.47302737832069397
+46080 successful orders of 46080 minimum score slack 2.4038946458291398e-09 updates searched 137413632 kernel CPU s 65.59319
+earliest FEGBCD multiplicity 48 single hit 527 sustained 558 end accuracy 0.9997679505941715
+latest DFKCBA multiplicity 1 single hit 2561 sustained 2632 end accuracy 0.9984914076598632
+fast_set GHCDEF mean capped T 974.4888888888889 successful orders 720 of 720
+slow_set GHIJKL mean capped T 1736.7569444444443 successful orders 720 of 720
+
+Development pilot, columns seed offset from 5590000, A0, successes, Tmin, Tmax, gap, proposed and actual T, effect, slack, CPU
+0 0.3725 683 836 3999 gap 3163 pred [ 832 4097 3072] actual [ 836 4097 2734] effect 3261 slack 1.2e-06 cost 0.034 0.917
+1 0.5 720 600 2098 gap 1498 pred [ 592 1904 1904] actual [ 600 2098 2098] effect 1498 slack 4.2e-08 cost 0.050 1.069
+2 0.5 714 970 3888 gap 2918 pred [ 928 4097 3168] actual [ 970 2652 2635] effect 1682 slack 2.6e-07 cost 0.049 0.921
+3 0.5 618 1042 3800 gap 2758 pred [1024 4097 3648] actual [1042 4097 2418] effect 3055 slack 3.6e-07 cost 0.032 0.739
+4 0.5 718 1082 3979 gap 2897 pred [1072 4097 2224] actual [1097 3979 2202] effect 2882 slack 5.3e-09 cost 0.038 0.976
+5 0.1129 511 738 3857 gap 3119 pred [ 688 4097 3568] actual [ 738 4097 1165] effect 3359 slack 1.6e-07 cost 0.030 0.816
+6 0.4342 654 862 3970 gap 3108 pred [ 848 4097 3680] actual [ 862 1604 1638] effect 742 slack 6.6e-07 cost 0.050 1.081
+7 0.2824 420 1135 4065 gap 2930 pred [1120 4097 3840] actual [1149 4097 2937] effect 2948 slack 5.7e-07 cost 0.043 0.978
+8 0.5 37 1861 3779 gap 1918 pred [1760 4097 3808] actual [1861 4097 4097] effect 2236 slack 2e-06 cost 0.035 0.748
+9 0.5 633 1057 2675 gap 1618 pred [1008 4097 2672] actual [1061 4097 2483] effect 3036 slack 1.7e-07 cost 0.032 0.773
+10 0.3071 699 830 3253 gap 2423 pred [ 816 4097 2944] actual [ 833 4097 2692] effect 3264 slack 4e-08 cost 0.035 0.867
+11 0.4501 714 1200 2866 gap 1666 pred [1168 4097 4016] actual [1200 4097 2866] effect 2897 slack 3e-07 cost 0.043 0.779
+12 0.5472 625 848 4089 gap 3241 pred [ 864 4097 3632] actual [4097 4097 4097] effect 0 slack 1.6e-07 cost 0.051 1.088
+13 0.2538 677 1040 2650 gap 1610 pred [1040 4097 2640] actual [1054 4097 2650] effect 3043 slack 5.3e-07 cost 0.049 1.064
+14 0.7527 147 1559 4096 gap 2537 pred [1520 4097 4016] actual [1559 4097 4097] effect 2538 slack 2e-07 cost 0.046 1.113
+15 0.5 720 897 3405 gap 2508 pred [ 880 4097 2816] actual [ 897 2693 2157] effect 1796 slack 4e-08 cost 0.051 0.860
+16 0.257 122 1435 4090 gap 2655 pred [1392 4097 3952] actual [1624 4097 4097] effect 2473 slack 3.6e-06 cost 0.035 0.835
+17 0.4641 720 821 2410 gap 1589 pred [ 784 2368 2368] actual [ 901 2410 2410] effect 1509 slack 5.3e-07 cost 0.050 1.083
+18 0.7975 1 3854 3854 gap 0 pred [4097 4097 4097] actual [4097 4097 4097] effect 0 slack 5.4e-05 cost 0.045 0.943
+19 0.7577 34 1973 4016 gap 2043 pred [1968 4097 3856] actual [1973 4097 4097] effect 2124 slack 0.02 cost 0.031 0.781
+20 0.4383 16 1543 3779 gap 2236 pred [1504 4097 2880] actual [1543 4097 2698] effect 2554 slack 4.4e-05 cost 0.032 0.795
+21 0.5 6 2222 3599 gap 1377 pred [1984 4097 3680] actual [2803 4097 4097] effect 1294 slack 8.3e-05 cost 0.026 0.690
+22 0.7878 680 639 2508 gap 1869 pred [ 624 4097 1968] actual [ 639 4097 2508] effect 3458 slack 2.8e-07 cost 0.037 0.903
+23 0.3445 708 777 2689 gap 1912 pred [ 768 4097 2160] actual [ 777 4097 2035] effect 3320 slack 4.5e-07 cost 0.048 1.075
+means [4.82375000e+02 2.23304167e+03 2.29037500e+03 9.84944039e+02
+ 1.30543096e+03 8.11027199e+01 3.13250000e+02 2.79456019e-01] mixed 0.875 delays 0.9583333333333334
+
+Saved-array scores and exact example traces
+-------------------------------------------
+PRIMARY sustained total 184320 hits 127725 families none/mixed/all 2 194 60 spread>=128 252
+  finite families 254 mean first, last and spread 1061.3228 3338.3937 2277.0709 spread quantiles [   0.   1738.75 2412.5  2884.75 3518.  ]
+single hit total 184320 hits 127804 families none/mixed/all 2 194 60 spread>=128 252
+  finite families 254 mean first, last and spread 1023.5472 3322.1693 2298.622 spread quantiles [   0.   1761.75 2428.   2910.5  3735.  ]
+  unreachable seeds [5591054 5591062] unique success seeds [5591199]
+  mixed rate 0.7578 [0.7031,0.8086] spread>=128 rate 0.9844 [0.9688,0.9961]
+  single only 79 sustained then <Y at H 0
+  single-only cases with fewer than 32 ticks left including first hit 74
+  hits by release 56273 new after 71452 misses at H 56595
+  final traps +/− all and no-hit [10700 12122] [10700 12122]
+  T decomposition, last sign barrier b = 1+last t before T with same-sign input or no positive d
+  among all successes immediate readiness T=b+31 1465
+  finite extreme delay T 2277.0709 [2186.5940,2367.7803]
+  finite extreme delay b 1938.3780 [1791.5170,2078.2513]
+  finite extreme delay T-b 338.6929 [247.4229,434.4908]
+  finite extreme delay same count 1125.2126 [1002.4434,1254.9320]
+  finite extreme delay no read count 156.6850 [95.6509,222.1825]
+  locked hash 8b8c2467fb9e580652c482da95c048bbf60ef19c36d9eef41d5bd971110683fb
+twelve method in frozen code = six unique routes each duplicated. Measured work includes repetition.
+Method | mean capped fast,slow | hits fast,slow | exact min successes | late hits,exact max | late regret on hits | slow-fast 95%
+moment        1261.69  3450.45 243 89 152 190 42 534.021 2188.7578 [2061.2072,2314.6926]
+frozen        2214.91  2558.69 178 163 8 162 3 1416.87 343.7773 [214.0304,479.7917]
+sign          1907.35  2665.27 197 151 14 179 2 1335.296 757.9258 [620.7140,898.2916]
+short-v       1909.63  2656.73 196 156 14 181 6 1318.945 747.0938 [605.4405,890.5400]
+no-m          1264.56  3450.31 243 90 150 170 38 508.812 2185.7500 [2053.4425,2310.7088]
+six x2        1818.12  2785.56 211 143 12 203 1 1423.084 967.4453 [837.2459,1101.9811]
+gap           2345.58  2261.44 172 177 5 177 1 1693.486 -84.1445 [-214.4613,43.0313]
+CE            2295.01  2324.49 181 175 3 175 1 1653.349 29.4844 [-131.8146,190.7214]
+margin        2297.36  2324.76 181 175 3 175 1 1652.96 27.3945 [-134.4104,188.3838]
+greedy        2317.87  2311.70 181 178 2 178 1 1638.461 -6.1758 [-143.0908,133.6690]
+random        2403.26  2315.51 173 177 1 184 1 1606.467 -87.7461 [-208.8877,29.7859]
+wrong-start   2357.55  2496.26 172 167 1 182 5 1443.549 138.7148 [-8.4885,285.0305]
+no predicted finite success, reachable among those, late fallback successes 3 1 0
+forecast-fast conditional mean regret among hits 76.6132 [54.2958,101.1656]
+actual fastest and latest successes | fast T within 32 | slow finite T within 128 | slow picks a real miss when possible
+254 190 74 167 196
+full transport slow-fast minus control, gap/CE oriented by observed aggregate sign
+   frozen 1844.9805 [1678.6351,2013.6017]
+   sign 1430.8320 [1282.2551,1585.9415]
+   short-v 1441.6641 [1286.2506,1601.2562]
+   no-m 3.0078 [-81.3964,84.9241]
+   twelve 1221.3125 [1070.8884,1366.4688]
+   gap 2104.6133 [1926.8995,2283.5958]
+   CE 2159.2734 [1959.0885,2364.9392]
+   wrong-start 2050.0430 [1864.1542,2231.6941]
+all-order forecast errors, MAE, abs>128, hit/nothit agreement, false hit, false miss
+   moment 109.31 0.12344 0.96209 2459 4529
+   frozen 1391.953 0.62553 0.44158 99 102829
+   sign 503.612 0.51555 0.83999 10441 19052
+   short-v 497.184 0.51185 0.84281 10201 18772
+   no-m 116.092 0.1289 0.95988 2685 4709
+suffix T swap restart at 1536 | mean fast,slow | transfer 95%
+base   [1763.867 3462.133] 0.0000 [0.0000,0.0000]
+W      [3458.883 1793.699] 1681.7246 [1561.5017,1802.8581]
+mv     [1793.699 3458.883] 16.5410 [-9.8258,44.1040]
+m      [1764.305 3417.461] 22.5547 [7.1788,41.2381]
+v      [1791.496 3468.699] 10.5312 [-14.6413,36.8187]
+a      [2275.965 2359.031] 807.5996 [727.2716,889.7791]
+R      [2154.445 2311.676] 770.5176 [695.4047,847.5062]
+O      [1880.867 3055.062] 262.0352 [206.2386,319.9814]
+W minus mv transfer 1665.1836 [1540.7788,1788.1930]
+truth logical trajectories 184320 actual update calls 600047616 examples 9600761856 min signed slack 1.0044755626338972e-09 max guard 0.002516145854688522 intervention min slack 4.1422846386699753e-08
+mean CPU s, pool, tree, single training incl scoring 0.0013184726562499084 0.9987104417539063 0.0021605975195310087
+designer cost, coarse updates, evaluated training examples, mean inclusive CPU s, kernel CPU s
+   moment 146496 1757952 0.040194 0.0399825
+   frozen 146496 84 0.0136124 0.0134455
+   sign 146496 1757952 0.0378448 0.0376311
+   short-v 146496 1757952 0.0391386 0.0389185
+   no-m 146496 1757952 0.0405122 0.0402899
+   twelve 1248 9984 0.000442 0.0003666
+  gap CE margin combined and greedy CPU [0.000121 0.000797]
+random restart budgets CPU / full examples / stop-at-hit expected examples 18 26 47
+charge both chosen executions, expected additional updates 4711.4296875 equivalent distinct probes 49
+random distinct probes 1 E min,max,spread 2328.178 2328.178 -0.0 moment minus E spread 2188.7578 [2061.2072,2314.6926] late reach, conditional late regret 0.693 1610.12
+random distinct probes 2 E min,max,spread 2037.676 2618.68 581.003 moment minus E spread 1607.7545 [1493.7978,1720.6209] late reach, conditional late regret 0.7778 1489.509
+random distinct probes 18 E min,max,spread 1433.376 3235.54 1802.165 moment minus E spread 386.5933 [272.6570,499.8411] late reach, conditional late regret 0.9281 953.605
+random distinct probes 26 E min,max,spread 1368.413 3303.0 1934.587 moment minus E spread 254.1710 [141.4340,364.9209] late reach, conditional late regret 0.9411 849.525
+random distinct probes 47 E min,max,spread 1281.899 3397.112 2115.214 moment minus E spread 73.5443 [-36.6168,182.3970] late reach, conditional late regret 0.9572 678.698
+random distinct probes 49 E min,max,spread 1276.589 3403.168 2126.579 moment minus E spread 62.1787 [-48.2003,170.9456] late reach, conditional late regret 0.9582 666.637
+capped random mean 2328.1778645833333 forecast lift fast / slow 1066.4904 [964.7497,1169.5325] 1122.2674 [1010.7674,1235.7148]
+witness 5591000 finite hits 568
+   earliest 502341 first,T,b,same,noRead,accH 1109 1140 944 467 0 0.99622419
+   latest 321054 first,T,b,same,noRead,accH 3891 3922 3522 2415 0 0.99471075
+   miss 032514 first,T,b,same,noRead,accH 4097 4097 4097 2905 510 0.5
+   forecast fast 041235 first,T,b,same,noRead,accH 1895 1926 1649 0 795 0.99669997
+   forecast slow 032145 first,T,b,same,noRead,accH 2197 2228 1966 469 815 0.996432
+   forecast late 203514 first,T,b,same,noRead,accH 4097 4097 4064 3714 0 0.87363043
+witness 5591001 finite hits 720
+   earliest 531402 first,T,b,same,noRead,accH 881 912 673 0 673 0.99584052
+   latest 231054 first,T,b,same,noRead,accH 2221 2266 1615 0 1115 0.99243065
+   forecast fast 412530 first,T,b,same,noRead,accH 832 1328 1085 0 858 0.99514098
+   forecast slow 015432 first,T,b,same,noRead,accH 2198 2229 1533 0 1533 0.99533853
+   forecast late 154320 first,T,b,same,noRead,accH 2107 2138 1306 0 1306 0.99472072
+witness 5591054 finite hits 0
+   miss 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast fast 231045 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast slow 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast late 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+witness 5591062 finite hits 0
+   miss 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast fast 054321 first,T,b,same,noRead,accH 4097 4097 4097 3824 0 0.87398201
+   forecast slow 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast late 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+witness 5591199 finite hits 1
+   earliest 210543 first,T,b,same,noRead,accH 3886 3917 3521 2287 0 0.97213775
+   latest 210543 first,T,b,same,noRead,accH 3886 3917 3521 2287 0 0.97213775
+   miss 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast fast 210543 first,T,b,same,noRead,accH 3886 3917 3521 2287 0 0.97213775
+   forecast slow 012345 first,T,b,same,noRead,accH 4097 4097 4097 4097 0 0.5
+   forecast late 210543 first,T,b,same,noRead,accH 3886 3917 3521 2287 0 0.97213775
+Fraction verification cases 1272 max absolute delta 1.532107773982716e-14
+earliest 254 first qualifying step, positive ties 96 both strict support 254 mirror hits 187 strict accuracy hits 185 mean tie 0.030903410328897242
+latest 254 first qualifying step, positive ties 197 both strict support 254 mirror hits 156 strict accuracy hits 154 mean tie 0.06786089852044226
+EXTENSION total 23040 hits 19016 families none/mixed/all 0 18 14 spread>=128 31
+  finite families 32 mean first, last and spread 1037.75 9362.9688 8325.2188 spread quantiles [    0.    1892.    7282.   14758.75 15489.  ]
+  H4096 censored 5268 rescued 1244 min slack 2.567610469449395e-09
+  no-hit sign certificate under restricted suffix 2291 of those eventually hit under iid 160
+full schedule 5591000 hits at 4096,16384,2^20 568 672 694 first-only 0 min slack 3.2825156089264497e-07
+  earliest 502341 1140 latest 453102 69421
+full schedule 5591054 hits at 4096,16384,2^20 0 0 71 first-only 0 min slack 0.00011705893554840599
+  earliest 234105 17035 latest 130425 237936
+full schedule 5591062 hits at 4096,16384,2^20 0 243 274 first-only 0 min slack 7.893464826810084e-07
+  earliest 453102 6859 latest 150342 174105
+POSTHOC fixed-pool swaps. Hit times up to 2^20, misses coded 1048577.
+pool init suffix 1000 1000 orders 502341 453102 150342 043125 T [   1140   69421    2227 1048577]
+pool init suffix 1000 1062 orders 502341 453102 150342 043125 T [1048577    7346 1048577 1048577]
+pool init suffix 1062 1000 orders 502341 453102 150342 043125 T [ 1131 45611  2249 22592]
+pool init suffix 1062 1062 orders 502341 453102 150342 043125 T [1048577    6859  174105 1048577]
+  rerun 5591000 misses 26 peak range 0.5 0.7454584430584795 sign barrier active at end 25
+  min guard 2.4718037019740968e-05
+CATALOG matched set count,orders (12, 64, 720) success 348974 / 552960
+  design hash 1b2d2beae20e31cba7c29585150eeeb309b074ac6d24b80df280385ea48ff5d1 truth 99accf9c370198c31c8ece81b2ee8a2740d000d0cda52e96808ebc8ea1982536
+  guard fallback seed 5593005 ambiguous 1 replay agrees, reduced slack 7.791153093970953e-08
+    lexicographic index,step,raw,bound,Fraction 18272.0 3100.0 0.8748007439382128 0.24376161152796216 0.8748007439382128
+  min certified slack 9.191081835572034e-10 CPU/design,search 2.546931602166666 56.419913742 updates/design,search 8588352.0 137413632.0
+  oracle mean T fast,slow 2176.8414 3277.8994 contrast 1101.0580 [726.3998,1465.2185] hit fractions 0.7737 0.3852 exact mean-T sets fast,slow 12 12
+  moment mean T fast,slow 2185.3362 3225.3848 contrast 1040.0486 [688.6078,1384.7567] hit fractions 0.7657 0.4201 exact mean-T sets fast,slow 8 8
+  initial-CE mean T fast,slow 3007.5089 2489.2971 contrast -518.2118 [-1040.0623,25.9546] hit fractions 0.4826 0.6894 exact mean-T sets fast,slow 2 2
+  wrong-start mean T fast,slow 2412.5056 2712.7905 contrast 300.2850 [-110.9447,793.8288] hit fractions 0.7 0.5994 exact mean-T sets fast,slow 2 4
+  solver minus oriented CE 521.8368 [82.0914,1103.6812]
+  maximum within-start range of set mean normalized gap 0.0
+  pooled mean sorted-label gap cannot distinguish the matched sets
+  all 720 orders hit for best robust set in 4 starts, none hit for hardest robust set in 1 both properties in 0
+  seed | fastest and latest successful course, T | best/worst set by uniform-order T, hit count, mean | minimax, maximin cap
+  matched-order best faster, tied, slower 6367 1765 508
+  all-hit sets 5593006 fast order wins 720 tie 0 delay quantiles [ 164.    609.75  768.5   925.25 1303.  ]
+5593000 AFBCDE 386 HGIELJ 4080 GBCDEF 711 718.67 GHIJKF 591 1425.78 1709 454
+5593001 IKFABD 729 EDCHGF 4090 ABIJKL 719 1413.51 GHCDEF 716 1760.02 2277 1117
+5593002 BDLIAE 920 FAIJHE 4094 ABCDEF 515 2431.99 GHIJKL 302 3610.08 4097 2379
+5593003 KCDLHA 1073 GLIEHD 4094 ABCJEF 680 1849.37 GHIJKL 92 3852.19 4097 1702
+5593004 HJFEIA 1114 HFKCDG 4096 GHIJKL 678 2200.63 GBCDEF 92 3857.94 4097 1858
+5593005 IHKFJA 1280 DBFKAI 4095 GHIJKL 153 3843.82 GBCDEF 5 4092.95 4097 3323
+5593006 FEGBCD 558 DFKCBA 2632 GHCDEF 720 974.49 GHIJKL 720 1736.76 1639 1433
+5593007 GDKIBF 918 DKALCH 4096 GHIDEL 502 2645.68 ABCDEF 131 3795.79 4097 1825
+5593008 JLKIAB 823 ALIHEJ 4089 AHIJKL 585 2606.33 ABCDEF 129 4028.74 4097 3305
+5593009 JAFHCE 915 AHJFIE 4094 ABIJEF 720 1519.85 GHIJKL 296 3386.48 1987 1704
+5593010 ABJCEF 1288 JIFGHE 4095 ABCDKL 692 1842.84 GHIJKL 254 3691.08 4097 2410
+5593011 IHLKAD 1987 GHKLCJ 4084 GBIDKL 10 4074.91 ABCDEF 0 4097.00 4097 4097
+CATALOG choose set count,orders (4, 28, 720) success 37207 / 80640
+  design hash 1ebb359ac1e3394e59e6b9702d6e86918199192521e7232ad81b6a649fe6d58a truth 5a350c194aecfed5587b7aecbccd6abcd3516e82b8d377a7f09bf7cf2430e52c
+  min certified slack 4.541787888697571e-09 CPU/design,search 1.2464209437500013 30.268356347250002 updates/design,search 3688960.0 59023360.0
+  oracle mean T fast,slow 2538.4517 3288.2632 contrast 749.8115 [301.4187,1198.2042] hit fractions 0.6507 0.3115 exact mean-T sets fast,slow 4 4
+  moment mean T fast,slow 2538.4517 3285.3024 contrast 746.8507 [301.4187,1192.2826] hit fractions 0.6507 0.3128 exact mean-T sets fast,slow 4 3
+  initial-CE mean T fast,slow 2913.867 2825.1993 contrast -88.6677 [-748.5427,682.7667] hit fractions 0.4774 0.542 exact mean-T sets fast,slow 1 0
+  wrong-start mean T fast,slow 2965.2389 2903.425 contrast -61.8139 [-660.9944,537.3667] hit fractions 0.4698 0.5125 exact mean-T sets fast,slow 0 0
+  solver minus oriented CE 658.1830 [101.1917,1548.8170]
+  maximum within-start range of set mean normalized gap 0.36807054448167553
+  unpaired subsets can change the gap distribution
+  all 720 orders hit for best robust set in 1 starts, none hit for hardest robust set in 0 both properties in 0
+  seed | fastest and latest successful course, T | best/worst set by uniform-order T, hit count, mean | minimax, maximin cap
+5593100 GABCED 1126 DFAECB 4096 ABCDGH 399 2915.56 ABEFGH 125 3952.13 4097 1879
+5593101 GFDCHA 1206 FGEDAB 4089 CDEFGH 212 3697.65 ABCDGH 8 4087.66 4097 2105
+5593102 GBACDE 488 CGEBAF 2518 BCDFGH 720 835.56 ABDEFH 719 1048.38 1570 517
+5593103 GHDCFA 1081 DAFBCE 4096 ABCDGH 543 2705.04 ABEFGH 45 4064.88 4097 2490
+TRANSFER digest e5b55832b6258bdae12a05df936673bbc6196da1c60b3e1a005e6625725c897a min slack 1.4253196580954123e-08
+conditional fast/slow/late mean [1172.203125 3342.28125  3038.21875 ] hits [61 23 42] slow-fast 2170.0781 [1908.7367,2419.5145]
+iid fast/slow/late mean [1779.71875 1782.625   1736.09375] hits [47 47 48] slow-fast 2.9062 [-0.5625,7.9254]
+interaction 2167.1719 [1906.7465,2417.1078] mean setup,updates,CPU per triplet [1.056759e-01 1.174800e+04 2.519654e-01]
+OPTIMIZER TRANSFER digest 1fe477b9b1aef2687d05ac260bd9ef8db42f7b70def6fdc36f7a99be588475cb slack 2.212928713512318e-08
+stock paired slow-fast in full,short-v,no-m designs 2095.1875 [1936.6232,2253.6771] 777.6354 [609.9723,945.5025] 2002.0104 [1841.7316,2161.6951]
+short-v paired slow-fast in full,short-v,no-m designs 675.5156 [503.7932,852.5048] 1869.1146 [1699.5720,2035.0840] 725.0781 [554.6695,897.0611]
+short-v early paired slow-fast in full,short-v,no-m designs 713.1302 [535.0357,897.5684] 1819.2708 [1642.5349,1993.0563] 770.7656 [591.6919,949.4775]
+short-v late paired slow-fast in full,short-v,no-m designs 2030.8594 [1872.8922,2194.8992] 781.1875 [616.3927,947.4879] 1949.4688 [1785.5352,2112.5060]
+zero m paired slow-fast in full,short-v,no-m designs 2182.7500 [2028.9327,2336.8966] 780.2500 [612.1241,950.0013] 2157.3698 [2002.6483,2310.2229]
+two-way interaction 2511.1510 [2195.6082,2825.8737]
+short-v design gains on short-v 1193.5990 [1000.5536,1383.3673]
+early excess loss 1317.7292 [1106.6087,1534.8413]
+zero m loss from stock -87.5625 [-177.2930,-1.0844]
+POSTHOC TIE AND TARGET ROBUSTNESS, fixed choices. Min slack, fallback count 5.129888999113488e-09 0
+forecast predicted fast/slow
+0.9 first hits fast,slow,total each 243 89 256 effect 2188.7578 [2061.2072,2314.6926]
+0.9 second hits fast,slow,total each 243 89 256 effect 2043.3984 [1910.2773,2179.8543]
+0.9 strict hits fast,slow,total each 243 89 256 effect 2068.5742 [1944.2448,2195.9082]
+0.95 first hits fast,slow,total each 243 89 256 effect 1919.4570 [1796.5231,2041.1832]
+0.95 second hits fast,slow,total each 242 88 256 effect 1877.2773 [1748.1229,2005.1163]
+0.95 strict hits fast,slow,total each 242 88 256 effect 1902.6250 [1779.7859,2024.3127]
+matched oracle sets by .90 uniform order (selected)
+0.9 first hits fast,slow,total each 6685 3328 8640 effect 1101.0580 [726.3998,1465.2185]
+  5593006 720 720 faster 720 mean delay 762.2680555555555
+0.9 second hits fast,slow,total each 6683 3398 8640 effect 1034.8525 [658.0730,1401.7592]
+  5593006 720 720 faster 718 mean delay 670.9541666666667
+0.9 strict hits fast,slow,total each 6663 3323 8640 effect 1085.0221 [700.1284,1462.5340]
+  5593006 720 720 faster 718 mean delay 670.9541666666667
+0.95 first hits fast,slow,total each 6668 3285 8640 effect 995.5032 [620.3998,1364.4445]
+  5593006 720 720 faster 715 mean delay 325.3375
+0.95 second hits fast,slow,total each 6650 3374 8640 effect 967.2443 [610.9473,1315.9079]
+  5593006 720 720 faster 718 mean delay 597.8527777777778
+0.95 strict hits fast,slow,total each 6624 3282 8640 effect 1016.8019 [643.1174,1382.2250]
+  5593006 720 720 faster 718 mean delay 597.8527777777778
+MEDIAN transfer accuracy digests f96387d945158e2bae976cc390171f50e47c94978c74db36862ce1d6e911ef3a cae4a8aa39a0ffe14cfff67bd18b3d837e68f512e446997f69ef387b63d9d71c
+CPU train, integration (forecast then actual) [ 9.626797 17.143381] [135.269683  14.849639]
+panel 5592200 unique orders 6 slots 024153 024153 135204 135204 240315 240315 351420 351420 402531 402531 513042 513042
+Y 0.65 min abs distance 7.088727790427463e-06 T mean actual / pred 3375.34375 3807.2591145833335 MAE 952.6783854166666 feasibility agreement 0.8216145833333334
+  oracle successes 1264 / 1536 mixed starts 49 mean max-min 2514.3828125
+  moment fast,slow 2736.1171875 3929.2890625 successful 113 91 effect 1193.1719 [871.8723,1507.2691]
+  wrong fast,slow 3425.203125 3447.203125 successful 102 102 effect 22.0000 [-317.0625,367.0703]
+  CE fast,slow 3540.2109375 3401.1953125 successful 101 103 effect -139.0156 [-439.0756,160.0600]
+  geometry fast,slow 3455.21875 3514.2109375 successful 100 101 effect 58.9922 [-235.0877,343.0600]
+  moment-minus-wrong 1171.1719 [613.8428,1717.2545]
+Y 0.75 min abs distance 2.978742443815463e-06 T mean actual / pred 5097.533854166667 5934.251302083333 MAE 935.7434895833334 feasibility agreement 0.58984375
+  oracle successes 716 / 1536 mixed starts 100 mean max-min 2218.78125
+  moment fast,slow 4708.40625 5496.6875 successful 76 40 effect 788.2812 [524.1996,1051.6016]
+  wrong fast,slow 5037.53125 5142.53125 successful 60 60 effect 105.0000 [-181.0938,395.0955]
+  CE fast,slow 4990.5390625 5147.5234375 successful 59 61 effect 156.9844 [-109.1424,418.0721]
+  geometry fast,slow 5159.5703125 5150.546875 successful 55 58 effect -9.0234 [-244.1346,225.0391]
+  moment-minus-wrong 683.2812 [333.1656,1038.3369]
+MEDIAN transfer accuracy digests e469bbd05235d25c5fc529eea47c1aa39b99155bc7bf4c916e7bae3d10417011 04e5b57ffcbd63b0046f8777940db444d2b3e06a56954b886074ea0ce334b16e
+CPU train, integration (forecast then actual) [5.088545 8.066538] [67.910139  7.854444]
+panel 5592400 unique orders 12 slots 024153 042513 135204 153024 204135 240315 315240 351420 402531 420351 513042 531402
+Y 0.65 min abs distance 5.909429393269328e-06 T mean actual / pred 3511.8541666666665 4163.01171875 MAE 1031.2200520833333 feasibility agreement 0.7799479166666666
+  oracle successes 624 / 768 mixed starts 38 mean max-min 3172.59375
+  moment fast,slow 2706.09375 4402.390625 successful 58 39 effect 1696.2969 [1276.1996,2118.8648]
+  wrong fast,slow 3556.203125 3576.21875 successful 51 50 effect 20.0156 [-516.5488,554.1094]
+  CE fast,slow 3440.15625 3584.21875 successful 54 50 effect 144.0625 [-323.9914,630.1668]
+  geometry fast,slow 3582.234375 3416.171875 successful 49 53 effect -166.0625 [-548.1562,208.0070]
+  moment-minus-wrong 1676.2812 [978.1195,2348.4133]
+Y 0.75 min abs distance 4.346502113672379e-06 T mean actual / pred 5123.057291666667 5962.415364583333 MAE 950.06640625 feasibility agreement 0.6002604166666666
+  oracle successes 340 / 768 mixed starts 52 mean max-min 2620.8125
+  moment fast,slow 4612.40625 5568.71875 successful 38 18 effect 956.3125 [502.1875,1410.9098]
+  wrong fast,slow 5082.546875 5044.53125 successful 29 30 effect -38.0156 [-288.0660,228.0625]
+  CE fast,slow 5176.5625 5208.578125 successful 28 27 effect 32.0156 [-302.5766,362.1406]
+  geometry fast,slow 5270.640625 4982.515625 successful 23 31 effect -288.1250 [-712.7363,142.0312]
+  moment-minus-wrong 994.3281 [379.7648,1544.9602]
+M2,2 corrected orders digest 783f9ea07f4bb2cdeb52c1071be6783911674830dd58fc0bfc88eed8e15a809a slack 2.339045966328452e-07
+  inclusive CPU, work and inner CPU mean forecast and actual [5.927932e-04 1.488000e+03 5.226069e-04] [2.306573e-02 4.761600e+04 2.157953e-02]
+six mean fast,slow 1894.8203125 2917.3046875 paired difference 1022.4844 [837.5812,1209.6340]
+twelve mean fast,slow 1696.90625 2985.203125 paired difference 1288.2969 [1093.8479,1478.3033]
+seed 5591000 W0 -0.5964237451553345 0.1379813551902771 -0.3279765844345093 -0.41837918758392334 0.6621457934379578 -0.4080516993999481 0.5520226955413818 -0.47036606073379517 -0.6195120215415955 0.19511108100414276
+first 502341 T 1140 trace through 4096 b 944
+ step | a0 a1 | d0 d1 | acc tie mirror | cutoffs -,+ when oriented
+     0 -0.59642375 0.13798136 -1.17153472 0.66547714 0.09974223 0.07701806 0.17676028
+   256 -0.57176119 0.19073152 -1.28298116 0.57262316 0.12598192 0.07549853 0.20148045
+   512 -0.34867124 -0.03101639 -0.85074097 0.62448071 0.15090974 0.27162701 0.12928273
+   768 -0.08912784 -0.32052231 -0.51726115 1.11478284 0.78711403 0.53711403 0.50000000
+   943 -0.00044322 -0.51229184 -0.47722481 1.62038315 0.81379377 0.56379377 0.50000000
+   944 0.00004681 -0.51356229 -0.47720068 1.62376343 0.81388187 0.36923340 0.55542179 -0.42435048 0.00006126
+  1024 0.14107825 -0.61382506 -0.47692232 1.91709527 0.83971735 0.28253676 0.61625380 -0.42429334 0.16388274
+  1108 0.39840196 -0.62252164 -0.47684927 2.16751435 0.89968885 0.17984426 0.71984458 -0.42422840 0.59848643
+  1109 0.40135925 -0.62241430 -0.47684836 2.17125911 0.90042132 0.17924589 0.72117543 -0.42422760 0.60475539
+  1140 0.48682571 -0.61848774 -0.47681996 2.29038893 0.92133828 0.16377403 0.75756425 -0.42420233 0.80100808
+  1280 0.71833226 -0.61197428 -0.47668207 2.71684893 0.90878466 0.13590712 0.77287754 -0.42407966 1.47246860
+  1536 1.10388239 -0.92916089 -1.98270779 3.34493601 0.91242545 0.00000000 0.91242545 -0.32323766 1.16835426
+  4096 2.19871525 -2.26489463 -4.86807331 6.49275308 0.99622419 0.00000000 0.99622419 -0.97823304 1.02577188
+last by 4096 321054 T 3922 trace through 4096 b 3522
+ step | a0 a1 | d0 d1 | acc tie mirror | cutoffs -,+ when oriented
+     0 -0.59642375 0.13798136 -1.17153472 0.66547714 0.09974223 0.07701806 0.17676028
+   256 -0.54541268 0.19910028 -1.07455952 0.55933234 0.10914263 0.08906604 0.19820867
+   512 -0.39197161 0.05458973 -0.67804299 0.35213117 0.10571918 0.07382883 0.17954800
+   768 -0.27192227 -0.43089694 -0.23790779 0.65151061 0.67459906 0.42459906 0.50000000
+  1024 -0.31171766 -0.92770205 -0.20528955 1.42124397 0.60153941 0.35153941 0.50000000
+  1280 -0.10001743 -0.35568968 -0.20501851 0.08022209 0.65980686 0.40980686 0.50000000
+  1536 -0.12420012 -0.39914465 -0.17027806 -0.33669703 0.50000000 0.39982369 0.35017631
+  3521 -2.91465426 -0.00123083 5.46089448 -2.08905067 0.87230573 0.25002721 0.87227852
+  3522 -2.91559329 0.00082089 5.46952971 -2.08200405 0.87127321 0.00000000 0.87127321 -0.95435531 -0.00006496
+  3890 -3.18115304 0.47771106 5.87198806 -2.33102447 0.89984404 0.05086197 0.95070601 -0.98511116 0.16507519
+  3891 -3.18153794 0.48105776 5.87099087 -2.33473118 0.90043656 0.05079751 0.95123407 -0.98825365 0.16726466
+  3922 -3.18273888 0.61287388 5.92310702 -2.37513326 0.91444139 0.04244015 0.95688154 -0.96748348 0.27067729
+  4096 -3.02492857 1.23149117 6.08628014 -2.66386394 0.99471075 0.00000000 0.99471075 -0.97997051 1.04733801
+last full 453102 T 69421 trace through 69421 b 69138
+ step | a0 a1 | d0 d1 | acc tie mirror | cutoffs -,+ when oriented
+     0 -0.59642375 0.13798136 -1.17153472 0.66547714 0.09974223 0.07701806 0.17676028
+   256 -0.54678356 0.18308020 -1.10487326 0.56332573 0.10871210 0.08605623 0.19476833
+   512 -0.61412714 0.41521949 -1.72318720 0.54140034 0.21596610 0.05810665 0.27407276
+   768 -0.41487925 0.54932573 -1.61586046 -0.14655919 0.50000000 0.13184884 0.63184884
+  1024 0.04044749 1.04228578 -0.99690093 -1.03960205 0.50000000 0.48807685 0.73807685
+  1280 0.07808041 1.43147472 -0.99798236 -1.59951552 0.50000000 0.38799470 0.63799470
+  1536 0.15807320 1.73987863 -1.09179491 -2.02381309 0.50000000 0.38489391 0.63489391
+ 69137 -1.36229507 10.42104204 -0.00654855 -20.75055221 0.50000000 0.37842620 0.86372766
+ 69138 -1.38324587 10.38859281 0.00520234 -20.75345053 0.59251787 0.37833791 0.95618704 -0.62166344 -39.81557099
+ 69389 -1.86160183 9.65184568 0.62614482 -19.67969076 0.88934544 0.11532022 0.99125305 -0.97467975 0.10332215
+ 69390 -1.85546260 9.65903934 0.63786917 -19.66181124 0.94908199 0.05500304 0.99081452 -0.96845570 0.52251177
+ 69421 -1.90721313 9.61637609 0.80631667 -19.56999922 0.99139857 0.00000000 0.99139857 -0.99478396 1.10853681
+full miss 043125 T no hit by 2^20 trace through 4096 b 4097
+ step | a0 a1 | d0 d1 | acc tie mirror | cutoffs -,+ when oriented
+     0 -0.59642375 0.13798136 -1.17153472 0.66547714 0.09974223 0.07701806 0.17676028
+   256 -0.54729520 0.08035967 -1.06788213 0.77240396 0.07349892 0.07790140 0.15140032
+   512 -0.44290258 0.10770357 -1.05072339 0.29306296 0.10706366 0.09368024 0.20074390
+   768 -0.28308692 0.24649932 -0.96057685 -0.22038850 0.50000000 0.18625186 0.68625186
+  1024 0.08897432 0.53201636 -0.76515369 -1.03479659 0.50000000 0.52238307 0.77238307
+  1280 0.33093152 0.89429164 -1.04987321 -1.83336752 0.50000000 0.50254036 0.75254036
+  1536 0.14132731 0.83016630 -1.06047417 -1.57854841 0.50000000 0.61986990 0.86986990
+  4096 0.77115183 2.89750273 -2.18109003 -5.87105015 0.50000000 0.62438519 0.87438519

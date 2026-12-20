@@ -1,0 +1,346 @@
+Data indices [32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55
+ 56 57 58 59 60 61 62 63]
+Differences are first minus second in updates, with simultaneous 95% bands.
+CPU includes scoring and required teachers. Input draws and evaluation are separate.
+Mean full draw time [2.99015764 3.14218989] setup [0.22485079 0.81136896]
+selection 0.75 restricted mean / censored / CPU s / panel means / i32 first member
+iid        16256.0 8 2.8451 [16384. 16336.] 17920
+easy       14168.0 6 3.9659 [14168. 14160.] 8704
+-easy      18744.0 10 4.7578 [18768. 18744.] 23552
+margin     14024.0 6 3.4075 [13992. 13920.] 10240
+correct    15128.0 7 3.5757 [15160. 15200.] 12288
+confident  17344.0 13 4.4989 [17248. 17320.] 21504
+gap        16464.0 12 2.9432 [16480. 16392.] 22016
+-upper     16848.0 8 2.9931 [16824. 16968.] 14848
+other      13992.0 5 5.4585 [14080. 14040.] 11776
+rejected   14928.0 4 5.6055 [14904. 14928.] 13824
+iid easy 2088.0 -162.964 4338.964
+iid -easy -2488.0 -4757.378 -218.622
+iid margin 2232.0 -584.344 5048.344
+iid correct 1128.0 -1705.207 3961.207
+iid confident -1088.0 -3231.663 1055.663
+iid gap -208.0 -2128.691 1712.691
+iid -upper -592.0 -2694.937 1510.937
+iid other 2264.0 -96.0 4624.0
+iid rejected 1328.0 -1495.337 4151.337
+easy -easy -4576.0 -6869.437 -2282.563
+easy margin 144.0 -1987.012 2275.012
+easy correct -960.0 -3683.089 1763.089
+easy confident -3176.0 -5426.06 -925.94
+easy gap -2296.0 -5046.501 454.501
+easy -upper -2680.0 -5182.55 -177.45
+easy other 176.0 -2312.841 2664.841
+easy rejected -760.0 -3709.259 2189.259
+-easy margin 4720.0 2083.33 7356.67
+-easy correct 3616.0 1196.687 6035.313
+-easy confident 1400.0 -1055.834 3855.834
+-easy gap 2280.0 -374.919 4934.919
+-easy -upper 1896.0 -369.707 4161.707
+-easy other 4752.0 2267.32 7236.68
+-easy rejected 3816.0 1276.171 6355.829
+margin correct -1104.0 -3250.112 1042.112
+margin confident -3320.0 -6046.168 -593.832
+margin gap -2440.0 -5705.035 825.035
+margin -upper -2824.0 -5076.019 -571.981
+margin other 32.0 -2200.683 2264.683
+margin rejected -904.0 -3648.684 1840.684
+correct confident -2216.0 -4848.79 416.79
+correct gap -1336.0 -4541.354 1869.354
+correct -upper -1720.0 -4175.884 735.884
+correct other 1136.0 -1557.706 3829.706
+correct rejected 200.0 -2605.232 3005.232
+confident gap 880.0 -1471.547 3231.547
+confident -upper 496.0 -1842.667 2834.667
+confident other 3352.0 1008.806 5695.194
+confident rejected 2416.0 -218.013 5050.013
+gap -upper -384.0 -2351.29 1583.29
+gap other 2472.0 -222.699 5166.699
+gap rejected 1536.0 -1621.041 4693.041
+-upper other 2856.0 881.297 4830.703
+-upper rejected 1920.0 -305.638 4145.638
+other rejected -936.0 -3414.801 1542.801
+permutation 0.75 restricted mean / censored / CPU s / panel means / i32 first member
+iid        16392.0 8 2.9495 [16432. 16440.] 17920
+easy       15712.0 5 4.3548 [15720. 15680.] 10752
+-easy      19368.0 8 5.0376 [19360. 19384.] 16896
+margin     15464.0 5 3.7672 [15456. 15472.] 10240
+correct    15976.0 3 3.8356 [15928. 15984.] 13312
+confident  17840.0 16 4.7094 [17840. 17664.] 21504
+gap        16944.0 15 3.1326 [16968. 16928.] 24064
+-upper     17496.0 8 3.2343 [17432. 17432.] 15872
+other      15240.0 6 5.7746 [15240. 15304.] 11776
+rejected   17104.0 7 6.1204 [17104. 17072.] 17408
+iid easy 680.0 -1377.78 2737.78
+iid -easy -2976.0 -4892.616 -1059.384
+iid margin 928.0 -1604.215 3460.215
+iid correct 416.0 -2165.829 2997.829
+iid confident -1448.0 -3679.258 783.258
+iid gap -552.0 -2617.17 1513.17
+iid -upper -1104.0 -3400.752 1192.752
+iid other 1152.0 -1206.633 3510.633
+iid rejected -712.0 -3281.355 1857.355
+easy -easy -3656.0 -5691.212 -1620.788
+easy margin 248.0 -2097.196 2593.196
+easy correct -264.0 -2616.21 2088.21
+easy confident -2128.0 -4376.599 120.599
+easy gap -1232.0 -4010.006 1546.006
+easy -upper -1784.0 -4352.923 784.923
+easy other 472.0 -2067.808 3011.808
+easy rejected -1392.0 -4092.761 1308.761
+-easy margin 3904.0 1790.738 6017.262
+-easy correct 3392.0 1289.181 5494.819
+-easy confident 1528.0 -706.111 3762.111
+-easy gap 2424.0 -24.745 4872.745
+-easy -upper 1872.0 -211.764 3955.764
+-easy other 4128.0 2110.287 6145.713
+-easy rejected 2264.0 267.377 4260.623
+margin correct -512.0 -2402.877 1378.877
+margin confident -2376.0 -4988.414 236.414
+margin gap -1480.0 -4650.591 1690.591
+margin -upper -2032.0 -3957.194 -106.806
+margin other 224.0 -2015.501 2463.501
+margin rejected -1640.0 -3783.539 503.539
+correct confident -1864.0 -4604.451 876.451
+correct gap -968.0 -4158.843 2222.843
+correct -upper -1520.0 -3897.705 857.705
+correct other 736.0 -1583.124 3055.124
+correct rejected -1128.0 -3684.876 1428.876
+confident gap 896.0 -1590.093 3382.093
+confident -upper 344.0 -1964.205 2652.205
+confident other 2600.0 380.415 4819.585
+confident rejected 736.0 -1762.435 3234.435
+gap -upper -552.0 -2779.895 1675.895
+gap other 1704.0 -1138.158 4546.158
+gap rejected -160.0 -3062.798 2742.798
+-upper other 2256.0 279.228 4232.772
+-upper rejected 392.0 -1578.775 2362.775
+other rejected -1864.0 -4075.828 347.828
+selection 0.6 restricted mean / censored / CPU s / panel means / i32 first member
+iid        8576.0 0 1.5038 [8576. 8520.] 6144
+easy       6896.0 0 2.3367 [6936. 6880.] 6144
+-easy      12328.0 0 3.6378 [12328. 12336.] 11264
+margin     6440.0 0 1.8391 [6456. 6432.] 6144
+correct    7008.0 0 1.9691 [7032. 6992.] 5120
+confident  8248.0 0 2.7397 [8264. 8280.] 7168
+gap        8504.0 0 1.5552 [8472. 8472.] 7680
+-upper     9624.0 0 1.7512 [9648. 9680.] 11264
+other      7072.0 0 4.2371 [7096. 7064.] 5120
+rejected   8440.0 0 4.4864 [8432. 8480.] 10752
+iid easy 1680.0 407.425 2952.575
+iid -easy -3752.0 -5036.266 -2467.734
+iid margin 2136.0 1037.931 3234.069
+iid correct 1568.0 375.218 2760.782
+iid confident 328.0 -770.065 1426.065
+iid gap 72.0 -1017.229 1161.229
+iid -upper -1048.0 -2031.978 -64.022
+iid other 1504.0 481.829 2526.171
+iid rejected 136.0 -963.91 1235.91
+easy -easy -5432.0 -6894.552 -3969.448
+easy margin 456.0 -486.526 1398.526
+easy correct -112.0 -1266.196 1042.196
+easy confident -1352.0 -2461.088 -242.912
+easy gap -1608.0 -3261.935 45.935
+easy -upper -2728.0 -4123.828 -1332.172
+easy other -176.0 -1275.98 923.98
+easy rejected -1544.0 -2710.485 -377.515
+-easy margin 5888.0 4618.719 7157.281
+-easy correct 5320.0 4216.299 6423.701
+-easy confident 4080.0 2740.934 5419.066
+-easy gap 3824.0 2275.436 5372.564
+-easy -upper 2704.0 1621.01 3786.99
+-easy other 5256.0 4079.631 6432.369
+-easy rejected 3888.0 2959.652 4816.348
+margin correct -568.0 -1726.107 590.107
+margin confident -1808.0 -2839.704 -776.296
+margin gap -2064.0 -3490.301 -637.699
+margin -upper -3184.0 -4262.063 -2105.937
+margin other -632.0 -1615.91 351.91
+margin rejected -2000.0 -2855.38 -1144.62
+correct confident -1240.0 -2475.626 -4.374
+correct gap -1496.0 -3064.664 72.664
+correct -upper -2616.0 -3833.088 -1398.912
+correct other -64.0 -1078.231 950.231
+correct rejected -1432.0 -2456.001 -407.999
+confident gap -256.0 -1658.115 1146.115
+confident -upper -1376.0 -2668.84 -83.16
+confident other 1176.0 221.603 2130.397
+confident rejected -192.0 -1260.691 876.691
+gap -upper -1120.0 -2326.787 86.787
+gap other 1432.0 100.097 2763.903
+gap rejected 64.0 -1318.612 1446.612
+-upper other 2552.0 1577.842 3526.158
+-upper rejected 1184.0 328.141 2039.859
+other rejected -1368.0 -2246.585 -489.415
+permutation 0.6 restricted mean / censored / CPU s / panel means / i32 first member
+iid        8528.0 0 1.5056 [8560. 8504.] 6144
+easy       7416.0 0 2.4457 [7432. 7416.] 6144
+-easy      13424.0 0 3.927 [13400. 13440.] 11776
+margin     6936.0 0 1.9431 [6968. 6944.] 6144
+correct    7304.0 0 2.0333 [7408. 7312.] 5120
+confident  8440.0 0 2.7866 [8424. 8472.] 7168
+gap        8776.0 0 1.6139 [8792. 8768.] 7680
+-upper     9784.0 0 1.799 [9800. 9824.] 11264
+other      7872.0 0 4.3854 [7880. 7888.] 5120
+rejected   8856.0 0 4.5754 [8968. 8848.] 10752
+iid easy 1112.0 -318.821 2542.821
+iid -easy -4896.0 -6408.29 -3383.71
+iid margin 1592.0 106.475 3077.525
+iid correct 1224.0 -49.335 2497.335
+iid confident 88.0 -1100.316 1276.316
+iid gap -248.0 -1348.988 852.988
+iid -upper -1256.0 -2371.431 -140.569
+iid other 656.0 -429.63 1741.63
+iid rejected -328.0 -1399.563 743.563
+easy -easy -6008.0 -7571.947 -4444.053
+easy margin 480.0 -835.481 1795.481
+easy correct 112.0 -1078.857 1302.857
+easy confident -1024.0 -2460.775 412.775
+easy gap -1360.0 -3162.301 442.301
+easy -upper -2368.0 -3861.365 -874.635
+easy other -456.0 -1814.905 902.905
+easy rejected -1440.0 -2847.424 -32.576
+-easy margin 6488.0 4743.873 8232.127
+-easy correct 6120.0 4866.957 7373.043
+-easy confident 4984.0 3517.022 6450.978
+-easy gap 4648.0 2874.611 6421.389
+-easy -upper 3640.0 2218.19 5061.81
+-easy other 5552.0 4012.204 7091.796
+-easy rejected 4568.0 3327.792 5808.208
+margin correct -368.0 -2034.703 1298.703
+margin confident -1504.0 -2971.415 -36.585
+margin gap -1840.0 -3736.255 56.255
+margin -upper -2848.0 -4465.73 -1230.27
+margin other -936.0 -2574.956 702.956
+margin rejected -1920.0 -3218.488 -621.512
+correct confident -1136.0 -2534.117 262.117
+correct gap -1472.0 -3236.137 292.137
+correct -upper -2480.0 -3997.036 -962.964
+correct other -568.0 -1862.079 726.079
+correct rejected -1552.0 -2786.134 -317.866
+confident gap -336.0 -1890.211 1218.211
+confident -upper -1344.0 -2825.118 137.118
+confident other 568.0 -561.711 1697.711
+confident rejected -416.0 -1617.084 785.084
+gap -upper -1008.0 -2212.26 196.26
+gap other 904.0 -535.777 2343.777
+gap rejected -80.0 -1584.954 1424.954
+-upper other 1912.0 801.478 3022.522
+-upper rejected 928.0 -152.985 2008.985
+other rejected -984.0 -2261.062 293.062
+selection 0.8 restricted mean / censored / CPU s / panel means / i32 first member
+iid        20992.0 28 3.6632 [20896. 21016.] 22528
+easy       19688.0 24 4.9217 [19632. 19736.] 12288
+-easy      22336.0 38 5.3793 [22320. 22312.] 24064
+margin     19768.0 26 4.4004 [19736. 19792.] 11776
+correct    20552.0 30 4.5146 [20528. 20584.] 15872
+confident  21840.0 40 5.2864 [21744. 21840.] 24064
+gap        21216.0 36 3.7596 [21176. 21216.] 24064
+-upper     21136.0 32 3.7369 [21136. 21152.] 19456
+other      19128.0 26 6.3389 [19152. 19088.] 24064
+rejected   19744.0 27 6.4457 [19704. 19752.] 15872
+iid easy 1304.0 -668.743 3276.743
+iid -easy -1344.0 -2932.478 244.478
+iid margin 1224.0 -945.435 3393.435
+iid correct 440.0 -1907.822 2787.822
+iid confident -848.0 -2835.952 1139.952
+iid gap -224.0 -1657.149 1209.149
+iid -upper -144.0 -2310.454 2022.454
+iid other 1864.0 -479.636 4207.636
+iid rejected 1248.0 -1048.196 3544.196
+easy -easy -2648.0 -4696.123 -599.877
+easy margin -80.0 -2541.165 2381.165
+easy correct -864.0 -3226.197 1498.197
+easy confident -2152.0 -4204.387 -99.613
+easy gap -1528.0 -3378.745 322.745
+easy -upper -1448.0 -4185.864 1289.864
+easy other 560.0 -2243.426 3363.426
+easy rejected -56.0 -3002.024 2890.024
+-easy margin 2568.0 434.514 4701.486
+-easy correct 1784.0 -296.784 3864.784
+-easy confident 496.0 -1154.655 2146.655
+-easy gap 1120.0 -451.003 2691.003
+-easy -upper 1200.0 -697.234 3097.234
+-easy other 3208.0 1172.134 5243.866
+-easy rejected 2592.0 226.964 4957.036
+margin correct -784.0 -3107.985 1539.985
+margin confident -2072.0 -4417.519 273.519
+margin gap -1448.0 -3708.626 812.626
+margin -upper -1368.0 -3749.461 1013.461
+margin other 640.0 -1737.216 3017.216
+margin rejected 24.0 -2531.129 2579.129
+correct confident -1288.0 -3933.754 1357.754
+correct gap -664.0 -3199.151 1871.151
+correct -upper -584.0 -2604.326 1436.326
+correct other 1424.0 -1076.007 3924.007
+correct rejected 808.0 -1941.01 3557.01
+confident gap 624.0 -1290.387 2538.387
+confident -upper 704.0 -1402.655 2810.655
+confident other 2712.0 226.568 5197.432
+confident rejected 2096.0 -283.598 4475.598
+gap -upper 80.0 -2151.566 2311.566
+gap other 2088.0 -31.631 4207.631
+gap rejected 1472.0 -1379.7 4323.7
+-upper other 2008.0 -339.673 4355.673
+-upper rejected 1392.0 -764.489 3548.489
+other rejected -616.0 -3480.023 2248.023
+permutation 0.8 restricted mean / censored / CPU s / panel means / i32 first member
+iid        21032.0 27 3.7952 [21040. 21080.] 22528
+easy       19912.0 26 5.1287 [19904. 19832.] 15360
+-easy      22184.0 32 5.5408 [22136. 22096.] 24064
+margin     19784.0 27 4.5597 [19752. 19800.] 14336
+correct    20440.0 27 4.6519 [20544. 20496.] 16896
+confident  22024.0 38 5.4764 [21976. 22048.] 24064
+gap        21240.0 36 3.9213 [21288. 21296.] 24064
+-upper     21008.0 32 3.8729 [21080. 21016.] 24064
+other      19288.0 25 6.5213 [19416. 19200.] 14336
+rejected   20728.0 21 6.779 [20776. 20728.] 21504
+iid easy 1120.0 -1249.275 3489.275
+iid -easy -1152.0 -2778.859 474.859
+iid margin 1248.0 -1002.801 3498.801
+iid correct 592.0 -1865.038 3049.038
+iid confident -992.0 -2923.832 939.832
+iid gap -208.0 -1790.376 1374.376
+iid -upper 24.0 -2065.507 2113.507
+iid other 1744.0 -674.198 4162.198
+iid rejected 304.0 -1719.976 2327.976
+easy -easy -2272.0 -4351.636 -192.364
+easy margin 128.0 -2245.879 2501.879
+easy correct -528.0 -2838.852 1782.852
+easy confident -2112.0 -4094.319 -129.681
+easy gap -1328.0 -3292.724 636.724
+easy -upper -1096.0 -3759.996 1567.996
+easy other 624.0 -1828.625 3076.625
+easy rejected -816.0 -3272.923 1640.923
+-easy margin 2400.0 326.034 4473.966
+-easy correct 1744.0 -235.236 3723.236
+-easy confident 160.0 -1457.162 1777.162
+-easy gap 944.0 -695.851 2583.851
+-easy -upper 1176.0 -736.396 3088.396
+-easy other 2896.0 1067.696 4724.304
+-easy rejected 1456.0 -299.094 3211.094
+margin correct -656.0 -2769.017 1457.017
+margin confident -2240.0 -4455.765 -24.235
+margin gap -1456.0 -3666.199 754.199
+margin -upper -1224.0 -3565.281 1117.281
+margin other 496.0 -1907.198 2899.198
+margin rejected -944.0 -3097.263 1209.263
+correct confident -1584.0 -4058.969 890.969
+correct gap -800.0 -3187.6 1587.6
+correct -upper -568.0 -2487.517 1351.517
+correct other 1152.0 -1093.247 3397.247
+correct rejected -288.0 -2515.406 1939.406
+confident gap 784.0 -1104.365 2672.365
+confident -upper 1016.0 -1238.716 3270.716
+confident other 2736.0 586.827 4885.173
+confident rejected 1296.0 -465.0 3057.0
+gap -upper 232.0 -1731.007 2195.007
+gap other 1952.0 -381.93 4285.93
+gap rejected 512.0 -1789.189 2813.189
+-upper other 1720.0 -687.15 4127.15
+-upper rejected 280.0 -1706.406 2266.406
+other rejected -1440.0 -3671.667 791.667
+Easy minus iid, calibration effects
+gap 8192 0.138478 0.128033 0.148923
+gap 8704 0.002359 -0.00621 0.010928
+loss 8192 0.285217 0.212536 0.357898
+scaled minus half excess 8192 -0.099852 -0.128965 -0.070738

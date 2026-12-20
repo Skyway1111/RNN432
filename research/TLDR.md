@@ -49,6 +49,13 @@ updates on average. Advancing them failed to establish a speedup. For two
 inputs we can [solve a finite design problem](evidence/curricula.md#exact-extremes-for-two-inputs)
 exhaustively, including the worst successful course.
 
+Across [64 RNN432 starts](evidence/training_sets.md), choosing the higher
+true-class probability in each pair reached sustained 75% 4,576 updates
+sooner than choosing the lower one. Reordering the same pool to put hard
+examples first delayed learning by 2,976 updates versus random order. The
+best rule varied by start. The [saved courses](../experiments/lessons/README.md)
+let you replay the first start or search from another initialization.
+
 ## What the 432 weights do
 
 A new maximum promotes the old leader to runner-up. Of 16 units in [ARC’s example](findings/circuit.md),

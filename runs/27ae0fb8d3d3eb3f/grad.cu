@@ -3,12 +3,34 @@
 __device__ __forceinline__ float unit(float x, int j) {
     return __shfl_sync(0xffffffff, x, j, 16);
 }
+#ifdef FEEDBACK
+__device__ bool middle(const float *x) {
+    int above = 0;
+    #pragma unroll
+    for (int k=0;k<9;++k) above += x[k]>x[9];
+    return above==1;
+}
+#endif
 extern "C" __global__ void backward(const float *inputs, const float *params,
-    float *partial, int variants) {
+    float *partial, int variants
+#ifdef FEEDBACK
+    ,const int *modes
+#endif
+    ) {
     int m = blockIdx.y, p = threadIdx.x, i = p%16, b = p/16;
     int row = blockIdx.x*16+b;
     const float *x = inputs + ((m/variants)*1024+row)*10;
-    const float *w = params+m*432;
+    int source = m;
+#ifdef FEEDBACK
+    int mode = modes[m%variants];
+    if (mode>=1 && mode<=5) {
+        bool keep = false;
+        if (mode==2 || mode==3) keep = middle(x)==(mode==2);
+        if (mode==4 || mode==5) keep = middle(x+((row^512)-row)*10)==(mode==4);
+        if (!keep) source -= m%variants;
+    }
+#endif
+    const float *w = params+source*432;
     float wi = w[i], r[16], rt[16];
     #pragma unroll
     for (int k=0; k<16; ++k) {
@@ -45,6 +67,21 @@ extern "C" __global__ void backward(const float *inputs, const float *params,
     for (int k=8; k>0; k/=2)
         s += __shfl_xor_sync(0xffffffff,s,k,16);
     float dz = e/s - float(i==y);
+#ifdef FEEDBACK
+    if (mode==6 || mode==7) {
+        float m9 = i<9 ? z : -1e30f;
+        #pragma unroll
+        for (int k=8;k>0;k/=2)
+            m9=fmaxf(m9,__shfl_xor_sync(0xffffffff,m9,k,16));
+        float v9 = i<9 ? expf(z-m9) : 0, s9 = v9;
+        #pragma unroll
+        for (int k=8;k>0;k/=2)
+            s9 += __shfl_xor_sync(0xffffffff,s9,k,16);
+        float old = y==9 ? 0 : v9/s9 - float(i==y);
+        float last = unit(dz,9);
+        dz = mode==6 ? (i==9 ? last : -last*(v9/s9)) : old;
+    }
+#endif
     __shared__ float q[16][27][16];
     float u = 0, g[16]={}, ga=0;
     #pragma unroll

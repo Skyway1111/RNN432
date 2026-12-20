@@ -23,12 +23,13 @@ def kernel():
     print('torch',th.__version__,th.version.cuda,props.name,th.get_num_threads())
     return th.cuda._compile_kernel((HERE/'grad.cu').read_text(),'backward')
 
-def gradient(op,x,w):
+def gradient(op,x,w,mode=None):
     n,a,d = w.shape
     assert x.shape==(n,1024,10) and d==432
     assert all(t.is_cuda and t.dtype==th.float and t.is_contiguous() for t in (x,w))
     tmp = th.empty(n,a,64,27,16,device='cuda')
-    op(grid=(64,n*a,1),block=(256,1,1),args=[x,w,tmp,a])
+    args = [x,w,tmp,a] if mode is None else [x,w,tmp,a,mode]
+    op(grid=(64,n*a,1),block=(256,1,1),args=args)
     g = tmp.sum(2)
     return th.cat((g[:,:,0],g[:,:,1:17].mT.flatten(2),g[:,:,17:].flatten(2)),2)
 
@@ -41,9 +42,15 @@ def cuda(arr):
     return th.as_tensor(arr,device='cuda',dtype=th.float32)
 
 class Chain:
+    def setup(self):
+        return kernel()
+
+    def gradients(self,x):
+        return gradient(self.op,x,self.w)
+
     def __init__(self,n,a=1):
-        self.op = kernel()
         self.n,self.a = n,a
+        self.op = self.setup()
         self.w,self.m,self.v = th.zeros(3,n,a,432,device='cuda').unbind()
         self.t = th.zeros(1,dtype=th.long,device='cuda')
         self.coefficients = cuda(schedule())
@@ -80,7 +87,7 @@ class Chain:
 
     def step(self,constrain):
         x = th.randn(self.n,1024,10,device='cuda')
-        g = gradient(self.op,x,self.w)
+        g = self.gradients(x)
         decay,alpha,inv = self.coefficients.index_select(0,self.t)[0].unbind()
         self.m.lerp_(g,.1)
         self.v.mul_(.999).addcmul_(g,g,value=.001)

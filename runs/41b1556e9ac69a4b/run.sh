@@ -22,6 +22,9 @@ if [ ! -f "$OLD/ready" ]; then
 fi
 if [ "$OLD/reuse.cpp" -nt "$OLD/.cache/lib.so" ]; then build base "$OLD/reuse.cpp" "$OLD/.cache/lib.so"; fi
 if [[ -f $D/pair.cpp && $D/pair.cpp -nt $TMPDIR/pair.so ]]; then build pair "$D/pair.cpp" "$TMPDIR/pair.so"; fi
+if [[ ${1:-} =~ ^(fourth|shared)$ && ( $D/shared.cpp -nt $TMPDIR/shared.so || $D/pair.cpp -nt $TMPDIR/shared.so ) ]]; then
+    build shared-build "$D/shared.cpp" "$TMPDIR/shared.so"
+fi
 replay() { bash "$D/run.sh" "$@"; }
 case "${1:-all}" in
     quick)
@@ -44,6 +47,7 @@ case "${1:-all}" in
         replay bench forecast
         replay contrast predict
         replay integrated predict
+        replay live_whole predict
         replay bench reference
         replay score score
         replay bench replay
@@ -52,6 +56,12 @@ case "${1:-all}" in
         replay independent_pair
         replay margins
         replay integrated measure
+        replay live_whole score
+        replay shared smoke
+        replay shared price
+        replay fourth test
+        replay fourth predict
+        replay fourth validate
         replay verify
         ;;
     build) ;;

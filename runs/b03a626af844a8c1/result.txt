@@ -1,0 +1,820 @@
+MIXED | Rounding in the recurrent gradient, amplified by switching ReLU derivatives
+
+The evidence supports the rounding explanation. No Adam moment-rule or model mismatch was found.
+Primary P1, P2, P3 numerical bounds passed. Exact input bit agreement failed only at signed zero.
+The fresh exploratory replication narrowly missed the primary median gradient bound. The old absolute
+v threshold fails frequently. None of these checks establishes equivalence of trained distributions.
+
+Local cause
+• All 64 primary and 64 fresh shared-state steps gave exactly identical m and v under identical gradients.
+  At each coordinate the natural v difference is .001 (gG² − gS²) up to FP32 arithmetic. Worst residual
+  was 0.80 and 1.49 units of epsilon times the pair's maximum v. The two optimizers can still round W
+  differently. Maximum matched-gradient W difference was 5.96e-8 and 1.19e-7. At age 118018 one
+  weight-decay factor differs by one FP32 spacing, independently reproduced with zero gradient.
+• All primary shared-state S,G masks matched. In the replication one pair had a single mask difference. Relative
+  gradient L2 medians at matched masks were 8.576e-5 and 1.019e-4 against a 1e-4 bound. Maxima .000581
+  and .000900. Max relative v errors 1.65e-5 and 1.14e-5.
+
+  Pairs where max |Δv| ≥ 2e-6 (#2311)     Primary /64    Fresh /64
+  Stock vs grouped                            13             11
+  Stock without cuDNN TF32 vs grouped           1              3
+  Stock without cuDNN vs grouped                0              3
+  Stock vs grouped rounding dR factors          0              1
+
+• In an independent reconstruction from stock hidden outputs, rounding both recurrent gradient
+  factors left 0.125% and 0.028% of the unrounded squared discrepancy to the observed stock dR.
+  Rounding one factor alone left 46–52%. The dominant local difference is compatible with cuDNN TF32.
+• The survivor, seed 5557003 at t=1048575, R[7,7], differed by eight FP32 spacings at v=75.41.
+  Its forward logits differed by up to .0026665. Post hoc, substituting stock logits in G10 with its
+  own softmax reduced max |Δv| from 6.10e-5 to 1.49e-8. Stock final h with grouped readout gave
+  2.38e-7. Stock CE on grouped logits, or stock h only in dR, left 6.10e-5. Forward rounding also matters.
+
+Reproducibility and drift
+• All 868352 paired updates matched numerically on 8891924480 inputs, 889192448 labels and all clocks.
+  147 raw input bits differed in the sign of zero. Canonicalizing every such zero preserved every saved
+  grouped state bit over all 16 horizons. Reversing seed order in a production group of 96 reproduced
+  each of the 272 warmup snapshots exactly. Upstream train reproduced the stock anchor at 16384.
+• All 16 pairs first differed in g,m,v at update 1 and in W at update 2. Through 256, 777 mask entries differed
+  on 429 batches. Just 4 of these sites disagreed when both ran at S weights, 5 at G weights. On those
+  batches copying only backward masks left 0.115% [0.046%,1.029%] of squared gradient discrepancy.
+  Repeating this clamp left 0.0218% of squared weight distance at 256. On common grouped continuations
+  after release this rose to 22.2% at warmup. Winner disagreement fell from 10.19% to 7.98% against the
+  common baseline, paired change −2.21 [−6.10,+1.33] percentage points. Sensitive trajectories are clear.
+  Formal dynamical chaos and persistent rescue of the same decisions are not established.
+• Median relative W separation grew from 1.83e-7 at 64 to .0250 at 16384, a factor of 136473.
+  Winner disagreement was 10.73% against 9.25% for a single sign-randomized stock perturbation matched
+  exactly in W,m,v L2 dose. Excess 1.47 [−3.10,+6.22] points. The registered disparity and accuracy gates
+  passed. Mean accuracy G−S was −0.281 [−0.562,+0.0065] points. Individual D(S,G) spanned 1.29–27.02%.
+• Under the same device optimizer, matching dR precision reduced warmup disagreement with cuDNN from
+  12.09% to 8.27%, delta −3.82 [−6.23,−1.55] points, improved 14/16. With cuDNN gradients in both
+  paths, changing optimizer arithmetic alone still gave 10.18% disagreement after training. These
+  effects are not additive.
+• D(S,G) was 8.35% at 65536 on three starts, 1.01% at 524288 on one. These are different subsets.
+  No stock terminal distribution test. The strongest next test is a fresh paired stock-to-terminal panel
+  with prespecified equivalence margins, crossing dR precision and optimizer arithmetic separately.
+
+stock-drift b03a626af844a8c1, slot 3. Plan #2574, idea #2315, earlier evidence #2311 #2316.
+Parent checkout a3a228e297eca7d02cae606aeae7f6422e3e841b.
+Only #2311 source files read from d6107e3fcfc90d1e7485535e5ddfab13294edc19:runs/e66a82914323b44c.
+Source of the public ARC definitions is alignment-research-center/alg-zoo 4433f505a90e85a37d35d34f80f6cccf4a37cef4.
+All trained states and diagnostics here use private development seeds. No held materials, held outcome estimates or recipe changes.
+
+Design
+S is the uninterrupted stock CUDA loop, DistRNN with a 16-unit bias-free ReLU RNN and a 10-output linear layer.
+CPU init and default CUDA generator both use the model seed. A training batch is 1024x10 torch.randn FP32.
+Task labels are x.argsort(-1)[...,-2]. CE, default AdamW wd .001, betas .9/.999, eps 1e-8, scalar LR and LambdaLR.
+For zero-based update t, LR = .01 min(1,t/16384) max(.01,.01^(2t/1048576)). The first LR is zero.
+S omits I/O and logging. Upstream train itself was run to a checkpoint with only I/O stubbed for verification.
+G is #2311 grouped CUDA with its original forward, explicit gradient, RNG, target and capturable foreach AdamW.
+For all paired S,G steps retain the actual target pointer in G's CUDA graph. Compare raw x bits except +/-0
+(counted separately), all labels, post-step t, Adam step and FP32 LR. S uses no restored state during training.
+Check CUDA RNG offsets and all S moment clocks at snapshots. Compare G singleton with reordered production-size 96
+(80 private neighbors from 5556000), group of 9 with local seeds, and restart checks. No cross-model loss averaging.
+P starts identically to S. Verify identical prefix, at 64 randomize signs of measured per-coordinate G-S
+offsets to W,m,v using PCG64(5553000+i), force positive direction for any v that would go negative, round to FP32,
+then continue stock on unchanged inputs. The perturbation is applied once.
+S,G,P use 5551000+i. All 16 through 16384 and first three through 65536. First S,G pair through 524288.
+W,m,v denote all 432 parameters, first and second uncorrected moments. State age counts completed updates.
+Paired diagnostics use common 32768 independent Gaussian rows per seed, PCG64(5554000+i), FP64 NumPy,
+argmax, paired winner disagreement D, accuracy and CE differences. The same rows serve all ages within seed.
+Intervals use 20000 seed-resampled percentile replicates, PCG64(5555000). They address the 16 warmup pairs.
+No inference to new hardware or to 1048576 stock steps. One long trajectory is descriptive.
+
+Mechanism
+Local pairs start with shared G W,m,v at eight ages, seeds 5552000..7. Restarted S evaluates exactly one step.
+For the forced-gradient comparison use G's gradient with the stock AdamW parameter shapes and scalar clock.
+Use FP64 autograd plus independent NumPy chain rule on the first seed per age. v discrepancy prediction
+.001 (gG^2-gS^2) uses FP64 arithmetic on measured FP32 gradients. Residual unit is float32 epsilon times
+the pair's largest post-update v. The absolute 2e-6 criterion from #2311 is always reported separately.
+The first 256 S,G updates per main seed are repeated, with actual cuDNN hidden outputs and an instrumented
+grouped kernel checked against original gradients. In the one-step paired mask test, keep G activations
+and use S's ReLU derivatives in G's backward pass. Include inert flips. A separate shadow repeats this clamp.
+First W difference is decomposed by substituting past moments, then gradient, then optimizer arithmetic.
+The ordered squared norms need not sum. At flipped sites recompute both paths at each common W.
+
+Exploratory controls
+F = G gradient and stock scalar AdamW. C = cuDNN gradient with G-style device AdamW. E = independent BMM
+recurrence/autograd with direct FP64 Adam equations, FP32 parameter and moment storage. G@S, G@P, G@W,
+G@m, G@v are grouped continuations from age 64 using S state, P state, or S with one G component.
+C0 disables cuDNN TF32 in C. G10 rounds only the two factors of dR=sum(delta^T h_previous) to ten fraction
+bits (nearest even). Its forward computation and propagated adjoints stay unchanged. This is a diagnostic
+approximation to a contraction. The exact cuDNN instruction was not observed.
+The stock comparison toggles cuDNN TF32 or cuDNN itself on the same local states and uses stock AdamW.
+See pytorch/pytorch v2.11.0 docs/source/notes/cuda.rst and aten/src/ATen/{native/cudnn/RNN.cpp,cudnn/Descriptors.h}.
+The scalar effective-rate check ignores epsilon to isolate bias correction and coefficient rounding.
+
+Preflights, interruptions and limits
+5550000 pilot, 5550001 repeat. The initial audit misread the stride of sliced labels and passed a Python double to
+a float parameter, giving 58948 false label and 63 false clock flags in 64 steps. Corrected y.contiguous() and
+explicit double-to-float conversion. A raw bit failure at 5551000 t=1359 was a signed zero. Count those and
+test the first one directly. Reran from initialization. An interrupted process left hashes but no states through
+262144. The replacement run reproduced all four logged hashes from initialization and saved the full prefix
+through 524288. The time budget prevented a stock terminal run. The unbroken grouped local checks reached
+1048576. A process later exited 143 after 5551002 saved, resumed at 5551003. No outcomes used for selection.
+CPU smoke checks used 5559000..2. Five synthetic finite differences against NumPy BPTT agreed within 2.43e-9.
+
+Replay from the repository root with SCIENCE and RNN432_DB from the protocol.
+bash runs/b03a626af844a8c1/replay.sh verify
+bash runs/b03a626af844a8c1/replay.sh full
+Offline verify uses saved raw evidence and NumPy only. Full requires the pinned Git object, public ARC source,
+CUDA, exclusive lock, package versions and compatible hardware. It compares every saved array exactly.
+The 5557000..7 replication repeats the local comparisons on fresh states, with no pooling into the primary.
+The first mask-release diagnostic requested the post-step LR check immediately after assigning a restart
+state. That assertion failed before the first continuation step. Record the supplied initial state directly,
+then use the original post-step checks. All 16 prefix diagnostics replayed exactly.
+In the release check, state distances and choices are compared to the same grouped continuation of S at 256.
+The scalar controls, signed-zero canonicalization, precision interventions, residual trace and release checks
+are exploratory. The last residual trace is selected by the failed diagnostic. No task-performance selection.
+The CPU report from the saved arrays reproduced the analysis at acquisition byte for byte.
+
+Raw array key
+t{i}, sg{i}, p{i} hold completed ages and S,G or P states in seed order. P uses the initial portion of t.
+State axes end in (W,m,v) × 432, with 16 input, 256 recurrent and 160 readout entries in row-major order.
+local_raw is age-major then seed-major. Each row contains source W,m,v, gS,gG, post-step S W,m,v, post-step
+G W,m,v, then post-step S using gG. The keys array names the local scalar columns. inputs, labels, masks (packed bits)
+and grads store the first seed of each age for independent NumPy verification. rep_ denotes the fresh panel.
+prefix holds flip counts, squared original and copied gradient discrepancies, squared jump and FP64 residual,
+squared stock gradient, CE and W,m,v max errors, ordinary and locked W distances squared, crossed-mask counts
+and the three first-W substitutions. release holds W of the common continuations from S,G,locked G, in order.
+
+Resources
+Stopped scientific computation 02:33:20 UTC 2026-12-20. Completed process timers below include failures.
+1594.31 s metered GPU-lock wall, 1199.70 CPU s in those jobs, 24.14 CPU s in separate metered analyses.
+The two interrupted processes did not flush time records. Conservative charges of 620 and 240 GPU s,
+650 and 245 CPU s give 2454.31 GPU s and 2118.84 CPU s, approximately 2130 CPU s allowing for small checks.
+Peak metered process RSS 2082.11 MiB. GPU access was exclusive under flock. No held recipe changed.
+
+Offline report
+raw evidence SHA256 36ae4d91d441d4da3f621278c576207ef3dad57fd1fd21522a82c6b8aafa778d
+S,G,P seeds [5551000 5551001 5551002 5551003 5551004 5551005 5551006 5551007 5551008 5551009 5551010 5551011 5551012 5551013 5551014 5551015] local [5552000 5552001 5552002 5552003 5552004 5552005 5552006 5552007]
+trajectory lengths [524288  65536  65536  16384  16384  16384  16384  16384  16384  16384  16384  16384  16384  16384  16384  16384]
+audited S,G batches, scalars 868352 8891924480
+x, label, clock errors, distinct signed zeros per trajectory
+ [[ 0  0  0 83]
+ [ 0  0  0 17]
+ [ 0  0  0 13]
+ [ 0  0  0  4]
+ [ 0  0  0  2]
+ [ 0  0  0  3]
+ [ 0  0  0  4]
+ [ 0  0  0  2]
+ [ 0  0  0  3]
+ [ 0  0  0  1]
+ [ 0  0  0  3]
+ [ 0  0  0  3]
+ [ 0  0  0  2]
+ [ 0  0  0  3]
+ [ 0  0  0  2]
+ [ 0  0  0  2]]
+totals [  0   0   0 147] group-size replay checks n=9, n=96 [[     0      1]
+ [     1      1]
+ [     1      1]
+ [     2      1]
+ [     2      1]
+ [     4      1]
+ [     8      1]
+ [    16      1]
+ [    32      1]
+ [    64      1]
+ [    64      1]
+ [   128      1]
+ [   256      1]
+ [   512      1]
+ [  1024      1]
+ [  2048      1]
+ [  4096      1]
+ [  8192      1]
+ [ 16383      1]
+ [ 16384      1]
+ [ 16384      1]
+ [ 16385      1]
+ [ 16385      1]
+ [ 32768      1]
+ [ 65536      1]
+ [131072      1]
+ [262144      1]
+ [524288      1]] [[0.0000e+00 0.0000e+00 1.0000e+00]
+ [1.0000e+00 0.0000e+00 1.0000e+00]
+ [2.0000e+00 0.0000e+00 1.0000e+00]
+ [4.0000e+00 0.0000e+00 1.0000e+00]
+ [8.0000e+00 0.0000e+00 1.0000e+00]
+ [1.6000e+01 0.0000e+00 1.0000e+00]
+ [3.2000e+01 0.0000e+00 1.0000e+00]
+ [6.4000e+01 0.0000e+00 1.0000e+00]
+ [1.2800e+02 0.0000e+00 1.0000e+00]
+ [2.5600e+02 0.0000e+00 1.0000e+00]
+ [5.1200e+02 0.0000e+00 1.0000e+00]
+ [1.0240e+03 0.0000e+00 1.0000e+00]
+ [2.0480e+03 0.0000e+00 1.0000e+00]
+ [4.0960e+03 0.0000e+00 1.0000e+00]
+ [8.1920e+03 0.0000e+00 1.0000e+00]
+ [1.6383e+04 0.0000e+00 1.0000e+00]
+ [1.6384e+04 0.0000e+00 1.0000e+00]]
+
+P1 | shared-state paired steps, 8 seeds per age, zero-based ages
+age flips max|Δg|relative max|Δv| max relative v max v scale abs-v failures
+0 0 4.274379e-05 4.735767e-12 1.649145e-05 8.717819e-07 0
+1 0 5.150074e-05 5.069722e-12 7.557095e-06 1.19176e-06 0
+63 0 5.067251e-05 7.048584e-12 2.752428e-07 3.698477e-05 0
+16383 0 0.0002042993 2.622604e-06 3.386016e-07 30.53162 1
+16384 0 0.0002351364 5.960464e-06 5.170928e-07 30.55993 2
+65536 0 0.0002263667 3.218651e-06 4.438135e-07 43.14655 3
+524288 0 0.0005810392 6.67572e-06 9.378735e-07 13.41803 3
+1048575 0 0.0003849061 1.716614e-05 7.994962e-07 19.93089 4
+maxima dw=5.848706e-07 dm=0.0001621246 dv=1.716614e-05 dce=9.536743e-07 rg=0.0005810392 rv=1.649145e-05 same_w=5.960464e-08 same_m=0 same_v=0 eps_residual=0.7992591
+max errors vs independent double Adam (same gradient) abs W, rel m,v 2.29839e-06 7.734367e-08 6.753956e-08
+native masks identical 64 / 64 relative g median/max, relative v max 8.575937137655958e-05 0.0005810392148683822 1.6491454822490293e-05
+FP64 masks differing from S,G total 0 0 FP64 grad errors max with own S,G masks and native FP64 masks, copied G vs S max 0.0005775064 3.381754e-05 0.0005775064 3.381754e-05 0.0005810392
+relative gradient error max by input recurrent readout, matched masks [2.849356815451826e-05, 0.000586470546519924, 2.821632799012788e-05]
+threshold |Δv|>=2e-6 13 / 64
+largest |Δv| seed t coord, stock v, gS, gG, actual Δv, .001*(gG²-gS²), residual/eps_scale 5552004 1048575 135 13.342168808 -5.29096364975 -5.29258537292 1.71661376953e-05 1.71635867243e-05 0.245457541449
+step+1 sham, min changed x and labels, changes to W from bias clock alone or rate alone (# pairs and max) 10240 899 (16, 3.2782554626464844e-07) (48, 6.891787052154541e-07)
+direct stock one-ULP outward data edit, fixed y, changed true labels, mask flips, median/max rel g, max |Δv|, # >=2e-6 0 0 1.2856413150543994e-05 0.0001999669843090144 1.9073486328125e-06 0
+NumPy explicit BPTT vs FP64 autograd at both observed masks, first seed all ages max rel 1.0509972920219525e-15
+P1 numerical gates True excluding bitwise signed-zero claim
+NumPy FP64 factors first seed, recurrent error L2 vs stock normalized to plain
+age, neither/delta only/h only/both TF32 (nearest-even)
+[[0.0000000e+00 1.0000000e+00 6.0744612e-01 6.6709024e-01 5.8097508e-03]
+ [1.0000000e+00 1.0000000e+00 6.9487201e-01 6.8386320e-01 2.3154704e-02]
+ [6.3000000e+01 1.0000000e+00 6.4577196e-01 6.9660926e-01 1.4606482e-02]
+ [1.6383000e+04 1.0000000e+00 8.2375082e-01 6.2382821e-01 1.0441316e-01]
+ [1.6384000e+04 1.0000000e+00 8.7282568e-01 6.2390132e-01 1.3945327e-01]
+ [6.5536000e+04 1.0000000e+00 6.4191219e-01 6.9408695e-01 1.2722122e-01]
+ [5.2428800e+05 1.0000000e+00 7.2638214e-01 6.5429194e-01 2.1371087e-01]
+ [1.0485750e+06 1.0000000e+00 9.5614714e-01 5.2541356e-01 5.3199581e-01]]
+extra local controls: stock, cuDNN no TF32, no cuDNN
+median rel g errors vs FP64 by age, plus grouped in last column
+[[2.8421467e-05 1.3382170e-07 1.4828779e-07 6.0709868e-08]
+ [2.8653546e-05 1.4054328e-07 1.5887801e-07 5.9794865e-08]
+ [2.8116115e-05 1.2839861e-07 1.4103307e-07 6.3664541e-08]
+ [9.9365958e-05 8.2256744e-07 7.7499789e-07 8.0828386e-07]
+ [8.1806368e-05 7.1243207e-07 6.2271771e-07 6.7308786e-07]
+ [1.0633407e-04 1.6420365e-06 1.3537741e-06 1.8741313e-06]
+ [3.7706585e-04 1.5018571e-05 1.2455677e-05 1.4239043e-05]
+ [3.2662080e-04 1.3001523e-05 1.0204288e-05 1.4201443e-05]]
+max abs v gap vs grouped and count >=2e-6 [1.7166138e-05 2.8610229e-06 1.9073486e-06] [13  1  0]
+R contraction squared residuals vs stock (none, delta-only, h-only, both rounded)
+[1.        0.4953715 0.4680315 0.0012545]
+G10 vs stock |Δv| max, count >=2e-6 1.9073486e-06 0
+median relative g difference to stock by age: G, G10
+[[2.8423714e-05 6.2931353e-07]
+ [2.8655041e-05 1.4570336e-06]
+ [2.8114831e-05 4.6831358e-07]
+ [9.9397039e-05 1.4142709e-05]
+ [8.1865428e-05 1.0192111e-05]
+ [1.0560510e-04 2.1204164e-05]
+ [3.7809385e-04 1.0514457e-04]
+ [3.2533115e-04 9.2915877e-05]]
+Exploratory replication on separate seeds [5557000 5557001 5557002 5557003 5557004 5557005 5557006 5557007]
+
+P1 | shared-state paired steps, 8 seeds per age, zero-based ages
+age flips max|Δg|relative max|Δv| max relative v max v scale abs-v failures
+0 0 3.752562e-05 4.272138e-12 1.138664e-05 6.346903e-07 0
+1 0 3.920874e-05 6.878054e-12 7.365604e-06 1.002723e-06 0
+63 0 4.763207e-05 1.091394e-11 3.871132e-07 2.620765e-05 0
+16383 1 0.0001953714 2.384186e-06 2.465155e-07 26.63963 1
+16384 0 0.000188414 2.384186e-06 3.844974e-07 26.61517 1
+65536 0 0.0002284892 3.814697e-06 3.463411e-07 20.64451 3
+524288 0 0.000500182 1.144409e-05 4.565394e-07 60.04003 3
+1048575 0 0.0009000104 6.103516e-05 8.25005e-07 75.41003 3
+maxima dw=9.536743e-07 dm=0.0005662441 dv=6.103516e-05 dce=4.023314e-07 rg=0.0009000104 rv=1.138664e-05 same_w=1.192093e-07 same_m=0 same_v=0 eps_residual=1.487031
+max errors vs independent double Adam (same gradient) abs W, rel m,v 2.679659e-06 8.20295e-08 1.096455e-07
+native masks identical 63 / 64 relative g median/max, relative v max 0.00010186672833983258 0.0009000103963916775 1.1386637920848394e-05
+FP64 masks differing from S,G total 1 0 FP64 grad errors max with own S,G masks and native FP64 masks, copied G vs S max 0.000703292 0.0002076006 0.000703292 0.0002076006 0.0009000104
+relative gradient error max by input recurrent readout, matched masks [0.00046446403277060734, 0.0009014454417222542, 6.404456125937586e-05]
+shared-W mask disagreements, seed age flips rel g original/copied and |Δv|
+5557005 16383 1 0.00013606055896394603 0.00013576185232673792 9.5367431640625e-07
+threshold |Δv|>=2e-6 11 / 64
+largest |Δv| seed t coord, stock v, gS, gG, actual Δv, .001*(gG²-gS²), residual/eps_scale 5557003 1048575 135 75.4100341797 5.20916891098 5.20350646973 -6.103515625e-05 -5.89611626367e-05 0.230710933972
+step+1 sham, min changed x and labels, changes to W from bias clock alone or rate alone (# pairs and max) 10240 899 (16, 3.2782554626464844e-07) (48, 9.5367431640625e-07)
+direct stock one-ULP outward data edit, fixed y, changed true labels, mask flips, median/max rel g, max |Δv|, # >=2e-6 0 0 1.4762515343797096e-05 0.0005056671491360394 3.814697265625e-05 3
+NumPy explicit BPTT vs FP64 autograd at both observed masks, first seed all ages max rel 1.0364943414127148e-15
+P1 numerical gates False excluding bitwise signed-zero claim
+NumPy FP64 factors first seed, recurrent error L2 vs stock normalized to plain
+age, neither/delta only/h only/both TF32 (nearest-even)
+[[0.0000000e+00 1.0000000e+00 8.5181883e-01 6.0914718e-01 2.5656892e-02]
+ [1.0000000e+00 1.0000000e+00 7.1411714e-01 6.5758377e-01 3.7282463e-03]
+ [6.3000000e+01 1.0000000e+00 6.7921100e-01 8.0809746e-01 7.8012089e-03]
+ [1.6383000e+04 1.0000000e+00 7.9417890e-01 6.1154531e-01 1.1535363e-01]
+ [1.6384000e+04 1.0000000e+00 7.5735330e-01 5.9479224e-01 7.7063656e-02]
+ [6.5536000e+04 1.0000000e+00 8.4303159e-01 6.1093460e-01 2.0995464e-01]
+ [5.2428800e+05 1.0000000e+00 9.3675833e-01 6.5128129e-01 2.0452846e-01]
+ [1.0485750e+06 1.0000000e+00 6.7947319e-01 6.0557858e-01 2.0075244e-01]]
+extra local controls: stock, cuDNN no TF32, no cuDNN
+median rel g errors vs FP64 by age, plus grouped in last column
+[[2.9043238e-05 1.3191196e-07 1.5438312e-07 6.4518215e-08]
+ [3.1518888e-05 1.5267463e-07 1.5707286e-07 6.3082283e-08]
+ [3.6181701e-05 1.4646380e-07 1.5695133e-07 6.1842627e-08]
+ [1.4226620e-04 1.2090122e-06 9.2267627e-07 1.2189894e-06]
+ [1.3063452e-04 1.3938515e-06 9.1666962e-07 1.3912385e-06]
+ [1.0568161e-04 2.2299063e-06 1.6353125e-06 2.1948998e-06]
+ [3.1157663e-04 1.2433206e-05 1.1295035e-05 1.5642438e-05]
+ [3.5439429e-04 1.5662207e-05 1.4044575e-05 1.4278437e-05]]
+max abs v gap vs grouped and count >=2e-6 [6.1035156e-05 5.3405762e-05 7.6293945e-06] [11  3  3]
+R contraction squared residuals vs stock (none, delta-only, h-only, both rounded)
+[1.0000000e+00 4.6012310e-01 5.1190340e-01 2.8117513e-04]
+G10 vs stock |Δv| max, count >=2e-6 6.1035156e-05 1
+G10 excursion: seed age coordinate v-stock v-G10 ULP difference rel-v 5557003 1048575 135 75.410034 75.40997 -8 8.270261404968344e-07
+median relative g difference to stock by age: G, G10
+[[2.9042902e-05 5.4160688e-07]
+ [3.1518056e-05 8.3920406e-07]
+ [3.6180362e-05 4.6166672e-07]
+ [1.4229794e-04 2.1044677e-05]
+ [1.3061819e-04 1.7300799e-05]
+ [1.0602949e-04 2.5033855e-05]
+ [2.9269450e-04 8.9352546e-05]
+ [3.5413752e-04 1.1749910e-04]]
+
+P2 | first 256 unbroken updates, gradients before update
+first nonzero mismatch update (1-based, -1 absent), by seed order
+g [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
+W [2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2]
+m [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
+v [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]
+mask [ 22  41 150 205 159 103 158 128  98 142  60 118   6 124 114 198]
+first W difference ordered substitutions: m,v history, gradient, optimizer. Nonzero starts and squared norms
+[14 14  9] [7.3039898e-16 1.1893454e-15 8.7889876e-17]
+through 64 max |W m v| and CE [2.1904707e-06 1.5783124e-05 3.5533958e-09 4.7683716e-07]
+flips, changed batches, all batches, starts 777 429 4096 16
+of changed sites, mismatching even with common S weights or common G weights 4 5
+sums of squared gradient discrepancy original, mask-copy, jump, residual vs independent FP64 jump [2.3707913e-06 2.7220387e-09 2.3678488e-06 1.3592423e-15]
+copied/original on changed batches 0.0011481561880955181 [0.0004579 0.0102948] P2 mask gate True
+relative L2 jump reconstruction residual 2.395915266223875e-05
+all steps pooled gradient energy, unchanged-mask share 2.3824202622951506e-06 0.004881150707610512
+exploratory repeated mask locking through 256, sum W distance² original locked ratio 1.8291456594644482e-06 3.9840399136260426e-10 0.00021780878373527243
+shared optimizer. median absolute L2 distances, by age, between
+C:G (cuDNN and grouped), C:G10, C0:G, C:C0, G:G10
+W
+[[1.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00]
+ [6.4000000e+01 5.3566737e-07 5.1085603e-08 1.5445276e-08 5.3564943e-07 5.4660239e-07]
+ [2.5600000e+02 1.9876796e-05 2.7435182e-07 9.0105190e-08 1.8508523e-05 3.6371010e-05]
+ [1.0240000e+03 9.0240727e-03 6.4175220e-03 3.3506660e-03 7.2060481e-03 8.4680958e-03]
+ [4.0960000e+03 4.5481718e-02 2.7524919e-02 4.0267264e-02 5.3678530e-02 5.4767420e-02]
+ [1.6384000e+04 1.3829268e+00 1.9393178e-01 4.1348659e-01 7.1896659e-01 7.6667474e-01]]
+m
+[[1.0000000e+00 1.7325375e-07 3.7364387e-09 8.7892514e-10 1.7325481e-07 1.7305048e-07]
+ [6.4000000e+01 3.7943973e-07 1.2303225e-08 4.1280253e-09 3.7945973e-07 3.7796012e-07]
+ [2.5600000e+02 9.4556781e-07 1.5505614e-08 4.5752744e-09 9.4550580e-07 1.7799163e-06]
+ [1.0240000e+03 4.4359892e-03 2.9447979e-03 2.9465093e-03 3.6579368e-03 3.9978347e-03]
+ [4.0960000e+03 5.4107642e-02 3.3736485e-02 3.7338478e-02 5.0721562e-02 5.5094379e-02]
+ [1.6384000e+04 5.4534686e-01 3.1483797e-01 3.3878422e-01 3.7360671e-01 3.3299494e-01]]
+v
+[[1.0000000e+00 4.6004609e-12 1.6386024e-13 1.1072187e-13 4.5951095e-12 4.5887866e-12]
+ [6.4000000e+01 3.5032860e-11 3.4546381e-12 2.6184666e-12 3.4945292e-11 3.7092600e-11]
+ [2.5600000e+02 1.6288049e-09 1.2651278e-11 1.3599082e-11 1.6281347e-09 2.8142844e-09]
+ [1.0240000e+03 8.7616529e-05 4.8889751e-05 4.2294008e-05 7.0044882e-05 8.4088076e-05]
+ [4.0960000e+03 2.4632860e-02 1.0385183e-02 9.5971454e-03 1.8568908e-02 1.7919548e-02]
+ [1.6384000e+04 2.4482911e+00 4.0525494e-01 8.5067664e-01 9.7842522e-01 1.0244647e+00]]
+
+P2/P3 | relative L2 state errors and paired winner diagnostics (private data only)
+seed order at t=16384, rel W m v, D(S,G), D(S,P), acc G-S, CE G-S
+[[ 0.0000000e+00  1.1585217e-02  1.4748165e-01  1.6818040e-02  2.6397705e-02  7.6446533e-02 -1.4038086e-03  4.0790569e-03]
+ [ 1.0000000e+00  2.0802819e-01  1.1684675e+00  2.1851759e-01  1.8817139e-01  2.8594971e-02 -1.5869141e-03 -1.2013123e-02]
+ [ 2.0000000e+00  6.7698263e-03  3.3098791e-01  3.8289031e-02  5.3771973e-02  2.0294189e-02  2.4414062e-03 -6.3656661e-03]
+ [ 3.0000000e+00  2.8960339e-02  7.5864649e-01  7.6717594e-02  5.0964355e-02  2.5701904e-01 -5.4626465e-03  5.4046144e-03]
+ [ 4.0000000e+00  4.9247475e-03  1.6684609e-01  1.0111847e-02  1.2908936e-02  1.7669678e-02  2.0446777e-03 -4.5629260e-03]
+ [ 5.0000000e+00  1.9285338e-02  5.4586450e-01  5.0708562e-02  4.5959473e-02  2.2308350e-02 -7.2937012e-03  1.1413996e-02]
+ [ 6.0000000e+00  2.1035610e-02  5.9039666e-01  2.4633011e-02  3.9520264e-02  3.8360596e-02 -3.1738281e-03  1.5884366e-03]
+ [ 7.0000000e+00  2.7752427e-01  8.4226025e-01  4.3592632e-01  2.3303223e-01  2.4679565e-01  2.2888184e-03 -3.2100632e-03]
+ [ 8.0000000e+00  8.4184060e-02  7.7067654e-01  1.6300326e-01  9.6221924e-02  3.8360596e-02 -5.4016113e-03  1.6513435e-02]
+ [ 9.0000000e+00  1.2891068e-01  8.4438799e-01  4.3221669e-01  1.2512207e-01  1.2197876e-01  7.9345703e-04 -9.8543943e-03]
+ [ 1.0000000e+01  1.6845163e-02  1.1992044e-01  2.8504801e-02  3.1951904e-02  7.9162598e-02 -4.1503906e-03  6.4638479e-03]
+ [ 1.1000000e+01  7.3644389e-01  1.9333391e+00  8.6633443e-01  2.4771118e-01  2.8491211e-01  1.1199951e-02 -1.3919559e-02]
+ [ 1.2000000e+01  1.0778996e-01  9.6844241e-01  1.0986965e-01  1.2649536e-01  6.9274902e-02 -1.1535645e-02  2.1196761e-02]
+ [ 1.3000000e+01  1.0364719e-02  1.1544000e-01  1.3310196e-02  1.6143799e-02  1.4404297e-02 -4.6386719e-03  7.5511642e-03]
+ [ 1.4000000e+01  1.1487548e+00  1.1291692e+00  8.3576236e-01  2.7017212e-01  2.0050049e-02 -5.3405762e-03  2.2543756e-02]
+ [ 1.5000000e+01  1.2560376e-02  1.0659454e+00  4.9916676e-02  1.5145874e-01  1.4514160e-01 -1.3763428e-02  3.6892514e-02]]
+age n med rel W m v, mean D(S,G) D(S,P) acc G-S CE G-S
+64 16 1.8317154e-07 8.0433801e-06 9.2985533e-07 0 0 0 3.1708619e-09
+256 16 6.9895199e-06 2.3650738e-05 1.0133325e-05 1.335144e-05 5.7220459e-06 -5.7220459e-06 5.3655134e-08
+1024 16 0.0017003676 0.012629219 0.0020950809 0.0048351288 0.0026741028 8.5830688e-05 -0.00013865638
+4096 16 0.005906241 0.09203472 0.0094208196 0.046670914 0.031356812 -0.0023422241 0.0030558556
+8192 16 0.0092535595 0.16373508 0.020516431 0.064968109 0.045566559 0.00047302246 0.0029248267
+16384 16 0.024997974 0.76466151 0.063713078 0.10725021 0.09254837 -0.0028114319 0.0052326157
+32768 3 0.029771688 0.38991334 0.054187552 0.11381022 0.042012533 -0.0066121419 0.0023884486
+65536 3 0.056957281 0.31317606 0.11523254 0.083506266 0.078603109 -0.00038655599 -0.012677047
+131072 1 0.06497232 0.415545 0.14230442 0.015930176 -- 0.00018310547 -0.0012247238
+262144 1 0.062030891 0.15460215 0.2028532 0.016662598 -- -0.0012512207 0.00018786253
+524288 1 0.055802543 0.14637337 0.16307907 0.010101318 -- 0.0002746582 -7.0172152e-05
+P/S perturbation dose vs G/S at 64 (min,max) W,m,v and mean cos [1. 1. 1.] [1. 1. 1.] [0.0420458 0.0989644 0.0493207]
+P2 W at warmup vs 64, ratio, median per-seed ratio, gate 0.024997974081886948 1.8317153864152358e-07 136473.02559820339 134774.94970159396 True
+paired 95% seed percentile intervals, n=16 (conditional on this diagnostic), 20000 draws
+Dsg 0.10725021362304688 [0.0672313 0.1508526]
+Dsp 0.09254837036132812 [0.0517101 0.1390945]
+Dsg-Dsp 0.01470184326171875 [-0.0310118  0.0621625]
+Dsg-2Dsp-.005 -0.08284652709960938 [-0.1652898 -0.0052484]
+acc G-S -0.002811431884765625 [-5.6171894e-03  6.4897537e-05]
+|acc G-S| 0.005157470703125 [0.0034142 0.0071373]
+CE G-S 0.005232615703315048 [-0.0012101  0.0120565]
+P3 point gates pooled winner disparity and signed accuracy bias True True
+release after 256. W displacement squared vs same G continuation from stock state, summed over seeds
+age ordinary mask-locked ratio
+[[2.5600000e+02 1.8291457e-06 3.9840399e-10 2.1780878e-04]
+ [5.1200000e+02 1.0910833e-04 1.0971314e-05 1.0055432e-01]
+ [1.0240000e+03 9.6959244e-02 4.0721926e-03 4.1999014e-02]
+ [2.0480000e+03 6.2601193e+00 1.2654673e-01 2.0214747e-02]
+ [4.0960000e+03 2.2353848e+01 1.0751895e+00 4.8098633e-02]
+ [8.1920000e+03 2.0068568e+02 9.5062277e+00 4.7368739e-02]
+ [1.6384000e+04 7.2692327e+02 1.6112297e+02 2.2165059e-01]]
+D to same baseline at warmup, ordinary locked, locked-ordinary and 95% paired interval [0.1018829 0.0797749] -0.022108078002929688 [-0.0609886  0.01327  ]
+descriptive D between stock and next independently seeded stock (cyclic), mean 0.33656883239746094
+exploratory warmup mean pairwise D, order S G P F C E G@S G@P G@W G@m G@v C0 G10
+[[0.        0.1072502 0.0925484 0.0903454 0.1018105 0.1116524 0.0855751 0.1089478 0.1009674 0.0985641 0.0889626 0.0896721 0.0880604]
+ [0.1072502 0.        0.1099243 0.0965958 0.1208973 0.1171036 0.114109  0.1111832 0.1246452 0.1113472 0.1192207 0.0914345 0.0900116]
+ [0.0925484 0.1099243 0.        0.1116676 0.0914536 0.1003761 0.0749454 0.0937653 0.0979366 0.1010952 0.0954304 0.0951519 0.0977001]
+ [0.0903454 0.0965958 0.1116676 0.        0.1046505 0.1181545 0.1087627 0.0971203 0.103363  0.0826836 0.104126  0.1107788 0.087513 ]
+ [0.1018105 0.1208973 0.0914536 0.1046505 0.        0.1023216 0.0872917 0.0763817 0.1011658 0.097065  0.118948  0.1049595 0.0826855]
+ [0.1116524 0.1171036 0.1003761 0.1181545 0.1023216 0.        0.0924187 0.0947647 0.1281834 0.1055775 0.1049614 0.1229324 0.1084824]
+ [0.0855751 0.114109  0.0749454 0.1087627 0.0872917 0.0924187 0.        0.0952797 0.0915985 0.0812817 0.0979347 0.1219025 0.096365 ]
+ [0.1089478 0.1111832 0.0937653 0.0971203 0.0763817 0.0947647 0.0952797 0.        0.1099567 0.0932655 0.1056957 0.1097946 0.1090031]
+ [0.1009674 0.1246452 0.0979366 0.103363  0.1011658 0.1281834 0.0915985 0.1099567 0.        0.0660839 0.1049309 0.1176033 0.1096821]
+ [0.0985641 0.1113472 0.1010952 0.0826836 0.097065  0.1055775 0.0812817 0.0932655 0.0660839 0.        0.096489  0.1201744 0.1038895]
+ [0.0889626 0.1192207 0.0954304 0.104126  0.118948  0.1049614 0.0979347 0.1056957 0.1049309 0.096489  0.        0.1018505 0.0888538]
+ [0.0896721 0.0914345 0.0951519 0.1107788 0.1049595 0.1229324 0.1219025 0.1097946 0.1176033 0.1201744 0.1018505 0.        0.0986366]
+ [0.0880604 0.0900116 0.0977001 0.087513  0.0826855 0.1084824 0.096365  0.1090031 0.1096821 0.1038895 0.0888538 0.0986366 0.       ]]
+acc-minus-stock, CE-minus-stock [[ 0.0000000e+00 -2.8114319e-03 -3.6430359e-03  6.9351196e-03 -2.6264191e-03  2.8591156e-03 -2.0618439e-03  2.5482178e-03  9.1552734e-05
+   4.5604706e-03 -4.5032501e-03 -8.3065033e-03 -3.0078888e-03]
+ [ 0.0000000e+00  5.2326157e-03  6.0270294e-03 -1.8683474e-02  7.0780091e-03 -9.7728688e-03  3.3360870e-03 -9.1755123e-03 -3.5706984e-03
+  -1.5526417e-02  6.0533974e-03  1.6400374e-02  5.6881259e-03]]
+switch gradient at fixed optimizer S:F C:G, switch optimizer at fixed gradient S:C F:G 0.09034538269042969 0.12089729309082031 0.10181045532226562 0.09659576416015625
+at identical G continuation from 64, compare S state with G, P, W-only, m-only, v-only [0.114109  0.0952797 0.0915985 0.0812817 0.0979347]
+warmup under same optimizer, D(C,G), D(C,G10), D(C0,G), D(C,C0), D(G,G10) 0.12089729309082031 0.08268547058105469 0.09143447875976562 0.10495948791503906 0.0900115966796875
+delta D for C G10 vs C-G, mean, paired interval, # reductions -0.038211822509765625 [-0.0623494 -0.0154721] 14
+delta D for C0 G vs C-G, mean, paired interval, # reductions -0.029462814331054688 [-0.0609555  0.0016213] 10
+
+Execution logs (identical hardware and ARC headers omitted after first occurrence)
+
+--- probe ---
+torch 2.11.0+cu128 CUDA 12.8 NVIDIA GeForce RTX 5080 TF32 cuDNN, matmul True False deterministic cuDNN True
+ARC 4433f505a90e85a37d35d34f80f6cccf4a37cef4 {'training': 'ee437fae59ae9409ba415f3835c14ee55399be3c81f5901c0f7777587d092bcb', 'architectures': 'ee89533b888742cd758322e2d9c4ef2c9543b065d47d1cb6f36d557b47ea378c', 'tasks': '0fa51bc7306f6fe4cdc1272a7fcc4abb347f77179828574025cdb3cf665dfe96'}
+through 64 errors x y clock [0, 0, 0] max W m v [1.19209290e-07 6.92671165e-08 1.34434686e-11]
+Running train:
+upstream train exact? True cdbd317bf3e25ab4c6f13d72b97b3e8d9075c87e48db2c67d89ce8721a13cc16
+all FP32 rates match 515b6676837a394d6ee1911e8aa9533ad7c77db5d5e18c4ba875f2de143eb1a9
+paired 1024 1.2534810440265574
+stock 1024 1.131807811994804
+grouped 1024 0.04604442400159314
+peak CUDA reserved MiB 72.0 peak RSS MiB 1569.7578125
+
+--- draws ---
+mismatch t i j 1359 [[501, 9]] max 0.0
+[0.0] [0]
+[-0.0] [-2147483648]
+[0.0] [0]
+[-0.0] [-2147483648]
+random access exact stock, grouped? True True target errors 0
+peak CUDA reserved MiB 64.0 peak RSS MiB 1621.90625
+
+--- quick ---
+P 5550001 128 seconds 0.15 hash 89e1754c3296b61e7e8ee7737dc0e7d6cf9b47baa01c8326b01891d577010bd7
+exact repeat through 128
+peak CUDA reserved MiB 66.0 peak RSS MiB 1563.4921875
+
+--- main0 ---
+S,G 5551000 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 20.66 hash 9992e29086ad9e7127842ff78346e83ab015d076564343e97820e57d7f578c22
+S,G 5551000 65536 x y clock errors and signed-zero count [0, 0, 0, 12] seconds 80.89 hash e0893f51f610407ab5e359e0c217b44de79a09fcfb162935928ba25bb7dba32e
+S,G 5551000 131072 x y clock errors and signed-zero count [0, 0, 0, 26] seconds 157.36 hash da0b7aebb6dab4227407ab0bc67ed14366ff08bb852a0575f8c8cccb74d194eb
+S,G 5551000 262144 x y clock errors and signed-zero count [0, 0, 0, 49] seconds 309.53 hash 51705c6ac47c10cbefeb635127b6c63d5f959c36076a9785d860e195bc9189ac
+
+--- anchor ---
+S,G 5551000 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 14.54 hash 9992e29086ad9e7127842ff78346e83ab015d076564343e97820e57d7f578c22
+S,G 5551000 65536 x y clock errors and signed-zero count [0, 0, 0, 12] seconds 61.46 hash e0893f51f610407ab5e359e0c217b44de79a09fcfb162935928ba25bb7dba32e
+S,G 5551000 131072 x y clock errors and signed-zero count [0, 0, 0, 26] seconds 133.6 hash da0b7aebb6dab4227407ab0bc67ed14366ff08bb852a0575f8c8cccb74d194eb
+S,G 5551000 262144 x y clock errors and signed-zero count [0, 0, 0, 49] seconds 283.0 hash 51705c6ac47c10cbefeb635127b6c63d5f959c36076a9785d860e195bc9189ac
+S,G 5551000 524288 x y clock errors and signed-zero count [0, 0, 0, 83] seconds 572.16 hash 27ffb045cb58e82eafd37dc02056498e2a24e91cfa689eac3eae9651f4d85b94
+P 5551000 65536 seconds 53.56 hash 771f862ac2d55281af4432f56c7da0287a8b4ea4abe5d39a57fa8720049dce56
+elapsed 628.22
+peak CUDA reserved MiB 64.0 peak RSS MiB 1512.765625
+
+--- audit-pilot ---
+Adam scalar controls (ignoring epsilon), max abs/relative effective rate difference, ages, device-vs-stock decay factor mismatches 2.3378762432912925e-09 1.003166194155725e-05 1593 1 1
+signed relative at ages 1 63 255 4095 16383 65536 last [-1.00316619e-05 -6.36735106e-06 -5.64260351e-06 -4.80846097e-07
+  0.00000000e+00  0.00000000e+00  0.00000000e+00]
+prefix n, updates, replay SHA256, elapsed 1 64 7ce91943c9a65745666495afa67267d5bf688bbe7fc73a5e7e3347a1bf876ab7 10.27
+backward mask mismatch steps, flips, raw, copied, jump, jump-residual squared sums 1 [1.00000000e+00 4.29007047e-12 4.24974047e-12 5.13229242e-14
+ 1.11751217e-18]
+local age 0 max flips W m v CE relgrad relv [0.00000000e+00 0.00000000e+00 6.48869900e-08 4.73576733e-12
+ 4.76837158e-07 4.27437912e-05 1.64914548e-05] elapsed 2.63
+local age 1 max flips W m v CE relgrad relv [0.00000000e+00 1.49011612e-08 7.48841558e-08 5.06972242e-12
+ 2.38418579e-07 5.15007398e-05 7.55709536e-06] elapsed 2.72
+local age 63 max flips W m v CE relgrad relv [0.00000000e+00 1.49011612e-08 7.25012796e-08 7.04858394e-12
+ 2.38418579e-07 5.06725092e-05 2.75242846e-07] elapsed 2.81
+signed-zero t=1359 (501,9) stock/grouped 0.0 -0.0 equal gradient mask CE grouped/stock [True, True, True, True, True, True]
+simultaneous n=9 vs n=1 equality at production snapshots [(0, 1), (1, 1), (1, 1), (2, 1), (np.int64(2), 1), (np.int64(4), 1), (np.int64(8), 1), (np.int64(16), 1), (np.int64(32), 1), (64, 1), (np.int64(64), 1)]
+exact independent local restart in group of eight 24 SHA256 b3c3aba5731815866c5c25255e9cf22ac012e0510e7401b63d8cec1f0653752c
+F (grouped gradient, default AdamW) through 128 ffecf79856de4288bb8ef21a1bd2f89f0f46837ace064bf9906dcb9c9e10f4f8 seconds 0.03
+simultaneous n=96 reversed development order, seed-age checks, exact, max err, seconds 9 9 0.0 0.09
+grouped siblings S G P W-only m-only v-only at 64, through 128 92049bd6aedff76418c67a4c4a19d584d9b2fe1cb0bac615782e3644ba054ce9 seconds 0.02
+E (explicit FP32, direct double optimizer) through 128 b071d22433b8e44def0da01cb62b708c2a345df25121959cd3903170d45020ce first max W m v [0.0000000e+00 5.3350959e-08 2.1191937e-12] seconds 0.06
+C (cuDNN gradient, GPU AdamW) through 128 3619f34d9136a3c28ad8c2106b0d10671eae176ef948ee2bd0952ca35a062560 seconds 0.03
+peak CUDA reserved MiB 106.0 peak RSS MiB 1946.57421875
+elapsed 16.076
+
+--- local ---
+Adam scalar controls (ignoring epsilon), max abs/relative effective rate difference, ages, device-vs-stock decay factor mismatches 2.3378762432912925e-09 1.003166194155725e-05 1593 1 1
+signed relative at ages 1 63 255 4095 16383 65536 last [-1.00316619e-05 -6.36735106e-06 -5.64260351e-06 -4.80846097e-07
+  0.00000000e+00  0.00000000e+00  0.00000000e+00]
+local age 0 max flips W m v CE relgrad relv [0.00000000e+00 0.00000000e+00 6.48869900e-08 4.73576733e-12
+ 4.76837158e-07 4.27437912e-05 1.64914548e-05] elapsed 4.02
+local age 1 max flips W m v CE relgrad relv [0.00000000e+00 1.49011612e-08 7.48841558e-08 5.06972242e-12
+ 2.38418579e-07 5.15007398e-05 7.55709536e-06] elapsed 4.13
+local age 63 max flips W m v CE relgrad relv [0.00000000e+00 1.49011612e-08 7.25012796e-08 7.04858394e-12
+ 2.38418579e-07 5.06725092e-05 2.75242846e-07] elapsed 4.24
+signed-zero t=1359 (501,9) stock/grouped 0.0 -0.0 equal gradient mask CE grouped/stock [True, True, True, True, True, True]
+local age 16383 max flips W m v CE relgrad relv [0.00000000e+00 5.06639481e-07 4.19877470e-05 2.62260437e-06
+ 2.08616257e-07 2.04299321e-04 3.38601611e-07] elapsed 5.74
+local age 16384 max flips W m v CE relgrad relv [0.00000000e+00 5.84870577e-07 5.72204590e-05 5.96046448e-06
+ 2.38418579e-07 2.35136423e-04 5.17092772e-07] elapsed 5.84
+local age 65536 max flips W m v CE relgrad relv [0.00000000e+00 4.76837158e-07 7.75754452e-05 3.21865082e-06
+ 2.98023224e-07 2.26366683e-04 4.43813524e-07] elapsed 10.06
+local age 524288 max flips W m v CE relgrad relv [0.00000000e+00 5.96046448e-08 1.24745071e-04 6.67572021e-06
+ 9.53674316e-07 5.81039215e-04 9.37873528e-07] elapsed 47.58
+local age 1048575 max flips W m v CE relgrad relv [0.00000000e+00 1.19209290e-07 1.62124634e-04 1.71661377e-05
+ 8.04662704e-07 3.84906068e-04 7.99496206e-07] elapsed 89.79
+simultaneous n=9 vs n=1 equality at production snapshots [(0, 1), (1, 1), (1, 1), (2, 1), (np.int64(2), 1), (np.int64(4), 1), (np.int64(8), 1), (np.int64(16), 1), (np.int64(32), 1), (64, 1), (np.int64(64), 1), (np.int64(128), 1), (np.int64(256), 1), (np.int64(512), 1), (np.int64(1024), 1), (np.int64(2048), 1), (np.int64(4096), 1), (np.int64(8192), 1), (16383, 1), (16384, 1), (16384, 1), (16385, 1), (np.int64(16385), 1), (np.int64(32768), 1), (65536, 1), (np.int64(131072), 1), (np.int64(262144), 1), (524288, 1)]
+exact independent local restart in group of eight 64 SHA256 c12737b5e7b81e4f9b36b148e59f40535ff1a8b0bdcc59b47050053aeec79fd9
+peak CUDA reserved MiB 78.0 peak RSS MiB 1896.94140625
+elapsed 91.022
+
+--- main-rest ---
+S,G 5551001 16384 x y clock errors and signed-zero count [0, 0, 0, 1] seconds 15.21 hash 69bb1d9f52c2f863708ce0f9684315e3e6fad3f6306e10f6e56b19c805720495
+S,G 5551001 65536 x y clock errors and signed-zero count [0, 0, 0, 17] seconds 59.57 hash 9b3dcaa260b24d51bbb04eadaed74a965dfdeef68342e68aef8d4ecf58decd66
+P 5551001 65536 seconds 52.44 hash a2cafdd24459b3a06e9ed0fd8a8b01b58d010cc8fe09dd8afc4daeae4332cb57
+elapsed 114.1
+S,G 5551002 16384 x y clock errors and signed-zero count [0, 0, 0, 4] seconds 14.38 hash 28ef52f39770f45182469e9d22ad870cd6c955ac96561a8c6ca3acd96ce22982
+S,G 5551002 65536 x y clock errors and signed-zero count [0, 0, 0, 13] seconds 58.5 hash 7e5bc9596bd4b333b69d4c3ea7d30ed86b8a8f032bd9182823df19e7e4cceca7
+P 5551002 65536 seconds 50.93 hash 34ec98b8eae0f20b1a35aa0ca40662942fd78e90ac47cfda0acd73b2dc9ebce2
+elapsed 223.54
+
+--- main3 ---
+S,G 5551003 16384 x y clock errors and signed-zero count [0, 0, 0, 4] seconds 13.77 hash 80aaffcebbdb7f9623e494c5ac4e63f9c895042b632752ee94ecaa193139a6f5
+P 5551003 16384 seconds 12.44 hash 5efc966ffc9b498f58fa25817695ebc9a08c0c279931de37edb22b4a6eb90787
+elapsed 28.1
+S,G 5551004 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 14.18 hash f3f1158e4c8117ab0226ec5a978b2d39040d9d7f758bebbcd81cbbf06f576d0b
+P 5551004 16384 seconds 13.87 hash 09b1d8bf6dc7e72c1869249fc923ad3e69281b2d1a9babe102acc3e2e842ee69
+elapsed 56.17
+S,G 5551005 16384 x y clock errors and signed-zero count [0, 0, 0, 3] seconds 15.64 hash 8fa3697cb377ecc3f87528a303a145d6ba87c1559af745a463c4a921d3233bb4
+P 5551005 16384 seconds 14.39 hash 93498a5678b03e7196663a911228ba4ac3531cd58c3e5edb1ab4e6bb04365ad7
+elapsed 86.21
+S,G 5551006 16384 x y clock errors and signed-zero count [0, 0, 0, 4] seconds 15.15 hash 0a99f9752835a38eaaf8ad7194015e77e07e063824cd433a800d2054c568d5fa
+P 5551006 16384 seconds 13.4 hash 6eee4f6a892848a0599cac5c113f53ba2aa8bcab04452ace7e0613d442b656ef
+elapsed 114.76
+S,G 5551007 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 14.85 hash dc98a5563370cdb1666d86a6e0375ab58d7dbc9a8c18b677f8290daca9fc0678
+P 5551007 16384 seconds 13.5 hash 8af7f45d0cc096d193b16038f27dcdb4615ca7b053495f73892f960df009424f
+elapsed 143.13
+S,G 5551008 16384 x y clock errors and signed-zero count [0, 0, 0, 3] seconds 16.27 hash 403abc40aec9e05f42548eea3148a60c228c33c6aa02b7faa47bc6cf1d926686
+P 5551008 16384 seconds 15.72 hash 5ebee073e83401fe2a4f21871a8010f12caf297941d419ee58e41b7336031926
+elapsed 175.13
+S,G 5551009 16384 x y clock errors and signed-zero count [0, 0, 0, 1] seconds 16.53 hash cddd5067ab3baf06d96f0d730e1429605ab74b5a4d62a0d3b3a01be51ba7228c
+P 5551009 16384 seconds 14.84 hash 2ecda91c442eecf6ceb5c83d5c328ccac91566185b9088234a8fe1bc00f6170e
+elapsed 206.51
+peak CUDA reserved MiB 66.0 peak RSS MiB 1538.0625
+
+--- precision ---
+zero-gradient age 118018 stock/device shrinkage [0.9999964833259583, 0.9999964237213135] ulp gap -1
+max |Δv| vs grouped, count >=2e-6, stock/no TF32/no cuDNN [1.7166138e-05 2.8610229e-06 1.9073486e-06] [13  1  0]
+per age med recurrent gradient residual vs stock using observed hidden outputs, normalized by unrounded, order none/delta/h/both rounded
+[[1.         0.69643227 0.6908251  0.0040939 ]
+ [1.         0.70907047 0.66472297 0.00936276]
+ [1.         0.67877731 0.68454389 0.00415131]
+ [1.         0.7624118  0.68698848 0.02492487]
+ [1.         0.7152167  0.68491937 0.02054992]
+ [1.         0.6920139  0.70795024 0.0151581 ]
+ [1.         0.70988394 0.64920303 0.01490429]
+ [1.         0.69703337 0.69039459 0.02530733]]
+pooled squared residual ratios [1.         0.4953715  0.46803147 0.00125448]
+G10 vs stock maximum v and count >=2e-6 1.9073486e-06 0
+G10 vs S rel g median by age [6.29313533e-07 1.45703356e-06 4.68313581e-07 1.41427089e-05
+ 1.01921105e-05 2.12041643e-05 1.05144568e-04 9.29158771e-05]
+per age median rel grad vs FP64 native: stock, no TF32, no cuDNN, grouped
+0 [2.84214668e-05 1.33821695e-07 1.48287788e-07 6.07098681e-08]
+1 [2.86535460e-05 1.40543283e-07 1.58878013e-07 5.97948655e-08]
+63 [2.81161147e-05 1.28398613e-07 1.41033075e-07 6.36645408e-08]
+16383 [9.93659579e-05 8.22567439e-07 7.74997893e-07 8.08283859e-07]
+16384 [8.18063678e-05 7.12432071e-07 6.22717713e-07 6.73087863e-07]
+65536 [1.06334071e-04 1.64203651e-06 1.35377408e-06 1.87413132e-06]
+524288 [3.77065847e-04 1.50185713e-05 1.24556772e-05 1.42390433e-05]
+1048575 [3.26620798e-04 1.30015227e-05 1.02042875e-05 1.42014432e-05]
+changed vs stock gradients no TF32/no cuDNN [64 64] mask disagreements vs FP64 native stock/no TF32/no cuDNN [0. 0. 0.]
+max rel grad vs grouped stock/no TF32/no cuDNN [5.81109752e-04 4.62195264e-05 2.94960475e-05]
+peak CUDA reserved MiB 60.0 peak RSS MiB 1797.40625
+
+--- main10 ---
+S,G 5551010 16384 x y clock errors and signed-zero count [0, 0, 0, 3] seconds 16.72 hash 347a4ec11fc7d39337ad21b809da3411e9d656d65d003115c02f914d2698b6ab
+P 5551010 16384 seconds 13.85 hash ba1707491b9716f6612327f10de7e7b515d4cc1841153a265defe4faf4a42575
+elapsed 33.54
+S,G 5551011 16384 x y clock errors and signed-zero count [0, 0, 0, 3] seconds 14.54 hash 3f2230b71b12348a56bd8cc81aaf95fb39384dda98a608dc0cb475a739bf8fa6
+P 5551011 16384 seconds 13.64 hash 8bce45899fb90144fb613ffdd82fc91b5af89ae0f04ba43df8a09c03b32603a7
+elapsed 61.73
+S,G 5551012 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 16.3 hash 15ada5bb9f89324a9232960c8272bd71fe3bce85f373d4133cc6a9d1aa9ae39c
+P 5551012 16384 seconds 14.57 hash c797b4f18ee139cdd21f696e6243e4a7f250cf7f1941c671a91813a2b8e8b4e2
+elapsed 92.61
+S,G 5551013 16384 x y clock errors and signed-zero count [0, 0, 0, 3] seconds 15.64 hash fea84ce5ab43e274816d1228fbc5c280ca8b28547f138af0eb9ee62bd3ea5fd1
+P 5551013 16384 seconds 13.43 hash 032009a2568e91ffdddfa5dce5e86c6f5e3d48b381b909b20b5eb42663d52831
+elapsed 121.7
+S,G 5551014 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 15.8 hash 19a992dc47c44397420e57e1affd630a7d2d3fb4afc5cd87238a18775b328d94
+P 5551014 16384 seconds 14.81 hash aaafe50eb78a7364b69d07b8e6d0612afb2a3314e2234ae0edb637c2966f02f9
+elapsed 152.31
+S,G 5551015 16384 x y clock errors and signed-zero count [0, 0, 0, 2] seconds 15.99 hash 62285b5180e8529a0f261a66c504168c3f2d85a544c1e4373dfdbd1fab0473c3
+P 5551015 16384 seconds 13.14 hash 06c8c3c6673a0cef0b01d8cd65c23b2c43aafeda8bc55ee724be1d20005b8881
+elapsed 181.46
+peak CUDA reserved MiB 66.0 peak RSS MiB 1546.66015625
+
+--- cohort ---
+prefix n, updates, replay SHA256, elapsed 16 256 d61c0b039e2371a32711f91ff292fb91eda2f690689717a8e58ed0c7e3dbf090 12.5
+backward mask mismatch steps, flips, raw, copied, jump, jump-residual squared sums 429 [7.77000000e+02 2.37079131e-06 2.72203871e-09 2.36784884e-06
+ 1.35924231e-15]
+prefix n, updates, replay SHA256, elapsed 1 256 24156cd25b482e4ea42b9ae2b1117ee9d8906b9fda668f4da4d47db1bda23d8e 0.5
+backward mask mismatch steps, flips, raw, copied, jump, jump-residual squared sums 15 [1.70000000e+01 1.22386799e-08 8.40701296e-11 1.21654008e-08
+ 5.74136356e-17]
+exact paired mask prefix repeat 24156cd25b482e4ea42b9ae2b1117ee9d8906b9fda668f4da4d47db1bda23d8e
+peak CUDA reserved MiB 92.0 peak RSS MiB 1790.75
+elapsed 13.048
+
+--- cross ---
+F (grouped gradient, default AdamW) through 16384 05aa2326a11c50b2f14d5a31fbe86f56073ef123dcf3ceaa42509de720c6d16c seconds 4.42
+simultaneous n=96 reversed development order, seed-age checks, exact, max err, seconds 272 17 0.0 8.14
+grouped siblings S G P W-only m-only v-only at 64, through 16384 228e354a36ad13396dbb7223cb4f35744d08657dde80fbe2a06aa7927dbe5721 seconds 7.99
+E (explicit FP32, direct double optimizer) through 16384 e6112203fc9437fcf27a9bc9ea3abee247f319e0c2c8b7fa0c84869be995e855 first max W m v [0.0000000e+00 7.7585355e-08 5.5067062e-12] seconds 12.06
+C (cuDNN gradient, GPU AdamW) through 16384 31cc217bdd0413cb86e9940a63098edf22c9af9fd7727a9bea4b1b4ecc6f69fd seconds 35.01
+peak CUDA reserved MiB 120.0 peak RSS MiB 1620.84375
+elapsed 67.653
+
+--- inversion ---
+C TF32 True through warmup elapsed 38.57
+C TF32 False through warmup elapsed 87.56
+shared optimizer. median absolute L2 distances, by age, between
+C:G (cuDNN and grouped), C:G10, C0:G, C:C0, G:G10
+W
+[[1.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00
+  0.00000000e+00 0.00000000e+00]
+ [6.40000000e+01 5.35667373e-07 5.10856029e-08 1.54452756e-08
+  5.35649426e-07 5.46602393e-07]
+ [2.56000000e+02 1.98767959e-05 2.74351819e-07 9.01051902e-08
+  1.85085226e-05 3.63710100e-05]
+ [1.02400000e+03 9.02407273e-03 6.41752201e-03 3.35066604e-03
+  7.20604813e-03 8.46809585e-03]
+ [4.09600000e+03 4.54817177e-02 2.75249189e-02 4.02672639e-02
+  5.36785304e-02 5.47674196e-02]
+ [1.63840000e+04 1.38292682e+00 1.93931778e-01 4.13486588e-01
+  7.18966590e-01 7.66674740e-01]]
+m
+[[1.00000000e+00 1.73253750e-07 3.73643873e-09 8.78925136e-10
+  1.73254805e-07 1.73050476e-07]
+ [6.40000000e+01 3.79439730e-07 1.23032248e-08 4.12802531e-09
+  3.79459734e-07 3.77960122e-07]
+ [2.56000000e+02 9.45567808e-07 1.55056142e-08 4.57527438e-09
+  9.45505795e-07 1.77991628e-06]
+ [1.02400000e+03 4.43598922e-03 2.94479788e-03 2.94650926e-03
+  3.65793684e-03 3.99783470e-03]
+ [4.09600000e+03 5.41076423e-02 3.37364846e-02 3.73384781e-02
+  5.07215623e-02 5.50943794e-02]
+ [1.63840000e+04 5.45346860e-01 3.14837973e-01 3.38784224e-01
+  3.73606709e-01 3.32994938e-01]]
+v
+[[1.00000000e+00 4.60046091e-12 1.63860244e-13 1.10721870e-13
+  4.59510948e-12 4.58878661e-12]
+ [6.40000000e+01 3.50328595e-11 3.45463808e-12 2.61846662e-12
+  3.49452916e-11 3.70926001e-11]
+ [2.56000000e+02 1.62880494e-09 1.26512779e-11 1.35990817e-11
+  1.62813473e-09 2.81428440e-09]
+ [1.02400000e+03 8.76165294e-05 4.88897514e-05 4.22940077e-05
+  7.00448819e-05 8.40880763e-05]
+ [4.09600000e+03 2.46328597e-02 1.03851834e-02 9.59714541e-03
+  1.85689078e-02 1.79195479e-02]
+ [1.63840000e+04 2.44829112e+00 4.05254945e-01 8.50676644e-01
+  9.78425223e-01 1.02446466e+00]]
+peak CUDA reserved MiB 130.0 peak RSS MiB 1507.359375
+elapsed 87.63
+
+--- official ---
+Running train:
+official train W warmup rerun :4096:8 True 46501f378dbd2a5c750b4f0b40084b93b9a713e12acecdc5208ed8e41bc0d848 max err 0.0
+peak CUDA reserved MiB 86.0 peak RSS MiB 1322.34375
+elapsed 16.635
+
+--- replication ---
+zero-gradient age 118018 stock/device shrinkage [0.9999964833259583, 0.9999964237213135] ulp gap -1
+local age 0 max flips W m v CE relgrad relv [0.00000000e+00 0.00000000e+00 7.81146809e-08 4.27213820e-12
+ 2.38418579e-07 3.75256200e-05 1.13866379e-05] elapsed 2.83
+local age 1 max flips W m v CE relgrad relv [0.00000000e+00 1.49011612e-08 9.45874490e-08 6.87805368e-12
+ 2.38418579e-07 3.92087367e-05 7.36560403e-06] elapsed 2.92
+local age 63 max flips W m v CE relgrad relv [0.00000000e+00 2.98023224e-08 8.14907253e-08 1.09139364e-11
+ 2.38418579e-07 4.76320724e-05 3.87113188e-07] elapsed 3.02
+signed-zero t=1359 (501,9) stock/grouped 0.0 -0.0 equal gradient mask CE grouped/stock [True, True, True, True, True, True]
+local age 16383 max flips W m v CE relgrad relv [1.00000000e+00 7.15255737e-07 4.28259373e-05 2.38418579e-06
+ 2.38418579e-07 1.95371401e-04 2.46515478e-07] elapsed 4.48
+local age 16384 max flips W m v CE relgrad relv [0.00000000e+00 5.66244125e-07 4.36985865e-05 2.38418579e-06
+ 1.49011612e-07 1.88413993e-04 3.84497430e-07] elapsed 4.58
+local age 65536 max flips W m v CE relgrad relv [0.00000000e+00 9.53674316e-07 5.09135425e-05 3.81469727e-06
+ 1.93715096e-07 2.28489220e-04 3.46341118e-07] elapsed 8.8
+local age 524288 max flips W m v CE relgrad relv [0.00000000e+00 1.19209290e-07 1.80408359e-04 1.14440918e-05
+ 4.02331352e-07 5.00181969e-04 4.56539419e-07] elapsed 51.87
+local age 1048575 max flips W m v CE relgrad relv [0.00000000e+00 1.19209290e-07 5.66244125e-04 6.10351562e-05
+ 2.98023224e-07 9.00010396e-04 8.25005013e-07] elapsed 95.76
+simultaneous n=9 vs n=1 equality at production snapshots [(0, 1), (1, 1), (1, 1), (2, 1), (np.int64(2), 1), (np.int64(4), 1), (np.int64(8), 1), (np.int64(16), 1), (np.int64(32), 1), (64, 1), (np.int64(64), 1), (np.int64(128), 1), (np.int64(256), 1), (np.int64(512), 1), (np.int64(1024), 1), (np.int64(2048), 1), (np.int64(4096), 1), (np.int64(8192), 1), (16383, 1), (16384, 1), (16384, 1), (16385, 1), (np.int64(16385), 1), (np.int64(32768), 1), (65536, 1), (np.int64(131072), 1), (np.int64(262144), 1), (524288, 1)]
+exact independent local restart in group of eight 64 SHA256 affbc2b58070c1a0a8df5814bda6323151061099d046313e7b29a731a0809a58
+max |Δv| vs grouped, count >=2e-6, stock/no TF32/no cuDNN [6.1035156e-05 5.3405762e-05 7.6293945e-06] [11  3  3]
+per age med recurrent gradient residual vs stock using observed hidden outputs, normalized by unrounded, order none/delta/h/both rounded
+[[1.         0.76359744 0.63859166 0.00600168]
+ [1.         0.74129162 0.65764943 0.0036246 ]
+ [1.         0.65870423 0.75141549 0.00586671]
+ [1.         0.72246901 0.68032125 0.01431083]
+ [1.         0.73754055 0.74710813 0.01330553]
+ [1.         0.72306114 0.70698394 0.01205241]
+ [1.         0.62734393 0.70059928 0.01062255]
+ [1.         0.69376222 0.73512535 0.01107699]]
+pooled squared residual ratios [1.00000000e+00 4.60123104e-01 5.11903400e-01 2.81175132e-04]
+G10 vs stock maximum v and count >=2e-6 6.1035156e-05 1
+G10 vs S rel g median by age [5.41606880e-07 8.39204063e-07 4.61666723e-07 2.10446768e-05
+ 1.73007985e-05 2.50338555e-05 8.93525457e-05 1.17499104e-04]
+per age median rel grad vs FP64 native: stock, no TF32, no cuDNN, grouped
+0 [2.90432382e-05 1.31911956e-07 1.54383120e-07 6.45182149e-08]
+1 [3.15188883e-05 1.52674633e-07 1.57072860e-07 6.30822825e-08]
+63 [3.61817006e-05 1.46463803e-07 1.56951328e-07 6.18426269e-08]
+16383 [1.42266201e-04 1.20901216e-06 9.22676275e-07 1.21898945e-06]
+16384 [1.30634516e-04 1.39385145e-06 9.16669617e-07 1.39123853e-06]
+65536 [1.05681610e-04 2.22990634e-06 1.63531247e-06 2.19489978e-06]
+524288 [3.11576630e-04 1.24332057e-05 1.12950350e-05 1.56424381e-05]
+1048575 [3.54394287e-04 1.56622068e-05 1.40445749e-05 1.42784374e-05]
+changed vs stock gradients no TF32/no cuDNN [64 64] mask disagreements vs FP64 native stock/no TF32/no cuDNN [1. 1. 0.]
+max rel grad vs grouped stock/no TF32/no cuDNN [0.0009007  0.00082005 0.0001635 ]
+peak CUDA reserved MiB 80.0 peak RSS MiB 1885.4375
+
+--- release-first ---
+prefix n, updates, replay SHA256, elapsed 16 256 d61c0b039e2371a32711f91ff292fb91eda2f690689717a8e58ed0c7e3dbf090 15.82
+backward mask mismatch steps, flips, raw, copied, jump, jump-residual squared sums 429 [7.77000000e+02 2.37079131e-06 2.72203871e-09 2.36784884e-06
+ 1.35924231e-15]
+Traceback (most recent call last):
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-13637347-7ca98e54df7a9846/runs/b03a626af844a8c1/study.py", line 109, in <module>
+    main(sys.argv[1])
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-13637347-7ca98e54df7a9846/runs/b03a626af844a8c1/study.py", line 90, in main
+    state = g.state().reshape(3,len(seeds),3,432)
+            ^^^^^^^^^
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-13637347-7ca98e54df7a9846/runs/b03a626af844a8c1/.cache/train.py", line 104, in state
+    assert self.lr.item() == self.rates[self.age-1].item()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+--- release ---
+prefix n, updates, replay SHA256, elapsed 16 256 d61c0b039e2371a32711f91ff292fb91eda2f690689717a8e58ed0c7e3dbf090 14.27
+backward mask mismatch steps, flips, raw, copied, jump, jump-residual squared sums 429 [7.77000000e+02 2.37079131e-06 2.72203871e-09 2.36784884e-06
+ 1.35924231e-15]
+exact full mask prefix replay, SHA256 d61c0b039e2371a32711f91ff292fb91eda2f690689717a8e58ed0c7e3dbf090 common continuation e1c4454f1842a257d24ac9a7b98ba3ceae1f937de67f384df3ab26b4033bcde8
+peak CUDA reserved MiB 110.0 peak RSS MiB 1790.65234375
+elapsed 18.358
+
+--- zeros ---
+raw W m v bits exact, n, through, zero edits 13 16384 [4, 2, 3, 4, 2, 3, 1, 3, 3, 2, 3, 2, 2]
+raw W m v bits exact, n, through, zero edits 2 65536 [17, 13]
+raw W m v bits exact, n, through, zero edits 1 524288 [83]
+peak CUDA reserved MiB 50.0 peak RSS MiB 1237.8046875
+
+--- spot2 ---
+outlier 5557003 1048575 stock grad and v at coordinate 135 5.209168910980225 75.4100341796875
+max grouped vs stock logit difference 0.002666473388671875
+G10 g[135], Δv[135], max |Δv| 5.203263759613037 -6.103515625e-05 6.103515625e-05
+stock dlogits g[135], Δv[135], max |Δv| 5.209172248840332 0.0 1.4901161193847656e-08
+stock h in dR g[135], Δv[135], max |Δv| 5.203263759613037 -6.103515625e-05 6.103515625e-05
+both g[135], Δv[135], max |Δv| 5.209172248840332 0.0 1.4901161193847656e-08
+stock logits with G softmax g[135], Δv[135], max |Δv| 5.20917272567749 0.0 1.4901161193847656e-08
+stock final h with G readout and softmax g[135], Δv[135], max |Δv| 5.209186553955078 0.0 2.384185791015625e-07
+stock CE on G logits g[135], Δv[135], max |Δv| 5.203261852264404 -6.103515625e-05 6.103515625e-05
+peak CUDA reserved MiB 22.0 peak RSS MiB 1422.671875
+
+--- measured GPU-lock jobs ---
+Command exited with non-zero status 1
+probe wall=20.98 cpu=17.74+1.16 rss_KiB=1732528 status=1
+probe wall=23.77 cpu=20.38+1.34 rss_KiB=1746312 status=0
+panel quick wall=15.59 cpu=12.55+1.18 rss_KiB=1740440 status=0
+Command exited with non-zero status 1
+panel main 0 1 wall=8.63 cpu=6.44+1.12 rss_KiB=1688476 status=1
+draws wall=11.46 cpu=9.90+1.16 rss_KiB=1799844 status=0
+panel main 0 1 wall=629.49 cpu=578.35+18.73 rss_KiB=1549072 status=0
+study pilot wall=17.28 cpu=15.42+1.13 rss_KiB=2132076 status=0
+study local wall=92.43 cpu=9.75+1.33 rss_KiB=2081676 status=0
+panel main 3 10 wall=207.61 cpu=198.05+6.36 rss_KiB=1714156 status=0
+precision wall=5.50 cpu=4.36+0.97 rss_KiB=1979828 status=0
+panel main 10 16 wall=182.76 cpu=171.18+6.18 rss_KiB=1723524 status=0
+study cohort wall=14.23 cpu=12.85+1.11 rss_KiB=1972920 status=0
+study cross wall=68.84 cpu=9.49+6.37 rss_KiB=1799484 status=0
+study inversion wall=89.03 cpu=7.84+1.23 rss_KiB=1683712 status=0
+study official wall=18.01 cpu=16.70+1.17 rss_KiB=1478988 status=0
+precision repeat wall=100.10 cpu=10.40+1.57 rss_KiB=2069656 status=0
+Command exited with non-zero status 1
+study release wall=17.55 cpu=15.13+1.37 rss_KiB=1972696 status=1
+study release wall=19.96 cpu=14.39+1.19 rss_KiB=1972976 status=0
+zeros wall=43.07 cpu=5.69+0.97 rss_KiB=1406768 status=0
+spot wall=4.55 cpu=3.25+0.79 rss_KiB=1597880 status=0
+spot wall=3.47 cpu=2.66+0.75 rss_KiB=1598048 status=0
+
+--- separate metered CPU jobs ---
+analysis smoke wall=0.39 cpu=0.25+0.10 rss_KiB=56888 status=0
+manual gradient smoke wall=0.12 cpu=0.07+0.00 rss_KiB=35488 status=0
+paired smoke wall=1.33 cpu=0.94+0.37 rss_KiB=60252 status=0
+decay controls wall=0.08 cpu=0.05+0.02 rss_KiB=62100 status=0
+local analysis wall=0.09 cpu=0.07+0.01 rss_KiB=43104 status=0
+rounding controls wall=0.10 cpu=0.07+0.02 rss_KiB=46796 status=0
+independent warmup wall=1.32 cpu=0.90+0.39 rss_KiB=69648 status=0
+pack analysis wall=13.38 cpu=10.31+0.10 rss_KiB=79260 status=0
+offline verify wall=14.87 cpu=10.40+0.07 rss_KiB=77532 status=0

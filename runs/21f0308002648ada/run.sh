@@ -18,6 +18,8 @@ summary() {
   measure hidden_report
   measure exposure report
   measure gates report
+  measure anchor report
+  measure timing report
   measure budget report
 }
 validate() {
@@ -26,6 +28,8 @@ validate() {
   measure masked pilot
   measure challenge pilot
   measure exposure pilot
+  measure anchor pilot
+  measure timing pilot
 }
 reproduce() {
   measure train pilot
@@ -34,6 +38,8 @@ reproduce() {
   measure budget pilot
   measure masked pilot
   measure exposure pilot
+  measure anchor pilot
+  measure timing pilot
   measure gates pilot
   measure challenge pilot
   for i in 0 32 64 96 128 160; do measure train "$i" "$((i+32))"; done
@@ -45,6 +51,8 @@ reproduce() {
     measure radius "$i" "$((i+48))" 4
     measure challenge "$i" "$((i+48))" 16
     measure gates "$i" "$((i+48))" 8
+    measure anchor "$i" "$((i+48))" 8
+    measure timing "$i" "$((i+48))" 8192
     measure budget sample "$i" "$((i+48))"
   done
   measure exposure fit 2

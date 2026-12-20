@@ -159,7 +159,16 @@ def follow(t, seq, native, edit):
             out.extend(states[:, :, 0])
     return out
 
-def live(i, t, s, name):
+def native_path(after, seq, t, panel):
+    state = after
+    weights = [state[0]]
+    for j, x in enumerate(seq, 1):
+        state = advance(state, grads(state, x), t+j)
+        if j in (1,2,*TAPS):
+            weights.append(state[0])
+    return scores(np.stack(weights), panel)[0]
+
+def live(i, t, s, name, native=None):
     full = name == 'main'
     sibling = name == 'repeat'
     rows = TEST_ROWS if full else TRANSFER_ROWS
@@ -180,6 +189,8 @@ def live(i, t, s, name):
         ce = np.array([[loss(w, val, y) for w in pair] for pair in weights[:len(BASE)]])
         details.update(**checks, ce=ce, first=one[:, 0], endpoints=doses[[0, 4], :, 0])
     panel = stream(i, t, 12 if sibling else 7).standard_normal((rows, 9))
+    if full:
+        details['native'] = native_path(native, seq, t, panel)
     return dict(**measure(weights, s, t, panel), **details)
 
 def names_for(stage, name):
@@ -210,7 +221,7 @@ def experiment(stage, name, count=N):
         d = load(HOME / ('prior_earlier.npz' if t == 16384 else 'prior_main.npz'))
         assert d['age'] == t
         def run(i):
-            return live(i, t, release(row(d, i)), name)
+            return live(i, t, release(row(d, i)), name, d["after"][i])
     np.testing.assert_array_equal(ids, d['ids'])
     start, wall = process_time(), monotonic()
     records = []

@@ -91,6 +91,16 @@ def detail(p, d, s):
             print(f'  {c:12}',*[s.mean(z) for z in (*val,*delta)],s.ratio(delta[0],ref))
         print('  joint minus weights G,A',*[s.mean(z) for z in effects['both']-effects['weights']])
         print('  interaction G,A',*[s.mean(z) for z in effects['both']-effects['weights']-effects['moment']])
+    print('  vs native unedited sibling. Native G,A then G,A difference per sign and mean A difference')
+    for j,t in enumerate((0,1,2,*TAPS)):
+        labels = {0:('release',),1:('first',),2:('ordinary','c0')}.get(t,tuple(f'{t}_{k}' for k in CELLS))
+        native = d['native'][:,j,:2]
+        for label in labels:
+            u = d['level'][:,list(d['names']).index(label),:,:2]-native[:,None]
+            print(f'  {label:14}',np.round(native.mean(0),7),np.round(u.mean(0).ravel(),7),s.mean(u[:,:,1].mean(1)))
+    print('  c0 vs ordinary mean over signs at +2, G then A')
+    avg = d['level'][:,DOSES,:,:2].mean(2)
+    print('  ',*[s.mean(v) for v in (avg[:,0]-avg[:,-1]).T])
     print('  all levels by cell. Columns G+, G−, A+, A−, switch rate, projection on release difference, D projection')
     for j,label in enumerate(d['names']):
         print(f'  {label:14}',np.round(np.r_[d['level'][:,j,:,:2].mean(0).T.ravel(),

@@ -83,7 +83,7 @@ def smoke():
     print('pilot forecast CPU',process_time()-a,'residuals',p['resid'])
     for name in ('main','repeat','earlier'):
         a = process_time()
-        z = job.live(i,t,job.release(p),name)
+        z = job.live(i,t,job.release(p),name,p['after'])
         assert z['level'].shape == (len(job.names_for('live',name)),2,len(job.KEYS))
         print('pilot',name,'CPU',process_time()-a,'affine error',z['affine'])
         if name == 'main':

@@ -42,11 +42,16 @@ case "${1:-quick}" in
         study replay run
         study replay pack
         study audit replay
+        study scalar forecast
+        study audit scalar-forecast
+        study scalar test
+        study scalar pack
+        study audit scalar-test
         ;;
     score) ;;
     *) echo "Use quick, full or score" >&2; exit 2 ;;
 esac
 study score
-for study_name in align transfer proposal replay; do
+for study_name in align transfer proposal replay scalar; do
     study "$study_name" score
 done

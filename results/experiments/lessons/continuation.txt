@@ -1,0 +1,32 @@
+Rule / restricted mean / missed by horizon
+iid 16624.0 8
+easy 14440.0 8
+-easy 19144.0 12
+margin 14000.0 4
+correct 15200.0 7
+confident 17288.0 12
+gap 16488.0 15
+-upper 16976.0 9
+other 14048.0 5
+rejected 14856.0 4
+first 9992.0 0
+swap_first 14776.0 8
+last 20184.0 9
+swap_last 16616.0 7
+best 11408.0 2
+swap_best 15728.0 10
+worst 19296.0 13
+swap_worst 17936.0 11
+including_misses 22808.0 44
+swap_including_misses 16192.0 3
+Difference in updates / simultaneous 95% interval
+swap_first minus first 4784.0 2868.422 6699.578
+last minus swap_last 3568.0 1951.53 5184.47
+other minus first 4056.0 2511.975 5600.025
+last minus -easy 1040.0 -234.076 2314.076
+worst minus best 7888.0 6347.315 9428.685
+last minus first 10192.0 9029.053 11354.947
+swap_best minus best 4320.0 2285.251 6354.749
+worst minus swap_worst 1360.0 192.363 2527.637
+Unseen result for 5620032 16896 8704 21504 10752 12800 19968 22016 14848 10752 13824
+Total suffix training and draw CPU seconds 1708.188

@@ -2,10 +2,10 @@
 from additional import *
 from variants import add
 
-def load_prediction(i,w,c):
+def load_prediction(i,w,ids):
     with np.load(loc('forecast',i)) as z:
         np.testing.assert_array_equal(z['w'],w)
-        np.testing.assert_array_equal(z['ids'],np.arange(len(c)))
+        np.testing.assert_array_equal(z['ids'],ids)
         return z['p'],z['work'],z['clocks']
 
 def lock():
@@ -15,8 +15,9 @@ def lock():
     print('Geometry',fingerprint(c,x,q))
     hashes=[]
     for i,(b,j,s,w) in enumerate(cases()):
-        p,work,_=load_prediction(i,w,c)
-        h=fingerprint(w,c,p,work)
+        ids=ids_for(i,q)
+        p,work,_=load_prediction(i,w,ids)
+        h=fingerprint(w,c[ids],p,work)
         with np.load(loc('controls',i)) as z:
             v=fingerprint(z['value'][:,:4],z['c'],z['p'],z['work'])
         print(i,NETS[b],j,SCALES[s],h,v)
@@ -35,13 +36,14 @@ def reference(i,w,c,b,j,s,short=False):
 
 def run(first,last,stride=1):
     with np.load(TMP/'lock.npz') as z:
-        hashes,c=z['hashes'],z['c']
+        hashes,c,q=z['hashes'],z['c'],z['q']
     for i,(b,j,s,w) in enumerate(cases()):
         if i not in range(first,last,stride): continue
         a=time.process_time()
-        p,work,clocks=load_prediction(i,w,c)
-        assert fingerprint(w,c,p,work)==hashes[i,0]
-        grid,raw=reference(i,w,c,b,j,s)
+        ids=ids_for(i,q)
+        p,work,clocks=load_prediction(i,w,ids)
+        assert fingerprint(w,c[ids],p,work)==hashes[i,0]
+        grid,raw=reference(i,w,c[ids],b,j,s)
         np.savez(loc('truth',i),grid=grid,raw=raw)
         print('reference',i,'CPU',round(time.process_time()-a,2),fingerprint(grid,raw))
 

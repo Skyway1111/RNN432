@@ -12,8 +12,6 @@ from probe import BLOCK, geometry, learners, order_means
 from radius import GAUSS, scores
 
 RULES = "mean order maxHit maxSec maxMin sumHit sumSec sumMin randomSec anti shareMax shareLatin".split()
-TARGETS = "delta v5".split()
-FIELDS = "n k paid".split()
 
 
 def lookup(w,x,rank):

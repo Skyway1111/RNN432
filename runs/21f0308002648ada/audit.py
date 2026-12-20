@@ -83,4 +83,3 @@ def pilot():
     for i in range(8):
         a, names = probe.batch(w,[5439016,i])
     print("CPU/131072 histories",process_time()-t)
-

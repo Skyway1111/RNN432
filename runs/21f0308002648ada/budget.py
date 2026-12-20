@@ -128,7 +128,7 @@ def report():
             ref.append(z["truth"])
     pred,cost,rows,setup,measure = [np.concatenate(x) for x in zip(*data)]
     print("\nExploratory whole-accuracy risk. Replicates",REPS,"caps",CAP,"Nref",REF)
-    print("Across both models and all rules incl. unused tails, total setup and assay wall s",setup.sum(),measure.sum())
+    print("Across all models and rules incl. unused tails, total setup and assay wall s",setup.sum(),measure.sum())
     p = np.concatenate(ref).sum(-1)[:,:,None]/REF
     v = p*(1-p)/(REF-1)
     err = pred - p[:,None,None]

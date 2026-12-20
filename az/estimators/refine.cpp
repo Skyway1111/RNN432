@@ -59,7 +59,7 @@ struct Integral {
     const double *x;
     int i, j, k;
     long left;
-    bool angular;
+    bool angular, charge_all;
     int dense = 0, roots = 0, pieces = 0, arcs = 0;
     double mass[3]{};
 
@@ -71,7 +71,7 @@ struct Integral {
     }
     template <int R, bool Both = false>
     void multiply(const double *matrix, Vec &a, Vec &b, const Vec &c, const Vec &d, unsigned active) {
-        auto count = __builtin_popcount(active);
+        auto count = charge_all ? 16 : __builtin_popcount(active);
         charge(16 + (1 + int(Both)) * R * count);
         dense += (1 + int(Both)) * R * (16 - count) - 16;
         for (int u = 0; u < R; u++) {
@@ -267,13 +267,14 @@ struct Integral {
 } // namespace
 
 extern "C" void sweep(int n, double bound, const double *a, const double *r, const double *o, const double *x,
-                      const int32_t *id, long budget, double *out, int angular) {
+                      const int32_t *id, long budget, double *out, int mode) {
     const Model w{a, r, o};
     List events, next;
     events.reserve(64);
     next.reserve(64);
     for (int h = 0; h < n; h++) {
-        Integral s{w, x + 10 * h, id[3 * h], id[3 * h + 1], id[3 * h + 2], budget, bool(angular)};
+        Integral s{w, x + 10 * h, id[3 * h], id[3 * h + 1], id[3 * h + 2], budget,
+                   bool(mode & 1), bool(mode & 2)};
         try {
             s.solve(bound, events, next);
         } catch (int) {

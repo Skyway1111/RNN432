@@ -15,8 +15,11 @@ PRIORITY = "DFDFZFD"
 AXES = "FDZY12345P"
 
 
-def sweep(w, x, idx, high=8.0, limit=2**48, *, angular=False):
-    """Integrate winning intervals. For angular mass, scale each row by the norm excluding the varying slot."""
+def sweep(w, x, idx, high=8.0, limit=2**48, *, angular=False, charge_all=False):
+    """Integrate winning intervals. Angular rows need unit norm excluding the varying slot.
+
+    With charge_all the cap pays for all columns, retaining the support tests.
+    """
     a, r, o = (np.ascontiguousarray(v.T, np.float64) for v in w)
     if (a.shape, r.shape, o.shape) != ((16,), (16, 16), (16, 10)):
         raise ValueError("expected a 16 x 10 biasless ReLU RNN")
@@ -48,7 +51,7 @@ def sweep(w, x, idx, high=8.0, limit=2**48, *, angular=False):
         np.ascontiguousarray(idx, np.int32),
         int(limit),
         out,
-        int(angular),
+        int(angular) | (int(charge_all) << 1),
     )
     return out
 

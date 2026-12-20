@@ -2,17 +2,17 @@
 
 > Start with the [TLDR](TLDR.md), then use the [experiment index](evidence.md) to find the test behind a claim.
 
-See [notation](notation.md), [prior work](prior-work.md) and [benchmarks](../benchmarks.md).
+[Notation](notation.md) · [Prior work](prior-work.md) · [Benchmarks](../benchmarks.md) · [Parked work](../parked/README.md)
 
-- Put measurements in `findings/` and estimator ideas with a status in `angles/`. Link raw outputs.
-- Start each page with a title, a blank line and a quoted summary. Its first line becomes the index entry.
-- Run `python -m az.check --fix` to rebuild this index and check links and size caps. [Parked work](../parked/README.md)
+Put measurements in `findings/` and estimator ideas with a status in `angles/`. Link raw outputs.
+Start with a title, blank line and quoted summary. Run `python -m az.check --fix` to index its first line and check links and sizes.
 
 <!-- index:start -->
 ### Angles
 | Doc | Status | Summary |
 |---|---|---|
 | [gap](angles/gap.md) | active | Following gate changes as two ranks separate beats sampling on six networks at four budgets. At 100M operations the approximation loses. |
+| [hybrid](angles/hybrid.md) | active | Integrating late arrivals and using points for early arrivals gave 24–25% of iid error at equal arithmetic on familiar learners. |
 | [integration](angles/integration.md) | active | Integrating the runner-up’s winning intervals beats warm float32 sampling at seven budgets on six familiar networks. One transfers. |
 | [lines](angles/lines.md) | active | Following all nine rivals as the top two inputs separate beats random sampling at nine budgets on 192 trained networks. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |

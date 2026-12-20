@@ -1,0 +1,1826 @@
+gate-decoder | d288518e17aa1624 | mixed | plan #2542, parent #2499/#2501
+Base 7185fdde83f02d68c3c831d74bb34854f0acda95. Run either read-only replay from the study commit.
+    bash runs/d288518e17aa1624/run.sh quick
+    bash runs/d288518e17aa1624/run.sh verify
+
+For high arrivals the small net loss hides cancellation. The better approximation
+prepares two score functions separately for each prefix. Two more live hinges
+on the selected side predict almost all native choices. These are approximations to
+the last step given the full prefix computation. Preparing the maps costs extra.
+The training process remains unexplained.
+
+Data and measurements
+  A = ordinary pulse-growth 16..191, 144c9320f1f5ffa892745c7d0361045589662024.
+  B = paired-ranks ordinary N 0..127, e446af8670b16cb9cb44cd9d18c63e25e04e9b46.
+  W/F = 16384/1048576 updates. All 304 development learners. Public 4x3 checks
+  use all five final zoo seeds. No exclusions, no held ARC data, no new training.
+  Inputs are independent standard normals except for stated conditional tests.
+  PCG64 with spawn_key=(stream,), j=0..303 A then B, 304..308 for 4x3.
+  Panel 1 repeats with independent draws. Fractions pool equal-sized learner panels.
+  Conditional rates are ratios of totals unless identified as learner averages.
+  Each interval family resamples learners within cohort, preserving paired arms.
+  The first family covers all 24 primary estimates simultaneously (20k draws,
+  95%, max absolute standardized deviation). Later families are exploratory.
+  First-index argmax. Agreement always requires the exact native class. Same-wrong
+  divides exact matches on native errors by the number of those errors.
+
+Registered results
+  Let M>S be the two largest prefix values and a,b their positions. H is above M,
+  L below S and middle is between. G is the change in logit a minus b when the
+  leaders go from swapped to original at the same last value. Require G(H)>0 and
+  G(L)<0. Place the largest of 10 Gaussians Y last and retain Y>−S. Prefix
+  density is then proportional to min(Phi(−M),Phi(S)); Y or −Y supplies the rarer
+  tail. Draw the other tail independently. Donors are disjoint in the same learner.
+
+  With r=Rh and input weights u, q_i is the secant of ReLU between r_i+u_i x
+  across orders. Thus G=sum (O_ai−O_bi) (r_i^+−r_i^−) q_i. Donor q loses only
+  .01416/.01416 on H while changing .09825/.10294 of signs. In A .05620 lost
+  and .04205 fixed, in B .05855 and .04439. Mean absolute learner losses are
+  .04784/.04717. Even the sign of the net effect differs by learner. L loses
+  .14218/.13918. The mean q_H flips .09005/.09488, above the forecast .08 but
+  the intervals cross. It preserves just .533/.554 of wrong H signs. The W/F
+  exchanges reproduce the positive interaction in #2501. No training attribution.
+
+  Pick detector e by closest RMS match to threshold 1 after isolated positive
+  pulses at each prefix position. Switch at T=−r_e/u_e. The two fixed scores
+  O diag(mean q_side)(r+u x) agree on .64416/.64423 of ten-way winners,
+  .44706/.46189 on errors, .56741/.48208 in the middle. The secant alone need
+  not predict absolute logits. A crossing hinge also needs an offset. Binary
+  majority activation from ordinary branch calibration gives .79944/.80018.
+  Two least-squares maps of (h,x) to last activations give .84058/.84636
+  versus .66016/.65237 pooled. Allowing true record status or even three true
+  bands leaks task information. The full tables separate these cases.
+
+  The largest projected residual energy times centered column power gives
+  .01171/.01768 agreement gain for restoring one exact unit. Both that threshold
+  and its advantage over uniform remain unresolved. Altogether 9/12 targets
+  clear their bounds in both cohorts, 3 unresolved. Physically deleting the final
+  recurrent drive of the strongest mode contrast unit changes .443/.445 of
+  winners. With starting logits supplied, projecting its old activation and
+  inserting [u_i x]+ predicts the exact changed winner at F1 .98567/.98707.
+  A two-pulse template also gets .98307/.98625. This large edit weakly
+  discriminates the rules.
+
+Exploratory mechanisms and rivals
+  factors.py exchanges leader slots, normalized lower draws, S, the conditional
+  upper-gap quantile and tail quantiles. Given s=Phi(S), t=Phi(−M) has density
+  proportional to min(s,t) on (0,1−s). Restore magnitudes by inverse CDF.
+  Keep common lower slots, move displaced draws in order, and also test compacted
+  slot order. Average over all 120 exchange orders. Leader positions account for
+  .14080/.13686 of .14201/.13846 lost on L. They also dominate gross H switches.
+  Two isolated impulses (1,.5) at those positions with (H,L)=(1.5,0) miss only
+  .01033/.00925 of L signs, but use the actual pair. Fitting nonnegative gates
+  directly to native signs reduces L mismatch to .02150/.02236 without that pair
+  as a gate feature. The queried comparison itself still specifies a,b.
+
+  transport.py forecasts swaps from native logits and supplied final drive change.
+  The position template beats the mean and, contrary to prediction, the midpoint
+  at full dose. Just permuting the predicted class IDs nearly ties its switch F1
+  but preserves far fewer post-swap wrong answers. Midpoint beats the template at
+  half dose. The matched comparison shrinks both drive changes to the smaller
+  centered-column-weighted norm. Only the actual full swap gets a task label.
+  nearest uses cosine matching to pulse states. ols uses calibration ranks to
+  infer the pair from h. true and oracle variants intentionally leak information.
+  fit.py distills native winners by regularized cross-entropy on disjoint draws.
+  The constrained diagonal fit loses to the binary mask. Two unrestricted linear
+  maps get .93028/.93124 agreement but .64933/.66158 of errors. These objectives
+  give feasible controls. Classification optimality remains open.
+
+  witness.py verifies 796 exact dyadic certificates (witness.txt gives learner,
+  band 0/1/2=H/M/L, two suffix values and two prefixes). For the same two last
+  values, the same band and the same pulse side, strict winners switch i→j on
+  one prefix and j→i on another. In scores A(prefix)+B(last) within that branch,
+  the difference B_j−B_i would have to increase and decrease at once. Continuity
+  preserves the violations on open sets. All 304 fail on H with earlier classes,
+  300 also on L. Length-three zoo s1 and s4 have witnesses. No inference from
+  failed searches. Exact ties are not needed.
+
+  sweep.cpp intersects score lines between gate knots. It also integrates the sign
+  of G across the combined knots of the two orders. Truncation at ±12 discards
+  <4e−33 unconditional mass. Independent all-pairs midpoint check on two prefixes
+  per learner per panel. For any single sign per prefix and tail the Bayes error
+  is min(p,1−p) for conditional sign probability p. Its min-tail averages are
+  .01893/.01919 on H and .00266/.00252 on L. Any single winning class per pulse
+  side misses at least .11111/.11049 on sampled prefixes. Granting the network's
+  last-win bit separately reduces this to .01301/.01236.
+  For arbitrary prefix intercepts with shared affine x slopes per side, ordered
+  winners must have increasing slope. Keep the two heaviest runs with different
+  winners in each prefix and band. Reversing their order costs at least their
+  smaller mass. Minimize over all class orders by subset DP. Adding the whole
+  remaining mass gives an upper bound by keeping both lines when ordered
+  and only the heavier one under an inversion. These bounds are for sampled prefixes only.
+
+  affine.py computes threshold CDFs v_i=Phi(−r_i/u_i). For either pulse side
+  [l,h] in CDF space freeze gate i at the side median, giving a linear x term
+  and a prefix intercept. Straddling its knot contributes exact residual
+  |u_i| |x−T_i|. Before x, keep k gates with largest possible mismatch mass
+  max(0,min(v_i−l,h−v_i)) live. Compile everything else into two score vectors
+  per side. This uses no labels or original logits. With k=2, fresh F agreement
+  .99796/.99830, same wrong .99179/.99358, middle .99185/.99169. W is similar
+  despite a worse pulse detector. With k=0 the two median maps still agree on
+  .97018/.96672 but only .82300/.75833 in the middle. Between independent
+  prefixes the H masks change about 79% of the time and L masks 60–62%.
+  In rescue.py, weighting straddle mass by the centered output jump ('risk')
+  lost to mass alone for a single restoration. Its >.35 recovery threshold is
+  unresolved. Last-redraw F1 requires both native endpoints exactly right.
+
+  intervene.py targets the unit with greatest total straddling probability before
+  seeing x. Shift that threshold by ±.15 at the last step. The sham draws another
+  non-detector uniformly, allowing coincidence with the target. Enforce equal
+  potential score changes in the second comparison by shortening each displacement
+  until |delta_i u_i| times centered column norm matches the smaller dose.
+  Target/random winner-switch ratios of 2.519/2.700 reverse to .926/.931,
+  refuting the >1.3 matched prediction. No starting logits supplied. Reserving
+  the edited hinge and the most ambiguous remaining one gives .99469/.99495
+  exact old-and-new F1. The gain over the frozen median is .0602/.0599, short
+  of .08 by point estimate. Jump weighting ties. For a change, F1 counts twice
+  exact predicted switches divided by actual plus predicted switches.
+
+  certificate.py checks a simpler rival at three comparisons after the prefix.
+  One affine map at x=0 plus three live hinges misses .03144/.03045. Pulse+2
+  misses .00196/.00170 and a random split+2 misses .04331/.04142. In each
+  branch, all omitted gate errors are nested intervals at the left or right
+  edge in CDF space. The largest omitted width on each side sums to exactly
+  the probability of any changed bit, an upper bound on winner mismatch.
+  Pulse+2 predicts .01800/.01654 against empirical .01796/.01661. Minimizing
+  the union by allocating the two live hinges between sides had no clear
+  benefit on winners. Most of the routing benefit comes from adapting the
+  frozen mask. Selecting only live identities under the common mask misses
+  .08912/.08511. Selecting only the mask misses .00628/.00645.
+
+  Best exploratory rule, affine.py with min_flags=True and live=2. Minimize
+  expected COUNT of incorrect bits over the split as well. At fixed split
+  remove the two largest straddle masses per branch and sum the rest. Between
+  adjacent knots each straddle mass is zero or a minimum of affine terms.
+  Minimizing over which two to drop preserves concavity, so a knot minimizes
+  the sum. An endpoint split cannot beat the nearest extreme knot. No final x
+  or true ranks are used to choose this split. It selects the pulse detector
+  in .346/.363 of prefixes. Both the mask and the choice of two remaining
+  hinges can change with the prefix. The scores use the full h at time 9.
+
+  In A/B on independent ablation inputs, ten-way agreement .999419/.999443,
+  middle .998529/.998261, same wrong .997956/.997613. The second draw gives
+  .999390/.999477 overall. Across both, 1425 mismatches in 2490368 decisions
+  (H 817, M 371, L 237). Worst observed A and B learners miss 34 and 31 out
+  of 8192. Native task accuracy on the first draw is .92468/.92011. The
+  decoder itself scores .92436/.91987. Near-perfect fidelity includes many
+  errors. The network uses all hinges. The approximation computes
+  extra prefix quantities and can store more than the original state.
+  The .995 edit F1 concerns the pulse version. Reselecting an optimized
+  split under intervention remains untested. Next freeze both versions on unfamiliar
+  weights and predict changes under joint edits that move the selector and
+  another threshold across each other, comparing fixed vs recomputed splits.
+
+Audit and limits
+  On panel 0, a separate PyTorch trace, pivoted QR and physical row zeroing matched every
+  primary count on all 304 learners. Independent non-dyadic rescalings with a
+  simultaneous permutation preserved counts and mapped IDs. A 512-quartet
+  check first changed one earlier-only k8 result in j216. Exact projected
+  gates had roundoff power ~1e−26. Treat single-sign gates on each branch as
+  zero projection error and break ties by centered preactivation energy.
+  Rerunning only affected exploratory k8 in the repeat. Separately, dark 4x3
+  intervals required exact zeros at computed knots. Restoring in activation
+  space fixed dark ties on s0/s2 without changing length-ten counts. Solver
+  smoke hit a cap on free H fits. With L2=1e−5, cap 900 the fits converged.
+  An interruption left two empty archives. Regeneration reproduced
+  the reported fit and intervention figures. A missing comma in the combined
+  runner failed before computation and was corrected. No omitted models.
+
+  Replays checked every learner in both panels for each analysis, using separate
+  invocations of study.py verify by section, plus witness.py verify and audit.py.
+  The combined run.sh quick also passed. It checks four 432-weight learners and
+  all small cases per panel, all exact certificates, and two independent audits.
+  The per-learner NPZ arrays preserve the counts or conditional estimates.
+  The full replay checks numerical estimates within tolerance and exact decision
+  counts. Optimizer iteration counts may vary by BLAS. C++17 required.
+
+  CPU only, OMP 2, OpenBLAS 1, CUDA hidden. 1665.36 timed CPU seconds total
+  including smoke, interrupted-output recovery, failures and replays. Allow
+  <1750 seconds including short inspections. Largest timed RSS 785412 KiB,
+  aggregate <3 GiB. Quick replay 16.39 wall seconds on this host.
+  Replay from a full clone with the pinned model archives and science interpreter.
+
+Raw tables
+pulse-growth ordinary 16..191 and paired-ranks N 0..127. W/F updates 16384/1048576.
+SHA256 float64 becddf45dfba5a8d5774e0fc2bb7d66fae4edc86047adaa4d439c30d7cbc8b7e
+
+ counts PCG64 Registered exchange and choices. (5510000, 5511000) + j, 4096 quartets streams 0/1, 8192 iid streams 2/3.
+Panel 0
+PCG64 5513000 spawn streams 0,1. Paired 20k learner bootstrap max-|t| 95% across both cohorts. Multiplier 3.005257
+A H donor loss (abs<.04) 0.014159 -0.000863 0.029181
+A H donor flip (>.075) 0.098251 0.080809 0.115694
+A L donor loss (>.09) 0.142177 0.119624 0.164730
+A H mean flip (<.08) 0.090055 0.070951 0.109158
+A H mean keeps native failure (<.70) 0.532792 0.476001 0.589582
+A iid mean mismatch (>.10) 0.355843 0.327571 0.384114
+A iid mean keeps wrong (<.60) 0.447064 0.428441 0.465687
+A iid pulse over pooled (>.04) 0.180427 0.160868 0.199986
+A iid pulse mismatch (>.04) 0.159416 0.144640 0.174193
+A 1 patch over pulse (>.01) 0.011708 -0.001557 0.024974
+A 1 patch over uniform (>.005) 0.008823 -0.003002 0.020649
+A edit pulse F1 (>.75) 0.985668 0.978460 0.992875
+B H donor loss (abs<.04) 0.014162 -0.003685 0.032009
+B H donor flip (>.075) 0.102938 0.081885 0.123990
+B L donor loss (>.09) 0.139175 0.113048 0.165303
+B H mean flip (<.08) 0.094875 0.071321 0.118430
+B H mean keeps native failure (<.70) 0.553524 0.486505 0.620543
+B iid mean mismatch (>.10) 0.355774 0.322850 0.388698
+B iid mean keeps wrong (<.60) 0.461893 0.434612 0.489175
+B iid pulse over pooled (>.04) 0.193990 0.168019 0.219960
+B iid pulse mismatch (>.04) 0.153638 0.136625 0.170650
+B 1 patch over pulse (>.01) 0.017682 0.001493 0.033871
+B 1 patch over uniform (>.005) 0.014658 0.000366 0.028949
+B edit pulse F1 (>.75) 0.987072 0.979322 0.994822
+Panel 0 cohort A
+Swap order. For each tail: correct lost fixed disagree tie both_correct
+F                  0.902197 0.000000 0.000000 0.000000 0.000000 0.866422 0.963748 0.000000 0.000000 0.000000 0.000000 0.866422
+donor              0.888038 0.056205 0.042046 0.098251 0.000000 0.711294 0.821571 0.146115 0.003938 0.150054 0.000000 0.711294
+mean               0.903531 0.044360 0.045695 0.090055 0.000000 0.739459 0.835076 0.131682 0.003010 0.134692 0.000000 0.739459
+template           0.904812 0.042304 0.044919 0.087223 0.000000 0.732504 0.826956 0.139801 0.003009 0.142810 0.000000 0.732504
+mid                0.881079 0.038312 0.017194 0.055506 0.000000 0.784642 0.902849 0.063359 0.002459 0.065818 0.000000 0.784642
+redraw             0.901984 0.014095 0.013883 0.027978 0.000000 0.866139 0.963688 0.001955 0.001895 0.003849 0.000000 0.866139
+sign               0.842087 0.124356 0.064246 0.188603 0.000000 0.798648 0.903240 0.080720 0.020212 0.100933 0.000000 0.798648
+odds               0.707840 0.226827 0.032471 0.259298 0.000000 0.000000 0.292160 0.672821 0.001233 0.674054 0.000000 0.000000
+half               0.246808 0.678704 0.023315 0.702019 0.000000 0.000000 0.753192 0.214525 0.003969 0.218493 0.000000 0.000000
+opposite           0.164924 0.761167 0.023894 0.785061 0.000000 0.000852 0.096469 0.868186 0.000907 0.869093 0.000000 0.000852
+W                  0.601888 0.321184 0.020875 0.342059 0.000000 0.497251 0.894003 0.074681 0.004936 0.079616 0.000000 0.497251
+WcFq               0.665391 0.263594 0.026789 0.290383 0.000000 0.518308 0.846570 0.122151 0.004973 0.127124 0.000000 0.518308
+FcWq               0.664961 0.251032 0.013797 0.264829 0.000000 0.592239 0.924587 0.044024 0.004863 0.048888 0.000000 0.592239
+H native / signed donor loss / donor gross learner quantiles [0 .1 .5 .9 1]
+[[ 0.25708   0.711182  0.95459   0.991089  0.996826]
+ [-0.208252 -0.065186  0.007446  0.107666  0.194824]
+ [ 0.00708   0.021362  0.071655  0.207397  0.401611]]
+H donor improves / tied / worse; absolute loss and |loss|/gross 63 0 113 0.047842 0.486933
+H donor failure retention, L donor failure retention [0.570093 0.891368]
+Native H-L gain in F minus sum of single W->F substitutions [0.173732 0.086594]
+Winners all N 1441792 native errors 109255 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.924223 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.632648 0.644157 0.447064 0.295181 0.313943 0.640167 0.943151
+template           0.635338 0.647217 0.450497 0.293735 0.311143 0.644174 0.942847
+donor              0.632309 0.657401 0.537760 0.206627 0.307571 0.655663 0.942259
+sign               0.163201 0.163476 0.143453 0.139820 0.771617 0.174109 0.892103
+odds               0.203199 0.208361 0.239833 0.171718 0.734036 0.338946 0.446299
+half               0.261672 0.269838 0.261489 0.153723 0.674200 0.488104 0.501478
+prior              0.577806 0.589417 0.409830 0.256611 0.365862 0.613184 0.875753
+no_x               0.526142 0.534901 0.340735 0.225152 0.415142 0.640281 0.813674
+opposite           0.083267 0.084987 0.106576 0.083868 0.847312 0.187234 0.128003
+gate_freq          0.608421 0.618217 0.424136 0.294851 0.338145 0.614150 0.943889
+binary             0.758623 0.799443 0.699620 0.160945 0.177795 0.798169 0.952146
+energy             0.609264 0.626653 0.491181 0.261700 0.334790 0.627901 0.941984
+pooled             0.643519 0.660157 0.463750 0.244181 0.299208 0.735370 0.823746
+pulse              0.817132 0.840584 0.588669 0.279191 0.128247 0.826871 0.967951
+oracle_mean        0.642091 0.651298 0.437005 0.315510 0.306040 0.638834 0.949778
+oracle2            0.827415 0.847550 0.572779 0.307061 0.120076 0.827489 0.972500
+oracle3            0.841719 0.866909 0.610791 0.278358 0.103597 0.848731 0.975299
+oracle_label       0.684175 0.683962 0.383406 0.386216 0.269314 0.638834 0.986327
+earlier_oracle     0.832914 0.866067 0.659549 0.222040 0.108134 0.826871 1.000000
+restore            0.826546 0.852292 0.605062 0.265306 0.117781 0.841320 0.971753
+anti               0.750626 0.768899 0.531243 0.290092 0.195580 0.756249 0.957305
+uniform            0.819219 0.843469 0.594731 0.274720 0.125821 0.830528 0.968842
+scale              0.817095 0.840849 0.590380 0.276903 0.128111 0.829348 0.968219
+k2                 0.861202 0.894282 0.669397 0.232859 0.080666 0.888728 0.977249
+k4                 0.902884 0.951700 0.795964 0.151755 0.032838 0.948941 0.990598
+k8                 0.923273 0.994223 0.962830 0.026525 0.002960 0.993661 0.999195
+Winners high N 144002 native errors 24590 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.829238 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.729052 0.740024 0.467751 0.403497 0.169088 0.754677 0.962889
+template           0.737976 0.751260 0.473363 0.395567 0.158810 0.765878 0.963473
+donor              0.678116 0.716393 0.523912 0.299756 0.202310 0.729809 0.960216
+sign               0.236816 0.231879 0.152013 0.180927 0.623318 0.240469 0.942827
+odds               0.276288 0.305058 0.338674 0.170191 0.582013 0.618262 0.507785
+half               0.116603 0.152699 0.323261 0.111875 0.731740 0.247240 0.583888
+prior              0.358037 0.387467 0.369662 0.197316 0.504896 0.595617 0.596485
+no_x               0.045909 0.061096 0.123627 0.034689 0.789253 0.746462 0.079256
+opposite           0.039972 0.063687 0.202277 0.063400 0.800093 0.257802 0.162331
+gate_freq          0.653408 0.664206 0.440098 0.376861 0.240184 0.693088 0.943667
+binary             0.780774 0.850551 0.667588 0.258967 0.092686 0.860349 0.970375
+energy             0.737983 0.753524 0.488125 0.397113 0.159067 0.767809 0.962126
+pooled             0.072298 0.117353 0.348434 0.084587 0.771385 0.238274 0.430925
+pulse              0.757094 0.809433 0.602725 0.296218 0.122727 0.832065 0.953903
+oracle_mean        0.740642 0.748003 0.462464 0.419357 0.160206 0.763753 0.971945
+oracle2            0.823752 0.867696 0.596991 0.339650 0.063485 0.882335 0.976757
+oracle3            0.823752 0.867696 0.596991 0.339650 0.063485 0.882335 0.976757
+oracle_label       0.750906 0.747358 0.427898 0.448678 0.154949 0.763753 0.977091
+earlier_oracle     0.770302 0.839141 0.676454 0.273322 0.105610 0.832065 1.000000
+restore            0.761392 0.825259 0.640789 0.266775 0.113401 0.844023 0.962494
+anti               0.723052 0.763892 0.556730 0.317568 0.160414 0.789704 0.945758
+uniform            0.759036 0.814148 0.611862 0.289122 0.119573 0.836240 0.955404
+scale              0.759739 0.814808 0.611305 0.288817 0.118818 0.836440 0.957244
+k2                 0.782052 0.861953 0.698902 0.230988 0.086631 0.877127 0.971882
+k4                 0.807919 0.923223 0.817771 0.142538 0.045659 0.933730 0.984250
+k8                 0.826551 0.985493 0.960024 0.029240 0.007680 0.986584 0.998389
+Winners middle N 144895 native errors 9452 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.934767 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.558563 0.567411 0.400444 0.264812 0.393478 0.464633 0.589247
+template           0.559826 0.568087 0.398646 0.272006 0.392684 0.471293 0.589572
+donor              0.532751 0.546271 0.437579 0.230322 0.417040 0.471907 0.567935
+sign               0.036820 0.043314 0.150339 0.050783 0.901260 0.127230 0.095428
+odds               0.829359 0.787053 0.091198 0.739738 0.153663 0.399303 0.798081
+half               0.725401 0.700901 0.179962 0.555544 0.245605 0.428662 0.718155
+prior              0.768149 0.742821 0.187262 0.575540 0.204162 0.464750 0.758294
+no_x               0.133069 0.141689 0.398117 0.265975 0.819048 0.464674 0.163601
+opposite           0.766935 0.723862 0.083580 0.743864 0.216357 0.328783 0.735119
+gate_freq          0.582139 0.589116 0.387643 0.280681 0.370938 0.473343 0.610753
+binary             0.639580 0.655709 0.516504 0.269255 0.312751 0.573719 0.669685
+energy             0.523372 0.533138 0.408379 0.258675 0.428269 0.483281 0.554857
+pooled             0.314372 0.337955 0.568345 0.206835 0.633887 0.581021 0.352621
+pulse              0.847648 0.850706 0.458950 0.412082 0.114000 0.610967 0.859119
+oracle_mean        0.640816 0.629808 0.290203 0.458950 0.323890 0.441389 0.646171
+oracle2            0.884565 0.869319 0.339928 0.573635 0.087622 0.579088 0.874958
+oracle3            0.884516 0.867221 0.285654 0.550783 0.086180 0.605749 0.877891
+oracle_label       1.000000 0.934767 0.000000 1.000000 0.000000 0.441389 0.934767
+earlier_oracle     0.934767 0.982788 0.736140 0.000000 0.000000 0.610967 1.000000
+restore            0.845599 0.853218 0.491430 0.374630 0.113606 0.658152 0.861955
+anti               0.777246 0.778322 0.418959 0.402455 0.183774 0.535995 0.789972
+uniform            0.847782 0.852055 0.468558 0.403050 0.113277 0.623898 0.860430
+scale              0.846206 0.849312 0.459479 0.411871 0.115428 0.631989 0.857704
+k2                 0.870444 0.883516 0.551312 0.350931 0.087215 0.750447 0.889893
+k4                 0.933835 0.961365 0.682713 0.260686 0.017937 0.888809 0.965057
+k8                 0.934401 0.995466 0.962336 0.026238 0.002077 0.986873 0.996211
+Winners low N 1152895 native errors 75213 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.934762 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.629918 0.641829 0.446160 0.263585 0.322040 0.647925 0.985164
+template           0.632008 0.644166 0.449537 0.263173 0.319922 0.650700 0.984670
+donor              0.639100 0.664000 0.554877 0.173201 0.306961 0.669496 0.987061
+sign               0.169890 0.170035 0.139790 0.137569 0.773847 0.171712 0.985893
+odds               0.115375 0.123553 0.226198 0.100834 0.825965 0.296472 0.394408
+half               0.221510 0.230293 0.251539 0.116908 0.720878 0.525659 0.463953
+prior              0.581334 0.595361 0.450933 0.235917 0.368818 0.634033 0.925397
+no_x               0.635527 0.643500 0.404505 0.282292 0.317651 0.649089 0.987107
+opposite           0.002751 0.007355 0.078178 0.007618 0.932507 0.160630 0.047413
+gate_freq          0.606105 0.616131 0.423504 0.269820 0.346260 0.621987 0.985785
+binary             0.770818 0.811123 0.733105 0.115286 0.171465 0.818611 0.985368
+energy             0.603981 0.622560 0.502586 0.217808 0.344990 0.628601 0.988122
+pooled             0.756234 0.768450 0.488307 0.301052 0.198168 0.816858 0.932022
+pulse              0.820796 0.843203 0.600375 0.256924 0.130727 0.853357 0.983384
+oracle_mean        0.629942 0.641920 0.447130 0.263532 0.322012 0.648046 0.985166
+oracle2            0.820690 0.842298 0.594126 0.262907 0.131224 0.851857 0.984227
+oracle3            0.838584 0.866772 0.656163 0.224084 0.110797 0.875071 0.987360
+oracle_label       0.636147 0.644523 0.417042 0.288660 0.317446 0.648046 0.993960
+earlier_oracle     0.827934 0.854761 0.644397 0.233178 0.122040 0.853357 1.000000
+restore            0.832290 0.855552 0.607661 0.251087 0.118852 0.864002 0.986709
+anti               0.750724 0.768341 0.537022 0.266988 0.201455 0.779752 0.979778
+uniform            0.823147 0.846052 0.604987 0.253884 0.128178 0.855783 0.984145
+scale              0.820600 0.843039 0.599989 0.256046 0.130865 0.853266 0.983479
+k2                 0.869927 0.899673 0.674591 0.218632 0.079098 0.907556 0.988898
+k4                 0.910856 0.954043 0.803066 0.141079 0.033110 0.958399 0.994601
+k8                 0.933955 0.995157 0.963809 0.025674 0.002482 0.995399 0.999670
+Pulse threshold mismatch, pulse high, true high, native multiway tie frequencies: [0.0161535 0.1121438 0.0998771 0.       ]
+Patch=edit, patch=detector, pulse=edit, patch=scale counts: [18, 0, 98, 14]
+Intervention predSwitch switch exactChange F1 agree loss gain exactLost/loss exactGained/gain
+pulse              0.447857 0.442899 0.438995 0.985668 0.988679 0.408456 0.011255 0.991084 0.991619
+mean               0.447251 0.442899 0.436632 0.981029 0.985537 0.408456 0.011255 0.985904 0.980834
+template           0.444865 0.442899 0.436365 0.983066 0.987423 0.408456 0.011255 0.985278 0.979047
+pooled             0.499715 0.442899 0.421263 0.893819 0.912469 0.408456 0.011255 0.952122 0.940470
+local              0.388929 0.442899 0.350936 0.843772 0.885243 0.408456 0.011255 0.792372 0.694521
+half               0.546156 0.442899 0.347943 0.703586 0.760309 0.408456 0.011255 0.784817 0.909164
+actual             0.442899 0.442899 0.442899 1.000000 1.000000 0.408456 0.011255 1.000000 1.000000
+Panel 0 cohort B
+Swap order. For each tail: correct lost fixed disagree tie both_correct
+F                  0.892969 0.000000 0.000000 0.000000 0.000000 0.855467 0.962023 0.000000 0.000000 0.000000 0.000000 0.855467
+donor              0.878807 0.058550 0.044388 0.102938 0.000000 0.703669 0.822847 0.143398 0.004223 0.147621 0.000000 0.703669
+mean               0.893667 0.047089 0.047787 0.094875 0.000000 0.730822 0.835894 0.129541 0.003412 0.132954 0.000000 0.730822
+template           0.898972 0.041376 0.047379 0.088755 0.000000 0.728075 0.828306 0.137037 0.003321 0.140358 0.000000 0.728075
+mid                0.883768 0.031834 0.022633 0.054466 0.000000 0.776186 0.891624 0.072662 0.002264 0.074926 0.000000 0.776186
+redraw             0.892946 0.014248 0.014225 0.028473 0.000000 0.855438 0.962038 0.001829 0.001844 0.003674 0.000000 0.855438
+sign               0.820616 0.141014 0.068661 0.209675 0.000000 0.780582 0.897223 0.085560 0.020760 0.106319 0.000000 0.780582
+odds               0.695742 0.230896 0.033669 0.264565 0.000000 0.000000 0.304258 0.659302 0.001537 0.660839 0.000000 0.000000
+half               0.225298 0.693741 0.026070 0.719810 0.000000 0.000000 0.774702 0.191477 0.004156 0.195633 0.000000 0.000000
+opposite           0.164106 0.754351 0.025488 0.779839 0.000000 0.001261 0.106333 0.856863 0.001173 0.858036 0.000000 0.001261
+W                  0.566694 0.347227 0.020952 0.368179 0.000000 0.458395 0.890192 0.077244 0.005413 0.082657 0.000000 0.458395
+WcFq               0.649490 0.270170 0.026691 0.296862 0.000000 0.492098 0.836433 0.130749 0.005159 0.135908 0.000000 0.492098
+FcWq               0.625624 0.281853 0.014507 0.296360 0.000000 0.560635 0.931509 0.035807 0.005293 0.041100 0.000000 0.560635
+H native / signed donor loss / donor gross learner quantiles [0 .1 .5 .9 1]
+[[ 0.150879  0.731616  0.9552    0.990723  0.996826]
+ [-0.265625 -0.051611  0.010376  0.095947  0.160889]
+ [ 0.011963  0.023462  0.080078  0.209741  0.385742]]
+H donor improves / tied / worse; absolute loss and |loss|/gross 42 0 86 0.047167 0.458207
+H donor failure retention, L donor failure retention [0.58528  0.888805]
+Native H-L gain in F minus sum of single W->F substitutions [0.184549 0.084272]
+Winners all N 1048576 native errors 83883 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.920003 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.630958 0.644226 0.461893 0.296031 0.312727 0.649372 0.937865
+template           0.632236 0.645980 0.464874 0.293075 0.311212 0.652165 0.937404
+donor              0.635435 0.664417 0.561151 0.198860 0.300476 0.668276 0.940516
+sign               0.159183 0.159434 0.140005 0.136857 0.771769 0.170194 0.876040
+odds               0.213954 0.219440 0.253019 0.184435 0.720803 0.338756 0.471465
+half               0.287436 0.298261 0.293981 0.158673 0.645260 0.501644 0.523757
+prior              0.581298 0.594425 0.427047 0.262950 0.359740 0.620256 0.874287
+no_x               0.533234 0.543257 0.351573 0.226279 0.404871 0.649520 0.815391
+opposite           0.082660 0.084365 0.108377 0.087062 0.844308 0.186428 0.132145
+gate_freq          0.612580 0.623377 0.435762 0.300800 0.331486 0.627044 0.939291
+binary             0.755721 0.800175 0.712373 0.156683 0.176816 0.803949 0.950246
+energy             0.600932 0.620384 0.500531 0.257370 0.339660 0.626060 0.939882
+pooled             0.633471 0.652372 0.475972 0.239703 0.305707 0.747915 0.799227
+pulse              0.819847 0.846362 0.605963 0.274513 0.122116 0.836938 0.965285
+oracle_mean        0.640594 0.651470 0.450604 0.314653 0.304580 0.647656 0.944543
+oracle2            0.830164 0.853262 0.588761 0.300025 0.113840 0.837485 0.968987
+oracle3            0.846316 0.873587 0.619506 0.278614 0.095975 0.853542 0.978061
+oracle_label       0.689870 0.691048 0.399151 0.384428 0.260886 0.647656 0.985991
+earlier_oracle     0.838198 0.874523 0.672961 0.218876 0.099315 0.836938 1.000000
+restore            0.833572 0.864044 0.634551 0.253639 0.106721 0.856367 0.970254
+anti               0.750387 0.771268 0.547072 0.286053 0.192499 0.765692 0.950957
+uniform            0.821857 0.849386 0.613209 0.269079 0.119671 0.840446 0.966339
+scale              0.819674 0.846277 0.606428 0.273870 0.122238 0.838617 0.965062
+k2                 0.861430 0.898955 0.691821 0.222739 0.076391 0.893863 0.977336
+k4                 0.899919 0.953823 0.813371 0.139540 0.031247 0.952005 0.990565
+k8                 0.919183 0.995013 0.969493 0.021578 0.002546 0.994370 0.999334
+Winners high N 105027 native errors 19097 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.818171 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.727346 0.739334 0.472221 0.406294 0.164701 0.753292 0.968856
+template           0.739638 0.752797 0.475101 0.402733 0.151761 0.765994 0.970712
+donor              0.672027 0.717749 0.540870 0.289417 0.198768 0.730241 0.966551
+sign               0.205071 0.200339 0.141907 0.167932 0.643634 0.208927 0.949089
+odds               0.286422 0.315052 0.361837 0.204378 0.568911 0.616499 0.528655
+half               0.110553 0.150057 0.335498 0.118238 0.729117 0.241024 0.578623
+prior              0.369134 0.398755 0.390323 0.227418 0.490388 0.591315 0.624268
+no_x               0.046769 0.061860 0.112688 0.029691 0.776800 0.748112 0.078418
+opposite           0.048483 0.073553 0.216579 0.078703 0.783998 0.256877 0.210613
+gate_freq          0.641854 0.653594 0.450123 0.385558 0.246422 0.682015 0.949308
+binary             0.776800 0.852600 0.672776 0.255904 0.087901 0.860902 0.976730
+energy             0.744142 0.757415 0.473216 0.400220 0.146800 0.772439 0.967542
+pooled             0.073438 0.124206 0.381840 0.102634 0.763394 0.236958 0.442277
+pulse              0.749874 0.805479 0.610410 0.304603 0.123682 0.827006 0.959363
+oracle_mean        0.735278 0.743771 0.464785 0.418076 0.158912 0.759490 0.972902
+oracle2            0.820475 0.868024 0.602765 0.341258 0.059747 0.882402 0.977273
+oracle3            0.820475 0.868024 0.602765 0.341258 0.059747 0.882402 0.977273
+oracle_label       0.744370 0.744161 0.437556 0.438708 0.153570 0.759490 0.978586
+earlier_oracle     0.762499 0.833738 0.671938 0.280149 0.106611 0.827006 1.000000
+restore            0.756101 0.826978 0.657433 0.267634 0.110733 0.844107 0.968903
+anti               0.714531 0.754958 0.555585 0.333246 0.164234 0.781199 0.949451
+uniform            0.751849 0.810395 0.619240 0.297259 0.120372 0.831403 0.960845
+scale              0.753797 0.811153 0.615018 0.299576 0.118846 0.832205 0.961972
+k2                 0.775001 0.863892 0.713934 0.225062 0.084093 0.877908 0.975806
+k4                 0.806002 0.929970 0.824423 0.142640 0.038104 0.937521 0.988641
+k8                 0.816257 0.986670 0.964549 0.027334 0.006884 0.987289 0.999029
+Winners middle N 104987 native errors 7112 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.932258 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.464772 0.482079 0.454584 0.199100 0.480974 0.478354 0.505539
+template           0.458828 0.477050 0.463161 0.194179 0.486584 0.481431 0.500262
+donor              0.474821 0.495823 0.491142 0.181102 0.469706 0.489194 0.518026
+sign               0.065541 0.069666 0.143560 0.082677 0.872318 0.128635 0.122082
+odds               0.809834 0.770133 0.119938 0.705990 0.170250 0.391896 0.781925
+half               0.730776 0.704716 0.185180 0.569882 0.240087 0.435587 0.721308
+prior              0.739892 0.719270 0.223003 0.527418 0.228095 0.463143 0.736177
+no_x               0.138208 0.146904 0.404246 0.275872 0.812739 0.478240 0.168573
+opposite           0.742054 0.698248 0.086755 0.733408 0.239887 0.321373 0.710431
+gate_freq          0.498252 0.513416 0.439398 0.215551 0.448608 0.481507 0.536790
+binary             0.567956 0.594131 0.583240 0.196850 0.377637 0.582205 0.609028
+energy             0.466191 0.483774 0.456693 0.197132 0.479421 0.487718 0.507225
+pooled             0.303266 0.330012 0.592942 0.198116 0.642413 0.588568 0.344166
+pulse              0.830046 0.837494 0.497328 0.387373 0.128454 0.626411 0.845305
+oracle_mean        0.552926 0.549325 0.334646 0.387795 0.405603 0.453990 0.568127
+oracle2            0.868260 0.856335 0.372891 0.548931 0.101184 0.590921 0.861630
+oracle3            0.895320 0.878366 0.301040 0.551322 0.074285 0.608075 0.888367
+oracle_label       1.000000 0.932258 0.000000 1.000000 0.000000 0.453990 0.932258
+earlier_oracle     0.932258 0.984141 0.765889 0.000000 0.000000 0.626411 1.000000
+restore            0.828379 0.842895 0.549213 0.334927 0.126568 0.673674 0.850743
+anti               0.742940 0.747883 0.452475 0.379499 0.215027 0.549582 0.759265
+uniform            0.830403 0.839238 0.507619 0.377188 0.127407 0.637941 0.847042
+scale              0.826569 0.834084 0.498031 0.387092 0.131912 0.639222 0.841866
+k2                 0.860507 0.880814 0.606580 0.306805 0.092535 0.754751 0.886681
+k4                 0.922267 0.958204 0.740720 0.210208 0.024232 0.896997 0.961529
+k8                 0.931934 0.996161 0.968785 0.020669 0.001724 0.987179 0.996876
+Winners low N 838562 native errors 57674 task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.931223 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.639692 0.652615 0.459375 0.271474 0.310202 0.657768 0.988111
+template           0.640495 0.653751 0.461699 0.268960 0.309226 0.659285 0.987962
+donor              0.650961 0.678845 0.576499 0.171065 0.292027 0.682936 0.990150
+sign               0.165159 0.165550 0.138936 0.133249 0.775228 0.170546 0.961285
+odds               0.130274 0.138519 0.233398 0.113517 0.808756 0.297316 0.425433
+half               0.254085 0.265935 0.293651 0.121355 0.685484 0.542556 0.492152
+prior              0.588015 0.603302 0.464369 0.242102 0.359859 0.643552 0.922892
+no_x               0.643618 0.653173 0.424177 0.285259 0.307224 0.658616 0.988675
+opposite           0.004385 0.008862 0.075216 0.010126 0.927534 0.160710 0.049916
+gate_freq          0.623228 0.633359 0.430558 0.283247 0.327476 0.638380 0.988429
+binary             0.776589 0.819405 0.741409 0.118875 0.162810 0.824578 0.989649
+energy             0.599865 0.620325 0.514981 0.217498 0.346317 0.625046 0.990586
+pooled             0.744955 0.758882 0.492718 0.290217 0.206228 0.831861 0.900907
+pulse              0.827334 0.852593 0.617887 0.250633 0.121126 0.864540 0.981049
+oracle_mean        0.639712 0.652698 0.460207 0.271387 0.310176 0.657896 0.988118
+oracle2            0.826608 0.851028 0.610743 0.255678 0.122200 0.862729 0.981391
+oracle3            0.843418 0.873685 0.664320 0.224243 0.103228 0.880660 0.989389
+oracle_label       0.644216 0.654196 0.435656 0.290547 0.306990 0.657896 0.993645
+earlier_oracle     0.835902 0.865907 0.661841 0.225578 0.110835 0.864540 1.000000
+restore            0.843926 0.871334 0.637497 0.238981 0.103734 0.880776 0.985386
+anti               0.755811 0.776238 0.555918 0.258903 0.193219 0.790806 0.975146
+uniform            0.829555 0.855540 0.624233 0.246416 0.118615 0.866932 0.981963
+scale              0.827061 0.852203 0.616950 0.251396 0.121452 0.864385 0.980873
+k2                 0.872371 0.905618 0.695010 0.211603 0.073405 0.913278 0.988877
+k4                 0.908883 0.956262 0.818670 0.129799 0.031267 0.960707 0.994442
+k8                 0.930477 0.995914 0.971218 0.019784 0.002106 0.996157 0.999680
+Pulse threshold mismatch, pulse high, true high, native multiway tie frequencies: [0.0160236 0.1136541 0.1001616 0.       ]
+Patch=edit, patch=detector, pulse=edit, patch=scale counts: [7, 0, 78, 4]
+Intervention predSwitch switch exactChange F1 agree loss gain exactLost/loss exactGained/gain
+pulse              0.448989 0.444634 0.441035 0.987072 0.989853 0.407326 0.011256 0.991747 0.991866
+mean               0.448024 0.444634 0.439158 0.983934 0.987782 0.407326 0.011256 0.987682 0.980175
+template           0.445787 0.444634 0.439090 0.986251 0.989833 0.407326 0.011256 0.987518 0.979327
+pooled             0.506294 0.444634 0.422713 0.889054 0.907516 0.407326 0.011256 0.951680 0.942726
+local              0.387980 0.444634 0.351094 0.843354 0.884498 0.407326 0.011256 0.788777 0.707024
+half               0.552200 0.444634 0.348779 0.699772 0.756636 0.407326 0.011256 0.784586 0.909853
+actual             0.444634 0.444634 0.444634 1.000000 1.000000 0.407326 0.011256 1.000000 1.000000
+Panel 1
+A H donor loss (abs<.04) 0.013756
+A H donor flip (>.075) 0.097652
+A L donor loss (>.09) 0.142735
+A H mean flip (<.08) 0.089300
+A H mean keeps native failure (<.70) 0.535803
+A iid mean mismatch (>.10) 0.355189
+A iid mean keeps wrong (<.60) 0.447516
+A iid pulse over pooled (>.04) 0.180638
+A iid pulse mismatch (>.04) 0.159349
+A 1 patch over pulse (>.01) 0.012427
+A 1 patch over uniform (>.005) 0.009557
+A edit pulse F1 (>.75) 0.985463
+B H donor loss (abs<.04) 0.014425
+B H donor flip (>.075) 0.103224
+B L donor loss (>.09) 0.139034
+B H mean flip (<.08) 0.095211
+B H mean keeps native failure (<.70) 0.552631
+B iid mean mismatch (>.10) 0.355803
+B iid mean keeps wrong (<.60) 0.461487
+B iid pulse over pooled (>.04) 0.193406
+B iid pulse mismatch (>.04) 0.154222
+B 1 patch over pulse (>.01) 0.017229
+B 1 patch over uniform (>.005) 0.014122
+B edit pulse F1 (>.75) 0.986857
+Panel 1 cohort A
+Repeat task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.924470 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.633179 0.644811 0.447516 0.293501 0.313459 0.640766 0.943439
+template           0.635010 0.646791 0.449655 0.293685 0.311641 0.643670 0.943051
+donor              0.633309 0.658446 0.538600 0.205796 0.306704 0.656436 0.942811
+sign               0.163352 0.163230 0.140552 0.142168 0.771856 0.173715 0.892390
+odds               0.202713 0.207981 0.238478 0.168725 0.734501 0.339301 0.445734
+half               0.260989 0.268961 0.258864 0.153316 0.675061 0.487856 0.500470
+prior              0.578038 0.589654 0.409131 0.255328 0.365717 0.613538 0.875758
+no_x               0.526946 0.535726 0.340738 0.224502 0.414480 0.641006 0.814122
+opposite           0.083014 0.084595 0.105253 0.084326 0.847825 0.187148 0.127478
+gate_freq          0.608544 0.618144 0.421712 0.294612 0.338178 0.613991 0.944110
+binary             0.759047 0.800145 0.701375 0.157256 0.177300 0.798633 0.952606
+energy             0.609088 0.626859 0.493595 0.258304 0.334892 0.627936 0.942227
+pooled             0.643256 0.660013 0.464017 0.242169 0.299504 0.734817 0.823693
+pulse              0.816965 0.840651 0.589960 0.276357 0.128378 0.826960 0.968133
+oracle_mean        0.642704 0.651957 0.436689 0.314172 0.305496 0.639329 0.950109
+oracle2            0.827413 0.847654 0.572466 0.304484 0.120054 0.827400 0.972766
+oracle3            0.841709 0.867001 0.610924 0.276063 0.103612 0.848551 0.975354
+oracle_label       0.684558 0.684482 0.383052 0.384053 0.268920 0.639329 0.986488
+earlier_oracle     0.832746 0.866089 0.660511 0.219065 0.108269 0.826960 1.000000
+restore            0.827051 0.853078 0.606948 0.262362 0.117235 0.841811 0.971884
+anti               0.750126 0.768799 0.533017 0.285797 0.195930 0.756300 0.957494
+uniform            0.819037 0.843521 0.596153 0.271985 0.125976 0.830567 0.969032
+scale              0.816759 0.840627 0.591254 0.275246 0.128500 0.829229 0.968375
+k2                 0.861732 0.895088 0.671935 0.230305 0.080133 0.889015 0.977743
+k4                 0.903124 0.952250 0.798859 0.148449 0.032558 0.949510 0.990633
+k8                 0.923414 0.994403 0.964949 0.025069 0.002949 0.993858 0.999189
+Repeat H/M/L triplets (task agreement sameWrong/errors)
+native             0.830094 1.000000 1.000000 0.935051 1.000000 1.000000 0.934930 1.000000 1.000000
+mean               0.728030 0.739098 0.466920 0.557877 0.568120 0.414319 0.630755 0.642632 0.445334
+template           0.737910 0.749797 0.468677 0.557884 0.567787 0.413572 0.631810 0.643812 0.447959
+donor              0.680129 0.716859 0.520902 0.534578 0.549270 0.447397 0.639814 0.664810 0.555758
+sign               0.237768 0.231339 0.146949 0.036674 0.043071 0.149168 0.169907 0.169757 0.137391
+odds               0.275400 0.304283 0.338891 0.828368 0.787085 0.099018 0.115369 0.123512 0.223153
+half               0.117999 0.152992 0.321156 0.722780 0.698961 0.182138 0.221074 0.229649 0.248135
+prior              0.354503 0.383588 0.367701 0.768062 0.743196 0.190994 0.582177 0.596177 0.449877
+no_x               0.045130 0.060433 0.123902 0.133918 0.142692 0.406850 0.636275 0.644241 0.403179
+opposite           0.040812 0.063217 0.200074 0.766953 0.723667 0.076291 0.002724 0.007317 0.077955
+gate_freq          0.652135 0.662633 0.438601 0.581516 0.589673 0.398848 0.606482 0.616151 0.419060
+binary             0.777174 0.847542 0.668873 0.640935 0.658420 0.527956 0.771559 0.811956 0.733626
+energy             0.737660 0.754949 0.493073 0.522915 0.534640 0.431498 0.603814 0.622402 0.501519
+pooled             0.072674 0.116735 0.346819 0.312959 0.337006 0.576504 0.755822 0.768256 0.488182
+pulse              0.754567 0.807842 0.607331 0.846365 0.849907 0.464895 0.821078 0.843590 0.599912
+oracle_mean        0.740063 0.747117 0.460749 0.641025 0.630969 0.297802 0.630757 0.642701 0.446187
+oracle2            0.822138 0.865893 0.597360 0.884689 0.870150 0.346031 0.820907 0.842563 0.592624
+oracle3            0.822138 0.865893 0.597360 0.884370 0.867149 0.287132 0.838816 0.867121 0.655777
+oracle_label       0.749866 0.746846 0.428466 1.000000 0.935051 0.000000 0.636942 0.645350 0.416076
+earlier_oracle     0.766551 0.836781 0.682604 0.935051 0.983326 0.743278 0.828214 0.855082 0.642973
+restore            0.760309 0.823936 0.641576 0.846047 0.853912 0.494345 0.833009 0.856612 0.609718
+anti               0.720726 0.762232 0.558825 0.776316 0.777611 0.421895 0.750521 0.768516 0.538478
+uniform            0.756668 0.812608 0.616166 0.846632 0.851437 0.474599 0.823373 0.846391 0.604806
+scale              0.757768 0.812709 0.612725 0.845915 0.849449 0.466176 0.820478 0.843010 0.599872
+k2                 0.780402 0.860290 0.700666 0.873192 0.886844 0.557512 0.870453 0.900465 0.676855
+k4                 0.806071 0.922251 0.822239 0.932660 0.961357 0.695689 0.911548 0.954856 0.804120
+k8                 0.826762 0.986947 0.966981 0.934697 0.995378 0.961054 0.934071 0.995213 0.964773
+Repeat native/donor/mean H+L order correct lost fixed disagree
+F                  0.902596 0.000000 0.000000 0.000000 0.963796 0.000000 0.000000 0.000000
+donor              0.888840 0.055704 0.041948 0.097652 0.821062 0.146690 0.003955 0.150644
+mean               0.903725 0.044085 0.045215 0.089300 0.834819 0.132101 0.003124 0.135225
+Panel 1 cohort B
+Repeat task agreement sameWrong/errors fixes/errors breaks/N earlierAgreement lastWinBitAgreement
+native             0.920662 1.000000 1.000000 0.000000 0.000000 1.000000 1.000000
+mean               0.631013 0.644197 0.461487 0.295317 0.313079 0.648878 0.938431
+template           0.632365 0.646132 0.465165 0.291651 0.311436 0.651906 0.938041
+donor              0.635979 0.664923 0.562326 0.197507 0.300353 0.668503 0.941042
+sign               0.160091 0.160316 0.140001 0.137177 0.771454 0.170895 0.876791
+odds               0.213976 0.219539 0.253474 0.183359 0.721233 0.339634 0.471331
+half               0.287729 0.298657 0.294584 0.156842 0.645376 0.500782 0.524441
+prior              0.580929 0.593966 0.428022 0.263691 0.360654 0.620042 0.874904
+no_x               0.532841 0.543055 0.355623 0.226885 0.405822 0.648933 0.816230
+opposite           0.082233 0.083994 0.108580 0.086391 0.845283 0.186446 0.131891
+gate_freq          0.611453 0.622419 0.436304 0.298082 0.332858 0.625671 0.939924
+binary             0.755610 0.799479 0.711162 0.158224 0.177605 0.803158 0.950657
+energy             0.602222 0.621930 0.502729 0.254327 0.338617 0.627562 0.940606
+pooled             0.633452 0.652372 0.477077 0.238605 0.306140 0.747518 0.799671
+pulse              0.819367 0.845778 0.605118 0.272226 0.122892 0.836720 0.964976
+oracle_mean        0.640650 0.651468 0.450512 0.314153 0.304936 0.647302 0.945143
+oracle2            0.829876 0.852810 0.587436 0.298370 0.114458 0.837310 0.968905
+oracle3            0.845940 0.873260 0.619783 0.275435 0.096575 0.853426 0.978150
+oracle_label       0.689426 0.690434 0.397875 0.385169 0.261794 0.647302 0.986019
+earlier_oracle     0.837985 0.874219 0.673394 0.216692 0.099869 0.836720 1.000000
+restore            0.833024 0.863008 0.632982 0.255061 0.107874 0.856298 0.969481
+anti               0.750872 0.771411 0.543910 0.285027 0.192404 0.765348 0.951511
+uniform            0.821510 0.848886 0.612178 0.267119 0.120345 0.840266 0.966094
+scale              0.819230 0.845785 0.605948 0.271240 0.122952 0.838613 0.964756
+k2                 0.860598 0.897648 0.690571 0.223579 0.077803 0.894214 0.976111
+k4                 0.900731 0.953604 0.809248 0.142826 0.031262 0.951426 0.991292
+k8                 0.919880 0.995147 0.969588 0.020903 0.002440 0.994617 0.999324
+Repeat H/M/L triplets (task agreement sameWrong/errors)
+native             0.822972 1.000000 1.000000 0.931816 1.000000 1.000000 0.931468 1.000000 1.000000
+mean               0.731915 0.742300 0.465682 0.466434 0.484242 0.458860 0.638899 0.651856 0.460459
+template           0.745994 0.758240 0.472260 0.460269 0.478162 0.459983 0.639598 0.653041 0.463519
+donor              0.677519 0.720938 0.540087 0.475587 0.497147 0.489750 0.650753 0.678809 0.578482
+sign               0.207571 0.204345 0.144498 0.067265 0.071593 0.141955 0.165717 0.165861 0.138310
+odds               0.289389 0.317203 0.360651 0.808256 0.769071 0.121033 0.130609 0.138963 0.235315
+half               0.111187 0.149329 0.339138 0.732174 0.707406 0.194187 0.254457 0.266431 0.292648
+prior              0.371427 0.400061 0.389874 0.740292 0.718857 0.219180 0.587247 0.602628 0.466179
+no_x               0.046626 0.061745 0.113819 0.138657 0.149198 0.421370 0.642584 0.652145 0.425447
+opposite           0.047524 0.072369 0.219011 0.741872 0.698531 0.086493 0.004478 0.008970 0.075709
+gate_freq          0.644771 0.655022 0.443414 0.500306 0.515912 0.443274 0.621126 0.631604 0.433148
+binary             0.780307 0.854003 0.673856 0.569391 0.594417 0.572030 0.775702 0.818193 0.740417
+energy             0.746652 0.760549 0.475495 0.467420 0.485142 0.455350 0.600970 0.621650 0.517376
+pooled             0.073275 0.122011 0.378821 0.306256 0.333866 0.598849 0.744092 0.758208 0.493681
+pulse              0.751845 0.807586 0.613253 0.828802 0.834584 0.484976 0.826622 0.851939 0.617370
+oracle_mean        0.739579 0.746776 0.459158 0.555164 0.552215 0.342600 0.638939 0.651923 0.461085
+oracle2            0.821722 0.868950 0.603871 0.867193 0.855187 0.373210 0.826250 0.850499 0.608661
+oracle3            0.821722 0.868950 0.603871 0.894277 0.877724 0.302724 0.842947 0.873242 0.664169
+oracle_label       0.748609 0.747129 0.431984 1.000000 0.931816 0.000000 0.643390 0.653320 0.436139
+earlier_oracle     0.765685 0.836383 0.675204 0.931816 0.984050 0.766077 0.835333 0.865274 0.661335
+restore            0.761208 0.829530 0.657087 0.824915 0.836595 0.528082 0.842997 0.870473 0.638197
+anti               0.715145 0.756588 0.558473 0.743902 0.747157 0.439764 0.756199 0.776279 0.552110
+uniform            0.754041 0.812548 0.622065 0.829113 0.836409 0.496209 0.828985 0.854974 0.623348
+scale              0.756245 0.813351 0.616865 0.825145 0.831368 0.490733 0.826356 0.851628 0.616692
+k2                 0.780574 0.866000 0.711651 0.855896 0.874038 0.589020 0.871171 0.904536 0.696348
+k4                 0.812779 0.930619 0.816682 0.926043 0.960489 0.726903 0.908560 0.955616 0.817047
+k8                 0.821130 0.987639 0.966248 0.931911 0.995606 0.960264 0.930709 0.996027 0.971820
+Repeat native/donor/mean H+L order correct lost fixed disagree
+F                  0.892548 0.000000 0.000000 0.000000 0.961910 0.000000 0.000000 0.000000
+donor              0.878122 0.058825 0.044399 0.103224 0.822876 0.143406 0.004372 0.147778
+mean               0.893478 0.047140 0.048071 0.095211 0.836222 0.129173 0.003485 0.132658
+
+ factors PCG64 Exploratory transfers. (5514000, 5515000) + j, 4096 fit, 2048 recipient and donor, streams 0/1/2.
+Panel 0 A H then L correct flip lost fixed sameFail (sameFail is unconditional)
+native             0.901703 0.000000 0.000000 0.000000 0.098297 0.963923 0.000000 0.000000 0.000000 0.036077
+donor              0.887304 0.098966 0.056682 0.042283 0.056014 0.821916 0.150219 0.146113 0.004106 0.031971
+xRedraw            0.901806 0.028395 0.014146 0.014249 0.084048 0.963867 0.004023 0.002039 0.001984 0.034094
+mean               0.903348 0.089564 0.043959 0.045604 0.052693 0.834886 0.135351 0.132194 0.003157 0.032920
+threshold          0.893577 0.084847 0.046487 0.038361 0.059937 0.847934 0.122459 0.119224 0.003235 0.032842
+meanP              0.911546 0.042369 0.016263 0.026106 0.072191 0.967909 0.010445 0.003229 0.007216 0.028861
+pulsesP            0.908092 0.041007 0.017309 0.023698 0.074599 0.965085 0.010334 0.004586 0.005748 0.030329
+nnls               0.918987 0.058916 0.020816 0.038100 0.060197 0.946788 0.035966 0.026550 0.009416 0.026661
+logistic           0.924852 0.049444 0.013148 0.036296 0.062001 0.974937 0.021495 0.005241 0.016255 0.019823
+one                0.889155 0.078283 0.045416 0.032867 0.065430 0.879026 0.091672 0.088285 0.003387 0.032690
+two                0.899797 0.047699 0.024802 0.022897 0.075401 0.923587 0.046012 0.043174 0.002838 0.033239
+four               0.899486 0.020794 0.011505 0.009288 0.089009 0.961162 0.005762 0.004261 0.001501 0.034576
+eight              0.901473 0.002838 0.001534 0.001304 0.096993 0.964164 0.000641 0.000200 0.000441 0.035636
+var4               0.901645 0.027607 0.013833 0.013775 0.084523 0.950456 0.016818 0.015142 0.001676 0.034402
+size4              0.900857 0.036075 0.018460 0.017614 0.080683 0.926081 0.043313 0.040577 0.002735 0.033342
+commonP            0.889385 0.087230 0.049774 0.037456 0.060841 0.821486 0.148684 0.145561 0.003124 0.032953
+shiftedP           0.889421 0.087311 0.049796 0.037514 0.060783 0.821575 0.148707 0.145527 0.003179 0.032898
+Only this factor swapped: H loss/flip, L loss/flip
+positions          0.012318 0.087230 0.142437 0.148684
+lower              0.000641 0.027685 0.000838 0.005454
+second             -0.000466 0.024569 -0.000755 0.009777
+gap                0.002924 0.030207 0.003154 0.008992
+tails              -0.000103 0.028395 0.000055 0.004023
+Average incremental contribution over all 120 switch orders: H loss/flip, L loss/flip
+positions          0.011898 0.058549 0.140801 0.140288
+lower              0.000303 0.009242 0.000215 0.001615
+second             -0.000526 0.008004 -0.000364 0.003768
+gap                0.002619 0.011389 0.001512 0.003372
+tails              0.000104 0.011781 -0.000158 0.001176
+Of the native sign failures retained (H L) by rule:
+native             1.000000 1.000000
+donor              0.569840 0.886189
+xRedraw            0.855042 0.945017
+mean               0.536056 0.912488
+threshold          0.609749 0.910335
+meanP              0.734413 0.799985
+pulsesP            0.758912 0.840664
+nnls               0.612402 0.739003
+logistic           0.630747 0.549446
+one                0.665632 0.906106
+two                0.767068 0.921332
+four               0.905506 0.958397
+eight              0.986735 0.987773
+var4               0.859868 0.953553
+size4              0.820807 0.924177
+commonP            0.618950 0.913411
+shiftedP           0.618357 0.911873
+Panel 0 B H then L correct flip lost fixed sameFail (sameFail is unconditional)
+native             0.892406 0.000000 0.000000 0.000000 0.107594 0.961697 0.000000 0.000000 0.000000 0.038303
+donor              0.877602 0.103130 0.058968 0.044163 0.063431 0.823238 0.147171 0.142815 0.004356 0.033947
+xRedraw            0.892548 0.029011 0.014435 0.014576 0.093018 0.961693 0.003658 0.001831 0.001827 0.036476
+mean               0.892849 0.095055 0.047306 0.047749 0.059845 0.835579 0.132984 0.129551 0.003433 0.034870
+threshold          0.889381 0.083698 0.043362 0.040337 0.067257 0.854664 0.114677 0.110855 0.003822 0.034481
+meanP              0.902775 0.041931 0.015781 0.026150 0.081444 0.964870 0.010078 0.003452 0.006626 0.031677
+pulsesP            0.901604 0.039959 0.015381 0.024578 0.083015 0.962811 0.009247 0.004066 0.005180 0.033123
+nnls               0.904736 0.062645 0.025158 0.037487 0.070107 0.943371 0.036064 0.027195 0.008869 0.029434
+logistic           0.912849 0.050869 0.015213 0.035656 0.071938 0.971928 0.022362 0.006065 0.016296 0.022007
+one                0.876041 0.080017 0.048191 0.031826 0.075768 0.886379 0.082748 0.079033 0.003716 0.034588
+two                0.889561 0.050972 0.026909 0.024063 0.083530 0.919128 0.047504 0.045036 0.002468 0.035835
+four               0.890350 0.021404 0.011730 0.009674 0.097919 0.956879 0.007351 0.006084 0.001266 0.037037
+eight              0.892281 0.002110 0.001118 0.000992 0.106602 0.961807 0.000660 0.000275 0.000385 0.037918
+var4               0.885262 0.035244 0.021194 0.014050 0.093544 0.946377 0.018356 0.016838 0.001518 0.036785
+size4              0.894035 0.039547 0.018959 0.020588 0.087006 0.922028 0.044872 0.042271 0.002602 0.035702
+commonP            0.879940 0.090843 0.051655 0.039188 0.068405 0.823315 0.145515 0.141949 0.003567 0.034737
+shiftedP           0.879993 0.091209 0.051811 0.039398 0.068195 0.823391 0.145447 0.141876 0.003571 0.034733
+Only this factor swapped: H loss/flip, L loss/flip
+positions          0.012466 0.090843 0.138382 0.145515
+lower              0.000580 0.026733 0.000675 0.005413
+second             -0.000130 0.024094 -0.000633 0.008781
+gap                0.003059 0.030533 0.002975 0.008957
+tails              -0.000141 0.029011 0.000004 0.003658
+Average incremental contribution over all 120 switch orders: H loss/flip, L loss/flip
+positions          0.012148 0.062244 0.136856 0.137390
+lower              0.000377 0.008950 0.000357 0.001864
+second             -0.000458 0.007773 -0.000329 0.003282
+gap                0.002677 0.011826 0.001598 0.003490
+tails              0.000061 0.012338 -0.000024 0.001145
+Of the native sign failures retained (H L) by rule:
+native             1.000000 1.000000
+donor              0.589541 0.886266
+xRedraw            0.864528 0.952296
+mean               0.556213 0.910367
+threshold          0.625102 0.900209
+meanP              0.756958 0.827009
+pulsesP            0.771565 0.864755
+nnls               0.651587 0.768449
+logistic           0.668605 0.574544
+one                0.704201 0.902998
+two                0.776352 0.935564
+four               0.910087 0.966936
+eight              0.990782 0.989941
+var4               0.869420 0.960363
+size4              0.808651 0.932078
+commonP            0.635774 0.906882
+shiftedP           0.633824 0.906782
+Panel 1 A H then L correct flip lost fixed sameFail (sameFail is unconditional)
+native             0.902502 0.000000 0.000000 0.000000 0.097498 0.963670 0.000000 0.000000 0.000000 0.036330
+donor              0.888042 0.098411 0.056435 0.041976 0.055523 0.821536 0.150141 0.146138 0.004003 0.032326
+xRedraw            0.902319 0.028481 0.014332 0.014149 0.083349 0.963606 0.003876 0.001970 0.001906 0.034424
+mean               0.902971 0.089702 0.044617 0.045086 0.052413 0.835563 0.134377 0.131242 0.003135 0.033195
+threshold          0.895513 0.083560 0.045274 0.038286 0.059212 0.847948 0.122104 0.118913 0.003190 0.033139
+meanP              0.912098 0.042039 0.016221 0.025818 0.071680 0.967699 0.010282 0.003127 0.007155 0.029175
+pulsesP            0.908952 0.040669 0.017109 0.023560 0.073939 0.964727 0.010318 0.004630 0.005687 0.030642
+nnls               0.918937 0.057795 0.020680 0.037115 0.060383 0.945454 0.036272 0.027244 0.009028 0.027302
+logistic           0.924508 0.048873 0.013433 0.035439 0.062059 0.974290 0.021401 0.005391 0.016011 0.020319
+one                0.890556 0.077642 0.044794 0.032848 0.064650 0.876817 0.093256 0.090055 0.003202 0.033128
+two                0.900036 0.048021 0.025244 0.022777 0.074721 0.921695 0.047324 0.044650 0.002674 0.033655
+four               0.899883 0.020635 0.011627 0.009008 0.088490 0.961320 0.005252 0.003801 0.001451 0.034879
+eight              0.901983 0.002838 0.001678 0.001160 0.096338 0.963756 0.000780 0.000347 0.000433 0.035897
+var4               0.900016 0.029941 0.016213 0.013727 0.083771 0.950051 0.016771 0.015195 0.001576 0.034754
+size4              0.901165 0.037032 0.019184 0.017847 0.079651 0.925429 0.043579 0.040910 0.002669 0.033661
+commonP            0.889979 0.086842 0.049683 0.037159 0.060339 0.821203 0.148565 0.145516 0.003049 0.033281
+shiftedP           0.890148 0.087094 0.049724 0.037370 0.060128 0.821378 0.148357 0.145325 0.003032 0.033297
+Only this factor swapped: H loss/flip, L loss/flip
+positions          0.012523 0.086842 0.142467 0.148565
+lower              0.000602 0.027530 0.000727 0.005282
+second             -0.000214 0.024805 -0.000813 0.009558
+gap                0.003404 0.029505 0.003177 0.008797
+tails              0.000183 0.028481 0.000064 0.003876
+Average incremental contribution over all 120 switch orders: H loss/flip, L loss/flip
+positions          0.012002 0.058428 0.140668 0.140100
+lower              0.000254 0.009233 0.000285 0.001646
+second             -0.000513 0.008078 -0.000401 0.003785
+gap                0.002568 0.010846 0.001570 0.003324
+tails              0.000148 0.011826 0.000012 0.001286
+Of the native sign failures retained (H L) by rule:
+native             1.000000 1.000000
+donor              0.569473 0.889805
+xRedraw            0.854879 0.947537
+mean               0.537575 0.913708
+threshold          0.607319 0.912180
+meanP              0.735196 0.803055
+pulsesP            0.758359 0.843452
+nnls               0.619327 0.751508
+logistic           0.636514 0.559297
+one                0.663091 0.911875
+two                0.766383 0.926384
+four               0.907606 0.960061
+eight              0.988106 0.988087
+var4               0.859204 0.956625
+size4              0.816948 0.926537
+commonP            0.618871 0.916075
+shiftedP           0.616709 0.916533
+Panel 1 B H then L correct flip lost fixed sameFail (sameFail is unconditional)
+native             0.892769 0.000000 0.000000 0.000000 0.107231 0.961720 0.000000 0.000000 0.000000 0.038280
+donor              0.879566 0.102627 0.057915 0.044712 0.062519 0.822498 0.147980 0.143600 0.004379 0.033901
+xRedraw            0.892643 0.029018 0.014572 0.014446 0.092785 0.961735 0.003876 0.001930 0.001945 0.036335
+mean               0.894024 0.094822 0.046783 0.048038 0.059193 0.835350 0.133503 0.129936 0.003567 0.034714
+threshold          0.891102 0.082890 0.042278 0.040611 0.066620 0.853745 0.115597 0.111786 0.003811 0.034470
+meanP              0.903202 0.041729 0.015648 0.026081 0.081150 0.965141 0.010471 0.003525 0.006947 0.031334
+pulsesP            0.901443 0.039894 0.015610 0.024284 0.082947 0.962997 0.009502 0.004112 0.005390 0.032890
+nnls               0.905083 0.062714 0.025200 0.037514 0.069717 0.944035 0.036423 0.027054 0.009369 0.028912
+logistic           0.914509 0.050831 0.014545 0.036285 0.070946 0.972569 0.023064 0.006107 0.016956 0.021324
+one                0.879826 0.077938 0.045441 0.032497 0.074734 0.885624 0.083710 0.079903 0.003807 0.034473
+two                0.891594 0.051025 0.026100 0.024925 0.082306 0.918056 0.048981 0.046322 0.002659 0.035622
+four               0.891094 0.022030 0.011852 0.010178 0.097054 0.956791 0.007538 0.006233 0.001305 0.036976
+eight              0.892704 0.002308 0.001186 0.001122 0.106110 0.961857 0.000732 0.000298 0.000435 0.037846
+var4               0.884991 0.036411 0.022095 0.014317 0.092915 0.945824 0.019093 0.017494 0.001598 0.036682
+size4              0.894283 0.039936 0.019211 0.020725 0.086506 0.920643 0.046638 0.043858 0.002781 0.035500
+commonP            0.880947 0.090641 0.051231 0.039410 0.067822 0.822762 0.146175 0.142567 0.003609 0.034672
+shiftedP           0.881130 0.090702 0.051170 0.039532 0.067699 0.822750 0.146278 0.142624 0.003654 0.034626
+Only this factor swapped: H loss/flip, L loss/flip
+positions          0.011822 0.090641 0.138958 0.146175
+lower              0.000870 0.026703 0.000679 0.005783
+second             -0.000370 0.023937 -0.000443 0.008858
+gap                0.003281 0.030365 0.002792 0.009125
+tails              0.000126 0.029018 -0.000015 0.003876
+Average incremental contribution over all 120 switch orders: H loss/flip, L loss/flip
+positions          0.010766 0.062008 0.137508 0.137865
+lower              0.000666 0.008947 0.000306 0.001918
+second             -0.000564 0.007873 -0.000294 0.003227
+gap                0.002345 0.011458 0.001711 0.003730
+tails              -0.000010 0.012340 -0.000009 0.001239
+Of the native sign failures retained (H L) by rule:
+native             1.000000 1.000000
+donor              0.583031 0.885600
+xRedraw            0.865279 0.949178
+mean               0.552010 0.906826
+threshold          0.621274 0.900448
+meanP              0.756777 0.818535
+pulsesP            0.773533 0.859193
+nnls               0.650160 0.755257
+logistic           0.661615 0.557050
+one                0.696941 0.900548
+two                0.767556 0.930543
+four               0.905087 0.965919
+eight              0.989541 0.988640
+var4               0.866489 0.958246
+size4              0.806724 0.927354
+commonP            0.632480 0.905730
+shiftedP           0.631341 0.904534
+Exploratory simultaneous bounds across 14 estimates, 20k, PCG64 5513001, multiplier 2.733623
+A H position loss  0.011898 -0.001603 0.025399
+A L position loss  0.140801 0.120677 0.160925
+A L position minus other 4 0.139596 0.119478 0.159713
+A L second+gap loss 0.001148 0.000552 0.001744
+A L logistic gain over mean 0.140051 0.115219 0.164882
+A L four over mean 0.126276 0.102103 0.150449
+A H four over mean -0.003862 -0.023574 0.015851
+B H position loss  0.012148 -0.003665 0.027962
+B L position loss  0.136856 0.113254 0.160457
+B L position minus other 4 0.135253 0.111877 0.158629
+B L second+gap loss 0.001269 0.000528 0.002010
+B L logistic gain over mean 0.136349 0.107916 0.164782
+B L four over mean 0.121300 0.093956 0.148643
+B H four over mean -0.002499 -0.024818 0.019821
+
+ transport PCG64 Exploratory swaps. (5518000, 5519000) + j, streams 0/1 test/calibration, 4096 each.
+panel 0 A recover first, second, unordered pair: nearest / rank-calibrated [0.732543 0.48374  0.461502 0.880883 0.724403 0.706701]
+10-way: all, H, M, L. task agreement sameWrong/errors
+fixed              0.634607 0.646819 0.452905 0.738456 0.751092 0.471282 0.556512 0.566355 0.417642 0.631398 0.643851 0.451275
+nearest_q          0.787309 0.823545 0.671637 0.796601 0.861734 0.650061 0.625790 0.646340 0.560902 0.806251 0.840841 0.692135
+ols_q              0.790629 0.826835 0.671252 0.802182 0.865853 0.645309 0.605992 0.625901 0.552016 0.812166 0.846981 0.694200
+true_q             0.821690 0.854216 0.660353 0.806135 0.875581 0.668660 0.615293 0.636998 0.574989 0.849309 0.878586 0.668096
+ols_affine         0.823930 0.860608 0.686035 0.784577 0.858950 0.671282 0.706819 0.721438 0.543130 0.843402 0.878132 0.708257
+true_affine        0.836505 0.872878 0.690669 0.785677 0.863696 0.683245 0.713363 0.728302 0.551365 0.858155 0.892011 0.710084
+nearest_mask       0.855979 0.905056 0.783228 0.798814 0.899226 0.757231 0.744800 0.767034 0.614868 0.876930 0.922956 0.812194
+ols_mask           0.870848 0.921706 0.802041 0.809739 0.915300 0.775092 0.752388 0.774692 0.622887 0.893196 0.940797 0.832632
+true_mask          0.894960 0.945064 0.805136 0.820121 0.931570 0.802376 0.755882 0.778673 0.631123 0.921582 0.967449 0.827284
+low_high           0.903234 0.965343 0.888152 0.820915 0.953698 0.870545 0.791385 0.816445 0.660381 0.927400 0.985321 0.921664
+median             0.904510 0.969881 0.921161 0.823294 0.966098 0.906022 0.794155 0.820525 0.681188 0.928353 0.988937 0.955365
+true_rankLH        0.903187 0.950420 0.789658 0.832675 0.941729 0.800901 0.825996 0.821973 0.448201 0.921570 0.967485 0.827734
+actual_q           0.844829 0.890037 0.758316 0.812008 0.915454 0.789431 0.744229 0.776418 0.680321 0.861433 0.901011 0.757790
+native             0.924272 1.000000 1.000000 0.830142 1.000000 1.000000 0.935761 1.000000 1.000000 0.934560 1.000000 1.000000
+Full swap, changed fraction all H M L [0.856394 0.843794 0.097207 0.952432]
+Exact change F1 all H M L, all-agreement, same wrong/target errors
+mean               0.697810 0.836231 0.153420 0.701402 0.650395 0.591872
+true_pair          0.923193 0.912321 0.234831 0.945270 0.898446 0.742435
+target_pair        0.923193 0.912321 0.234831 0.945270 0.898446 0.742435
+other_pair         0.674899 0.807795 0.137201 0.681249 0.631651 0.594113
+nearest            0.869407 0.889703 0.194771 0.890482 0.834180 0.689945
+ols                0.884720 0.894767 0.202585 0.906290 0.853185 0.695787
+actual_rank        0.924450 0.919191 0.219804 0.945338 0.900789 0.738154
+typical            0.960824 0.925066 0.297580 0.982646 0.946899 0.857190
+local              0.825381 0.820801 0.164859 0.851567 0.780608 0.681548
+mid                0.849914 0.882494 0.270123 0.864578 0.820041 0.756104
+swap_class         0.923722 0.870576 0.223960 0.937015 0.897884 0.284701
+no_base            0.889616 0.900968 0.220479 0.909940 0.855140 0.659538
+Full / half / norm matched top / norm matched lower. Native change mass [0.856394 0.482379 0.217237 0.051618]
+mean               0.697810 0.581960 0.700241 0.714223
+true_pair          0.923193 0.771373 0.823869 0.806677
+target_pair        0.923193 0.771373 0.823869 0.561525
+other_pair         0.674899 0.591434 0.675761 0.561525
+nearest            0.869407 0.755692 0.796193 0.758552
+ols                0.884720 0.759287 0.812330 0.762326
+actual_rank        0.924450 0.771790 0.823795 0.802239
+typical            0.960824 0.952352 0.961528 0.942767
+local              0.825381 0.879527 0.922279 0.952874
+mid                0.849914 0.898453 0.947991 0.954648
+swap_class         0.923722 0.551437 0.314894 0.172629
+no_base            0.889616 0.888725 0.724681 0.316299
+panel 0 B recover first, second, unordered pair: nearest / rank-calibrated [0.728447 0.471632 0.448282 0.882277 0.727045 0.707684]
+10-way: all, H, M, L. task agreement sameWrong/errors
+fixed              0.633783 0.647249 0.462162 0.741639 0.755432 0.476232 0.461823 0.479474 0.457039 0.641997 0.654897 0.458249
+nearest_q          0.783659 0.823515 0.690299 0.794794 0.863683 0.655683 0.555011 0.583841 0.612371 0.810992 0.848631 0.711239
+ols_q              0.787104 0.826941 0.692206 0.799385 0.869849 0.662381 0.538917 0.568335 0.625245 0.816749 0.854094 0.710224
+true_q             0.815636 0.852829 0.685567 0.803592 0.879339 0.683557 0.549621 0.579988 0.633921 0.850538 0.883805 0.692671
+ols_affine         0.820715 0.860819 0.701716 0.786745 0.868697 0.689283 0.635541 0.658297 0.600336 0.848185 0.885275 0.718407
+true_affine        0.831739 0.871466 0.704951 0.788704 0.872692 0.697710 0.642924 0.665338 0.597817 0.860792 0.897200 0.720680
+nearest_mask       0.851559 0.904652 0.800058 0.797656 0.907329 0.777010 0.669722 0.701342 0.676742 0.881083 0.929852 0.822925
+ols_mask           0.868057 0.923071 0.819876 0.809259 0.925079 0.798509 0.679421 0.711268 0.688217 0.899043 0.949421 0.843241
+true_mask          0.889048 0.943556 0.823859 0.819864 0.938450 0.813850 0.682590 0.715349 0.699132 0.923560 0.972849 0.842681
+low_high           0.897270 0.962740 0.894996 0.817520 0.956642 0.875108 0.732430 0.766820 0.722642 0.927867 0.988101 0.922967
+median             0.898272 0.967077 0.927439 0.821055 0.970627 0.910436 0.730608 0.766650 0.743353 0.928909 0.991808 0.955941
+true_rankLH        0.897831 0.949661 0.809496 0.827029 0.944501 0.813959 0.763081 0.769686 0.526448 0.923538 0.972904 0.843416
+actual_q           0.841448 0.891199 0.776209 0.797676 0.910614 0.802290 0.744102 0.779043 0.682340 0.859104 0.902876 0.779495
+native             0.920984 1.000000 1.000000 0.822188 1.000000 1.000000 0.932187 1.000000 1.000000 0.931836 1.000000 1.000000
+Full swap, changed fraction all H M L [0.854231 0.840611 0.103703 0.950177]
+Exact change F1 all H M L, all-agreement, same wrong/target errors
+mean               0.691733 0.828603 0.167874 0.695321 0.647352 0.595763
+true_pair          0.924834 0.917427 0.262221 0.946153 0.901478 0.757612
+target_pair        0.924834 0.917427 0.262221 0.946153 0.901478 0.757612
+other_pair         0.676545 0.799499 0.148978 0.684307 0.636549 0.602777
+nearest            0.869908 0.890362 0.217257 0.890721 0.837030 0.700825
+ols                0.888078 0.899950 0.229651 0.908966 0.858288 0.712482
+actual_rank        0.926080 0.921469 0.248821 0.946188 0.903931 0.751905
+typical            0.962138 0.925278 0.325003 0.983862 0.948814 0.865141
+local              0.825147 0.813642 0.179882 0.851815 0.784357 0.697656
+mid                0.849949 0.881616 0.295766 0.864220 0.820131 0.763610
+swap_class         0.920562 0.869639 0.227860 0.934032 0.893772 0.285680
+no_base            0.889974 0.905180 0.215511 0.913555 0.854385 0.684911
+Full / half / norm matched top / norm matched lower. Native change mass [0.854231 0.483358 0.215836 0.053755]
+mean               0.691733 0.581492 0.705427 0.738256
+true_pair          0.924834 0.772675 0.828220 0.826254
+target_pair        0.924834 0.772675 0.828220 0.597735
+other_pair         0.676545 0.598192 0.684284 0.597735
+nearest            0.869908 0.756565 0.801817 0.773807
+ols                0.888078 0.762666 0.816691 0.779781
+actual_rank        0.926080 0.773039 0.827975 0.822721
+typical            0.962138 0.955652 0.963813 0.950208
+local              0.825147 0.881161 0.928306 0.959126
+mid                0.849949 0.903752 0.950307 0.962195
+swap_class         0.920562 0.545958 0.308525 0.167785
+no_base            0.889974 0.891367 0.726421 0.330572
+panel 1 A recover first, second, unordered pair: nearest / rank-calibrated [0.731401 0.483344 0.460685 0.8809   0.722486 0.705616]
+10-way: all, H, M, L. task agreement sameWrong/errors
+fixed              0.635334 0.646948 0.447625 0.738122 0.751073 0.473449 0.557639 0.567198 0.406130 0.632221 0.643924 0.444489
+nearest_q          0.787596 0.823393 0.670745 0.798599 0.863773 0.653350 0.626502 0.648045 0.567688 0.806355 0.840268 0.689315
+ols_q              0.790630 0.826312 0.669324 0.804394 0.867539 0.645988 0.603973 0.624643 0.556833 0.812239 0.846371 0.691000
+true_q             0.821858 0.854333 0.661425 0.808118 0.877864 0.671878 0.615986 0.638154 0.579395 0.849299 0.878412 0.668351
+ols_affine         0.824226 0.860673 0.686635 0.787760 0.862926 0.677667 0.706781 0.721361 0.540230 0.843451 0.877802 0.707926
+true_affine        0.836798 0.872767 0.689366 0.788830 0.864913 0.679487 0.713356 0.728422 0.547467 0.858207 0.891785 0.710386
+nearest_mask       0.856524 0.905314 0.783339 0.801615 0.903170 0.766336 0.744652 0.767999 0.621115 0.877354 0.922741 0.809214
+ols_mask           0.871796 0.921950 0.798896 0.813024 0.916719 0.772043 0.751713 0.774367 0.620051 0.894133 0.941045 0.830044
+true_mask          0.895567 0.945063 0.802846 0.823279 0.932853 0.799256 0.755209 0.778612 0.633674 0.922125 0.967387 0.825258
+low_high           0.903807 0.965335 0.887683 0.822960 0.955198 0.874938 0.790625 0.816400 0.662835 0.928037 0.985211 0.920049
+median             0.905079 0.969761 0.920035 0.826587 0.967385 0.905542 0.793178 0.820312 0.683482 0.928855 0.988734 0.954436
+true_rankLH        0.903681 0.950392 0.787897 0.834605 0.941941 0.798180 0.825361 0.822629 0.458706 0.922085 0.967413 0.825927
+actual_q           0.845281 0.890644 0.761174 0.812079 0.913467 0.784946 0.745526 0.778376 0.683482 0.861889 0.901827 0.763249
+native             0.924835 1.000000 1.000000 0.831992 1.000000 1.000000 0.934828 1.000000 1.000000 0.935168 1.000000 1.000000
+Full swap, changed fraction all H M L [0.855893 0.841331 0.097647 0.952464]
+Exact change F1 all H M L, all-agreement, same wrong/target errors
+mean               0.699142 0.837881 0.154861 0.702687 0.651860 0.596906
+true_pair          0.923303 0.912788 0.239639 0.945255 0.898679 0.746648
+target_pair        0.923303 0.912788 0.239639 0.945255 0.898679 0.746648
+other_pair         0.676232 0.810624 0.138038 0.682367 0.633211 0.600939
+nearest            0.869572 0.890516 0.199874 0.890378 0.834758 0.694936
+ols                0.884812 0.895024 0.207228 0.906259 0.853290 0.699761
+actual_rank        0.924587 0.919235 0.226591 0.945335 0.901061 0.741805
+typical            0.960974 0.924864 0.303453 0.982705 0.947117 0.858582
+local              0.826779 0.820017 0.170735 0.853048 0.782406 0.688637
+mid                0.850978 0.882819 0.272787 0.865757 0.821318 0.762523
+swap_class         0.923916 0.869477 0.221728 0.937472 0.898156 0.282836
+no_base            0.890817 0.902741 0.223857 0.910999 0.856678 0.662228
+Full / half / norm matched top / norm matched lower. Native change mass [0.855893 0.482205 0.217477 0.051358]
+mean               0.699142 0.583522 0.702721 0.715640
+true_pair          0.923303 0.772137 0.823124 0.806105
+target_pair        0.923303 0.772137 0.823124 0.564851
+other_pair         0.676232 0.593994 0.676094 0.564851
+nearest            0.869572 0.756233 0.796343 0.757367
+ols                0.884812 0.760480 0.812399 0.760443
+actual_rank        0.924587 0.772466 0.822934 0.802015
+typical            0.960974 0.953147 0.961680 0.943152
+local              0.826779 0.880043 0.923888 0.952873
+mid                0.850978 0.899791 0.947736 0.955560
+swap_class         0.923916 0.551652 0.314473 0.178849
+no_base            0.890817 0.889468 0.724817 0.314023
+panel 1 B recover first, second, unordered pair: nearest / rank-calibrated [0.726618 0.471186 0.447512 0.883509 0.725328 0.707478]
+10-way: all, H, M, L. task agreement sameWrong/errors
+fixed              0.631704 0.645353 0.465252 0.744979 0.756718 0.467649 0.456959 0.475355 0.469196 0.639657 0.652946 0.464012
+nearest_q          0.782902 0.822603 0.687427 0.794903 0.866051 0.662187 0.550229 0.578752 0.610097 0.810651 0.847870 0.704817
+ols_q              0.786642 0.826820 0.692269 0.800224 0.873222 0.670532 0.535645 0.564813 0.618939 0.816499 0.854003 0.708060
+true_q             0.815413 0.852961 0.687403 0.804850 0.884999 0.696651 0.547118 0.577197 0.633771 0.850427 0.883647 0.690946
+ols_affine         0.820000 0.860601 0.703704 0.787540 0.869714 0.693183 0.629445 0.651425 0.591557 0.847954 0.885756 0.720620
+true_affine        0.831097 0.871162 0.705765 0.789410 0.873723 0.699902 0.636917 0.658708 0.594124 0.860647 0.897539 0.721137
+nearest_mask       0.850430 0.903290 0.794750 0.799510 0.905702 0.765363 0.663354 0.693053 0.657159 0.880228 0.929406 0.820751
+ols_mask           0.867191 0.922821 0.821887 0.809881 0.924554 0.794841 0.673178 0.703882 0.675699 0.898652 0.950114 0.848182
+true_mask          0.887817 0.942739 0.823996 0.820309 0.939917 0.816408 0.677142 0.708547 0.687393 0.922632 0.972512 0.842937
+low_high           0.895927 0.962166 0.897471 0.817668 0.957843 0.878400 0.723719 0.757742 0.721905 0.927238 0.988384 0.924781
+median             0.897030 0.966503 0.928755 0.820830 0.972031 0.917091 0.724099 0.758899 0.736452 0.928176 0.991903 0.955731
+true_rankLH        0.896620 0.948885 0.809924 0.827827 0.945295 0.812507 0.757268 0.763906 0.524529 0.922632 0.972570 0.843627
+actual_q           0.840958 0.890837 0.775692 0.798065 0.911138 0.801236 0.743652 0.779590 0.698802 0.858485 0.902304 0.776862
+native             0.920435 1.000000 1.000000 0.822140 1.000000 1.000000 0.933509 1.000000 1.000000 0.930943 1.000000 1.000000
+Full swap, changed fraction all H M L [0.852583 0.839354 0.10076  0.948678]
+Exact change F1 all H M L, all-agreement, same wrong/target errors
+mean               0.692066 0.831674 0.162985 0.695440 0.648149 0.598349
+true_pair          0.924653 0.917728 0.247977 0.946017 0.901516 0.756701
+target_pair        0.924653 0.917728 0.247977 0.946017 0.901516 0.756701
+other_pair         0.675805 0.802001 0.144726 0.683127 0.636332 0.604468
+nearest            0.870222 0.891877 0.207273 0.890839 0.837917 0.700502
+ols                0.887630 0.900049 0.219615 0.908453 0.858248 0.709692
+actual_rank        0.925877 0.921315 0.235178 0.946072 0.903938 0.751494
+typical            0.961918 0.927023 0.310542 0.983481 0.948708 0.863941
+local              0.825148 0.813226 0.175119 0.851890 0.784227 0.696062
+mid                0.849816 0.879937 0.292249 0.863920 0.820263 0.759581
+swap_class         0.920402 0.868565 0.213567 0.933917 0.893522 0.289828
+no_base            0.889786 0.905156 0.204128 0.913792 0.854008 0.681568
+Full / half / norm matched top / norm matched lower. Native change mass [0.852583 0.483047 0.21669  0.054064]
+mean               0.692066 0.582748 0.705244 0.736605
+true_pair          0.924653 0.774314 0.827359 0.825699
+target_pair        0.924653 0.774314 0.827359 0.595522
+other_pair         0.675805 0.597710 0.683006 0.595522
+nearest            0.870222 0.757540 0.800246 0.771561
+ols                0.887630 0.764501 0.816019 0.781172
+actual_rank        0.925877 0.774329 0.826634 0.822018
+typical            0.961918 0.956035 0.963833 0.948013
+local              0.825148 0.880065 0.927584 0.960398
+mid                0.849816 0.903395 0.950364 0.963248
+swap_class         0.920402 0.547937 0.310277 0.171363
+no_base            0.889786 0.892231 0.726957 0.329810
+Exploratory 20k simultaneous 95%, 5513002. Per-learner F1 then agreement contrasts. z 2.800244
+A low pair-mean    0.256004 0.224992 0.287016
+A low pair-other   0.269824 0.247400 0.292248
+A all pair-mid     0.074338 0.064892 0.083785
+A pair-fixed       0.207397 0.188513 0.226282
+A add offset       0.018661 0.013547 0.023776
+A mask-affine      0.072187 0.064252 0.080121
+A typical-fixed    0.318524 0.294729 0.342319
+B low pair-mean    0.264067 0.223436 0.304698
+B low pair-other   0.266787 0.239622 0.293952
+B all pair-mid     0.076410 0.063986 0.088833
+B pair-fixed       0.205580 0.184869 0.226290
+B add offset       0.018637 0.011394 0.025879
+B mask-affine      0.072090 0.062176 0.082004
+B typical-fixed    0.315491 0.286273 0.344709
+
+ fit PCG64 Exploratory fixed maps. (5510400, 5511400) + j, streams 0/1 train 8192 test 4096, L2 1e-05.
+Panel 0 solver stops at iteration cap H gates/free L gates/free [0 0 0 0]
+Iteration means [ 60.38 271.49  49.49 102.51]
+A overall H/M/L task agreement sameWrong/errors
+pooled             0.643424 0.659829 0.462326 0.074042 0.118807 0.351560 0.311550 0.333909 0.560992 0.756026 0.768138 0.486516
+binary             0.759137 0.799715 0.697543 0.779826 0.849093 0.665177 0.642185 0.657482 0.511416 0.771099 0.811230 0.730904
+two OLS            0.817481 0.840579 0.587301 0.756613 0.810376 0.611472 0.847220 0.849129 0.448358 0.821403 0.843297 0.596383
+gate CE            0.685375 0.696518 0.457097 0.772102 0.778415 0.450926 0.712996 0.713400 0.381605 0.671077 0.684161 0.468351
+free CE            0.901460 0.930276 0.649329 0.788796 0.850242 0.632434 0.897120 0.907499 0.532072 0.916109 0.943133 0.669202
+median             0.904616 0.969772 0.920652 0.823332 0.966460 0.906240 0.796066 0.820919 0.670146 0.928303 0.988710 0.956011
+native             0.924390 1.000000 1.000000 0.829631 1.000000 1.000000 0.935932 1.000000 1.000000 0.934821 1.000000 1.000000
+B overall H/M/L task agreement sameWrong/errors
+pooled             0.634287 0.652842 0.474151 0.073314 0.122240 0.374934 0.306350 0.332402 0.586571 0.745141 0.758972 0.493346
+binary             0.755602 0.799978 0.713204 0.774884 0.854289 0.684526 0.569415 0.595142 0.584571 0.776391 0.818720 0.738399
+two OLS            0.820862 0.847113 0.605182 0.751184 0.807215 0.614770 0.832269 0.838849 0.486571 0.828135 0.853121 0.616465
+gate CE            0.678164 0.691023 0.468854 0.783878 0.790677 0.454144 0.715570 0.718497 0.398571 0.660312 0.675165 0.482302
+free CE            0.899284 0.931244 0.661578 0.780460 0.848694 0.642715 0.901951 0.913676 0.540000 0.913779 0.943733 0.682657
+median             0.897846 0.967251 0.928241 0.817585 0.969827 0.909549 0.728979 0.764212 0.737714 0.928899 0.992224 0.957671
+native             0.920420 1.000000 1.000000 0.818215 1.000000 1.000000 0.933053 1.000000 1.000000 0.931599 1.000000 1.000000
+Panel 1 solver stops at iteration cap H gates/free L gates/free [0 0 0 0]
+Iteration means [ 61.1  271.51  49.04 101.02]
+A overall H/M/L task agreement sameWrong/errors
+pooled             0.642256 0.658689 0.460851 0.071277 0.115604 0.346934 0.313195 0.334643 0.559982 0.754776 0.767098 0.485490
+binary             0.757610 0.798713 0.700666 0.775626 0.845014 0.667269 0.643618 0.659545 0.518389 0.769647 0.810374 0.733335
+two OLS            0.816000 0.839741 0.589197 0.757817 0.810160 0.602578 0.849726 0.851802 0.455123 0.819036 0.841922 0.601044
+gate CE            0.683384 0.694803 0.457870 0.775654 0.781252 0.444298 0.710259 0.711504 0.392513 0.668497 0.681918 0.470097
+free CE            0.900994 0.929943 0.648863 0.792768 0.849806 0.618176 0.897908 0.907926 0.534807 0.914892 0.942706 0.672448
+median             0.904418 0.969771 0.920769 0.825107 0.966813 0.904606 0.797864 0.821553 0.665937 0.927673 0.988716 0.956641
+native             0.924139 1.000000 1.000000 0.830789 1.000000 1.000000 0.936791 1.000000 1.000000 0.934207 1.000000 1.000000
+B overall H/M/L task agreement sameWrong/errors
+pooled             0.633110 0.651808 0.476090 0.073534 0.123808 0.383466 0.306095 0.333212 0.595064 0.744268 0.757943 0.491816
+binary             0.755085 0.798786 0.710648 0.779834 0.855415 0.675888 0.570127 0.596555 0.584689 0.775023 0.816865 0.737829
+two OLS            0.819281 0.845716 0.607073 0.750602 0.809312 0.620350 0.825835 0.833719 0.499720 0.827104 0.851792 0.616081
+gate CE            0.677237 0.689907 0.469911 0.782033 0.787037 0.450344 0.716180 0.716927 0.383623 0.659198 0.674319 0.487129
+free CE            0.899225 0.931147 0.661746 0.786791 0.853974 0.642713 0.901253 0.915491 0.558048 0.913118 0.942807 0.680960
+median             0.898157 0.967039 0.925853 0.820402 0.970351 0.909168 0.729174 0.765343 0.740325 0.929000 0.991760 0.954498
+native             0.920668 1.000000 1.000000 0.821141 1.000000 1.000000 0.931758 1.000000 1.000000 0.931807 1.000000 1.000000
+Exploratory 20k simultaneous 95%, PCG64 5513005. z 2.761337
+A gates-binary     -0.103197 -0.131952 -0.074442
+A gates            0.696518 0.665424 0.727612
+A free-OLS         0.089697 0.079125 0.100268
+A free mismatch    0.069724 0.062896 0.076553
+A median-free      0.039497 0.032166 0.046828
+B gates-binary     -0.108955 -0.147271 -0.070640
+B gates            0.691023 0.649949 0.732097
+B free-OLS         0.084131 0.071854 0.096409
+B free mismatch    0.068756 0.061439 0.076073
+B median-free      0.036007 0.026358 0.045656
+
+ sweep PCG64 Exploratory integration. (5516000, 5518500) + j, stream 0, 4096 iid prefixes, |last| <= 12.
+panel 0 A unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.100166 0.005917 0.003707 0.000416 0.000100 0.000688 0.008983 0.000690 0.001378
+M                  0.099839 0.005292 0.000348 0.000304 0.000003 0.000476 0.008575 0.001210 0.001686
+L                  0.799995 0.012031 0.007156 0.000502 0.000152 0.000909 0.019624 0.001707 0.002616
+nonrecord          0.899834 0.106526 0.008556 0.004070 0.000215 0.005320 0.169047 0.001427 0.006747
+pulse high         0.112377 0.016047 0.004149 0.001258 0.000094 0.001508 0.022986 0.000685 0.002194
+pulse low          0.887623 0.095060 0.008860 0.004080 0.000232 0.004921 0.152322 0.001565 0.006486
+all                1.000000 0.191382 0.091154 0.048708 0.002741 0.064383 0.296328 0.028251 0.092634
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.902367 0.018926 0.028078
+L                  0.963545 0.002657 0.003923
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.023240 0.011211 0.003607 0.005680
+record             0.112443 0.012263 0.002117 0.008125
+pulse              0.111107 0.013009 0.002250 0.008679
+panel 0 B unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.100151 0.005872 0.003737 0.000398 0.000110 0.000687 0.008950 0.000766 0.001453
+M                  0.099992 0.005565 0.000370 0.000325 0.000003 0.000509 0.009036 0.001244 0.001753
+L                  0.799857 0.012042 0.006972 0.000493 0.000145 0.000842 0.019707 0.001598 0.002440
+nonrecord          0.899849 0.106457 0.008400 0.004070 0.000208 0.005290 0.169037 0.001323 0.006613
+pulse high         0.113651 0.016654 0.004226 0.001285 0.000105 0.001563 0.023855 0.000767 0.002329
+pulse low          0.886349 0.093835 0.008135 0.003629 0.000203 0.004258 0.150517 0.001398 0.005656
+all                1.000000 0.190427 0.090190 0.048370 0.002733 0.064864 0.294967 0.028002 0.092865
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.893568 0.019186 0.028812
+L                  0.961603 0.002521 0.003753
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.023479 0.011079 0.003607 0.005646
+record             0.112329 0.012137 0.002088 0.008066
+pulse              0.110489 0.012361 0.002165 0.007986
+panel 0 4x3 unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.333820 0.018355 0.011004 0.000720 0.000000 0.001936 0.027192 0.001771 0.003708
+M                  0.332309 0.011263 0.002244 0.000480 0.000000 0.000616 0.018490 0.003047 0.003663
+L                  0.333872 0.017573 0.008461 0.001922 -0.000000 0.002781 0.026712 0.000468 0.003249
+nonrecord          0.666180 0.178398 0.031203 0.008226 0.000000 0.011414 0.236693 0.002899 0.014313
+pulse high         0.461515 0.094636 0.006154 0.003336 0.000000 0.004562 0.126281 0.001317 0.005879
+pulse low          0.538485 0.126627 0.040603 0.015286 0.000000 0.019723 0.169206 0.011890 0.031613
+all                1.000000 0.374050 0.177798 0.092244 -0.000000 0.116420 0.476928 0.124447 0.240867
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.979982 0.017439 0.025144
+L                  0.986581 0.003257 0.005372
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.047191 0.021709 0.005286 0.010619
+record             0.196753 0.042207 0.004671 0.018021
+pulse              0.221263 0.046757 0.013207 0.037492
+panel 1 A unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.100115 0.005919 0.003696 0.000422 0.000103 0.000697 0.008983 0.000678 0.001374
+M                  0.099944 0.005255 0.000349 0.000304 0.000003 0.000474 0.008528 0.001207 0.001681
+L                  0.799940 0.012048 0.007146 0.000500 0.000147 0.000897 0.019647 0.001704 0.002601
+nonrecord          0.899885 0.106660 0.008545 0.004066 0.000209 0.005311 0.169196 0.001410 0.006721
+pulse high         0.112317 0.016040 0.004143 0.001261 0.000097 0.001510 0.022970 0.000671 0.002181
+pulse low          0.887683 0.095210 0.008854 0.004091 0.000225 0.004931 0.152530 0.001549 0.006480
+all                1.000000 0.191553 0.091163 0.048766 0.002757 0.064354 0.296566 0.028281 0.092635
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.902379 0.018834 0.027953
+L                  0.963771 0.002700 0.003949
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.023223 0.011191 0.003588 0.005656
+record             0.112579 0.012241 0.002087 0.008095
+pulse              0.111250 0.012997 0.002220 0.008661
+panel 1 B unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.100053 0.005910 0.003774 0.000400 0.000110 0.000685 0.009005 0.000757 0.001442
+M                  0.099991 0.005568 0.000371 0.000325 0.000003 0.000508 0.009051 0.001239 0.001747
+L                  0.799955 0.012037 0.006944 0.000490 0.000141 0.000863 0.019714 0.001589 0.002452
+nonrecord          0.899947 0.106445 0.008377 0.004040 0.000202 0.005298 0.169036 0.001336 0.006634
+pulse high         0.113519 0.016689 0.004275 0.001308 0.000107 0.001581 0.023886 0.000764 0.002345
+pulse low          0.886481 0.093873 0.008123 0.003607 0.000195 0.004267 0.150583 0.001395 0.005662
+all                1.000000 0.190292 0.090043 0.048371 0.002702 0.064893 0.294883 0.027876 0.092768
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.893376 0.019221 0.028855
+L                  0.961645 0.002570 0.003820
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.023514 0.011089 0.003585 0.005641
+record             0.112354 0.012150 0.002093 0.008076
+pulse              0.110562 0.012398 0.002159 0.008007
+panel 1 4x3 unconditional mass per band mass constant last oracle two free two + oracle extra redraw slopeLB slopeUB
+H                  0.335094 0.018199 0.010555 0.000748 0.000000 0.001726 0.027080 0.001559 0.003285
+M                  0.332782 0.011481 0.002247 0.000496 0.000000 0.000615 0.018890 0.003091 0.003706
+L                  0.332124 0.017876 0.008447 0.001870 -0.000000 0.002655 0.027064 0.000545 0.003200
+nonrecord          0.664906 0.179279 0.031357 0.008350 0.000000 0.011470 0.237553 0.003117 0.014587
+pulse high         0.462894 0.095076 0.005678 0.003273 0.000000 0.004518 0.127026 0.001151 0.005669
+pulse low          0.537106 0.128037 0.040916 0.015770 -0.000000 0.020167 0.170692 0.012645 0.032812
+all                1.000000 0.375635 0.177405 0.092930 -0.000000 0.116021 0.478559 0.123586 0.239607
+Order H then L min-tail weighting correct BayesError redrawFlip
+H                  0.981279 0.016149 0.023605
+L                  0.985461 0.003375 0.005598
+Decision floor for true rank 3, H vs not, pulse. Constant, last oracle, slope LB, slope UB
+rank3              0.047556 0.021249 0.005196 0.010191
+record             0.197478 0.041912 0.004676 0.017872
+pulse              0.223113 0.046594 0.013796 0.038481
+Exploratory simultaneous intervals across cohorts and endpoints, PCG64 5513003, z 2.723993
+A H G floor        0.018926 0.015057 0.022795
+A L G floor        0.002657 0.002029 0.003285
+A rank3 constant   0.023240 0.021076 0.025404
+A pulse constant   0.111107 0.109355 0.112859
+A pulse+veto       0.013009 0.011298 0.014721
+A rank3 slope LB   0.003607 0.003063 0.004152
+A pulse slope LB   0.002250 0.001811 0.002690
+A any two+veto     0.002741 0.002427 0.003056
+B H G floor        0.019186 0.014686 0.023686
+B L G floor        0.002521 0.001753 0.003289
+B rank3 constant   0.023479 0.021021 0.025936
+B pulse constant   0.110489 0.108596 0.112383
+B pulse+veto       0.012361 0.010472 0.014249
+B rank3 slope LB   0.003607 0.003003 0.004212
+B pulse slope LB   0.002165 0.001677 0.002652
+B any two+veto     0.002733 0.002358 0.003109
+4x3 s0..4 columns H/L G floor, pulse constant, pulse+oracle, pulse slope LB
+s0                 0.000222 0.000147 0.209917 0.010632 0.000340
+s1                 0.046829 0.001629 0.301315 0.057285 0.044788
+s2                 0.021015 0.004061 0.181634 0.100237 0.005334
+s3                 0.013318 0.000057 0.167826 0.017242 0.005776
+s4                 0.005810 0.010393 0.245622 0.048389 0.009794
+
+ rescue PCG64 Exploratory recovery. (5516500, 5517500) + j, 4096 iid, streams 0/1 first and last redraw.
+Panel 0 A all then H,M,L task agreement sameWrong/errors
+median             0.905153 0.970022 0.918654 0.825989 0.966051 0.902739 0.797652 0.823076 0.677681 0.928522 0.988869 0.952973
+risk1              0.913209 0.984107 0.963785 0.821488 0.981900 0.969739 0.870006 0.912865 0.827571 0.930128 0.993280 0.978354
+risk2              0.922484 0.996552 0.988259 0.825533 0.991647 0.991061 0.930314 0.986705 0.942451 0.933688 0.998397 0.992900
+risk4              0.924339 0.999843 0.999101 0.831097 0.999213 0.998934 0.936663 0.999792 0.996937 0.934515 0.999929 0.999417
+mass               0.918193 0.990015 0.970151 0.821460 0.982011 0.969165 0.902139 0.948791 0.855799 0.932352 0.996168 0.984315
+jump               0.905418 0.970756 0.922635 0.826789 0.969516 0.913646 0.799347 0.826480 0.692779 0.928541 0.988926 0.953370
+moment             0.907127 0.974743 0.939770 0.818050 0.976198 0.958176 0.819436 0.848069 0.717287 0.929268 0.990376 0.960762
+wrong_sign         0.894578 0.958180 0.905537 0.823062 0.958637 0.886502 0.733579 0.757613 0.648140 0.923667 0.983165 0.942852
+uniform            0.905891 0.971250 0.922275 0.825708 0.967243 0.907593 0.804123 0.831046 0.690112 0.928672 0.989260 0.955129
+split1             0.921820 0.995181 0.983048 0.827811 0.992628 0.987207 0.930759 0.985746 0.930416 0.932515 0.996680 0.988078
+true_rank          0.919676 0.985647 0.928084 0.841727 0.978628 0.900115 0.926341 0.964254 0.775274 0.928638 0.989200 0.955622
+native             0.924389 1.000000 1.000000 0.831649 1.000000 1.000000 0.936510 1.000000 1.000000 0.934527 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[8.311780e-01 3.703789e+00 2.397890e-01 2.408430e-01 3.810000e-04
+ 9.888850e-01 9.030870e-01 7.659800e-02 9.603760e-01 2.432600e-01
+ 9.970130e-01 7.023880e-01]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.296381 0.172046 0.855965 0.026368]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.885598 0.834588 0.929726 0.638675
+risk1              0.933775 0.888285 0.975254 0.780709
+risk2              0.984835 0.973919 0.994729 0.941905
+risk4              0.999228 0.998630 0.999768 0.997299
+mass               0.959051 0.935921 0.979906 0.862396
+jump               0.889742 0.836329 0.935987 0.642405
+moment             0.908072 0.844415 0.963466 0.679844
+wrong_sign         0.833644 0.756676 0.901456 0.532396
+uniform            0.889474 0.839152 0.933247 0.649844
+split1             0.980906 0.969466 0.991320 0.881998
+true_rank          0.943710 0.922618 0.963112 0.644046
+native             1.000000 1.000000 1.000000 1.000000
+Panel 0 B all then H,M,L task agreement sameWrong/errors
+median             0.897198 0.966398 0.926140 0.818923 0.969878 0.910481 0.727613 0.761189 0.727903 0.928121 0.991598 0.954987
+risk1              0.907946 0.983421 0.969173 0.812221 0.985293 0.975682 0.846045 0.894483 0.857308 0.927589 0.994298 0.980452
+risk2              0.918428 0.996893 0.991073 0.816377 0.994811 0.992991 0.924072 0.984719 0.958117 0.930423 0.998673 0.994395
+risk4              0.920263 0.999868 0.999306 0.819192 0.999272 0.998938 0.934164 0.999790 0.996823 0.931104 0.999952 0.999723
+mass               0.914101 0.990263 0.974319 0.813045 0.985523 0.973028 0.893815 0.944943 0.878683 0.929210 0.996514 0.986195
+jump               0.897243 0.966845 0.928845 0.817889 0.971257 0.917490 0.728853 0.763898 0.740324 0.928152 0.991645 0.955126
+moment             0.899323 0.971382 0.946891 0.810210 0.980180 0.964426 0.754569 0.791732 0.770942 0.928493 0.992727 0.962253
+wrong_sign         0.887571 0.955343 0.913192 0.816051 0.961299 0.891048 0.658839 0.690793 0.699596 0.925042 0.987647 0.945992
+uniform            0.898221 0.967916 0.929526 0.818508 0.971011 0.915007 0.738271 0.773077 0.738428 0.928120 0.991868 0.957145
+split1             0.917719 0.995321 0.985089 0.816530 0.993432 0.988425 0.923023 0.981953 0.942808 0.929648 0.997226 0.989067
+true_rank          0.917957 0.987371 0.929108 0.830413 0.977461 0.902092 0.923271 0.961368 0.765453 0.928188 0.991853 0.957513
+native             0.920307 1.000000 1.000000 0.819670 1.000000 1.000000 0.933954 1.000000 1.000000 0.931126 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[8.43260e-01 3.53120e+00 2.23705e-01 2.23617e-01 1.04700e-03 9.88377e-01
+ 9.12354e-01 8.37710e-02 9.66303e-01 2.67078e-01 9.97919e-01 7.53395e-01]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.294474 0.169623 0.849746 0.026947]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.872504 0.810348 0.922707 0.691969
+risk1              0.929933 0.880470 0.973849 0.803404
+risk2              0.986473 0.976840 0.995035 0.951413
+risk4              0.999401 0.998947 0.999804 0.998160
+mass               0.959883 0.936969 0.980139 0.870382
+jump               0.875030 0.808816 0.928571 0.694754
+moment             0.897301 0.822530 0.958219 0.732253
+wrong_sign         0.818364 0.726798 0.893542 0.594373
+uniform            0.877284 0.816649 0.926746 0.701535
+split1             0.981743 0.970847 0.991430 0.897476
+true_rank          0.949726 0.933539 0.964145 0.696328
+native             1.000000 1.000000 1.000000 1.000000
+Panel 0 4x3 all then H,M,L task agreement sameWrong/errors
+median             0.847705 0.931055 0.861553 0.864288 0.934776 0.875622 0.790974 0.928147 0.899091 0.886620 0.930206 0.747126
+risk1              0.892285 0.990234 0.964920 0.915326 0.995028 0.951907 0.832245 0.987084 0.969091 0.928034 0.988561 0.972414
+risk2              0.895020 0.999268 0.998597 0.911816 1.000000 1.000000 0.834917 0.997773 0.997273 0.937011 1.000000 1.000000
+risk4              0.895605 1.000000 1.000000 0.911816 1.000000 1.000000 0.836698 1.000000 1.000000 0.937011 1.000000 1.000000
+mass               0.892188 0.990381 0.964920 0.914156 0.995905 0.963516 0.827939 0.981888 0.965455 0.933102 0.993194 0.965517
+jump               0.854785 0.941650 0.882133 0.889295 0.959637 0.875622 0.783403 0.929186 0.924545 0.890240 0.935998 0.783908
+moment             0.881104 0.971924 0.922357 0.874671 0.947499 0.893864 0.834471 0.981295 0.942727 0.932957 0.986968 0.910345
+wrong_sign         0.845020 0.928125 0.859214 0.864288 0.934484 0.873964 0.782660 0.919685 0.898182 0.886765 0.930061 0.740230
+uniform            0.859192 0.946753 0.890435 0.876499 0.950680 0.902570 0.801032 0.942807 0.917500 0.898784 0.946713 0.805172
+split1             0.894434 0.994922 0.978952 0.913571 0.996198 0.968491 0.837886 0.995249 0.978182 0.930640 0.993339 0.995402
+true_rank          0.893848 0.973828 0.836763 0.916642 0.974700 0.757877 0.844270 0.982631 0.902727 0.919635 0.964379 0.779310
+native             0.895605 1.000000 1.000000 0.911816 1.000000 1.000000 0.836698 1.000000 1.000000 0.937011 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[0.811572 1.346826 0.211182 0.211966 0.106836 0.756299 0.95791  0.517334
+ 0.99502  0.892139 1.       1.      ]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.474072 0.318106 0.794069 0.069674]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.847594 0.776282 0.899483 0.689129
+risk1              0.977581 0.978402 0.976909 0.921303
+risk2              0.997888 0.996232 0.999249 0.997892
+risk4              1.000000 1.000000 1.000000 1.000000
+mass               0.976298 0.976792 0.975897 0.911066
+jump               0.870361 0.816989 0.910002 0.732943
+moment             0.941256 0.918784 0.958840 0.862637
+wrong_sign         0.840814 0.769781 0.892191 0.678887
+uniform            0.882711 0.832448 0.920404 0.750040
+split1             0.988015 0.985075 0.990435 0.952055
+true_rank          0.939456 0.944065 0.935665 0.532570
+native             1.000000 1.000000 1.000000 1.000000
+Panel 1 A all then H,M,L task agreement sameWrong/errors
+median             0.904789 0.969611 0.919335 0.822767 0.966679 0.907877 0.794147 0.820006 0.675383 0.928963 0.988724 0.953858
+risk1              0.913101 0.983973 0.964410 0.819164 0.982622 0.972395 0.866587 0.910246 0.824405 0.930739 0.993380 0.979406
+risk2              0.922619 0.996567 0.988529 0.823250 0.991594 0.991014 0.929083 0.986745 0.941327 0.934301 0.998423 0.993653
+risk4              0.924468 0.999850 0.999357 0.828937 0.999199 0.998867 0.934928 0.999806 0.997874 0.935167 0.999938 0.999705
+mass               0.918497 0.990096 0.969999 0.819744 0.982263 0.969238 0.902170 0.949111 0.849065 0.932958 0.996215 0.985485
+jump               0.905053 0.970302 0.923085 0.823568 0.969868 0.918158 0.795809 0.823289 0.689201 0.928984 0.988776 0.954179
+moment             0.906751 0.974222 0.940016 0.815341 0.976245 0.959848 0.815366 0.844176 0.712798 0.929692 0.990261 0.962079
+wrong_sign         0.894295 0.957760 0.905530 0.821028 0.958922 0.887396 0.729947 0.754602 0.649022 0.924097 0.983066 0.943842
+uniform            0.905563 0.970860 0.922863 0.822561 0.967840 0.912425 0.800727 0.828031 0.687221 0.929133 0.989135 0.956000
+split1             0.921889 0.995188 0.983566 0.825956 0.992698 0.986157 0.929083 0.985747 0.932185 0.933048 0.996684 0.989181
+true_rank          0.919564 0.985432 0.928858 0.838572 0.978771 0.903910 0.924761 0.963198 0.774660 0.929095 0.989055 0.956536
+native             0.924541 1.000000 1.000000 0.829489 1.000000 1.000000 0.934845 1.000000 1.000000 0.935200 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[8.304260e-01 3.702542e+00 2.412180e-01 2.411390e-01 3.550000e-04
+ 9.889650e-01 9.027470e-01 7.668000e-02 9.600550e-01 2.438040e-01
+ 9.969290e-01 7.032370e-01]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.297109 0.17229  0.857582 0.026348]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.884611 0.832406 0.929610 0.633040
+risk1              0.933090 0.886138 0.975764 0.778141
+risk2              0.985044 0.974118 0.994921 0.939406
+risk4              0.999265 0.998656 0.999814 0.997217
+mass               0.959561 0.936260 0.980525 0.860699
+jump               0.888600 0.834245 0.935485 0.636443
+moment             0.906970 0.842276 0.963065 0.675152
+wrong_sign         0.832020 0.754048 0.900534 0.529124
+uniform            0.888557 0.837139 0.933129 0.644621
+split1             0.980987 0.969074 0.991797 0.879720
+true_rank          0.944400 0.921549 0.965371 0.639321
+native             1.000000 1.000000 1.000000 1.000000
+Panel 1 B all then H,M,L task agreement sameWrong/errors
+median             0.897963 0.966764 0.925872 0.821429 0.970053 0.908163 0.727447 0.763076 0.732270 0.928917 0.991930 0.956247
+risk1              0.908413 0.983377 0.968265 0.815444 0.986289 0.974221 0.842082 0.892449 0.852391 0.928335 0.994432 0.981059
+risk2              0.918884 0.996798 0.989823 0.818599 0.994454 0.991300 0.920842 0.983686 0.951897 0.931144 0.998736 0.994164
+risk4              0.920689 0.999846 0.999134 0.821506 0.999216 0.998818 0.931154 0.999677 0.995877 0.931743 0.999945 0.999651
+mass               0.914465 0.990231 0.974208 0.816037 0.986671 0.973147 0.890455 0.942530 0.865036 0.929754 0.996664 0.988433
+jump               0.897989 0.967112 0.928109 0.820779 0.971354 0.914071 0.728302 0.765146 0.742441 0.928924 0.991942 0.956282
+moment             0.900106 0.971781 0.946900 0.813187 0.981279 0.964447 0.754131 0.793159 0.772128 0.929275 0.993025 0.963411
+wrong_sign         0.888155 0.955568 0.913433 0.817872 0.960760 0.887755 0.657025 0.691116 0.705882 0.925941 0.988127 0.948174
+uniform            0.898961 0.968247 0.929211 0.821064 0.971234 0.912735 0.737808 0.774599 0.741633 0.928910 0.992189 0.958420
+split1             0.918201 0.995258 0.983904 0.819421 0.993536 0.986466 0.919436 0.980837 0.940077 0.930365 0.997284 0.988642
+true_rank          0.918482 0.987627 0.929384 0.832291 0.976345 0.897207 0.920519 0.962339 0.779824 0.928974 0.992209 0.958868
+native             0.920725 1.000000 1.000000 0.821965 1.000000 1.000000 0.930907 1.000000 1.000000 0.931762 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[8.430880e-01 3.534122e+00 2.247520e-01 2.243370e-01 9.840000e-04
+ 9.885940e-01 9.111630e-01 8.276700e-02 9.663430e-01 2.674140e-01
+ 9.977590e-01 7.525390e-01]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.295351 0.170758 0.850882 0.027041]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.874134 0.813481 0.923484 0.698978
+risk1              0.929926 0.880887 0.973759 0.810092
+risk2              0.986188 0.976330 0.995013 0.953603
+risk4              0.999264 0.998564 0.999890 0.997499
+mass               0.959922 0.936954 0.980376 0.876155
+jump               0.876334 0.811911 0.928819 0.702336
+moment             0.898677 0.825607 0.958648 0.740810
+wrong_sign         0.818625 0.728684 0.893027 0.599834
+uniform            0.878723 0.819447 0.927435 0.708169
+split1             0.981755 0.971136 0.991269 0.902037
+true_rank          0.950333 0.935300 0.963820 0.701217
+native             1.000000 1.000000 1.000000 1.000000
+Panel 1 4x3 all then H,M,L task agreement sameWrong/errors
+median             0.847217 0.931348 0.861215 0.873801 0.939808 0.876761 0.789275 0.926610 0.911577 0.879333 0.927541 0.726316
+risk1              0.891797 0.989990 0.962150 0.921780 0.994475 0.940141 0.833890 0.987066 0.971741 0.920399 0.988395 0.966316
+risk2              0.894922 0.999268 0.998598 0.917418 1.000000 1.000000 0.838977 0.997965 0.997265 0.929177 0.999851 1.000000
+risk4              0.895508 1.000000 1.000000 0.917418 1.000000 1.000000 0.840575 1.000000 1.000000 0.929326 1.000000 1.000000
+mass               0.890430 0.989551 0.966822 0.919599 0.996656 0.966549 0.828077 0.979654 0.967183 0.924416 0.992412 0.966316
+jump               0.853516 0.941260 0.883178 0.896482 0.962344 0.876761 0.782154 0.927191 0.934366 0.882607 0.934087 0.772632
+moment             0.880762 0.973389 0.931776 0.885723 0.953911 0.901408 0.834326 0.980817 0.952598 0.923226 0.985716 0.920000
+wrong_sign         0.844482 0.928320 0.859346 0.873219 0.938936 0.875000 0.781863 0.918762 0.909754 0.879185 0.927243 0.724211
+uniform            0.858545 0.946948 0.891005 0.885105 0.954384 0.902289 0.799920 0.941433 0.927758 0.891385 0.944986 0.792632
+split1             0.893506 0.994385 0.978505 0.919744 0.995929 0.961268 0.839122 0.995495 0.986326 0.922333 0.991668 0.981053
+true_rank          0.894727 0.973926 0.830841 0.923088 0.972666 0.713028 0.848278 0.984159 0.911577 0.913257 0.964737 0.785263
+native             0.895508 1.000000 1.000000 0.917418 1.000000 1.000000 0.840575 1.000000 1.000000 0.929326 1.000000 1.000000
+Unchanged gates (fraction), mean candidate count, empirical and predicted #flips, top=pulse, any risk, for k=1/2/4: no remaining flips, all candidates covered
+[0.80542  1.32959  0.218066 0.212854 0.112158 0.753662 0.958398 0.525977
+ 0.995361 0.898096 1.       1.      ]
+Last redraw cases ('all', 'same branch', 'other branch', 'same rank') native change rates conditional on group [0.476953 0.323753 0.79436  0.06705 ]
+F1 requiring both correct classes ('all', 'same branch', 'other branch', 'same rank')
+median             0.844740 0.774330 0.897436 0.637525
+risk1              0.977374 0.978375 0.976535 0.914894
+risk2              0.997747 0.995528 0.999622 0.996310
+risk4              1.000000 1.000000 1.000000 1.000000
+mass               0.976052 0.975796 0.976264 0.903180
+jump               0.869271 0.820000 0.906970 0.693370
+moment             0.939038 0.912745 0.960187 0.832495
+wrong_sign         0.837457 0.768598 0.888765 0.623829
+uniform            0.880636 0.830794 0.919049 0.712090
+split1             0.988036 0.984378 0.991129 0.943966
+true_rank          0.939857 0.941268 0.938664 0.551253
+native             1.000000 1.000000 1.000000 1.000000
+Exploratory simultaneous 95% 20k learner PCG64 5513004, z 3.064796
+A fraction removed 0.469853 0.318201 0.621506
+A gain vs jump     0.013351 0.007825 0.018878
+A gain vs uniform  0.012857 0.007798 0.017915
+A gain same wrong  0.045131 0.038815 0.051447
+A gain vs mass     -0.005908 -0.009588 -0.002228
+A split1 vs risk1  0.011074 0.005610 0.016537
+A middle share left 0.547438 0.403630 0.691246
+A median miss      0.029978 0.023071 0.036885
+A risk1 miss       0.015893 0.010006 0.021779
+A risk2 miss       0.003448 0.002130 0.004767
+A risk4 miss       0.000157 -0.000067 0.000381
+A split1 miss      0.004819 0.003646 0.005992
+B fraction removed 0.506613 0.340039 0.673187
+B gain vs jump     0.016577 0.009471 0.023682
+B gain vs uniform  0.015506 0.008999 0.022012
+B gain same wrong  0.043033 0.035880 0.050186
+B gain vs mass     -0.006842 -0.011505 -0.002179
+B split1 vs risk1  0.011900 0.005322 0.018478
+B middle share left 0.636332 0.475722 0.796942
+B median miss      0.033602 0.024399 0.042804
+B risk1 miss       0.016579 0.009183 0.023974
+B risk2 miss       0.003107 0.001719 0.004495
+B risk4 miss       0.000132 -0.000092 0.000355
+B split1 miss      0.004679 0.003285 0.006072
+4x3 by seed. Agreement with native and same wrong fraction, median/risk1/risk2/risk4
+s 0 [0.968262 0.474576 0.982422 0.644068 0.997803 1.       1.       1.      ]
+s 1 [0.909424 0.785553 0.980225 0.970655 1.       1.       1.       1.      ]
+s 2 [0.918213 0.957819 0.999268 1.       1.       1.       1.       1.      ]
+s 3 [0.951172 0.864802 0.995117 0.95338  1.       1.       1.       1.      ]
+s 4 [0.908203 0.697872 0.994141 0.910638 0.998535 0.987234 1.       1.      ]
+
+ intervene PCG64 Exploratory shifts ±.15. 5513500 + j, 4096 iid streams 10/11, random 20/21.
+Panel 0 A target=random, zero-risk fallback [0.066951 0.      ]
+switch predict F1 exact old+new, loss gain recallLoss recallGain sameWrong recallMiddle dose activeNorm
+target
+frozen             0.130268 0.123333 0.934526 0.114038 0.009961 0.921414 0.792090 0.920661 0.500218 0.150000 8.603210
+edited             0.130268 0.128683 0.976671 0.114038 0.009961 0.975015 0.927308 0.959807 0.785193 0.150000 8.603210
+mass2              0.130268 0.129908 0.994690 0.114038 0.009961 0.994684 0.979112 0.989653 0.948311 0.150000 8.603210
+jump2              0.130268 0.129953 0.994640 0.114038 0.009961 0.994824 0.979112 0.989047 0.952993 0.150000 8.603210
+mass4              0.130268 0.130261 0.999848 0.114038 0.009961 0.999878 0.999095 0.999596 0.999001 0.150000 8.603210
+split              0.130268 0.129411 0.983061 0.114038 0.009961 0.983852 0.939981 0.968242 0.867532 0.150000 8.603210
+native             0.130268 0.130268 1.000000 0.114038 0.009961 1.000000 1.000000 1.000000 1.000000 0.150000 8.603210
+random
+frozen             0.051709 0.050631 0.937230 0.043628 0.005151 0.937474 0.862798 0.920661 0.551617 0.150000 3.116413
+edited             0.051709 0.051172 0.952182 0.043628 0.005151 0.955216 0.894708 0.924300 0.653097 0.150000 3.116413
+mass2              0.051709 0.051584 0.985409 0.043628 0.005151 0.986487 0.970648 0.974013 0.882353 0.150000 3.116413
+jump2              0.051709 0.051618 0.978044 0.043628 0.005151 0.980271 0.958799 0.968040 0.864238 0.150000 3.116413
+mass4              0.051709 0.051702 0.999658 0.043628 0.005151 0.999650 0.999192 0.998511 0.996494 0.150000 3.116413
+split              0.051709 0.051276 0.958096 0.043628 0.005151 0.961130 0.906288 0.928141 0.709973 0.150000 3.116413
+native             0.051709 0.051709 1.000000 0.043628 0.005151 1.000000 1.000000 1.000000 1.000000 0.150000 3.116413
+target equal
+frozen             0.030892 0.029126 0.926295 0.025948 0.003353 0.913234 0.803516 0.920661 0.477114 0.045345 2.062825
+edited             0.030892 0.030397 0.970011 0.025948 0.003353 0.968592 0.918511 0.959807 0.750970 0.045345 2.062825
+mass2              0.030892 0.030803 0.992738 0.025948 0.003353 0.993157 0.979111 0.989653 0.936126 0.045345 2.062825
+jump2              0.030892 0.030810 0.992334 0.025948 0.003353 0.992943 0.977870 0.989047 0.939229 0.045345 2.062825
+mass4              0.030892 0.030891 0.999832 0.025948 0.003353 0.999947 0.998759 0.999596 0.998707 0.045345 2.062825
+split              0.030892 0.030599 0.977058 0.025948 0.003353 0.978562 0.931748 0.968242 0.833204 0.045345 2.062825
+native             0.030892 0.030892 1.000000 0.025948 0.003353 1.000000 1.000000 1.000000 1.000000 0.045345 2.062825
+random equal
+frozen             0.033358 0.032555 0.939222 0.027345 0.004237 0.939050 0.866918 0.920661 0.576333 0.136933 2.062825
+edited             0.033358 0.032997 0.955044 0.027345 0.004237 0.959773 0.895728 0.924300 0.686855 0.136933 2.062825
+mass2              0.033358 0.033331 0.986313 0.027345 0.004237 0.988586 0.973318 0.974013 0.916829 0.136933 2.062825
+jump2              0.033358 0.033404 0.980417 0.027345 0.004237 0.985111 0.960223 0.968040 0.902875 0.136933 2.062825
+mass4              0.033358 0.033357 0.999834 0.027345 0.004237 0.999873 0.999509 0.998511 0.998605 0.136933 2.062825
+split              0.033358 0.033095 0.961195 0.027345 0.004237 0.966520 0.906040 0.928141 0.744627 0.136933 2.062825
+native             0.033358 0.033358 1.000000 0.027345 0.004237 1.000000 1.000000 1.000000 1.000000 0.136933 2.062825
+Target ± direction: switch loss gain for lower and raise
+[[0.111526 0.096136 0.009829]
+ [0.14901  0.13194  0.010093]]
+Panel 0 B target=random, zero-risk fallback [0.066689 0.      ]
+switch predict F1 exact old+new, loss gain recallLoss recallGain sameWrong recallMiddle dose activeNorm
+target
+frozen             0.135659 0.128204 0.935026 0.117679 0.011100 0.917768 0.829710 0.928578 0.495349 0.150000 8.435250
+edited             0.135659 0.134475 0.978655 0.117679 0.011100 0.977673 0.943724 0.965088 0.806951 0.150000 8.435250
+mass2              0.135659 0.135477 0.994953 0.117679 0.011100 0.995259 0.985652 0.991367 0.955860 0.150000 8.435250
+jump2              0.135659 0.135534 0.995101 0.117679 0.011100 0.995567 0.986683 0.991344 0.959834 0.150000 8.435250
+mass4              0.135659 0.135660 0.999800 0.117679 0.011100 0.999862 0.999313 0.999499 0.999493 0.150000 8.435250
+split              0.135659 0.134974 0.984125 0.117679 0.011100 0.984975 0.950855 0.971765 0.887874 0.150000 8.435250
+native             0.135659 0.135659 1.000000 0.117679 0.011100 1.000000 1.000000 1.000000 1.000000 0.150000 8.435250
+random
+frozen             0.050252 0.049659 0.933450 0.041765 0.005670 0.937823 0.875862 0.928578 0.543390 0.150000 2.907709
+edited             0.050252 0.050076 0.949744 0.041765 0.005670 0.956181 0.903785 0.931774 0.643958 0.150000 2.907709
+mass2              0.050252 0.050082 0.985305 0.041765 0.005670 0.986345 0.969386 0.978228 0.884293 0.150000 2.907709
+jump2              0.050252 0.050106 0.978229 0.041765 0.005670 0.979746 0.961817 0.972361 0.849419 0.150000 2.907709
+mass4              0.050252 0.050244 0.999620 0.041765 0.005670 0.999657 0.998991 0.998998 0.995945 0.150000 2.907709
+split              0.050252 0.050180 0.955513 0.041765 0.005670 0.962529 0.911859 0.934683 0.710462 0.150000 2.907709
+native             0.050252 0.050252 1.000000 0.041765 0.005670 1.000000 1.000000 1.000000 1.000000 0.150000 2.907709
+target equal
+frozen             0.031704 0.029902 0.925570 0.026417 0.003648 0.909278 0.833464 0.928578 0.487620 0.044776 2.003598
+edited             0.031704 0.031386 0.970962 0.026417 0.003648 0.970830 0.935425 0.965088 0.775447 0.044776 2.003598
+mass2              0.031704 0.031661 0.992670 0.026417 0.003648 0.993285 0.984837 0.991367 0.941541 0.044776 2.003598
+jump2              0.031704 0.031663 0.992641 0.026417 0.003648 0.993394 0.985098 0.991344 0.945667 0.044776 2.003598
+mass4              0.031704 0.031705 0.999684 0.026417 0.003648 0.999856 0.998954 0.999499 0.998968 0.044776 2.003598
+split              0.031704 0.031540 0.978708 0.026417 0.003648 0.981047 0.946405 0.971765 0.862792 0.044776 2.003598
+native             0.031704 0.031704 1.000000 0.026417 0.003648 1.000000 1.000000 1.000000 1.000000 0.044776 2.003598
+random equal
+frozen             0.034055 0.033579 0.934531 0.027440 0.004740 0.938519 0.881891 0.928578 0.577418 0.138037 2.003598
+edited             0.034055 0.033948 0.951084 0.027440 0.004740 0.959059 0.907243 0.931774 0.683339 0.138037 2.003598
+mass2              0.034055 0.033955 0.985178 0.027440 0.004740 0.986480 0.971630 0.978228 0.901802 0.138037 2.003598
+jump2              0.034055 0.034020 0.979687 0.027440 0.004740 0.982727 0.964789 0.972361 0.883781 0.138037 2.003598
+mass4              0.034055 0.034051 0.999580 0.027440 0.004740 0.999652 0.998994 0.998998 0.995954 0.138037 2.003598
+split              0.034055 0.034045 0.957204 0.027440 0.004740 0.966357 0.915694 0.934683 0.748805 0.138037 2.003598
+native             0.034055 0.034055 1.000000 0.027440 0.004740 1.000000 1.000000 1.000000 1.000000 0.138037 2.003598
+Target ± direction: switch loss gain for lower and raise
+[[0.120802 0.103542 0.010963]
+ [0.150517 0.131815 0.011236]]
+Panel 1 A target=random, zero-risk fallback [0.066739 0.      ]
+switch predict F1 exact old+new, loss gain recallLoss recallGain sameWrong recallMiddle dose activeNorm
+target
+frozen             0.130475 0.123553 0.934221 0.114313 0.009879 0.921246 0.792951 0.920019 0.491708 0.150000 8.596772
+edited             0.130475 0.128876 0.976097 0.114313 0.009879 0.974414 0.926139 0.958505 0.778713 0.150000 8.596772
+mass2              0.130475 0.130137 0.994283 0.114313 0.009879 0.994491 0.978024 0.989447 0.945483 0.150000 8.596772
+jump2              0.130475 0.130189 0.994327 0.114313 0.009879 0.994697 0.978797 0.988585 0.950062 0.150000 8.596772
+mass4              0.130475 0.130461 0.999872 0.114313 0.009879 0.999915 0.999157 0.999578 0.999010 0.150000 8.596772
+split              0.130475 0.129665 0.983166 0.114313 0.009879 0.983994 0.941234 0.967901 0.870173 0.150000 8.596772
+native             0.130475 0.130475 1.000000 0.114313 0.009879 1.000000 1.000000 1.000000 1.000000 0.150000 8.596772
+random
+frozen             0.051978 0.050962 0.937070 0.043907 0.005178 0.937825 0.865774 0.920019 0.539216 0.150000 3.102562
+edited             0.051978 0.051462 0.952346 0.043907 0.005178 0.955659 0.896048 0.923341 0.641373 0.150000 3.102562
+mass2              0.051978 0.051782 0.985274 0.043907 0.005178 0.985973 0.965975 0.972544 0.875098 0.150000 3.102562
+jump2              0.051978 0.051833 0.977277 0.043907 0.005178 0.979480 0.954052 0.966268 0.846078 0.150000 3.102562
+mass4              0.051978 0.051976 0.999486 0.043907 0.005178 0.999589 0.998928 0.998734 0.996667 0.150000 3.102562
+split              0.051978 0.051547 0.957900 0.043907 0.005178 0.961583 0.904622 0.927030 0.705098 0.150000 3.102562
+native             0.051978 0.051978 1.000000 0.043907 0.005178 1.000000 1.000000 1.000000 1.000000 0.150000 3.102562
+target equal
+frozen             0.030814 0.029253 0.926598 0.025870 0.003354 0.916861 0.808106 0.920019 0.477309 0.045250 2.048873
+edited             0.030814 0.030375 0.969894 0.025870 0.003354 0.968927 0.921216 0.958505 0.742480 0.045250 2.048873
+mass2              0.030814 0.030703 0.991725 0.025870 0.003354 0.992413 0.973945 0.989447 0.924538 0.045250 2.048873
+jump2              0.030814 0.030727 0.991435 0.025870 0.003354 0.992547 0.974152 0.988585 0.929288 0.045250 2.048873
+mass4              0.030814 0.030805 0.999764 0.025870 0.003354 0.999812 0.998553 0.999578 0.997361 0.045250 2.048873
+split              0.030814 0.030572 0.977640 0.025870 0.003354 0.979168 0.937965 0.967901 0.832982 0.045250 2.048873
+native             0.030814 0.030814 1.000000 0.025870 0.003354 1.000000 1.000000 1.000000 1.000000 0.045250 2.048873
+random equal
+frozen             0.033413 0.032720 0.937400 0.027390 0.004211 0.939605 0.866249 0.920019 0.567392 0.136890 2.048873
+edited             0.033413 0.033112 0.954001 0.027390 0.004211 0.960243 0.895569 0.923341 0.677310 0.136890 2.048873
+mass2              0.033413 0.033291 0.985048 0.027390 0.004211 0.986604 0.966233 0.972544 0.895733 0.136890 2.048873
+jump2              0.033413 0.033361 0.978717 0.027390 0.004211 0.982704 0.953714 0.966268 0.879627 0.136890 2.048873
+mass4              0.033413 0.033413 0.999450 0.027390 0.004211 0.999620 0.998682 0.998734 0.996327 0.136890 2.048873
+split              0.033413 0.033182 0.959601 0.027390 0.004211 0.966321 0.904464 0.927030 0.732975 0.136890 2.048873
+native             0.033413 0.033413 1.000000 0.027390 0.004211 1.000000 1.000000 1.000000 1.000000 0.136890 2.048873
+Target ± direction: switch loss gain for lower and raise
+[[0.112152 0.096714 0.009817]
+ [0.148798 0.131912 0.00994 ]]
+Panel 1 B target=random, zero-risk fallback [0.067533 0.      ]
+switch predict F1 exact old+new, loss gain recallLoss recallGain sameWrong recallMiddle dose activeNorm
+target
+frozen             0.135389 0.127816 0.935241 0.117523 0.011040 0.918300 0.822305 0.927220 0.498489 0.150000 8.428462
+edited             0.135389 0.134133 0.978426 0.117523 0.011040 0.977238 0.944713 0.964291 0.803392 0.150000 8.428462
+mass2              0.135389 0.135207 0.995210 0.117523 0.011040 0.995504 0.985833 0.991783 0.955003 0.150000 8.428462
+jump2              0.135389 0.135262 0.995342 0.117523 0.011040 0.995805 0.986610 0.991258 0.959369 0.150000 8.428462
+mass4              0.135389 0.135386 0.999820 0.117523 0.011040 0.999846 0.999482 0.999427 0.998825 0.150000 8.428462
+split              0.135389 0.134749 0.984633 0.117523 0.011040 0.985572 0.954388 0.971194 0.890698 0.150000 8.428462
+native             0.135389 0.135389 1.000000 0.117523 0.011040 1.000000 1.000000 1.000000 1.000000 0.150000 8.428462
+random
+frozen             0.050464 0.049861 0.933307 0.041842 0.005609 0.938802 0.870600 0.927220 0.541530 0.150000 2.919533
+edited             0.050464 0.050359 0.950019 0.041842 0.005609 0.958198 0.900017 0.930684 0.647268 0.150000 2.919533
+mass2              0.050464 0.050312 0.985360 0.041842 0.005609 0.986165 0.972114 0.978025 0.874317 0.150000 2.919533
+jump2              0.050464 0.050471 0.977343 0.041842 0.005609 0.980831 0.959871 0.972579 0.848361 0.150000 2.919533
+mass4              0.050464 0.050460 0.999490 0.041842 0.005609 0.999613 0.998470 0.998830 0.995082 0.150000 2.919533
+split              0.050464 0.050401 0.955694 0.041842 0.005609 0.963805 0.906138 0.933622 0.702186 0.150000 2.919533
+native             0.050464 0.050464 1.000000 0.041842 0.005609 1.000000 1.000000 1.000000 1.000000 0.150000 2.919533
+target equal
+frozen             0.031811 0.029894 0.924052 0.026488 0.003665 0.908875 0.817851 0.927220 0.448808 0.044994 2.011894
+edited             0.031811 0.031426 0.969853 0.026488 0.003665 0.969793 0.932345 0.964291 0.756311 0.044994 2.011894
+mass2              0.031811 0.031737 0.992331 0.026488 0.003665 0.993303 0.978923 0.991783 0.935133 0.044994 2.011894
+jump2              0.031811 0.031757 0.992529 0.026488 0.003665 0.993771 0.980224 0.991258 0.942146 0.044994 2.011894
+mass4              0.031811 0.031806 0.999685 0.026488 0.003665 0.999640 0.999219 0.999427 0.996844 0.044994 2.011894
+split              0.031811 0.031644 0.977291 0.026488 0.003665 0.980558 0.942233 0.971194 0.853086 0.044994 2.011894
+native             0.031811 0.031811 1.000000 0.026488 0.003665 1.000000 1.000000 1.000000 1.000000 0.044994 2.011894
+random equal
+frozen             0.034246 0.033678 0.934910 0.027626 0.004702 0.939174 0.872211 0.927220 0.557203 0.137999 2.011894
+edited             0.034246 0.034134 0.951438 0.027626 0.004702 0.960715 0.897769 0.930684 0.674268 0.137999 2.011894
+mass2              0.034246 0.034162 0.985376 0.027626 0.004702 0.986468 0.973631 0.978025 0.889776 0.137999 2.011894
+jump2              0.034246 0.034234 0.979041 0.027626 0.004702 0.982671 0.960041 0.972579 0.871532 0.137999 2.011894
+mass4              0.034246 0.034245 0.999485 0.027626 0.004702 0.999620 0.998783 0.998830 0.995439 0.137999 2.011894
+split              0.034246 0.034175 0.956805 0.027626 0.004702 0.966446 0.903854 0.933622 0.722919 0.137999 2.011894
+native             0.034246 0.034246 1.000000 0.027626 0.004702 1.000000 1.000000 1.000000 1.000000 0.137999 2.011894
+Target ± direction: switch loss gain for lower and raise
+[[0.121553 0.10429  0.011108]
+ [0.149225 0.130756 0.010971]]
+Exploratory joint 95%, 20k paired learners PCG64 5513006. z 2.9642
+A switch ratio     2.519248 2.211481 2.827014
+A equal ratio      0.926065 0.884841 0.967288
+A frozen F1        0.934526 0.914667 0.954384
+A mass2 F1         0.994690 0.992512 0.996868
+A jump2 F1         0.994640 0.992417 0.996863
+A mass4 F1         0.999848 0.999717 0.999980
+A split F1         0.983061 0.976726 0.989396
+A mass2-frozen     0.060164 0.041920 0.078407
+A mass2-jump2      0.000050 -0.000328 0.000428
+B switch ratio     2.699581 2.321216 3.077945
+B equal ratio      0.930970 0.881951 0.979989
+B frozen F1        0.935026 0.912631 0.957421
+B mass2 F1         0.994953 0.992374 0.997531
+B jump2 F1         0.995101 0.992528 0.997675
+B mass4 F1         0.999800 0.999439 1.000160
+B split F1         0.984125 0.977210 0.991040
+B mass2-frozen     0.059926 0.039613 0.080240
+B mass2-jump2      -0.000149 -0.000709 0.000411
+
+ affine PCG64 Exploratory compiled maps. 5519400 + j, 4096 iid, streams 0/1, W/F paired.
+0 A W selector error, H/L modal-mask disagreement between independent prefixes [0.044407 0.786158 0.567404]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.969464 0.943191 0.943851 0.913576 0.979678
+1                  0.990316 0.980123 0.975088 0.974704 0.994181
+2                  0.997416 0.994063 0.989108 0.993409 0.998959
+4                  0.999768 0.999429 0.998298 0.999709 0.999960
+0 A F selector error, H/L modal-mask disagreement between independent prefixes [0.01627  0.796495 0.622102]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.970177 0.920892 0.967254 0.822998 0.988985
+1                  0.989940 0.970020 0.982312 0.948162 0.996131
+2                  0.997964 0.991794 0.991032 0.991845 0.999599
+4                  0.999882 0.999596 0.999087 0.999820 0.999990
+0 B W selector error, H/L modal-mask disagreement between independent prefixes [0.034771 0.784108 0.562863]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.967197 0.943803 0.935593 0.877585 0.982296
+1                  0.989517 0.980127 0.969820 0.965653 0.994946
+2                  0.997808 0.995174 0.990188 0.994256 0.999202
+4                  0.999893 0.999760 0.999275 0.999885 0.999971
+0 B F selector error, H/L modal-mask disagreement between independent prefixes [0.015991 0.792137 0.601388]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.966722 0.928310 0.970813 0.758328 0.992149
+1                  0.990263 0.975414 0.986580 0.943100 0.996593
+2                  0.998304 0.993577 0.993662 0.991691 0.999707
+4                  0.999905 0.999639 0.999179 0.999866 1.000000
+1 A W selector error, H/L modal-mask disagreement between independent prefixes [0.044213 0.784924 0.565925]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.969527 0.943361 0.944507 0.914112 0.979615
+1                  0.990062 0.979741 0.975186 0.972613 0.994119
+2                  0.997319 0.993816 0.989194 0.993087 0.998870
+4                  0.999807 0.999562 0.998537 0.999765 0.999972
+1 A F selector error, H/L modal-mask disagreement between independent prefixes [0.016345 0.795654 0.621407]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.969849 0.922440 0.966768 0.820826 0.988904
+1                  0.990129 0.971235 0.982597 0.948758 0.996259
+2                  0.997932 0.992123 0.991002 0.991841 0.999566
+4                  0.999885 0.999708 0.999089 0.999848 0.999990
+1 B W selector error, H/L modal-mask disagreement between independent prefixes [0.034561 0.784519 0.563082]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.966763 0.943078 0.937312 0.875561 0.981848
+1                  0.989582 0.980529 0.971364 0.965930 0.994822
+2                  0.997810 0.995138 0.990423 0.994233 0.999184
+4                  0.999889 0.999693 0.999335 0.999809 0.999969
+1 B F selector error, H/L modal-mask disagreement between independent prefixes [0.016048 0.792493 0.602064]
+Agreement, same-wrong, H/M/L agreement. By crossing mass only.
+0                  0.966534 0.926488 0.968590 0.761912 0.991829
+1                  0.989920 0.974120 0.986680 0.940569 0.996489
+2                  0.998207 0.993178 0.994394 0.990566 0.999640
+4                  0.999941 0.999809 0.999544 0.999866 1.000000
+Exploratory simultaneous 95%, 20k, PCG64 5513007. z 2.928497
+A selector W-F     0.028137 0.007755 0.048520
+A 2 agree          0.997964 0.997286 0.998642
+A 2 same wrong     0.991794 0.989059 0.994528
+A 2 H              0.991032 0.986109 0.995955
+A 2 M              0.991845 0.989422 0.994268
+A 2 L              0.999599 0.999340 0.999859
+B selector W-F     0.018780 0.005804 0.031755
+B 2 agree          0.998304 0.997572 0.999037
+B 2 same wrong     0.993577 0.990958 0.996195
+B 2 H              0.993662 0.988536 0.998789
+B 2 M              0.991691 0.988277 0.995105
+B 2 L              0.999707 0.999556 0.999858
+
+ certificate PCG64 Exploratory CDF bounds. 5519400 + j, 4096 iid streams 2/3, random gates 12/13.
+Panel 0 A miss sameWrong observedFlagChange exactConditionalFlagChange
+one0               0.122405 0.734212 0.261201 0.261822
+one2               0.056444 0.858141 0.119899 0.120411
+one3               0.031443 0.918736 0.086728 0.087155
+one3min            0.032256 0.918717 0.084101 0.084525
+pulse0             0.030031 0.921512 0.169212 0.169506
+pulse2             0.001960 0.992442 0.017962 0.018000
+pulse2min          0.001999 0.992184 0.017749 0.017753
+random2            0.043306 0.888025 0.096470 0.097072
+Panel 0 B miss sameWrong observedFlagChange exactConditionalFlagChange
+one0               0.124634 0.746267 0.248613 0.248605
+one2               0.053951 0.871225 0.115427 0.115445
+one3               0.030453 0.929250 0.081594 0.081942
+one3min            0.031061 0.929106 0.079483 0.079841
+pulse0             0.033442 0.925865 0.156582 0.156681
+pulse2             0.001698 0.993830 0.016611 0.016540
+pulse2min          0.001751 0.993710 0.016489 0.016358
+random2            0.041424 0.898017 0.092976 0.093180
+Panel 1 A miss sameWrong observedFlagChange exactConditionalFlagChange
+one0               0.122792 0.731580 0.261728 0.261899
+one2               0.056563 0.858777 0.119966 0.120385
+one3               0.031552 0.917904 0.086727 0.087156
+one3min            0.032401 0.918742 0.084184 0.084536
+pulse0             0.030099 0.919980 0.169889 0.169567
+pulse2             0.002018 0.992058 0.017961 0.018004
+pulse2min          0.002050 0.991912 0.017677 0.017755
+random2            0.043747 0.887903 0.097268 0.097169
+Panel 1 B miss sameWrong observedFlagChange exactConditionalFlagChange
+one0               0.125130 0.745621 0.248730 0.248338
+one2               0.054607 0.867419 0.116106 0.115727
+one3               0.030880 0.926485 0.082066 0.082187
+one3min            0.031382 0.927467 0.079927 0.080077
+pulse0             0.033388 0.925167 0.156546 0.156437
+pulse2             0.001717 0.993746 0.016571 0.016545
+pulse2min          0.001751 0.993578 0.016407 0.016355
+random2            0.042284 0.894879 0.094152 0.093693
+Exploratory simultaneous 95%, 20k PCG64 5513008. z 2.79157
+A pulse2/one2      0.034726 0.024527 0.044925
+A one3-pulse2      0.029483 0.025392 0.033574
+A random2-pulse2   0.041346 0.037623 0.045069
+A pulse2-min       -0.000039 -0.000083 0.000005
+A flag observed-exact -0.000038 -0.000487 0.000412
+B pulse2/one2      0.031464 0.020379 0.042550
+B one3-pulse2      0.028755 0.023304 0.034207
+B random2-pulse2   0.039726 0.034980 0.044473
+B pulse2-min       -0.000053 -0.000110 0.000003
+B flag observed-exact 0.000071 -0.000423 0.000565
+
+ routing PCG64 Exploratory ablations. 5519400 + j, 4096 iid, streams 4/5.
+0 A min selects pulse 0.345938 miss sameWrong meanFlagChanges
+live pulse         0.032566 0.917993 0.173866
+pick live only     0.089121 0.843794 0.258652
+pick mask only     0.006277 0.974586 0.051060
+shared pair        0.003806 0.984309 0.038990
+both               0.001992 0.992192 0.022066
+min flags          0.000581 0.997956 0.005779
+0 B min selects pulse 0.36335 miss sameWrong meanFlagChanges
+live pulse         0.029242 0.931291 0.160418
+pick live only     0.085110 0.867214 0.243288
+pick mask only     0.006451 0.975219 0.049086
+shared pair        0.003635 0.985914 0.037392
+both               0.001722 0.993960 0.020311
+min flags          0.000557 0.997613 0.004963
+1 A min selects pulse 0.345115 miss sameWrong meanFlagChanges
+live pulse         0.032541 0.917364 0.175043
+pick live only     0.088859 0.841757 0.259551
+pick mask only     0.006436 0.974792 0.052037
+shared pair        0.003879 0.984677 0.039508
+both               0.002041 0.992018 0.022493
+min flags          0.000610 0.997510 0.005832
+1 B min selects pulse 0.364454 miss sameWrong meanFlagChanges
+live pulse         0.029133 0.932627 0.160845
+pick live only     0.085041 0.867609 0.243002
+pick mask only     0.006189 0.975852 0.049124
+shared pair        0.003531 0.986256 0.037279
+both               0.001709 0.994281 0.020191
+min flags          0.000523 0.997789 0.004969
+Exploratory simultaneous excess misses over both 95% PCG64 5513009 20k. z 2.793449
+A live pulse       0.030574 0.026431 0.034718
+A pick live only   0.087129 0.083227 0.091031
+A pick mask only   0.004285 0.003563 0.005007
+A shared pair      0.001814 0.001440 0.002189
+A min flags        -0.001411 -0.002022 -0.000800
+B live pulse       0.027519 0.023191 0.031848
+B pick live only   0.083387 0.078412 0.088363
+B pick mask only   0.004728 0.003827 0.005629
+B shared pair      0.001913 0.001528 0.002298
+B min flags        -0.001165 -0.001829 -0.000501
+
+ compiled PCG64 Literal best-cut check on the same ablation panels. 5519400 + j, streams 4/5.
+0 A n native errors agreement sameWrong task nativeTask
+all                720896.000000 54300.000000 0.999419 0.997956 0.924355 0.924677
+H                  72586.000000 12225.000000 0.996556 0.995828 0.829196 0.831579
+M                  72073.000000 4590.000000 0.998529 0.990632 0.935954 0.936315
+L                  576237.000000 37485.000000 0.999891 0.999546 0.934891 0.934949
+0 B n native errors agreement sameWrong task nativeTask
+all                524288.000000 41887.000000 0.999443 0.997613 0.919865 0.920107
+H                  52458.000000 9473.000000 0.997007 0.995883 0.817473 0.819417
+M                  52890.000000 3652.000000 0.998261 0.988499 0.930762 0.930951
+L                  418940.000000 28762.000000 0.999897 0.999339 0.931310 0.931346
+1 A n native errors agreement sameWrong task nativeTask
+all                720896.000000 54625.000000 0.999390 0.997510 0.923916 0.924226
+H                  72587.000000 12514.000000 0.996597 0.995365 0.825382 0.827600
+M                  72183.000000 4573.000000 0.998559 0.989722 0.936315 0.936647
+L                  576126.000000 37538.000000 0.999846 0.999174 0.934776 0.934844
+1 B n native errors agreement sameWrong task nativeTask
+all                524288.000000 41619.000000 0.999477 0.997789 0.920383 0.920618
+H                  52324.000000 9317.000000 0.996885 0.994204 0.820312 0.821936
+M                  52451.000000 3609.000000 0.998684 0.993350 0.930773 0.931193
+L                  419513.000000 28693.000000 0.999900 0.999512 0.931566 0.931604
+Exploratory 20k simultaneous 95%, PCG64 5513010. z 2.872431
+A all agree        0.999419 0.999213 0.999624
+A all sameWrong    0.997956 0.997015 0.998897
+A H agree          0.996556 0.995327 0.997784
+A H sameWrong      0.995828 0.993496 0.998161
+A M agree          0.998529 0.997816 0.999243
+A M sameWrong      0.990632 0.985001 0.996262
+A L agree          0.999891 0.999831 0.999951
+A L sameWrong      0.999546 0.999227 0.999866
+B all agree        0.999443 0.999218 0.999668
+B all sameWrong    0.997613 0.996445 0.998780
+B H agree          0.997007 0.995637 0.998377
+B H sameWrong      0.995883 0.993187 0.998579
+B M agree          0.998261 0.997252 0.999269
+B M sameWrong      0.988499 0.980274 0.996725
+B L agree          0.999897 0.999837 0.999958
+B L sameWrong      0.999339 0.998818 0.999860
+Exact integer witnesses: indices 0..303 A/B PCG64 5517000+j stream 0, rounded 20*N, 8192 prefixes.
+304..308 public 4x3 zoo s0..4 final, all prefixes in [-40,40]^2. Fixed integer suffix grid.
+0 H prefixes [-10   7  -2  -7 -29  -2   4 -19 -20] [ -7  43   4 -14 -42  21  41  -6  26] suffixes 44 120 winners 1 6 6 1 strict minimum margin 3.362968
+0 L prefixes [-16 -23  -1   5 -21  29  -8   4 -41] [-14 -37   5  11 -12 -30 -43  10  12] suffixes -50 -5 winners 3 7 7 3 strict minimum margin 2.482755
+176 H prefixes [  0 -44  40 -34   7  14 -22   9  38] [-11  -7  42  16  11 -20  17 -29  32] suffixes 44 120 winners 2 8 8 2 strict minimum margin 46.742597
+176 M prefixes [ 29  19  14  -5  49  26 -16  14 -30] [ 45 -32 -10  21 -29  10 -15   8  -2] suffixes 30 44 winners 0 9 9 0 strict minimum margin 20.481928
+176 L prefixes [-14  -4  32 -24  19  24 -16   2  28] [  4   9   6  -9 -34  -2 -19 -22   5] suffixes -50 -5 winners 2 8 8 2 strict minimum margin 5.876241
+305 M prefixes [  0 -31] [-40 -19] suffixes -30 -20 winners 1 2 2 1 strict minimum margin 27.939947
+305 L prefixes [26 25] [34 21] suffixes -60 20 winners 0 1 1 0 strict minimum margin 14.130564
+308 H prefixes [36 35] [26 25] suffixes 60 100 winners 0 1 1 0 strict minimum margin 3.958429
+308 L prefixes [21 25] [40 39] suffixes -60 20 winners 0 1 1 0 strict minimum margin 9.999708
+A any H/M/L [176 110 174] earlier-only H/M/L [176   2 174] at least one/all three 176 109
+B any H/M/L [128  78 126] earlier-only H/M/L [128   0 126] at least one/all three 128 77
+4x3 any H/M/L [1 1 2] earlier-only H/M/L [1 0 2] at least one/all three 2 0
+Verified strict certificates 796 minimum margin 0.011117546327193126
+witness.txt SHA256 89314630aa91923292d3c8eef86e01c571cb6395c7d05fb189e88629a4bf3bb4
+Stock archive path experiments.veto.models, PyTorch float64 trace, scipy gelsy. Audit learner count 304
+All selected primary counts matched, including edit and every one-unit restoration mean.
+Permutation and positive non-dyadic rescaling: exact counts and mapped IDs, PCG64 5513100+j, n=512.

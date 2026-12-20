@@ -16,7 +16,7 @@ def row(i):
     np.testing.assert_array_equal(w[:,:,0],b["native"][:len(w)])
     assert i==int(a["i"])
     assert np.all((0<=b["checks"]) & (b["checks"]<=16384))
-    return dict(**a,**p,**b, release=w[-1],prehash=digest(w),reset=digest(u))
+    return dict(**a,**p,**b, release=w[-1],probe0=u[7,:,0],prehash=digest(w),reset=digest(u))
 
 def stack(n):
     v=[row(i) for i in range(n)]

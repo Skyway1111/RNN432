@@ -14,8 +14,6 @@ build() {
     git show 73f14dd2:runs/72f6010502896e30/points.py |
         sed -n '/^def allocate/,/^@cache/{ /^@cache/!p; }' |
         sed 's/2407000/5412001/g' > "$d/.cache/points.py"
-    git show 6dcac19d:runs/0a43bd334e8a6b3e/tables/new_clocks.tsv > "$d/.cache/old_strata.tsv"
-    git show 73f14dd2:runs/72f6010502896e30/clock.tsv > "$d/.cache/old_sweep.tsv"
     local flags=(-std=c++17 -march=native -O3 -mprefer-vector-width=512 -ffp-contract=fast -fno-math-errno -fPIC -Wno-ignored-attributes)
     local f
     for f in strata rivals rivals_grid refine; do
@@ -23,11 +21,33 @@ build() {
     done
     g++ "${flags[@]}" -I"$d/.cache" -shared "$d"/.cache/{strata,rivals,rivals_grid,refine}.o "$d"/.cache/stagger.cc "$d"/race.cpp -lmvec -o "$d/.cache/race.so"
 }
+report() {
+    "$SCIENCE" "$d/score.py"
+    "$SCIENCE" "$d/chart.py"
+}
+challenge_build() {
+    bash "$d/extras.sh"
+    bash "$d/history.sh"
+}
 case "${1:-report}" in
-    build) build ;;
-    replay) build
-        for mode in check calibrate main repeat setup probe report; do
+    report) report ;;
+    price) shift; "$SCIENCE" "$d/price.py" "$@" ;;
+    build) build; challenge_build ;;
+    verify) build; challenge_build
+        "$SCIENCE" -u "$d/audit.py" check
+        for script in supplement historical third sorted_bank batch strong stress; do
+            "$SCIENCE" -u "$d/$script.py" --quick
+        done
+        report ;;
+    replay) build; challenge_build
+        bash "$d/build_cost.sh"
+        for mode in check calibrate pilot main repeat; do
             "$SCIENCE" -u "$d/audit.py" "$mode"
-        done ;;
+        done
+        for script in supplement setup batch third sorted_bank historical strong stress; do
+            "$SCIENCE" -u "$d/$script.py"
+            if [[ "$script" == sorted_bank || "$script" == strong ]]; then "$SCIENCE" -u "$d/$script.py" --repeat; fi
+        done
+        report ;;
     *) "$SCIENCE" -u "$d/audit.py" "$@" ;;
 esac

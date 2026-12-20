@@ -1,0 +1,19 @@
+pin 15 [7, 15] busy [0.51, 0.98, 1.0, 0.82, 0.88, 0.71, 0.38, 0.49, 0.51, 0.93, 0.88, 1.0, 1.0, 0.34, 0.39, 0.28] load (14.9951171875, 12.27001953125, 10.25)
+grid 4 d1f8ff467a95101e7a0ba856632500824ab34c1f7761e2778ee679dc8811bf74 different fields 0 max 0.0
+history 14400000 {'published': 527.766, 'public': 567.797, 'published_first': 790.342, 'public_first': 1034.932, 'prior32': 444.44, 'fresh': 417.884, 'prior64': 464.81} legacy/public [0.9295 0.7637 1.0635] max differences [0. 0. 0. 0. 0.]
+grid 3 3c7bd593bfd5cded965cf919054d74ac54c3b29d6c0bb51d7beef33e3273b4c7 different fields 0 max 0.0
+history 7200000 {'published': 261.841, 'public': 259.286, 'published_first': 410.504, 'public_first': 504.341, 'prior32': 223.874, 'fresh': 201.709, 'prior64': 227.055, 'published_switch': 87.857, 'public_switch': 84.277} legacy/public [1.0099 0.8139 1.1099] max differences [0. 0. 0. 0. 0.]
+grid 8 8b08ffc6e1d65f882627ebd2fbca31eb4a37040a914574fa46f3736e0cb69fd8 different fields 0 max 0.0
+history 230400000 {'published': 8699.536, 'public': 8689.416, 'published_first': 13201.027, 'public_first': 15612.378, 'prior32': 7499.466, 'fresh': 6879.857, 'prior64': 7616.898} legacy/public [1.0012 0.8455 1.0901] max differences [0. 0. 0. 0. 0.]
+grid 2 9f15ba30343088d5c24a1e35b4cb8fbc54d7f4487da2169c2bdbeb3d4b7d8e33 different fields 0 max 0.0
+history 3600000 {'published': 107.358, 'public': 108.497, 'published_first': 159.748, 'public_first': 195.22, 'prior32': 102.878, 'fresh': 91.067, 'prior64': 103.582, 'published_switch': 38.876, 'public_switch': 38.97} legacy/public [0.9895 0.8183 1.1297] max differences [0. 0. 0. 0. 0.]
+grid 1 cf3b476cc51d3c9d757214e1ff333256d88892e4912a7e3f07606e7314f9db22 different fields 0 max 0.0
+history 1800000 {'published': 43.286, 'public': 45.066, 'published_first': 67.062, 'public_first': 84.042, 'prior32': 50.581, 'fresh': 45.731, 'prior64': 51.161, 'published_switch': 19.426, 'public_switch': 19.506} legacy/public [0.9605 0.798  1.1061] max differences [0. 0. 0. 0. 0.]
+grid 6 e570d6627965d6360d30e38c0eddc9d2ea10ddb4fa84dadecf69a946f7ac1c6e different fields 0 max 0.0
+history 57600000 {'published': 2158.366, 'public': 2212.458, 'published_first': 3228.219, 'public_first': 3760.315, 'prior32': 1816.319, 'fresh': 1764.712, 'prior64': 1920.766} legacy/public [0.9756 0.8585 1.0292] max differences [0. 0. 0. 0. 0.]
+grid 5 418be4634338282e3b9db35649ceb2cfdc36730f6077454a44643be1a420f705 different fields 0 max 0.0
+history 28800000 {'published': 1103.098, 'public': 1105.843, 'published_first': 1582.058, 'public_first': 1881.686, 'prior32': 924.67, 'fresh': 904.42, 'prior64': 876.419} legacy/public [0.9975 0.8408 1.0224] max differences [0. 0. 0. 0. 0.]
+grid 0 103796dd26aa80f2a6c5ad7eec34dc34c61e96969bd7784fb7a95e01153f145e different fields 0 max 0.0
+history 900000 {'published': 21.1, 'public': 20.336, 'published_first': 35.601, 'public_first': 42.566, 'prior32': 25.136, 'fresh': 22.896, 'prior64': 26.006, 'published_switch': 9.875, 'public_switch': 9.955} legacy/public [1.0376 0.8364 1.0978] max differences [0. 0. 0. 0. 0.]
+grid 7 5f61bd931ce21cc1c4c49df6372cac6c4548855e66169dc9dfdf13823aff8579 different fields 0 max 0.0
+history 115200000 {'published': 4518.656, 'public': 4442.745, 'published_first': 6693.273, 'public_first': 7806.322, 'prior32': 3903.048, 'fresh': 3577.597, 'prior64': 3893.668} legacy/public [1.0171 0.8574 1.091 ] max differences [0. 0. 0. 0. 0.]

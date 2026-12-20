@@ -1,0 +1,16 @@
+pin 6 [6, 14] busy [0.92, 0.95, 0.98, 0.98, 0.98, 1.0, 0.88, 0.85, 0.92, 0.98, 0.95, 0.98, 0.92, 0.95, 0.95, 0.82] load (14.4287109375, 11.85595703125, 10.04443359375)
+ordered-FP64 native-FP64 ordered-native drift [0 1 1] out of 1179648
+256 tile 4 ns/row [33.594 33.828 34.512] direct/ordered 0.9931 sort models -1 fallback updates [10.5  3. ]
+320 tile 4 ns/row [38.375 37.158 36.205] direct/ordered 1.0328 sort models 63.08 fallback updates [12.  4.]
+512 tile 8 ns/row [35.372 33.645 34.552] direct/ordered 1.0237 sort models 80.81 fallback updates [16.  8.]
+1024 tile 8 ns/row [44.43  42.54  41.261] direct/ordered 1.0768 sort models 25.54 fallback updates [18. 13.]
+2048 tile 8 ns/row [46.09  40.753 40.252] direct/ordered 1.145 sort models 10.5 fallback updates [21. 17.]
+4096 tile 4 ns/row [43.193 40.438 39.891] direct/ordered 1.0681 sort models 29.8 fallback updates [23.5 20. ]
+8192 tile 8 ns/row [42.708 37.023 35.15 ] direct/ordered 1.215 sort models 13.82 fallback updates [25. 23.]
+16384 tile 8 ns/row [44.972 38.15  38.344] direct/ordered 1.1729 sort models 16.38 fallback updates [27. 26.]
+32768 tile 8 ns/row [36.05  32.361 31.611] direct/ordered 1.1404 sort models 26.84 fallback updates [29. 29.]
+65536 tile 4 ns/row [33.538 30.184 30.753] direct/ordered 1.1111 sort models 37.44 fallback updates [30. 31.]
+131072 tile 8 ns/row [36.816 32.351 32.556] direct/ordered 1.1309 sort models 28.34 fallback updates [31.  32.5]
+262144 tile 4 ns/row [35.245 33.395 32.557] direct/ordered 1.0554 sort models 73.59 fallback updates [31. 33.]
+524288 tile 8 ns/row [35.332 31.675 31.743] direct/ordered 1.1131 sort models 47.91 fallback updates [31. 34.]
+1048576 tile 4 ns/row [38.053 33.055 33.544] direct/ordered 1.1512 sort models 41.93 fallback updates [31. 34.]

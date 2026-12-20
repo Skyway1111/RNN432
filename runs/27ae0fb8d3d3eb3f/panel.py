@@ -64,6 +64,8 @@ def margin_grad(h,z,y,sigma,double=True):
     i,k = np.arange(len(y)),np.arange(4)
     m = bottleneck[i,j]
     prob = np.exp(-.5*(m/sigma)**2)
+    if np.ndim(sigma):
+        prob /= sigma
     prob /= max(prob.sum(),1e-100)
     # Derivative of the active cell and of the four-way signed pair average.
     traffic = np.zeros_like(z)
@@ -78,13 +80,15 @@ def margin_grad(h,z,y,sigma,double=True):
     gd = grad(traffic)
     return gd,gm,(prob@within[i,j],prob@(other[i,j]==9),prob@pair.mean(1),prob@m)
 
-def derive(w,q,y,x):
+def derive(w,q,y,x,local=False):
     h = hidden(q,w)
     o = split(w)[2]
     z = h@o.T
     logits = hidden(x,w)@o.T
     gaps = np.diff(np.sort(logits,axis=1)[:,-2:],axis=1)
     sigma = max(.25*np.sqrt(np.mean(gaps**2)),1e-12)
+    if local:
+        sigma = np.maximum(.1*np.sqrt(z.var(-1).mean(-1)),1e-12)
     gd,gm,stats = margin_grad(h,z,y,sigma)
     gt = gm-gd
     gu = margin_grad(h,z,y,sigma,False)[1]
@@ -113,7 +117,7 @@ def derive(w,q,y,x):
         proj = (u*against).sum()/max((v*against).sum(),1e-30)
         normalize(name,g,u-proj*v)
     cos = np.sum(gd*(gt@inv))/max(np.sqrt(np.sum(gd*(gd@inv))*np.sum(gt*(gt@inv))),1e-30)
-    return ps,qdirs,np.stack([gd,gt,gm]),np.array([sigma,cos,*stats]),cov
+    return ps,qdirs,np.stack([gd,gt,gm]),np.array([np.mean(sigma),cos,*stats]),cov
 
 def crossing(w,q,y,qd):
     h = hidden(q,w)
@@ -138,8 +142,8 @@ def crossing(w,q,y,qd):
         diag.append((len(y),np.sum(exits<=dose),not np.isfinite(raw),np.isfinite(raw) and raw>limit,dose))
     return doses,np.array(diag)
 
-def design(w,cal,fit):
-    ps,qs,gt,desc,cov = derive(w,*cal)
+def design(w,cal,fit,local=False):
+    ps,qs,gt,desc,cov = derive(w,*cal,local=local)
     ds,diagnostics = crossing(w,*fit[:2],qs)
     p,q = np.zeros((2,len(ARMS),2,160))
     u = np.zeros((len(ARMS),160))

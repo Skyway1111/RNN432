@@ -92,6 +92,10 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `threshold-origin` | mixed | 2325 → 2426 | `2f3cbf16` | Targeting the weakest margin gained 0.71 points on quartets and lost 0.34 points on ordinary accuracy. Refreshing the target mattered. |
 | `init-future` | mixed | 2648 → 2764 | `f461ff87` | The [initialization forecast](evidence/curricula.md) cut squared weight error 60% at 4,096 and 26% at 32,768. Specific late errors remained elusive. |
 | `training-chooser` | mixed | 2706 → 2795 | `820d5378` | [Postponing hard examples](evidence/curricula.md#which-comparisons-to-practice) delayed learning on one pool. Advancing them did not beat random order. |
+| `forecast-ensemble` | mixed | 2773 → 2877 | `23d733a4` | Two half-size forecasts did not improve [late individual decisions](evidence/curricula.md#forecast-from-initial-weights) over a common prior. |
+| `extreme-inhibitor` | inconclusive | 2830 → 2882 | `064fe775` | Among 57 completed starts, 56 very negative entries carried 71% of recurrent energy. Causal testing was interrupted. |
+| `gate-curriculum` | mixed | 2794 → 2879 | `68ab99cd` | [The effect of early examples](evidence/training_sets.md#where-does-the-difference-persist) survived a fresh readout and an optimizer reset on 80 starts. |
+| `branch-transfer` | mixed | 2786 → 2878 | `b2d92b20` | The [two-branch decoder](findings/gate_memory.md) missed 852 of 983,040 decisions, but failed on cases selected to expose discarded sign changes. |
 
 ## How individual connections change
 
@@ -131,6 +135,7 @@ All original study commits are ancestors of `master`. The snapshot
 `c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
 `d8d5e840a2123b71de7ca5f36b1b64716c15dde6` holds the paired training precision tests.
 `0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals.
+`ec048087742f0158e296c2bfd647781664623725` holds the forecast, inhibition, curriculum and margin tests.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

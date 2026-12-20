@@ -90,3 +90,25 @@ For the registered clocks, controls and calibration checks see
 [events by question](../registrations.md). The [manifest](../../results/experiments/lessons/raw.sha256)
 records the original 96 input files, including machine-dependent timings.
 The compact panel stores all scores, costs and hashes of masks and trajectories.
+
+## Where does the difference persist?
+
+An independent study (`gate-curriculum`) compared easy, hard and ordinary
+selection on 80 fresh starts. After 2,048 ordinary updates, easy retained
+6.82 [4.31, 9.33] percentage points over ordinary and 15.56 [13.16, 17.96]
+over hard. Average restricted times were 14,355, 19,123 and 17,491 for
+easy, hard and ordinary, with 6, 20 and 13 misses. The easy advantage over
+ordinary was 3,136 [1,869, 4,371] updates with a pointwise interval.
+The earlier panel used a wider simultaneous family across ten policies.
+Easy still consumed more CPU time.
+
+Refit a fresh output layer using independent labelled examples. Reset Adam
+history, match response scales and constrain the length of the recurrent
+update to the ordinary value. After 2,048 updates, easy beat hard on all
+80 starts, by 18.67 points [16.28, 21.06] on average. The learned input and
+recurrent weights still supported different performance. The intervention
+also damaged hard more, so the size of this gap cannot be attributed solely
+to recurrence. Native accuracy before release predicted the subsequent
+easy–hard gap better than refit accuracy did (correlations 0.731 and 0.629).
+An additional control matching the gap between the top two logits only
+reached a pilot.

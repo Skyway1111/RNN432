@@ -58,6 +58,22 @@ The simulation spends one quarter as many training rows. Developing its
 calibration took more compute than a single real trajectory. See the
 [registration and replay](../evidence.md) for `init-future`.
 
+**Independent forecast check.** On another 96 starts with two ordinary
+continuations each, averaging two batch-128 paths gave 1.021 [0.978, 1.064]
+times the calibrated weight error of one batch-256 path at 32,768. After
+subtracting the common choice pattern, the Brier improvement was −0.000178
+[−0.000675, 0.000318]. This rules out the predicted gain above 0.001.
+In a separate 64-start test, a weaker early second-moment correction cut
+raw squared weight error by 25.8% at 4,096 with no clear choice gain.
+
+Only 0.21% of recurrent entries in the ensemble study were below −3,
+yet they held 57% of the squared recurrent norm. In a truncated check
+on 57 new starts, the unit with the largest input gain at 16,384 supplied
+51 of the 56 extreme connections at 32,768. Most starts had none. A
+gradient forecast failed to distinguish them reliably beyond a simpler
+gate-rate rule. One of 28 interventions supplied 57% of the apparent
+effect of flooring Adam’s denominator. The causal test remains incomplete.
+
 ## Which comparisons to practice
 
 On 96 fresh starts and **one common pool**, predict the deficit in probability

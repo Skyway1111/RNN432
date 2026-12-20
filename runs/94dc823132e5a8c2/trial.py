@@ -12,7 +12,7 @@ torch.set_num_threads(1)
 torch.set_num_interop_threads(1)
 mutex=Lock()
 # All treatments at release. The first five also continue with the same future batches.
-TAPS=(0,1,2,4,8,16,32,64)
+TAPS=(0,1,2,4,8,16,32)
 LIVE=5
 CONFIG={'main':(32768,0,4096,8192), 'repeat':(32768,7,4096,8192), 'earlier':(16384,0,4096,8192)}
 

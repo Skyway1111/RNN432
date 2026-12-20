@@ -1,0 +1,4 @@
+selection 1 mismatches 0 fixed replay all W,m,v exact
+selection -1 mismatches 0 fixed replay all W,m,v exact
+CPU seconds for 512 candidate draws, selection, ordinary, 16x32768 eval [0.09991785 0.20734447 0.08796606 0.12507702]
+CPU self 1.807667658 compiler resource.struct_rusage(ru_utime=1.605816, ru_stime=0.20982399999999998, ru_maxrss=592788, ru_ixrss=0, ru_idrss=0, ru_isrss=0, ru_minflt=117730, ru_majflt=0, ru_nswap=0, ru_inblock=0, ru_oublock=688, ru_msgsnd=0, ru_msgrcv=0, ru_nsignals=0, ru_nvcsw=33, ru_nivcsw=79) rss KiB 654120

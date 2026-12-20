@@ -110,5 +110,13 @@ def retrain():
                 print('128-update training chunk replay',j,t+128,digest((s[0],)))
 
 
+def weights():
+    jobs,w,_=locked()
+    ages=(16384,65536,1048576)
+    for (j,a),v in zip(jobs,w):
+        np.testing.assert_array_equal(v,np.load(TMP/f"w{j}.npy")[ages.index(a)])
+    print("Reproduced initial-to-checkpoint weights",len(w))
+
+
 if __name__=='__main__':
-    {'small':small,'invariance':invariance,'retrain':retrain}[sys.argv[1]]()
+    {'small':small,'invariance':invariance,'retrain':retrain,'weights':weights}[sys.argv[1]]()

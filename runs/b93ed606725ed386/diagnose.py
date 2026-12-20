@@ -55,4 +55,37 @@ def main(path):
         if name not in ('base','R','T','RT','sparse','negative','positive','F'): continue
         print(name,fmt([[*np.mean(a[k][:,j]**2,0),square(a[k][:,j]).mean()] for k in ('T','O','D')]))
 
-if __name__=='__main__': main((TMP if len(sys.argv)>1 else HERE)/'measurements.npz')
+
+def stratified(path):
+    with np.load(path) as f: z=dict(f)
+    a=measures(z)
+    print('Stratified physical control at projection price. n rounds/cell if uniform, uniform and absolute-mass variances, both MSEs, bias-only / matched iid, mass-allocation / matched iid, mass-allocation / projection MSE, mean fraction spent.')
+    for price in (2880,4140):
+        print('Per actual direct decision',price)
+        for j,(name,row) in enumerate(zip(z['names'],z['q'])):
+            active=row!=0
+            weight=(abs(row[active,None])*z['mass'][active]).ravel()
+            budget=a['work'][:,j]
+            count=((budget-32768)//(1680*price)).astype(int)
+            equal=count//len(weight)
+            assert equal.min()>=1
+            extra=(count[:,None]-len(weight))*weight/weight.sum()
+            m=1+np.floor(extra).astype(int)
+            for i,left in enumerate(count-m.sum(1)):
+                assert 0<=left<len(weight)
+                m[i,np.argsort(m[i]-extra[i],kind='stable')[:left]]+=1
+            np.testing.assert_array_equal(m.sum(1),count)
+            spent=32768+m.sum(1)*1680*price
+            assert np.all(spent<=budget)
+            v=z['bern'][:,active].reshape(len(m),-1)*weight**2/1680
+            var0=(v.sum(1)/equal).mean()
+            var1=(v/m).sum(1).mean()
+            o=a['o'][:,j].mean()
+            iid=a['iid'][:,j].mean()
+            print(name,fmt([equal.mean(),var0,var1,o+var0,o+var1,o/iid,(o+var1)/iid,(o+var1)/a['total'][:,j].mean(),(spent/budget).mean()]))
+
+if __name__=='__main__':
+    folder=TMP if len(sys.argv)>1 else HERE
+    main(folder/"measurements.npz")
+    stratified(folder/'measurements.npz')
+    stratified(folder/'lower.npz')

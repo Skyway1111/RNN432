@@ -93,3 +93,12 @@ estimate squared error against the all-continuous corner, then average
 the change from adding each axis over its six possible orders (Shapley).
 This check uses no projections. The conditional, factorial and grid checks
 use distinct random keys. All panels concern familiar development weights.
+
+One more control samples every discrete placement, slot and band at the
+projection's charge. Spend equal rounds or start at one per stratum, then
+apportion remaining rounds by absolute node times band mass using largest
+remainders. Each round buys all 1680 placement-slot combinations of that
+node and band. Sum O² and the conditional sampling variance, estimated as
+sum (node weight x band mass)^2 times mean within-cell Bernoulli variance
+divided by (1680 x rounds). Charge 2880 per draw and also try 4140 with
+seven extra quantiles. No measured probabilities guide this allocation.

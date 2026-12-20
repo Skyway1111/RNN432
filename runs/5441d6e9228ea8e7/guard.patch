@@ -1,9 +1,6 @@
 --- fast.cpp
 +++ guard.cpp
-@@ -3,6 +3,13 @@
- #include <chrono>
- #include <vector>
- 
+@@ -5,0 +6,7 @@
 +extern "C" void points(const double*,int,const double*,const int*,const double*,long,int,double*);
 +struct Guard {
 +    const double *w,*x,*trial;
@@ -11,57 +8,25 @@
 +    long count, work;
 +};
 +
- namespace {
- using Clock = std::chrono::steady_clock;
- using I = __m512i;
-@@ -65,7 +72,7 @@
-         step(h[k&1],load(x+16*(k-1)),out,count);
-         paid=_mm512_add_epi32(_mm512_slli_epi32(count,4),_mm512_set1_epi32(17+32*(k-1)));
-     }
+@@ -68 +75 @@
 -    V points(const float *x, const V *pre, int k, int n, I &paid) const {
 +    V points(const float *x, const V *pre, int k, int n, I &paid, unsigned &near) const {
-         V hit{};
-         I count{}, last{};
-         const float *p=x+160;
-@@ -77,11 +84,14 @@
-                 prev=h[t&1];
-             }
-             step<true>(prev,load(k==9?p:x+144),scores,last);
+@@ -80 +87 @@
 -            V best=scores[0], ans{};
 +            V best=scores[0], second=V{}-INFINITY, worst=best, ans{};
-             for (int i=1;i<10;i++) {
-                 ans=scores[i]>best ? V{}+float(i) : ans;
+@@ -82,0 +90,2 @@
 +                second=_mm512_max_ps(second,_mm512_min_ps(best,scores[i]));
 +                worst=_mm512_min_ps(worst,scores[i]);
-                 best=_mm512_max_ps(best,scores[i]);
-             }
+@@ -84,0 +94 @@
 +            near|=_mm512_cmp_ps_mask(best-second,(best-worst)*0x1p-17f,_CMP_LE_OQ);
-             hit+=ans==load(p+16) ? load(p+32) : V{};
-         }
-         paid=_mm512_add_epi32(paid,_mm512_slli_epi32(count,4));
-@@ -255,7 +265,7 @@
- struct Audit { double hit,price,dense,roots,pieces,arcs,mass[3]; };
- 
- template<bool Points>
+@@ -258 +268 @@
 -bool run(const Net &net,const Header *g,Totals &z,Audit *audit,int stage) {
 +bool run(const Net &net,const Header *g,Totals &z,Audit *audit,int stage,Guard *guard) {
-     const Weight *weights=reinterpret_cast<const Weight *>(g+1);
-     const float *p=reinterpret_cast<const float *>(weights+g->rows);
-     std::vector<Row> out(g->rows);
-@@ -270,7 +280,8 @@
-         I paid;
-         net.prefix(x,k,pre,paid);
-         V hit{};
+@@ -273 +283,2 @@
 -        if constexpr (Points) hit=net.points(x,pre,k,count,paid);
 +        unsigned near=0;
 +        if constexpr (Points) hit=net.points(x,pre,k,count,paid,near);
-         alignas(64) int prices[16];
-         _mm512_store_si512(prices,paid);
-         if constexpr (Points) {
-@@ -280,6 +291,17 @@
-                 out[h]={hit[a],prices[a]};
-                 if (audit) audit[h]={hit[a],double(out[h].price),double(dense)};
-             }
+@@ -282,0 +294,11 @@
 +            near&=(1u<<n)-1;
 +            while (near) {
 +                int h=ids[pop(near)];
@@ -73,23 +38,13 @@
 +                guard->work+=int(y[1])+272;
 +                if (audit) audit[h]={y[0],y[1],double(dense)};
 +            }
-         } else {
-             const I column=_mm512_setr_epi32(0,16,32,48,64,80,96,112,128,144,160,176,192,208,224,240);
-             for (int a=0;a<n;a++) {
-@@ -316,12 +338,12 @@
- }
- } // namespace
- 
+@@ -319,2 +341,2 @@
 -extern "C" long query(const double *w,const Header *points,const Header *lines,Totals *result,
 -                      Audit *p,Audit *q,int stage) {
 +extern "C" long guarded(const double *w,const Header *points,const Header *lines,Totals *result,
 +                      Audit *p,Audit *q,int stage,Guard *guard) {
-     auto t=Clock::now();
-     Net net(w,lines);
+@@ -323,2 +345,2 @@
 -    if (points && !run<true>(net,points,result[0],p,0)) return -1;
 -    if (lines && !run<false>(net,lines,result[1],q,stage)) return -1;
 +    if (points && !run<true>(net,points,result[0],p,0,guard)) return -1;
 +    if (lines && !run<false>(net,lines,result[1],q,stage,nullptr)) return -1;
-     return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-t).count();
- }
- 

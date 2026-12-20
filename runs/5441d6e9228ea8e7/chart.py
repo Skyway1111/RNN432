@@ -63,7 +63,7 @@ function draw(){
  svg.innerHTML=html;
  const avg=i=>(pairs.reduce((s,p)=>s+p[i],0)/4).toFixed(3);
  document.getElementById('key').innerHTML='<span>Hybrid <b>'+avg(0)+'</b></span><span>All points <b>'+avg(1)+'</b></span>';
- document.getElementById('note').textContent=[ 'Iid gets one draw per 2,880 operations. The SIMD code performs extra work beyond the active-column cutoff.', 'Each method gets the same warm time as fresh float32 iid, including input and label generation.', 'Each method gets the same warm time as the faster resident iid bank. Setup is excluded.'][mode]+' Lower is better. The dashed line marks parity. Six development bases, both noise scales, first pinned core.';
+ document.getElementById('note').textContent=[ 'Iid gets one draw per 2,880 operations. The SIMD code performs extra work beyond the active-column cutoff.', 'The iid simulation generates inputs and labels. Both estimators reuse prepared grids.', 'The faster resident iid bank sets the price. Bank and grid setup are excluded.'][mode]+' Lower is better. The dashed line marks parity. Columns show the four native budgets. Six development bases, both noise scales, first pinned core.';
 }
 buttons.forEach((b,i)=>b.onclick=()=>{mode=i;draw()}); selector.onchange=draw;
 new ResizeObserver(draw).observe(document.getElementById('bars')); draw();

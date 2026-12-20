@@ -14,3 +14,47 @@ Command exited with non-zero status 1
 3.88 0.50 4.44 726916 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/check.py pilot
 7.37 0.36 7.79 752404 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/probe.py
 1.93 0.29 2.27 793572 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/study.py smoke
+3.62 0.69 7.32 804908 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/measure.py quick
+2.97 0.51 5.10 735204 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/replay.py quick
+127.72 6.47 139.84 1455708 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/measure.py
+87.33 3.18 108.07 1453248 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/measure.py repeat
+2.22 0.31 2.57 732772 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/report.py timing
+0.06 0.00 0.07 33372 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+2.17 0.46 2.68 748864 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/batch.py quick
+489.93 15.10 551.08 842588 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/study.py forecast
+65.87 1.36 79.04 748696 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/batch.py
+1.54 0.27 1.85 736212 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/report.py precision
+7.25 0.82 8.16 776796 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/replay.py
+1.64 0.29 1.96 741888 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+1.53 0.16 1.71 214940 0 bash runs/5441d6e9228ea8e7/guard.sh
+4.02 0.40 4.83 751052 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/guard.py quick
+120.54 7.80 132.56 765676 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/guard.py
+1.29 0.12 1.46 220784 0 bash runs/5441d6e9228ea8e7/strict.sh
+2.28 0.43 2.76 745604 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/strict.py quick
+90.89 12.70 116.48 749452 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/strict.py
+0.07 0.04 0.13 41588 0 bash runs/5441d6e9228ea8e7/one.sh
+1.90 0.49 2.59 733876 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/cold.py quick
+2.63 0.67 3.40 733836 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/cold.py
+3.71 0.37 4.14 747676 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u -
+2.01 0.40 2.45 732556 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/empirical.py quick
+809.29 3.26 846.82 732360 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/study.py truth
+5.90 0.84 6.87 775124 0 bash runs/5441d6e9228ea8e7/run.sh report
+45.27 5.98 56.51 776772 0 bash runs/5441d6e9228ea8e7/run.sh verify
+1.97 0.32 2.36 746388 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/sharing.py quick
+188.31 0.83 198.09 732300 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/empirical.py
+1.72 0.41 2.22 734304 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/empirical.py score
+Command exited with non-zero status 1
+1.70 0.18 1.96 253780 1 g++ -std=c++17 -march=native -mprefer-vector-width=512 -O1 -ffp-contract=fast -fno-math-errno -fsanitize=address,undefined -fno-omit-frame-pointer -Iaz/estimators runs/5441d6e9228ea8e7/one.cpp runs/5441d6e9228ea8e7/fast.cpp -Lruns/5441d6e9228ea8e7/.cache -l:controls.so -Wl,-rpath,$ORIGIN/.. -o runs/5441d6e9228ea8e7/.cache/san/one
+1.17 0.15 1.40 148980 0 clang++ -std=c++17 -march=native -mprefer-vector-width=512 -O1 -ffp-contract=fast -fno-math-errno -fsanitize=address,undefined -fno-omit-frame-pointer -Iaz/estimators runs/5441d6e9228ea8e7/one.cpp runs/5441d6e9228ea8e7/fast.cpp -Lruns/5441d6e9228ea8e7/.cache -l:controls.so -Wl,-rpath,$ORIGIN/.. -o runs/5441d6e9228ea8e7/.cache/san/one
+0.02 0.01 0.03 13380 0 runs/5441d6e9228ea8e7/.cache/san/one H runs/5441d6e9228ea8e7/.cache/cold2.bin runs/5441d6e9228ea8e7/.cache/cold0.bin
+0.00 0.01 0.02 14632 0 runs/5441d6e9228ea8e7/.cache/san/one P runs/5441d6e9228ea8e7/.cache/cold2.bin runs/5441d6e9228ea8e7/.cache/cold1.bin
+0.33 0.02 0.35 58088 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/cross.py
+147.97 0.92 151.75 735668 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/sharing.py
+1.57 0.38 2.06 736068 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/sharing.py score
+7.50 1.38 9.00 776036 0 bash runs/5441d6e9228ea8e7/run.sh report
+40.51 5.59 46.75 779972 0 bash runs/5441d6e9228ea8e7/run.sh verify
+1.86 0.28 2.17 737684 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python runs/5441d6e9228ea8e7/supplement.py
+2.53 0.45 3.02 744480 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python runs/5441d6e9228ea8e7/replay.py quick
+7.57 1.35 9.03 778824 0 bash runs/5441d6e9228ea8e7/run.sh report
+44.53 5.72 51.55 765892 0 bash runs/5441d6e9228ea8e7/run.sh verify
+2.33 0.51 2.89 724940 0 env PYTHONPATH=runs/5441d6e9228ea8e7:. /home/Matthew/claude-code/RNN432/.git/science/bin/python -

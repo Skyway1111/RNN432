@@ -2,11 +2,11 @@
 import sys
 
 import numpy as np
-from scipy.special import ndtr
+from scipy.special import ndtr, erfc
 
 from az import field, panel
-from fast import DIR, CAPS, h, run, pack, all_points
-from check import original, models, audit
+from fast import DIR, CAPS, h, run, pack, all_points, fn, P, I
+from check import original, models
 from study import evaluate, plan, D, N, reference, weights, digest
 
 
@@ -63,8 +63,11 @@ def flat(w,q):
         if t:
             charge=32+(10 if t==9 else 16)*np.count_nonzero(prev>0,axis=1)
             price+=charge*(first|(t>=q.spec[idx,1]))
-    assert np.all(y==(prev@o.T).argmax(1))
-    return hit,np.bincount(idx,price),label_changes
+    score=prev@o.T
+    assert np.all(y==score.argmax(1))
+    leaders=np.partition(score,-2,axis=1)[:,-2:]
+    margins=np.minimum.reduceat(leaders[:,1]-leaders[:,0],np.flatnonzero(first))
+    return hit,np.bincount(idx,price),label_changes,margins
 
 
 def forced(w, q, raw, ref):
@@ -106,7 +109,9 @@ def row_checks(w, cap, seed, full):
             np.testing.assert_allclose(alt,info[rows,:3],rtol=0,atol=1e-9)
             record+=[len(rows),delta,*np.sum(info[:,5:]!=z[:,3:6],axis=0)]
         else:
-            ph,pp,changed=flat(w,q)
+            ph,pp,changed,margins=flat(w,q)
+            if err.max()>1e-5:
+                print("worst point history",name,top,"minimum FP64 top-two gap",margins[top])
             np.testing.assert_allclose(ph,hit,rtol=0,atol=2e-14)
             np.testing.assert_array_equal(pp,price)
             record+=[len(q.trial),changed,0,0,0]
@@ -117,6 +122,12 @@ def row_checks(w, cap, seed, full):
 
 
 def quick():
+    x=np.linspace(-9,9,2**20+1,dtype='f')
+    p=np.empty(len(x))
+    fn('fast','survival',P,I,P)(x.ctypes.data,len(x),p.ctypes.data)
+    err=np.max(abs(p-.5*erfc(x.astype(float)/np.sqrt(2))))
+    print('survival vs direct erfc',err)
+    assert err<1e-12
     print("columns rows / price changes / sum abs work delta / |drift|>1e-5 / max / RMS / worst index old new")
     print("then independently recomputed rows or points, interval defect or label changes, roots pieces arcs differences, forced n")
     for w in (np.zeros(432),models()[0]+.004*np.random.default_rng(5467000).normal(size=432)):

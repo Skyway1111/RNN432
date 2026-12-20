@@ -1,4 +1,4 @@
-"""Exploratory diagnostics. All acquisition preceded the independent development reference."""
+"""Exploratory diagnostics on frozen forecasts and clocks."""
 import numpy as np
 
 from report import DIR, CAPS, N, D, NAMES, R, write, med, band, SCALES
@@ -37,6 +37,7 @@ def extra():
         batches=np.median(z['ns'],axis=2)
         models=z['models']
     direct=[]
+    wrappers=[]
     paired=[]
     speeds=[]
     thresholds=[]
@@ -45,6 +46,8 @@ def extra():
         with np.load(DIR/f'clock0_{j}.npz') as z:
             t=med(z['t'][...,0])
             price=z['grant']
+            wall=med(z['t'][...,1])
+            wrappers.append([*wall[:4],*ceil16(quote(wall,z['sizes']))[0]])
             times=t[len(METHODS):].reshape(-1,3)
             sizes=z['sizes']
             gen=np.median(z['build'][:,0:2].sum(1))
@@ -88,8 +91,22 @@ def extra():
         return w.reshape(len(w),-1).astype(float)@key/len(loss)
     boot=np.concatenate([draw() for _ in range(R//500)])
     bunit=boot[:,:-2].reshape(R,*risk.shape)*nom/boot[:,None,None,-2:,None]
-    ci,z=band(metrics(unit).mean((1,2)),metrics(bunit).mean((2,3)))
-    print('joint over 16 means critical',z)
+    ci,critical_means=band(metrics(unit).mean((1,2)),metrics(bunit).mean((2,3)))
+    def rivals(u):
+        c=direct[:,3]
+        w=np.array(wrappers)
+        h,p,q=(u[...,i] for i in (0,1,7))
+        scale=nom[...,0]
+        return np.stack([q*c[:,0,None]/scale,q*c[:,1:].max(1)[:,None]/scale,
+                         h/q*(speeds[:,0]/speeds[:,3])[:,None],p/q*(speeds[:,1]/speeds[:,3])[:,None],
+                         h*w[:,4,None]/scale,h*w[:,5:].max(1)[:,None]/scale,
+                         h/p*(w[:,0]/w[:,1])[:,None]],-1)
+    names=('Q/fresh','Q/bank','H/Q_product','P/Q_product','outer_H/fresh','outer_H/bank','outer_H/P_product')
+    alt,theta=band(rivals(unit).mean((1,2)),rivals(bunit).mean((2,3)))
+    print('shifted lattice Q and outer (Python call) clocks',names,'joint critical',theta,alt.round(5))
+    write('rivals.tsv','fresh target ratio lo hi critical',
+          [[f,m,*alt[f,i],theta] for f in range(2) for i,m in enumerate(names)])
+    print('joint over 16 means critical',critical_means)
     print('fixed then generated',lab,ci.round(5))
     strict_ci,critical=band(unit[...,2:4],bunit[...,2:4])
     print("strict upper<1 counts among 8 cells by layout [H,P]",(strict_ci[...,2]<1).sum((1,2)),'critical',critical)
@@ -120,7 +137,7 @@ def extra():
     write('sensitivity.tsv','cap fresh sigma '+' '.join(methods)+' H_us tie_P_us allowed_late_us late_speedup target_fresh_rows reuse_for_fresh',thresholds)
     write('batches.tsv','cap A H_us H_read H_gen P_us P_read P_gen fresh plain ordered H_vs_f H_read_vs_f H_gen_vs_f P_over_H P_read_over_H_read P_gen_over_H_gen bank_vs_f ordered_vs_f',batch_table)
     write('controls.tsv','fresh target ratio lo hi critical',
-          [[f,m,*ci[f,i],z] for f in range(2) for i,m in enumerate(lab)])
+          [[f,m,*ci[f,i],critical_means] for f in range(2) for i,m in enumerate(lab)])
 
 
 if __name__=='__main__': extra()

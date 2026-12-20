@@ -16,7 +16,8 @@ build() {
 report() {
     study report
     study supplement
-    if [[ -f "$d/iid.npz" ]]; then study empirical score; fi
+    if [[ -f "$d/iid.npz" ]]; then study empirical score; study cross; fi
+    if [[ -f "$d/sharing.npz" ]]; then study sharing score; fi
     study chart
 }
 case "${1:-report}" in
@@ -26,7 +27,7 @@ case "${1:-report}" in
         build
         study controls
         study replay full
-        for f in guard strict cold batch empirical; do study "$f" quick; done
+        for f in guard strict cold batch empirical sharing; do study "$f" quick; done
         report ;;
     regenerate)
         build
@@ -36,6 +37,7 @@ case "${1:-report}" in
         study study truth
         study guard
         study strict
+        study sharing
         study replay full
         report ;;
     reprice)

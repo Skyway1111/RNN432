@@ -1,0 +1,124 @@
+What the conditional estimator deduces
+
+The estimator tag s4 means four bins plus sign conditioning. A base name s4
+means zoo seed 4. All probabilities refer to selecting the runner-up.
+
+Fix the locations of the three largest inputs. Call the last location k. The other
+two are i,j with A>B and U is the fourth value. The seven other slots have one U
+at a uniformly random slot q. Conditional on q the remaining six inputs are iid
+standard normals below U. The input X at k is independently normal above U. Its
+three bands (U,B), (B,A), (A,infinity) have masses given by survival differences
+divided by Q(U). Their labels are j,k,i. These statements follow by factoring
+the joint iid density on the ordered region. Integrate all 21 cases by mass.
+No random draws, response fits, layout search or model identification occur in
+this conditional estimator.
+
+For each case the seven independent variables are the six lower values and X.
+A hidden coordinate is m + sum_j f_j(x_j), tagged by its original variables.
+On bin b of x_j write f_j=c_jb+d_jb (x_j-mu_jb)/sd_jb using the actual truncated
+mean and sd. Bin probabilities times the intercepts sum to zero for each j.
+Consequently variances add and the recurrent and readout matrices act on all
+coefficients linearly. Four bins per variable, split evenly between signs when
+the range crosses zero, equal probability within each sign. Domains cut at +/-9.
+The quick check reports the omitted input mass. It does not bound subsequent
+projection error.
+
+At each ReLU take the factor j of greatest variance. Replace the sum of all
+other factors by an independent uniform V on [-r,r], r^2=3 sum_{l!=j} Var f_l.
+For y=m+f_j(x), set p=clip((y+r)/(2r),0,1). The conditional mean of [y+V]+ is
+0, r p^2 or y below, inside or above the transition. The least-squares slope on
+V is p^2(3-2p), by integrating V[y+V]+ and dividing by r^2/3. At r=0 use the
+ordinary positive part and its positive-side indicator. On every bin integrate
+the mean and its product with the standardized input. Project these onto the
+bin intercept and slope, recenter, and multiply all other factors by the mean
+V slope. Use the integrated p for the activation probability. The pieces require
+normal moments through degree three. Five-point Gauss integration on short
+smooth spans avoids cancellation. Numerical checks use independent quadrature.
+For a fixed sign prefix, the sign-restricted bin masses replace the original ones.
+
+When U>0 and at least two lower draws precede the first fixed value among A,B,U,
+enumerate those lower signs until that fixed value is consumed. Rejoin by averaging
+the conditional mean and recomputing each bin function using the masks consistent
+with that bin. This is orthogonal projection of the mixture back into the additive
+basis. After the linear readout, reduce the nine rivals in descending order of
+projected mean with max(a,b)=a+[b-a]+ using the same projection. Apply the same
+gate probability to the target minus this maximum. Exact constant ties have a
+first-index check. General partially tied projected laws are outside the claim.
+
+The nonnegative mixture represents a law on functions of the original inputs.
+It assumes that losing higher-order interactions, replacing the off-axis law by
+a uniform and projecting back after each switch leave useful margins. It can
+put hidden coordinates below zero. The online projection is not a globally
+optimal regression. A high-fidelity gate marginal does not imply a good joint
+law. The intervention probe substitutes projected states evaluated on the same
+fresh latent inputs, then runs the actual suffix. Its observed hits only test
+the law. The estimator never uses these hits.
+
+Accounting and checks
+
+shadow.cpp charges scalar MACs, gate algebra, comparisons and moment primitives
+under the repository convention of 10 for each expensive function. See Charge,
+State, Engine, and panel.py. The last counter is a switch diagnostic. Costs are
+arithmetic estimates, not instruction counts. Quantile allowance 180 per cut,
+1024 for bookkeeping. The rank control integrates the live X line with the lower
+six at their exact conditional means. Reuse reorganizes signs in a tree, keeps
+only the active two bins before merging, skips zero coefficients and computes
+the common recurrent product before branching. Variant 1 reconstructs a bin
+intercept by centering. The supplementary panel uses variant 0. All comparisons
+to iid use the Bernoulli variance at a matching number of draws. Sparse inference
+charges 320 for input and scans, 16 per active recurrent source and 10 per active
+readout source. Gate comparisons charge the original full implementation.
+Uncertainty resamples paired noise directions within each fixed base. Contexts
+and reference uncertainty vary with direction. Timed ratios condition on measured
+clocks and an 80-context batch, not single-case latency or best available hardware.
+
+Both Sobol methods are rival finite integrators. The point rule pays 1680 plus
+3200 per input. The live control pays 4096 plus 650 per line and refine.cpp work,
+stopping after affordable complete seven-slot rounds. The batched benchmark
+computed all candidate rounds before applying that prefix cap. Its timings include
+the discarded work. audit.py separately prepays all histories and enforces the
+residual budget in the kernel. Only the latter is a hard execution-cap test.
+
+Whole-model tests
+
+F=Phi(U) has Beta(7,4) law. R=Q(B)/Q(U) and T=Q(A)/Q(B) are independent Beta(2,1)
+and uniform, also independent of F. This follows by sorting the two uniform tail
+fractions and taking the smaller/larger ratio. Product rules integrate over every
+one of 240 ordered placements and all tensor nodes in F,R,T. They assume the
+quadrature is accurate for the conditional law. split4 and split5 use restricted
+Beta rules split at F=.5, R=1-y^2 with density 4y(1-y^2), T=1-z^2 with density 2z.
+
+A separate whole-model closure approximates the upper three spacings above U
+as independent. Given U=u, let t be the third-largest value and s the second.
+Survivals for t-u, s-t and max-s at d>=0 are respectively
+  Q(u+d)^3 / Q(u)^3
+  3 integral_u^infty phi(t) Q(t+d)^2 dt / Q(u)^3
+  6 integral_u^infty phi(s) [Q(u)-Q(s)] Q(s+d) ds / Q(u)^3.
+These follow by choosing the rank at the lower end of each gap. Integrate by
+quadrature, preserve each marginal bin mass and fit a shifted truncated normal
+inside the bin by matching the log density slope. Use four U nodes, three gap
+and six lower factors, all 5040 placements, without sign branching. oracle.py
+separates changing the input distribution from approximating its network response.
+
+For the bias diagnostic, let e_k be the projected conditional probability minus
+an independent unbiased measured probability in context k of one model. With
+iid contexts the average of e_k e_l for k != l estimates the square of that
+model's bias after exact integration. Retain negative estimates and average over
+models. V is the analogously corrected full-input Bernoulli variance. The ratio
+2880 E[V] / E[bias^2] is where dense iid reaches this fixed approximation error.
+This is not a bound for alternative projections or deliberate finite-grid cancellation.
+
+Replay and artifacts
+
+From the project root with SCIENCE set, run bash runs/c4d7c41e187dddc2/run.sh
+with quick to rescore the stored counts and replay the first model, recheck to repeat
+supplementary model predictions and counts, no argument
+for the primary panel, or all for every supplementary experiment. Replay writes
+private scratch in .cache. Inputs use data/models.npz in model order and PCG64.
+per_context.npz holds the two uint16 count tables indexed by base and direction,
+context values, forecasts, gate losses and charges. Matrix order is documented
+in quick.py. models.csv.gz contains full precision per-model summaries. Gate fields
+for finite controls are unused zeros. Other same-name archives hold probe outputs,
+reused costs, pricing summaries, whole-model forecasts and counts, counterfactual
+counts and model-level bias statistics. Exact clocks and compiler-dependent final
+bits may vary. No held training cohort was read.

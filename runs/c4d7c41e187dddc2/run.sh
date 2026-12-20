@@ -15,12 +15,23 @@ build() {
 }
 if [ "${1:-}" = build ]; then build; exit; fi
 if [ "$DR/shadow.cpp" -nt "$TMPDIR/lib.so" ]; then build; fi
-if [ $# = 0 ]; then
-  for phase in smoke dev preflight forecast truth score verify; do bash "$DR/run.sh" "$phase"; done
+if [ "$#" = 0 ] || [ "$1" = all ]; then
+  replay() { bash "$DR/run.sh" "$@"; }
+  for phase in smoke dev preflight forecast truth score verify independent; do replay "$phase"; done
+  if [ "${1:-}" = all ]; then
+    for phase in check forecast_whole truth_whole; do replay complete "$phase"; done
+    for phase in probecheck probe reusecheck reuse oraclecheck oracle; do replay "$phase"; done
+    for phase in sanity predict measure; do replay outer "$phase"; done
+    for phase in check forecast validate; do replay pricing "$phase"; done
+    for phase in smoke run; do replay audit "$phase"; done
+    for phase in test forecast_bias validate_bias; do replay bias "$phase"; done
+  fi
 else
   case "$1" in
     smoke|dev) file=study ;;
     score) file=score ;;
+    quick) file=quick ;;
+    recheck) file=recheck ;;
     complete) file=complete ;;
     outer) file=outer ;;
     pricing) file=pricing ;;

@@ -42,6 +42,7 @@ audit() {
 case ${1:-report} in
     build) build ;;
     train) train "${@:2}" ;;
+    figure) [[ -e "$TMPDIR/hardscore.py" ]] || build; run figure > "$TMPDIR/figure.html"; echo "$TMPDIR/figure.html" ;;
     report) [[ -e "$TMPDIR/hardscore.py" ]] || build; report ;;
     audit) build; audit ;;
     all)
@@ -57,5 +58,5 @@ case ${1:-report} in
         run action 160
         run cross 4 160
         audit ;;
-    *) echo 'Choose report, audit, or all' >&2; exit 2 ;;
+    *) echo 'Choose report, figure, audit, or all' >&2; exit 2 ;;
 esac

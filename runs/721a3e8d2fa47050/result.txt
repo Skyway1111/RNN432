@@ -1,0 +1,762 @@
+MOMENTUM REVERSAL    #2550    MIXED
+
+All 160 fresh 16×10 learners retained. G is the accuracy contribution from revising
+the choice between the prefix leaders. A is ordinary winner accuracy. Contrasts use
+the positive arm of a matched recurrent edit minus the negative arm. The dose c
+retains that fraction of the between-arm difference in recurrent Adam m after
+the first ordinary update. It preserves their mean. The +2 gradient within each
+arm is identical across doses. All intervals in this summary are paired pointwise
+95% bands. The 24 registered margins below also have simultaneous bands.
+
+The two-step result replicated at step 32768. Release G was +.002077. One update
+left +.000030. After two, G was −.001091 with untouched Adam, +.001050 at c=0.
+The lift .002141 [.001801,.002494] is 97.92% [96.98,99.01] of matching all m.
+Matching v instead changed G by −.0000014. Direction alone retained 89.1% of the
+lift at ordinary length, length alone 9.5%, shuffling the correction at the
+matched angle and length 18.2%. On fresh prefixes, directing the same angle toward
+the original edit achieved 108.5% [101.8,116.4]. Recurrent m carries the ordinary
+reversal. Other weight directions can produce an equally large immediate rescue.
+
+Before either live batch, two independent mean-gradient steps predicted a pooled
+G reversal at c=.518. The measured crossing was .496 [.415,.576]. Direct iid
+counts gave .497. At 16384 the forecast was .623, observed .621 [.507,.735].
+The fixed .52 rule was competitive at the main age. The measured difference
+across ages was .125 [−.014,.260]. The ages share learners but redraw edits and
+batches. Reusing individual earlier h to predict later h had MSE .2775, versus
+.0821 from the updated forecast. Their measured cross-age correlation was −.012.
+
+The rank-one approximation predicted .214 at 32768. A self-adjoint approximation
+reduced D-projection MSE to 4.61% of predicting zero but predicted .938 when
+that coefficient was used for G. Forecasting the decisions matters. A simpler
+−.9 proportional correction, given the actual +1 step and ordinary +2 endpoint,
+had mean absolute G error .0000019. Used with simulated steps it also almost
+exactly reproduced the full forecast. A chord through the two simulated endpoints
+was competitive with the full curve.
+
+The five-dose forecast got 81.75% of G signs right. Learner h is the fraction of
+the interpolated curve above zero, equal to a cutoff for a single downward crossing.
+103 learners crossed downward, 31 always positive, 21 never positive, 3 upward
+and 2 multiple. The forecast called 127 downward, 98 correctly. Mean absolute h
+error .199. MSE was .657 [.482,.860] times fixed .52 and 1.035 [.962,1.114]
+times the predicted chord. On new prefixes j20 the actual doses at forecast h±.20
+bracketed a downward sign change in 67/160, versus 50/160 using .52 and 70/160
+using the chord. Personalization reduced |G| at the chosen center from .000790
+to .000603. These tests use the same realized suffix with fresh evaluation inputs.
+
+Across three suffixes crossed with three independent prefix panels, pooled G
+cutoffs ranged .470–.507. The two new diagonal draws gave h MSE .990 and .870
+times fixed .52. Over all nine cells, forecast MSE was .841 [.681,1.016] of
+fixed and the chord's was .809 [.655,.975]. Against h of the average curve,
+the forecast scored .637 [.419,.895]. Approximately 80% of within-learner h
+variation came from future batches, 3% from evaluation prefixes and 17% from
+their interaction. Predicting the mean response is easier than locating the
+crossing for a single realized future. These nine cells reuse 160 learners.
+
+At release A fell .002657 despite a training CE difference below 4.5e−15. Fresh
+validation CE differed by +.003504. The c=0 lift of the A contrast was −.000042
+[−.001320,.001249]. Pooled A crossing intervals span [0,1]. Averaging over arms,
+c=0 accuracy was .000270 [−.000035,.000531] above ordinary but .000424 below
+the unedited sibling at +2. There is no demonstrated net accuracy improvement.
+
+Copying c=0 weights at +2 but retaining ordinary optimizer memory gives the
+identical +2 scores. Its +3 G lift relative to ordinary was −.000885, versus
++.001965 copying just the memory and +.001080 copying both. The joint lift
+became −.000700 at +4 and −.000288 at +8. The +32 estimate +.000377
+[−.000005,.000869] did not resolve the retention margin. Learner 5530125
+contributed 48% of this mean and 41% of the +.001482 late contrast lift in A.
+That A lift measures a change in the difference between arms. Mean accuracy over the arms
+at +32 changed by −.000193 [−.000625,.000260] vs ordinary on that draw.
+
+Two independent continuation redraws on every learner did not repeat that late
+contrast. At +32 their mean G lift was −.000054 [−.000320,.000193], A contrast
+lift −.000603 [−.001649,.000372] and mean accuracy lift over arms +.000108
+[−.000162,.000388] vs ordinary. Learner 5530125 replayed exactly on the original
+path. Its +.09629 A contrast lift became +.00318 and −.00971 on redraws.
+
+18/24 registered margins cleared simultaneously. Six remain unresolved, none
+were ruled out by the simultaneous bands. The unresolved margins are h_G MSE
+versus .85 fixed and .95 chord, both bounds of A equivalence, h_A MSE versus
+fixed and +32 G attenuation. The forward tests at selected doses, cross-age
+reuse, crossed variance analysis and extra continuations are descriptive.
+No sealed learners, GPU, exclusions or terminal performance claim.
+
+Next test the matched direction toward the original edit on fresh starts. Realize
+it through a moment change or a weight-only edit, hold +2 weights identical
+and predict the +3 to +8 response and accuracy against an unedited sibling.
+
+Design and interpretation
+
+Each independent learner contributes one pair per age. The edit uses the GA rule of
+revision-retention #2534. Score gradients at softmax temperature .25 are evaluated
+at the predicted next weights from 32 independent batches. For recurrent displacement
+d and edit-batch loss gradient g, let e be d projected off g. At center d−.04e, remove
+g, d and the center loss gradient from each reward gradient, unit-normalize, and
+normalize their difference. Opposed offsets of magnitude .28||e|| are tilted toward
+the projected center loss gradient to equalize actual finite CE within the pair.
+The native sibling takes the ordinary step. Matching the edited training batch
+does not imply equal validation loss or equal loss to the native sibling.
+
+The original weights imply the exact last-token winner intervals and the conditional
+accuracy and revision payoffs. The scoring kernel intersects the upper envelope of
+ten affine logits between consecutive ReLU knots, splitting again at the prefix
+maximum and runner-up. Integrate a standard normal on [−10,10], omitted mass <1.6e−23.
+Average over independent random nine-token prefixes. B is the two-leader-only
+revision contrast. G uses all ten logits. The direct-count check uses all ten
+independent Gaussian inputs without integration. Ties favor the earlier output.
+
+At +2 let Δm1 be the branch departure from the within-pair mean. The change to
+each branch is (1−c)K from the ordinary endpoint. The exact K in the registration
+uses the actual +2 denominator. If that denominator and learning rate barely change,
+K ≈ −.9 times the centered +1 non-decay update on R. This proportional correction
+requires a +1 update and a +2 baseline. Ex-post K0 uses observed endpoints. Forecast
+K0 instead uses two simulated updates without future batches, as does the full
+forecast. They inform different questions. Direction and length controls swap
+the recurrent direction or length only, with the other weights fixed. Shuffling
+permutes K coordinates together across signs and reprojects to match the edited
+step length and distance from ordinary. Along-release uses the original arm
+difference in place of the permutation. These controls edit weights only.
+
+For initial difference δ supported on R, the rank-one rival retains only
+x = dot(δ1,δ)/||δ||² from simulated step one. Repeating this scalar response
+gives x² at c=0 and adding carry gives x²+.9c(x−1). The symmetric rival freezes
+the release Adam denominator D, learning rate and Hessian H and neglects decay.
+Then L=I−.1 lr D^−1 H is self-adjoint in D. The projected L²δ coefficient is
+||Lδ||²_D/||δ||²_D. Add .9c(x_D−1) using the D-weighted projection x_D of δ1.
+We substitute simulated δ1 for Lδ. Multiplying release G by a projection is a
+further hypothesis, separate from the quality of the weight projection.
+
+Bootstrap resamples whole learners in pairs across interventions and doses, with
+20,000 multinomial draws, PCG64 5539000. Main margins use the 95th percentile
+of the maximum absolute standardized bootstrap deviation. Other intervals are
+pointwise percentiles. Equivalence claims require both margins. Integrated
+MSE is the exact integral of squared error between piecewise linear interpolants.
+A descending threshold equals h only for a single positive-to-negative crossing.
+The paired variability of the pooled threshold includes variation in both the
+forecast and the measured curve. OLS uses an intercept and release G,A from the
+independent forecast panel on learners 0..79. Its intervals resample test learners
+80..159 only, seed 5539010. All other primary comparisons use all 160.
+
+For crossed repetitions the variance components are two-way method-of-moments
+estimates within each learner. Interaction is the residual mean square after
+subtracting the learner-specific future and panel effects. Subtract its contribution
+from the variance of row and column means. The sum of those three components is
+the estimated MSE floor for a single realized draw given the release. Subtract the
+variance of a learner's averaged estimate from the variance across learners for
+between-learner variation. No negative estimate is clipped. The h of a mean
+curve need not equal the mean of the h values.
+
+Evidence and replay
+
+Main and earlier use the same 160 learners, initialized 5530000..5530159 at
+commit 91ae45d from CPU FP32 ordinary training. Numeric forecasts and scripts
+were committed at 36d2156 before either live suffix. Measured main and earlier
+data are in 5e59598. Independent checks and action tests are in cf159a2.
+All arrays are indexed by learner. The level arrays give absolute scores by
+arm. The names, keys and dose fields identify axes. The pinned trainer and
+design/scoring libraries come from #2095 and #2534 respectively.
+
+PCG64 keys and endpoints are in the registration below. Main j5 and j7 each
+use 8192 independent prefixes, earlier 4096 each. Both ages j4 use 16384
+examples per proposed gradient. Main j9 uses 4096 validation inputs. j10 uses
+32768 iid full histories per learner. Starting weights and release optimizer
+states are saved. Main j6 suffix and j7 prefixes, j11 with j12 and j13 with
+j14 make the three independent diagonals. Recombine these for 3×3. Use the
+stored primary cell, replayed independently on the first and last learner.
+The last two diagonals also continue to +32. j20 uses 8192 fresh prefixes with
+the primary realized +2 weights interpolated exactly at frozen choices, ±.20
+clipped to the unit interval, plus ±.10 about the pooled choice.
+
+An import preflight failed because the shared object hid the Python wrapper.
+The runner separates their module names. An interrupted session ended the
+original independent and action jobs before either archive was saved. Process
+and file checks confirmed the absence. The replacement retains groups of 16.
+Both checks completed for all 160. Stock PyTorch AdamW from the saved release
+gave +2 weights within 3.56e−15 and identical within-arm gradients across
+doses. Independent intersections of all rival half-spaces gave G,A,B within
+3.34e−15 of the envelope and 2400/2400 matching signs. C++ intersections also
+agree with vectorized NumPy within 4.00e−15 on the first and last learners.
+The largest K0 relative norm miss was .04868 at learner 5530051, with absolute
+G error .00000041. No outlier removed from any primary or repetition estimate.
+
+From the repository root with SCIENCE set, bash runs/721a3e8d2fa47050/run.sh
+takes audit (independent checks, subset replay and report diff), report
+(reprint), figure (local HTML) or all (regenerate from scratch). Requires
+AVX-512, g++, glibc libmvec and the two pinned Git objects. Timings at the end
+give user seconds, system seconds, wall seconds, peak KiB, exit and command.
+
+From-scratch retraining matched FP32 states exactly at both cuts for 5530000
+and high-leverage 5530125. For 5530125 all 11 forecast and 12 measured arrays
+also replayed exactly. The audit regenerated both ages for two learners and
+passed the report diff. After a GCC fixed-array bounds warning from std::sort
+in the independent check, insertion sorting the ≤16 gate knots replayed the
+audit subset exactly. The CPU log through these checks totals 2497.24 seconds. The interrupted jobs did not flush
+timings. We charge an additional 525 CPU seconds, a conservative bound from
+wall time through confirmed process absence for those two single-thread jobs.
+See the final ledger entry for report replay and utility charges. Peak
+individual job RSS 871556 KiB. No more than two compute workers.
+
+Registered plan
+momentum-reversal #2541. Verified HEAD 5e2e7b1cbd3db564b8c5fde7f7d82ca6e70d360a, common Git /home/Matthew/claude-code/RNN432/.git, DB, slot 4 721a3e8d2fa47050. Read #2216 #2330 #2409 #2448 #2495 #2508 #2534 (cffbc59b), #859 #1154 and parked work. Previous evidence is development. No new measurements. CPU only OMP2 BLAS1 CUDA hidden, <=3050 CPU s and <=3 GiB, compute by 02:24 UTC Dec20, publish by 02:30. Cheap checks, choose count by timing before main (target 160, consecutive no filtering), independent replay and signs. No held or prospective data.
+Fresh unselected d16 n10 hard-label B1024 starts from scratch, #2534 training path FP32 then restore W,m,v,clock in FP64, primary t=32768, transfer 16384. 5530000+i init, 5530200+i PCG64 training (step,10,1024) float32. PCG64 [5531000+i,t,j] j0..3 same roles as #2534 GA only (32 batches of 1024 to forecast edit, 32768 design, reserved sham, realized edit batch). +0 change only recurrent weight step, opposed T=.25 gradients of G against A projected before normalization, match step norm, edit norm, native training CE slope and pairwise finite CE to 1e-9. Inherit untouched optimizer. G is final pair revision contribution, f*(choose prefix leader minus choose prefix second), 2f=I(x>M)-I(x<S)+Phi(S)-Phi(-M). A ordinary accuracy. Hard first argmax conditional Gaussian last-input integration. Contrast plus minus minus. Report A, loss, switches and label strata. No inference that G alone is good.
+At +1 ordinary, +2 retain c of branch deviation of m from its pair mean in R only, c=0,.25,.5,.75,1. Others untouched. Identical +2 gradient for each arm across c. Thus W2(c)=W2(1)+(1-c)K where K=lr2*.9*(m1-mean(m1))_R/[(1-.9^(t+3))*(sqrt(v2/(1-.999^(t+3)))+eps)]. Simpler K0=-.9 times centered first displacement on R after removing decay. Compare m matched all weights, v alone, m outside R, norm-only, direction-only, shuffled R correction with same step norm and distance (same angle to ordinary). Also compare overwriting +2 weights with W2(0) while keeping ordinary moments vs carrying the edited moments. Ordinary continuations +3,+4,+8,+32 as affordable.
+FORECAST after edit but before *either* live future batch: use two independent B16384 mean gradients j4 (one per simulated step) and independent hard prefix panel j5 (target 8192) at release, +1 and proposed +2 doses. Forecast K0 from these simulated updates separately from ex-post K0 given true first update and ordinary W2. Simpler one-step rival: x=projection of proposed first branch difference on initial difference. If perturbation stays collinear and response repeats, G2/G0=x^2+.9c(x-1), neglect decay. Also compare simulated weight projection, fixed G crossing .52 from #2534, endpoint chord, initial G/A regression trained first half only. Lock numeric forecasts before live suffixes. j6 ordinary suffix, j7 hard prefixes (target 8192), j8 shuffled, j9 validation CE, j10 independent iid direct counts, j11..19 siblings (redraw futures and test, same release), j20..99 exploratory and verification only. 5538000..8999 pilots only, 5539000..9999 bootstraps/audit. Fix counts by timing before main. All prespecified bounds on primary only.
+For G,A use piecewise linear interpolation of five contrasts. h=length of [0,1] where contrast positive (all positive=1, none=0, equals threshold for single downward crossing). Report crossing directions, multiple and absent, errors on individual descending cases separately. Pooled threshold from mean curve, NOT mean of individual roots. P1 G release >.001, ordinary +2 <−.0004, recurrent reset +2 >.0004. Recurrent rescue (difference from ordinary) >.90 of all-m rescue. |mean v effect| <.00005. Direction-only rescue >.70 of recurrent rescue, shuffled and length-only each <.35 of it. Ex-post K0 mean absolute G error at c=0 <.00003. P2 pooled G positive at .25, negative at .75. Forecast pooled h within .15 of actual. P3 across all learners, simulated h_G MSE <.85 times constant .52, integrated five-knot G MSE <.75 times the one-step rival, pooled fraction of correct signs over five knots >.70. Stricter test: h_G MSE <.95 times the chord from the same simulated endpoints. P4 pooled +2 recurrent rescue in A within ±.0015, h_A forecast MSE below constant .5. P5 live +8 and +32 G rescue <.35 of +2 each (signed attenuation, not equivalence); direct matched weights versus edited state diverge by +3, expect direct G lower. Two-sided equivalence via both margins. Simultaneous 95% max absolute standardized bootstrap bands for primary margins, 20000 paired whole-start resamples seed 5539000. Opposite band refutes, straddling unresolved. Pointwise bands, OLS vs held latter half, siblings, transfer, analytic checks and extra diagnostics descriptive. No terminal inference.
+starts.npz 70895cc1637986ebe83ea627099063806f001d0d86657df79a4b93f04441397f
+prior_main.npz 5e0c0409786eb9e7aa972aa0208fa6b2f7d2b1a5ce10d9c1392a649ecb8dea5f
+First/last learner [5530000 5530159] age 32768 dose [0.   0.25 0.5  0.75 1.  ]
+release max step length, edit distance, slope, pairwise CE gaps [1.14491749e-16 1.37043155e-16 1.97151323e-15 4.44089210e-15]
+release angle mean/min cosine 0.9998145976489854 0.9959934218603941
+G release and first 0.002122511729284932 -1.70258237571477e-05
+G forecast dose means [ 1.18825e-03  6.16440e-04  4.22000e-05 -5.47410e-04 -1.12565e-03] pooled h 0.5178947 mean h 0.5233693 all+,none,down,up,multiple [20, 11, 127, 2, 0]
+G chord dose means [ 1.18825e-03  6.09780e-04  3.13000e-05 -5.47170e-04 -1.12565e-03] pooled h 0.5135278 mean h 0.520907 all+,none,down,up,multiple [20, 11, 127, 2, 0]
+G K0 dose means [ 1.18700e-03  6.15400e-04  4.15500e-05 -5.47780e-04 -1.12565e-03] pooled h 0.5176265 mean h 0.5231149 all+,none,down,up,multiple [20, 11, 127, 2, 0]
+G rank1 dose means [ 3.22370e-04 -5.48800e-05 -4.32130e-04 -8.09380e-04 -1.18663e-03] pooled h 0.2136309 mean h 0.3376484 all+,none,down,up,multiple [12, 0, 147, 1, 0]
+G symmetric dose means [ 1.2835e-03  9.4133e-04  5.9917e-04  2.5700e-04 -8.5160e-05] pooled h 0.9377784 mean h 0.8719928 all+,none,down,up,multiple [80, 1, 79, 0, 0]
+G projection dose means [ 1.10241e-03  7.24990e-04  3.47580e-04 -2.98400e-05 -4.07250e-04] pooled h 0.7302362 mean h 0.7656521 all+,none,down,up,multiple [53, 1, 106, 0, 0]
+A release and first -0.0024118294834925757 0.00047089547029393675
+A forecast dose means [ 1.4931e-04  2.9790e-05 -4.7770e-05 -1.8397e-04 -3.0464e-04] pooled h 0.3460276 mean h 0.4408821 all+,none,down,up,multiple [27, 41, 46, 42, 4]
+A chord dose means [ 1.4931e-04  3.5820e-05 -7.7660e-05 -1.9115e-04 -3.0464e-04] pooled h 0.3289117 mean h 0.440628 all+,none,down,up,multiple [30, 41, 46, 43, 0]
+A K0 dose means [ 1.4783e-04  2.8630e-05 -4.8440e-05 -1.8443e-04 -3.0464e-04] pooled h 0.3428763 mean h 0.4408747 all+,none,down,up,multiple [27, 41, 46, 42, 4]
+A rank1 dose means [-3.8194e-04 -2.3460e-05  3.3503e-04  6.9352e-04  1.0520e-03] pooled h 0.7336416 mean h 0.5591183 all+,none,down,up,multiple [1, 11, 26, 122, 0]
+A symmetric dose means [-1.33601e-03 -1.01516e-03 -6.94300e-04 -3.73450e-04 -5.26000e-05] pooled h 0.0 mean h 0.2380814 all+,none,down,up,multiple [7, 74, 20, 59, 0]
+A projection dose means [-1.10544e-03 -7.46770e-04 -3.88100e-04 -2.94300e-05  3.29240e-04] pooled h 0.2294852 mean h 0.3030825 all+,none,down,up,multiple [5, 49, 22, 84, 0]
+prior_earlier.npz 0fe2a913b88ea98a1745d10874a929a80d285b0420ac956a0100a159f214965e
+First/last learner [5530000 5530159] age 16384 dose [0.   0.25 0.5  0.75 1.  ]
+release max step length, edit distance, slope, pairwise CE gaps [2.15105711e-16 6.85215773e-17 9.18752921e-16 2.22044605e-15]
+release angle mean/min cosine 0.9999352834234463 0.9966949611636998
+G release and first 0.0016773624922106858 0.0002072921245320024
+G forecast dose means [ 0.00092705  0.00055398  0.00018443 -0.00018915 -0.00055984] pooled h 0.6234211 mean h 0.5652478 all+,none,down,up,multiple [41, 24, 89, 5, 1]
+G chord dose means [ 0.00092705  0.00055533  0.00018361 -0.00018812 -0.00055984] pooled h 0.623484 mean h 0.5701918 all+,none,down,up,multiple [41, 25, 89, 5, 0]
+G K0 dose means [ 0.00092633  0.00055334  0.00018409 -0.00018934 -0.00055984] pooled h 0.6232437 mean h 0.5650803 all+,none,down,up,multiple [41, 24, 89, 5, 1]
+G rank1 dose means [ 2.7962e-04  9.0100e-06 -2.6159e-04 -5.3219e-04 -8.0279e-04] pooled h 0.2583282 mean h 0.3939716 all+,none,down,up,multiple [31, 0, 127, 2, 0]
+G symmetric dose means [0.00112175 0.00087786 0.00063397 0.00039008 0.00014619] pooled h 1.0 mean h 0.9226203 all+,none,down,up,multiple [106, 2, 52, 0, 0]
+G projection dose means [ 0.00097001  0.00069927  0.00042853  0.00015779 -0.00011295] pooled h 0.8957018 mean h 0.8290121 all+,none,down,up,multiple [71, 1, 87, 1, 0]
+A release and first -0.0020578406053860083 0.0007589463241587227
+A forecast dose means [ 2.3230e-04  1.2497e-04  7.1430e-05 -4.6300e-06 -5.4590e-05] pooled h 0.7347719 mean h 0.4799187 all+,none,down,up,multiple [40, 45, 37, 32, 6]
+A chord dose means [ 2.3230e-04  1.6058e-04  8.8860e-05  1.7130e-05 -5.4590e-05] pooled h 0.8097253 mean h 0.4921539 all+,none,down,up,multiple [44, 46, 38, 32, 0]
+A K0 dose means [ 2.3278e-04  1.2467e-04  7.1320e-05 -4.6700e-06 -5.4590e-05] pooled h 0.7346293 mean h 0.4797959 all+,none,down,up,multiple [40, 45, 37, 32, 6]
+A rank1 dose means [-3.3353e-04 -2.3370e-05  2.8679e-04  5.9696e-04  9.0712e-04] pooled h 0.7311634 mean h 0.5579557 all+,none,down,up,multiple [11, 20, 29, 100, 0]
+A symmetric dose means [-0.00122926 -0.00094953 -0.00066979 -0.00039006 -0.00011032] pooled h 0.0 mean h 0.2821128 all+,none,down,up,multiple [28, 80, 12, 40, 0]
+A projection dose means [-0.00103634 -0.000726   -0.00041566 -0.00010532  0.00020502] pooled h 0.1651554 mean h 0.341449 all+,none,down,up,multiple [20, 52, 20, 68, 0]
+
+ main 160 learners [5530000 5530159] age 32768
+Primary margins. Positive supports. Paired percentile and simultaneous 95% bands.
+critical 3.031987; supported 18 opposite 0 unresolved 6 of 24
+P1 release G > .001                +0.0010768 [+0.0009111,+0.0012454] [+0.0008173,+0.0013362] support
+P1 ordinary G < -.0004             +0.0006907 [+0.0004600,+0.0009261] [+0.0003289,+0.0010525] support
+P1 c0 G > .0004                    +0.0006502 [+0.0004071,+0.0009143] [+0.0002623,+0.0010382] support
+P1 c0 lift > .90 all m             +0.0001732 [+0.0001435,+0.0002030] [+0.0001269,+0.0002195] support
+P1 v lift < .00005                 +0.0000514 [+0.0000510,+0.0000518] [+0.0000508,+0.0000520] support
+P1 v lift > -.00005                +0.0000486 [+0.0000482,+0.0000490] [+0.0000480,+0.0000492] support
+P1 direction lift > .70            +0.0004091 [+0.0003053,+0.0005124] [+0.0002502,+0.0005680] support
+P1 length lift < .35               +0.0005451 [+0.0004297,+0.0006641] [+0.0003646,+0.0007256] support
+P1 shuffle lift < .35              +0.0003601 [+0.0002355,+0.0004865] [+0.0001650,+0.0005552] support
+P1 ex-post K0 MAE < .00003         +0.0000281 [+0.0000277,+0.0000284] [+0.0000275,+0.0000286] support
+P2 c25 G > 0                       +0.0005206 [+0.0003281,+0.0007252] [+0.0002147,+0.0008265] support
+P2 c75 G < 0                       +0.0005490 [+0.0003620,+0.0007356] [+0.0002598,+0.0008382] support
+P3 h MSE < .85 fixed               +0.0240624 [-0.0012060,+0.0476829] [-0.0138666,+0.0619914] open
+P3 G MSE < .75 rank1 (x1e6)        +1.0376325 [+0.6335945,+1.5222146] [+0.3446759,+1.7305892] support
+P3 G signs > .70                   +0.1175000 [+0.0837500,+0.1487500] [+0.0674977,+0.1675023] support
+P3 h MSE < .95 chord               -0.0067596 [-0.0127336,-0.0009695] [-0.0158131,+0.0022939] open
+P4 A lift < .0015                  +0.0015419 [+0.0002506,+0.0028200] [-0.0004544,+0.0035382] open
+P4 A lift > -.0015                 +0.0014581 [+0.0001800,+0.0027494] [-0.0005382,+0.0034544] open
+P4 h_A MSE < fixed                 +0.0050096 [-0.0341113,+0.0425698] [-0.0543620,+0.0643812] open
+P5 +8 < .35 of +2                  +0.0010371 [+0.0007125,+0.0013638] [+0.0005306,+0.0015435] support
+P5 +32 < .35 of +2                 +0.0003724 [-0.0001305,+0.0007689] [-0.0003297,+0.0010745] open
+P5 +3 direct < both                +0.0019650 [+0.0016628,+0.0022790] [+0.0014897,+0.0024404] support
+P2 pooled h error < .15            +0.1285784 [+0.0755314,+0.1801309] [+0.0474641,+0.2096928] support
+P2 pooled h error > -.15           +0.1714216 [+0.1198691,+0.2244686] [+0.0903072,+0.2525359] support
+release, first, and second-step dose rows. Hard G, A, B. Sign counts. Euclidean projection.
+  release      +0.0020768 [+0.0019111,+0.0022454] -0.0026574 [-0.0031687,-0.0021455] +0.0030566 [+0.0028419,+0.0032737] [159  28] +1.0000000 [+1.0000000,+1.0000000]
+  first        +0.0000296 [-0.0002112,+0.0002649] +0.0005126 [-0.0002707,+0.0012857] -0.0000157 [-0.0002818,+0.0002516] [93 89] +0.2931159 [+0.2487104,+0.3367762]
+  c0           +0.0010502 [+0.0008071,+0.0013143] -0.0003674 [-0.0013222,+0.0006221] +0.0015074 [+0.0012454,+0.0017833] [135  67] +0.5061786 [+0.4798561,+0.5338454]
+  c25          +0.0005206 [+0.0003281,+0.0007252] -0.0003671 [-0.0011286,+0.0004147] +0.0007825 [+0.0005752,+0.0009989] [109  69] +0.3470571 [+0.3206478,+0.3737543]
+  c50          -0.0000074 [-0.0001775,+0.0001661] -0.0003699 [-0.0010206,+0.0002992] +0.0000762 [-0.0001081,+0.0002614] [79 70] +0.1879356 [+0.1579557,+0.2177201]
+  c75          -0.0005490 [-0.0007356,-0.0003620] -0.0003381 [-0.0010506,+0.0003655] -0.0006407 [-0.0008409,-0.0004406] [52 74] +0.0288141 [-0.0071845,+0.0646314]
+  ordinary     -0.0010907 [-0.0013261,-0.0008600] -0.0003255 [-0.0011970,+0.0005316] -0.0013586 [-0.0016114,-0.0011074] [35 78] -0.1303074 [-0.1736685,-0.0870529]
+D-metric projection check. MSE versus zero, methods use simulated +1 only or both.
+  collinear      +1.2641719 [+1.0628007,+1.4725498] [ 0.201342  0.055914 -0.089513 -0.234941 -0.380369]
+  self-adjoint   +0.0461120 [+0.0279773,+0.0681969] [0.593677 0.448249 0.302822 0.157394 0.011966]
+  rollout        +0.0379747 [+0.0224807,+0.0568470] [0.584063 0.43857  0.293077 0.147584 0.002091]
+  observed [0.580622 0.435849 0.291077 0.146304 0.001532]
+
+ G pooled forecast h, observed h, error +0.5178947 [+0.4602016,+0.5773205] +0.4964732 [+0.4145110,+0.5762814] +0.0214216 [-0.0301309,+0.0744686]
+  pooled absolute error vs fixed 0.52 and forecast advantage over fixed +0.0235268 [+0.0014187,+0.1061433] +0.0021053 [-0.0335672,+0.0614912]
+  pooled forecast and observed means, sign counts
+  0.00 +0.0011883 [+0.0009865,+0.0014002] +0.0010502 [+0.0008071,+0.0013143] MAE +0.0006460 [+0.0005454,+0.0007538] sign +0.8750000 [+0.8187500,+0.9250000] pos count forecast vs observed 147 135
+  0.25 +0.0006164 [+0.0004653,+0.0007786] +0.0005206 [+0.0003281,+0.0007252] MAE +0.0005443 [+0.0004632,+0.0006311] sign +0.7750000 [+0.7062500,+0.8375000] pos count forecast vs observed 133 109
+  0.50 +0.0000422 [-0.0000914,+0.0001804] -0.0000074 [-0.0001775,+0.0001661] MAE +0.0005192 [+0.0004439,+0.0005986] sign +0.7437500 [+0.6750000,+0.8125000] pos count forecast vs observed 80 79
+  0.75 -0.0005474 [-0.0007053,-0.0003922] -0.0005490 [-0.0007356,-0.0003620] MAE +0.0005731 [+0.0004960,+0.0006548] sign +0.8375000 [+0.7812500,+0.8937500] pos count forecast vs observed 42 52
+  1.00 -0.0011256 [-0.0013310,-0.0009211] -0.0010907 [-0.0013261,-0.0008600] MAE +0.0006918 [+0.0005992,+0.0007879] sign +0.8562500 [+0.8000000,+0.9062500] pos count forecast vs observed 22 35
+  mean h forecast vs observed +0.5233693 [+0.4772931,+0.5701375] +0.5056327 [+0.4515877,+0.5608990]
+  rows forecast, cols observed, order positive everywhere, none, down, up, multiple
+[[14  1  2  2  1]
+ [ 0  8  2  1  0]
+ [16 12 98  0  1]
+ [ 1  0  1  0  0]
+ [ 0  0  0  0  0]]
+  strictly decreasing count forecast, observed 139 135
+  MAE h all +0.1988697 [+0.1679893,+0.2316489] correlation 0.627694
+  conditional true descending 103 MAE full vs fixed, within .15 0.1817824 0.2178512 0.5436893
+  conditional both descending 98 MAE full vs fixed, within .15 0.1699574 0.2177594 0.5612245
+  h MSE fixed 0.52 +0.1249391 [+0.1098112,+0.1403950]
+  absolute integrated MSE x 1e6 forecast vs rank1 +0.6238503 [+0.4708623,+0.7937118] +2.2153105 [+1.6004461,+2.9489184]
+  method | integrated MSE / zero, equal-grid MSE / zero, sign rate, h MSE, h MSE / fixed
+  forecast     +0.3066103 [+0.2426868,+0.3886377] +0.2824803 [+0.2259684,+0.3544517] +0.8175000 [+0.7837500,+0.8487500] +0.0821358 [+0.0602538,+0.1071596] +0.6574068 [+0.4822569,+0.8598094]
+  chord        +0.3030072 [+0.2416165,+0.3796261] +0.2796028 [+0.2245667,+0.3480505] +0.8187500 [+0.7850000,+0.8500000] +0.0793433 [+0.0575759,+0.1042295] +0.6350563 [+0.4633275,+0.8353072]
+  K0           +0.3065115 [+0.2426385,+0.3885082] +0.2823939 [+0.2259416,+0.3543163] +0.8175000 [+0.7837500,+0.8487500] +0.0821704 [+0.0602620,+0.1072052] +0.6576836 [+0.4823200,+0.8602412]
+  rank1        +1.0887820 [+0.9251698,+1.2526941] +0.9842635 [+0.8421492,+1.1305102] +0.6400000 [+0.5975000,+0.6825000] +0.2576996 [+0.2125174,+0.3040430] +2.0626016 [+1.6990764,+2.4472759]
+  symmetric    +0.9737857 [+0.7849194,+1.2292913] +0.8905562 [+0.7267226,+1.1161817] +0.6137500 [+0.5662500,+0.6600000] +0.2654942 [+0.2188284,+0.3157890] +2.1249889 [+1.7557277,+2.5199664]
+  projection   +0.8052251 [+0.6819027,+0.9576666] +0.7482478 [+0.6339211,+0.8908463] +0.6675000 [+0.6200000,+0.7125000] +0.2174961 [+0.1736760,+0.2644682] +1.7408174 [+1.4108725,+2.0969079]
+  rollout integrated MSE / rank1, h MSE / endpoint chord +0.2816085 [+0.2140365,+0.3767359] +1.0351946 [+0.9620647,+1.1144016]
+  chord max absolute interior residual actual, forecast +0.0000997 [+0.0000888,+0.0001113] +0.0001089 [+0.0000953,+0.0001233]
+  Regression frozen to first half, evaluated on latter half
+  rollout          integrated MSE/zero, h MSE, signs +0.2095431 [+0.1530117,+0.2907493] +0.0744217 [+0.0424911,+0.1134896] +0.8275000 [+0.7824375,+0.8700000]
+  OLS release G,A  integrated MSE/zero, h MSE, signs +0.7960108 [+0.7027646,+0.8711876] +0.1565768 [+0.1244373,+0.1923493] +0.6725000 [+0.6250000,+0.7200000]
+  mean             integrated MSE/zero, h MSE, signs +0.8303028 [+0.7686914,+0.8804901] +0.1365518 [+0.1147514,+0.1578768] +0.6625000 [+0.6225000,+0.7050000]
+  calibrated       integrated MSE/zero, h MSE, signs +0.2936065 [+0.2370920,+0.3575200] +0.0734998 [+0.0437526,+0.1107669] +0.8250000 [+0.7775000,+0.8675000]
+  rollout MSE / OLS +0.2632415 [+0.1924368,+0.3711667]
+  h directly regressed on release G,A MSE +0.1411490 [+0.1171420,+0.1650890]
+
+ A pooled forecast h, observed h, error +0.3460276 [+0.0000000,+1.0000000] +0.0000000 [+0.0000000,+1.0000000] +0.3460276 [-0.3340804,+1.0000000]
+  pooled absolute error vs fixed 0.5 and forecast advantage over fixed +0.5000000 [+0.0378859,+0.5000000] +0.1539724 [-0.5000000,+0.5000000]
+  pooled forecast and observed means, sign counts
+  0.00 +0.0001493 [-0.0006633,+0.0009912] -0.0003674 [-0.0013222,+0.0006221] MAE +0.0027845 [+0.0023599,+0.0032359] sign +0.7687500 [+0.7000000,+0.8312500] pos count forecast vs observed 76 67
+  0.25 +0.0000298 [-0.0006021,+0.0006952] -0.0003671 [-0.0011286,+0.0004147] MAE +0.0022562 [+0.0019000,+0.0026334] sign +0.7250000 [+0.6562500,+0.7937500] pos count forecast vs observed 69 69
+  0.50 -0.0000478 [-0.0005847,+0.0005311] -0.0003699 [-0.0010206,+0.0002992] MAE +0.0022051 [+0.0018787,+0.0025506] sign +0.7437500 [+0.6750000,+0.8125000] pos count forecast vs observed 69 70
+  0.75 -0.0001840 [-0.0007270,+0.0003902] -0.0003381 [-0.0010506,+0.0003655] MAE +0.0025289 [+0.0021701,+0.0029179] sign +0.7687500 [+0.7000000,+0.8312500] pos count forecast vs observed 69 74
+  1.00 -0.0003046 [-0.0009636,+0.0003724] -0.0003255 [-0.0011970,+0.0005316] MAE +0.0031528 [+0.0027361,+0.0035985] sign +0.7312500 [+0.6625000,+0.8000000] pos count forecast vs observed 73 78
+  mean h forecast vs observed +0.4408821 [+0.3825147,+0.4987272] +0.4474328 [+0.3892049,+0.5063531]
+  rows forecast, cols observed, order positive everywhere, none, down, up, multiple
+[[12  2  5  8  0]
+ [ 3 22  5 11  0]
+ [ 6  9 27  3  1]
+ [ 3  7  3 29  0]
+ [ 1  1  1  1  0]]
+  strictly decreasing count forecast, observed 70 67
+  MAE h all +0.2546149 [+0.2123401,+0.2977059] correlation 0.504853
+  conditional true descending 41 MAE full vs fixed, within .15 0.2007204 0.2283186 0.4146341
+  conditional both descending 27 MAE full vs fixed, within .15 0.1729183 0.2109416 0.4814815
+  h MSE fixed 0.5 +0.1466045 [+0.1304484,+0.1623068]
+  absolute integrated MSE x 1e6 forecast vs rank1 +12.0043306 [+9.0037646,+15.2858123] +26.5991573 [+19.1030491,+35.2769471]
+  method | integrated MSE / zero, equal-grid MSE / zero, sign rate, h MSE, h MSE / fixed
+  forecast     +0.4935207 [+0.3846429,+0.6355515] +0.4864998 [+0.3837529,+0.6201987] +0.7475000 [+0.7037500,+0.7900000] +0.1415948 [+0.1052740,+0.1804100] +0.9658290 [+0.7182769,+1.2399465]
+  chord        +0.4859259 [+0.3806718,+0.6237999] +0.4805404 [+0.3800420,+0.6108607] +0.7487500 [+0.7050000,+0.7912500] +0.1378898 [+0.1015353,+0.1767740] +0.9405567 [+0.6908244,+1.2149921]
+  K0           +0.4933925 [+0.3846438,+0.6354231] +0.4863887 [+0.3836592,+0.6199749] +0.7475000 [+0.7037500,+0.7900000] +0.1416464 [+0.1052674,+0.1804709] +0.9661804 [+0.7184266,+1.2401732]
+  rank1        +1.0935415 [+1.0138373,+1.1875894] +1.1001261 [+1.0232333,+1.1920367] +0.5225000 [+0.4762500,+0.5675000] +0.2501519 [+0.2051359,+0.2978095] +1.7063046 [+1.4012071,+2.0273307]
+  symmetric    +1.0429422 [+0.9442197,+1.1684014] +1.0526295 [+0.9577205,+1.1719832] +0.5587500 [+0.5100000,+0.6075000] +0.2490113 [+0.2039913,+0.2965911] +1.6985246 [+1.3686056,+2.0670393]
+  projection   +0.9992578 [+0.9326665,+1.0785813] +1.0163245 [+0.9473492,+1.0983344] +0.5675000 [+0.5200000,+0.6150000] +0.2042428 [+0.1666612,+0.2447295] +1.3931554 [+1.1244993,+1.6952344]
+  rollout integrated MSE / rank1, h MSE / endpoint chord +0.4513049 [+0.3487509,+0.5861133] +1.0268694 [+0.9715988,+1.0996723]
+  chord max absolute interior residual actual, forecast +0.0003817 [+0.0003401,+0.0004250] +0.0003820 [+0.0003395,+0.0004271]
+  Regression frozen to first half, evaluated on latter half
+  rollout          integrated MSE/zero, h MSE, signs +0.3417355 [+0.2439908,+0.5049065] +0.1205842 [+0.0736766,+0.1758465] +0.7875000 [+0.7300000,+0.8425000]
+  OLS release G,A  integrated MSE/zero, h MSE, signs +1.0587024 [+0.9998285,+1.1099322] +0.3057631 [+0.2302328,+0.3853576] +0.5050000 [+0.4300000,+0.5800000]
+  mean             integrated MSE/zero, h MSE, signs +1.0134155 [+0.9688189,+1.0538203] +0.3296333 [+0.2479739,+0.4145872] +0.5175000 [+0.4575000,+0.5775000]
+  calibrated       integrated MSE/zero, h MSE, signs +0.4444967 [+0.3671074,+0.5630019] +0.1312847 [+0.0826744,+0.1874754] +0.7450000 [+0.6825000,+0.8025000]
+  rollout MSE / OLS +0.3227871 [+0.2274276,+0.4828120]
+  h directly regressed on release G,A MSE +0.1682535 [+0.1446310,+0.1926737]
+
+Controls. Recurrent rescue = c0 minus ordinary. All lifts vs ordinary.
+  c0           +0.0021409 [+0.0018011,+0.0024942] -0.0000419 [-0.0013200,+0.0012494] G lift / c0 +1.0000000 [+1.0000000,+1.0000000]
+  all_m        +0.0021863 [+0.0018318,+0.0025527] +0.0000496 [-0.0013045,+0.0014121] G lift / c0 +1.0212142 [+1.0100313,+1.0311272]
+  all_v        -0.0000014 [-0.0000018,-0.0000010] -0.0000017 [-0.0000032,-0.0000003] G lift / c0 -0.0006569 [-0.0008079,-0.0005147]
+  R_v          -0.0000013 [-0.0000017,-0.0000010] -0.0000015 [-0.0000029,-0.0000002] G lift / c0 -0.0006222 [-0.0007674,-0.0004865]
+  outside_m    +0.0000532 [+0.0000268,+0.0000798] +0.0000911 [-0.0000348,+0.0002145] G lift / c0 +0.0248527 [+0.0134839,+0.0354945]
+  proxy        +0.0021397 [+0.0018000,+0.0024926] -0.0000425 [-0.0013201,+0.0012487] G lift / c0 +0.9994704 [+0.9992917,+0.9996393]
+  direction    +0.0019077 [+0.0016052,+0.0022235] -0.0005235 [-0.0017251,+0.0006927] G lift / c0 +0.8910849 [+0.8502810,+0.9323138]
+  length       +0.0002042 [+0.0001156,+0.0002968] +0.0004611 [+0.0000702,+0.0008572] G lift / c0 +0.0953882 [+0.0566093,+0.1345873]
+  shuffled     +0.0003892 [+0.0002580,+0.0005221] +0.0001157 [-0.0004604,+0.0006620] G lift / c0 +0.1818053 [+0.1277011,+0.2347012]
+  recurrent share of all m +0.9792265 [+0.9698125,+0.9900684] joint minus parts -0.0000078 [-0.0000182,+0.0000026]
+  c0 versus ordinary positive lift count G,A 143 79
+  dose weights K affine error max 3.552713678800501e-15 K0 relative norm error +0.0016095 [+0.0012490,+0.0022535]
+  K0 ex-post G and A MAE +0.0000019 [+0.0000016,+0.0000023] +0.0000070 [+0.0000059,+0.0000082]
+  matched R length and angle residuals [3.46944695e-18 6.93889390e-18 1.73472348e-18 1.08420217e-19] step-length ratio percentiles [0.92502614 0.99905021 1.11755972]
+  CE validation means + − gap. Each dose used fresh Gaussian validation histories common across forks.
+  release      [0.4801639 0.4766603] +0.0035036 [+0.0025787,+0.0044505]
+  first        [0.4762894 0.4777271] -0.0014376 [-0.0034616,+0.0005504]
+  c0           [0.4797116 0.4788567] +0.0008549 [-0.0018087,+0.0034551]
+  c25          [0.4789407 0.4780677] +0.0008730 [-0.0012964,+0.0030180]
+  c50          [0.478808  0.4779171] +0.0008908 [-0.0010200,+0.0028233]
+  c75          [0.4793152 0.4784097] +0.0009055 [-0.0010933,+0.0029761]
+  ordinary     [0.4804587 0.4795435] +0.0009152 [-0.0014355,+0.0033541]
+  G and A by final lower, middle, higher band. Pair switches, direct leader swaps, last, other, gains, losses, wrong-wrong, G contributions.
+  release      [-0.0012067  0.0005196  0.0027639 -0.0053749  0.0002877  0.0024299] [0.0416803 0.014635  0.0080024 0.0190429 0.0169719 0.0196292 0.0050791
+ 0.0012187 0.000725  0.000133 ]
+  first        [ 7.600e-05 -2.830e-05 -1.810e-05  7.690e-05  6.537e-04 -2.180e-04] [ 2.88212e-02  1.07379e-02  4.86300e-03  1.32202e-02  1.28875e-02
+  1.23749e-02  3.55880e-03  1.97100e-04 -1.57500e-04 -9.90000e-06]
+  c0           [-0.0003575  0.0001408  0.001267  -0.0008628 -0.0007459  0.0012413] [0.026242  0.0099991 0.0046325 0.0116103 0.0112976 0.011665  0.0032794
+ 0.0005036 0.0003989 0.0001477]
+  c25          [-1.872e-04  1.700e-05  6.908e-04 -3.758e-04 -6.719e-04  6.806e-04] [2.09639e-02 7.72750e-03 3.68220e-03 9.55420e-03 8.98530e-03 9.35240e-03
+ 2.62620e-03 2.61700e-04 1.87000e-04 7.18000e-05]
+  c50          [-1.330e-05 -1.056e-04  1.114e-04  1.086e-04 -5.956e-04  1.170e-04] [ 2.14668e-02  7.50990e-03  3.89710e-03  1.00598e-02  9.20700e-03
+  9.57690e-03  2.68300e-03  2.70000e-05 -1.97000e-05 -1.48000e-05]
+  c75          [ 0.0001478 -0.0002284 -0.0004683  0.0006274 -0.000519  -0.0004465] [ 0.0270169  0.0092293  0.005107   0.0126806  0.0116573  0.0119954
+  0.0033643 -0.0002207 -0.0002266 -0.0001017]
+  ordinary     [ 0.0003129 -0.0003512 -0.0010524  0.0011306 -0.0004436 -0.0010124] [ 0.0361017  0.0124018  0.0069235  0.0167763  0.0156548  0.0159803
+  0.0044666 -0.0004673 -0.0004382 -0.0001852]
+
+Persistence. Each cell shows G, A, G and A lifts vs ordinary, signed G lift / c0 at +2.
+  3_ordinary   -0.0003311 [-0.0005921,-0.0000716] -0.0011164 [-0.0019596,-0.0002800] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000]
+  3_weights    -0.0012163 [-0.0014654,-0.0009781] -0.0005005 [-0.0014480,+0.0004721] -0.0008852 [-0.0012539,-0.0005229] +0.0006159 [-0.0007830,+0.0020876] -0.4134587 [-0.5897249,-0.2476249]
+  3_moment     +0.0016335 [+0.0011889,+0.0020865] -0.0009792 [-0.0025843,+0.0005924] +0.0019646 [+0.0016648,+0.0022713] +0.0001372 [-0.0009135,+0.0011933] +0.9176555 [+0.7648258,+1.1011670]
+  3_both       +0.0007488 [+0.0005804,+0.0009202] -0.0004118 [-0.0010279,+0.0001946] +0.0010799 [+0.0008423,+0.0013195] +0.0007046 [-0.0000525,+0.0014994] +0.5044149 [+0.3818164,+0.6504895]
+  joint minus weights G,A +0.0019650 [+0.0016628,+0.0022790] +0.0000887 [-0.0010597,+0.0012234]
+  interaction G,A +0.0000005 [-0.0000713,+0.0000731] -0.0000484 [-0.0003971,+0.0002936]
+  4_ordinary   +0.0001760 [-0.0000613,+0.0004148] -0.0002063 [-0.0010187,+0.0006239] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000]
+  4_weights    -0.0015009 [-0.0017900,-0.0012251] -0.0008488 [-0.0018509,+0.0001132] -0.0016769 [-0.0020506,-0.0013219] -0.0006425 [-0.0020194,+0.0006825] -0.7832637 [-1.0259618,-0.5870188]
+  4_moment     +0.0010986 [+0.0007343,+0.0014625] +0.0003251 [-0.0009551,+0.0016450] +0.0009226 [+0.0006729,+0.0011823] +0.0005314 [-0.0002699,+0.0013768] +0.4309527 [+0.3007992,+0.5830234]
+  4_both       -0.0005239 [-0.0008473,-0.0002139] -0.0003290 [-0.0014289,+0.0007618] -0.0006999 [-0.0010793,-0.0003362] -0.0001227 [-0.0014074,+0.0011323] -0.3269012 [-0.5215988,-0.1553904]
+  joint minus weights G,A +0.0009770 [+0.0007218,+0.0012421] +0.0005198 [-0.0002909,+0.0013747]
+  interaction G,A +0.0000544 [-0.0000229,+0.0001344] -0.0000115 [-0.0002897,+0.0002576]
+  8_ordinary   -0.0000541 [-0.0003401,+0.0002305] -0.0000560 [-0.0010227,+0.0008985] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000]
+  8_weights    -0.0003852 [-0.0006687,-0.0000859] -0.0006955 [-0.0017868,+0.0004382] -0.0003311 [-0.0007584,+0.0001157] -0.0006395 [-0.0021961,+0.0009601] -0.1546382 [-0.3714446,+0.0526232]
+  8_moment     -0.0000652 [-0.0005258,+0.0003728] -0.0001804 [-0.0018188,+0.0014614] -0.0000110 [-0.0002952,+0.0002611] -0.0001244 [-0.0011524,+0.0009225] -0.0051571 [-0.1323557,+0.1293247]
+  8_both       -0.0003419 [-0.0005976,-0.0000989] -0.0005306 [-0.0014899,+0.0003768] -0.0002878 [-0.0005945,+0.0000184] -0.0004746 [-0.0014544,+0.0004827] -0.1344159 [-0.2849235,+0.0086902]
+  joint minus weights G,A +0.0000433 [-0.0002856,+0.0003438] +0.0001649 [-0.0010668,+0.0013729]
+  interaction G,A +0.0000543 [-0.0000825,+0.0001877] +0.0002892 [-0.0002838,+0.0008531]
+  32_ordinary  -0.0002475 [-0.0005308,+0.0000044] -0.0008068 [-0.0018116,+0.0001118] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000] +0.0000000 [+0.0000000,+0.0000000]
+  32_weights   -0.0001833 [-0.0004337,+0.0000883] -0.0006800 [-0.0015076,+0.0002007] +0.0000642 [-0.0003009,+0.0004584] +0.0001268 [-0.0010762,+0.0013974] +0.0300111 [-0.1433732,+0.2151992]
+  32_moment    -0.0001953 [-0.0005641,+0.0001637] -0.0004781 [-0.0018160,+0.0008401] +0.0000523 [-0.0002483,+0.0003428] +0.0003287 [-0.0007530,+0.0013851] +0.0244132 [-0.1168927,+0.1602018]
+  32_both      +0.0001294 [-0.0001485,+0.0004618] +0.0006748 [-0.0002755,+0.0018040] +0.0003769 [-0.0000048,+0.0008693] +0.0014817 [+0.0001464,+0.0031565] +0.1760537 [-0.0022188,+0.4145270]
+  joint minus weights G,A +0.0003127 [-0.0000606,+0.0007143] +0.0013549 [+0.0001136,+0.0027208]
+  interaction G,A +0.0002604 [-0.0000264,+0.0005628] +0.0010261 [-0.0001306,+0.0023346]
+  vs native unedited sibling. Native G,A then G,A difference per sign and mean A difference
+  release        [0.1035029 0.8202074] [ 0.0009133 -0.0019346 -0.0011635  0.0007228] -0.0006059 [-0.0007562,-0.0004591]
+  first          [0.1036476 0.8211395] [-9.190e-05 -1.261e-04 -1.215e-04 -6.387e-04] -0.0003824 [-0.0005795,-0.0001970]
+  ordinary       [0.1031898 0.8202575] [-0.000703  -0.0008569  0.0003877 -0.0005315] -0.0006942 [-0.0008747,-0.0005137]
+  c0             [0.1031898 0.8202575] [ 0.0004199 -0.0006078 -0.0006303 -0.0002404] -0.0004241 [-0.0007339,-0.0001545]
+  3_ordinary     [0.1028544 0.8205821] [-2.7190e-04 -1.1437e-03  5.9200e-05 -2.7300e-05] -0.0005855 [-0.0008349,-0.0003487]
+  3_weights      [0.1028544 0.8205821] [-0.0007051 -0.0008568  0.0005111 -0.0003563] -0.0006065 [-0.0009275,-0.0003349]
+  3_moment       [0.1028544 0.8205821] [ 0.0002702 -0.0033945 -0.0013632 -0.0024153] -0.0029049 [-0.0037214,-0.0021706]
+  3_both         [0.1028544 0.8205821] [ 3.560e-04 -3.907e-04 -3.927e-04  2.110e-05] -0.0001848 [-0.0003913,+0.0000202]
+  4_ordinary     [0.1028889 0.8203853] [ 2.720e-05 -5.984e-04 -1.488e-04 -3.921e-04] -0.0004952 [-0.0007193,-0.0002773]
+  4_weights      [0.1028889 0.8203853] [-0.0008455 -0.0010096  0.0006554 -0.0001608] -0.0005852 [-0.0008030,-0.0003772]
+  4_moment       [0.1028889 0.8203853] [ 0.0003127 -0.0011119 -0.0007859 -0.001437 ] -0.0012745 [-0.0016244,-0.0009440]
+  4_both         [0.1028889 0.8203853] [-0.0003512 -0.0007422  0.0001726 -0.0004133] -0.0005778 [-0.0009514,-0.0002695]
+  8_ordinary     [0.1028256 0.8194225] [-4.960e-05 -2.445e-04  4.500e-06 -1.884e-04] -0.0002165 [-0.0005075,+0.0000708]
+  8_weights      [0.1028256 0.8194225] [-2.246e-04 -6.261e-04  1.606e-04  6.950e-05] -0.0002783 [-0.0005619,-0.0000044]
+  8_moment       [0.1028256 0.8194225] [-0.0002918 -0.0013668 -0.0002266 -0.0011864] -0.0012766 [-0.0018329,-0.0007762]
+  8_both         [0.1028256 0.8194225] [-0.0001877 -0.0003718  0.0001542  0.0001588] -0.0001065 [-0.0003929,+0.0001661]
+  32_ordinary    [0.1031916 0.8209935] [-1.895e-04 -7.320e-04  5.800e-05  7.490e-05] -0.0003285 [-0.0008406,+0.0001523]
+  32_weights     [0.1031916 0.8209935] [-1.858e-04 -5.958e-04 -2.500e-06  8.420e-05] -0.0002558 [-0.0010268,+0.0005129]
+  32_moment      [0.1031916 0.8209935] [-1.981e-04 -6.998e-04 -2.900e-06 -2.217e-04] -0.0004607 [-0.0011670,+0.0002295]
+  32_both        [0.1031916 0.8209935] [-3.280e-05 -1.844e-04 -1.622e-04 -8.593e-04] -0.0005219 [-0.0011170,+0.0000232]
+  c0 vs ordinary mean over signs at +2, G then A
+   +0.0000524 [-0.0000071,+0.0001036] +0.0002701 [-0.0000351,+0.0005314]
+  all levels by cell. Columns G+, G−, A+, A−, switch rate, projection on release difference, D projection
+  release        [0.1044162  0.10233943 0.8182728  0.82093016 0.04168026 1.
+ 1.        ]
+  first          [0.10355576 0.10352614 0.82101341 0.82050078 0.02882115 0.29311595
+ 0.35685844]
+  c0             [0.10360972 0.10255951 0.81964967 0.82001707 0.02624195 0.50617856
+ 0.58062189]
+  c25            [0.10340335 0.10288278 0.81996543 0.82033251 0.02096386 0.34705708
+ 0.43584936]
+  c50            [0.10315238 0.10315983 0.82003821 0.82040812 0.02146682 0.18793559
+ 0.29107682]
+  c75            [0.10284743 0.10339641 0.81986453 0.82020264 0.02701691 0.02881411
+ 0.14630429]
+  ordinary       [ 0.10248684  0.1035775   0.81940053  0.81972601  0.03610165 -0.13030738
+  0.00153175]
+  all_m          [0.10361363 0.102518   0.81960314 0.81987906 0.027785   0.50617856
+ 0.58062189]
+  all_v          [ 0.10248576  0.10357783  0.81939792  0.8197251   0.03612313 -0.13061556
+  0.00128358]
+  R_v            [ 0.10248583  0.10357782  0.8193982   0.81972516  0.03612031 -0.13061556
+  0.00128358]
+  outside_m      [ 0.10254498  0.10358243  0.81960418  0.81983853  0.03308365 -0.13030738
+  0.00153175]
+  proxy          [0.10360957 0.10256049 0.81965152 0.82001953 0.02622868 0.50588152
+ 0.58035241]
+  direction      [0.10353951 0.10272247 0.8195947  0.82044369 0.02506076 0.47228583
+ 0.55176634]
+  length         [ 0.10258297  0.10346941  0.81958585  0.81945028  0.03543545 -0.10437859
+  0.02278458]
+  shuffled       [ 0.10279972  0.10350116  0.82001337  0.82022318  0.03378111 -0.04289529
+  0.080939  ]
+  3_ordinary     [ 0.10258249  0.1029136   0.81943838  0.82055476  0.03333699 -0.00226261
+  0.14672557]
+  3_weights      [ 0.1021493   0.10336557  0.81972531  0.82022582  0.03324893 -0.13883759
+ -0.00363377]
+  3_moment       [0.10312467 0.1014912  0.81718758 0.8181668  0.0568692  0.57057381
+ 0.66790856]
+  3_both         [0.10321046 0.10246168 0.8201914  0.82060317 0.02362592 0.43401217
+ 0.51755879]
+  4_ordinary     [0.10291619 0.10274019 0.81978689 0.81999314 0.03088677 0.14846616
+ 0.27485611]
+  4_weights      [ 0.10204343  0.1035443   0.81937569  0.82022448  0.03130481 -0.23300977
+ -0.08047607]
+  4_moment       [0.10320163 0.10210302 0.81927332 0.81894821 0.04236465 0.53961432
+ 0.60688429]
+  4_both         [0.1025377  0.10306155 0.81964301 0.81997196 0.02722204 0.1585169
+ 0.2538968 ]
+  8_ordinary     [0.10277603 0.10283016 0.81917803 0.81923406 0.02950214 0.05229365
+ 0.15423358]
+  8_weights      [0.10260104 0.10298623 0.81879644 0.81949196 0.02819906 0.04142798
+ 0.14457107]
+  8_moment       [0.10253385 0.10259902 0.81805568 0.81823609 0.04273591 0.21043423
+ 0.30090239]
+  8_both         [0.10263791 0.1029798  0.81905068 0.81958133 0.02388145 0.19741518
+ 0.28677904]
+  32_ordinary    [0.10300209 0.10324962 0.82026153 0.82106836 0.02342731 0.06805355
+ 0.13635258]
+  32_weights     [0.10300586 0.10318914 0.82039765 0.8210777  0.02381257 0.07893296
+ 0.14488917]
+  32_moment      [0.10299346 0.10318873 0.8202937  0.82077179 0.03061825 0.15504263
+ 0.2290698 ]
+  32_both        [0.10315878 0.10302941 0.82080904 0.82013421 0.02089714 0.19554628
+ 0.2548889 ]
+
+ earlier 160 learners [5530000 5530159] age 16384
+release, first, and second-step dose rows. Hard G, A, B. Sign counts. Euclidean projection.
+  release      +0.0015985 [+0.0014413,+0.0017632] -0.0022568 [-0.0028243,-0.0016954] +0.0024287 [+0.0022123,+0.0026493] [156  37] +1.0000000 [+1.0000000,+1.0000000]
+  first        +0.0002433 [+0.0000251,+0.0004539] +0.0003342 [-0.0006619,+0.0013333] +0.0001535 [-0.0000749,+0.0003780] [108  81] +0.3516494 [+0.3080769,+0.3939596]
+  c0           +0.0008615 [+0.0006410,+0.0011056] +0.0006015 [-0.0002021,+0.0014463] +0.0013501 [+0.0010772,+0.0016497] [130  84] +0.5599015 [+0.5315600,+0.5890424]
+  c25          +0.0005210 [+0.0003398,+0.0007177] +0.0005288 [-0.0001231,+0.0012011] +0.0008441 [+0.0006235,+0.0010902] [115  88] +0.4139560 [+0.3851025,+0.4432357]
+  c50          +0.0001689 [+0.0000095,+0.0003370] +0.0003795 [-0.0002370,+0.0009946] +0.0003250 [+0.0001320,+0.0005373] [88 86] +0.2680105 [+0.2358105,+0.2997986]
+  c75          -0.0001797 [-0.0003362,-0.0000211] +0.0002232 [-0.0004586,+0.0009174] -0.0001895 [-0.0003799,+0.0000068] [68 78] +0.1220649 [+0.0844919,+0.1593650]
+  ordinary     -0.0005256 [-0.0007058,-0.0003460] +0.0001113 [-0.0007353,+0.0009735] -0.0007130 [-0.0009300,-0.0005000] [50 81] -0.0238806 [-0.0682267,+0.0204952]
+D-metric projection check. MSE versus zero, methods use simulated +1 only or both.
+  collinear      +1.0752061 [+0.8848770,+1.2758638] [ 0.236322  0.104901 -0.026521 -0.157943 -0.289364]
+  self-adjoint   +0.0223243 [+0.0138143,+0.0342995] [0.649744 0.518322 0.386901 0.255479 0.124057]
+  rollout        +0.0165240 [+0.0109950,+0.0234920] [0.635708 0.504219 0.37273  0.241241 0.109752]
+  observed [0.633303 0.502362 0.371421 0.24048  0.109538]
+
+ G pooled forecast h, observed h, error +0.6234211 [+0.5322606,+0.7149152] +0.6211134 [+0.5074589,+0.7345030] +0.0023077 [-0.0897656,+0.0985244]
+  pooled absolute error vs fixed 0.52 and forecast advantage over fixed +0.1011134 [+0.0078963,+0.2145030] +0.0988057 [-0.0691595,+0.1709546]
+  pooled forecast and observed means, sign counts
+  0.00 +0.0009271 [+0.0007239,+0.0011417] +0.0008615 [+0.0006410,+0.0011056] MAE +0.0006710 [+0.0005351,+0.0008345] sign +0.8000000 [+0.7375000,+0.8625000] pos count forecast vs observed 130 130
+  0.25 +0.0005540 [+0.0003930,+0.0007233] +0.0005210 [+0.0003398,+0.0007177] MAE +0.0005530 [+0.0004359,+0.0006971] sign +0.8000000 [+0.7375000,+0.8625000] pos count forecast vs observed 115 115
+  0.50 +0.0001844 [+0.0000459,+0.0003278] +0.0001689 [+0.0000095,+0.0003370] MAE +0.0005430 [+0.0004397,+0.0006657] sign +0.7812500 [+0.7187500,+0.8437500] pos count forecast vs observed 97 88
+  0.75 -0.0001892 [-0.0003238,-0.0000511] -0.0001797 [-0.0003362,-0.0000211] MAE +0.0005672 [+0.0004767,+0.0006697] sign +0.7937500 [+0.7312500,+0.8562500] pos count forecast vs observed 63 68
+  1.00 -0.0005598 [-0.0007138,-0.0004047] -0.0005256 [-0.0007058,-0.0003460] MAE +0.0006521 [+0.0005622,+0.0007468] sign +0.8125000 [+0.7500000,+0.8687500] pos count forecast vs observed 46 50
+  mean h forecast vs observed +0.5652478 [+0.5073926,+0.6226309] +0.5631774 [+0.5031658,+0.6223881]
+  rows forecast, cols observed, order positive everywhere, none, down, up, multiple
+[[26  2  8  4  1]
+ [ 2 11  9  2  0]
+ [10  7 69  3  0]
+ [ 3  1  1  0  0]
+ [ 0  0  1  0  0]]
+  strictly decreasing count forecast, observed 123 118
+  MAE h all +0.1992717 [+0.1622662,+0.2385458] correlation 0.644856
+  conditional true descending 88 MAE full vs fixed, within .15 0.1986928 0.2522193 0.5
+  conditional both descending 69 MAE full vs fixed, within .15 0.1755704 0.2471037 0.5362319
+  h MSE fixed 0.52 +0.1479434 [+0.1327611,+0.1630125]
+  absolute integrated MSE x 1e6 forecast vs rank1 +0.8941883 [+0.4446081,+1.5309241] +1.9127773 [+1.2029988,+2.8142832]
+  method | integrated MSE / zero, equal-grid MSE / zero, sign rate, h MSE, h MSE / fixed
+  forecast     +0.5910236 [+0.3613613,+0.9932148] +0.5549563 [+0.3466221,+0.9090144] +0.7975000 [+0.7575000,+0.8350000] +0.1006520 [+0.0703532,+0.1346109] +0.6803411 [+0.4741086,+0.9185459]
+  chord        +0.5588144 [+0.3445467,+0.9456256] +0.5310192 [+0.3339456,+0.8758852] +0.7875000 [+0.7475000,+0.8262500] +0.1047580 [+0.0739801,+0.1388864] +0.7080956 [+0.4979875,+0.9482007]
+  K0           +0.5910284 [+0.3613304,+0.9931008] +0.5549501 [+0.3467662,+0.9087508] +0.7975000 [+0.7575000,+0.8350000] +0.1006528 [+0.0703529,+0.1345782] +0.6803468 [+0.4740604,+0.9187128]
+  rank1        +1.2642714 [+1.1303999,+1.3960293] +1.1802255 [+1.0511877,+1.3100701] +0.6450000 [+0.6012500,+0.6887500] +0.2623761 [+0.2162530,+0.3096604] +1.7734902 [+1.4422080,+2.1329457]
+  symmetric    +0.9801383 [+0.7337795,+1.4366593] +0.9273248 [+0.7061143,+1.3298776] +0.6200000 [+0.5687500,+0.6700000] +0.2768426 [+0.2264450,+0.3298640] +1.8712743 [+1.5149120,+2.2529077]
+  projection   +0.8351999 [+0.6824865,+1.0885307] +0.8011901 [+0.6570619,+1.0410664] +0.6537500 [+0.6062500,+0.6987500] +0.2187912 [+0.1760498,+0.2645037] +1.4788846 [+1.1844198,+1.7946856]
+  rollout integrated MSE / rank1, h MSE / endpoint chord +0.4674816 [+0.2762051,+0.8154583] +0.9608041 [+0.8756843,+1.0338694]
+  chord max absolute interior residual actual, forecast +0.0001501 [+0.0001326,+0.0001687] +0.0001473 [+0.0001303,+0.0001652]
+  Regression frozen to first half, evaluated on latter half
+  rollout          integrated MSE/zero, h MSE, signs +0.4932804 [+0.3261993,+0.6348148] +0.0926755 [+0.0524129,+0.1409650] +0.7975000 [+0.7400000,+0.8475000]
+  OLS release G,A  integrated MSE/zero, h MSE, signs +0.8698734 [+0.7622778,+1.0666482] +0.2017497 [+0.1547501,+0.2536443] +0.6500000 [+0.5900000,+0.7075000]
+  mean             integrated MSE/zero, h MSE, signs +0.8500073 [+0.7814181,+0.8964265] +0.1399313 [+0.1152801,+0.1649632] +0.6825000 [+0.6400000,+0.7250000]
+  calibrated       integrated MSE/zero, h MSE, signs +0.4804476 [+0.2924388,+0.6233211] +0.0764013 [+0.0496338,+0.1069812] +0.8100000 [+0.7575000,+0.8575000]
+  rollout MSE / OLS +0.5670715 [+0.3568505,+0.7456549]
+  h directly regressed on release G,A MSE +0.1468854 [+0.1214082,+0.1734765]
+
+ A pooled forecast h, observed h, error +0.7347719 [+0.0000000,+1.0000000] +1.0000000 [+0.0000000,+1.0000000] -0.2652281 [-1.0000000,+0.4666452]
+  pooled absolute error vs fixed 0.5 and forecast advantage over fixed +0.5000000 [+0.0291041,+0.5000000] +0.2347719 [-0.5000000,+0.5000000]
+  pooled forecast and observed means, sign counts
+  0.00 +0.0002323 [-0.0005543,+0.0010494] +0.0006015 [-0.0002021,+0.0014463] MAE +0.0034248 [+0.0027550,+0.0042107] sign +0.6875000 [+0.6125000,+0.7562500] pos count forecast vs observed 82 84
+  0.25 +0.0001250 [-0.0005290,+0.0008047] +0.0005288 [-0.0001231,+0.0012011] MAE +0.0028396 [+0.0022853,+0.0035147] sign +0.6812500 [+0.6062500,+0.7500000] pos count forecast vs observed 83 88
+  0.50 +0.0000714 [-0.0005002,+0.0006563] +0.0003795 [-0.0002370,+0.0009946] MAE +0.0026159 [+0.0021633,+0.0031661] sign +0.6625000 [+0.5875000,+0.7375000] pos count forecast vs observed 76 86
+  0.75 -0.0000046 [-0.0005944,+0.0005947] +0.0002232 [-0.0004586,+0.0009174] MAE +0.0027492 [+0.0023530,+0.0032088] sign +0.6500000 [+0.5750000,+0.7250000] pos count forecast vs observed 72 78
+  1.00 -0.0000546 [-0.0007341,+0.0006523] +0.0001113 [-0.0007353,+0.0009735] MAE +0.0030998 [+0.0026759,+0.0035529] sign +0.6937500 [+0.6187500,+0.7625000] pos count forecast vs observed 76 81
+  mean h forecast vs observed +0.4799187 [+0.4167154,+0.5426491] +0.5188814 [+0.4563512,+0.5811164]
+  rows forecast, cols observed, order positive everywhere, none, down, up, multiple
+[[18  4  8  9  1]
+ [ 6 23  7  9  0]
+ [ 7  4 21  5  0]
+ [ 6  4  6 16  0]
+ [ 2  0  2  2  0]]
+  strictly decreasing count forecast, observed 60 69
+  MAE h all +0.2983272 [+0.2493847,+0.3481922] correlation 0.418802
+  conditional true descending 44 MAE full vs fixed, within .15 0.2806829 0.2172968 0.3636364
+  conditional both descending 21 MAE full vs fixed, within .15 0.2185868 0.2325717 0.3809524
+  h MSE fixed 0.5 +0.1589802 [+0.1432125,+0.1747655]
+  absolute integrated MSE x 1e6 forecast vs rank1 +20.2965590 [+10.8903863,+35.3074504] +21.5707351 [+15.5116991,+28.7348687]
+  method | integrated MSE / zero, equal-grid MSE / zero, sign rate, h MSE, h MSE / fixed
+  forecast     +1.0080724 [+0.6003157,+1.5833574] +0.9722347 [+0.5961784,+1.5041642] +0.6750000 [+0.6262500,+0.7237500] +0.1908119 [+0.1458531,+0.2381288] +1.2002242 [+0.9068369,+1.5164092]
+  chord        +0.9661252 [+0.5798182,+1.5209987] +0.9406905 [+0.5799313,+1.4579454] +0.6837500 [+0.6349688,+0.7325000] +0.1879866 [+0.1436890,+0.2343606] +1.1824526 [+0.8913217,+1.4988247]
+  K0           +1.0079812 [+0.6004291,+1.5830187] +0.9720996 [+0.5962055,+1.5039583] +0.6750000 [+0.6262500,+0.7237500] +0.1909032 [+0.1459506,+0.2381839] +1.2007985 [+0.9075874,+1.5171628]
+  rank1        +1.0713571 [+0.9927312,+1.1645438] +1.0815898 [+1.0019815,+1.1784495] +0.5500000 [+0.5037500,+0.5962500] +0.2585214 [+0.2114293,+0.3086745] +1.6261230 [+1.3263749,+1.9488087]
+  symmetric    +1.1297803 [+1.0088049,+1.2989801] +1.1323114 [+1.0151635,+1.2945478] +0.5375000 [+0.4837500,+0.5912500] +0.3164730 [+0.2605383,+0.3749577] +1.9906438 [+1.6263213,+2.3759012]
+  projection   +1.0670900 [+0.9803359,+1.1828894] +1.0782592 [+0.9879991,+1.1987970] +0.5462500 [+0.4962500,+0.5962500] +0.2539445 [+0.2052847,+0.3053142] +1.5973340 [+1.2875087,+1.9292990]
+  rollout integrated MSE / rank1, h MSE / endpoint chord +0.9409303 [+0.5562226,+1.4883487] +1.0150295 [+0.9545480,+1.0824097]
+  chord max absolute interior residual actual, forecast +0.0004791 [+0.0004248,+0.0005369] +0.0005387 [+0.0004714,+0.0006117]
+  Regression frozen to first half, evaluated on latter half
+  rollout          integrated MSE/zero, h MSE, signs +1.2720877 [+0.9552131,+1.6924021] +0.2064204 [+0.1442801,+0.2735088] +0.6425000 [+0.5725000,+0.7125000]
+  OLS release G,A  integrated MSE/zero, h MSE, signs +1.3272059 [+1.0002704,+1.8357183] +0.4248712 [+0.3396569,+0.5115943] +0.4500000 [+0.3775000,+0.5225000]
+  mean             integrated MSE/zero, h MSE, signs +0.9964834 [+0.9593753,+1.0460165] +0.3720034 [+0.2893676,+0.4559425] +0.5200000 [+0.4450000,+0.5950000]
+  calibrated       integrated MSE/zero, h MSE, signs +0.8494791 [+0.6458297,+0.9989928] +0.1765115 [+0.1250388,+0.2330640] +0.6400000 [+0.5725000,+0.7050000]
+  rollout MSE / OLS +0.9584705 [+0.5773995,+1.4682043]
+  h directly regressed on release G,A MSE +0.1723205 [+0.1376744,+0.2109100]
+
+Age transfer. Earlier minus later. Predictions recomputed independently at both releases.
+G pooled h forecast shift, observed shift, error +0.1055264 [+0.0005531,+0.2112997] +0.1246403 [-0.0141132,+0.2600899] -0.0191138 [-0.1232853,+0.0897178]
+  individual h correlation across ages, forecast and observation 0.14214024735242742 -0.01244405988633115
+  later h MSE using earlier forecast, earlier measured h, updated forecast +0.2586643 [+0.2116469,+0.3081922] +0.2774827 [+0.2320578,+0.3248520] +0.0821358 [+0.0602538,+0.1071596]
+  updated MSE / earlier observed h MSE +0.2960034 [+0.2132819,+0.4005633]
+A pooled h forecast shift, observed shift, error +0.3887442 [-1.0000000,+1.0000000] +1.0000000 [-0.3713419,+1.0000000] -0.6112558 [-1.5977470,+0.4351502]
+  individual h correlation across ages, forecast and observation -0.12808623411386436 -0.12982905109689452
+  later h MSE using earlier forecast, earlier measured h, updated forecast +0.3366333 [+0.2830357,+0.3918529] +0.3467916 [+0.2913928,+0.4037404] +0.1415948 [+0.1052740,+0.1804100]
+  updated MSE / earlier observed h MSE +0.4082996 [+0.2913666,+0.5520179]
+
+Independent checks on all primary arms and doses
+  max stock Wmv, CE, CE match, length, distance, slope, first W, +2 W [3.66373598e-15 8.88178420e-16 4.44089210e-15 1.56125113e-16
+ 1.51354623e-16 2.04870843e-15 8.88178420e-16 3.55271368e-15]
+  max half-space minus envelope G,A,B and sign disagreements [5.82867088e-16 3.33066907e-15 5.13478149e-16] [0 0 0]
+  direct iid 32768 G pooled h +0.4969665 [+0.4139570,+0.5797091] c0 lift +0.0022200 [+0.0018694,+0.0025820]
+   0.0 +0.0011019 [+0.0008619,+0.0013606] iid − integrated +0.0000517 [-0.0000224,+0.0001242]
+   0.25 +0.0005296 [+0.0003369,+0.0007373] iid − integrated +0.0000090 [-0.0000555,+0.0000747]
+   0.5 -0.0000065 [-0.0001850,+0.0001775] iid − integrated +0.0000009 [-0.0000704,+0.0000716]
+   0.75 -0.0005601 [-0.0007548,-0.0003647] iid − integrated -0.0000111 [-0.0000923,+0.0000703]
+   1.0 -0.0011180 [-0.0013602,-0.0008798] iid − integrated -0.0000274 [-0.0001194,+0.0000626]
+  direct iid 32768 A pooled h +0.0000000 [+0.0000000,+1.0000000] c0 lift -0.0000828 [-0.0013390,+0.0011999]
+   0.0 -0.0003571 [-0.0013170,+0.0006403] iid − integrated +0.0000103 [-0.0001717,+0.0001920]
+   0.25 -0.0003891 [-0.0011578,+0.0004072] iid − integrated -0.0000220 [-0.0001898,+0.0001466]
+   0.5 -0.0003460 [-0.0010017,+0.0003269] iid − integrated +0.0000239 [-0.0001605,+0.0002057]
+   0.75 -0.0002493 [-0.0009388,+0.0004366] iid − integrated +0.0000888 [-0.0001089,+0.0002882]
+   1.0 -0.0002743 [-0.0011107,+0.0005611] iid − integrated +0.0000512 [-0.0001689,+0.0002775]
+
+Crossed repeated futures [ 6 11 13] by prefix panels [ 7 12 14]
+G pooled h by future and panel
+[[0.496473 0.475484 0.480697]
+ [0.470472 0.48054  0.481185]
+ [0.506794 0.503784 0.505676]]
+first pooled h, h MAE, h MSE / fixed, signs, number down +0.4964732 [+0.4145110,+0.5762814] +0.1988697 [+0.1679893,+0.2316489] +0.6574068 [+0.4822569,+0.8598094] +0.8175000 [+0.7837500,+0.8487500] 103
+redraw 1 pooled h, h MAE, h MSE / fixed, signs, number down +0.4805400 [+0.4104300,+0.5499867] +0.2291963 [+0.1911604,+0.2689008] +0.9898180 [+0.7240939,+1.2840950] +0.7975000 [+0.7587500,+0.8337500] 111
+redraw 2 pooled h, h MAE, h MSE / fixed, signs, number down +0.5056757 [+0.4346226,+0.5780070] +0.2120085 [+0.1771024,+0.2490101] +0.8702612 [+0.6188090,+1.1567390] +0.8025000 [+0.7662500,+0.8375000] 109
+mean pooled h, h MAE, h MSE / fixed, signs, number down +0.4892974 [+0.4265817,+0.5531256] +0.1633148 [+0.1338852,+0.1956903] +0.6373101 [+0.4186296,+0.8952842] +0.8587500 [+0.8275000,+0.8875000] 118
+  h MSE across all nine cells / fixed, forecast and chord +0.8407104 [+0.6808894,+1.0159462] +0.8089192 [+0.6546477,+0.9752747]
+  h redraw MAE against first, MAE averaged h vs h of average +0.2438011 [+0.2035401,+0.2860366] +0.0659856 [+0.0525613,+0.0810138]
+  single-realization MSE, future, evaluation, interaction, residual vs within-learner floor
+  h            x1 +0.0992565 [+0.0797256,+0.1205990] +0.0514668 [+0.0407126,+0.0628570] +0.0017755 [+0.0008862,+0.0027805] +0.0112701 [+0.0087637,+0.0140374] +0.0347441 [+0.0207263,+0.0505284]
+  shares of within-learner variability due to future, panel, interaction +0.7977823 [+0.7431485,+0.8423868] +0.0275215 [+0.0134498,+0.0443384] +0.1746962 [+0.1362991,+0.2208319]
+  estimated between-learner variance, reliability 0.05331771 0.4525
+  c0           x1e+06 +1.0095722 [+0.7436385,+1.3124004] +0.9083959 [+0.6033515,+1.2734251] +0.0297615 [+0.0186607,+0.0423289] +0.0414721 [+0.0342224,+0.0492736] +0.0299428 [-0.1083139,+0.1631744]
+  estimated between-learner variance, reliability 1.55219689 0.61307
+  c50          x1e+06 +0.5883567 [+0.4615440,+0.7327067] +0.4248019 [+0.3114908,+0.5585454] +0.0132745 [+0.0090462,+0.0178490] +0.0343390 [+0.0293655,+0.0398185] +0.1159414 [+0.0513094,+0.1877989]
+  estimated between-learner variance, reliability 0.6299077 0.57144
+  ordinary     x1e+06 +0.8854383 [+0.7420447,+1.0382848] +0.6506934 [+0.5282276,+0.7836796] +0.0362294 [+0.0268046,+0.0463713] +0.0626963 [+0.0541734,+0.0718997] +0.1358192 [+0.0493119,+0.2303437]
+  estimated between-learner variance, reliability 1.4392196 0.65753
+  lift         x1e+06 +1.6282241 [+1.2807516,+2.0316764] +1.4547096 [+1.0314167,+1.9745620] +0.0822990 [+0.0574724,+0.1099088] +0.1169672 [+0.0970005,+0.1391763] -0.0257517 [-0.2370076,+0.1694633]
+  estimated between-learner variance, reliability 3.45381732 0.67619
+  transfer of downward crossing membership on two diagonal draws
+[[12  0 15  4  0]
+ [ 4  9  7  1  0]
+ [ 7  4 89  3  0]
+ [ 1  1  0  1  0]
+ [ 1  0  0  1  0]]
+A pooled h by future and panel
+[[0.       0.       0.      ]
+ [0.       0.       0.      ]
+ [0.742947 0.835425 0.770304]]
+first pooled h, h MAE, h MSE / fixed, signs, number down +0.0000000 [+0.0000000,+1.0000000] +0.2546149 [+0.2123401,+0.2977059] +0.9658290 [+0.7182769,+1.2399465] +0.7475000 [+0.7037500,+0.7900000] 41
+redraw 1 pooled h, h MAE, h MSE / fixed, signs, number down +0.0000000 [+0.0000000,+1.0000000] +0.3080449 [+0.2622959,+0.3556883] +1.3321234 [+1.0341728,+1.6620673] +0.6950000 [+0.6487500,+0.7400000] 49
+redraw 2 pooled h, h MAE, h MSE / fixed, signs, number down +0.7703043 [+0.0000000,+1.0000000] +0.3007587 [+0.2549662,+0.3482038] +1.3171233 [+1.0095860,+1.6520438] +0.7012500 [+0.6525000,+0.7487500] 55
+mean pooled h, h MAE, h MSE / fixed, signs, number down +0.0000000 [+0.0000000,+1.0000000] +0.2259047 [+0.1883545,+0.2652506] +0.8245321 [+0.5903840,+1.0876392] +0.7725000 [+0.7350000,+0.8087500] 48
+  h MSE across all nine cells / fixed, forecast and chord +1.1627613 [+0.9834914,+1.3514009] +1.1350428 [+0.9556442,+1.3239379]
+  h redraw MAE against first, MAE averaged h vs h of average +0.3158627 [+0.2698096,+0.3637926] +0.1249637 [+0.1053226,+0.1449659]
+  single-realization MSE, future, evaluation, interaction, residual vs within-learner floor
+  h            x1 +0.1651887 [+0.1407917,+0.1904595] +0.0766908 [+0.0631443,+0.0909579] +0.0028453 [+0.0012764,+0.0044272] +0.0178014 [+0.0132393,+0.0229840] +0.0678513 [+0.0488379,+0.0882289]
+  shares of within-learner variability due to future, panel, interaction +0.7878860 [+0.7312737,+0.8378932] +0.0292309 [+0.0129805,+0.0462274] +0.1828832 [+0.1372093,+0.2366709]
+  estimated between-learner variance, reliability 0.04140731 0.29844
+  c0           x1e+06 +20.5675843 [+14.6910871,+27.3845433] +19.6957790 [+12.8390263,+28.0170105] +0.3480213 [+0.2166749,+0.5033543] +0.5843610 [+0.4707054,+0.7142726] -0.0605769 [-2.8990958,+2.5478944]
+  estimated between-learner variance, reliability 21.80140362 0.51383
+  c50          x1e+06 +11.4448252 [+8.5768652,+14.6663343] +8.6735769 [+5.8802233,+11.9759252] +0.1736957 [+0.1119582,+0.2416368] +0.4475350 [+0.3850118,+0.5151994] +2.1500177 [+0.5913560,+3.8818036]
+  estimated between-learner variance, reliability 7.27924674 0.4392
+  ordinary     x1e+06 +17.6476015 [+14.3266175,+21.5244817] +14.1991272 [+10.8199529,+18.5219667] +0.5262496 [+0.4022616,+0.6590841] +0.8024423 [+0.6950317,+0.9166624] +2.1197824 [+0.1150733,+4.2121386]
+  estimated between-learner variance, reliability 10.8965637 0.41237
+  lift         x1e+06 +33.5206362 [+26.7873712,+41.1687147] +33.5128210 [+25.0054702,+43.3973695] +1.0688848 [+0.7508702,+1.4324634] +1.5677263 [+1.2912646,+1.8698533] -2.6287959 [-6.3731905,+1.0229964]
+  estimated between-learner variance, reliability 36.59081175 0.50303
+  transfer of downward crossing membership on two diagonal draws
+[[ 9  4  8  4  0]
+ [ 5 16  9 10  1]
+ [ 3  8 26  3  1]
+ [11  9  5 27  0]
+ [ 0  0  1  0  0]]
+
+Forward action test at forecasts on independent j20. G[lo center hi], A[lo center hi], MAE to zero G, bracket, bracket on forecast-down subset 127
+   individual [ 3.4453e-04 -8.0170e-05 -4.6466e-04] [-0.00046934 -0.00058105 -0.00057941] +0.0006025 [+0.0005077,+0.0007061] +0.4187500 [+0.3437500,+0.4937500] 64
+   chord [ 3.5024e-04 -7.0380e-05 -4.5778e-04] [-0.00047873 -0.00058255 -0.00057438] +0.0006038 [+0.0005094,+0.0007081] +0.4375000 [+0.3625000,+0.5125000] 67
+   pooled [ 3.6629e-04 -7.7320e-05 -5.1893e-04] [-0.0003768  -0.00040908 -0.00038969] +0.0007887 [+0.0006717,+0.0009159] +0.3187500 [+0.2500000,+0.3937500] 48
+   fixed [ 3.6167e-04 -8.2050e-05 -5.2356e-04] [-0.00037679 -0.00040913 -0.00038923] +0.0007895 [+0.0006724,+0.0009166] +0.3125000 [+0.2437500,+0.3875000] 47
+  individual minus chord MAE, bracket -0.0000013 [-0.0000117,+0.0000089] -0.0187500 [-0.0500000,+0.0062500]
+  individual minus pooled MAE, bracket -0.0001862 [-0.0002748,-0.0001012] +0.1000000 [+0.0312500,+0.1687500]
+  individual minus fixed MAE, bracket -0.0001870 [-0.0002753,-0.0001019] +0.1062500 [+0.0375000,+0.1750000]
+  pooled ±.10 G and A +0.0001460 [-0.0000247,+0.0003270] -0.0003864 [-0.0010665,+0.0003058] -0.0003004 [-0.0004696,-0.0001270] -0.0004013 [-0.0010469,+0.0002499]
+  max matching residual 2.1510571102112408e-16
+   ordinary G A lift G vs ordinary / c0 -0.0011253 [-0.0013565,-0.0008979] -0.0003658 [-0.0011828,+0.0004459] +0.0000000 [+0.0000000,+0.0000000]
+   c0 G A lift G vs ordinary / c0 +0.0010570 [+0.0008155,+0.0013201] -0.0003924 [-0.0013737,+0.0006145] +1.0000000 [+1.0000000,+1.0000000]
+   along_release G A lift G vs ordinary / c0 +0.0012436 [+0.0010031,+0.0014913] -0.0004011 [-0.0011616,+0.0003576] +1.0854809 [+1.0179947,+1.1635732]
+   shuffled G A lift G vs ordinary / c0 -0.0007315 [-0.0009489,-0.0005142] -0.0002317 [-0.0010097,+0.0005542] +0.1804681 [+0.1275918,+0.2330007]
+
+Exploratory leverage and persistence. Original primary intervals unchanged. Fresh siblings [11 13] panels [12 14]
++ 8 paired contrast c0 minus ordinary, G A, each redraw
+  -0.0002183 [-0.0005290,+0.0000990] +0.0001099 [-0.0010440,+0.0012717]
+  -0.0004605 [-0.0007832,-0.0001479] -0.0011897 [-0.0024256,+0.0000237]
+  redraw means. G and A contrast, difference in arm averages, vs unedited native
+   -0.0003394 [-0.0005991,-0.0000820] -0.0005399 [-0.0014546,+0.0003813]
+   +0.0000211 [-0.0000228,+0.0000633] +0.0000902 [-0.0000869,+0.0002663]
+   -0.0000272 [-0.0000815,+0.0000246] -0.0001764 [-0.0004103,+0.0000346]
+  primary G median, largest absolute case, removing that one for leverage only, same learner redraws -7.517178170259042e-05 5530071 -0.008434301104729786 -0.00023653089513282294 [-0.00237082 -0.0007239 ]
+  correlation across learners between main and redraw mean 0.38712465291744913
+  primary A median, largest absolute case, removing that one for leverage only, same learner redraws 5.780828062840193e-05 5530002 -0.02310925867254643 -0.0003322582556868606 [-0.01055039 -0.03354872]
+  correlation across learners between main and redraw mean -0.0032488839956655454
++ 32 paired contrast c0 minus ordinary, G A, each redraw
+  +0.0000811 [-0.0003601,+0.0004995] +0.0000796 [-0.0014122,+0.0015121]
+  -0.0001881 [-0.0004830,+0.0000766] -0.0012862 [-0.0026914,-0.0001263]
+  redraw means. G and A contrast, difference in arm averages, vs unedited native
+   -0.0000535 [-0.0003204,+0.0001928] -0.0006033 [-0.0016492,+0.0003718]
+   +0.0000561 [-0.0000163,+0.0001292] +0.0001081 [-0.0001615,+0.0003879]
+   -0.0000383 [-0.0001586,+0.0000760] -0.0002558 [-0.0006838,+0.0001374]
+  primary G median, largest absolute case, removing that one for leverage only, same learner redraws 0.000148638816111369 5530125 0.029170468017764017 0.00019581656935692274 [ 0.00280169 -0.00621773]
+  correlation across learners between main and redraw mean -0.16425907947675364
+  primary A median, largest absolute case, removing that one for leverage only, same learner redraws -7.135898039911659e-06 5530125 0.0962929217834374 0.0008853637120173245 [ 0.00317701 -0.00970732]
+  correlation across learners between main and redraw mean -0.08510027281709474
+  largest K0 relative miss id, fraction, absolute G error 5530051 0.048679186101687554 4.0732706080293113e-07
+1.36 0.23 1.63 195320 0 bash runs/721a3e8d2fa47050/run.sh build
+2.78 0.51 2.84 824496 0 bash runs/721a3e8d2fa47050/run.sh train pilot
+641.40 1.87 350.41 691068 0 bash runs/721a3e8d2fa47050/run.sh train 0 80
+Command exited with non-zero status 1
+0.26 0.06 0.34 74648 1 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+0.26 0.08 0.36 76364 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+638.14 2.18 416.58 691292 0 bash runs/721a3e8d2fa47050/run.sh train 80 160
+1.08 0.23 1.37 665440 0 bash runs/721a3e8d2fa47050/run.sh train pack 160
+14.83 1.04 28.65 871556 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/audit.py smoke
+117.95 8.89 72.74 260572 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/experiment.py prior main
+85.79 6.08 52.71 261968 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/experiment.py prior earlier
+0.28 0.05 0.36 81400 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/locks.py
+281.01 16.22 162.88 340864 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/experiment.py live main
+26.13 1.54 15.76 113316 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/experiment.py live earlier
+1.40 0.29 2.43 180324 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u -c import os,sys;sys.path.insert(0,os.environ["D"]);import report;report.review("main");report.review("earlier")
+0.28 0.10 0.78 79404 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+1.59 0.09 2.62 156676 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/action.py 2
+0.59 0.27 0.92 176372 0 bash runs/721a3e8d2fa47050/run.sh figure
+0.65 0.03 0.69 157684 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/action.py 1
+0.39 0.05 0.46 102508 0 g++ -std=c++20 -O3 -Wall -Wextra -march=native -ffp-contract=off -fPIC -shared runs/721a3e8d2fa47050/check.cpp -o /home/Matthew/.t3/worktrees/RNN432/t3-e6934d86-db36dae9885fc5d0/runs/721a3e8d2fa47050/.cache/check.so
+4.21 0.44 4.72 868688 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/audit.py 2
+102.28 0.63 112.00 157948 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/action.py 160
+3.64 0.12 3.98 145504 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/cross.py 3 2
+2.78 0.11 2.92 110624 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/tail.py 2 2
+0.43 0.06 0.51 128168 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+85.88 0.71 97.31 869848 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/audit.py 160
+3.44 0.11 5.49 144672 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/cross.py 3 2
+0.44 0.06 0.54 131736 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+0.46 0.06 0.56 135188 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+126.41 3.08 155.45 109980 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/tail.py 2 160
+0.43 0.07 0.52 124268 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+260.41 3.61 345.87 146132 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/721a3e8d2fa47050/cross.py 3 160
+0.51 0.07 0.65 132376 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+0.48 0.05 0.54 131988 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+8.44 0.25 8.76 672300 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+1.18 0.08 1.28 190968 0 bash runs/721a3e8d2fa47050/run.sh report
+17.54 1.90 16.80 868252 0 bash runs/721a3e8d2fa47050/run.sh audit
+10.43 0.46 11.00 738828 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u -

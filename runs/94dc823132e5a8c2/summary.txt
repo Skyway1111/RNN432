@@ -1,0 +1,153 @@
+REVISION RETENTION   #2448   MIXED
+160 independent 16x10 learners initialized here. No exclusions. A recurrent rotation can
+raise the accuracy contribution of revising the two prefix leaders (G) while lowering
+ordinary accuracy (A) at the same minibatch loss. The gain disappears in one ordinary step
+and reverses in two. A separate two-step intervention implicates Adam's recurrent first moment.
+
+Registered primary at update 32768
+
+15/17 bounds clear simultaneously. GA forecast G +.001819 and A −.002476, observed +.002224
+[.002044,.002408] and −.001947 [−.002444,−.001453]. Intervals in this summary are paired,
+pointwise 95%. All 160 G positive, 125 jointly G up and A down. Sham −.000004/−.000013.
+The signs differ because last records gain .002390 accuracy while final values below
+both leaders cost .004626, with the middle band +.000289. The G weights favor records.
+Only targeting G raised both G and A. Only opposing A reduced both. T=1 also separated
+them at +.002764/−.001102. Targeting G against the binary contest B gave +.000449 G and
+−.000961 B. Delaying the center projection instead gave −.000506 G. Projection order
+matters. Slope-only GA left +.013718 nats of training loss difference and cost .006052 A.
+
++1 G −.000004 [−.000274,.000261], +2 −.001008 [−.001248,−.000769]. Only 3/160 were
+jointly positive G and negative A at +2. At +8, G retains 2.9% [−8.9,14.7] of its initial
+mean, at +32 −.8% [−12.0,10.6]. The +32 arms still disagree on 2.47% of decisions. Same
+untreated displacement at +8 retained 114.6% of G. The two unresolved P3 bounds concern
+A. The +32 retained accuracy cost interval spans 25%, and the +8 yoke difference in A
+spans zero. The +8 attenuation bound for A cleared by only .000008 of simultaneous slack
+and missed on repeat. Fresh design, updates and tests on the same learners gave +.002009 G,
+−.002329 A at release, G −.001099 at +2. At age 16384 G +.001750, A −.002527 and G at +2
+−.000622. The late GB negative G bound is unresolved at the earlier age.
+
+P4 dual matched both initial slopes and actual losses on training and 2048 calibration
+rows, still +.001987 G and −.001295 A. Validation CE was higher by .000997. Exploratory
+32768 extra calibration rows reduced this fresh gap to .000107 [−.000081,.000302] while
+G stayed +.002133 [.001987,.002282] and A −.000564 [−.000909,−.000225]. The same panel
+gave A −.001652 without calibration. Part of the apparent separation is sensitive to
+loss matching. No population loss equivalence follows. Matching both endpoints to the
+unmodified training CE also gave +.002112 G and −.001915 A. This last test lets each
+endpoint angle adjust independently. Median GA chord .998 of antipodal, minimum .565.
+
+Exploratory two-step test   #2495
+
+Keep the observed GA endpoints and their identical moments. Redraw a new two-batch suffix
+and test histories. After +1 only, set one Adam state to its within-pair mean on both arms,
+holding weights fixed. The +2 gradients are identical across these interventions within
+each arm. Before the fresh suffix, one B8192 forecast per step predicted +2 G −.001021
+untreated and +.001312 after matching momentum m. Observed −.001059 and +.001197.
+Matching m rescues +.002256 [.001860,.002670] G. Matching v alone changes G by −.0000012.
+Matching recurrent m alone gives 98.0% [96.8,99.3] of the full m rescue. Direct iid
+counting gives +.002243 G and +.000093 A [−.001252,.001416]. No accuracy rescue established.
+Keeping only the new step direction at ordinary length retains 88.6% [84.5,92.5] of
+the G rescue. A random sign-paired direction at matching length and edit distance
+gives +.000209 G versus +.002243. These are single-step endpoint controls.
+
+With the actual +2 denominator d=sqrt(v2/(1−beta2^t))+epsilon and unchanged gradients,
+W2(matched)−W2 = lr2 beta1 (m1−mean(m1)) / ((1−beta1^t) d) elementwise. Direct error
+<4e−15. Approximating that difference by −.9 times the centered first update with decay
+removed gives mean relative weight error .00144 and G MAE .000002. This uses observed +1
+updates and applies the correction to observed +2 weights. The separate before-suffix
+forecast at j26..27 uses a fresh mean gradient at each simulated step. On the last 80
+learners the forecast G2 MSE is .337 of predicting zero and .465 [.297,.731] of OLS
+using the original G,A,B differences and validation CE on the first 80. A scalar forecast
+multiplying initial G by projected weight retention gave .793 of zero. No reliable
+regression improvement over zero at +8 or +32 in the original test. All these starts
+were open for the supplementary hypotheses. A fresh learner test should vary beta1 on
+the second response only, hold the new-gradient contribution fixed, and predict when
+the G sign crosses zero. No claim about persistent training benefit or terminal accuracy.
+
+Study design
+
+All 160 learners start from scratch at 5490000+i, i=0..159. Training uses the ordinary path
+of #2095 (76a40aa48e423c0d8aab651fbaa57764c99c4880, trainer.cpp), same architecture,
+gradient and update as B1024 hard-label training. Gaussian PCG64 seed 5490200+i, successive
+float32 arrays (step,10,1024). FP32 for acquisition. From both cuts restore W, m, v and clock
+into CPU double PyTorch AdamW via az.zoo. Higher precision permits strict parity after the
+root without re-rounding. No GPU or sealed learner data. Ages count completed ordinary steps.
++0 includes one actual step. After computing AdamW moments, change only the recurrent part of
+its weight displacement. Branches inherit the same updated moments and see the same future
+batches but take their own optimizer steps. Native is the unedited sibling.
+
+Fork streams use PCG64 [5491000+i,age,j] with j0..6 for main and earlier, j7..13 on repeat.
+j0 forecast 32 B1024 FP32 row-major batches, j1 design 32768 FP64 histories, j2 random direction,
+j3 actual batch followed by real ordinary continuations (FP32 draws promoted to double),
+j4 4096 FP64 prefixes per learner common across every fork and time, j5 8192 validation CE
+histories, j6 2048 calibration histories. Independent MC j20 plus offset. Locks contain soft gradients and
+predictions. Siblings and age transfer reuse starts. These are sensitivity
+checks. The main study alone adjudicates #2448. Bootstrap resamples whole starts together.
+
+The soft logit reward derivative is p*(r-E_p r)/T. Use r=f(e_a-e_b) for G, r=e_y for A.
+B restricts the first to the two earlier leaders. The direction u is a difference of unit
+projected recurrent derivatives, normalized to unit length. At the native step d, let e be
+its component perpendicular to the initial batch CE gradient. The center is d-.04e, radius
+.28|e|. The target u is orthogonal to d, the initial CE gradient and the center-point CE
+gradient before normalizing each objective. This last constraint is a starting tangent.
+Solving for equality of the two actual finite losses can move away from that tangent.
+Keep u orthogonal to d and the initial gradient. Solve in the plane of u and the projected
+center loss gradient. The opposed steps remain centered, equal
+in length to d, equally distant from d and slope-matched to d. End losses are matched
+within each opposed pair. The native-CE supplement separately imposes equality to the unedited step.
+
+GA and GB oppose full revision to accuracy or binary revision. Sham uses a random axis.
+T1 uses temperature one on the same GA task. Dual fixes both initial slopes and both finite
+loss gaps on training and calibration batches using a two-coordinate solve. For dual remove both gradient components from d to obtain u2,
+use k=.04|e|^2/|u2|^2 and replace the center and radius by d-k u2 and |u2| sqrt(2k-k^2).
+This preserves the common edit distance and the step norm. Late normalizes
+after the first two constraints and relies on the scalar root for final loss. OnlyG, minusA
+and minusB optimize one quantity. Slope omits the center projection and root. Tangent omits
+only the root. First ten rows are finite-matched. Adaptation uses the forecast gradients
+and actual update batch only, plus the calibration data for dual. Prior numbers use the
+expected AdamW step, average gradient and eight forecast batches for the center derivative.
+They use tangent projections without the final root. No prior amplitude forecast for dual.
+
+Hard decisions use all 10 scores. Sweep final-input gate knots and the upper envelope of
+linear logits, integrating the true Gaussian to +/-10 (omitted probability <1.6e-23).
+Split at S, M for low, middle, high. Ties go to the lower class index. G is signed and can
+improve even when choices degrade. Switch components are direct leader-to-leader changes,
+changes involving the final position, and the remaining changes. Gross wrong switches count
+changes from a wrong answer to a different wrong answer. Independent checks intersect all
+winning affine half-spaces for a, b and last over +/-12, using separate prefix propagation.
+Independent direct iid checks count full-sequence predictions without integration.
+
+All results below in probability units, CE in nats. Contrasts subtract the negative arm from the positive. Paired pointwise
+percentile intervals except for the 17 primary inequalities, which additionally require
+simultaneous 95% maximal absolute standardized deviations. Twenty thousand multinomial
+learner resamples, PCG64 5499000. Regression split 80/80 ordered by init, resampling only
+test learners with 5499060. Ratio rows divide means. A directional upper bound can pass
+on reversal but does not imply equivalence to zero. Yoking adds the same untreated
+displacement to both arms. Exchanging midpoint and difference uses the actual trajectory,
+with the two orders averaged. It diagnoses which change carries the response at these
+endpoints and does not simulate additional training. Exchange bootstrap 5499090.
+
+Evidence and checks
+
+9a907a4f1c5e009055fd1979c49c824064fe7bda froze the three original forecasts.
+eb8dc5a froze carry_prior.npz before j24. See #2448 and notes #2480 #2487 #2495 #2504
+#2506 #2518 #2522. Subsequent controls use distinct PCG64 keys on the same learners.
+j22..23 native loss control, j24..28 fresh momentum test and checks, j29 and j33 step dose,
+j30..32 larger loss control. The momentum forecast uses bootstrap seeds 5499070..71,
+direct-count 5499081, native loss 5499100, larger calibration 5499120, dose 5499130.
+The first development pilot failed the extra native calibration-slope check by .000198.
+The corrected dual center above passed before the numerical locks. No main-run failures
+or exclusions. Main CE max mismatch 3.00e−15 independently measured, direct inequality
+deviations under 5.5e−15 with all 3840 checked signs identical including the recount.
+A fresh direct-count check uses 32768 whole histories per learner, the momentum check
+16384. FP32 input acquisition replayed exactly for the first and last learners at both
+cuts. Subsequent audit repeats the first two primary and two moment tests exactly.
+This is a local training and edit study. No sealed weights, starts or directions used.
+
+From repository root with SCIENCE set, bash runs/94dc823132e5a8c2/run.sh report
+reprints this file. audit performs the independent checks and subset replays. primary
+regenerates the main design and observations from starts.npz. all regenerates every
+panel including training. Compilation requires AVX-512, g++ and glibc libmvec.
+Individual observations in NPZ files, each row one learner. Timings below give user
+CPU seconds, system seconds, elapsed seconds, peak KiB, status and command. Total metered
+through the first successful report and audit 2999.49 CPU seconds. Peak individual job
+951240 KiB, at most two simultaneous compute threads. See ledger for final packaging.

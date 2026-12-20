@@ -1,0 +1,7 @@
+pin 14 [6, 14] busy [0.28, 0.41, 0.36, 0.38, 0.4, 0.52, 0.21, 0.28, 0.26, 0.31, 0.28, 0.23, 0.45, 0.18, 0.18, 0.21] load (4.92333984375, 7.6923828125, 8.7177734375)
+series pilot models 2 7463ebc7a73b42cdea5280be4c5cd6f9e51c83b62ba7a4d4ec3f6fbe89c91ce2 blocks 1
+230400000 us {'rivals': 8870.25, 'rawrivals': 9069.11, 'generated': 13572.0, 'lattice': 3387.8, 'family': 2802.47, 'lattice2': 7187.47, 'stagger': 3794.18} nominal bank/fresh/legacy 2795.671 3180.324 3810.198 seconds 0.39 cpu 1.9
+900000 us {'rivals': 41.65, 'rawrivals': 48.83, 'generated': 64.64, 'lattice': 31.8, 'family': 11.17, 'lattice2': 29.09, 'stagger': 44.19, 'switch': 12.11, 'rawswitch': 23.81, 'npz': 477.01, 'unshared': 28.44, 'mass': 12.01, 'uniform': 11.88} nominal bank/fresh/legacy 13.515 14.35 15.941 seconds 0.03 cpu 2.0
+138240000 us {'joint': 21027.77, 'eight': 1758.0, 'flat8': 4830.14, 'shift': 1826.62} nominal bank/fresh/legacy 1717.592 1864.67 2287.479 seconds 0.66 cpu 3.0
+done pilot (5.08984375, 7.6806640625, 8.70849609375)
+cpu 1.8776697509999998 peak KiB 817632

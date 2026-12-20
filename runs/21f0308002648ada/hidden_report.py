@@ -15,7 +15,7 @@ def report(kind):
             data.append(z["totals"]*1000/z["n"])
             counts.append(z["counts"])
             n = int(z["n"])
-    total = np.sum(counts,0)
+    total = np.concatenate(counts).sum(0)
     print("\nAll K magnitudes masked, only ranks known",kind,n,"per learner")
     print("active, K=1, mean prefix control points, mean prefix budget",total[0],total[3],total[1:3]/total[0])
     v = np.concatenate(data)

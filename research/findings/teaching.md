@@ -137,3 +137,14 @@ last pair change right on 113/128 starts. Yet the mean forecast was +.030
 percentage points and the observed change was −.003. Gains and losses can
 almost cancel even as one update switches 12.25% of decisions. See
 [revision-flux](../evidence.md#record-detection-and-comparison).
+
+## What carries the reversal?
+
+At step 32,768, rotating one recurrent update improved revision by 0.22
+points while costing 0.19 points of accuracy at matched batch loss.
+Two ordinary steps later the revision gain was −0.10. Equalizing Adam’s
+first moment after the first step prevented the reversal. Equalizing its
+squared-gradient estimate did little. On 160 new starts the predicted
+fraction of recurrent momentum difference needed to reverse the mean gain
+was 0.518, observed 0.496. Interpolating between predicted endpoints tied
+the full forecast on individual starts. See [both studies](../evidence.md#record-detection-and-comparison).

@@ -82,6 +82,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `sharing-pressure` | mixed | 2116 → 2192 | `4d365a7b` | [Cutting earlier credit](findings/training.md#does-earlier-credit-help-the-final-decision) cost 2.08 points when last-step gradients reached the earlier copy and gained 2.58 otherwise. |
 | `threshold-audit` | mixed | 2214 → 2291 | `4a5d589d` | [Amplifying order](findings/veto.md) improved the interaction alone but lost four-way decisions when all scores changed. |
 | `revision-flux` | supported | 2216 → 2330 | `4b127a9b` | [One update](findings/teaching.md#what-will-the-next-update-change) brought in a previously absent winner on 10.37% of switches. |
+| `revision-retention` | mixed | 2448 → 2534 | `cffbc59b` | Rotating a recurrent update at matched batch loss improved revision while lowering accuracy. The gain reversed within two more updates. |
+| `momentum-reversal` | mixed | 2550 → 2634 | `b47fd7b0` | [Recurrent momentum](findings/teaching.md#what-carries-the-reversal) explained 98% of the two-step rescue in a new cohort. The lasting accuracy gain failed to replicate. |
 | `gate-polytope` | supported | 2335 → 2434 | `e49b194f` | An oracle moving the gates at fixed total interaction permits 55.7% of later four-case gains. [Constant offsets](findings/order.md) miss a third of those repairs. |
 | `prefix-shift` | supported | 2453 → 2558 | `2b11ada4` | A [shift chosen before the last input](findings/order.md#can-the-prefix-alone-specify-a-repair) preserving the interaction for every ending can fix at most 3.58% within the tested bounds. |
 | `veto-origin` | mixed | 2439 → 2566 | `779113b0` | [Near ties](findings/veto.md#why-does-the-penalty-keep-growing) teach the gate that drives the score down on clear records. A full cut early costs accuracy. |
@@ -121,6 +123,7 @@ All original study commits are ancestors of `master`. The snapshot
 `6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies.
 `549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study.
 `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
+`9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

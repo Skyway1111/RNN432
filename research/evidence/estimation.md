@@ -27,3 +27,4 @@
 | `fourth-threat` | supported | 2339 → 2427 | `5d7bddf3` | After compressing ranks below fourth, removing the fifth output accounted for 81–91% of the net bias. The fifth margin carried only 9–14% of gross switches. |
 | `shadow-pairs` | supported | 2340 → 2445 | `8ee6c025` | Analytic pair projections reduced conditional MSE by 64–65%. The refined whole-model product still cost 118–140 times iid risk on 24 development copies. |
 | `latin-payoff` | mixed | 2443 → 2545 | `76450121` | Stratifying offsets retained 84% of within-cell variance on five final zoo models. The theoretical minimum at fixed groupings was 81%. |
+| `arc-grid-risk` | mixed | 2544 → 2642 | `4255a803` | Measured response profiles predicted pooled variance within 1.6% for four grids. Upper coordinates carried 93% of the leading reduction. |

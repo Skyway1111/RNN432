@@ -131,6 +131,18 @@ def review(name):
         detail(p,d,s)
     return p,d,s
 
+def transfer(p,d,pe,de,s):
+    np.testing.assert_array_equal(d['ids'],de['ids'])
+    print('\nAge transfer. Earlier minus later. Predictions recomputed independently at both releases.')
+    for k,key in enumerate('GA'):
+        f,y,fe,ye = [curve(z,k) for z in (p,d,pe,de)]
+        pred = h(s.B@fe)-h(s.B@f)
+        obs = h(s.B@ye)-h(s.B@y)
+        print(key,'pooled h forecast shift, observed shift, error',band(pred),band(obs),band(pred-obs))
+        print('  individual h correlation across ages, forecast and observation',np.corrcoef(h(f),h(fe))[0,1],np.corrcoef(h(y),h(ye))[0,1])
+        print('  later h MSE using earlier forecast, earlier measured h, updated forecast',*[s.mean((h(y)-h(v))**2) for v in (fe,ye,f)])
+        print('  updated MSE / earlier observed h MSE',s.ratio((h(y)-h(f))**2,(h(y)-h(ye))**2))
+
 def independent(p,d,s):
     a = load(HOME/'audit.npz')
     np.testing.assert_array_equal(a['ids'],p['ids'])
@@ -192,8 +204,11 @@ def reliability(p,d,s):
 
 if __name__ == '__main__':
     p,d,s = review('main')
-    review('earlier')
+    pe,de,_ = review('earlier')
+    transfer(p,d,pe,de,s)
     independent(p,d,s)
     reliability(p,d,s)
     import action
     action.report(p,s)
+    import tail
+    tail.report(d,s)

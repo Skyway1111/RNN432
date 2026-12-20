@@ -1,16 +1,32 @@
 """Independent stock AdamW, autograd, half-space intersection and full-input counts."""
 import sys
+import ctypes as C
 from time import process_time
 import numpy as np
 import torch
 from torch.nn import functional as F
 from az import zoo
 import experiment as job
-from common import AGES, FIRST, HOME, R, load, store, stream
+from common import AGES, FIRST, HOME, CACHE, R, load, store, stream, unpack
+from blocks import collect
 from verify import direct, inequalities, logits, derivative_check
 
 torch.set_num_threads(1)
 IID = 32768
+intersection = C.CDLL(str(CACHE/'check.so')).check
+array = np.ctypeslib.ndpointer(dtype=np.float64,flags='C_CONTIGUOUS')
+intersection.argtypes = [C.c_int] + [array]*5
+intersection.restype = None
+
+def halfspaces(w,x):
+    a,r,o = unpack(w)
+    h = np.zeros((16,len(x)))
+    for value in x.T:
+        h = np.maximum(0,r@h+np.outer(a,value))
+    out = np.zeros(3)
+    intersection(len(x),a,o,x,(r@h).T.copy(),out)
+    return out/len(x)
+
 
 def stock(i, t, state, x):
     net, opt, schedule = zoo.training(zoo.initialize(FIRST+i).double())
@@ -62,7 +78,11 @@ def alternative(i, t, s, p, obs):
 def verify(i, t, s, p, obs, rows=job.TEST_ROWS, n=IID):
     err, w = alternative(i, t, s, p, obs)
     panel = stream(i,t,7).standard_normal((rows,9))
-    v = np.array([inequalities(z, panel) for z in w.reshape(-1,432)]).reshape(5,2,3)
+    v = np.array([halfspaces(z, panel) for z in w.reshape(-1,432)]).reshape(5,2,3)
+    if i in (0,159,7000):
+        independent = np.array([inequalities(z,panel) for z in w.reshape(-1,432)]).reshape(5,2,3)
+        print('max NumPy vs C++ winner intersections',i,abs(v-independent).max())
+        np.testing.assert_allclose(v,independent,atol=1.e-9,rtol=0)
     measured = obs['level'][job.DOSES,:,:3]
     sign = lambda z: np.sign(z[:,0]-z[:,1])
     gaps = abs(v-measured).max((0,1))
@@ -98,15 +118,11 @@ def check(count):
     z = load(HOME/'live_main.npz')
     np.testing.assert_array_equal(p['ids'],d['ids'])
     np.testing.assert_array_equal(z['ids'],d['ids'])
-    tic = process_time()
-    rows = []
-    for i in range(count):
+    def one(i):
         params = {k:p[k][i] for k in ('w','after','loss0')}
         truth = {k:z[k][i] for k in ('first','endpoints','level')}
-        rows.append(verify(i,32768,d['states'][i,1].astype(float),params,truth))
-        if i == 0 or (i+1)%16 == 0:
-            print('independent', i+1, 'CPU',round(process_time()-tic,2))
-    out = {k:np.stack([r[k] for r in rows]) for k in rows[0]}
+        return verify(i,32768,d['states'][i,1].astype(float),params,truth)
+    out = collect('independent',count,one)
     path = HOME/'audit.npz'
     for k in ('stock','gaps','disagree'):
         print(k,out[k].max(0))

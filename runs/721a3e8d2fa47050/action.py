@@ -1,13 +1,12 @@
 """Forward test at frozen forecasts, including doses strictly between grid points."""
-from concurrent.futures import ThreadPoolExecutor
 import sys
-from time import process_time
 import numpy as np
 
 import experiment as job
 from common import HOME, R, load, store, stream
 from metrics import chord, contrasts, crossings, curve, h
 from hardscore import scores
+from blocks import collect
 
 METHODS = ('individual', 'chord', 'pooled', 'fixed')
 OFFSETS = np.array([-.20,0,.20])
@@ -52,14 +51,7 @@ def run(count):
     c = targets(p)
     def one(i):
         return action(i,c[i],p['w'][i],d['first'][i],d['endpoints'][i])
-    tic = process_time()
-    rows = []
-    with ThreadPoolExecutor(2) as pool:
-        for i,v in enumerate(pool.map(one,range(count)),1):
-            rows.append(v)
-            if i==1 or i%32==0:
-                print('action',i,'CPU',round(process_time()-tic,2))
-    out = {k:np.stack([v[k] for v in rows]) for k in rows[0]}
+    out = collect('action',count,one)
     path = HOME/'action.npz'
     if count == len(d['ids']):
         store(path,ids=d['ids'],methods=METHODS,controls=CONTROL,**out)

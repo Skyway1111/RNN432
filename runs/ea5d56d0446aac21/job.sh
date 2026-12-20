@@ -11,7 +11,13 @@ meter() {
 }
 if [[ $1 == build ]]; then
     lib=${2:-intervals}
-    meter g++ -std=c++20 -Wall -Wextra -O3 -march=native -ffp-contract=off -fPIC -shared -o "$HERE/.cache/$lib.so" "$HERE/$lib.cpp"
+    source="$HERE/$lib.cpp"
+    if [[ $lib == frozen ]]; then
+        git show "422d44d8a2a010276bf940b9c635b2480884d721:$HERE/intervals.cpp" >"$HERE/.cache/frozen.cpp"
+        lib=intervals
+        source="$HERE/.cache/frozen.cpp"
+    fi
+    meter g++ -std=c++20 -Wall -Wextra -O3 -march=native -ffp-contract=off -fPIC -shared -o "$HERE/.cache/$lib.so" "$source"
 else
     program="$1"
     shift

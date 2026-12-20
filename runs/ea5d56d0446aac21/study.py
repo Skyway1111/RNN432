@@ -2,7 +2,6 @@
 from pathlib import Path
 from functools import lru_cache
 from hashlib import sha256
-from itertools import chain
 import io, subprocess, ctypes as C
 import numpy as np
 from scipy.special import ndtr, ndtri

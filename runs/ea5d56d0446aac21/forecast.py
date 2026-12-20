@@ -43,4 +43,4 @@ def run(g,count,out,cal,test):
 
 if __name__=='__main__':
     g,count,cal,test=map(int,sys.argv[1:5])
-    run(g,count,HOME/f'forecast{g}.npz' if g<4 else TMP/f'forecast{g}.npz',cal,test)
+    run(g,count,TMP/f'forecast{g}.npz',cal,test)

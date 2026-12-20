@@ -43,8 +43,8 @@ def batch(g,i,f,z,bank,size):
 def run(g,count,size):
     z=data(g,'live')
     f=data(g,'forecast')
-    if (HOME/f'forecast{g}.npz').exists():
-        with np.load(HOME/f'forecast{g}.npz') as p: bank=p['bank']
+    if (TMP/f'forecast{g}.npz').exists():
+        with np.load(TMP/f'forecast{g}.npz') as p: bank=p['bank']
     else:
         bank=np.stack([prior(g,i)[2] for i in range(len(f['ids']))])
     with np.load(HOME/f'seal{g}.npz') as seal: assert digest(bank)==seal['bank_sha256'].item()

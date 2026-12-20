@@ -6,7 +6,7 @@ if __name__=='__main__':
     files=(HOME/'locks.txt').read_text().splitlines()
     for arg in sys.argv[1:]:
         g=int(arg)
-        src=HOME/f'forecast{g}.npz'
+        src=TMP/f'forecast{g}.npz'
         assert sha256(src.read_bytes()).hexdigest()==files[g].split()[0]
         with np.load(src) as z:
             record=dict(z)

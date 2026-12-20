@@ -22,12 +22,13 @@ def solver():
 
 def winners(w, g, controls=True):
     n = g.x.shape[1]
-    assert (n, len(w)) in ((10, 432), (3, 32))
+    d = 4 if len(w) == 4*(5+n) else 16
+    assert n in (3, 4, 10) and len(w) == d*(1+d+n)
     offset = np.zeros(6, np.int32)
     capacity = (14 if controls else 3)*len(g.x)
     while True:
         out = np.empty((capacity, 4))
-        if solver()(n, len(g.x), w, g.x, g.idx, g.widths, h.HIGH, controls, capacity, offset, out):
+        if solver()(100*d+n, len(g.x), w, g.x, g.idx, g.widths, h.HIGH, controls, capacity, offset, out):
             return [out[l:r] for l, r in zip(offset, offset[1:])]
         capacity *= 2
 
@@ -109,11 +110,12 @@ class Cells(NamedTuple):
         return Hits(i, a, b, p)
 
 
-def cells(g, count, bend=.65, aligned=True):
+def cells(g, count, bend=.65, aligned=True, sizes=None, cuts=None):
     n = len(g.x)
     count = np.broadcast_to(count, (n,))
     if aligned:
-        sizes = h.divide(g.widths, count)
+        if sizes is None:
+            sizes = h.divide(g.widths, count)
         row, band = np.divmod(np.repeat(np.arange(3*n), sizes.ravel()), 3)
         m = sizes[row, band]
         j = np.arange(len(row))-np.repeat(sizes.cumsum()-sizes.ravel(), sizes.ravel())
@@ -123,6 +125,8 @@ def cells(g, count, bend=.65, aligned=True):
         def cut(s):
             t = s/m
             y = t+bend*t*(1-t)*np.where(band == 0, 1, np.where(band == 1, 2*t-1, -1))
+            if cuts is not None:
+                y = cuts[row, band, m-1, s]
             return np.where(s == m, start[row, band+1], start[row, band]+g.widths[row, band]*y)
 
         a, b = cut(j), cut(j+1)

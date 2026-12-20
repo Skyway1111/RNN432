@@ -71,7 +71,7 @@ def algebra():
 
 def forward(w, g, rows, y):
     n = g.x.shape[1]
-    a, r, o = field.unpack(w, 16 if n == 10 else 4, n)
+    a, r, o = field.unpack(w, 4 if len(w) == 4*(5+n) else 16, n)
     x = g.x[rows].copy()
     ix = np.arange(len(rows)), g.idx[rows, 2]
     f = ndtr(x[ix])

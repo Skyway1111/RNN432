@@ -192,6 +192,7 @@ int batch(int rows, const double *w, const double *x, const int *idx, const doub
 extern "C" int winners(int n, int rows, const double *w, const double *x, const int *idx,
                        const double *widths, double high, int controls, int capacity,
                        int *offset, double *out) {
-    auto f = n == 10 ? batch<16,10> : batch<4,3>;
+    auto f = n == 1610 ? batch<16,10> : n == 1604 ? batch<16,4> : n == 1603 ? batch<16,3> :
+             n == 410 ? batch<4,10> : n == 404 ? batch<4,4> : batch<4,3>;
     return f(rows,w,x,idx,widths,high,controls,capacity,offset,out);
 }

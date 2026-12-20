@@ -1,6 +1,5 @@
 """Conditional probes and cost data for the registered layouts."""
 import hashlib
-import sys
 import time
 from pathlib import Path
 
@@ -114,22 +113,3 @@ def batch(age, layouts, root, small=False, detail=True, pilot=False):
     print(name, "layouts", layouts, "seed", root, "full controls", detail,
           "sha256", hashlib.sha256(weights.tobytes()).hexdigest(),
           "max_sweep_diff", worst, "elapsed", round(time.monotonic()-start, 3), flush=True)
-
-
-if __name__ == "__main__":
-    cmd = sys.argv[1]
-    if cmd == "pilot":
-        for age in (0, FINAL):
-            batch(age, 4, 5480010, pilot=True)
-            batch(age, 4, 5480012, small=True, pilot=True)
-    elif cmd == "main":
-        for age in (0, FINAL):
-            batch(age, 512, 5480100)
-    elif cmd == "ages":
-        for t in range(20, 30):
-            batch(2**t, 64, 5482000)
-    elif cmd == "small":
-        for age in (0, 2**24, 2**26, FINAL):
-            batch(age, 256, 5486000, small=True)
-    else:
-        raise ValueError(cmd)

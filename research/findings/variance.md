@@ -126,3 +126,25 @@ six-bin rule benefits from partial cancellation. It loses to the full
 distribution by .201 [.114, .288] iid units pooled across scales. The
 outer histories still use structured sampling. These are development
 comparisons. Run the module with `--verify-all` to reproduce all three panels.
+
+## Which gaps need resolution?
+
+In Gaussian CDF units let $A>B>F$ be the two earlier leaders and fourth
+value. Their spacings $v=(B-F)/(1-F)$, $d=(A-B)/(1-F)$ and $1-v-d$
+are uniform on the simplex. Either $v$ or $d$ is Beta(1,2). The other
+divided by the remaining length is uniform. Try three Gauss–Jacobi nodes
+for $F$, four for the first spacing and five for that uniform fraction.
+Integrate the incoming leader exactly and randomize the lower ranks.
+
+| First spacing, then fraction | Signed error at .002 / .004 | MSE relative to iid at actual charge |
+|---|---:|---:|
+| $d$, then $v/(1-d)$ | +.00487 / +.00365 | 10.23 / 4.39 |
+| $v$, then $d/(1-v)$ | +.00125 / +.00060 | 1.17 / .64 |
+| $v$, then squared nodes for $d/(1-v)$ | −.00065 / −.00042 | .57 / .47 |
+| Same axes with random placement in each probability bin | −.00002 / −.00009 | .38 / .32 |
+
+The squared rule uses $r^2$ with $r$ distributed as Beta(2,1).
+Randomizing $d$ alone in the first rule cut absolute bias 64% and 57%.
+Neither cleared the predicted 60% lower bound. Opposing errors from
+$F$ and the last fraction partially cancel. [Run upper_ranks](../../experiments/upper_ranks.py)
+with `--verify-all` for [all 22 rules](../../results/experiments/upper_ranks.txt) on 180 development starts.

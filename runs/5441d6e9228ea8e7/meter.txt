@@ -1,0 +1,16 @@
+1.27 0.27 1.61 724232 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -
+1.00 0.11 1.15 210948 0 bash runs/5441d6e9228ea8e7/build.sh
+Command exited with non-zero status 1
+3.69 0.58 4.57 726304 1 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/check.py
+3.41 0.46 3.90 731172 0 taskset -c 13 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/check.py pilot
+4.34 0.42 5.05 284844 0 bash runs/5441d6e9228ea8e7/build.sh full
+3.64 0.39 4.07 727288 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/controls.py
+6.92 0.94 7.95 214404 0 bash runs/5441d6e9228ea8e7/.cache/variants.sh lift col transpose direct tile id cdf sparse rows
+Command exited with non-zero status 1
+0.00 0.00 0.00 14116 1 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/.cache/bench.py lift col transpose direct tile id cdf sparse rows
+6.97 0.25 7.31 732508 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -P -u runs/5441d6e9228ea8e7/.cache/bench.py lift col transpose direct tile id cdf sparse rows
+1.62 0.36 2.02 725092 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -P -u runs/5441d6e9228ea8e7/.cache/refpilot.py
+5.32 0.50 5.89 284636 0 bash runs/5441d6e9228ea8e7/build.sh full
+3.88 0.50 4.44 726916 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/check.py pilot
+7.37 0.36 7.79 752404 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/probe.py
+1.93 0.29 2.27 793572 0 /home/Matthew/claude-code/RNN432/.git/science/bin/python -u runs/5441d6e9228ea8e7/study.py smoke

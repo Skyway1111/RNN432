@@ -38,6 +38,9 @@ case "${1:-quick}" in
         replay audit quick
         replay score
         replay diagnose
+        replay extend report
+        replay sensitivity
+        replay s1 report
         ;;
     all)
         replay nodes
@@ -58,6 +61,17 @@ case "${1:-quick}" in
         replay controls truth_controls 0 24
         replay coupled run 0 18
         replay pack assemble
+        replay direct_stats
+        replay extend predict_more 0
+        replay extend predict_more 1
+        replay extend lock_extra 2
+        replay extend validate_extra
+        replay extend report 1
+        replay sensitivity fresh
+        replay s1 smoke
+        replay s1 lock
+        replay s1 truth
+        replay s1 audit
         replay audit deep
         replay score fresh
         replay diagnose fresh

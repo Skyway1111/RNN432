@@ -87,7 +87,7 @@ def summary(a,names,z,sl):
     r={k:v[sl] for k,v in a.items()}
     D,O,T=r['D'],r['O'],r['T']
     cov=cross(D,O).mean(0)-cross(D.mean(0),O.mean(0))
-    print('Half means raw RMS MC SE, grid base and rule 3 (RT primary, sparse lower) RMS MC SE',fmt([np.sqrt(np.mean(np.diff(r['y'],axis=1)**2)/4),
+    print('Half means raw RMS MC SE, grid base and',names[3],'RMS MC SE',fmt([np.sqrt(np.mean(np.diff(r['y'],axis=1)**2)/4),
           *np.sqrt(np.mean(np.diff(r['g'],axis=2)**2,axis=(0,2))/4)[[0,3]]]))
     print('name, n, mean(T D O), MSE(total D O), 2E[DO], Cov(D,O), total/(D²+O²), IID MSE, total/iid, sparse and executed prices, batch wall s, work-risk/base, wall-risk/base')
     vals=[v.mean((0,2)) for v in [T,D,O]]

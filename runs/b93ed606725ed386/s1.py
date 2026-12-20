@@ -77,4 +77,29 @@ def report(fresh=0):
         print('mean',SCALES[s],*[a[sl].mean(0).tolist() for a in stats])
         print('count |D|>.002', (abs(stats[0][sl])>.002).sum(0),'fraction D² removed',1-d[sl,1].mean()/d[sl,0].mean())
 
+        r=d[sl].sum(0)-d[sl]
+        mac=k[sl].mean((0,2))
+        print('all / first price, D²-times-price, conditional MSE-times-price',
+              mac[1]/mac[0],np.prod([mac[1]/mac[0],d[sl,1].mean()/d[sl,0].mean()]),
+              mac[1]*v[sl,1].mean()/(mac[0]*v[sl,0].mean()))
+        print('excluding each direction, fraction D² removed',1-r[:,1]/r[:,0])
+        print('signed all-first D shift', (p[sl,1]-p[sl,0]).mean(1))
+    print('paired .002 minus .004 conditional MSE',v[:8]-v[8:])
+
+def audit():
+    with np.load(TMP/'s1.npz') as z:
+        w,c=inputs(7,0)
+        p,k=predict(w,c,check=True)
+        np.testing.assert_array_equal(p,z['p'][7])
+        np.testing.assert_array_equal(k,z['k'][7])
+        for t in (0,1):
+            g=rng(5547202,7,0,t)
+            a,_,x=sample(w,c[:64],PER,g,gates=False,return_x=True)
+            b,_=independent(w,c[:64],np.full((64,3),PER),x)
+            np.testing.assert_array_equal(a,b)
+            y=np.r_[cond(b,c[:64]),rate(w,c[64:],g)]
+            np.testing.assert_array_equal(y,z['y'][7,t])
+            print('s1 j=7 .002 exact forecast and all-reference replay, NumPy decisions',len(x),'signed D by policy, half',t,(p-y).mean(1))
+    report(1)
+
 if __name__=='__main__': globals()[sys.argv[1]]()

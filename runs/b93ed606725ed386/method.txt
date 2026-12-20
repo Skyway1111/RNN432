@@ -102,3 +102,31 @@ node and band. Sum O² and the conditional sampling variance, estimated as
 sum (node weight x band mass)^2 times mean within-cell Bernoulli variance
 divided by (1680 x rounds). Charge 2880 per draw and also try 4140 with
 seven extra quantiles. No measured probabilities guide this allocation.
+
+Transfer and replay
+
+The .002 paired panel first used only the union of the two single-axis
+refinements. After the primary scores, before inspecting lower-noise
+outcomes, forecast the other 125 product nodes and validate them on fresh
+streams. Reuse the same 280 nodes and the same direct references. The
+expanded result is exploratory. Omission tables never change the panel.
+
+A post-hoc check uses eight additional s1 directions at both amplitudes.
+For each, sort 1024 iid inputs into contexts, reuse contexts across scales,
+and sample 32 conditional draws per slot and band in each independent
+reference half. Compare the parent first-positive policy (6) with policy
+3 retaining all signs before the first fixed input until readout. They can
+differ only for positive U and two or more initial free inputs. Check
+this optimization against explicit enumeration. The test uses the same
+distinct-context and split-product formulas as the continuous diagnostic.
+The standard error per direction describes sampling of contexts and
+references. Direction deletion indicates sensitivity to a single copy.
+
+Stored arrays retain the integer reference counts and mean forecasts by
+arrival time and label band, plus the statistics needed for the nonlinear
+cell metrics. Each count in counts has denominator 7 k(k-1) times eight.
+The full replay checks the unreduced arrays against the stored reduction,
+including independent arithmetic using exact spacing formulas. Hashes
+include FP64 bytes, so use the same SciPy, NumPy, compiler and CPU family
+to reproduce them. The quick replay only needs the compact evidence and
+the two pinned parents. It recompiles private libraries on a clean start.

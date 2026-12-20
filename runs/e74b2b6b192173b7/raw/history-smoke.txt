@@ -1,5 +1,0 @@
-pin 15 [7, 15] busy [0.33, 0.95, 1.0, 0.85, 1.0, 1.0, 0.26, 0.33, 0.31, 0.97, 0.8, 1.0, 1.0, 0.32, 0.43, 0.23] load (14.76708984375, 12.14111328125, 10.18798828125)
-grid 0 103796dd26aa80f2a6c5ad7eec34dc34c61e96969bd7784fb7a95e01153f145e different fields 0 max 0.0
-history 900000 {'published': 19.89, 'public': 20.5, 'published_first': 33.953, 'public_first': 41.708, 'prior32': 24.313, 'fresh': 22.956, 'prior64': 27.436, 'published_switch': 9.896, 'public_switch': 9.923} legacy/public [0.9703 0.8141 1.0591] max differences [0. 0. 0. 0. 0.]
-grid 8 8b08ffc6e1d65f882627ebd2fbca31eb4a37040a914574fa46f3736e0cb69fd8 different fields 0 max 0.0
-history 230400000 {'published': 8596.296, 'public': 8638.162, 'published_first': 12658.018, 'public_first': 15152.264, 'prior32': 7125.54, 'fresh': 6640.657, 'prior64': 7497.595} legacy/public [0.9952 0.8354 1.073 ] max differences [0. 0. 0. 0. 0.]

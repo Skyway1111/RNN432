@@ -1,9 +1,0 @@
-pin 6 [6, 14] busy [0.28, 1.0, 1.0, 1.0, 1.0, 0.98, 0.24, 0.41, 0.32, 0.53, 1.0, 0.2, 1.0, 0.15, 0.34, 0.26] load (9.58544921875, 8.65380859375, 8.6484375)
-900000 setup us {'rivals_layout': 89.94, 'layout_native_wrapper': 53.23, 'stagger_pack': 1344.72, 'lattice_first': 18759.44, 'lattice_cdf_resident': 984.65, 'rivals_api': 67.7, 'switch_layout': 338.04, 'switch_api': 36.69, 'live_from_indices': 6376.21, 'prelabel_alloc': 23.0, 'raw_rivals': 19.32, 'raw_lattice': 17.82, 'raw_family': 12.79, 'raw_lattice2': 11.78, 'raw_stagger': 25.4, 'raw_switch': 16.8, 'raw_unshared': 15.5, 'raw_mass': 22.44, 'raw_uniform': 13.4}
-2160000 setup us {'joint_layout': 381.11, 'joint_layout_marginal': 360.57, 'joint_layout_raw': 334.05, 'joint32_pack': 19.0, 'eight_nodes': 239.22, 'eight_pack': 436.41, 'mixed_pack': 268.49, 'flat_pack': 14.84, 'shift_geometry': 653.48, 'joint_api': 490.77, 'prelabel_alloc': 21.1, 'raw_joint': 21.02, 'raw_eight': 19.95, 'raw_flat8': 18.02, 'raw_shift': 18.88}
-full first ns mode imports data compile first total subprocess ['bank', 43022733, 3236541, 0, 5965751, 52226325, 69177026]
-full first ns mode imports data compile first total subprocess ['switch', 752039833, 574363, 256713526, 257478544, 1010094030, 1196619338]
-full first ns mode imports data compile first total subprocess ['rivals', 44462594, 1407601, 1219008189, 1224806256, 1270677321, 1290037825]
-full first ns mode imports data compile first total subprocess ['joint', 1202191090, 546502, 767719947, 769309302, 1972048394, 2209765274]
-full first ns mode imports data compile first total subprocess ['fresh', 40438016, 2562726, 0, 4676513, 47678385, 65849443]
-full first ns mode imports data compile first total subprocess ['lattice', 1148754459, 819488, 0, 23886443, 1173461830, 1417509719]

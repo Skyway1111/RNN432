@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/home/Matthew/.t3/worktrees/RNN432/t3-b1dadea3-a2542bc340d4e397/runs/e74b2b6b192173b7/audit.py", line 192, in <module>
-    globals()[sys.argv[1]]()
-    ~~~~~~~~~^^^^^^^^^^^^^
-KeyError: 'calibrate'

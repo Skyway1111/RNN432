@@ -1,8 +1,0 @@
-pin 15 [7, 15] busy [0.98, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 0.76, 0.92, 1.0, 0.95, 1.0, 1.0, 0.93, 0.88, 0.7] load (13.79150390625, 12.38037109375, 10.404296875)
-Traceback (most recent call last):
-  File "/home/Matthew/.t3/worktrees/RNN432/t3-b1dadea3-a2542bc340d4e397/runs/e74b2b6b192173b7/strong.py", line 89, in <module>
-    price_run(int("--repeat" in sys.argv),"--quick" in sys.argv)
-  File "/home/Matthew/.t3/worktrees/RNN432/t3-b1dadea3-a2542bc340d4e397/runs/e74b2b6b192173b7/strong.py", line 81, in price_run
-    "match",np.round(med[0]*rows/med[1:4]),flush=True)
-                     ~~~~~~^~~~~
-TypeError: can't multiply sequence by non-int of type 'numpy.float64'

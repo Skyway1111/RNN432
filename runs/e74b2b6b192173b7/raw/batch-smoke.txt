@@ -1,6 +1,0 @@
-pin 15 [7, 15] busy [0.33, 0.68, 0.38, 1.0, 0.88, 0.98, 0.32, 0.35, 0.58, 0.87, 0.9, 1.0, 0.88, 0.21, 0.49, 0.28] load (11.4794921875, 9.7236328125, 9.0546875)
-192 independent perturbations dfd9e6b4f8a59b22fbebdae911e878a9e4e77a30538b0b7ebf55a72777998d4b
-batch 900000 1 resident and first us/model {'bank': [25.1, 35.91], 'fresh': [16.98, 17.02], 'rivals': [33.42, 130.37], 'lattice': [17.11, 999.59], 'switch': [15.86, 266.54]}
-batch 900000 8 resident and first us/model {'bank': [11.96, 14.78], 'fresh': [14.64, 13.21], 'rivals': [30.67, 39.36], 'lattice': [13.37, 131.28], 'switch': [11.25, 44.6]}
-batch 2160000 1 resident and first us/model {'bank': [39.27, 79.38], 'fresh': [44.3, 37.87], 'joint': [476.16, 1271.71], 'eight': [49.58, 1996.79], 'shift': [43.92, 959.15]}
-batch 2160000 8 resident and first us/model {'bank': [26.53, 33.66], 'fresh': [34.26, 32.74], 'joint': [422.81, 450.53], 'eight': [38.61, 221.42], 'shift': [25.52, 124.57]}

@@ -180,12 +180,16 @@ def reliability(p,d,s):
         fixed = .52 if k==0 else .5
         print(key,'pooled h by future and panel')
         print(np.round(h(y.mean(0)),6))
-        for label,x in [('first',y[:,0,0]),('redraw',y[:,1,1]),('mean',y.mean((1,2)))]:
+        for label,x in [('first',y[:,0,0]),('redraw 1',y[:,1,1]),('redraw 2',y[:,2,2]),('mean',y.mean((1,2)))]:
             m = h(x)
             print(label,'pooled h, h MAE, h MSE / fixed, signs, number down',
                   band(h(s.B@x)),s.mean(abs(m-hp)),s.ratio((m-hp)**2,(m-fixed)**2),
                   s.mean((x*forecast>0).mean(1)),sum(crossings(x)[2]))
         v = h(y)
+        risk = lambda q: ((v-np.asarray(q)[:,None,None])**2).mean((1,2))
+        baseline = risk(np.full(len(hp),fixed))
+        print('  h MSE across all nine cells / fixed, forecast and chord',
+              s.ratio(risk(hp),baseline),s.ratio(risk(h(chord(forecast))),baseline))
         print('  h redraw MAE against first, MAE averaged h vs h of average',
               s.mean(abs(v[:,1,1]-v[:,0,0])),s.mean(abs(v.mean((1,2))-h(y.mean((1,2))))))
         print('  single-realization MSE, future, evaluation, interaction, residual vs within-learner floor')
@@ -197,6 +201,9 @@ def reliability(p,d,s):
             print(f'  {label:12} x{scale:g}',*[s.mean(x*scale) for x in (m,b,e,i,m-b-e-i)])
             noise = b/a.shape[1]+e/a.shape[2]+i/(a.shape[1]*a.shape[2])
             between = g.var(ddof=1)-noise.mean()
+            if label=='h':
+                print('  shares of within-learner variability due to future, panel, interaction',
+                      *[s.ratio(z,b+e+i) for z in (b,e,i)])
             print('  estimated between-learner variance, reliability',round(scale*between,8),
                   round(between/(between+(b+e+i).mean()),5))
         print('  transfer of downward crossing membership on two diagonal draws')

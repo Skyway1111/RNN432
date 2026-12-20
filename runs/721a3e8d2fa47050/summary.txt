@@ -1,0 +1,198 @@
+MOMENTUM REVERSAL    #2550    MIXED
+
+All 160 fresh 16×10 learners retained. G is the accuracy contribution from revising
+the choice between the prefix leaders. A is ordinary winner accuracy. Contrasts use
+the positive arm of a matched recurrent edit minus the negative arm. The dose c
+retains that fraction of the between-arm difference in recurrent Adam m after
+the first ordinary update. It preserves their mean. The +2 gradient within each
+arm is identical across doses. All intervals in this summary are paired pointwise
+95% bands. The 24 registered margins below also have simultaneous bands.
+
+The two-step result replicated at step 32768. Release G was +.002077. One update
+left +.000030. After two, G was −.001091 with untouched Adam, +.001050 at c=0.
+The lift .002141 [.001801,.002494] is 97.92% [96.98,99.01] of matching all m.
+Matching v instead changed G by −.0000014. Direction alone retained 89.1% of the
+lift at ordinary length, length alone 9.5%, shuffling the correction at the
+matched angle and length 18.2%. On fresh prefixes, directing the same angle toward
+the original edit achieved 108.5% [101.8,116.4]. Recurrent m carries the ordinary
+reversal. Other weight directions can produce an equally large immediate rescue.
+
+Before either live batch, two independent mean-gradient steps predicted a pooled
+G reversal at c=.518. The measured crossing was .496 [.415,.576]. Direct iid
+counts gave .497. At 16384 the forecast was .623, observed .621 [.507,.735].
+The fixed .52 rule was competitive at the main age. The measured difference
+across ages was .125 [−.014,.260]. The ages share learners but redraw edits and
+batches. Reusing individual earlier h to predict later h had MSE .2775, versus
+.0821 from the updated forecast. Their measured cross-age correlation was −.012.
+
+The rank-one approximation predicted .214 at 32768. A self-adjoint approximation
+reduced D-projection MSE to 4.61% of predicting zero but predicted .938 when
+that coefficient was used for G. Forecasting the decisions matters. A simpler
+−.9 proportional correction, given the actual +1 step and ordinary +2 endpoint,
+had mean absolute G error .0000019. Used with simulated steps it also almost
+exactly reproduced the full forecast. A chord through the two simulated endpoints
+was competitive with the full curve.
+
+The five-dose forecast got 81.75% of G signs right. Learner h is the fraction of
+the interpolated curve above zero, equal to a cutoff for a single downward crossing.
+103 learners crossed downward, 31 always positive, 21 never positive, 3 upward
+and 2 multiple. The forecast called 127 downward, 98 correctly. Mean absolute h
+error .199. MSE was .657 [.482,.860] times fixed .52 and 1.035 [.962,1.114]
+times the predicted chord. On new prefixes j20 the actual doses at forecast h±.20
+bracketed a downward sign change in 67/160, versus 50/160 using .52 and 70/160
+using the chord. Personalization reduced |G| at the chosen center from .000790
+to .000603. These tests use the same realized suffix with fresh evaluation inputs.
+
+Across three suffixes crossed with three independent prefix panels, pooled G
+cutoffs ranged .470–.507. The two new diagonal draws gave h MSE .990 and .870
+times fixed .52. Over all nine cells, forecast MSE was .841 [.681,1.016] of
+fixed and the chord's was .809 [.655,.975]. Against h of the average curve,
+the forecast scored .637 [.419,.895]. Approximately 80% of within-learner h
+variation came from future batches, 3% from evaluation prefixes and 17% from
+their interaction. Predicting the mean response is easier than locating the
+crossing for a single realized future. These nine cells reuse 160 learners.
+
+At release A fell .002657 despite a training CE difference below 4.5e−15. Fresh
+validation CE differed by +.003504. The c=0 lift of the A contrast was −.000042
+[−.001320,.001249]. Pooled A crossing intervals span [0,1]. Averaging over arms,
+c=0 accuracy was .000270 [−.000035,.000531] above ordinary but .000424 below
+the unedited sibling at +2. There is no demonstrated net accuracy improvement.
+
+Copying c=0 weights at +2 but retaining ordinary optimizer memory gives the
+identical +2 scores. Its +3 G lift relative to ordinary was −.000885, versus
++.001965 copying just the memory and +.001080 copying both. The joint lift
+became −.000700 at +4 and −.000288 at +8. The +32 estimate +.000377
+[−.000005,.000869] did not resolve the retention margin. Learner 5530125
+contributed 48% of this mean and 41% of the +.001482 late contrast lift in A.
+That A lift measures a change in the difference between arms. Mean accuracy over the arms
+at +32 changed by −.000193 [−.000625,.000260] vs ordinary on that draw.
+
+Two independent continuation redraws on every learner did not repeat that late
+contrast. At +32 their mean G lift was −.000054 [−.000320,.000193], A contrast
+lift −.000603 [−.001649,.000372] and mean accuracy lift over arms +.000108
+[−.000162,.000388] vs ordinary. Learner 5530125 replayed exactly on the original
+path. Its +.09629 A contrast lift became +.00318 and −.00971 on redraws.
+
+18/24 registered margins cleared simultaneously. Six remain unresolved, none
+were ruled out by the simultaneous bands. The unresolved margins are h_G MSE
+versus .85 fixed and .95 chord, both bounds of A equivalence, h_A MSE versus
+fixed and +32 G attenuation. The forward tests at selected doses, cross-age
+reuse, crossed variance analysis and extra continuations are descriptive.
+No sealed learners, GPU, exclusions or terminal performance claim.
+
+Next test the matched direction toward the original edit on fresh starts. Realize
+it through a moment change or a weight-only edit, hold +2 weights identical
+and predict the +3 to +8 response and accuracy against an unedited sibling.
+
+Design and interpretation
+
+Each independent learner contributes one pair per age. The edit uses the GA rule of
+revision-retention #2534. Score gradients at softmax temperature .25 are evaluated
+at the predicted next weights from 32 independent batches. For recurrent displacement
+d and edit-batch loss gradient g, let e be d projected off g. At center d−.04e, remove
+g, d and the center loss gradient from each reward gradient, unit-normalize, and
+normalize their difference. Opposed offsets of magnitude .28||e|| are tilted toward
+the projected center loss gradient to equalize actual finite CE within the pair.
+The native sibling takes the ordinary step. Matching the edited training batch
+does not imply equal validation loss or equal loss to the native sibling.
+
+The original weights imply the exact last-token winner intervals and the conditional
+accuracy and revision payoffs. The scoring kernel intersects the upper envelope of
+ten affine logits between consecutive ReLU knots, splitting again at the prefix
+maximum and runner-up. Integrate a standard normal on [−10,10], omitted mass <1.6e−23.
+Average over independent random nine-token prefixes. B is the two-leader-only
+revision contrast. G uses all ten logits. The direct-count check uses all ten
+independent Gaussian inputs without integration. Ties favor the earlier output.
+
+At +2 let Δm1 be the branch departure from the within-pair mean. The change to
+each branch is (1−c)K from the ordinary endpoint. The exact K in the registration
+uses the actual +2 denominator. If that denominator and learning rate barely change,
+K ≈ −.9 times the centered +1 non-decay update on R. This proportional correction
+requires a +1 update and a +2 baseline. Ex-post K0 uses observed endpoints. Forecast
+K0 instead uses two simulated updates without future batches, as does the full
+forecast. They inform different questions. Direction and length controls swap
+the recurrent direction or length only, with the other weights fixed. Shuffling
+permutes K coordinates together across signs and reprojects to match the edited
+step length and distance from ordinary. Along-release uses the original arm
+difference in place of the permutation. These controls edit weights only.
+
+For initial difference δ supported on R, the rank-one rival retains only
+x = dot(δ1,δ)/||δ||² from simulated step one. Repeating this scalar response
+gives x² at c=0 and adding carry gives x²+.9c(x−1). The symmetric rival freezes
+the release Adam denominator D, learning rate and Hessian H and neglects decay.
+Then L=I−.1 lr D^−1 H is self-adjoint in D. The projected L²δ coefficient is
+||Lδ||²_D/||δ||²_D. Add .9c(x_D−1) using the D-weighted projection x_D of δ1.
+We substitute simulated δ1 for Lδ. Multiplying release G by a projection is a
+further hypothesis, separate from the quality of the weight projection.
+
+Bootstrap resamples whole learners in pairs across interventions and doses, with
+20,000 multinomial draws, PCG64 5539000. Main margins use the 95th percentile
+of the maximum absolute standardized bootstrap deviation. Other intervals are
+pointwise percentiles. Equivalence claims require both margins. Integrated
+MSE is the exact integral of squared error between piecewise linear interpolants.
+A descending threshold equals h only for a single positive-to-negative crossing.
+The paired variability of the pooled threshold includes variation in both the
+forecast and the measured curve. OLS uses an intercept and release G,A from the
+independent forecast panel on learners 0..79. Its intervals resample test learners
+80..159 only, seed 5539010. All other primary comparisons use all 160.
+
+For crossed repetitions the variance components are two-way method-of-moments
+estimates within each learner. Interaction is the residual mean square after
+subtracting the learner-specific future and panel effects. Subtract its contribution
+from the variance of row and column means. The sum of those three components is
+the estimated MSE floor for a single realized draw given the release. Subtract the
+variance of a learner's averaged estimate from the variance across learners for
+between-learner variation. No negative estimate is clipped. The h of a mean
+curve need not equal the mean of the h values.
+
+Evidence and replay
+
+Main and earlier use the same 160 learners, initialized 5530000..5530159 at
+commit 91ae45d from CPU FP32 ordinary training. Numeric forecasts and scripts
+were committed at 36d2156 before either live suffix. Measured main and earlier
+data are in 5e59598. Independent checks and action tests are in cf159a2.
+All arrays are indexed by learner. The level arrays give absolute scores by
+arm. The names, keys and dose fields identify axes. The pinned trainer and
+design/scoring libraries come from #2095 and #2534 respectively.
+
+PCG64 keys and endpoints are in the registration below. Main j5 and j7 each
+use 8192 independent prefixes, earlier 4096 each. Both ages j4 use 16384
+examples per proposed gradient. Main j9 uses 4096 validation inputs. j10 uses
+32768 iid full histories per learner. Starting weights and release optimizer
+states are saved. Main j6 suffix and j7 prefixes, j11 with j12 and j13 with
+j14 make the three independent diagonals. Recombine these for 3×3. Use the
+stored primary cell, replayed independently on the first and last learner.
+The last two diagonals also continue to +32. j20 uses 8192 fresh prefixes with
+the primary realized +2 weights interpolated exactly at frozen choices, ±.20
+clipped to the unit interval, plus ±.10 about the pooled choice.
+
+An import preflight failed because the shared object hid the Python wrapper.
+The runner separates their module names. An interrupted session ended the
+original independent and action jobs before either archive was saved. Process
+and file checks confirmed the absence. The replacement retains groups of 16.
+Both checks completed for all 160. Stock PyTorch AdamW from the saved release
+gave +2 weights within 3.56e−15 and identical within-arm gradients across
+doses. Independent intersections of all rival half-spaces gave G,A,B within
+3.34e−15 of the envelope and 2400/2400 matching signs. C++ intersections also
+agree with vectorized NumPy within 4.00e−15 on the first and last learners.
+The largest K0 relative norm miss was .04868 at learner 5530051, with absolute
+G error .00000041. No outlier removed from any primary or repetition estimate.
+
+From the repository root with SCIENCE set, bash runs/721a3e8d2fa47050/run.sh
+takes audit (independent checks, subset replay and report diff), report
+(reprint), figure (local HTML) or all (regenerate from scratch). Requires
+AVX-512, g++, glibc libmvec and the two pinned Git objects. Timings at the end
+give user seconds, system seconds, wall seconds, peak KiB, exit and command.
+
+From-scratch retraining matched FP32 states exactly at both cuts for 5530000
+and high-leverage 5530125. For 5530125 all 11 forecast and 12 measured arrays
+also replayed exactly. The audit regenerated both ages for two learners and
+passed the report diff. After a GCC fixed-array bounds warning from std::sort
+in the independent check, insertion sorting the ≤16 gate knots replayed the
+audit subset exactly. The CPU log through these checks totals 2497.24 seconds. The interrupted jobs did not flush
+timings. We charge an additional 525 CPU seconds, a conservative bound from
+wall time through confirmed process absence for those two single-thread jobs.
+See the final ledger entry for report replay and utility charges. Peak
+individual job RSS 871556 KiB. No more than two compute workers.
+
+Registered plan

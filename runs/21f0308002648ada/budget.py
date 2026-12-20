@@ -90,7 +90,7 @@ def acquire(start, end):
         if (i+1)%8 == 0:
             print(i+1,"global risk CPU",process_time()-t)
     values,cost,rows,setup,measure = [np.stack(x) for x in zip(*data)]
-    persist(f"budget{start}",methods=np.array(METHODS),caps=CAP,values=values,cost=cost,rows=rows,
+    persist(f"budget{start}",timings=("setup","measure"),methods=np.array(METHODS),caps=CAP,values=values,cost=cost,rows=rows,
             starts=np.arange(start,end),setup=setup,measure=measure)
 
 

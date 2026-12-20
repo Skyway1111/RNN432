@@ -20,20 +20,22 @@ def archive():
     return w
 
 
-def persist(name, **arrays):
+def persist(name, *, timings=(), **arrays):
     path = ROOT / (name + ".npz")
     if path.exists():
         with np.load(path) as z:
             assert z.keys() == arrays.keys()
             for key, val in arrays.items():
-                np.testing.assert_array_equal(z[key], val, err_msg=key)
+                if key not in timings:
+                    np.testing.assert_array_equal(z[key], val, err_msg=key)
         action = "MATCH"
     else:
         np.savez_compressed(path, **arrays)
         action = "SAVE"
     h = hashlib.sha256()
-    for a in arrays.values():
-        h.update(np.ascontiguousarray(a).tobytes())
+    for key,a in arrays.items():
+        if key not in timings:
+            h.update(np.ascontiguousarray(a).tobytes())
     print(action, name, h.hexdigest())
 
 

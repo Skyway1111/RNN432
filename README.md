@@ -17,18 +17,26 @@ both signs, [their boundaries and fluctuations](research/findings/schedule.md)
 predict the next million updates. With 432 weights we can [redirect which unit
 detects a record](research/findings/assignment.md) and [reverse a chosen connection’s
 response](research/findings/connections.md). Predicting the entire circuit from
-initialization remains open.
+initialization remains open. We can [search for a training set](experiments/lessons/README.md)
+for a given start. With fresh batches after 8,192 updates, the previously fastest
+course [remained fastest or tied on 55 of 64 starts](research/evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).
 
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-[Reusing input histories](research/angles/strata.md) cut mean squared error to
-26–35% of fresh float32 sampling at equal warm CPU time across four budgets and
-three groups of learners. This exploratory result assumes precomputed grids.
-[Integrating the winning intervals](research/angles/strata.md#what-transferred)
-was more accurate at equal arithmetic in the same study. [Simpler subdivisions](benchmarks.md)
-stayed competitive. Both approaches use selected histories to approximate nine inputs.
-The [mechanistic explanation of the full estimate](research/angles/strata.md#what-does-this-establish-on-arcs-example)
-remains open.
+In a [held comparison](research/evidence/arc.md) on perturbations of 192 new networks,
+[integrating late arrivals](research/angles/hybrid.md) gave 25.8% of independent
+sampling’s mean squared error at equal arithmetic across 13 budgets. With grids
+ready, weighted points gave 32.0% at equal CPU time across four budgets. Building
+a new grid for each model lost the advantage. The hybrid still samples nine
+inputs, leaving the full mechanistic explanation open.
+
+## Recover the measurements
+
+The [experiment index](research/evidence.md#archive) links the original reports,
+scripts and data in the history of `master`. Use a full clone for replay.
+The [ARC tables](research/evidence/arc.md#replay-the-sealed-comparison) and
+[training results](experiments/lessons/README.md#replay) can be rebuilt without
+training new networks or starting the swarm.
 
 ## Run the research swarm
 

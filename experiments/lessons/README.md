@@ -64,8 +64,22 @@ Only claim an effect beyond a threshold if the entire band clears it.
 
 ## Replay
 
-Use the [science environment](../../swarm/README.md) with GCC, libmvec and
-AVX-512. Full replay takes hours of CPU time. Split at any data index.
+Use the [science environment](../../swarm/README.md#local-setup). In a full
+clone, recover the 96 original files and check the report against either
+the compact panel or the raw measurements.
+
+```sh
+r=results/experiments/lessons
+"$SCIENCE" -m experiments.lessons.report "$r/panel.npz" | diff -u "$r/report.txt" -
+out=$(mktemp -d)
+git archive c9bbf31854 registrations/lesson-cohort | tar -x -C "$out"
+raw="$out/registrations/lesson-cohort"
+(cd "$raw" && sha256sum --quiet -c raw.sha256)
+"$SCIENCE" -m experiments.lessons.report "$raw" | diff -u "$r/report.txt" -
+```
+
+Training from scratch takes hours of CPU time with GCC, libmvec and AVX-512.
+Split at any data index. Timings will vary.
 
 ```sh
 out=$(mktemp -d)

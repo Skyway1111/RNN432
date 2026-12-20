@@ -137,6 +137,7 @@ All original study commits are ancestors of `master`. The snapshot
 `0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals.
 `ec048087742f0158e296c2bfd647781664623725` holds the forecast, inhibition, curriculum and margin tests.
 `6dc6118d6f069d6f62f7b3b46b2615b5837d68c7` holds [competitor forecasts and validation](evidence/competition.md).
+`c9bbf318549ad2ec053e4c7d842c5ebd3425f0cc` holds the [64-start training measurements](../experiments/lessons/README.md#replay).
 `d8c25e75c42b07591deff47a5b448c29451d3e75` holds the [ARC comparison](evidence/arc.md) and [fresh continuations](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).
 To recover one study or the conductor’s original plans and sealed measurements,
 

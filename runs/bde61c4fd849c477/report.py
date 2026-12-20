@@ -62,7 +62,7 @@ def counterfactuals(z,b):
             print(name,k,a.mean(0),b.point(a[:,E]-a[:,H]))
 
 def prerelease(z,b):
-    print("\nIndependent iid release scores. Columns E,H,I. TCE only optimized for native.")
+    print("\nIndependent iid release scores. Columns E,H,I. TCE only optimized for native, top1error = choice of maximum.")
     sc=z["sc"]
     for j,ix in enumerate([0,1,2,6,7]):
         print(NAMES[ix])
@@ -112,7 +112,7 @@ def prediction(z,b):
         g=sc[:,4,u,0]-sc[:,4,v,0]
         print("failed direction IDs",z["start"][g*y<=0])
 
-def cost(z):
+def cost(z,b):
     p,t,_=scores(z)
     prefix=z["meter"][:,:,:,0]
     tail=z["tailtime"][:,:,:,0]
@@ -128,11 +128,18 @@ def cost(z):
     draw=np.concatenate([prefix[:,:,0],z["draw"][:,:,0]],1)
     # Last check required to establish a crossing, else end.
     need=np.minimum(t+1024,24576)
-    for count_steps in [t,need]:
+    for label,count_steps in [("restricted crossing",t),("observed stop incl confirmation",need)]:
         used=np.arange(512,24577,512)[None,:,None]<=count_steps[:,None,:]
         cpu=(clock*used).sum(1)
-        print("mean steps",count_steps.mean(0),"mean update CPU",cpu.mean(0),
-              "plus candidate and tail generation",((clock+draw[:,:,None])*used).sum(1).mean(0))
+        charged=((clock+draw[:,:,None])*used).sum(1)
+        print(label,"mean steps",count_steps.mean(0),"mean update CPU",cpu.mean(0),
+              "plus candidate and tail generation",charged.mean(0))
+        print("E-I update CPU",b.point(cpu[:,E]-cpu[:,I]),"E-H",b.point(cpu[:,E]-cpu[:,H]))
+        # A standalone iid learner needs just one member of each Gaussian pair.
+        one=charged[:,I]-.5*(draw[:,:16]*used[:,:16,I]).sum(-1)
+        print("Estimated ordinary standalone CPU at half pair draw cost",one.mean(),
+              "E-I charged",b.point(charged[:,E]-one),"H-I charged",b.point(charged[:,H]-one),
+              "E-I signs",count(charged[:,E]-one))
     print("per complete trajectory rows updated",24576*1024,"extra candidate rows scored E,H each",2*8192*1024)
     print("test inputs per native trajectory",48*32768,"excluding calibration and forks. independent starts",samples)
 
@@ -148,7 +155,7 @@ def report(z):
     prediction(z,b)
     counterfactuals(z,b)
     times(z,b)
-    cost(z)
+    cost(z,b)
 
 if __name__=="__main__":
     report(load(Path(sys.argv[1]) if len(sys.argv)>1 else HERE/"data.npz"))

@@ -1,0 +1,9 @@
+prefix 74 all selected rows and all W,m,v hashes exact. FP64 sample selector disagreements 0 /8192, max separation 0.0
+Independent FP32 solve differs by 1 ULP at 74 0 [329] [-0.24444225] [-0.24444227]
+intervention independent least-squares RMS, v, zero m and quartet contact/direct; max float errors [np.float64(7.975328975007301e-08), np.float64(1.3854606706331651e-07), np.float64(1.94606887049531e-07)]
+1 ULP replay at 74 0 8192 switches 0 /32768; net hits 0 max |dW| 1.4901161e-08
+1 ULP replay at 74 0 10240 switches 325 /32768; net hits -20 max |dW| 0.007569194
+Torch gradient and analytic AdamW max differences W,m,v [2.27344647e-07 1.58294305e-07 4.94732131e-08]
+return 74 +32 W and +2048 W,m,v all forks exact, worst relative yoke discrepancy 6.825373177754557e-06
+CPU 21.212964103
+CPU self 22.62208 children 1.93772 RSS KiB 765272 maxchild 648208

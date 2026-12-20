@@ -1,0 +1,122 @@
+Target and split
+----------------
+Condition on the top three values A>B>T of the first nine normals and their
+slots. The other six are iid with CDF Phi(x)/Phi(T) below T. The last normal
+has three label bands, below B (B's slot), B to A (last), above A (A's slot).
+Q is the uniform slot of the largest of the six. Given Q, its value H obeys
+Phi(H)/Phi(T) ~ Beta(6,1). Given H the five others are independent normals
+below H. Integrate the ratio by three Gauss-Jacobi nodes, average six slots.
+A wrong probability is one minus the reported hit probability.
+
+Public data/models.npz in order example,s0...s4 indexed b=0..5. Eight .004
+Gaussian edits to all 432 weights per base in Wi,Wh,Wo order. PCG64 [5661000+b,j],
+j=0..7. Each block uses 128 new contexts sorted from nine normals [5662000+b,j].
+Forecast receives only six numbers and weights, never a realized lower sequence.
+Use the same contexts and direct draws on the clean and edited networks.
+No exclusions. See plan.txt and locks #2836, #2848, #2855 and #2857.
+
+Propagation
+-----------
+Split a free input on conditional quantiles 0,.2,.6,.9,1 and zero. Retain sign
+of a free first slot until readout. Keep each new bin through the next recurrent
+gate before summing its unnormalized first and second moments. Differential
+dependence on adjacent gate switches survives even after the old bin disappears.
+Replace a restricted input in one bin by its Gaussian with analytic truncated
+mean and variance. At known inputs the added variance is zero.
+
+Each preactivation has mean m and sd s. For a=m/s, positive-part mean is
+m Phi(a)+s phi(a), second moment m times this mean + s² Phi(a). Between units
+use the Hermite expansion in the correlation rho. Coefficient 1 is s Phi(a),
+k>=2 is s phi(a) He_(k-2)(-a)/sqrt(k!). Sum products times rho^k through
+degree 10, using exact diagonal. Beyond eight sd treat the mask as fixed.
+linear keeps only first-order variance. frozen uses one fixed mean mask per
+sign and Q node in the prefix and one mask per final bin. local_mask freezes
+at each local conditional mean with the adjacent bins still separate.
+
+For compression, propagate the conditional means as a pilot. At each label
+band mean use the top two competing scores against the target. Pull these
+six differences and two drives back through pilot masks. Select the two drive
+rows by squared centered readout norm times squared input gain and squared
+density at their zero. Given covariance C and direction v, keep C v / sqrt(v'Cv),
+then subtract its outer product. Choose greedily by residual variance times
+band mass divided by squared pilot margin plus original variance. Drives use
+mass .125 and margin .2 times input gain. Fall back on normalized diagonal
+pivots when no adjoint has weight. Transport the retained factors through R.
+The state rank restriction applies to covariance transported to the next
+gate. Computing the factors still uses local full covariance and a pilot.
+trace uses actual PCA on activations scaled by sqrt(a_i²+sum_j(R_ij a_j)²).
+pivot selects by variance divided by a_i². full retains all covariance.
+
+Final subintervals split near B, A, T and zero as in bands() in kernel.cpp.
+Use the same moment approximation at the final gates. Form all nine score
+differences jointly. Repeatedly truncate on the least favorable standardized
+difference, re-estimate the remaining moments and multiply the conditional
+probabilities. top stops after one. fixed uses one fixed pilot rival.
+The exact anchor control freezes lower values at the mean, splits all final
+ReLU knots and intersects all winning inequalities. exposed_mean repeats this
+after resolving Q,H. Only these controls use representative mean histories.
+shadow adapts #2445 by setting the last slot to 9, widening the low band to
+(-9,B) and taking just the required T slot, charging all seven alternatives.
+Its centered piecewise functions are propagated to the rival maximum.
+
+Verification and scoring
+------------------------
+Two independent PCG64 halves [5663000+b,j,h] each use 512 lower multisets
+per context. Cyclically rotate around the maximum to cover all six Q values.
+For each slot, each of the five others is still exchangeable. One last draw
+per band is shared across slots. Direct C++ FP64 argmax against the rank label.
+Count tensors retain both halves. MSE uses (p-Y0)(p-Y1), also on slot-centered
+profiles and paired edited-minus-clean probabilities. Keep negative estimates.
+The seven signed tests use the .95 quantile of maximum absolute standardized
+changes over 20000 within-base resamples of direction+context blocks, seed
+5668000. Ratio intervals are descriptive percentiles. No inference to new bases.
+Model bias² uses distinct contexts only. Primary forecasts were locked in
+FP64 and saved as float32 for scoring with FP64 hashes and clocks.
+
+MAC equivalents include dense products, scalar algebra, 10 per expensive
+function, 180 per inverse normal, 8d³ estimate per eigensolve, table and pilot
+charges. QMC uses precomputed Sobol points, per-context PCG shifts [5665000+b,j],
+4147 per direct row or nominal 18000 per exact last sweep. These are proxies.
+Timings include tables and are warm shared-host observations. No superiority
+claim from wall time. The iid comparator is nominal Bernoulli risk at 2880
+MAC. Outer variance check uses separate development keys, see law.py.
+
+Exploratory
+-----------
+For 16 contexts per direction keep the next slot too. Integrate H and the
+ratio below H by 3x2 Jacobi nodes, the second ratio has density 5u^4. Score
+against direct counts by cyclic offset. Use the first eight contexts for
+state diagnostic substitutions. Given each retained component, estimate
+pre-final drive means and covariances on 192 histories per half [5666000+b,j,h].
+Compare against a direct final interval sweep on those same rows. These are
+noisy nonlinear diagnostic substitutions, never input to the registered
+forecast. Half products do not remove plug-in bias in estimated moments.
+
+Order check [5666100+b,j] uses 24 independent pairs per context. If f is
+the final Gaussian winning mass after a realized prefix, half the expected
+squared difference after a uniform shuffle preserving sorted values and the
+top k free identities equals the mean conditional variance missing from
+that summary. Divide by the same quantity with a fresh lower redraw.
+This concerns realized-prefix probabilities. It is distinct from MSE on a
+six-slot conditional mean. Selected witnesses are descriptive extremes.
+
+tiny.py embeds a four-unit shift register storing positive and negative
+parts of the last two inputs. Scores at classes 9 and 4 are x10 and +/-x9,
+others zero. Leaders occupy slots 0,4,7. Given u=Phi(x9), the three masses
+are piecewise affine in u or 1-u. Integrate exactly against uniform or
+6u^5/t^6 on (0,t), t=Phi(T), obtain the other five slots by subtraction.
+Independent physical Gaussian quadrature checks this toy alone.
+
+After opening the primary results, shape.cpp retained #2323 univariate
+functions until the final drive, projected centered features there and
+compared all signs and several quadrature orders. shape.py uses the first
+48 contexts of j=0 and tune.py the first 96 of j=1. Development only.
+
+Replay
+------
+From the checkout root use bash runs/96d6d64720cb48ee/run.sh quick for stored
+scores, checks for synthetic and independent checks, all for raw regeneration
+from a clean checkout, exploratory for the posthoc shape pilots. Requires
+protocol SCIENCE, g++, libopenblaso.so.0 for dsyev and both parent Git objects
+in build.sh. FP64 hashes are compiler and machine specific. The all wrapper
+was assembled at shutdown and not rerun end to end.

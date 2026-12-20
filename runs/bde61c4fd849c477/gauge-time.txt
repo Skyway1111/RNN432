@@ -1,0 +1,17 @@
+joint controls 10
+CPU self 16.40128 children 0.81399 RSS KiB 736512 maxchild 709308
+joint controls 20
+CPU self 34.47155 children 0.81399 RSS KiB 736648 maxchild 709308
+joint controls 30
+CPU self 52.74861 children 0.81399 RSS KiB 736672 maxchild 709308
+joint controls 40
+CPU self 70.49435 children 0.81399 RSS KiB 738744 maxchild 709308
+joint controls 50
+CPU self 89.21672 children 0.81399 RSS KiB 738804 maxchild 709308
+joint controls 60
+CPU self 107.31412 children 0.81399 RSS KiB 743172 maxchild 709308
+joint controls 70
+CPU self 125.75920 children 0.81399 RSS KiB 743196 maxchild 709308
+joint controls 80
+CPU self 144.43416 children 0.81399 RSS KiB 745276 maxchild 709308
+CPU self 144.43592 children 0.81399 RSS KiB 745276 maxchild 709308

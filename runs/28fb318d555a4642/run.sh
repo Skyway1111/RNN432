@@ -42,6 +42,9 @@ case "${1:-quick}" in
         study replay run
         study replay pack
         study audit replay
+        study replay challenge
+        study replay contrast
+        study audit contrast
         study scalar forecast
         study audit scalar-forecast
         study scalar test

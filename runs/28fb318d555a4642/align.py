@@ -181,6 +181,8 @@ def intervention(i, maps, count=LAYOUTS, seed=5524300):
     w = learner(i)
     result = {}
     for s, reps in enumerate((BASE, VARIABLE)):
+        if f"map{s}" not in maps:
+            continue
         rng = np.random.default_rng([seed+i, s])
         chunks = []
         for start in range(0, count, 64):

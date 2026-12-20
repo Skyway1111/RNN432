@@ -5,7 +5,7 @@ from time import process_time
 import numpy as np
 from scipy.special import betainc, betaincinv, ndtr, ndtri
 
-from align import FRESH, MODES
+from align import FRESH, MODES, intervention
 from design import HERE, R, TEST, TMP, field, h, learner
 from moments import stack
 from score import load, show
@@ -83,6 +83,23 @@ def direct(i, n=256, count=1024):
     return dict(primary=y, align=v)
 
 
+def challenge(i, count=4096):
+    fc = load(HERE/"align-forecast.npz")
+    tb = fc["map0"][FRESH.index(i), [MODES.index(n) for n in ("actual", "mean")]]
+    return intervention(i, {"map0": tb}, count, 5524500)["risk0"][..., 0]
+
+
+def contrast(z):
+    fc = load(HERE/"align-forecast.npz")
+    a, b = z["sample"].var(-1, ddof=1).T
+    p, q = fc["pred0"][:, [MODES.index(n) for n in ("actual", "mean")]].T
+    print("Post-selection fresh m1 check", z["sample"].shape[-1], "layouts per learner")
+    print("predicted mean / actual", q.sum()/p.sum(), "twice bound / predicted actual",
+          2*fc["bound0"].sum()/p.sum())
+    show({"conditional mean / actual": (b, a),
+          "unpredicted difference / predicted": ((b-a)-(q-p), p)}, 5528402)
+
+
 def score(z):
     print("\nIndependent replay with native h.lines/Query, direct beta and unsorted lower inputs,",
           "recover ranks from physical CDFs before reordering.")
@@ -114,5 +131,13 @@ if __name__ == "__main__":
             print("fresh production", i, round(process_time(), 3), flush=True)
     elif cmd == "pack":
         np.savez_compressed(TMP/"replay.npz", **stack([load(TMP/f"confirm-{i}.npz") for i in TEST]))
+    elif cmd == "challenge":
+        for i in (map(int, sys.argv[2:]) if sys.argv[2:] else FRESH):
+            np.save(TMP/f"contrast-{i}.npy", challenge(i))
+            print("reordering contrast", i, round(process_time(), 3), flush=True)
+    elif cmd == "contrast":
+        sample = np.stack([np.load(TMP/f"contrast-{i}.npy") for i in FRESH])
+        np.savez_compressed(TMP/"contrast.npz", sample=sample)
     elif cmd == "score":
         score(load(HERE/"replay.npz"))
+        contrast(load(HERE/"contrast.npz"))

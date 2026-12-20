@@ -8,7 +8,7 @@ from replay import direct
 from score import load
 
 ARCHIVES = ("forecast", "trial", "align-forecast", "align-test", "transfer", "tilt",
-            "proposal-forecast", "proposal-test", "replay", "scalar-forecast", "scalar-test")
+            "proposal-forecast", "proposal-test", "replay", "contrast", "scalar-forecast", "scalar-test")
 
 
 def match(a, b):

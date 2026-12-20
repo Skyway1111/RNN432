@@ -1,6 +1,0 @@
-manual integer reverse streak for all 240 trajectories, T means [14355.2 19123.2 17491.2] misses [ 6 20 13]
-H-E first-of-three mean 4768.0 I-E 3136.0
-independent NumPy matrix recurrence and partition, 11010048 decisions, all panel counts exact. CPU 4.33272853
-CPU self 5.46563 children 0.00239 RSS KiB 629692 maxchild 2648
-independent NumPy matrix recurrence and partition, 70778880 decisions, all panel counts exact. CPU 33.058093222000004
-CPU self 34.21691 children 0.00203 RSS KiB 630220 maxchild 2824

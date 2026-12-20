@@ -1,7 +1,0 @@
-prefix 0 all selected rows and all W,m,v hashes exact. FP64 sample selector disagreements 0 /8192, max separation 0.0
-intervention independent least-squares RMS, v, zero m and quartet contact/direct; bitwise refit, max float errors [np.float64(2.036197850330268e-07), np.float64(1.5226262739531649e-07), np.float64(9.626535124596103e-08)]
-Torch gradient and analytic AdamW max differences W,m,v [2.99363300e-07 1.81120761e-07 4.95850152e-08]
-return 0 +32 W and +2048 W,m,v all forks exact, worst relative yoke discrepancy 4.33656515597125e-06
-full +16384 terminal replay exact
-CPU 28.124856844
-prefix 74 all selected rows and all W,m,v hashes exact. FP64 sample selector disagreements 0 /8192, max separation 0.0

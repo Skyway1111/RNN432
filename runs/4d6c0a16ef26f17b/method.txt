@@ -119,3 +119,37 @@ reading a generic fixed-capacity representation. Direct integrates the true
 class against all nine rivals by updating lines at sorted knots. Setup and
 timing are CPU implementation dependent. Neither analytic conditional result
 removes the need to average different earlier histories.
+
+Additional conditional tests
+The independent h8 computation uses 32 prefixes PCG64 [5646600,j] and 512
+suffix pairs per prefix [5646700,j]. Associated data are in joint.npz.
+The two exploratory tests below were locked separately after primary scoring
+began. They have distinct new inputs and do not change the prespecified test.
+Run "bash runs/4d6c0a16ef26f17b/run.sh residual verify" or use "box verify"
+for their replays. Use "residual report" and "box report" to read the summaries.
+
+Adjacent thresholds, stress.npz
+On 2048 fresh prefixes per model [5645200,j], split the interior gaps at the
+ordered knots into those with and without a discarded sign mismatch. Sample a
+gap proportional to its normal mass within the requested stratum, then swap
+the thresholds at its two ends. Use an independent unconditioned last input
+and a draw inside the selected gap. Weight both results by the stratum's total
+mass on that prefix. The gap draw and edit do not use logits. Discard each gap
+with mass <=2^-48, and assign zero weight when no gap qualifies. Learner
+intervals use 20k pointwise paired draws PCG64 5644011.
+
+Central domain, box.npz
+On another 2048 histories [5647100,j], freeze only gates with constant sign
+over |x9|,|x10|<=T. First retain the k input-nine hinges inside the box. Every
+last recurrent drive is affine between their knots, so extrema occur at those
+knots or endpoints. Enlarge each range by T|a_i| and keep the h final hinges
+whose sign can change. Absorb other active gates into coefficients on 1, x9,
+x10 and the k retained activations. The result exactly equals the true scores
+over the whole square in real arithmetic. Its external mass is 1-(2Phi(T)-1)^2.
+The looser bound varies first-stage hinges independently. One-step controls
+keep only hinges within [-T,T] given the actual h9. Out-of-range classifications
+use uncorrected extrapolation. A direct fallback would be exact. Setup core
+MAC includes building both projected lines, evaluating k+2 extrema, and
+absorbing active readouts, excluding comparisons and divisions. Query MAC
+is k+h(k+2)+10(2+k+h) after R h8, against 448 dense. Timings use [5647109]
+on uniform central-square queries and include a direct scalar control.

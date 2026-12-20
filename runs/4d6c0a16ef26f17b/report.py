@@ -42,7 +42,7 @@ def summaries(x,audit,weights):
         add(tag+' ordered-pair F1',f1(a),.97,True)
         actual=(a[:,1]-m[:,0,1])/a[:,0]
         predicted=(a[:,4]-m[:,0,4])/a[:,0]
-        add(tag+' MAE reduction vs zero',weights@(abs(actual)-abs(predicted)),0,True)
+        add(tag+' MAE reduction vs zero',weights@(abs(actual)-abs(predicted-actual)),0,True)
         if i==2:
             add('cross F1 minus stale',f1(a)-f1(x[:,i,MI('stale')]),.01,True)
     return endpoint

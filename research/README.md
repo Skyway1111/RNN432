@@ -65,6 +65,7 @@ See [notation](notation.md), [prior work](prior-work.md) and [benchmarks](../ben
 | [training](findings/training.md) | Several core quantities decode well at 2²⁴ sequences. Reliable reversals of earlier rankings take much longer. |
 | [utility](findings/utility.md) | After 512 updates, preserving each input's label probabilities preserved 94.5% of weight directions at length ten and 72.9% at length three. |
 | [variance](findings/variance.md) | In five clean zoo models, motion within a fixed label rose from 12% to 66% of the variance removed by integrating one input. |
+| [veto](findings/veto.md) | When the last input is largest, some models push its score far below all competitors. This can dominate score variance. |
 | [votes](findings/votes.md) | Per route the logits are exact sums of votes: each input votes for its own slot by its value, except the max, which votes against itself. |
 | [whatif](findings/whatif.md) | Accuracy hangs on a few recurrent weights into the comparators and the running max: a step of 0.02 on W_hh[7,2] costs 20 points. |
 

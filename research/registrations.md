@@ -31,3 +31,4 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [What does exact integration add?](angles/strata.md#how-much-does-integrating-one-input-buy) | 2133, 2141, 2144, 2160, 2170 |
 | [What does radial symmetry buy?](angles/rank.md#can-we-also-integrate-the-size-of-the-other-nine-inputs) | 2171, 2177, 2183, 2184, 2185, 2199 |
 | [Which lower inputs cause bias?](findings/variance.md#what-can-we-discard-below-fourth-place) | 2229, 2243, 2249, 2252, 2261, 2264, 2269 |
+| [Why does the scale matter?](findings/veto.md) | 2299, 2305, 2306, 2308, 2309, 2319, 2321, 2337, 2346, 2350, 2358 |

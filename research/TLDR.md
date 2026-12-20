@@ -66,8 +66,10 @@ groupings](findings/position.md) through a readout reset.
 5. **Separate direction from winning.** Swap the earlier leaders and append either a
    high or low final value. At warmup, the [interaction](findings/training.md#why-can-the-right-comparison-still-lose)
    had the right sign on 91.8% of weighted cases, but only 17.7% got all four answers
-   right. That rose to 64.7%. Under three score normalizations, strengthening the
-   interaction alone accounted for 29–41% of the gain. The other margins also changed.
+   right. That rose to 64.7%. How much credit goes to a stronger interaction
+   depends on the score scale. Using the gap between the two highest scores gives
+   68%, versus 35% using all scores. A [large penalty on the final position](findings/veto.md)
+   explains much of the difference. It can keep growing after that position has lost.
 
 [Redrawing one input](findings/teaching.md#how-much-of-the-gain-actually-switches-a-choice)
 shows that switching earlier leaders contributed 67–68% of postwarmup accuracy

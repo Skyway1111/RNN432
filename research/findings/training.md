@@ -92,12 +92,15 @@ on the same inputs. Average the gain from changing $D$ first and changing it las
 | Sum of absolute unit bounds, using $|I_i|$ in place of overlap | 29% [25, 33] | −8% |
 | RMS of centered logits in each quartet | 41% [34, 48] | −17% |
 | Same RMS pooled within a learner | 35% [27, 43] | −30% |
+| RMS gap between two highest scores on independent inputs | 68% [66, 70] | 67% |
 | Raw logits | 122% | 171% |
 
 Raw scores grow in scale. Multiplying all logits by any positive factor
-preserves choices, yet changes the raw substitution. The normalized versions
-agree that less than half of the 47-point joint gain came from a stronger
-interaction. The precise share depends on the scale and which terms move together.
+preserves choices, yet changes the raw substitution. Even invariant scales
+disagree on which term deserves most credit. The gap row uses a separate
+[replication panel](veto.md). Some models push the last score far below
+the other nine on a new record. This increases the spread even when it leaves
+the gap unchanged. Which terms move together matters too.
 Splitting the threshold into its four terms gives a further check. With local
 RMS and all 120 orders of exchanging five terms, 15.1 points come from $D$,
 9.8 from position, 10.2 from order, 5.8 from the high input alone and 6.1 from

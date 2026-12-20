@@ -1,0 +1,1302 @@
+ADJOINT PROBIT   •   RNN432   •   slot 3   •   92cfce8018a907dc
+Idea #2694, prediction #2708, base 4dca5ba451b033567429543c91563c535787399d
+
+Mixed. The proposed single derivative does carry weight-specific information. The
+35% target fails even with free anchors and perfect calibration of that projection.
+
+                                          .002           .004   weight noise
+  A, fixed coefficient 1                 -12.52%        -0.16%  within-C variance removed
+  A, pooled oracle                        10.43%        14.78%
+  A, ANY function of its projection       24.54%        28.05%  estimated ceiling
+  First free sign + A, pooled oracle       18.57%        23.01%
+  Paired orders, fixed light2*            38.77%        44.25%  new noise directions
+  A, pooled oracle, whole variance          3.58%         4.58%
+  A, oracle risk × work / iid               2.93          2.90
+  light2*, whole risk × work / iid          3.90          3.88
+
+* light2 reverses all seven lower rank assignments in a paired control. Its name in
+the table refers to using two equally likely branches. The pilot, extensions and
+secondary intervals are exploratory. Main inference is over the fixed six public
+bases. Rows count independent directions under each base. Every case is retained.
+
+A gives squared correlations .542/.626 by mixing contexts. Between-context
+correlations squared are .838/.886. After conditional centering the misleading
+signal disappears. None of the 384 noisy models has a measured single-coefficient
+A optimum >=.35. A approximates conditional probability well enough to beat iid
+per unit of nominal work at known C. One forward pass and Phi(margin) achieve
+similar squared error at about half that cost. Holding the three leaders fixed,
+direct paired hits are cheaper than the high-correlation control. Whole-law
+experiments include sampled successes Y. Pure deduction remains open.
+
+Replay from the repository root in the pinned CPU environment
+
+  bash runs/92cfce8018a907dc/run.sh quick
+  bash runs/92cfce8018a907dc/run.sh all
+  bash runs/92cfce8018a907dc/run.sh tables
+  bash runs/92cfce8018a907dc/run.sh timing
+  bash runs/92cfce8018a907dc/run.sh pilots
+
+quick regenerates four primary cases, independent checks and subsets of every
+numeric table. all regenerates the 390 forecast hashes before validation and
+compares every uncompressed table byte for byte. tables re-scores the committed
+gzip files without repeating the simulations. The bitwise comparison assumes
+this CPU, compiler path, Python stack and FP order. Timing is machine-dependent.
+
+Primary derivation and endpoint
+
+C contains positions and exact order statistics M>S>T. Conditional on C, the
+remaining density factors as product phi(x_j)/Phi(T), x_j<T. Write p=Phi(T),
+x_j=Q(p Phi(z_j)), Q=Phi^-1, z_j iid N(0,1). The input slope at the median is
+p phi(0)/phi(Q(p/2)). Select the strongest other output r at the median, y the S
+slot and a=L_y-L_r. Start g=O_y-O_r. At each step in reverse use d=g 1_{h>0},
+take d.Wi times the corresponding input slope for beta, then g=R^T d.
+
+A uses H=Phi((a+beta.z)/s), s=.5||beta|| fixed after pilot. Introduce an independent
+Gaussian e. Conditional on C, H is the probability that s e <= a+beta.z given z.
+Therefore m=E(H|C)=Phi(a/hypot(s,||beta||)). At s=0 take a threshold and use the
+same tie ordering for a constant margin. With the optional earliest-free sign,
+split [0,1] at min(.5/p,1), remap each interval to a fresh Gaussian coordinate,
+multiply its slope by the interval width and average m with these widths.
+Two-rival product control uses independent softening noises. Its mean is the
+bivariate normal CDF with covariance beta1.beta2, normalized by both total scales.
+
+D=H-m exactly centers on the SAME C. For Y=1{argmax L=y}, E[Y-cD|C]=E[Y|C].
+Let V=E Var(Y|C), W=E Var(H|C), G=E Cov(Y,H|C), U=Var(Y) within each model,
+then pool these moments across models. Conditional variance removed is
+(2cG-c^2 W)/V, global oracle c=G/W, gain G^2/(VW). Whole removal divides by U.
+A constant has zero gain. The diagnostic oracle is fitted on the evaluation
+moments and slightly optimistic. Actual estimators use specified fixed c only.
+Per-context and per-model heterogeneity are visible in the tables.
+The controls zmean, umax and R*_inside already have zero mean. Their m=0 is a
+placeholder. Dashes replace inapplicable standalone comparisons. A0 is unsmoothed.
+Suffixes for A and sign give the multiplier. roll rotates the seven slopes.
+donor uses a different base and perturbation. one retains only the largest
+slope, integrating the others.
+sec and line take two secants along the mean direction or A's direction.
+
+Even perfect calibration has a limit. For unit u=beta/||beta||, replace z by
+z'=e+u(u.z-u.e), e an independent seven-vector. Conditional on C,u.z, z and z'
+are iid. Half the mean squared difference of paired successes equals the expected
+residual variance given C,u.z. Divide by V and subtract from one for the explained
+fraction. This upper-bounds every centered function of C and this projection,
+including any noise scale or nonlinear calibration chosen from C. It only covers
+that information set. A separate estimate uses a Householder reflection to map
+one shared Gaussian coordinate into u and measures covariance instead. The sign,
+rank and two-direction versions also observe their branch IDs or extra directions.
+The estimated ceilings and intervals refer to these six bases and noise laws.
+
+The work obstruction is independent of that calculation. With b independently
+drawn lower histories per iid C, conditional centering leaves at least U-V per
+context. At setup S and charge S+bF, F=2880, even an ideal residual costs at least
+(S/F+b)(1-V/U) times iid risk. For one anchor costing F and one hit the lower
+bound is 1.312/1.380. It excludes neither stratifying the outer law nor sharing
+computation across contexts. For the tested A a full model at 7.2M gets 822
+controlled draws versus 2500 iid. A one-direction smooth residual with c=.5
+achieves MSE / matched iid 2.931/2.840 under iid inputs. The existing switch
+grid gets .185/.263. Caching and execution times are separate below.
+
+Where it fails
+
+With frozen gates, all score contrasts are exact linear functions of x. Replace
+the tangent in z by this frozen map on the real x. Then swap in live gates and
+the real maximum over rivals in both orders. Split the last two improvements by
+averaging the orders. For the within-C variance of Y minus the hard prediction,
+the signed shares for CDF curvature, gates and rivals are 6.6/98.2/-4.8% and
+7.9/86.3/5.8%. Changing the anchor competitor alone can hurt. The follow-up
+four-group Shapley calculation keeps every rival live. Use the real preactivation
+at each hybrid step, multiplying it by the reference mask only for frozen groups.
+That extrapolation can give negative hidden values. Group shares depend on this
+intervention. Though only about 5% of mask bits at leader steps change, those
+steps account for 43/41% of within-C error and 45/42% of improvement when the
+fourth rank is resolved. Unfreezing one group first can make accuracy worse.
+
+Explicit counterexample (analytic.py). Put 3,2,1 in the first three slots. A
+ReLU shift register copies x_0=3 to the end. One extra gate reads x_9+3/8.
+The correct score is 3/4+8[x_9]+, the sole positive rival 15/16+[x_9+3/8]+.
+Ignoring a zero-mass tie, it wins iff x_9>9/112. The median tangent predicts success for
+z_9 < -0.42211 while the truth requires z_9 > 0.33808. Removing the readout
+weight 8 leaves the same local derivative and zero success. The sign split at
+the earliest lower slot cannot help. On each public model select the worst of
+1024 contexts by a 32-draw screen, then validate on 32768 fresh draws. In 229/390
+the upper bound on covariance stays negative using a joint one-sided Hoeffding
+bound on disjoint pair products in [-.5,.5]. This gives no estimate of prevalence.
+Using one half of the 32 draws to flag a negative sign and measuring covariance
+on the other gives an inconclusive lower bound on negative mass.
+
+Exploratory alternatives
+
+axes uses true margin sections at +/-2 on each axis. quad adds their separate
+quadratics. curve evaluates seven one-coordinate margin sections at fixed knots,
+interpolates in Phi(z_j) with flat tails, adds changes to one shared intercept.
+For either additive margin, use a finite softened square wave with ten odd sine
+terms (shapes.py). This defines the control itself. Its mean is exact for that
+finite series, via products of one-coordinate characteristic functions. A
+linear section over a uniform interval gives midpoint phase times sinc of half
+the phase change. A Gaussian b z+d z^2 gives (1-2itd)^(-1/2) times
+exp[-(tb)^2/(2(1-2itd))]. No clipping or assumption of true Gaussian margins.
+
+R7/R28/R84 condition further on slot of the fourth, slot x four CDF bins, or
+ordered fourth/fifth slots x two fourth bins. Reparameterize each branch by
+independent Gaussian quantiles. Include the derivative of each moving truncation
+boundary. Average the branch means with their known masses. branch keeps only
+that between-branch difference. inside keeps the centered within-branch term.
+simple uses Phi(a) for a branch. The tables charge full enumerations, including
+inside for like-for-like comparison. Evaluating only the realized inside term
+costs a single anchor if no branch average is required. blend averages R28 and
+curve. It clears 35% with c=1, but the 7.2M budget affords just 21 residuals.
+
+A cheaper alternative exploits order symmetry. Sort u_j=Phi(z_j) descending.
+The slot permutation is uniform. With u_0=1, the ratios v_j=(u_j/u_{j-1})^(8-j)
+for j=1..7 are iid uniforms by recursive truncation. Also split v_1 into four
+equal bins, rescale it to [0,1], and take Q of each coordinate. The 20160
+branches have equal mass. Reverse the slot list and complement the bin. This is
+a fixed-point-free involution. Conditional on the pair, both orientations have
+equal probability. Use a single realized-branch A at the ratio medians, including
+the cumulative cutoff derivatives, plus the reflected median margin a'.
+
+  D_light2 = .65(H-m) + .425(Phi(a)-Phi(a'))
+
+The first term has zero conditional expectation given the branch. The second
+cancels within each pair. Thus no enumeration or measured hits are needed for
+D. Estimating actual accuracy as Y-D still requires Y. both2 substitutes the two
+analytic means for Phi(a), equal2 sets both weights to one. A second commuting
+permutation (orbit.py) generates groups of four. On new perturbations light2
+replicates at .388/.442 conditional gain, while at 7.2M whole iid-input MSE is
+4.30/4.05 times iid. Simply averaging two genuine paired hits has conditional
+variance .770/.747 of two iid hits before overhead. It also loses whole-law.
+The most discriminating next test is to pair orders across an outer stratified
+design while reusing prefixes. Compare to the same points, shifts and prefix
+work with ordinary antithetic lower quantiles. Count the point hits as sampling.
+
+Design, checks and costs
+
+Public development models example, s0..s4 in data/models.npz, clean plus 32
+Gaussian directions per base, each shared across .002 and .004, 390 models.
+PCG64 [5611000+b,j], j=0..31, clean j=32. Next base j+100 for donor. Fresh
+iid leading contexts from 3072 sorted ten-vectors [5612000+b,j] per model.
+32 independent draws of z each [5613000+b,j]. All 35 surrogate forecasts
+hashed per model before fresh validation. Source hashes in source.sha256.
+The 38,338,560 decisions use az/panel.cpp in FP64. No model, input or seed
+exclusions. No prospective data. Prior evidence and pilots are development only.
+
+Use unbiased sample variances and covariance within each context. Estimate U by
+variance of context hit means + (1-1/32)V. Conditional mean MSE subtracts V/32.
+Ideal model bias squared uses independent-context cross products. Keep negative
+noise-corrected estimates. Bootstrap 20,000 multinomial samples of directions
+within each fixed base, paired across methods and scales, PCG64 5615000.
+Use the 95th percentile of maximum absolute standardized deviation. One family
+of 18 registered contrasts (14 supported, four P1 contrasts refuted). Other
+families are labeled separately. Clean estimates are descriptive.
+
+FN=10. One forward F=2880, even with the zero initial state. A setup=5680
+including the anchor forward, 16 readout differences, 160 masks, 160 input
+derivative products, 9x256 recurrent products and 160 for chain and reductions.
+Draw overhead 192 plus F. R28 setup 28x5880, curve 50F+29000 including complex
+products, blend the sum. Light2 costs 12960 including two anchor forwards, one
+reverse pass, one hit and allowance for transforms. Paired hits 6300. Phi(a)
+2930. These are nominal MAC equivalents. RNG and reusable grid construction are
+outside arithmetic, with generation included in fresh CPU timings. Direct iid
+gets fractional counts in cost products and integer floors in finite-budget MSE.
+Controls are centered conditional on observed C even on shifted nets. Raw Sobol
+points are translated modulo one, including point zero. Prefix lengths need not
+be powers of two. sobol2 retains the largest complete power. Grid arms use the
+precomputed public strata grids and existing FP32 implementation. Conditional
+twin estimates use two independent translations at fixed C. Ratios divide by
+the independent primary estimate of V per iid draw. Total MSE subtracts
+p_hat(1-p_hat)/(2^19-1) for the independent reference. Fixed grids are repeated
+in the file for equal layout only. Uncertainty resamples directions, never the
+identical grid entries. No tuning against test outcomes in the main experiment.
+
+Reproducibility keys use [base key+b,j]. 5610000..5610100 pilots and finite
+differences. 5614000 deterministic Sobol, 5614100 conditional, 5614200 whole,
+5614300 reference. 5616000 projection, 5616200 gates, 5616300 screen, 5616500
+recheck, 5616800 orbits. 5617000..5617205 independent checks and timing.
+5618000..5618305 new directions, conditional, whole, reference respectively.
+5619000 ceiling replication, 5619100/1 quadrature and branch checks. At public
+checkpoints (data/checkpoints.npz) 5619200+b noise and 5619300+b contexts.
+All other pilot keys are literal in the scripts. The PyTorch checker initially
+rejected a reversed NumPy index stride. Copying the index fixed the checker.
+No scoring changes. The independent implementation reproduces the 390 model
+moments below. The additional age sweep sees a high projection ceiling at
+initialization despite poor global calibration, so the <35% ceiling applies
+specifically to the tested trained models.
+
+Files in raw/ are gzip-compressed TSVs. Row IDs b,j,s are base, direction,
+noise index 0/1/2. Unlabeled columns after those IDs in seal are the digest,
+in ref the count of correct decisions, in conditional the budget in forwards,
+method, count and half-squared difference. full uses budget, method, count,
+charge and eight estimates. transfer_pred uses generator, budget, method, count,
+eight estimates. transfer_truth has count, V, U, gain numerator, mean D, two
+pair variances and two mean offsets. Script source records all input generators.
+
+The tables report projection ceilings separately from the oracle linear gain.
+Entries titled .002/.004 always refer to additive iid noise on all 432 weights.
+The 95% lines under the main heading jointly cover the registered contrasts.
+Signs + and - mark evidence for and against each prediction. Other intervals
+are simultaneous inside their own diagnostics only.
+
+Checks and machine environment
+
+Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, Torch 2.11.0+cu128 CPU only.
+GCC 16.2.1, Ryzen 7 7800X3D. OMP 2, OpenBLAS 1, CUDA hidden.
+9adb82451deb9eb8e505f2d528055e555e3ca6355f21f8653c62c06a413aedf7  data/models.npz
+2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f  data/checkpoints.npz
+306557ea32a8d9de81c72d6d4b458b5bd9aa48a83dce0feec8c9c0a4974e9733  data/strata.npz
+9426bb5035c7252591e3859ec6854a389179e667aadd529612d5952de2eb1655  az/panel.cpp
+dace9f91ae23cfdee9cffbecb34e7de0c157873718a88e745211288c6127fce8  az/estimators/strata.cpp
+
+Uncompressed evidence checksums
+seal                390 rows  f429cf6f9d0aa74d59996f02eaa91048339cf75efb5b5850799146159bd5ff68
+moments           13651 rows  1f7cd93827cca019b1bce72fc2f201f3c1ef3acab9c174f9ecb0a2454440723e
+projection          391 rows  984559bfeb5e63b4de2c38212809e445cbb06735662c1f8ee19f23c91d8abb30
+full              24180 rows  6fc92b21ce208f1869056a15914be3b636659ce8565e011efd49fd1152e561e7
+ref                 390 rows  2d20e621342333cf6ad1b33c0b64c02e44c5faa16a2607dff340f9abce224d68
+conditional       10920 rows  d5192324a52e678d5826abe7016e4f0ed326683f2fc1d2a19dde1b6a21f09690
+gates               391 rows  ab43284001063ee7aa0ec93315867755a5d6d593b2916914f8e9028b803f283e
+scalar              391 rows  ee8d6e3a6f36ebe49ab1ef27cf20104bfb0d9eb841f24668f1a1f77ee00fafa3
+orbit               391 rows  6c10e0af45de3bb67506e1ea85f8552a802af14638b1e93695ba86e5ecef2843
+transfer_pred      7680 rows  4016e17583cec7065f14416fef1abaef084561c156eca290eb035305001caced
+transfer_truth      384 rows  b37b65ed7d1cb0136e30ef318aa17b1373da2b1a2e6a12533e1463edd2e20be4
+replicate           391 rows  ab9a985d814dde0c7f4b344001643e974e130a0085a9e461f278f007e2840feb
+ages                181 rows  03a52373ab60d63c1e51ebfba286c3c45d27bba04910520382049628c59f254a
+
+Independent mathematical and numerical checks
+
+opposite analytic a beta_last z_pred_upper z_true_lower -0.362326313833109 -0.858370867221594 -0.4221092859382565 0.33808083496582403
+k mean truth covariance direct 0 0.33647262516722737 0.367651136292628 -0.12370454297409465 -0.12370256699797323
+k mean truth covariance direct 0.5 0.3528839345744956 0.367651136292628 -0.12493773449559775 -0.1249360392240344
+remove readout 8: identical local margin and derivative, zero success
+inactive outsider: beta=0 p predicted 1, true 0.9192101706666228 0.919219970703125
+independent torch decisions 24576 gradient/gauge rows 89088 maximum absolute error margin,beta [9.45021839e-13 7.91033905e-14]
+quadrature one and joint probit max 3.3306690738754696e-16 3.3306690738754696e-16
+curve 16 contexts x 128 residuals, independent quadrature maximum m,D errors 9.992007221626409e-16 1.4432899320127035e-15
+poly 16 contexts x 128 residuals, independent quadrature maximum m,D errors 3.3306690738754696e-16 9.43689570931383e-16
+all 20160 rank-bin branches, involutions and 4-way permutations. max orbit sum 3.3306690738754696e-16
+rank sequence pooled chain rule vs central differences 3.0628788394437834e-10
+
+Warm CPU comparison
+
+Independent native FP64 parity on 24576, max error a,beta,D [1.34292577e-12 5.00710584e-14 1.29118938e-13]
+Warm wall microseconds/model (median, p10, p90), median CPU us, six bases x nine repeats.
+Fresh includes Gaussian generation. Cached excludes model-independent coordinate transforms, not anchor forward/reverse.
+Budget 1800000 counts iid A light2 R28 curve blend 625 205 138 10 10 5
+iid fresh              262.586   235.875   357.691   259.871
+iid cached             181.439   132.724   232.945   177.201
+A native fresh         458.705   346.605   682.719   448.697
+A native cached        219.370   181.339   350.409   219.876
+A adjoint only         132.183   100.648   208.253   132.315
+A numpy cached         558.852   405.799   767.682   555.423
+light2 cached x,z      815.137   557.028  1156.048   798.663
+R28 banked x          4412.227  3016.695  6249.986  4399.671
+curve banked x        1506.267   884.964  1892.034  1488.671
+blend banked x        5504.145  4619.842  7030.256  5422.436
+switch grid             37.020    25.129    54.392    37.090
+mass grid               35.056    25.176    54.889    35.180
+Budget 7200000 counts iid A light2 R28 curve blend 2500 822 555 42 40 21
+iid fresh              865.778   666.172  1199.927   834.958
+iid cached             492.096   379.305   798.662   479.322
+A native fresh        1223.240   995.923  1573.994  1216.745
+A native cached        651.298   548.194   817.325   646.288
+A adjoint only         441.235   365.363   635.823   440.762
+A numpy cached        1246.787   952.976  1821.717  1239.056
+light2 cached x,z     1556.648  1332.988  2724.034  1534.582
+R28 banked x          5332.157  3970.772  8004.199  5250.886
+curve banked x        2772.944  2214.193  4282.017  2711.114
+blend banked x        6763.332  5149.051  9494.305  6648.362
+switch grid            111.377    85.613   173.471   107.651
+mass grid              102.863    86.821   155.204   103.511
+
+Deterministic tables from the raw model scores
+
+MAIN    model-centered means per scale. Fixed=c1, opt=one pooled oracle coefficient. U=unconditional.
+rho signed conditional correlation. rawR2 between+within from uncentered H. meanR2 between-only.
+bias, cmse are standalone m minus conditional accuracy and reference-corrected squared error.
+m/iid cmse / ideal iid at fractional anchor cost. work product=whole oracle risk / matched iid.
+
+scale 0.000  p=0.9158342 total=0.0763199 within=0.0329573 within/total=0.43183
+method           setup draw      rho    fixed    c=.75    c=.50      opt     coef     Ufix     Uopt    rawR2   meanR2     bias      cmse    m/iid  product   ctrMean  directU
+A                 5680  192  0.25664 -0.26698 -0.06995  0.04022  0.06587  0.30788 -0.11529  0.02844  0.41106  0.75996 -0.02191  0.01338  0.80051  2.95245  0.00019 -0.11791
+A0                5680  192  0.24499 -0.60692 -0.24385 -0.02168  0.06002  0.23076 -0.26208  0.02592  0.37208  0.76601 -0.01871  0.01311  0.78456  2.96012  0.00024 -0.26387
+A0.25             5680  192  0.25756 -0.39890 -0.13363  0.02128  0.06634  0.27410 -0.17226  0.02865  0.39767  0.76456 -0.01954  0.01317  0.78796  2.95184  0.00021 -0.17464
+A0.75             5680  192  0.25102 -0.18062 -0.03151  0.04830  0.06301  0.33711 -0.07800  0.02721  0.41690  0.75185 -0.02552  0.01381  0.82653  2.95620  0.00016 -0.08055
+A1.0              5680  192  0.24349 -0.12400 -0.00843  0.05077  0.05929  0.36255 -0.05355  0.02560  0.41720  0.74032 -0.03004  0.01451  0.86842  2.96109  0.00015 -0.05592
+A1.5              5680  192  0.22768 -0.06016  0.01418  0.04898  0.05184  0.40488 -0.02598  0.02239  0.40739  0.70945 -0.04070  0.01665  0.99665  2.97086  0.00013 -0.02791
+A2.0              5680  192  0.21371 -0.02840  0.02296  0.04482  0.04567  0.43985 -0.01226  0.01972  0.39052  0.67308 -0.05236  0.01953  1.16872  2.97896  0.00013 -0.01383
+A3.0              5680  192  0.19261 -0.00032  0.02771  0.03710  0.03710  0.49894 -0.00014  0.01602  0.35153  0.59923 -0.07585  0.02637  1.57829  2.99020  0.00014 -0.00126
+A5.0              5680  192  0.16763  0.01567  0.02636  0.02731  0.02810  0.60058  0.00677  0.01213  0.28342  0.47879 -0.11774  0.04078  2.44039  3.00201  0.00012  0.00604
+roll              5680  192  0.02227 -0.65344 -0.36062 -0.15411  0.00050  0.02680 -0.28218  0.00021  0.30992  0.75996 -0.02191  0.01338  0.80051  3.03824  0.00003 -0.28300
+donor             5680  192  0.00279 -0.69214 -0.38846 -0.17187  0.00001  0.00334 -0.29889  0.00000  0.06197  0.15546 -0.02243  0.06254  3.74266  3.03888 -0.00018 -0.29813
+one               5680  192  0.17398 -0.19514 -0.06744  0.00765  0.03027  0.26818 -0.08427  0.01307  0.40526  0.75996 -0.02191  0.01338  0.80051  2.99917  0.00005 -0.08495
+zmean                0  164  0.01063 -4.28717 -2.40324 -1.06073  0.00011  0.00511 -1.85133  0.00005  0.00005        -        -        -        -  1.05689  0.00016 -1.85957
+umax                 0  164 -0.01009 -2.56583 -1.44930 -0.64949  0.00010 -0.00634 -1.10801  0.00004  0.00004        -        -        -        -  1.05690  0.00082 -1.10905
+sec               5940  192  0.09563 -0.12930 -0.05596 -0.00996  0.00915  0.20447 -0.05583  0.00395  0.42406  0.78142  0.00054  0.01388  0.86867  3.11681 -0.00019 -0.05426
+line             11800  192  0.32339  0.02049  0.08591  0.10430  0.10458  0.52723  0.00885  0.04516  0.51830  0.85264 -0.00143  0.00820  1.01896  4.93069  0.00008  0.00784
+sign0            11460  240  0.36045 -0.34135 -0.05049  0.10335  0.12993  0.34429 -0.14741  0.05611  0.47140  0.86763 -0.01063  0.00662  0.79883  4.77846  0.00016 -0.15103
+sign0.5          11460  240  0.37475 -0.08224  0.07272  0.13808  0.14044  0.44263 -0.03551  0.06065  0.51053  0.86354 -0.01349  0.00678  0.81818  4.75548  0.00022 -0.03906
+sign1.0          11460  240  0.35141 -0.00603  0.09034  0.12347  0.12349  0.49405 -0.00260  0.05333  0.50843  0.84729 -0.02105  0.00763  0.92106  4.79254  0.00019 -0.00582
+axes             43900  192  0.41796  0.05532  0.15078  0.17338  0.17469  0.54746  0.02389  0.07544  0.57653  0.93431 -0.00261  0.00293  1.35597 15.07938 -0.00037  0.02388
+quad             48700  360  0.49715  0.12501  0.22816  0.24171  0.24716  0.58720  0.05398  0.10673  0.60881  0.93751 -0.01039  0.00284  1.45652 16.10985 -0.00024  0.05405
+curve           173000  420  0.56922  0.23206  0.31676  0.30632  0.32401  0.65244  0.10021  0.13992  0.61979  0.87304 -0.01506  0.00596 10.87124 52.65026 -0.00031  0.09907
+R7_all           41160  340  0.46222 -0.03585  0.14653  0.21330  0.21364  0.48062 -0.01548  0.09226  0.55825  0.92710 -0.01490  0.00345  1.49822 13.98805 -0.00021 -0.01553
+R7_branch        41160  340  0.29140  0.03653  0.07643  0.08364  0.08491  0.56984  0.01577  0.03667  0.54642  0.92710 -0.01490  0.00345  1.49822 14.84467  0.00004  0.01513
+R7_inside        41160  340  0.36281 -0.07238  0.07010  0.12966  0.13163  0.44545 -0.03126  0.05684  0.05684        -        -        -        - 14.53379 -0.00026 -0.03061
+R7_simple        21210  195  0.29101  0.04394  0.07850  0.08270  0.08469  0.59045  0.01898  0.03657  0.53971  0.91065 -0.01015  0.00402  0.89843  8.12392  0.00001  0.01903
+R28_all         164640  340  0.53181  0.11727  0.25317  0.27892  0.28283  0.56655  0.05064  0.12213  0.61799  0.94521 -0.01036  0.00254  4.41148 51.16624 -0.00005  0.05109
+blend           337640  760  0.63544  0.38184  0.40150  0.34441  0.40378  0.81096  0.16489  0.17437  0.70842  0.95218 -0.01271  0.00227  8.08899 97.83761 -0.00018  0.16460
+R28_branch      164640  340  0.42548  0.15361  0.18072  0.16415  0.18104  0.71984  0.06634  0.07818  0.60623  0.94521 -0.01036  0.00254  4.41148 53.72819 -0.00010  0.06757
+R28_inside      164640  340  0.33901 -0.03848  0.07125  0.11424  0.11493  0.46396 -0.01662  0.04963  0.04963        -        -        -        - 55.39203  0.00005 -0.01746
+R28_simple       84840  195  0.41865  0.15951  0.17516  0.15379  0.17527  0.76935  0.06888  0.07569  0.58967  0.91394 -0.01292  0.00395  3.53127 28.21564 -0.00006  0.07051
+R84_all         493920  340  0.59737  0.23198  0.34347  0.34197  0.35686  0.62831  0.10017  0.15410  0.66985  0.97120 -0.00965  0.00140  7.27742 146.01745 -0.00006  0.10049
+R84_branch      493920  340  0.47466  0.21107  0.22446  0.19374  0.22531  0.79912  0.09115  0.09729  0.64279  0.97120 -0.00965  0.00140  7.27742 155.82329  0.00002  0.09124
+R84_inside      493920  340  0.38408  0.01749  0.11709  0.14738  0.14752  0.51577  0.00755  0.06370  0.06370        -        -        -        - 161.62193 -0.00008  0.00791
+R84_simple      254520  195  0.46487  0.20919  0.21320  0.17967  0.21610  0.84834  0.09034  0.09332  0.61968  0.93226 -0.01143  0.00315  8.44513 81.09600 -0.00002  0.09115
+Per-base A. Total V, within V, A fixed, oracle, unconditional oracle, conditional mean MSE, and mean signed ideal bias
+example  0.047811 0.016497 -0.065133 0.085065 0.029352 0.008094 -0.003930
+s0       0.087012 0.041002 -0.374548 0.077987 0.036749 0.017902 -0.043402
+s1       0.107289 0.048933 -0.300845 0.077524 0.035358 0.016003 -0.034417
+s2       0.051434 0.023814 -0.127251 0.059730 0.027655 0.011377 -0.006006
+s3       0.064418 0.026817 -0.142331 0.049314 0.020530 0.011728 -0.009266
+s4       0.099956 0.040681 -0.363661 0.051963 0.021148 0.015158 -0.034425
+Per-base conditional oracle gain
+model                A        A0      A2.0       one      roll     donor       sec      line   sign0.5      axes      quad     curve    R7_all   R28_all   R84_all     blend
+example        0.08506   0.07487   0.06597   0.03078   0.00251   0.00000   0.00906   0.11017   0.13338   0.15083   0.22565   0.33970   0.22274   0.36283   0.39272   0.44927
+s0             0.07799   0.07537   0.05320   0.04142   0.00006   0.00000   0.01602   0.13240   0.16040   0.19130   0.25658   0.33854   0.21633   0.27519   0.34718   0.40778
+s1             0.07752   0.06930   0.05302   0.03775   0.00284   0.00026   0.01123   0.12197   0.16918   0.18923   0.24765   0.28523   0.20542   0.24620   0.33101   0.36114
+s2             0.05973   0.04987   0.04099   0.02963   0.00002   0.00013   0.00804   0.08518   0.11811   0.15286   0.22191   0.29378   0.21331   0.31397   0.35432   0.40330
+s3             0.04931   0.04160   0.03587   0.02452   0.00078   0.00006   0.00611   0.05908   0.10140   0.16160   0.26653   0.37705   0.23626   0.31553   0.42732   0.44448
+s4             0.05196   0.04942   0.03396   0.01868   0.00000   0.00002   0.00367   0.09660   0.12878   0.17550   0.25139   0.33846   0.20521   0.27256   0.34215   0.40917
+A, A2, sign, nonlinear bias² corrected for finite context count
+A            0.00072733069  P(measured conditional covariance<0 and truth varies) 0.07080  decision vs Y mismatch 0.06600
+A2.0         0.0036564483  P(measured conditional covariance<0 and truth varies) 0.06868  decision vs Y mismatch 0.06600
+sign0.5      0.00024408192  P(measured conditional covariance<0 and truth varies) 0.05865  decision vs Y mismatch 0.05078
+R28_all      0.0001665811  P(measured conditional covariance<0 and truth varies) 0.02376  decision vs Y mismatch 0.03867
+R84_all      0.0001128334  P(measured conditional covariance<0 and truth varies) 0.01709  decision vs Y mismatch 0.03347
+curve        0.00024924539  P(measured conditional covariance<0 and truth varies) 0.01503  decision vs Y mismatch 0.03949
+blend        0.00019686355  P(measured conditional covariance<0 and truth varies) 0.01020  decision vs Y mismatch 0.02822
+
+scale 0.002  p=0.8578303 total=0.1175577 within=0.0404218 within/total=0.34385
+method           setup draw      rho    fixed    c=.75    c=.50      opt     coef     Ufix     Uopt    rawR2   meanR2     bias      cmse    m/iid  product   ctrMean  directU
+A                 5680  192  0.32288 -0.12518  0.02667  0.09816  0.10425  0.40266 -0.04304  0.03585  0.54173  0.83820 -0.00767  0.01308  0.63822  2.92996 -0.00000 -0.04291
+A0                5680  192  0.30552 -0.42342 -0.12081  0.05063  0.09334  0.29825 -0.14559  0.03209  0.49775  0.84267 -0.00512  0.01287  0.62771  2.94136  0.00001 -0.14550
+A0.25             5680  192  0.32240 -0.23552 -0.02306  0.08701  0.10394  0.35623 -0.08098  0.03574  0.52701  0.84162 -0.00577  0.01291  0.62970  2.93028  0.00001 -0.08088
+A0.75             5680  192  0.31712 -0.05861  0.05219  0.09889  0.10057  0.44285 -0.02015  0.03458  0.54760  0.83193 -0.01060  0.01349  0.65808  2.93381 -0.00001 -0.02002
+A1.0              5680  192  0.30880 -0.01820  0.06454  0.09516  0.09536  0.47818 -0.00626  0.03279  0.54745  0.82271 -0.01434  0.01419  0.69222  2.93925 -0.00001 -0.00614
+A1.5              5680  192  0.29066  0.02212  0.07134  0.08407  0.08449  0.53786  0.00760  0.02905  0.53613  0.79682 -0.02347  0.01644  0.80195  2.95061 -0.00001  0.00771
+A2.0              5680  192  0.27416  0.03819  0.06944  0.07349  0.07516  0.58776  0.01313  0.02584  0.51712  0.76463 -0.03382  0.01954  0.95337  2.96035 -0.00001  0.01322
+A3.0              5680  192  0.24865  0.04715  0.06100  0.05776  0.06183  0.67237  0.01621  0.02126  0.47223  0.69477 -0.05549  0.02704  1.31935  2.97429 -0.00001  0.01628
+A5.0              5680  192  0.21804  0.04522  0.04721  0.04033  0.04754  0.81905  0.01555  0.01635  0.38983  0.57071 -0.09550  0.04290  2.09296  2.98921 -0.00000  0.01559
+roll              5680  192  0.02099 -0.60945 -0.33650 -0.14394  0.00044  0.02617 -0.20956  0.00015  0.41840  0.83820 -0.00767  0.01308  0.63822  3.03843  0.00004 -0.20959
+donor             5680  192  0.00350 -0.65321 -0.36636 -0.16188  0.00001  0.00431 -0.22460  0.00000  0.03855  0.07876 -0.00705  0.12131  5.91866  3.03888  0.00004 -0.22485
+one               5680  192  0.20617 -0.11423 -0.01771  0.03351  0.04251  0.34243 -0.03928  0.01462  0.52975  0.83820 -0.00767  0.01308  0.63822  2.99447 -0.00002 -0.03927
+zmean                0  164  0.01201 -3.49055 -1.95497 -0.86134  0.00014  0.00639 -1.20022  0.00005  0.00005        -        -        -        -  1.05689  0.00004 -1.20012
+umax                 0  164 -0.02516 -2.13478 -1.21436 -0.55176  0.00063 -0.01752 -0.73404  0.00022  0.00022        -        -        -        -  1.05671  0.00000 -0.73412
+sec               5940  192  0.11382 -0.10287 -0.03848  0.00013  0.01296  0.25062 -0.03537  0.00445  0.53801  0.84553  0.00894  0.01515  0.77309  3.11523  0.00005 -0.03563
+line             11800  192  0.38713  0.09181  0.14282  0.14453  0.14987  0.61636  0.03157  0.05153  0.63544  0.90415  0.00521  0.00828  0.83922  4.89778  0.00001  0.03161
+sign0            11460  240  0.41456 -0.19218  0.05015  0.16295  0.17186  0.40726 -0.06608  0.05909  0.58989  0.91616 -0.00076  0.00663  0.65224  4.76334  0.00003 -0.06604
+sign0.5          11460  240  0.43090  0.03464  0.15191  0.18522  0.18567  0.52579  0.01191  0.06384  0.62936  0.91328 -0.00315  0.00679  0.66831  4.73930 -0.00001  0.01217
+sign1.0          11460  240  0.40520  0.08672  0.15265  0.16017  0.16419  0.59281  0.02982  0.05646  0.62685  0.90118 -0.00961  0.00775  0.76296  4.77669 -0.00002  0.03011
+axes             43900  192  0.48302  0.15756  0.22597  0.22251  0.23331  0.63703  0.05418  0.08022  0.69446  0.96261 -0.00399  0.00296  1.11454 15.00131 -0.00001  0.05440
+quad             48700  360  0.55707  0.23302  0.30553  0.29087  0.31033  0.66705  0.08012  0.10671  0.72014  0.96448 -0.01042  0.00285  1.19408 16.11030  0.00001  0.08042
+curve           173000  420  0.62133  0.33016  0.38557  0.34902  0.38606  0.72438  0.11353  0.13274  0.72906  0.92728 -0.01369  0.00583  8.66777 53.08931 -0.00002  0.11387
+R7_all           41160  340  0.51640  0.09982  0.23525  0.26375  0.26667  0.55835  0.03432  0.09169  0.67467  0.95943 -0.00582  0.00333  1.17837 13.99677 -0.00005  0.03467
+R7_branch        41160  340  0.31184  0.06616  0.09430  0.09265  0.09725  0.63882  0.02275  0.03344  0.65098  0.95943 -0.00582  0.00333  1.17837 14.89446  0.00000  0.02286
+R7_inside        41160  340  0.41418  0.03362  0.14092  0.17109  0.17155  0.52724  0.01156  0.05899  0.05899        -        -        -        - 14.50076 -0.00005  0.01176
+R7_simple        21210  195  0.31520  0.06592  0.09595  0.09497  0.09935  0.63287  0.02266  0.03416  0.65263  0.95967  0.00222  0.00318  0.57926  8.14424 -0.00000  0.02266
+R28_all         164640  340  0.58976  0.24335  0.33880  0.33006  0.34782  0.64597  0.08367  0.11960  0.72664  0.96990 -0.00331  0.00243  3.44049 51.31403 -0.00007  0.08395
+blend           337640  760  0.68455  0.45901  0.45908  0.38260  0.46861  0.87477  0.15783  0.16113  0.79619  0.97406 -0.00850  0.00218  6.31116 99.40605 -0.00005  0.15815
+R28_branch      164640  340  0.44172  0.17987  0.19480  0.16980  0.19512  0.78152  0.06185  0.06709  0.69750  0.96990 -0.00331  0.00243  3.44049 54.37436  0.00001  0.06185
+R28_inside      164640  340  0.40276  0.06346  0.14399  0.16026  0.16221  0.56172  0.02182  0.05578  0.05578        -        -        -        - 55.03378 -0.00009  0.02210
+R28_simple       84840  195  0.44134  0.18163  0.19418  0.16810  0.19478  0.79378  0.06245  0.06697  0.69435  0.96346 -0.00150  0.00289  2.10327 28.48161  0.00002  0.06243
+R84_all         493920  340  0.64153  0.33037  0.40872  0.37977  0.41156  0.69244  0.11360  0.14151  0.76155  0.98347 -0.00368  0.00148  6.28318 148.19012 -0.00005  0.11399
+R84_branch      493920  340  0.49259  0.23589  0.23887  0.20054  0.24265  0.85702  0.08111  0.08343  0.72515  0.98347 -0.00368  0.00148  6.28318 158.21586  0.00001  0.08117
+R84_inside      493920  340  0.42828  0.09436  0.16979  0.17921  0.18342  0.58933  0.03244  0.06307  0.06307        -        -        -        - 161.73132 -0.00006  0.03278
+R84_simple      254520  195  0.48966  0.23395  0.23552  0.19705  0.23977  0.86524  0.08044  0.08244  0.71914  0.97484 -0.00030  0.00209  4.57019 82.06867  0.00002  0.08045
+Per-base A. Total V, within V, A fixed, oracle, unconditional oracle, conditional mean MSE, and mean signed ideal bias
+example  0.066706 0.021917 0.035544 0.129197 0.042448 0.008188 -0.002653
+s0       0.153346 0.050327 -0.217189 0.110280 0.036193 0.016557 -0.013395
+s1       0.172004 0.058998 -0.123689 0.122593 0.042050 0.016579 -0.007581
+s2       0.073826 0.027535 -0.087010 0.080050 0.029857 0.011365 -0.005603
+s3       0.084182 0.032128 -0.042443 0.087636 0.033446 0.011735 -0.008072
+s4       0.155282 0.051626 -0.177282 0.095995 0.031915 0.014061 -0.008712
+Per-base conditional oracle gain
+model                A        A0      A2.0       one      roll     donor       sec      line   sign0.5      axes      quad     curve    R7_all   R28_all   R84_all     blend
+example        0.12920   0.11172   0.09851   0.05520   0.00415   0.00000   0.01385   0.14856   0.18606   0.21074   0.28151   0.38511   0.27050   0.41460   0.42661   0.50064
+s0             0.11028   0.10304   0.07612   0.04053   0.00056   0.00006   0.02194   0.17262   0.20017   0.25384   0.32891   0.40289   0.26279   0.33085   0.40208   0.46950
+s1             0.12259   0.10895   0.08757   0.05883   0.00090   0.00002   0.01367   0.17837   0.22413   0.25783   0.32157   0.36613   0.27580   0.33661   0.41048   0.45193
+s2             0.08005   0.06918   0.05750   0.03755   0.00005   0.00002   0.00772   0.09945   0.14420   0.17840   0.24985   0.32911   0.23507   0.34752   0.38075   0.43779
+s3             0.08764   0.07403   0.06741   0.03915   0.00000   0.00001   0.00680   0.10071   0.13557   0.20431   0.30686   0.40365   0.27814   0.35447   0.44474   0.47470
+s4             0.09600   0.08738   0.06830   0.03197   0.00010   0.00007   0.01020   0.15689   0.18357   0.24940   0.33342   0.41661   0.26986   0.34853   0.41314   0.48682
+A, A2, sign, nonlinear bias² corrected for finite context count
+A            0.00010699289  P(measured conditional covariance<0 and truth varies) 0.07608  decision vs Y mismatch 0.07039
+A2.0         0.0013754894  P(measured conditional covariance<0 and truth varies) 0.06794  decision vs Y mismatch 0.07039
+sign0.5      4.2362279e-05  P(measured conditional covariance<0 and truth varies) 0.06330  decision vs Y mismatch 0.05480
+R28_all      2.182791e-05  P(measured conditional covariance<0 and truth varies) 0.02148  decision vs Y mismatch 0.04054
+R84_all      2.4185732e-05  P(measured conditional covariance<0 and truth varies) 0.01637  decision vs Y mismatch 0.03595
+curve        0.00020371007  P(measured conditional covariance<0 and truth varies) 0.01343  decision vs Y mismatch 0.04126
+blend        8.1021696e-05  P(measured conditional covariance<0 and truth varies) 0.00814  decision vs Y mismatch 0.02981
+A            per-model oracle range 0.05138..0.19666 count oracle >=.35 0/192 fixed gain<0 166/192
+A2.0         per-model oracle range 0.03833..0.14452 count oracle >=.35 0/192 fixed gain<0 19/192
+sign0.5      per-model oracle range 0.09872..0.28768 count oracle >=.35 0/192 fixed gain<0 72/192
+R28_all      per-model oracle range 0.28555..0.46320 count oracle >=.35 90/192 fixed gain<0 0/192
+R84_all      per-model oracle range 0.34617..0.47712 count oracle >=.35 189/192 fixed gain<0 0/192
+curve        per-model oracle range 0.29540..0.45435 count oracle >=.35 153/192 fixed gain<0 0/192
+blend        per-model oracle range 0.40501..0.55321 count oracle >=.35 192/192 fixed gain<0 0/192
+
+scale 0.004  p=0.7681234 total=0.1683367 within=0.0522043 within/total=0.31012
+method           setup draw      rho    fixed    c=.75    c=.50      opt     coef     Ufix     Uopt    rawR2   meanR2     bias      cmse    m/iid  product   ctrMean  directU
+A                 5680  192  0.38441 -0.00157  0.11024  0.14777  0.14777  0.49868 -0.00049  0.04583  0.62601  0.88648  0.00779  0.01352  0.51093  2.89963 -0.00000 -0.00035
+A0                5680  192  0.36259 -0.25485 -0.00954  0.11471  0.13147  0.36844 -0.07903  0.04077  0.58333  0.88883  0.00985  0.01343  0.50747  2.91499 -0.00004 -0.07890
+A0.25             5680  192  0.38356 -0.08915  0.07494  0.14449  0.14712  0.44106 -0.02765  0.04562  0.61257  0.88833  0.00932  0.01344  0.50758  2.90024 -0.00001 -0.02754
+A0.75             5680  192  0.37770  0.04588  0.12337  0.14155  0.14266  0.54835  0.01423  0.04424  0.63074  0.88261  0.00541  0.01385  0.52337  2.90444 -0.00000  0.01437
+A1.0              5680  192  0.36788  0.07099  0.12568  0.13208  0.13534  0.59187  0.02201  0.04197  0.62991  0.87636  0.00234  0.01453  0.54881  2.91135 -0.00001  0.02215
+A1.5              5680  192  0.34645  0.08976  0.11810  0.11259  0.12003  0.66570  0.02784  0.03722  0.61853  0.85734 -0.00524  0.01693  0.63957  2.92577 -0.00001  0.02795
+A2.0              5680  192  0.32709  0.09212  0.10689  0.09646  0.10698  0.72847  0.02857  0.03318  0.60062  0.83231 -0.01398  0.02041  0.77108  2.93806 -0.00000  0.02867
+A3.0              5680  192  0.29763  0.08531  0.08759  0.07413  0.08858  0.83876  0.02646  0.02747  0.55901  0.77530 -0.03252  0.02897  1.09438  2.95541 -0.00000  0.02652
+A5.0              5680  192  0.26346  0.06930  0.06397  0.05064  0.06941  1.04166  0.02149  0.02153  0.48143  0.66778 -0.06686  0.04683  1.76921  2.97347 -0.00000  0.02152
+roll              5680  192  0.01465 -0.57138 -0.31716 -0.13720  0.00021  0.01901 -0.17719  0.00007  0.48273  0.88648  0.00779  0.01352  0.51093  3.03869  0.00001 -0.17713
+donor             5680  192  0.00373 -0.61024 -0.34216 -0.15110  0.00001  0.00475 -0.18925  0.00000  0.02370  0.04405  0.00864  0.19957  7.53972  3.03888 -0.00003 -0.18922
+one               5680  192  0.24600 -0.03571  0.03122  0.05948  0.06051  0.44228 -0.01108  0.01877  0.60740  0.88648  0.00779  0.01352  0.51093  2.98186 -0.00002 -0.01096
+zmean                0  164  0.00664 -2.71576 -1.52350 -0.67345  0.00004  0.00401 -0.84221  0.00001  0.00001        -        -        -        -  1.05693  0.00004 -0.84225
+umax                 0  164 -0.04410 -1.70847 -0.98191 -0.45498  0.00195 -0.03490 -0.52983  0.00060  0.00060        -        -        -        -  1.05631  0.00000 -0.52982
+sec               5940  192  0.12202 -0.08395 -0.02726  0.00564  0.01489  0.27960 -0.02604  0.00462  0.59051  0.87519  0.02009  0.01829  0.72278  3.11472  0.00005 -0.02613
+line             11800  192  0.43851  0.15000  0.19030  0.17874  0.19229  0.68074  0.04652  0.05963  0.69185  0.92655  0.01381  0.00941  0.73889  4.85595  0.00001  0.04665
+sign0            11460  240  0.46070 -0.07031  0.13188  0.21099  0.21224  0.46430 -0.02180  0.06582  0.65649  0.93793  0.01108  0.00751  0.57281  4.72928 -0.00000 -0.02164
+sign0.5          11460  240  0.47966  0.13012  0.21634  0.22340  0.23008  0.60272  0.04035  0.07135  0.69377  0.93631  0.00904  0.00763  0.58185  4.70128  0.00001  0.04053
+sign1.0          11460  240  0.45193  0.16091  0.20238  0.18938  0.20424  0.68466  0.04990  0.06334  0.69016  0.92798  0.00355  0.00866  0.66015  4.74185  0.00000  0.05010
+axes             43900  192  0.53013  0.22761  0.27937  0.25869  0.28104  0.69637  0.07059  0.08716  0.74660  0.97277 -0.00667  0.00325  0.95017 14.88825 -0.00003  0.07079
+quad             48700  360  0.60676  0.32120  0.36804  0.33012  0.36816  0.73685  0.09961  0.11417  0.77523  0.97549 -0.01121  0.00299  0.97005 15.97564 -0.00004  0.09976
+curve           173000  420  0.66524  0.41114  0.44142  0.38299  0.44254  0.78967  0.12750  0.13724  0.78699  0.95313 -0.01245  0.00562  6.46900 52.81412 -0.00003  0.12771
+R7_all           41160  340  0.56654  0.21119  0.30955  0.30714  0.32097  0.63098  0.06549  0.09954  0.73886  0.97242  0.00316  0.00357  0.97831 13.87587 -0.00009  0.06578
+R7_branch        41160  340  0.33152  0.08922  0.10928  0.10110  0.10990  0.69744  0.02767  0.03408  0.69699  0.97242  0.00316  0.00357  0.97831 14.88451  0.00000  0.02775
+R7_inside        41160  340  0.46082  0.12172  0.20013  0.20598  0.21236  0.60484  0.03775  0.06586  0.06586        -        -        -        - 14.39489 -0.00010  0.03796
+R7_simple        21210  195  0.33020  0.06796  0.10421  0.10496  0.10903  0.61968  0.02108  0.03381  0.69440  0.97315  0.01262  0.00339  0.47809  8.14718  0.00001  0.02115
+R28_all         164640  340  0.63852  0.34429  0.40686  0.37033  0.40771  0.71716  0.10677  0.12644  0.78413  0.97973  0.00383  0.00257  2.81817 50.91528 -0.00011  0.10702
+blend           337640  760  0.72381  0.52076  0.50460  0.41242  0.52390  0.92814  0.16150  0.16247  0.83942  0.98395 -0.00431  0.00208  4.66798 99.24717 -0.00007  0.16173
+R28_branch      164640  340  0.45635  0.19978  0.20622  0.17508  0.20825  0.83215  0.06196  0.06458  0.73703  0.97973  0.00383  0.00257  2.81817 54.52052 -0.00001  0.06207
+R28_inside      164640  340  0.45370  0.14447  0.20061  0.19524  0.20585  0.64681  0.04480  0.06384  0.06384        -        -        -        - 54.56400 -0.00010  0.04496
+R28_simple       84840  195  0.45559  0.18905  0.20742  0.18204  0.20756  0.77002  0.05863  0.06437  0.73428  0.97810  0.00745  0.00268  1.50989 28.56111 -0.00000  0.05870
+R84_all         493920  340  0.68330  0.41688  0.46689  0.41408  0.46690  0.75341  0.12928  0.14479  0.81061  0.98806  0.00237  0.00169  5.56556 147.62384 -0.00009  0.12960
+R84_branch      493920  340  0.51211  0.25938  0.25455  0.20971  0.26226  0.90519  0.08044  0.08133  0.76120  0.98806  0.00237  0.00169  5.56556 158.57870 -0.00001  0.08050
+R84_inside      493920  340  0.46553  0.15751  0.21234  0.20437  0.21672  0.65673  0.04885  0.06721  0.06721        -        -        -        - 161.01684 -0.00008  0.04908
+R84_simple      254520  195  0.50920  0.24834  0.25689  0.21836  0.25928  0.82957  0.07701  0.08041  0.75794  0.98696  0.00787  0.00165  2.79361 82.25084 -0.00001  0.07709
+Per-base A. Total V, within V, A fixed, oracle, unconditional oracle, conditional mean MSE, and mean signed ideal bias
+example  0.116039 0.035233 0.152938 0.206969 0.062843 0.009189 0.002690
+s0       0.211057 0.064253 -0.067936 0.148172 0.045108 0.016824 0.016354
+s1       0.222910 0.065641 -0.055739 0.141031 0.041530 0.016741 0.014773
+s2       0.126573 0.039934 0.019555 0.125080 0.039463 0.013031 0.000365
+s3       0.124657 0.043955 0.065488 0.147423 0.051982 0.011536 -0.003123
+s4       0.208784 0.064210 -0.023584 0.147688 0.045420 0.013824 0.015689
+Per-base conditional oracle gain
+model                A        A0      A2.0       one      roll     donor       sec      line   sign0.5      axes      quad     curve    R7_all   R28_all   R84_all     blend
+example        0.20697   0.18116   0.15240   0.09121   0.00792   0.00001   0.01972   0.22921   0.26379   0.29611   0.36906   0.45107   0.34267   0.46919   0.48213   0.55458
+s0             0.14817   0.13599   0.10312   0.05405   0.00043   0.00007   0.02346   0.20582   0.23823   0.29319   0.38356   0.45315   0.31294   0.38961   0.45649   0.52152
+s1             0.14103   0.12497   0.10120   0.06268   0.00036   0.00003   0.01381   0.19708   0.23763   0.28555   0.36807   0.41829   0.31903   0.38649   0.45970   0.50291
+s2             0.12508   0.10849   0.09276   0.05819   0.00003   0.00002   0.01042   0.14590   0.20026   0.23549   0.31507   0.39925   0.29124   0.40149   0.44233   0.49817
+s3             0.14742   0.12511   0.11364   0.06780   0.00103   0.00001   0.00756   0.16366   0.20274   0.26415   0.36352   0.45286   0.33206   0.41572   0.48981   0.52673
+s4             0.14769   0.13410   0.10321   0.05429   0.00000   0.00002   0.01344   0.20415   0.23443   0.29981   0.39374   0.47463   0.33189   0.41595   0.47728   0.54574
+A, A2, sign, nonlinear bias² corrected for finite context count
+A            0.00021218184  P(measured conditional covariance<0 and truth varies) 0.08284  decision vs Y mismatch 0.07892
+A2.0         0.00043955684  P(measured conditional covariance<0 and truth varies) 0.07087  decision vs Y mismatch 0.07892
+sign0.5      0.00023705019  P(measured conditional covariance<0 and truth varies) 0.06908  decision vs Y mismatch 0.06337
+R28_all      6.4927198e-05  P(measured conditional covariance<0 and truth varies) 0.01946  decision vs Y mismatch 0.04531
+R84_all      5.3210244e-05  P(measured conditional covariance<0 and truth varies) 0.01401  decision vs Y mismatch 0.04064
+curve        0.00017231303  P(measured conditional covariance<0 and truth varies) 0.01281  decision vs Y mismatch 0.04553
+blend        3.3803713e-05  P(measured conditional covariance<0 and truth varies) 0.00700  decision vs Y mismatch 0.03377
+A            per-model oracle range 0.07839..0.33640 count oracle >=.35 0/192 fixed gain<0 90/192
+A2.0         per-model oracle range 0.05598..0.23180 count oracle >=.35 0/192 fixed gain<0 0/192
+sign0.5      per-model oracle range 0.13803..0.36139 count oracle >=.35 2/192 fixed gain<0 6/192
+R28_all      per-model oracle range 0.30891..0.52542 count oracle >=.35 189/192 fixed gain<0 0/192
+R84_all      per-model oracle range 0.37303..0.54361 count oracle >=.35 192/192 fixed gain<0 0/192
+curve        per-model oracle range 0.34232..0.52058 count oracle >=.35 190/192 fixed gain<0 0/192
+blend        per-model oracle range 0.42759..0.60169 count oracle >=.35 192/192 fixed gain<0 0/192
+
+PREREGISTERED (+ cleared, - refuted, ? unresolved)  joint 95% max-t = 2.4716 over 18 quantities
+                             .002                             .004
+P1.fixed >=.35         -0.12518 [-0.13502,-0.11535]- -0.00157 [-0.01367, 0.01054]-
+P1.oracle >=.35         0.10425 [ 0.10034, 0.10816]-  0.14777 [ 0.14169, 0.15386]-
+P2.vs roll >0           0.10381 [ 0.09988, 0.10774]+  0.14756 [ 0.14141, 0.15371]+
+P2.vs donor >0          0.10424 [ 0.10033, 0.10814]+  0.14776 [ 0.14168, 0.15384]+
+P2.vs zmean >0          0.10411 [ 0.10020, 0.10801]+  0.14773 [ 0.14166, 0.15380]+
+P2.vs umax >0           0.10362 [ 0.09970, 0.10753]+  0.14583 [ 0.13967, 0.15198]+
+P2.Uopt >0              0.03585 [ 0.03422, 0.03747]+  0.04583 [ 0.04326, 0.04839]+
+P3.sign <.35            0.18567 [ 0.18135, 0.19000]+  0.23008 [ 0.22387, 0.23629]+
+P3.work >1              2.92996 [ 2.92501, 2.93490]+  2.89963 [ 2.89183, 2.90742]+
+Pointwise percentile 95% intervals, same order
+P1.fixed >=.35         [-0.133058,-0.117504] [-0.011057,0.008037]
+P1.oracle >=.35        [0.101146,0.107345] [0.143064,0.152710]
+P2.vs roll >0          [0.100679,0.106917] [0.142791,0.152540]
+P2.vs donor >0         [0.101135,0.107323] [0.143055,0.152694]
+P2.vs zmean >0         [0.101004,0.107189] [0.143026,0.152655]
+P2.vs umax >0          [0.100510,0.106707] [0.141086,0.150826]
+P2.Uopt >0             [0.034580,0.037151] [0.043857,0.047931]
+P3.sign <.35           [0.182287,0.189081] [0.225219,0.235049]
+P3.work >1             [2.925990,2.933803] [2.893232,2.905611]
+
+Secondary conditional & unconditional effects  joint 95% max-t = 2.8739 over 46 quantities
+                             .002                             .004
+A2.0 opt                0.07516 [ 0.07187, 0.07846]  0.10698 [ 0.10193, 0.11204]
+A0 opt                  0.09334 [ 0.08925, 0.09744]  0.13147 [ 0.12510, 0.13784]
+line opt                0.14987 [ 0.14475, 0.15499]  0.19229 [ 0.18482, 0.19976]
+axes opt                0.23331 [ 0.22793, 0.23869]  0.28104 [ 0.27390, 0.28818]
+quad opt                0.31033 [ 0.30566, 0.31500]  0.36816 [ 0.36203, 0.37429]
+curve opt               0.38606 [ 0.38130, 0.39081]  0.44254 [ 0.43685, 0.44822]
+curve c=.75             0.38557 [ 0.38062, 0.39053]  0.44142 [ 0.43608, 0.44676]
+curve c=1               0.33016 [ 0.32306, 0.33727]  0.41114 [ 0.40348, 0.41881]
+R28_all opt             0.34782 [ 0.34322, 0.35242]  0.40771 [ 0.40207, 0.41336]
+R28_all c=.75           0.33880 [ 0.33324, 0.34437]  0.40686 [ 0.40086, 0.41285]
+R28_all c=1             0.24335 [ 0.23514, 0.25156]  0.34429 [ 0.33537, 0.35322]
+R84_all opt             0.41156 [ 0.40732, 0.41581]  0.46690 [ 0.46149, 0.47231]
+R84_all c=.75           0.40872 [ 0.40401, 0.41342]  0.46689 [ 0.46151, 0.47227]
+R84_all c=1             0.33037 [ 0.32341, 0.33733]  0.41688 [ 0.40898, 0.42479]
+blend opt               0.46861 [ 0.46421, 0.47301]  0.52390 [ 0.51889, 0.52891]
+blend c=.75             0.45908 [ 0.45529, 0.46287]  0.50460 [ 0.50056, 0.50865]
+blend c=1               0.45901 [ 0.45398, 0.46404]  0.52076 [ 0.51535, 0.52617]
+one opt                 0.04251 [ 0.04052, 0.04449]  0.06051 [ 0.05703, 0.06400]
+U fixed                -0.04304 [-0.04696,-0.03913] -0.00049 [-0.00485, 0.00388]
+A m/iid                 0.63822 [ 0.62210, 0.65433]  0.51093 [ 0.49262, 0.52924]
+A rawR2                 0.54173 [ 0.53232, 0.55113]  0.62601 [ 0.61682, 0.63519]
+A betweenR2             0.83820 [ 0.83282, 0.84358]  0.88648 [ 0.88213, 0.89083]
+within/total            0.34385 [ 0.33541, 0.35229]  0.31012 [ 0.30082, 0.31942]
+
+Lower bounds with zero residual variance and one new iid context per anchor  joint 95% max-t = 2.1512 over 6 quantities
+                             .002                             .004
+between/total           0.65615 [ 0.64984, 0.66247]  0.68988 [ 0.68292, 0.69684]
+1anchor + 1hit          1.31231 [ 1.29967, 1.32494]  1.37976 [ 1.36584, 1.39368]
+A exact mean floor      1.95023 [ 1.93146, 1.96901]  2.05048 [ 2.02980, 2.07117]
+Per base optimistic ratio for setup exactly one forward and one hit, no overhead
+example 1.3098922884228597 1.3428920558520845 1.3927305275196449
+s0 1.0575612068458016 1.3436160795359067 1.3911342250502967
+s1 1.0878283322148161 1.3139919048816413 1.411053709277525
+s2 1.0739916792272242 1.254047736980783 1.369000659357849
+s3 1.167397853266407 1.2367071802089962 1.2947843672318566
+s4 1.1860339439149898 1.3350646208215338 1.3849159937652162
+
+Projection information limits and factorial error audit (exploratory)  joint 95% max-t = 3.1698 over 60 quantities
+                             .002                             .004
+A                       0.24536 [ 0.23728, 0.25344]  0.28046 [ 0.27082, 0.29010]
+roll                    0.05406 [ 0.05001, 0.05811]  0.05957 [ 0.05575, 0.06340]
+axes                    0.32426 [ 0.31561, 0.33290]  0.37037 [ 0.36134, 0.37939]
+two                     0.33004 [ 0.32246, 0.33762]  0.36666 [ 0.35728, 0.37605]
+Aaxes                   0.42821 [ 0.42068, 0.43575]  0.46663 [ 0.45837, 0.47489]
+sign                    0.04480 [ 0.04001, 0.04960]  0.04236 [ 0.03770, 0.04702]
+signA                   0.33300 [ 0.32402, 0.34198]  0.36869 [ 0.35894, 0.37844]
+group                   0.26203 [ 0.25462, 0.26944]  0.26468 [ 0.25714, 0.27222]
+groupA                  0.54493 [ 0.53910, 0.55077]  0.57739 [ 0.57204, 0.58275]
+fourth                  0.29133 [ 0.28346, 0.29921]  0.28967 [ 0.28182, 0.29751]
+A fixed                -0.12716 [-0.14175,-0.11257] -0.00399 [-0.02018, 0.01220]
+A opt                   0.10385 [ 0.09787, 0.10984]  0.14659 [ 0.13833, 0.15484]
+A cmse                  0.01293 [ 0.01254, 0.01333]  0.01335 [ 0.01282, 0.01389]
+joint fixed            -0.20353 [-0.22012,-0.18693] -0.03354 [-0.05053,-0.01654]
+joint opt               0.09879 [ 0.09337, 0.10421]  0.14876 [ 0.14089, 0.15663]
+joint cmse              0.01634 [ 0.01589, 0.01679]  0.01489 [ 0.01439, 0.01540]
+joint-A opt            -0.00507 [-0.00669,-0.00344]  0.00217 [-0.00014, 0.00448]
+err z                   0.07037 [ 0.06917, 0.07158]  0.07912 [ 0.07725, 0.08099]
+err CDF share           0.06131 [ 0.05766, 0.06496]  0.07405 [ 0.06968, 0.07843]
+err gates share         1.02584 [ 1.01248, 1.03920]  0.88202 [ 0.86362, 0.90042]
+err rival share        -0.08715 [-0.09995,-0.07435]  0.04393 [ 0.02615, 0.06170]
+cond z                  0.05766 [ 0.05668, 0.05865]  0.06586 [ 0.06427, 0.06746]
+cond CDF share          0.06625 [ 0.06241, 0.07010]  0.07922 [ 0.07477, 0.08367]
+cond gates share        0.98211 [ 0.97114, 0.99308]  0.86292 [ 0.84792, 0.87793]
+cond rival share       -0.04836 [-0.05870,-0.03803]  0.05786 [ 0.04358, 0.07214]
+rivalchange             0.16548 [ 0.16290, 0.16806]  0.18526 [ 0.18080, 0.18972]
+rivalmiss               0.01164 [ 0.01094, 0.01233]  0.01895 [ 0.01762, 0.02028]
+switch                  0.05941 [ 0.05824, 0.06059]  0.06169 [ 0.05994, 0.06343]
+joint_center           -0.00007 [-0.00036, 0.00023] -0.00021 [-0.00049, 0.00008]
+fresh                   0.04044 [ 0.03958, 0.04129]  0.05233 [ 0.05083, 0.05384]
+Per-base ceilings, conditional on C plus the named summary. Axes from finite differences.
+scale model              A      roll      axes       two     Aaxes      sign     signA     group    groupA    fourth
+0.000 example      0.09592   0.05714   0.22041   0.18571   0.29796  -0.00204   0.20816   0.33878   0.54082   0.37143
+0.000 s0           0.24441   0.08036   0.26015   0.37531   0.40348   0.04640   0.34880   0.22121   0.52858   0.26843
+0.000 s1           0.20268   0.03652   0.26354   0.29276   0.37675   0.04139   0.26050   0.22763   0.45587   0.25928
+0.000 s2           0.14205   0.04972   0.23153   0.21307   0.29830   0.02699   0.26847   0.27699   0.45455   0.32812
+0.000 s3           0.14667   0.03333   0.24111   0.22667   0.34000   0.04778   0.21444   0.31556   0.52111   0.33222
+0.000 s4           0.19786   0.04736   0.24370   0.32850   0.38426   0.06035   0.29183   0.28419   0.51108   0.31551
+0.000 all          0.18647   0.04990   0.24852   0.28930   0.36319   0.04222   0.27427   0.26515   0.49736   0.29986
+0.002 example      0.23717   0.04788   0.30034   0.28278   0.38873   0.04178   0.32583   0.27995   0.57554   0.32992
+0.002 s0           0.28701   0.05612   0.34606   0.39610   0.47509   0.04092   0.37388   0.22848   0.56734   0.25558
+0.002 s1           0.26422   0.04963   0.34621   0.35104   0.45287   0.05373   0.36584   0.24884   0.52596   0.27223
+0.002 s2           0.18141   0.05514   0.27274   0.23672   0.34487   0.04894   0.27894   0.29029   0.51364   0.32547
+0.002 s3           0.19444   0.05030   0.27973   0.25447   0.35898   0.04361   0.25652   0.27492   0.51292   0.30266
+0.002 s4           0.25333   0.06158   0.34420   0.35981   0.45996   0.03830   0.33661   0.27907   0.56881   0.30633
+0.002 all          0.24536   0.05406   0.32426   0.33004   0.42821   0.04480   0.33300   0.26203   0.54493   0.29133
+0.004 example      0.31290   0.06107   0.38398   0.36676   0.46795   0.03786   0.39885   0.26458   0.61154   0.29937
+0.004 s0           0.30496   0.06159   0.38439   0.42052   0.49565   0.04224   0.39395   0.23794   0.58909   0.25949
+0.004 s1           0.27708   0.06228   0.37329   0.37000   0.47332   0.05159   0.37668   0.26925   0.56538   0.28953
+0.004 s2           0.22837   0.05433   0.32208   0.28290   0.39791   0.05021   0.33519   0.28418   0.55157   0.31432
+0.004 s3           0.24541   0.05854   0.33903   0.30916   0.42066   0.03487   0.31060   0.26717   0.55076   0.29258
+0.004 s4           0.29834   0.05790   0.39748   0.40096   0.50430   0.03586   0.38007   0.27302   0.59402   0.29754
+0.004 all          0.28046   0.05957   0.37037   0.36666   0.46663   0.04236   0.36869   0.26468   0.57739   0.28967
+
+Maximum discrepancies in independent recalculation of all 390 primary models
+p 0.0
+total 1.1102230246251565e-16
+within 2.7755575615628914e-17
+hvar 1.1796119636642288e-16
+cov 6.245004513516506e-17
+
+Information ceiling by direct orthogonal redraw and independently by reflection  joint 95% max-t = 2.5677 over 6 quantities
+                             .002                             .004
+original                0.24536 [ 0.23881, 0.25190]  0.28046 [ 0.27266, 0.28827]
+Householder             0.24380 [ 0.23790, 0.24970]  0.28125 [ 0.27383, 0.28866]
+difference             -0.00156 [-0.00752, 0.00441]  0.00078 [-0.00430, 0.00587]
+
+Gates at leader, fourth, fifth and remaining lower slots. Shapley shares of loss  joint 95% max-t = 3.1098 over 50 quantities
+                             .002                             .004
+A_raw                   0.09044 [ 0.08786, 0.09301]  0.08573 [ 0.08255, 0.08891]
+A_raw_leaders           0.49556 [ 0.48060, 0.51052]  0.46406 [ 0.44600, 0.48211]
+A_raw_fourth            0.08603 [ 0.07502, 0.09703]  0.11947 [ 0.10739, 0.13155]
+A_raw_fifth             0.06987 [ 0.06323, 0.07652]  0.07940 [ 0.07208, 0.08672]
+A_raw_rest              0.34854 [ 0.33822, 0.35886]  0.33707 [ 0.32538, 0.34877]
+A_within                0.06973 [ 0.06788, 0.07158]  0.06920 [ 0.06675, 0.07166]
+A_within_leaders        0.43414 [ 0.42281, 0.44547]  0.40968 [ 0.39680, 0.42256]
+A_within_fourth         0.14955 [ 0.13978, 0.15933]  0.17883 [ 0.16842, 0.18925]
+A_within_fifth          0.08403 [ 0.07769, 0.09038]  0.09024 [ 0.08363, 0.09685]
+A_within_rest           0.33227 [ 0.32363, 0.34091]  0.32125 [ 0.31165, 0.33085]
+R28_raw                 0.04387 [ 0.04247, 0.04527]  0.04210 [ 0.04040, 0.04379]
+R28_raw_leaders         0.43467 [ 0.42032, 0.44902]  0.41079 [ 0.39369, 0.42790]
+R28_raw_fourth          0.10083 [ 0.09469, 0.10697]  0.09770 [ 0.09171, 0.10369]
+R28_raw_fifth           0.09611 [ 0.08363, 0.10859]  0.12260 [ 0.10947, 0.13573]
+R28_raw_rest            0.36839 [ 0.35750, 0.37929]  0.36891 [ 0.35580, 0.38201]
+R28_within              0.04063 [ 0.03937, 0.04190]  0.03960 [ 0.03805, 0.04115]
+R28_within_leaders      0.42030 [ 0.40743, 0.43316]  0.40075 [ 0.38567, 0.41583]
+R28_within_fourth       0.10272 [ 0.09689, 0.10854]  0.09968 [ 0.09370, 0.10565]
+R28_within_fifth        0.11344 [ 0.10203, 0.12486]  0.13665 [ 0.12471, 0.14859]
+R28_within_rest         0.36354 [ 0.35361, 0.37347]  0.36292 [ 0.35094, 0.37490]
+R28/A within            0.58273 [ 0.57235, 0.59311]  0.57219 [ 0.56221, 0.58217]
+gain_leaders            0.45347 [ 0.43360, 0.47335]  0.42162 [ 0.40125, 0.44199]
+gain_fourth             0.21496 [ 0.19081, 0.23911]  0.28471 [ 0.26014, 0.30928]
+gain_fifth              0.04296 [ 0.03027, 0.05566]  0.02815 [ 0.01681, 0.03950]
+gain_rest               0.28860 [ 0.27119, 0.30602]  0.26552 [ 0.24887, 0.28217]
+Diagnostic by anchor. Bits changed, effect of unfreezing given group first and last, absolute within-variance units.
+A    0.002 leaders  +0.0533384 -0.0015032 +0.0656145
+A    0.002 fourth   +0.1699056 -0.0233769 +0.0460701
+A    0.002 fifth    +0.1212808 -0.0191472 +0.0308559
+A    0.002 rest     +0.0461706 -0.0103167 +0.0597366
+A    0.004 leaders  +0.0534718 -0.0023813 +0.0629198
+A    0.004 fourth   +0.1706287 -0.0199414 +0.0471603
+A    0.004 fifth    +0.1219882 -0.0174145 +0.0304809
+A    0.004 rest     +0.0467229 -0.0093605 +0.0572856
+R28  0.002 leaders  +0.0307893 +0.0001344 +0.0348332
+R28  0.002 fourth   +0.0354977 -0.0021273 +0.0110939
+R28  0.002 fifth    +0.1126106 -0.0122787 +0.0222309
+R28  0.002 rest     +0.0363796 -0.0034361 +0.0337975
+R28  0.004 leaders  +0.0310504 -0.0001070 +0.0328568
+R28  0.004 fourth   +0.0357280 -0.0019394 +0.0105852
+R28  0.004 fifth    +0.1130946 -0.0106080 +0.0223524
+R28  0.004 rest     +0.0367028 -0.0025402 +0.0323674
+
+Cheap anchor-only probability baselines and selected reversals  joint 95% max-t = 3.0420 over 36 quantities
+                             .002                             .004
+mse_A                   0.01288 [ 0.01252, 0.01325]  0.01341 [ 0.01295, 0.01388]
+mse_hard                0.02672 [ 0.02599, 0.02744]  0.03249 [ 0.03149, 0.03349]
+mse_softmax             0.01378 [ 0.01340, 0.01416]  0.01319 [ 0.01269, 0.01370]
+mse_phi0.25             0.01972 [ 0.01914, 0.02030]  0.02550 [ 0.02460, 0.02640]
+mse_phi0.5              0.01563 [ 0.01513, 0.01613]  0.02069 [ 0.01988, 0.02149]
+mse_phi1.0              0.01238 [ 0.01198, 0.01277]  0.01533 [ 0.01467, 0.01599]
+mse_phi2.0              0.01459 [ 0.01421, 0.01496]  0.01377 [ 0.01326, 0.01427]
+mse_phi4.0              0.02906 [ 0.02851, 0.02962]  0.02354 [ 0.02288, 0.02421]
+mse_phi8.0              0.06060 [ 0.05983, 0.06137]  0.05083 [ 0.04972, 0.05194]
+A minus phi1            0.00051 [ 0.00023, 0.00078] -0.00191 [-0.00236,-0.00147]
+A minus softmax        -0.00089 [-0.00119,-0.00060]  0.00022 [-0.00008, 0.00053]
+A/phi1 x build          2.01815 [ 1.97406, 2.06225]  1.69662 [ 1.64702, 1.74621]
+A vs iid model          0.62998 [ 0.60964, 0.65031]  0.50759 [ 0.48622, 0.52896]
+phi1 vs iid model       0.31215 [ 0.30179, 0.32252]  0.29918 [ 0.28719, 0.31116]
+screen                 -0.06223 [-0.06693,-0.05753] -0.06055 [-0.06581,-0.05528]
+verify                 -0.02532 [-0.03052,-0.02011] -0.02433 [-0.03043,-0.01824]
+negweight              -0.00031 [-0.00035,-0.00027] -0.00043 [-0.00047,-0.00039]
+grossweight             0.01052 [ 0.01012, 0.01092]  0.01553 [ 0.01479, 0.01627]
+Standalone conditional signed biases, by noise, 0 .002 .004
+bias_A -0.022836544061769107 -0.008005584300692635 0.007748181197972079
+bias_hard -0.0016428629557291667 0.01043097178141276 0.022104581197102863
+bias_softmax -0.04556508874143777 -0.020593421957255907 0.0022275144983743868
+bias_phi0.25 -0.0013069869112371398 0.009907307309238805 0.02188886774364479
+bias_phi0.5 -0.003977655382578476 0.008138616851371358 0.021034888506639413
+bias_phi1.0 -0.01482734842765295 0.001735854490373839 0.01751280714651796
+bias_phi2.0 -0.04458167798047261 -0.01846134125287834 0.005423601650459512
+bias_phi4.0 -0.1043240563532812 -0.06676770702666011 -0.026689350140960296
+bias_phi8.0 -0.1917469254669304 -0.14452130245275585 -0.08504359726447512
+Anchor ties, flat counts over 390*1024 0.0 0.0
+Selected worst of 1024 by screen covariance per model. One-sided 95% familywise Hoeffding half-width 0.01653767949006719
+0.000 independent cov<0 6/6, upper<0 4/6, range -0.0909497..-0.0130737
+0.002 independent cov<0 154/192, upper<0 117/192, range -0.1100093..0.0529844
+0.004 independent cov<0 147/192, upper<0 108/192, range -0.1127876..0.0419179
+Counts over all 390 307 229
+First noisy direction per base and scale. b j s screen row, screen covariance, validation covariance, accuracy and m
+0 0 1 484 -0.039928 -0.023635 0.821381 0.525046
+0 0 2 753 -0.047556 -0.006083 0.272644 0.098961
+1 0 1 295 -0.093614 -0.037720 0.402374 0.474293
+1 0 2 43 -0.069765 -0.031553 0.445038 0.396048
+2 0 1 774 -0.086927 -0.030405 0.282562 0.318957
+2 0 2 668 -0.077393 -0.034859 0.830780 0.598635
+3 0 1 723 -0.030844 -0.014781 0.169891 0.488736
+3 0 2 691 -0.019648 -0.005532 0.966888 0.654737
+4 0 1 288 -0.050973 0.002705 0.424011 0.722368
+4 0 2 288 -0.060006 0.006964 0.409363 0.594487
+5 0 1 380 -0.081146 -0.052129 0.751282 0.790540
+5 0 2 380 -0.162925 -0.112788 0.679901 0.630900
+
+Conditional randomized Sobol twin shifts
+Ratio to same-budget iid, n is paid residual count. plain uses that n without control.
+
+Conditional MSE versus iid. Joint over all budgets and methods  joint 95% max-t = 3.1401 over 56 quantities
+                             .002                             .004
+4 sobol n4              0.70850 [ 0.65243, 0.76458]  0.71410 [ 0.66683, 0.76137]
+4 A n1                  3.60420 [ 3.33493, 3.87347]  3.49529 [ 3.26871, 3.72187]
+4 A_plain n1            3.98628 [ 3.68676, 4.28581]  4.15077 [ 3.88065, 4.42090]
+4 A_unit n1             4.48120 [ 4.13082, 4.83158]  4.04468 [ 3.78251, 4.30685]
+32 sobol n32            0.47306 [ 0.43793, 0.50819]  0.45186 [ 0.42084, 0.48289]
+32 A n28                0.55544 [ 0.51638, 0.59451]  0.52576 [ 0.49059, 0.56092]
+32 A_plain n28          0.57708 [ 0.53621, 0.61795]  0.55672 [ 0.51879, 0.59465]
+32 A_unit n28           0.61142 [ 0.56922, 0.65362]  0.57307 [ 0.53667, 0.60947]
+128 sobol n128          0.37991 [ 0.35436, 0.40546]  0.36036 [ 0.33670, 0.38402]
+128 A n118              0.41794 [ 0.39043, 0.44545]  0.39806 [ 0.37089, 0.42522]
+128 A_plain n118        0.42599 [ 0.39765, 0.45432]  0.41089 [ 0.38224, 0.43953]
+128 A_unit n118         0.44899 [ 0.41978, 0.47820]  0.42504 [ 0.39741, 0.45267]
+128 R28 n63             0.88801 [ 0.82508, 0.95093]  0.82827 [ 0.77647, 0.88008]
+128 R28_plain n63       0.85075 [ 0.79290, 0.90860]  0.80884 [ 0.75767, 0.86001]
+128 curve n59           0.83922 [ 0.78199, 0.89644]  0.76366 [ 0.71585, 0.81148]
+128 curve_plain n59     0.94551 [ 0.87976, 1.01127]  0.89777 [ 0.83944, 0.95610]
+128 blend n8            7.37043 [ 6.80950, 7.93137]  6.63940 [ 6.18038, 7.09843]
+128 blend_plain n8     10.09993 [ 9.31570,10.88416]  9.65881 [ 8.95150,10.36613]
+512 sobol n512          0.31001 [ 0.28658, 0.33345]  0.29373 [ 0.27468, 0.31278]
+512 A n478              0.34169 [ 0.31515, 0.36823]  0.31464 [ 0.29474, 0.33453]
+512 A_plain n478        0.34656 [ 0.32004, 0.37307]  0.32259 [ 0.30148, 0.34370]
+512 A_unit n478         0.35740 [ 0.32988, 0.38492]  0.32809 [ 0.30810, 0.34808]
+512 R28 n406            0.47192 [ 0.43907, 0.50476]  0.42187 [ 0.39363, 0.45011]
+512 R28_plain n406      0.42422 [ 0.39225, 0.45619]  0.39798 [ 0.37284, 0.42313]
+512 curve n394          0.40985 [ 0.38067, 0.43903]  0.37479 [ 0.35029, 0.39928]
+512 curve_plain n394    0.43786 [ 0.40624, 0.46948]  0.40981 [ 0.38315, 0.43647]
+512 blend n312          0.52080 [ 0.48434, 0.55726]  0.47131 [ 0.43845, 0.50417]
+512 blend_plain n312    0.57515 [ 0.53370, 0.61660]  0.53552 [ 0.49941, 0.57164]
+
+Analytic residual cost at iid conditional targets. Use c=.5 for A and .75 elsewhere.
+work ratio tends to (1-r)*(2880+q)/2880 with many draws. critical n ignores integer rounding.
+A      0.002 r=0.09816 limit=0.96197 cut=46.8 paid n={ 4: 3.6074 32: 1.0307 128: 0.9783 512: 0.9660 }
+A      0.004 r=0.14777 limit=0.90904 cut=18.5 paid n={ 4: 3.4089 32: 0.9740 128: 0.9245 512: 0.9128 }
+R28    0.002 r=0.33880 limit=0.73926 cut=145.0 paid n={ 128: 1.3434 512: 0.8338 }
+R28    0.004 r=0.40686 limit=0.66317 cut=100.7 paid n={ 128: 1.2051 512: 0.7480 }
+curve  0.002 r=0.38557 limit=0.70403 cut=124.7 paid n={ 128: 1.3330 512: 0.7984 }
+curve  0.004 r=0.44142 limit=0.64004 cut=93.2 paid n={ 128: 1.2118 512: 0.7259 }
+blend  0.002 r=0.45908 limit=0.68367 cut=200.5 paid n={ 128: 8.6548 512: 0.8877 }
+blend  0.004 r=0.50460 limit=0.62613 cut=155.3 paid n={ 128: 7.9264 512: 0.8130 }
+
+Independent full-model reference. corrected MSE = mean shifted squared error minus iid reference variance
+Mean accuracy by noise 0, .002, .004 [0.9187746  0.85780429 0.76807327] reference variance [1.40863781e-07 2.24297035e-07 3.21122830e-07]
+
+Budget 1800000 ideal iid risks 0, .002, .004 [0.00011817 0.00018815 0.00026938]
+Method  n contexts/trials, charge, MSE/iid clean .002 .004, signed bias .002 .004
+sobol                    625  1800000   0.9092   0.9893   0.9320 +0.000660 +0.000665
+sobol2                   512  1474560   1.1253   1.2064   1.1545 +0.000937 +0.000659
+A_sobol_m                316  1794880   6.3543   1.8189   2.0548 -0.007194 +0.007979
+A_sobol_cv               205  1794160   2.7247   3.2283   3.0396 +0.000510 -0.000127
+A_sobol_same             205   590400   2.4290   3.3486   3.2150 +0.000551 -0.000152
+A_sobol_unit             205  1794160   3.3267   3.4453   3.1498 +0.000469 -0.000101
+R28_sobol_m               10  1646400  38.7640  37.2280  37.8129 -0.001009 +0.005341
+R28_sobol_cv              10  1678600  65.7767  55.1098  51.9667 +0.003529 +0.002984
+R28_sobol_same            10    28800  78.9760  63.2001  60.6025 +0.002873 +0.001393
+curve_sobol_m             10  1730000  32.9125  40.3007  39.7285 -0.011075 -0.011695
+curve_sobol_cv            10  1763000  74.9366  55.5352  51.4662 +0.001511 -0.000195
+curve_sobol_same          10    28800  78.9760  63.2001  60.6025 +0.002873 +0.001393
+blend_sobol_m              5  1688200  76.2375  70.0056  74.2410 -0.005105 -0.003466
+blend_sobol_cv             5  1706400 155.9766 102.6025  99.4947 +0.004254 -0.001879
+blend_sobol_same           5    14400 162.9778 123.9532 118.3868 +0.004956 -0.002578
+iid                      625  1800000   0.7513   0.9870   0.9735 -0.000012 -0.000066
+A_iid_m                  316  1794880   7.3617   1.7398   1.9971 -0.007439 +0.007783
+A_iid_cv                 205  1794160   2.4512   2.9030   2.6849 +0.000558 +0.000138
+A_iid_same               205   590400   2.7864   3.0095   2.8151 +0.000599 +0.000042
+A_iid_unit               205  1794160   2.8696   3.1318   2.8202 +0.000516 +0.000234
+R28_iid_m                 10  1646400  31.8296  37.1026  38.7360 -0.003024 +0.003660
+R28_iid_cv                10  1678600  48.9797  55.5166  53.7939 -0.000920 -0.002622
+R28_iid_same              10    28800  66.0046  64.2310  65.3861 -0.000903 -0.003881
+curve_iid_m               10  1730000  34.8213  41.4726  41.1483 -0.013941 -0.012587
+curve_iid_cv              10  1763000  42.9183  55.2596  54.8704 -0.000193 -0.001831
+curve_iid_same            10    28800  66.0046  64.2310  65.3861 -0.000903 -0.003881
+blend_iid_m                5  1688200  44.9381  76.3068  77.8763 -0.008640 -0.003396
+blend_iid_cv               5  1706400  60.2572 107.1272 105.4465 -0.000743 -0.002992
+blend_iid_same             5    14400  95.9847 129.1493 129.9738 -0.000903 -0.005052
+mass                       1  1796928   0.4214   0.2410   0.2750 -0.001012 +0.000563
+switch                     1  1796928   0.4591   0.2085   0.2170 -0.000972 +0.000051
+Per base empirical ratios of MSE to ideal iid
+scale base               iid         sobol        sobol2          mass        switch      A_iid_cv    A_iid_unit       A_iid_m    A_sobol_cv     A_sobol_m  R28_sobol_cv curve_sobol_cv blend_sobol_cv blend_sobol_m
+0.000 example         0.8273        0.5151        0.8934        0.0107        0.0724        3.0531        3.0143        3.2215        2.4373        1.2513       61.0229       28.5755      130.5420      127.9925
+0.000 s0              0.7214        0.9630        1.0870        0.6317        1.0895        2.3471        3.2846       17.7247        1.2770       13.9236       46.0385       47.9002      198.3681       92.5038
+0.000 s1              1.0272        0.9227        1.3691        0.0658        0.0546        2.4828        2.4784        6.6404        4.7568        7.2838       40.6222       38.0965       45.8524       28.8697
+0.000 s2              0.8649        1.1194        1.1173        0.0246        0.0096        3.2034        3.2889        2.4742        2.9953        1.3999       16.0322       13.6590       25.5199       25.3515
+0.000 s3              0.2599        0.7311        0.8536        0.0314        0.0038        2.3663        2.5126        1.9761        1.2895        2.2489       84.4546       96.3801      290.1539      177.1812
+0.000 s4              0.7055        1.0414        1.1809        1.2703        1.0656        1.9076        2.9008        7.2747        2.6715        6.4720      124.4794      175.5242      229.1495       49.8115
+0.002 example         0.9416        0.9614        1.2836        0.2555        0.2269        2.9371        2.9434        1.6570        3.1547        1.7773       52.4720       57.5727      113.8538       93.0177
+0.002 s0              1.0026        1.0062        1.1613        0.2073        0.2493        3.0951        3.2021        2.0595        3.5482        2.1238       57.7571       59.1424      114.5632       76.4916
+0.002 s1              1.0287        0.8382        1.0582        0.2943        0.2180        2.7822        3.1970        1.5228        2.9377        1.5949       57.8374       58.8303      108.7681       69.8339
+0.002 s2              0.8825        0.9319        1.1033        0.3154        0.1341        2.2381        2.5100        1.7767        2.8435        1.9430       57.9423       58.1203       93.1838       54.0261
+0.002 s3              0.9766        1.0660        1.3597        0.1784        0.1459        2.9705        3.1676        1.9720        3.1854        2.0422       49.8216       48.2185       85.3338       64.4479
+0.002 s4              1.0004        1.1378        1.3472        0.2075        0.2190        3.1115        3.3469        1.5581        3.4733        1.6051       52.1539       50.2017       92.9719       64.4437
+0.004 example         0.9987        0.9930        1.3345        0.1968        0.2522        2.5920        2.7020        1.7942        2.7155        1.8230       46.3254       52.1106      108.0110       83.5419
+0.004 s0              0.9791        0.9017        1.1074        0.2610        0.1247        2.6883        2.7709        2.2156        3.4534        2.4600       55.6571       49.7966      104.6449       80.3325
+0.004 s1              1.0810        0.7649        0.9683        0.2889        0.2785        2.5347        2.7141        2.2166        2.8955        2.1965       51.5499       50.3660      102.8876       72.9189
+0.004 s2              0.9683        0.8879        1.1034        0.3021        0.2000        2.9659        3.1408        1.8482        2.5514        1.4899       56.9522       57.8990       98.5269       71.3539
+0.004 s3              0.9552        1.0051        1.1622        0.3227        0.1898        2.7122        2.8085        1.8049        3.2834        1.8045       46.9254       48.8298       94.5941       74.8638
+0.004 s4              0.8529        1.0900        1.3269        0.2730        0.2512        2.7075        2.8622        1.8603        3.1065        2.1152       51.8325       51.6526       89.4438       65.7020
+
+Budget 7200000 ideal iid risks 0, .002, .004 [2.95412759e-05 4.70384977e-05 6.73443385e-05]
+Method  n contexts/trials, charge, MSE/iid clean .002 .004, signed bias .002 .004
+sobol                   2500  7200000   1.0484   0.8593   0.8075 +0.000034 +0.000004
+sobol2                  2048  5898240   1.7414   1.0758   1.0000 +0.000011 -0.000080
+A_sobol_m               1267  7196560  24.3866   3.3368   4.3033 -0.007408 +0.008054
+A_sobol_cv               822  7194144   3.3026   3.0155   2.6694 +0.000484 +0.000554
+A_sobol_same             822  2367360   3.2755   3.0657   2.8046 +0.000512 +0.000672
+A_sobol_unit             822  7194144   3.7257   3.3022   2.7980 +0.000457 +0.000436
+R28_sobol_m               43  7079520  29.0241  37.0152  37.4622 -0.002889 +0.004319
+R28_sobol_cv              42  7050120  49.5040  56.1950  50.8300 +0.001781 +0.001863
+R28_sobol_same            42   120960  48.7676  60.3759  55.9603 +0.001741 +0.001737
+curve_sobol_m             41  7093000  34.8396  44.9508  42.1212 -0.013114 -0.012125
+curve_sobol_cv            40  7052000  40.4940  56.9454  50.9992 +0.000862 +0.000710
+curve_sobol_same          40   115200  54.8735  63.2261  57.9617 +0.001782 +0.001995
+blend_sobol_m             21  7090440  56.8660  76.0512  74.9350 -0.007696 -0.003804
+blend_sobol_cv            21  7166880  80.5859 104.6687 100.8192 +0.001773 +0.000692
+blend_sobol_same          21    60480  97.2054 122.6876 117.5565 +0.002811 +0.000714
+iid                     2500  7200000   0.8634   1.0625   1.0319 -0.000067 -0.000183
+A_iid_m                 1267  7196560  27.9075   3.6059   4.2310 -0.008017 +0.007276
+A_iid_cv                 822  7194144   2.0508   2.9307   2.8400 -0.000039 -0.000290
+A_iid_same               822  2367360   2.0486   3.0371   2.9264 -0.000108 -0.000258
+A_iid_unit               822  7194144   2.6268   3.1614   3.0317 +0.000029 -0.000323
+R28_iid_m                 43  7079520  36.6891  34.1086  35.8183 -0.003794 +0.003504
+R28_iid_cv                42  7050120  48.8457  50.5171  49.7784 +0.001005 -0.000611
+R28_iid_same              42   120960  65.1091  57.3665  58.7029 +0.001710 -0.000449
+curve_iid_m               41  7093000  47.6819  43.6297  41.4455 -0.014671 -0.013078
+curve_iid_cv              40  7052000  46.5338  53.9506  51.4447 +0.000553 -0.000706
+curve_iid_same            40   115200  66.0660  60.4501  62.3677 +0.001066 -0.000788
+blend_iid_m               21  7090440  77.5411  76.2267  77.4886 -0.009952 -0.006848
+blend_iid_cv              21  7166880  82.0187 100.3383 103.3294 -0.000442 -0.003788
+blend_iid_same            21    60480 127.4647 121.7207 127.4595 +0.000517 -0.003595
+mass                       1  7196928   0.2480   0.1856   0.2480 -0.000168 +0.000132
+switch                     1  7196928   0.1930   0.1853   0.2631 +0.000136 -0.000009
+Per base empirical ratios of MSE to ideal iid
+scale base               iid         sobol        sobol2          mass        switch      A_iid_cv    A_iid_unit       A_iid_m    A_sobol_cv     A_sobol_m  R28_sobol_cv curve_sobol_cv blend_sobol_cv blend_sobol_m
+0.000 example         0.9419        1.1827        0.9781        0.4038        0.0053        2.4907        2.7762        2.2221        2.5735        1.1871       44.6316       33.6777       53.3801       73.4500
+0.000 s0              0.5748        1.2021        2.6633        0.4609        0.1952        2.0565        3.5247       67.3709        1.4851       63.2852       70.6257       59.6508       42.3424       55.3799
+0.000 s1              0.8084        0.9487        1.7551        0.2603        0.0720        1.3041        1.6388       29.6010        4.2014       26.0368       41.3306       35.9532       81.8085       40.7824
+0.000 s2              0.7171        2.3883        2.5388        0.0692        0.5284        1.8577        3.0665        6.4075        3.8795        3.9713       65.3392       47.5523       98.8469       39.4908
+0.000 s3              0.8771        0.4836        0.6893        0.0736        0.1728        1.7901        2.3738        4.3691        2.3687        3.7689       62.1175       52.6160       95.5182       72.3034
+0.000 s4              1.1937        0.6641        1.5886        0.1868        0.2544        2.9183        2.8182       30.7403        4.5118       24.1572       26.7346       21.0352      105.1065       66.5401
+0.002 example         1.0705        0.8835        1.1229        0.0970        0.1146        2.8240        2.8150        2.3692        3.1287        2.1862       48.5873       55.4570      113.7269       95.3661
+0.002 s0              1.1382        0.8437        1.0713        0.1849        0.1596        2.9532        3.1109        5.0374        3.1595        5.2501       60.8728       62.9053      111.2003       82.6525
+0.002 s1              0.9973        0.7892        0.9935        0.1863        0.2048        2.9537        3.2795        3.4383        2.5985        2.8017       58.1614       56.0772      106.8061       70.3504
+0.002 s2              1.0598        1.0078        1.1297        0.1332        0.2030        2.7931        2.9022        3.1927        3.0511        2.8605       47.4347       49.8882       95.9818       71.1704
+0.002 s3              1.0578        0.9630        1.1980        0.1541        0.1477        3.0311        3.2094        3.4598        3.2558        3.5246       52.6013       49.4767       95.0899       66.9797
+0.002 s4              1.0607        0.8151        1.0594        0.2656        0.2316        2.9397        3.3266        3.1938        3.1400        2.6693       58.8043       60.0889      101.2708       74.7629
+0.004 example         1.0924        0.8067        0.9271        0.1912        0.2041        2.8628        2.7776        3.1347        2.8986        2.5828       46.6966       49.9768      101.7202       79.3977
+0.004 s0              0.9671        0.9142        1.0734        0.1519        0.1780        2.7322        2.8813        5.3898        2.6402        5.8996       54.3716       55.0780      104.2498       78.6974
+0.004 s1              1.0846        0.7356        0.9070        0.2991        0.3050        3.0067        3.3216        5.7991        2.1327        5.7822       51.5231       46.5302       92.4192       65.1202
+0.004 s2              1.1892        0.8377        1.0173        0.3026        0.3112        2.9318        2.9928        2.2281        2.5901        1.8959       48.6813       53.2562      107.3884       78.3773
+0.004 s3              0.9815        0.8605        1.1342        0.2481        0.1847        2.9736        3.0507        2.5300        3.0288        2.3881       45.7571       47.1148       99.5473       72.7709
+0.004 s4              0.9425        0.7271        0.9751        0.2887        0.3548        2.6226        3.0271        4.2253        2.9778        4.6725       53.1531       53.1903      102.6240       78.3577
+
+Whole-model ratios, 18 and 72 denote 1.8M and 7.2M scalar work  joint 95% max-t = 3.3039 over 56 quantities
+                             .002                             .004
+18 sobol                0.98929 [ 0.86338, 1.11521]  0.93197 [ 0.81815, 1.04579]
+18 sobol2               1.20639 [ 1.06064, 1.35214]  1.15445 [ 1.01853, 1.29037]
+18 A_sobol_m            1.81885 [ 1.53370, 2.10401]  2.05478 [ 1.61145, 2.49811]
+18 A_sobol_cv           3.22830 [ 2.81671, 3.63989]  3.03963 [ 2.65627, 3.42298]
+18 R28_sobol_cv        55.10979 [47.90521,62.31437] 51.96672 [45.67442,58.25902]
+18 curve_sobol_cv      55.53515 [48.62950,62.44080] 51.46617 [45.50292,57.42943]
+18 blend_sobol_m       70.00563 [60.79736,79.21390] 74.24101 [65.05538,83.42664]
+18 blend_sobol_cv      102.60248 [89.33883,115.86613] 99.49473 [87.05048,111.93897]
+18 iid                  0.98704 [ 0.85158, 1.12251]  0.97347 [ 0.85837, 1.08858]
+18 A_iid_m              1.73977 [ 1.50007, 1.97947]  1.99713 [ 1.62316, 2.37111]
+18 A_iid_cv             2.90303 [ 2.57377, 3.23229]  2.68489 [ 2.35863, 3.01116]
+18 A_iid_unit           3.13181 [ 2.77565, 3.48797]  2.82018 [ 2.47656, 3.16381]
+18 mass                 0.24100 [ 0.15728, 0.32473]  0.27500 [ 0.17970, 0.37030]
+18 switch               0.20847 [ 0.13170, 0.28524]  0.21698 [ 0.14243, 0.29152]
+72 sobol                0.85926 [ 0.75250, 0.96602]  0.80747 [ 0.71589, 0.89904]
+72 sobol2               1.07584 [ 0.95557, 1.19612]  0.99997 [ 0.87929, 1.12065]
+72 A_sobol_m            3.33677 [ 2.53680, 4.13674]  4.30332 [ 2.93216, 5.67448]
+72 A_sobol_cv           3.01550 [ 2.62165, 3.40934]  2.66937 [ 2.34467, 2.99408]
+72 R28_sobol_cv        56.19499 [48.31442,64.07556] 50.82999 [45.23365,56.42632]
+72 curve_sobol_cv      56.94538 [48.89916,64.99160] 50.99923 [45.55321,56.44525]
+72 blend_sobol_m       76.05120 [66.11207,85.99034] 74.93495 [65.76689,84.10301]
+72 blend_sobol_cv      104.66869 [91.69630,117.64108] 100.81920 [89.10418,112.53422]
+72 iid                  1.06248 [ 0.93424, 1.19072]  1.03194 [ 0.90707, 1.15681]
+72 A_iid_m              3.60593 [ 2.82324, 4.38862]  4.23097 [ 3.01280, 5.44914]
+72 A_iid_cv             2.93068 [ 2.56043, 3.30094]  2.84005 [ 2.50333, 3.17677]
+72 A_iid_unit           3.16139 [ 2.78200, 3.54078]  3.03167 [ 2.67115, 3.39219]
+72 mass                 0.18555 [ 0.11791, 0.25320]  0.24797 [ 0.14669, 0.34924]
+72 switch               0.18531 [ 0.11165, 0.25897]  0.26313 [ 0.15412, 0.37214]
+
+Equal-mass orbits, fixed gains, one order sampled per draw  joint 95% max-t = 2.9476 over 30 quantities
+                             .002                             .004
+inner                   0.10387 [ 0.09905, 0.10869]  0.12000 [ 0.11594, 0.12406]
+equal2                  0.32470 [ 0.31542, 0.33399]  0.38938 [ 0.38088, 0.39788]
+both2                   0.40625 [ 0.40008, 0.41242]  0.44696 [ 0.44129, 0.45262]
+light2                  0.38068 [ 0.37433, 0.38703]  0.43651 [ 0.43052, 0.44251]
+outer2                  0.27715 [ 0.27200, 0.28231]  0.31660 [ 0.31132, 0.32188]
+equal4                  0.39705 [ 0.38789, 0.40621]  0.46473 [ 0.45616, 0.47330]
+both4                   0.47901 [ 0.47290, 0.48513]  0.52174 [ 0.51587, 0.52760]
+light4                  0.44621 [ 0.43958, 0.45284]  0.50825 [ 0.50190, 0.51461]
+outer4                  0.34292 [ 0.33708, 0.34876]  0.38828 [ 0.38221, 0.39435]
+pair 2 x cost           0.78797 [ 0.78061, 0.79533]  0.76967 [ 0.76331, 0.77602]
+pair 4 x cost           0.71643 [ 0.70914, 0.72373]  0.70084 [ 0.69433, 0.70734]
+light2 center           0.00016 [-0.00013, 0.00044]  0.00018 [-0.00017, 0.00052]
+light2 whole            0.13115 [ 0.12645, 0.13586]  0.13506 [ 0.12963, 0.14050]
+pair 2 offset          -0.00018 [-0.00053, 0.00018]  0.00010 [-0.00033, 0.00054]
+pair 4 offset          -0.00010 [-0.00053, 0.00033]  0.00013 [-0.00040, 0.00065]
+Per base, fixed conditional variance reductions
+sigma  base            inner     equal2      both2     light2     outer2     equal4      both4     light4     outer4
+0.000 example      0.073311   0.264850   0.363567   0.353470   0.275715   0.377592   0.468770   0.448524   0.362056
+0.000 s0           0.039428   0.200322   0.324266   0.279030   0.224790   0.263521   0.391205   0.329790   0.276477
+0.000 s1           0.081847   0.272425   0.374071   0.350996   0.275326   0.345647   0.444669   0.408259   0.327937
+0.000 s2           0.108977   0.283363   0.386480   0.384229   0.283765   0.380198   0.481918   0.477050   0.382349
+0.000 s3           0.087480   0.248954   0.367922   0.343940   0.262977   0.315030   0.441099   0.409281   0.335989
+0.000 s4           0.093499   0.308565   0.380869   0.337204   0.230624   0.382946   0.459310   0.401686   0.297996
+0.002 example      0.102712   0.322529   0.406261   0.399842   0.293896   0.393657   0.478817   0.471073   0.365655
+0.002 s0           0.118129   0.341438   0.414052   0.384850   0.266944   0.405149   0.478710   0.442369   0.325332
+0.002 s1           0.087875   0.313671   0.400850   0.371544   0.284989   0.385382   0.472725   0.434531   0.348355
+0.002 s2           0.084344   0.258240   0.368587   0.354071   0.270370   0.322950   0.435745   0.418862   0.334301
+0.002 s3           0.118866   0.332021   0.408948   0.386712   0.269130   0.416822   0.492257   0.462130   0.344066
+0.002 s4           0.109192   0.352173   0.422919   0.389086   0.280023   0.430698   0.501301   0.457299   0.348628
+0.004 example      0.124157   0.392001   0.447315   0.442158   0.315801   0.462927   0.518266   0.510633   0.384297
+0.004 s0           0.132117   0.392560   0.446646   0.438205   0.308653   0.461711   0.515423   0.503762   0.374805
+0.004 s1           0.104769   0.374615   0.438647   0.428194   0.323743   0.448922   0.512502   0.499581   0.395211
+0.004 s2           0.090119   0.318167   0.404941   0.393741   0.301147   0.393097   0.480194   0.467866   0.374538
+0.004 s3           0.131184   0.404243   0.454419   0.439851   0.307691   0.486770   0.535167   0.516041   0.382919
+0.004 s4           0.130920   0.431829   0.475350   0.463319   0.333289   0.512129   0.554754   0.538881   0.409001
+
+Fresh directions, paired rank versus z antithetic conditional risk  joint 95% max-t = 2.8902 over 20 quantities
+                             .002                             .004
+light2 conditional      0.38771 [ 0.38133, 0.39409]  0.44247 [ 0.43617, 0.44878]
+light2 whole            0.13278 [ 0.12799, 0.13757]  0.13797 [ 0.13290, 0.14304]
+light2 centered        -0.00010 [-0.00039, 0.00019] -0.00001 [-0.00034, 0.00033]
+light2 work within      2.75531 [ 2.72659, 2.78403]  2.50887 [ 2.48051, 2.53723]
+light2 work whole       3.90249 [ 3.88095, 3.92403]  3.87912 [ 3.85631, 3.90193]
+rank pair vs 2iid       0.77023 [ 0.76319, 0.77726]  0.74658 [ 0.73992, 0.75324]
+z pair vs 2iid          0.80046 [ 0.79319, 0.80773]  0.77388 [ 0.76614, 0.78161]
+rank pair / z pair      0.96223 [ 0.95500, 0.96945]  0.96473 [ 0.95828, 0.97117]
+rank pair offset        0.00050 [-0.00021, 0.00120]  0.00002 [-0.00084, 0.00087]
+z pair offset           0.00023 [-0.00051, 0.00097] -0.00030 [-0.00115, 0.00056]
+Fresh direct accuracy [0.85260568 0.75671919] reference noise [2.29629293e-07 3.28445007e-07]
+
+Fresh directions, full MSE / matched iid by budget, generator and count  joint 95% max-t = 3.1330 over 40 quantities
+                             .002                             .004
+18 iid hit 625          1.06004 [ 0.91954, 1.20053]  1.02080 [ 0.91139, 1.13021]
+18 iid cv 138           3.91087 [ 3.40103, 4.42071]  3.90273 [ 3.42935, 4.37611]
+18 iid same 138         4.45906 [ 3.86725, 5.05086]  4.34371 [ 3.80233, 4.88509]
+18 iid pair 285         1.80248 [ 1.55767, 2.04730]  1.74988 [ 1.52454, 1.97522]
+18 iid phi 614          1.33065 [ 1.10153, 1.55978]  3.25002 [ 2.67128, 3.82877]
+72 iid hit 2500         1.01121 [ 0.90387, 1.11856]  0.99721 [ 0.88635, 1.10806]
+72 iid cv 555           4.29946 [ 3.69045, 4.90847]  4.04782 [ 3.57047, 4.52516]
+72 iid same 555         4.82923 [ 4.16381, 5.49465]  4.59455 [ 4.07068, 5.11841]
+72 iid pair 1142        1.81550 [ 1.56783, 2.06317]  1.83874 [ 1.60450, 2.07297]
+72 iid phi 2457         3.37715 [ 2.57799, 4.17631] 10.76120 [ 8.62759,12.89480]
+18 sobol hit 625        0.92601 [ 0.81405, 1.03798]  0.91664 [ 0.81165, 1.02163]
+18 sobol cv 138         4.03086 [ 3.45788, 4.60383]  3.71638 [ 3.26361, 4.16914]
+18 sobol same 138       4.64986 [ 4.04545, 5.25427]  4.32375 [ 3.80346, 4.84403]
+18 sobol pair 285       1.78101 [ 1.54881, 2.01320]  1.73141 [ 1.51672, 1.94610]
+18 sobol phi 614        1.39691 [ 1.15407, 1.63974]  3.32823 [ 2.75457, 3.90190]
+72 sobol hit 2500       0.90847 [ 0.80342, 1.01351]  0.87895 [ 0.78166, 0.97625]
+72 sobol cv 555         3.78300 [ 3.27624, 4.28975]  3.71264 [ 3.29090, 4.13438]
+72 sobol same 555       4.25221 [ 3.70984, 4.79457]  4.15503 [ 3.66713, 4.64292]
+72 sobol pair 1142      1.67985 [ 1.44173, 1.91797]  1.61516 [ 1.42521, 1.80511]
+72 sobol phi 2457       3.45324 [ 2.67925, 4.22723] 10.87368 [ 8.66764,13.07971]
+Budget 1800000 scale base     iid_hit      iid_cv    iid_same    iid_pair     iid_phi   sobol_hit    sobol_cv  sobol_same  sobol_pair   sobol_phi
+0.002 example       0.83835     4.36554     4.82502     1.64007     0.91700     0.94876     3.90584     4.58141     1.70047     0.88161
+0.002 s0            1.02886     3.90702     4.55197     1.81662     1.63787     0.84577     4.18481     4.95249     1.92275     1.50367
+0.002 s1            1.28040     3.87308     4.47123     2.19882     1.45372     0.88792     3.56657     4.23041     1.35941     1.83284
+0.002 s2            0.96489     3.89485     4.47357     1.49120     1.39534     0.97006     3.75434     4.07012     1.74983     1.29747
+0.002 s3            0.98863     4.10911     4.81885     1.65090     1.28228     0.91879     4.49045     5.12848     1.86679     1.35271
+0.002 s4            1.02048     3.65126     3.98419     1.63015     1.06723     1.02346     4.34497     4.86599     2.12890     1.09233
+0.004 example       0.96886     3.92886     4.22436     1.72558     1.37279     0.88694     3.21729     3.61268     1.85086     1.32472
+0.004 s0            0.98661     3.51409     4.24487     1.73739     5.75343     0.87997     3.64642     4.45743     1.84531     5.32429
+0.004 s1            1.11731     4.23428     4.85474     1.98539     3.74857     0.85569     3.45382     3.95708     1.39275     4.40875
+0.004 s2            1.04365     4.04184     4.20400     1.48010     1.01970     0.97144     3.97543     4.64416     1.75609     0.88317
+0.004 s3            0.99199     3.61478     4.12380     1.55646     0.99496     0.93013     3.91988     4.61532     1.71709     1.06867
+0.004 s4            0.98648     4.01049     4.17564     1.79533     3.97911     0.99816     4.10748     4.66373     1.90387     4.14692
+Budget 7200000 scale base     iid_hit      iid_cv    iid_same    iid_pair     iid_phi   sobol_hit    sobol_cv  sobol_same  sobol_pair   sobol_phi
+0.002 example       0.95982     3.21516     3.74192     1.62047     1.55386     1.09734     3.85473     4.21878     1.74915     1.72577
+0.002 s0            0.83512     4.46013     4.80535     1.73275     4.45345     0.92375     3.87264     4.21812     1.55604     4.09375
+0.002 s1            1.12511     5.20926     5.89613     2.01147     4.43955     0.75834     3.38405     3.82117     1.70119     4.90282
+0.002 s2            0.97843     3.72826     4.20466     1.77390     2.84996     1.02504     3.77120     4.41352     1.62043     2.94730
+0.002 s3            1.03189     3.63182     4.23880     1.71274     3.34741     0.97975     3.87781     4.04239     1.62767     3.52490
+0.002 s4            1.08306     4.20742     4.72450     1.83598     2.16564     0.88832     4.07387     4.83767     1.80274     2.12308
+0.004 example       0.88246     3.91142     4.55148     1.64820     3.06096     0.92337     4.16906     4.22968     1.65265     3.09162
+0.004 s0            0.93839     3.99372     4.51164     1.74049    20.35092     0.83164     3.47390     4.20446     1.36172    19.58973
+0.004 s1            1.12679     4.45428     5.14901     2.14005    13.75436     0.85773     3.56485     3.67271     1.73469    15.04847
+0.004 s2            1.06555     4.24659     4.43550     2.15534     1.44719     0.97623     3.72411     4.15782     1.86809     1.51850
+0.004 s3            0.96150     3.56111     4.22147     1.56972     1.83247     1.04795     3.74900     4.39162     1.54549     1.79693
+0.004 s4            0.96811     3.91830     4.41850     1.70293    13.31719     0.76490     3.80518     4.44016     1.61227    13.19576
+
+All 60 public checkpoints, 0 or number of examples. One direction per base, descriptive.
+age           sigma     acc   within/total   oracle    fixed     sign  ceiling   light2
+          0   0.000  0.11260    0.49557  0.09684 -0.90783  0.09672  0.54231  0.01775
+          0   0.002  0.11152    0.50579  0.09577 -0.89131  0.09582  0.52792  0.02359
+          0   0.004  0.11072    0.51514  0.09766 -0.86820  0.09764  0.51900  0.03214
+    1048576   0.000  0.25908    0.47071  0.14004 -0.10951  0.20478  0.25184  0.29398
+    1048576   0.002  0.26101    0.46462  0.13783 -0.11557  0.20218  0.24427  0.29532
+    1048576   0.004  0.26228    0.45396  0.13491 -0.12829  0.19583  0.24831  0.29029
+    2097152   0.000  0.36912    0.52932  0.09374 -0.17871  0.13430  0.18803  0.26078
+    2097152   0.002  0.36674    0.53220  0.09346 -0.17948  0.13794  0.18508  0.26412
+    2097152   0.004  0.36123    0.52280  0.09688 -0.18068  0.13891  0.19482  0.27295
+    4194304   0.000  0.45637    0.50180  0.07904 -0.21080  0.10594  0.16867  0.27791
+    4194304   0.002  0.45083    0.51548  0.07909 -0.19822  0.10803  0.17179  0.28335
+    4194304   0.004  0.44070    0.50727  0.08360 -0.19412  0.11129  0.17737  0.28921
+    8388608   0.000  0.65059    0.46615  0.11356 -0.08739  0.17054  0.20325  0.33569
+    8388608   0.002  0.64191    0.47771  0.11560 -0.07316  0.17566  0.19914  0.34173
+    8388608   0.004  0.62137    0.47497  0.12079 -0.06032  0.17820  0.21017  0.35012
+   16777216   0.000  0.73942    0.45932  0.11837 -0.06914  0.17783  0.21760  0.35517
+   16777216   0.002  0.72823    0.45482  0.12194 -0.05713  0.18120  0.22427  0.35903
+   16777216   0.004  0.69921    0.43594  0.13050 -0.03838  0.19512  0.23281  0.37724
+   33554432   0.000  0.78475    0.40810  0.10369 -0.10971  0.16394  0.22830  0.35724
+   33554432   0.002  0.76780    0.41088  0.11734 -0.07194  0.17966  0.23441  0.37405
+   33554432   0.004  0.72725    0.38990  0.13059 -0.03795  0.19461  0.25041  0.39061
+   67108864   0.000  0.82235    0.42597  0.08672 -0.16476  0.14468  0.19268  0.34611
+   67108864   0.002  0.80088    0.42465  0.10493 -0.11032  0.16760  0.21079  0.37431
+   67108864   0.004  0.75295    0.39724  0.12412 -0.06031  0.19330  0.22969  0.39521
+  134217728   0.000  0.85267    0.40590  0.09241 -0.15131  0.16439  0.21283  0.35241
+  134217728   0.002  0.83016    0.41245  0.10812 -0.10071  0.19186  0.24206  0.38409
+  134217728   0.004  0.77596    0.38240  0.13743 -0.02918  0.21615  0.25713  0.41071
+  268435456   0.000  0.89094    0.41959  0.07225 -0.23958  0.14155  0.19954  0.32772
+  268435456   0.002  0.85502    0.39583  0.10670 -0.12159  0.18146  0.22683  0.37504
+  268435456   0.004  0.78623    0.36425  0.13938 -0.03188  0.21916  0.26058  0.40949
+  536870912   0.000  0.90669    0.43759  0.06041 -0.30445  0.12505  0.19677  0.33134
+  536870912   0.002  0.84114    0.35165  0.10224 -0.15565  0.16685  0.23766  0.37882
+  536870912   0.004  0.75090    0.33387  0.13232 -0.04058  0.20690  0.25872  0.41493
+ 1073741824   0.000  0.90968    0.44400  0.05871 -0.30652  0.12701  0.20251  0.31888
+ 1073741824   0.002  0.83247    0.33902  0.10332 -0.14222  0.17150  0.23266  0.38606
+ 1073741824   0.004  0.72910    0.32093  0.12245 -0.06214  0.19492  0.23577  0.41940
+flat and tied anchors [0. 0.]
+
+Pilot scale selection and exploratory controls, using separate seeds
+
+example 0.002 A0  -0.0892   0.1417   0.4393  -0.0016   0.0102   0.0008   0.0268   0.0197   0.0086   0.9174
+example 0.004 A0  -0.0420   0.1585   0.4706   0.0011   0.0162  -0.0006   0.0421   0.0301   0.0142   0.8491
+s0 0.002 A0  -0.5617   0.0955   0.2760  -0.0017   0.0118   0.0007   0.0497   0.0623   0.0172   0.8188
+s0 0.004 A0  -0.3203   0.1372   0.3539   0.0234   0.0137  -0.0001   0.0659   0.0722   0.0256   0.7139
+s1 0.002 A0  -0.5354   0.0948   0.2795  -0.0042   0.0150  -0.0039   0.0554   0.0673   0.0188   0.8079
+s1 0.004 A0  -0.3282   0.1146   0.3372   0.0340   0.0182  -0.0025   0.0716   0.0721   0.0243   0.6819
+s2 0.002 A0  -0.3748   0.0585   0.2687  -0.0005   0.0121  -0.0012   0.0258   0.0209   0.0056   0.9393
+s2 0.004 A0  -0.3381   0.0951   0.3190  -0.0038   0.0112  -0.0011   0.0314   0.0293   0.0094   0.9052
+s3 0.002 A0  -0.2521   0.0758   0.3247  -0.0111   0.0140   0.0001   0.0364   0.0262   0.0085   0.9005
+s3 0.004 A0  -0.0775   0.1615   0.4511  -0.0011   0.0135   0.0004   0.0509   0.0404   0.0182   0.8473
+s4 0.002 A0  -0.4791   0.1224   0.3109  -0.0174   0.0132  -0.0012   0.0497   0.0629   0.0196   0.8222
+s4 0.004 A0  -0.2151   0.2015   0.4102   0.0034   0.0123   0.0015   0.0596   0.0713   0.0293   0.7207
+n=768 rep=32 count=6 pilot CPU=1.103
+method          fixed   oracle    coef     bias      mse     ctr    VarY    VarH     cov      p
+A0             -0.3120   0.1221   0.3466   0.0017   0.0135  -0.0006   0.0471   0.0479   0.0166   0.8270
+A0.25          -0.1353   0.1362   0.4146   0.0011   0.0135  -0.0006   0.0471   0.0373   0.0155   0.8270
+A0.5           -0.0371   0.1372   0.4701  -0.0008   0.0137  -0.0005   0.0471   0.0292   0.0137   0.8270
+A0.75           0.0176   0.1326   0.5178  -0.0038   0.0141  -0.0005   0.0471   0.0233   0.0121   0.8270
+A1              0.0477   0.1258   0.5593  -0.0077   0.0148  -0.0004   0.0471   0.0189   0.0106   0.8270
+A1.5            0.0728   0.1117   0.6290  -0.0172   0.0173  -0.0003   0.0471   0.0133   0.0084   0.8270
+A2.0            0.0790   0.0996   0.6875  -0.0281   0.0208  -0.0002   0.0471   0.0099   0.0068   0.8270
+A3.0            0.0764   0.0823   0.7891  -0.0508   0.0291  -0.0002   0.0471   0.0062   0.0049   0.8270
+A5.0            0.0641   0.0641   0.9731  -0.0919   0.0464  -0.0001   0.0471   0.0032   0.0031   0.8270
+S0             -0.1364   0.1896   0.4327   0.0055   0.0077  -0.0001   0.0471   0.0477   0.0206   0.8270
+S0.5            0.0773   0.2027   0.5598   0.0030   0.0079  -0.0003   0.0471   0.0305   0.0171   0.8270
+S1.0            0.1190   0.1784   0.6341  -0.0038   0.0090  -0.0003   0.0471   0.0209   0.0132   0.8270
+S1.5            0.1172   0.1514   0.6776  -0.0134   0.0115  -0.0003   0.0471   0.0155   0.0105   0.8270
+R0             -0.0603   0.2753   0.4753   0.0019   0.0030   0.0002   0.0471   0.0574   0.0273   0.8270
+R0.5            0.1662   0.2984   0.6004  -0.0009   0.0035   0.0002   0.0471   0.0390   0.0234   0.8270
+R1.0            0.2006   0.2667   0.6676  -0.0085   0.0051   0.0001   0.0471   0.0282   0.0188   0.8270
+mean           -2.9796   0.0003   0.0100  -0.8270   0.7799   0.0015   0.0471   0.1432   0.0014   0.8270
+max            -1.8519   0.0009  -0.0228  -0.8270   0.7799   0.0009   0.0471   0.0834  -0.0019   0.8270
+first         -21.1435   0.0000   0.0014  -0.8270   0.7799  -0.0012   0.0471   0.9987   0.0014   0.8270
+example 0.002 all1.0  -0.0740   0.0087   0.2452   0.0001   0.0158  -0.0001   0.0275   0.0040   0.0010   0.9138
+example 0.004 all1.0  -0.0967   0.0022   0.1307   0.0013   0.0215  -0.0005   0.0410   0.0054   0.0007   0.8485
+s0 0.002 all1.0  -0.0971   0.0245   0.3097   0.0273   0.0134   0.0000   0.0533   0.0136   0.0042   0.8174
+s0 0.004 all1.0  -0.1091   0.0222   0.2914   0.0493   0.0161   0.0007   0.0701   0.0183   0.0053   0.7095
+s1 0.002 all1.0  -0.1106   0.0085   0.2105   0.0232   0.0193  -0.0005   0.0547   0.0104   0.0022   0.8040
+s1 0.004 all1.0  -0.0630   0.0262   0.3513   0.0481   0.0286  -0.0006   0.0735   0.0156   0.0055   0.6812
+s2 0.002 all1.0  -0.0585   0.0164   0.3187   0.0030   0.0148  -0.0002   0.0253   0.0041   0.0013   0.9383
+s2 0.004 all1.0  -0.0989   0.0168   0.2757  -0.0005   0.0143  -0.0003   0.0321   0.0071   0.0020   0.9006
+s3 0.002 all1.0  -0.0604   0.0114   0.2850  -0.0041   0.0186   0.0005   0.0392   0.0055   0.0016   0.8923
+s3 0.004 all1.0  -0.0537   0.0148   0.3173   0.0128   0.0206   0.0004   0.0520   0.0076   0.0024   0.8407
+s4 0.002 all1.0  -0.1137   0.0122   0.2375   0.0000   0.0171  -0.0009   0.0477   0.0103   0.0025   0.8241
+s4 0.004 all1.0  -0.0889   0.0071   0.2137   0.0072   0.0222   0.0014   0.0562   0.0087   0.0019   0.7264
+n=512 rep=32 count=6 pilot CPU=2.096
+method          fixed   oracle    coef     bias      mse     ctr    VarY    VarH     cov      p
+all1.0         -0.0869   0.0146   0.2753   0.0140   0.0185  -0.0000   0.0477   0.0092   0.0025   0.8247
+all2.0         -0.0482   0.0217   0.3579   0.0155   0.0146   0.0001   0.0477   0.0081   0.0029   0.8247
+max1.0         -0.0017   0.0768   0.4972   0.0103   0.0106   0.0002   0.0477   0.0148   0.0074   0.8247
+max2.0          0.0099   0.0664   0.5202  -0.0014   0.0163   0.0005   0.0477   0.0117   0.0061   0.8247
+adj1.0          0.1299   0.1775   0.6588   0.0078   0.0096  -0.0003   0.0477   0.0195   0.0129   0.8247
+adj2.0          0.1458   0.1739   0.7131   0.0021   0.0100   0.0000   0.0477   0.0163   0.0116   0.8247
+sec0.5          0.0500   0.1783   0.5410  -0.0016   0.0112  -0.0006   0.0477   0.0291   0.0157   0.8247
+secm0.5        -0.0048   0.1314   0.4955  -0.0278   0.0523  -0.0004   0.0477   0.0255   0.0126   0.8247
+sec1.0          0.1509   0.2286   0.6317   0.0020   0.0096  -0.0000   0.0477   0.0273   0.0173   0.8247
+secm1.0         0.1263   0.2230   0.6030  -0.0069   0.0157   0.0004   0.0477   0.0293   0.0176   0.8247
+sec1.5          0.1815   0.2400   0.6695   0.0040   0.0094   0.0004   0.0477   0.0255   0.0171   0.8247
+secm1.5         0.2032   0.2707   0.6670  -0.0041   0.0048   0.0006   0.0477   0.0290   0.0194   0.8247
+sec2.0          0.1665   0.2224   0.6662   0.0048   0.0100   0.0003   0.0477   0.0239   0.0159   0.8247
+secm2.0         0.2015   0.2615   0.6761  -0.0062   0.0032   0.0006   0.0477   0.0273   0.0185   0.8247
+mix1           -0.0318   0.1370   0.4739  -0.0022   0.0142  -0.0006   0.0477   0.0291   0.0138   0.8247
+mix2           -0.0493   0.1289   0.4596  -0.0024   0.0165  -0.0006   0.0477   0.0291   0.0134   0.8247
+mix3           -0.1452   0.1083   0.3952  -0.0137   0.0202  -0.0012   0.0477   0.0331   0.0131   0.8247
+hingeFalse1   -74.6759   0.0016   0.0046   0.0090   0.0146  -0.0019   0.0477   3.5962   0.0167   0.8247
+hingeFalse5    -9.2737   0.0021   0.0148  -0.0671   0.0326  -0.0000   0.0477   0.4559   0.0067   0.8247
+hingeFalse10   -3.3640   0.0019   0.0231  -0.1424   0.0657  -0.0001   0.0477   0.1683   0.0039   0.8247
+hingeTrue1     -0.6078   0.0948   0.2687   0.0123   0.0096   0.0005   0.0477   0.0627   0.0168   0.8247
+hingeTrue5     -0.0177   0.0655   0.4702  -0.0641   0.0296   0.0003   0.0477   0.0141   0.0066   0.8247
+hingeTrue10     0.0280   0.0470   0.6112  -0.1400   0.0638   0.0002   0.0477   0.0060   0.0037   0.8247
+r1/0.5          0.1782   0.3030   0.6091  -0.0008   0.0035   0.0000   0.0477   0.0390   0.0237   0.8247
+r1/1            0.2102   0.2714   0.6780  -0.0081   0.0051   0.0000   0.0477   0.0282   0.0191   0.8247
+r2/0.5          0.2667   0.3571   0.6652   0.0001   0.0027   0.0004   0.0477   0.0385   0.0256   0.8247
+r2/1            0.2881   0.3275   0.7425  -0.0056   0.0040   0.0004   0.0477   0.0283   0.0210   0.8247
+r4/0.5          0.3141   0.3886   0.6955   0.0008   0.0025   0.0001   0.0477   0.0383   0.0267   0.8247
+r4/1            0.3304   0.3605   0.7760  -0.0040   0.0036   0.0002   0.0477   0.0286   0.0222   0.8247
+example 0.002 linear1.0   0.0108   0.1655   0.5085  -0.0080   0.0127  -0.0005   0.0268   0.0172   0.0087   0.9174
+example 0.004 linear1.0   0.0996   0.2125   0.5784  -0.0059   0.0162  -0.0009   0.0421   0.0267   0.0155   0.8491
+s0 0.002 linear1.0   0.1215   0.2334   0.5909  -0.0164   0.0167   0.0013   0.0497   0.0332   0.0196   0.8188
+s0 0.004 linear1.0   0.1995   0.2750   0.6561  -0.0112   0.0159  -0.0002   0.0659   0.0421   0.0276   0.7139
+s1 0.002 linear1.0   0.0421   0.1694   0.5356  -0.0124   0.0191  -0.0011   0.0554   0.0327   0.0175   0.8079
+s1 0.004 linear1.0   0.1504   0.2231   0.6366   0.0027   0.0201  -0.0004   0.0716   0.0394   0.0251   0.6819
+s2 0.002 linear1.0  -0.1251   0.1174   0.4103  -0.0167   0.0121  -0.0003   0.0258   0.0180   0.0074   0.9393
+s2 0.004 linear1.0  -0.0367   0.1515   0.4729  -0.0096   0.0112  -0.0010   0.0314   0.0213   0.0101   0.9052
+s3 0.002 linear1.0   0.0919   0.1786   0.5894  -0.0023   0.0136   0.0009   0.0364   0.0187   0.0110   0.9005
+s3 0.004 linear1.0   0.1861   0.2468   0.6685   0.0059   0.0150   0.0008   0.0509   0.0281   0.0188   0.8473
+s4 0.002 linear1.0   0.1933   0.2691   0.6533  -0.0091   0.0187   0.0016   0.0497   0.0313   0.0205   0.8222
+s4 0.004 linear1.0   0.2911   0.3391   0.7267  -0.0018   0.0152   0.0017   0.0596   0.0382   0.0278   0.7207
+n=768 rep=32 count=6 pilot CPU=2.022
+method          fixed   oracle    coef     bias      mse     ctr    VarY    VarH     cov      p
+linear1.0       0.1277   0.2240   0.6040  -0.0071   0.0155   0.0002   0.0471   0.0289   0.0175   0.8270
+quad1.0/0.35    0.0539   0.2559   0.5295  -0.0145   0.0104  -0.0003   0.0471   0.0430   0.0228   0.8270
+quad1.0/0.5     0.0952   0.2484   0.5601  -0.0176   0.0111  -0.0003   0.0471   0.0373   0.0209   0.8270
+quad1.0/0.75    0.1304   0.2310   0.6025  -0.0244   0.0127  -0.0003   0.0471   0.0300   0.0181   0.8270
+quad1.0/1.0     0.1439   0.2126   0.6376  -0.0327   0.0149  -0.0003   0.0471   0.0246   0.0157   0.8270
+linear1.5       0.2043   0.2720   0.6671  -0.0045   0.0046   0.0003   0.0471   0.0288   0.0192   0.8270
+quad1.5/0.35    0.2305   0.3454   0.6342  -0.0104   0.0036   0.0001   0.0471   0.0404   0.0257   0.8270
+quad1.5/0.5     0.2571   0.3380   0.6715  -0.0128   0.0040   0.0001   0.0471   0.0353   0.0237   0.8270
+quad1.5/0.75    0.2686   0.3159   0.7209  -0.0184   0.0053  -0.0000   0.0471   0.0286   0.0206   0.8270
+quad1.5/1.0     0.2617   0.2906   0.7602  -0.0257   0.0073  -0.0000   0.0471   0.0237   0.0180   0.8270
+linear2.0       0.2035   0.2637   0.6768  -0.0062   0.0032   0.0003   0.0471   0.0271   0.0183   0.8270
+quad2.0/0.35    0.2689   0.3524   0.6726  -0.0099   0.0028   0.0007   0.0471   0.0367   0.0247   0.8270
+quad2.0/0.5     0.2979   0.3520   0.7184  -0.0118   0.0030   0.0005   0.0471   0.0321   0.0231   0.8270
+quad2.0/0.75    0.3105   0.3376   0.7794  -0.0164   0.0038   0.0004   0.0471   0.0262   0.0204   0.8270
+quad2.0/1.0     0.3014   0.3155   0.8259  -0.0227   0.0051   0.0003   0.0471   0.0218   0.0180   0.8270
+linear2.5       0.1852   0.2408   0.6756  -0.0053   0.0042   0.0001   0.0471   0.0248   0.0168   0.8270
+quad2.5/0.35    0.2538   0.3224   0.6844  -0.0073   0.0038   0.0007   0.0471   0.0324   0.0222   0.8270
+quad2.5/0.5     0.2886   0.3294   0.7396  -0.0088   0.0038   0.0006   0.0471   0.0284   0.0210   0.8270
+quad2.5/0.75    0.3100   0.3266   0.8159  -0.0124   0.0041   0.0005   0.0471   0.0231   0.0189   0.8270
+quad2.5/1.0     0.3067   0.3131   0.8750  -0.0176   0.0048   0.0004   0.0471   0.0193   0.0169   0.8270
+example 0.002 k0/0.5   0.1736   0.2276   0.6725   0.0023   0.0037  -0.0004   0.0275   0.0138   0.0093   0.9138
+example 0.004 k0/0.5   0.2097   0.2511   0.7112   0.0081   0.0049  -0.0013   0.0410   0.0204   0.0145   0.8485
+s0 0.002 k0/0.5   0.2469   0.2792   0.7462   0.0000   0.0048   0.0019   0.0533   0.0267   0.0199   0.8174
+s0 0.004 k0/0.5   0.3143   0.3316   0.8141   0.0107   0.0056   0.0002   0.0701   0.0351   0.0285   0.7095
+s1 0.002 k0/0.5   0.1579   0.2097   0.6680   0.0056   0.0065   0.0006   0.0547   0.0257   0.0172   0.8040
+s1 0.004 k0/0.5   0.2529   0.2791   0.7653   0.0175   0.0072   0.0017   0.0735   0.0350   0.0268   0.6812
+s2 0.002 k0/0.5   0.1246   0.1965   0.6232  -0.0015   0.0039  -0.0008   0.0253   0.0128   0.0080   0.9383
+s2 0.004 k0/0.5   0.2006   0.2461   0.6992   0.0037   0.0034  -0.0007   0.0321   0.0162   0.0113   0.9006
+s3 0.002 k0/0.5   0.2824   0.2968   0.8198   0.0080   0.0045   0.0003   0.0392   0.0173   0.0142   0.8923
+s3 0.004 k0/0.5   0.2921   0.3108   0.8028   0.0151   0.0055   0.0012   0.0520   0.0251   0.0201   0.8407
+s4 0.002 k0/0.5   0.2680   0.2936   0.7720   0.0098   0.0065   0.0004   0.0477   0.0235   0.0181   0.8241
+s4 0.004 k0/0.5   0.3453   0.3545   0.8610   0.0147   0.0054   0.0025   0.0562   0.0269   0.0231   0.7264
+n=512 rep=32 count=6 pilot CPU=4.721
+method          fixed   oracle    coef     bias      mse     ctr    VarY    VarH     cov      p
+k0/0.5          0.2512   0.2796   0.7582   0.0078   0.0052   0.0005   0.0477   0.0232   0.0176   0.8247
+k0/0.8          0.2755   0.2825   0.8636   0.0044   0.0050   0.0004   0.0477   0.0181   0.0156   0.8247
+k1/0.5          0.2171   0.2935   0.6622  -0.0129   0.0093   0.0006   0.0477   0.0319   0.0211   0.8247
+k1/0.8          0.2560   0.2892   0.7469  -0.0179   0.0098   0.0005   0.0477   0.0247   0.0185   0.8247
+k2/0.5          0.0357   0.2294   0.5212  -0.0441   0.0199   0.0011   0.0477   0.0403   0.0210   0.8247
+k2/0.8          0.1222   0.2298   0.5937  -0.0500   0.0208   0.0010   0.0477   0.0311   0.0185   0.8247
+k3/0.5          0.3124   0.3659   0.7233  -0.0133   0.0069   0.0008   0.0477   0.0334   0.0241   0.8247
+k3/0.8          0.3294   0.3506   0.8026  -0.0188   0.0077   0.0007   0.0477   0.0260   0.0208   0.8247
+k4/0.5          0.3325   0.3827   0.7342  -0.0132   0.0068   0.0010   0.0477   0.0339   0.0249   0.8247
+k4/0.8          0.3426   0.3625   0.8103  -0.0188   0.0078   0.0008   0.0477   0.0263   0.0213   0.8247
+k5/0.5          0.3871   0.4270   0.7659  -0.0136   0.0055   0.0009   0.0477   0.0347   0.0266   0.8247
+k5/0.8          0.3819   0.3970   0.8371  -0.0193   0.0066   0.0007   0.0477   0.0270   0.0226   0.8247
+k6/0.5          0.3291   0.3869   0.7214  -0.0192   0.0073   0.0010   0.0477   0.0355   0.0256   0.8247
+k6/0.8          0.3434   0.3672   0.7969  -0.0248   0.0083   0.0009   0.0477   0.0276   0.0220   0.8247
+example 0.002 r1d1all   0.1520   0.2921   0.5908  -0.0016   0.0016  -0.0013   0.0275   0.0230   0.0136   0.9138
+example 0.004 r1d1all   0.2098   0.3215   0.6292  -0.0016   0.0020  -0.0008   0.0410   0.0333   0.0210   0.8485
+s0 0.002 r1d1all   0.1685   0.3006   0.6013  -0.0005   0.0049   0.0020   0.0533   0.0443   0.0266   0.8174
+s0 0.004 r1d1all   0.2548   0.3490   0.6580   0.0156   0.0049   0.0002   0.0701   0.0565   0.0372   0.7095
+s1 0.002 r1d1all   0.0765   0.2534   0.5448  -0.0027   0.0047  -0.0012   0.0547   0.0467   0.0254   0.8040
+s1 0.004 r1d1all   0.2469   0.3403   0.6562   0.0178   0.0049   0.0006   0.0735   0.0581   0.0381   0.6812
+s2 0.002 r1d1all  -0.0032   0.2194   0.4982  -0.0089   0.0023  -0.0003   0.0253   0.0224   0.0111   0.9383
+s2 0.004 r1d1all   0.0324   0.2352   0.5185  -0.0080   0.0029  -0.0000   0.0321   0.0281   0.0146   0.9006
+s3 0.002 r1d1all   0.1952   0.2927   0.6341  -0.0064   0.0023   0.0024   0.0392   0.0285   0.0181   0.8923
+s3 0.004 r1d1all   0.2932   0.3584   0.7010   0.0016   0.0031  -0.0001   0.0520   0.0379   0.0266   0.8407
+s4 0.002 r1d1all   0.0900   0.2647   0.5518  -0.0147   0.0040  -0.0011   0.0477   0.0415   0.0229   0.8241
+s4 0.004 r1d1all   0.2122   0.3301   0.6259  -0.0001   0.0041  -0.0005   0.0562   0.0474   0.0296   0.7264
+n=512 rep=32 count=6 pilot CPU=1.967
+method          fixed   oracle    coef     bias      mse     ctr    VarY    VarH     cov      p
+r1d1all         0.1782   0.3030   0.6091  -0.0008   0.0035   0.0000   0.0477   0.0390   0.0237   0.8247
+r1d1branch      0.0783   0.1002   0.6813  -0.0008   0.0035  -0.0000   0.0477   0.0103   0.0070   0.8247
+r1d1inside      0.1004   0.2045   0.5836  -0.8247   0.7770   0.0000   0.0477   0.0286   0.0167   0.8247
+r1d1simple      0.0597   0.0981   0.6152   0.0087   0.0033  -0.0002   0.0477   0.0124   0.0076   0.8247
+r4d1all         0.3141   0.3886   0.6955   0.0008   0.0025   0.0001   0.0477   0.0383   0.0267   0.8247
+r4d1branch      0.1944   0.2034   0.8265   0.0008   0.0025  -0.0000   0.0477   0.0142   0.0117   0.8247
+r4d1inside      0.1203   0.1935   0.6192  -0.8247   0.7770   0.0001   0.0477   0.0241   0.0149   0.8247
+r4d1simple      0.1858   0.2011   0.7839   0.0038   0.0028   0.0001   0.0477   0.0156   0.0122   0.8247
+r1d2all         0.2742   0.3684   0.6642  -0.0005   0.0025   0.0007   0.0477   0.0399   0.0265   0.8247
+r1d2branch      0.1552   0.1647   0.8062  -0.0005   0.0025   0.0002   0.0477   0.0121   0.0097   0.8247
+r1d2inside      0.1217   0.2120   0.6050  -0.8247   0.7770   0.0005   0.0477   0.0276   0.0167   0.8247
+r1d2simple      0.1428   0.1612   0.7475   0.0086   0.0026   0.0000   0.0477   0.0138   0.0103   0.8247
+r2d2all         0.3889   0.4462   0.7363   0.0004   0.0017   0.0004   0.0477   0.0393   0.0289   0.8247
+r2d2branch      0.2468   0.2496   0.9031   0.0004   0.0017   0.0003   0.0477   0.0146   0.0132   0.8247
+r2d2inside      0.1473   0.2122   0.6439  -0.8247   0.7770   0.0001   0.0477   0.0244   0.0157   0.8247
+r2d2simple      0.2365   0.2439   0.8515   0.0054   0.0019   0.0003   0.0477   0.0161   0.0137   0.8247
+
+Run accounting and replay
+
+2,494.61 metered process CPU seconds (user + system, including pilots, failed
+checker attempt, compilation, independent checks, packaging and replay), plus
+60 s allowance for unmetered orchestration, ledger and Git. Peak per-process
+RSS 744672 KiB. The concurrent jobs stayed below the 3 GiB aggregate cap.
+Timed jobs ended at 03:23:15 UTC on 2026-12-20. No GPU work.
+
+Primary forecast pass 395.80 CPU s. Primary replay with first actual conditional
+scoring 402.53 CPU s. These cover all 35 methods and all 390 cases. Later
+all-model score replay against the original sealed digests and native independent
+recomputation used 477.33 CPU s including interpreter startup. The other full
+replays took 545.36 CPU s together. All 13 uncompressed tables including the
+preserved forecast digest index matched their SHA256s. Every reported statistical
+table reproduced byte for byte. Quick replay took 30.09 CPU s, 33.01 wall s.
+Machine load varied during the warm timings. The comparison above reports the
+measured implementations, including Python overhead where present. Compiling
+the native anchor substantially reduced that overhead.
+
+GNU time records, chronological completion order
+user_s system_s wall_s peak_KiB shell_exit
+0.34 0.08 0.45 60192 0
+1.21 0.10 1.32 68624 0
+2.08 0.19 2.29 72056 0
+2.08 0.13 2.24 70804 0
+4.51 0.39 4.97 80724 0
+2.13 0.07 2.30 69460 0
+3.92 0.12 4.17 219792 0
+4.26 0.20 4.67 216636 0
+0.55 0.06 0.64 96440 0
+2.97 0.41 3.52 744600 0
+1.18 0.20 1.40 81040 0
+1.37 0.30 1.72 724616 0
+3.34 0.28 2.76 740860 0
+387.50 8.53 408.58 179944 0
+74.51 11.58 87.38 81852 0
+0.41 0.05 0.47 145236 0
+50.20 2.49 53.29 743640 0
+1.15 0.07 1.25 178948 0
+124.66 15.80 141.90 140832 0
+0.29 0.04 0.34 73796 0
+0.25 0.04 0.29 72376 0
+39.49 1.38 41.25 73644 0
+398.20 4.57 407.47 202708 0
+1.47 0.14 1.63 253024 0
+12.32 2.02 14.48 73524 0
+0.64 0.03 0.70 147728 0
+0.89 0.10 1.01 78612 0
+27.01 2.96 30.58 78848 0
+1.27 0.18 1.46 121580 0
+0.68 0.07 0.77 159460 0
+35.77 2.83 39.00 123964 0
+4.44 0.34 4.85 730460 0
+76.54 17.61 95.10 111256 0
+1.18 0.10 1.29 161760 0
+2.11 0.26 2.40 735788 0
+40.27 2.01 42.47 735732 0
+1.08 0.11 1.21 146644 0
+10.28 1.71 12.04 126076 0
+4.71 0.15 4.98 290716 0
+27.34 2.75 33.01 744420 0
+28.86 2.27 31.75 744672 0
+2.83 0.14 4.07 290288 0
+469.95 7.38 524.53 735744 0
+482.37 62.99 588.30 744448 0
+2.59 0.18 3.26 289684 0

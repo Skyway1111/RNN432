@@ -6,7 +6,7 @@
 
 [Estimator](../../az/estimators/hybrid.py) · [Prefix reuse](../../az/estimators/hybrid.cpp) · [Sweep](../../az/estimators/refine.cpp) · [Experiment](../../experiments/hybrid.py) · [Scores](../../results/experiments/hybrid.txt) · [Data](../../results/experiments/hybrid.npz)
 
-[Prospective test and decision rules](../../experiments/arc/README.md)
+[Held comparison](../evidence/arc.md) · [Prospective test and decision rules](../../experiments/arc/README.md)
 
 ## The rule
 

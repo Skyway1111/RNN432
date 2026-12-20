@@ -55,6 +55,9 @@ sooner than choosing the lower one. Reordering the same pool to put hard
 examples first delayed learning by 2,976 updates versus random order. The
 best rule varied by start. The [saved courses](../experiments/lessons/README.md)
 let you replay the first start or search from another initialization.
+With [fresh batches after 8,192 updates](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation),
+the previously fastest course remained fastest or tied on 55/64 starts.
+Selecting it required trying the courses first.
 
 ## What the 432 weights do
 
@@ -104,17 +107,17 @@ beat every raw hit fraction within a specified arithmetic budget on 40 new
 edits. With ten, integrating just the last three inputs and the prefix length
 cost far more than the variance saved.
 
-**With ten inputs, weighted points win on the tested CPU with precomputed grids.** Vary the last arrival among the three leaders.
-[Reusing the prefix](angles/strata.md) across weighted points gave **26–35% of
-the mean squared error** of fresh float32 sampling at equal warm CPU time on
-9,984 noisy copies across three cohorts, four budgets and two noise levels.
+**With ten inputs, the [held comparison](evidence/arc.md) found a clear
+numerical advantage.** On perturbations of 192 new models, [integrating
+late arrivals](angles/hybrid.md) gave **25.8% of independent sampling’s mean
+squared error** at equal arithmetic across 13 budgets. At equal warm CPU
+time, [sharing prefixes](angles/strata.md) over more weighted points gave
+32.0% versus fresh sampling and 39.2% versus a precomputed bank. Building
+a grid for one use lost the advantage.
 
-This was exploratory. Equal-mass cuts stayed competitive. [Integrating winning
-intervals](angles/strata.md#what-transferred) was more accurate at equal arithmetic
-in all 24 comparisons. Treat these cohorts as development data. Full surprise
-accounting remains open. The points count weighted hits. The interval method deduces
-one conditional probability but still uses representative histories for the other
-nine inputs. [The mechanistic part of ARC’s challenge remains open](angles/strata.md#what-does-this-establish-on-arcs-example).
+Weighted hits are sampling. The hybrid deduces one conditional probability
+for late arrivals but samples histories for the other nine inputs.
+[The mechanistic part of ARC’s challenge remains open](angles/strata.md#what-does-this-establish-on-arcs-example).
 
 [Why does integration help?](findings/variance.md) Averaging one input removes
 almost the same absolute variance before and after training. The part arising

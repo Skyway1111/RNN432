@@ -2,7 +2,7 @@
 
 > Look up equal-compute tests, controls and approximation failures by topic.
 
-[All experiments and replay instructions](../evidence.md) · [Variance](../findings/variance.md) · [Hybrid](../angles/hybrid.md)
+[Held ARC comparison](arc.md) · [All experiments and replay instructions](../evidence.md) · [Variance](../findings/variance.md) · [Hybrid](../angles/hybrid.md)
 
 | Topic | Verdict | Plan → result | Commit | Main observation |
 |---|---|---:|---|---|

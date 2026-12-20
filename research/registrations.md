@@ -38,9 +38,10 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Do the gates have to match the prefix?](findings/order.md#do-the-gates-have-to-match-the-prefix) | 2499, 2500, 2501 |
 | [When should we integrate the last leader?](angles/hybrid.md) | 2364, 2367, 2378, 2394 |
 | [What do the public estimator calls cost?](../experiments/arc/README.md) | 2458, 2469 |
-| [Which estimators beat sampling on new models and perturbations?](../experiments/arc/README.md#decision-rules) | 2575 |
+| [Which estimators beat sampling on new models and perturbations?](evidence/arc.md) | 2575, 2808, 2887, 2890 |
 | [How much can initialization predict?](evidence/curricula.md) | 2648, 2693, 2764, 2783 |
 | [Can training sets be optimized?](evidence/curricula.md#exact-extremes-for-two-inputs) | 2657, 2674, 2679, 2782, 2706, 2717, 2722, 2795 |
 | [Can a decision integral beat every raw count?](evidence/symbolic.md) | 2656, 2671, 2677, 2728, 2733, 2778 |
 | [Which of ten training rules teaches RNN432 fastest?](evidence/training_sets.md) | 2633, 2667, 2681, 2700, 2718, 2731, 2749, 2854 |
+| [Do the chosen courses transfer to fresh continuations?](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation) | 2865, 2870, 2873, 2888, 2889 |
 | [How much does tracking the strongest rival explain?](evidence/competition.md) | 2761, 2771, 2777, 2825, 2838 |

@@ -3,7 +3,7 @@
 ## Accuracy
 Ratios below 1 beat independent sampling on mean squared error. Match arithmetic unless a row specifies time. The standard suite uses 32 Gaussian perturbations (σ = 0.002) of six networks and 2²⁴ float64 reference inputs per copy.
 
-- [Sharing prefixes across weighted points](research/angles/strata.md) gave [ratios of .256–.345](results/experiments/strata.txt) at equal warm CPU time against fresh float32 iid and .313–.421 at equal dense arithmetic. Exploratory, 9,984 copies across three groups, precomputed grids.
+- [Held ARC comparison](research/evidence/arc.md) on perturbations of 192 new learners. The hybrid scored .258 [.246, .270] at equal arithmetic over 13 budgets. With resident grids, [weighted points](research/angles/strata.md) scored .320 [.293, .346] against fresh iid and .392 [.360, .424] against banked iid at equal CPU time. Building a grid for a single query lost. [Exploratory results](results/experiments/strata.txt)
 - [Sweeping the last arrival among the leaders](research/angles/integration.md#a-faster-sweep-over-all-nine-rivals) beat warm float32 sampling at seven of nine budgets on an expanded panel. [Timing and transfer](results/experiments/rival_sweep.txt) use 192 directions per base and two noise levels.
 - [Following straight gaps](research/angles/lines.md) gives [standard ratios](results/bench/line_sigma0.002.json) from .220 to .503 over nine budgets. At 230.4M the ratio is .287.
 - [Checking a lead as the smaller rank gap opens](research/angles/integration.md) gives [standard ratios](results/bench/flow_sigma0.002.json) .365, .343, .287 and .196 at 0.9–7.2M. Like the [earlier gap rule](research/angles/gap.md), it loses at high budgets.

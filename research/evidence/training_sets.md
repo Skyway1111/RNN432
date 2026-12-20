@@ -112,3 +112,31 @@ to recurrence. Native accuracy before release predicted the subsequent
 easy–hard gap better than refit accuracy did (correlations 0.731 and 0.629).
 An additional control matching the gap between the top two logits only
 reached a pilot.
+
+## Does the chosen course survive a different continuation?
+
+Keep the first 8,192 updates of each selection course. Freeze the choices
+from the original experiment, replace every subsequent batch and refresh
+all evaluation panels. The [continuation](../../results/experiments/lessons/continuation.txt)
+covers all 640 trajectories. Intervals are simultaneous over eight contrasts.
+
+| Original choice per start | New restricted mean | Misses | Mean if swapped within pair |
+|---|---:|---:|---:|
+| Earliest sustained 75% | 9,992 | 0 | 14,776 |
+| Latest successful 75% | 20,184 | 9 | 16,616 |
+| Highest accuracy at 8,192 | 11,408 | 2 | 15,728 |
+| Lowest accuracy at 8,192 | 19,296 | 13 | 17,936 |
+
+The earliest course saved 4,784 [2,868, 6,700] updates versus applying
+the policy selected for the other start on the **same stream**. It saved
+4,056 [2,512, 5,600] versus always using the other learner’s easy choices.
+It was still earliest on 55/64 starts, counting ties. The latest successful
+course stayed latest among successes on 33/64. It delayed learning 3,568
+[1,952, 5,184] versus swapping but only 1,040 [−234, 2,314] versus hard.
+The latter misses the predicted 512-update lower bound.
+
+The fast and slow choices separated by 10,192 [9,029, 11,355] updates.
+Using only accuracy at release yielded 7,888 [6,347, 9,429]. Both choices
+require training multiple candidates. The test isolates persistence within
+an initialization and its first batches. It leaves prediction from initial
+weights alone open. [Replay the scores](../../experiments/lessons/README.md#fresh-continuations).

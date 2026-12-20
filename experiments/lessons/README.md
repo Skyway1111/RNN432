@@ -104,3 +104,20 @@ To train directly from the saved inputs without a teacher, load the bundle
 as `z`. Pass `int(z["index"])` and `z["bits"][j]` to `batches` for the
 policy at `z["rules"][j]`. Use `permutation=True` to include the other half.
 The learner computes the true labels as it trains.
+
+## Fresh continuations
+
+The [follow-up](../../research/evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation)
+shares the first 8,192 updates and independently replaces the suffix and
+assessment rows. Recompute the results from saved scores or collate the
+original 32 files from the archive in a full clone.
+
+```sh
+r=results/experiments/lessons
+"$SCIENCE" -m experiments.lessons.continuation report "$r/continuation.npz" | diff -u "$r/continuation.txt" -
+out=$(mktemp -d)
+git archive d8c25e75c4 registrations/lesson-tail | tar -x -C "$out"
+taildir="$out/registrations/lesson-tail"
+(cd "$taildir" && sha256sum --quiet -c continuation.sha256)
+"$SCIENCE" -m experiments.lessons.continuation collect "$taildir" | diff -u "$r/continuation.txt" -
+```

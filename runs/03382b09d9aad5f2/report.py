@@ -15,7 +15,7 @@ def get(mode):
         s = {k:a['stats'][...,i] for i,k in enumerate(STATS)}
         t = {k:a['details'][...,i] for i,k in enumerate(DETAIL)}
         c = {k:a['counts'][...,i] for i,k in enumerate(LOG)}
-        return list(a['specs']),s,t,c,a['diag'],a['fit'],a['seeds']
+        return a['specs'].tolist(),s,t,c,a['diag'],a['fit'],a['seeds']
 
 
 def endpoints(s,c):
@@ -55,7 +55,7 @@ def interval(x):
         a,b = (lo[i],hi[i]) if DIRECTION[i]==1 else (-hi[i],-lo[i])
         threshold = DIRECTION[i]*CUT[i]
         verdict = 'support' if a>threshold else ('refute' if b<threshold else 'unresolved')
-        print(name,'>' if DIRECTION[i]==1 else '<',CUT[i],estimate[:,i],[lo[i],hi[i]],verdict)
+        print(name,'>' if DIRECTION[i]==1 else '<',CUT[i],estimate[:,i],np.array([lo[i],hi[i]]),verdict)
     for name,rows in [('A',x[:176]),('B',x[176:])]:
         print('cohort',name,'bounds by endpoint',convert(rows.mean(0)))
 
@@ -66,7 +66,7 @@ def common(mode):
     print('accepted, offered, empirical acceptance, mean H,L conditional quantiles',
           diag[:,0].sum(),diag[:,1].sum(),diag[:,0].sum()/diag[:,1].sum(),diag[:,2:].mean(0))
     print('native, pair before, D positive, K positive, fixed T with bounded K, fixed T with free K,')
-    print('actual nearest max-D, shared scalar, reachable low/high, fraction lost by max-D')
+    print('actual nearest max-D, shared scalar, reachable low/high, absolute native success lost by max-D')
     keys = 'before pair D K Tfixed scorefree maxD shared'.split()
     for i,spec in enumerate(specs):
         vals = [s[k][:,:,i].mean() for k in keys]

@@ -170,10 +170,10 @@ def run(mode,lo,hi,n,cap,verify,path):
         if idx%16==15 or i == stop-1:
             print('through',i,'CPU',round(process_time()-start,2),'elapsed',round(monotonic()-clock,2),flush=True)
     a = {k:np.stack([b[k] for b in blocks]) for k in blocks[0]}
-    counts = a['counts']
+    counts = original['counts'] if verify else a['counts']
     print('feasible',np.round((counts[...,0]>0).mean((0,1)),5),
           'unknown',(counts[...,0]==0).sum((0,1)))
-    print('method totals',np.bincount(counts[...,1].ravel(),minlength=len(METHODS)),
+    print('stored method totals' if verify else 'method totals',np.bincount(counts[...,1].ravel(),minlength=len(METHODS)),
           'nodes,solver failures,branches,proof leaves',counts[...,2:6].sum((0,1,2)))
     if verify:
         ref.close()

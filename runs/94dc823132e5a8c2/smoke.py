@@ -27,6 +27,7 @@ def timed():
     for t in range(0,32768,256):
         x=gen.standard_normal((256,10,1024),dtype=np.float32)
         native(s.ctypes.data,t,256,x.ctypes.data,0,0,None,None,None)
+    store(CACHE/"developer.npz",s=s)
     s=s.astype(float)
     t=32768; i=7000
     tic=process_time()

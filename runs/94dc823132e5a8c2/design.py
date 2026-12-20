@@ -125,9 +125,17 @@ def match(center,radius,direction,axis,x,y):
     theta=brentq(gap,left,right,xtol=1.e-13)
     return at(theta),np.cos(theta)
 
-def double_match(center,radius,scores,q,g1,cal0,cal1,batches):
-    # Both initial slopes fixed. Vary two angles on the same unit sphere.
-    Q=basis(*q[:,:2].T,cal0,g1,cal1)
+def double_match(w,delta,g,cal0,radius,scores,batches):
+    # Match both native slopes. Use the same edit distance in the smaller free subspace.
+    q=basis(g[R],cal0)
+    e=delta[R]-q@(q.T@delta[R])
+    shrink=.04*(radius/.28)**2/(e@e)
+    assert 0<shrink<2
+    center=w+delta
+    center[R]-=shrink*e
+    radius=np.sqrt((2*shrink-shrink**2)*(e@e))
+    slopes=[gradient(center,x,y)[R] for x,y in batches]
+    Q=basis(g[R],delta[R],cal0,*slopes)
     direction=opposed(project(scores,Q))[0]
     axes=Q[:,-2:]
     def at(z):
@@ -146,13 +154,12 @@ def balance(w,delta,g,scores,sham,x,xc):
     y,yc=labels(x),labels(xc)
     g1=gradient(center,x,y)[R]
     cal0=gradient(w,xc,yc)[R]
-    cal1=gradient(center,xc,yc)[R]
     q=basis(g[R],delta[R],g1)
     dirs=propose(scores,sham,q)
     arms=[]; align=[]
     for j,v in enumerate(dirs):
         if j==4:
-            z,a=double_match(center,radius,scores,q,g1,cal0,cal1,[(x,y),(xc,yc)])
+            z,a=double_match(w,delta,g,cal0,radius,scores,[(x,y),(xc,yc)])
             arms.append(z); align.append(a)
         z,a=match(center,radius,v,q[:,2],x,y)
         arms.append(z); align.append(a)

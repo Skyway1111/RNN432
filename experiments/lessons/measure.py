@@ -61,9 +61,9 @@ def calibration(w, x, y, pred):
     ]
 
 
-def measure(i, w, n=32768):
+def measure(i, w, n=32768, *, keys=(ROOT + 4000, ROOT + 5000)):
     """Each check uses two independent panels. The combined fraction defines a pass."""
-    rng = [np.random.default_rng(ROOT + k + i) for k in (4000, 5000)]
+    rng = [np.random.default_rng(seed + i) for seed in keys]
     acc, top, calib = [], [], []
     a = elapsed()
     for j in range(w.shape[2]):

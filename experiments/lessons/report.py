@@ -77,10 +77,10 @@ def collect(root, indices):
     }
 
 
-def bands(values):
+def bands(values, seed=5629026):
     """One row per independent stream. Return mean and joint two-sided bands by column."""
     n = len(values)
-    rng = np.random.default_rng(5629026)
+    rng = np.random.default_rng(seed)
     counts = rng.multinomial(n, np.full(n, 1 / n), size=20000)
     x = values.reshape(n, -1)
     point = x.mean(0)

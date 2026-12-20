@@ -130,18 +130,8 @@ def contrasts(x):
         ('ridge-stale iid',0,get('ridge','acc')-get('stale','acc'))]
 
 def report(x):
-    from endpoints import bounds
-    names,cuts,vals = zip(*contrasts(x))
-    b = np.random.default_rng(START+7903).multinomial(COUNT,np.full(COUNT,1/COUNT),size=20_000)/COUNT
-    cv,interval = bounds(np.stack(vals,axis=1),b)
-    print(f'Joint central 95% start bootstrap, max standardized critical {cv:.6f}')
-    print('All oriented above registered bound. Start signs strictly positive / zero / negative.')
-    flags = []
-    for name,cut,(v,l,h),a in zip(names,cuts,interval,vals):
-        flag = 'pass' if l>cut else 'opposite' if h<cut else 'unresolved'
-        flags.append(flag)
-        print(f'{name:27s} >{cut:.3f} {v:+.6f} [{l:+.6f},{h:+.6f}] {flag:10s} {(a>0).sum()}/{(a==0).sum()}/{(a<0).sum()}')
-    print('pass,opposite,unresolved',*(flags.count(k) for k in ('pass','opposite','unresolved')))
+    from endpoints import compare
+    return compare(contrasts(x),3)
 
 if __name__=='__main__':
     if sys.argv[1]=='report':

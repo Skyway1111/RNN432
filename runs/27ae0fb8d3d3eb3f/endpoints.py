@@ -26,8 +26,8 @@ def columns(scores):
         ('P6 16384 onset M-D Y',.008,contrast('M','D',time=0,age=16384)),
         ('P6 onset T-D later-earlier',0,contrast('T','D',time=0)-contrast('T','D',time=0,age=16384))]
 
-def resampling(n=COUNT):
-    return np.random.default_rng(START+7900).multinomial(n,np.full(n,1/n),size=20_000)/n
+def resampling(n=COUNT,offset=0):
+    return np.random.default_rng(START+7900+offset).multinomial(n,np.full(n,1/n),size=20_000)/n
 
 def bounds(values,boot):
     estimate = values.mean(0)
@@ -36,11 +36,11 @@ def bounds(values,boot):
     cv = np.quantile((np.abs(rep-estimate)/np.maximum(scale,1e-30)).max(1),.95)
     return cv,np.stack([estimate,estimate-cv*scale,estimate+cv*scale],axis=-1)
 
-def primary(scores,boot):
-    rows = columns(scores)
+def compare(rows,offset=0):
+    boot = resampling(offset=offset)
     names,threshold,effects = zip(*rows)
     x = np.stack(effects,axis=1)
-    assert x.shape==(COUNT,16)
+    assert x.shape==(COUNT,(16,11,8,7)[offset])
     cv,interval = bounds(x,boot)
     print(f'Joint central 95% start bootstrap, max standardized critical {cv:.6f}')
     print('All predictions oriented >bound. Counts strictly better / equal / worse than zero.')
@@ -57,4 +57,4 @@ def acquire(key,rep):
 
 if __name__=='__main__':
     import sys
-    primary(acquire('scores',int(sys.argv[1])),resampling())
+    compare(columns(acquire('scores',int(sys.argv[1]))))

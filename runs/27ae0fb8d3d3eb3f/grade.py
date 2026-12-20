@@ -4,7 +4,6 @@ from time import monotonic
 import torch as t
 from second import *
 from score import Test,arr,vet,METRICS
-from endpoints import bounds
 
 def grade(age,j,rep,pilot=False):
     tic = monotonic()
@@ -49,20 +48,8 @@ def questions(x):
         ('local RMS T-D loss +128',.02,diff('Q',0)-diff('Q',128))]
 
 def report(x):
-    names,cuts,vals = zip(*questions(x))
-    matrix = np.stack(vals,axis=-1)
-    assert matrix.shape==(COUNT,11)
-    boot = np.random.default_rng(START+7901).multinomial(COUNT,np.full(COUNT,1/COUNT),size=20_000)/COUNT
-    cv,interval = bounds(matrix,boot)
-    print(f'Joint central 95% start bootstrap, max standardized critical {cv:.6f}')
-    print('All oriented above registered bound. Start signs strictly positive / zero / negative.')
-    flags = []
-    for name,cut,(v,l,h),a in zip(names,cuts,interval,vals):
-        flag = 'pass' if l>cut else 'opposite' if h<cut else 'unresolved'
-        flags.append(flag)
-        print(f'{name:27s} >{cut:.3f} {v:+.6f} [{l:+.6f},{h:+.6f}] {flag:10s} {(a>0).sum()}/{(a==0).sum()}/{(a<0).sum()}')
-    print('pass,opposite,unresolved',*(flags.count(k) for k in ('pass','opposite','unresolved')))
-    return interval
+    from endpoints import compare
+    return compare(questions(x),1)
 
 def get(age,rep):
     return np.concatenate([read(file('graded',j,age,rep))['scores'] for j in range(COUNT//GROUP)])

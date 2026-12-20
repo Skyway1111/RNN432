@@ -20,6 +20,7 @@
 | `centerline-transfer` | mixed | 1980 → 2100 | `6dcac19d` | Live integration lost on time. Sharing prefixes beat warm float32 iid at all four budgets on three cohorts. Equal-mass cuts stayed competitive. |
 | `conditional-payoff` | supported | 2121 → 2168 | `853d9295` | [Variation at fixed label](../findings/variance.md) rose from 12% to 66% of variance removed by averaging the last of the three leaders. |
 | `arc-starts` | mixed | 2213 → 2311 | `d6107e3f` | Prepared 192 unselected ordinary starts and 48 with a changed warmup. Some local optimizer checks missed an absolute tolerance. |
+| `stock-drift` | mixed | 2574 → 2698 | `f1a333b8` | Adam moments matched for identical gradients in 128 checks. Rounding changes ReLU derivatives. After 16,384 updates stock and grouped training differed on 10.73% of choices across 16 starts. |
 | `arc-audit` | supported | 2215 → 2322 | `e212b183` | An independent solver confirmed interval endpoints. A [hybrid](../angles/hybrid.md) improved on intervals at equal arithmetic on familiar learners. |
 | `stochastic-shadow` | mixed | 2217 → 2323 | `4441b4c8` | Projecting individual input effects can beat sampling conditional on three values. Integrating over those values erased the gain. |
 | `arc-cost` | supported | 2295 → 2410 | `e98d0172` | In the time used by the rival sweep at 115.2M operations, fresh and banked sampling processed 100,832 and 126,944 inputs. Arithmetic alone grants 40,000. |

@@ -126,6 +126,7 @@ All original study commits are ancestors of `master`. The snapshot
 `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
 `9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests.
 `c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
+`d8d5e840a2123b71de7ca5f36b1b64716c15dde6` holds the paired training precision tests.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

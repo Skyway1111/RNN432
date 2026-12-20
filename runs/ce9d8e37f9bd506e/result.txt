@@ -1,0 +1,951 @@
+latin-payoff   #2372   attempt ce9d8e37f9bd506e   slot 4   MIXED
+Base 97af947e9a63d7639de11644b0a416b615cb50e8. Registration #2443, acquisition f92c098,
+pre-replay lock #2457 at 05a076b. Reproduction from repository root in the science environment
+  bash runs/ce9d8e37f9bd506e/run.sh check
+  bash runs/ce9d8e37f9bd506e/run.sh verify
+Check independently tests the algebra, cells, direct choices and solver, then scores saved arrays.
+Verify regenerates the arrays in a disposable directory, using two CPU processes. It also needs
+the reviewed width-bridge Git object f18519929f14b97d5c6b76412a3cc3392f7885ba.
+
+On the five clean terminal M16,10 zoo models, Latin offsets leave 84.01% of the point variance
+at fixed histories. Even nesting all winner sets optimally within the same groups leaves 81.27%.
+Only 2.98% of independent variance comes from original label bands below .10 probability.
+On new grids, 74.36% comes from cells whose every switch lies less than .10 standard
+deviations from a label tie. On the main grids, 89.28% is in cells with one switch. The middle band alone contributes 51.92%. The network changes
+correctness inside at least one cell on 98–99% of terminal rows.
+
+The cost prediction only partly worked. Point/sweep variance at equal expected arithmetic was
+1.029 [.987,1.070] early, missing <1, and 1.375 [1.349,1.401] late. Seven of eight joint bounds
+passed. P5 empirical jitter variance divided by its frozen prediction was .994 early
+and 1.000 late. M4,3 retained .858, clearing .60. Its separate replay ratio was 1.010.
+All results use development weights and complete random grids. No prospective ARC evaluation,
+new training or noise directions. The results do not cover latency or adaptive stopping.
+
+What is identified
+------------------
+Let A>B be the two earlier leaders, F the fourth largest, X the last of the top three to
+arrive. At fixed history use y=(Phi(X)-Phi(F))/(Phi(5.5)-Phi(F)). For M4,3 replace F by -9.
+The ordered role is fixed. Correct labels on y-bands below B, between B and A and above A
+are positions of B,X,A. Conditional y is uniform. Truncating ten inputs above 5.5 costs
+<=10 Phi(-5.5)<1.91e-7 in population probability. The extra lower tail for n=3 costs
+<=3 Phi(-9)<3.4e-19. These bounds concern truncation, not the grid realization.
+
+affine.cpp independently subdivides each band at every preactivation zero, recursively
+propagating the endpoints. On each affine piece intersect the half-lines on which the target
+beats each rival. First index wins an interval-wide tie. Convert surviving intervals to y.
+This follows the actual Wi,Wh,Wo. Floating point is checked empirically. It is not certified.
+The production sweep follows jumps in slope instead. Maximum absolute band discrepancy
+7.23e-11 over 4,915,200 primary model-rows. No exclusions.
+
+For the complete query, row multiplier r is the normalized placement weight times gap tilt.
+Write f_i(u) for a success in cell i=[a,b] at y=a+u(b-a), w_i=r(b-a), p_i=integral f_i.
+The constant part of the accuracy formula drops out. Let G be exact conditional query mean,
+I_i=w_i² p_i(1-p_i), I=sum I_i. Different edge groups are independent. Within one group of
+L cells, assign a uniform permutation of the L equal offset bins with independent within-bin
+jitter. Set P_i(j)=L integral over bin j of f_i. Pairs sample distinct bins uniformly, so
+
+  Cov(f_i,f_h) = -Cov_j(P_i,P_h)/(L-1)   for distinct i,h in that group
+  V_group = sum I_i + [sum Var_j(w_i P_i)-Var_j(sum w_i P_i)]/(L-1).
+
+Singletons contribute only I_i. Opposite switches can increase variance. With L=2,
+unit weights and both cells winning on the left half, exactly one wins and V=0.
+Reverse one of the two cells and both or neither win, giving V=1. Both have I=1/2.
+The projection only sees bin averages. Within-bin independent variance, reported as loss, is .00920 I.
+geometry.py writes two difference events plus fractional ends per hit segment. Prefix sums
+yield the projected total and each cell's covariance with it. Squaring only after merging
+shared fractional bins recovers each projected diagonal. For sorted disjoint intervals this
+stage is linear in cells plus hit fragments, with no pair matrix. Full cells can be removed
+from centered moments but remain in L. The intersection searches sorted row boundaries.
+
+If S cells switch, Cauchy gives V_group >= sum I_i -
+[(sum sqrt(I_i))²-sum I_i]/(L-1) >= sum I_i * (1-(S-1)/(L-1)).
+A sharper bound comes from fixing each p_i. For bin means in [0,1] at fixed sum, any pair's
+dot product is maximized by sorting together and filling from one end with at most one
+fractional bin. The common arrangement f_i=1{u<p_i} attains all maxima simultaneously.
+Positive weights make this the exact minimum for arbitrary rearrangements at fixed groups.
+The three floors in increasing order are .53914, .66347, .81267 of I. Regrouping cells can
+beat these floors. A single pooled Latin group per branch leaves .97375 I.
+
+The same projection identity works for a signed difference f-g. Dropping its subtracted
+nonnegative variance term gives an error bound even for a badly aligned surrogate. With
+D_i=Pr(f_i differs from g_i), define c_L=L/(L-1) for L>1 and 1 for a singleton. Then
+  |sqrt(V_f)-sqrt(V_g)| <= sqrt(sum_i c_L(i) w_i² D_i).
+This uses the triangle inequality for centered L² and Var_i(f-g)<=D_i. No smoothness,
+monotone winner or additive response assumption enters the exact variance.
+
+Design and work
+---------------
+PCG64 seeds are listed in plan.txt and below. All clean public s0..4, 0 then powers of two from
+2^20 to 2^30 training sequences. At initialization and final use 512 paired layouts, four repeats per
+placement. Each branch uses hybrid.lines, power 1.25, 160 early rows (one-based arrivals
+3..6), 800 late (7..10). Point counts 4/4/5/5/5/6/7/9, bend .65, edge grouping. The two
+branch variances add with coefficients (1/6)² and (5/6)². T averages Gbar_s*(1-Gbar_s)
+over models. The 95% bands for P1..P4 resample whole paired layouts 10,000 times with a
+single max-standardized cutoff. They condition on these models. Intermediate ages use 64
+layouts. P5 uses actual schedules at 2.16M and 8.64M but completes all rows. All 64 new
+seeds per cap and both branches reuse the exact production points code for 32 jitters/model.
+M4,3 uses 64 repeats per role, 256 layouts and 128 new direct NumPy replay layouts.
+
+Var(points)=Var_layout(G)+E_layout V by conditioning. For many independent complete grids
+at fixed expected arithmetic, ratio A=sum_s Cpoint_s (Var G_s + E V_s) / sum_s Csweep_s Var G_s.
+C is mean charge, including setup 24000, 720 per line, 36 per planned trial and active
+column costs with the actual support tests. No selection by realized work. Counterfactual
+jitter substitutions in the primary table hold point prices fixed. G sampling variability
+must be measured. A point-dependent stop or renormalization can invalidate this conditioning.
+
+A constant answer per label gives zero jitter. For a surrogate success g_i define
+R=sum w_i² Var_u(f_i-g_i), using the same offset in both. It measures centered disagreement,
+so a predictor of the mean alone scores I. Retaining just A,B,X as possible winners while
+using the full recurrent network leaves R=.05983 I at final and 2.205 I at init. Zeroing
+recurrence leaves 1.008 I at final. For arrival hinges propagate their true ReLU responses
+from the left endpoint, replacing later ReLUs by secants between the two physical band ends.
+For arrivals 7..9, R is .4443 of interpolating logits alone. At 10 the hinge result is exact
+and excluded. A small R alone establishes neither cheap evaluation nor matching every label.
+
+Exploratory checks and failed predictions
+-----------------------------------------
+#2463. On 1,536 new early and 512 late layouts the mixed early branch remains inconclusive,
+1.024 [.999,1.048]. s0/s4 favor integration, s1/s2/s3 favor points. Give each arrival its own
+Latin groups, pro-rate fixed setup by histories in its branch and retain the same outer draws.
+The k=3..10 ratios are .832 .885 .973 1.070 1.227 1.392 1.551 1.535 with simultaneous
+intervals within each branch. The ratio E[V]/Var(G) falls from 1.11 at
+k=3 to .15 at k=10. But the mean price of points rises from .376 to 1.332 times the sweep
+price. Even zero point jitter at the measured prices leaves a ratio of 1.072 on the full late
+branch. Fewer downstream slope changes make late integration competitive. Changing the number
+of points to 3..9 failed to reverse the k>=6 comparisons in the sampled sensitivity table.
+This comparison is conditional on m=4 and clean models. The production study in #2322 used
+perturbed models, different repeats and caps with stops.
+
+Crossing width and length separately on the 44 reviewed width-bridge starts 952000..43
+clarifies transfer. Hold five trials and 480 histories fixed. At init n=3 has larger N*V/T
+than n=10 at both widths. The predicted larger increase for n=10 at 4096 is unresolved
+at width 4 and reversed at width 16, also for matched rates and last-arrival only. At width
+16 and peak .01, n=3 N*V falls .00742 to .00088 and T falls .21835 to .00801. Its N*V/T thus
+rises .034 to .110. At n=10 N*V rises .00084 to .00968 and T .08909 to .24764. Look at both
+absolute variance and normalization. These are earlier trained weights than the zoo terminals.
+
+#2472, #2481, #2493. Why do points approach live integration? A switch in a cell of width
+h at fractional position u contributes r²h²u(1-u) if alone. For two independent offsets let
+J be the number of intervening changes in correctness. True cell variance in units r²h²
+equals P(J odd)/2. Summing isolated contributions gives E J/2, an upper bound exceeding
+truth by E floor(J/2). A further bound is h²r²/4 per switch. The isolated sum was 1.036 I at
+production counts. For exact event computation use the ordered kernel min(u,v)-uv times signed
+unit jumps, summing cross terms with a running prefix inside each cell.
+
+The greedy allocation m_b to band mass q_b has a common multiplier d satisfying
+sqrt((m_b-1)m_b) <= d q_b <= sqrt(m_b(m_b+1)). This follows by comparing final marginal gains
+q_b²/(m_b(m_b+1)) to the last assigned one. Thus C-3<d<C+3 for C total trials and m_b/C
+converges to q_b. To locate any switch, start every count at max(1,floor((C-3)q_b)) and
+make at most five greedy increments. phase.py evaluates C through 2^20 without enumerating
+empty cells. In a band cut by increasing warp phi, write lambda=phi'(phi^-1(relative switch)).
+Then C h tends to lambda. If normalized inverse-warp switch locations have continuous densities
+conditional on band sizes, fractional positions approach uniform in expectation. Distinct
+switches eventually separate. With integrable weighted switch count (finite network here),
+  C² E I_C -> E sum_over_switches r² lambda² / 6 .
+This is an ensemble approximation. Individual fixed switches can oscillate, and atoms or
+near-atoms need not mix rapidly. With phi' <= 1.65, q_b/m_b <= sqrt(2)/(C-3) for C>3,
+the isolated upper bound gives O(C^-2). The Latin expression also gives V<=2I.
+
+With 64 trials, I64/I32=.260, V64/I64=.9833. The limit overpredicted I64 by 22.8%,
+missing 12%. In new data, 85.8% of the signed gap came from phases of switches above X=3
+in the highest band. Normal CDF compression leaves many close to the upper endpoint.
+Even 65,536 trials missed the predicted 5% tolerance at +5.41%. If D is distance in y
+to the nearest band endpoint, one switch contributes at most r² h D. Use the heuristic
+r² min(lambda²/6,C lambda D) for its scaled contribution. No fitting. On new m4 layouts
+at C=20,48,192 this gave .9995,1.0062,1.0000 of true aggregate I on M16,10, and .9523,
+.9780,.9870 on M4,3. The small C20 confidence interval crosses the .95 threshold.
+Width 16 length 3 at 4096 is a real counterexample (.792 and .853 at C20 and 48).
+The correction assumes the network switches are known. It predicts costs of resolving
+them for new counts. It is neither a guaranteed bound nor a shortcut to the winner set.
+
+#2481, #2507, #2513, #2521. Two probes at X=B and X=A suffice to form local adjacent
+comparisons B vs X and A vs X. Require the incident inequalities for the correct label.
+A tangent at each tie leaves R=.485 I on the terminal M16,10. Retain the actual activation
+changes at arrival, freeze later gates at the appropriate tie and R=.359 I. This local
+approximation fails at init. Independent forward propagation with frozen masks checked the
+reverse sensitivity calculation. Using just the two tie choices to split edge groups gives
+V=.689 I across arrival times vs .820 I for four physical width bins. In fresh early replay,
+the split reduces V to .815 of stock but costs 1.341 times as much even sharing prefixes.
+At equal expected work its jitter component is 1.092 times stock, and G is unchanged.
+
+Using only position and two earlier pulses 1 and .75 with all lower inputs zero retrieves
+13.2% of the tie benefit, missing 25%. Grouping by raw order retrieves 4.3%. Four mass bins
+beat the pulse grouping and the pulse table itself costs ~12.7% of early point work when
+generated once per query. Splitting by exact role worsens V by 9.9%. Small groups have few
+bins, and a homogeneous role need not yield like-signed residuals. Properly charge any advice.
+
+Cuts intervention. Place a symmetric exponential intensity of switches on each side of a
+true tie, incident sources added within a band. For scale s the isolated variance objective
+in a cell at distance d with width h is proportional to
+  exp(-d/s) s² [h/s - 2 + (h/s+2) exp(-h/s)].
+For one edge, the split in an interval of width H lies s log((H/s)/(1-exp(-H/s))) from
+the near side. Use 20 coordinate iterations for a three-cell candidate and symmetric
+middle cuts. Enumerate allocations for four or five trials. These are candidates, with
+no global optimality claim for three cells. A .05 conditional-CDF scale reduced early I
+to .9437 of stock as predicted, but V only to .9887. Moving the cuts alone hurt V even
+though it helped I. The best exploratory joint scale .10 gave V=.9721. The cost sensitivity
+holds the outer variance from the new crossover sample fixed and varies allowance for
+generating the new cuts. It excludes training a rule, elapsed time and optimized setup.
+All four new lottery designs passed direct forward replay, joint 95% inside [.93,1.07].
+
+Exploratory calibration, after viewing replay. On the first half of the new layouts,
+separately per schedule and model, take the mean of the exact V forecasts and fit a
+least-squares multiplier of I through zero. On the second half compare V to these
+baselines and raw I by squared loss against mean squared direct deviations. Normalize
+by the squared training mean, resample test layouts paired. Raw I and a constant fare
+worse on both sizes. The calibrated I penalty is unresolved (.000206 [-.000467,.000879]
+on M16,10). The full expression predicts without this advice.
+
+Next discriminator. On separate complete layouts, predict the per-model crossover using a
+small independent pilot of actual sweep price and outer variance. Compare to one universal
+split under the same paid work, including the pilot. Then stress with a stop depending only
+on prefix work versus the actual adaptive stop to isolate any loss of unbiasedness.
+
+Inputs and checks
+-----------------
+All new seeds are PCG64 roots, with layout, model and branch indices as in the scripts.
+5480000..12 algebra, direct choices and pilots. 5480100/101 main layouts/prices.
+5482000/1 age panels. 5484000..63 P5 layouts, 5485000/1 jitters. 5486000/1 M4,3,
+5486100 small P5. 5487000 width-bridge matched starts, 5487100/1 cost crossover.
+5487300 scaling, 5487500 phase decomposition, 5487600 local ties, 5487800 and 5487810
+correction transfer, 5487900/1 cuts, 5488200/1 replay, 5488500..2 pulse grouping.
+Exploratory pilots use separate roots ending 19 or 99. Bootstrap 5489000..9019.
+The public zoo archives supply the packed weights. The Git path and packed
+SHA256 values are printed in the regeneration log. bridge.py reads only reviewed states.npz.
+Logs headed by progress identify work counts. Arrays hold the evidence used by the scorer.
+Age 0 and powers are training examples in the zoo, steps in width-bridge.
+
+Preflight failures, all before the primary acquisition. A compact residual lookup gave one
+adjacent-cell endpoint the wrong total. Separating cell keys fixed it. Direct M4,3 probes
+then caught six mismatches out of 640 for s3 init with all-zero logits on an open interval.
+Rounding a coincident activation root made a false sign survive. Zeroing just one coordinate
+at a normalized cut still missed four. Solving -drive/a in physical units and explicitly
+zeroing the root coordinates fixed the tie intervals. Final direct independent decisions
+all match. Explicit dense bin products, small permutations and signed intersections agree.
+No data-dependent row removals, no handling of adaptive stopping, no finite-precision proof.
+Minute-scale jobs followed reduced pilots. CPU only, OMP 2, BLAS 1, CUDA hidden.
+
+Resources and raw data
+----------------------
+Metered acquisition, pilots, checks and full regeneration twice total 1570.22 CPU s below.
+The first five preflight/debug passes took 4.07+4.50+3.45+4.93+4.92=21.87 CPU s.
+Standalone scores took a further 14.71 CPU s metered. Total timed 1606.80 CPU s.
+Allow 120 more CPU s for small array queries, Git, CLI and incidental work, total <=1727 CPU s
+of 3050. Peak per-process RSS 741224 KiB, two simultaneous numerical processes in verify,
+aggregate under 3 GiB. Final verify reproduced all 29 saved files exactly. The two changes
+after regeneration report additional diagnostic scores on these same arrays. No changed data.
+Times below are user and system CPU seconds, elapsed seconds and peak KiB per GNU time.
+Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1, x86_64
+data/checkpoints.npz SHA256 2d9863c1f0e5510339a28001569a4d65de3ae55708278a11d0420a936e52737f
+data/small.npz SHA256 297004ffb853f5d222228bc82cd1466045c5ecf6ef886e3c98d482958f93fef6
+ages cpu 68.94 1.82 elapsed 71.64 RSS 731468
+bridge cpu 58.67 0.58 elapsed 59.74 RSS 731516
+bridge-pilot cpu 6.72 0.42 elapsed 7.26 RSS 729648
+check-time cpu 12.57 0.99 elapsed 13.83 RSS 737140
+cuts cpu 22.95 0.51 elapsed 23.78 RSS 726344
+cuts-pilot cpu 5.29 0.45 elapsed 5.82 RSS 725408
+draws cpu 58.09 0.32 elapsed 59.17 RSS 726780
+final-check-time cpu 8.85 0.79 elapsed 9.72 RSS 737860
+final-verify-time cpu 445.83 5.21 elapsed 236.09 RSS 739164
+forecast cpu 8.83 0.55 elapsed 9.53 RSS 725348
+frontier cpu 63.67 0.86 elapsed 65.14 RSS 734404
+frontier-pilot cpu 7.10 0.57 elapsed 7.76 RSS 727020
+local cpu 37.85 2.90 elapsed 41.18 RSS 731604
+local-pilot cpu 7.53 0.51 elapsed 8.20 RSS 728328
+lotteries cpu 42.97 0.67 elapsed 44.33 RSS 727496
+lotteries-pilot cpu 7.42 0.57 elapsed 9.29 RSS 726744
+main cpu 99.54 1.11 elapsed 102.83 RSS 736216
+phase cpu 13.76 0.52 elapsed 14.44 RSS 728012
+phase-pilot cpu 5.85 0.41 elapsed 6.32 RSS 726728
+pilot cpu 4.79 0.53 elapsed 5.43 RSS 729396
+report-check-time cpu 11.02 0.89 elapsed 12.12 RSS 737164
+role-acquire cpu 15.69 0.58 elapsed 16.45 RSS 727200
+role-pilot cpu 5.28 0.39 elapsed 5.76 RSS 726016
+scaling cpu 23.79 1.71 elapsed 25.85 RSS 730608
+scaling-pilot cpu 6.74 0.49 elapsed 7.30 RSS 728220
+small cpu 15.47 0.38 elapsed 16.09 RSS 727836
+transfer cpu 23.09 1.26 elapsed 24.87 RSS 736832
+transfer-pilot cpu 6.95 0.50 elapsed 7.59 RSS 730632
+verify-time cpu 443.42 5.06 elapsed 229.55 RSS 741224
+
+Raw check and scores
+--------------------
+dense covariance, paired residual, finite permutation enumeration passed; max 8.049116928532385e-16
+large 15 models x 240 rows, direct decisions 24510 max sweep discrepancy 8.842093723870903e-13
+small 15 models x 128 rows, direct decisions 9600 max sweep discrepancy 0.0
+Registered P1-P4, 512 paired layouts, 10k bootstrap, joint 95%, critical 2.69618
+V/I                  0.8400650 [0.8396940,0.8404361] >0.65 PASS
+Vmin/I               0.8126695 [0.8123435,0.8129954] >0.55 PASS
+short/I              0.0297946 [0.0295849,0.0300043] <0.1 PASS
+V/flatI              0.6854292 [0.6847009,0.6861575] <0.9 PASS
+(V/T) growth         8.5356125 [8.4703201,8.6009048] >1.5 PASS
+Rhinge/Rchord 7-9    0.4442770 [0.4429566,0.4455973] <0.85 PASS
+cost ratio early     1.0285779 [0.9867075,1.0704483] <1.0 MISSED
+cost ratio late      1.3753551 [1.3494465,1.4012636] >1.0 PASS
+individual starts in that order of contrasts
+s0 [0.841971 0.808552 0.030348 0.697533 8.689424 0.21079  1.271444 1.462624]
+s1 [0.842709 0.817183 0.031195 0.680757 5.534797 0.44933  0.937679 1.37766 ]
+s2 [0.821367 0.807074 0.030843 0.658763 9.45576  0.56508  0.705498 1.145441]
+s3 [0.836107 0.804507 0.030255 0.682612 8.66902  0.575085 0.939177 1.350533]
+s4 [ 0.848986  0.821346  0.027151  0.695446 15.521219  0.374712  1.331036  1.492156]
+terminal branch per model, row count, Gwork, Pwork, variance G, mean V, jitter/G, PC/GC, A
+early
+0 160 2268289 1401235 3.69297e-05 3.90785e-05 1.0582 0.6177 1.2714
+1 160 2217415 1303790 6.00103e-05 3.56913e-05 0.5948 0.5880 0.9377
+2 160 3002896 1272269 3.20164e-05 2.12962e-05 0.6652 0.4237 0.7055
+3 160 2708286 1359384 3.26507e-05 2.84424e-05 0.8711 0.5019 0.9392
+4 160 1832310 1354027 5.54289e-05 4.44096e-05 0.8012 0.7390 1.3310
+pooled counterfactual A: no jitter, nested, edge, pooled, iid bend, flat edge, iid flat, unaligned
+[0.576894 1.011959 1.028578 1.103228 1.126143 1.072232 1.189233 1.196269]
+late
+0 800 4438220 4699927 1.10572e-05 4.21479e-06 0.3812 1.0590 1.4626
+1 800 3882088 4394707 1.89644e-05 4.11459e-06 0.2170 1.1320 1.3777
+2 800 4648725 4279682 1.01736e-05 2.48453e-06 0.2442 0.9206 1.1454
+3 800 4550467 4554684 9.46817e-06 3.30707e-06 0.3493 1.0009 1.3505
+4 800 3976753 4627309 1.61267e-05 4.55375e-06 0.2824 1.1636 1.4922
+pooled counterfactual A: no jitter, nested, edge, pooled, iid bend, flat edge, iid flat, unaligned
+[1.069955 1.365777 1.375355 1.423182 1.430569 1.440709 1.526602 1.569749]
+M16,10 age 0
+G by model [0.09034  0.122223 0.13305  0.121056 0.100204] T 0.10027506284605762
+branch-weighted whole grid per estimate    absolute      N x value       / I
+I                                      5.2322968e-07 0.00050230049 1.000000
+V                                      5.2194643e-07 0.00050106858 0.997547
+occupancy                              5.0931102e-07 0.00048893857 0.973399
+cauchy                                 5.1299174e-07 0.00049247207 0.980433
+oracle                                 5.180324e-07 0.0004973111 0.990067
+loss                                   1.2283319e-09 1.1791986e-06 0.002348
+pool                                   5.2312141e-07 0.00050219655 0.999793
+short                                  4.2602042e-09 4.0897961e-06 0.008142
+smallmid                               6.4445971e-08 6.1868132e-05 0.123170
+mid                                    1.8329209e-07 0.00017596041 0.350309
+wide                                   2.7123141e-07 0.00026038216 0.518379
+q0                                     1.2267891e-07 0.00011777176 0.234465
+q1                                     1.9453654e-07 0.00018675508 0.371800
+q2                                     2.0601422e-07 0.00019777365 0.393736
+single                                 4.8521182e-07 0.00046580334 0.927340
+edge                                   1.4142136e-07 0.00013576451 0.270285
+flatI                                  4.1690799e-07 0.00040023167 0.796797
+flatV                                  4.158165e-07 0.00039918384 0.794711
+unaligned                              2.460764e-06 0.0023623334 4.703028
+I3                                     4.469007e-06 0.0042902467 8.541195
+I8                                     4.1926567e-07 0.00040249504 0.801303
+I16                                    1.1037306e-07 0.00010595813 0.210946
+Rleaders                               1.1538673e-06 0.0011077126 2.205279
+Rchord                                 4.2590964e-07 0.00040887325 0.814001
+Rhinge                                 2.5603286e-07 0.00024579154 0.489332
+Rzero                                  5.4750457e-07 0.00052560439 1.046394
+Ileaders                               9.2149809e-07 0.00088463817 1.761173
+Ichord                                 4.9583605e-07 0.00047600261 0.947645
+Ihinge                                 5.1202706e-07 0.00049154598 0.978589
+Izero                                  3.0227673e-08 2.9018566e-05 0.057771
+arrival k, rows, active-row and cell fractions, G/P work per row (setup pro rata), mean I,row x1e3, V/I, oracle/I, short/I, single/I, Rleaders/I, Rchord/I, Rhinge/I, Rzero/I
+3 8 0.00259 0.00065 23407 6344 0.01632 1.00035 0.99754 0.00170 0.91420 3.21037 0.69685 0.59815 1.00000
+4 24 0.00391 0.00098 19476 5831 0.02578 1.00006 0.99884 0.00424 0.94494 6.18971 0.84653 0.71755 1.00000
+5 48 0.01036 0.00210 15717 6319 0.05465 1.00011 0.99863 0.00426 0.91098 3.87070 0.92499 0.88328 1.00000
+6 80 0.02944 0.00603 12080 5653 0.16225 0.99955 0.99742 0.00509 0.89856 3.11944 0.89744 0.83570 1.00000
+7 120 0.08938 0.01847 8622 4870 0.47157 0.99930 0.99465 0.00704 0.83358 3.14534 0.84231 0.82197 1.00000
+8 168 0.14604 0.02551 5822 4693 0.73719 0.99767 0.99101 0.00655 0.91434 1.63134 0.76743 0.71454 1.00000
+9 224 0.15318 0.02239 3773 4174 0.66911 0.99655 0.99121 0.00749 0.95593 2.21779 0.69274 0.58223 1.00000
+10 288 0.13901 0.01738 2680 3508 0.47062 0.99755 0.98512 0.01117 0.94976 2.18446 0.96865 -0.00000 1.16506
+group (4*band+2*left+right), mean count, switch fraction, share I, V/I, oracle/I, occupancy floor/I, Cauchy floor/I
+branch 0
+0 103.73 0.00111 0.08772 0.99999 0.99933 0.99861 0.99885
+1 160.0 0.00061 0.03475 0.99987 0.99967 0.99921 0.99946
+4 20.52 0.00386 0.11759 0.99952 0.99522 0.99159 0.99245
+5 59.92 0.00373 0.15046 0.99849 0.99720 0.99429 0.99490
+6 59.92 0.00175 0.06918 0.99980 0.99879 0.99745 0.99766
+7 100.08 0.00174 0.08340 0.99963 0.99868 0.99700 0.99774
+8 103.83 0.01085 0.32314 1.00005 0.99715 0.98332 0.99294
+10 160.0 0.00695 0.13376 0.99986 0.99880 0.98972 0.99669
+branch 1
+0 1208.77 0.01656 0.20543 0.99926 0.99218 0.98251 0.98553
+1 800.0 0.00786 0.03297 0.99976 0.99675 0.99176 0.99398
+4 525.78 0.02798 0.21250 0.99355 0.98248 0.96285 0.96753
+5 427.16 0.01908 0.06701 0.99463 0.98706 0.97076 0.97565
+6 427.16 0.01965 0.05608 0.99425 0.98829 0.97430 0.97824
+7 372.84 0.01329 0.03450 0.99587 0.99259 0.98069 0.98625
+8 1206.29 0.02981 0.31885 0.99955 0.99174 0.96964 0.98155
+10 800.0 0.02311 0.07267 0.99962 0.99515 0.97650 0.98891
+M16,10 age 1073741824
+G by model [0.909865 0.880272 0.948615 0.932159 0.889722] T 0.07950067449943037
+branch-weighted whole grid per estimate    absolute      N x value       / I
+I                                      4.2046087e-06 0.0040364244 1.000000
+V                                      3.5321447e-06 0.003390859 0.840065
+occupancy                              2.2668571e-06 0.0021761828 0.539136
+cauchy                                 2.7896428e-06 0.0026780571 0.663473
+oracle                                 3.4169571e-06 0.0032802788 0.812669
+loss                                   3.8675575e-08 3.7128552e-05 0.009198
+pool                                   4.0942551e-06 0.0039304849 0.973754
+short                                  1.2527471e-07 0.00012026372 0.029795
+smallmid                               1.0776913e-06 0.0010345837 0.256312
+mid                                    1.5736795e-06 0.0015107323 0.374275
+wide                                   1.4279632e-06 0.0013708447 0.339619
+q0                                     9.9017863e-07 0.00095057148 0.235498
+q1                                     2.1830013e-06 0.0020956813 0.519193
+q2                                     1.0314287e-06 0.00099017159 0.245309
+single                                 3.7539665e-06 0.0036038078 0.892822
+edge                                   3.6326895e-06 0.003487382 0.863978
+flatI                                  5.1531868e-06 0.0049470593 1.225604
+flatV                                  4.179224e-06 0.004012055 0.993963
+unaligned                              5.535245e-06 0.0053138352 1.316471
+I3                                     1.8827956e-05 0.018074838 4.477933
+I8                                     2.703424e-06 0.002595287 0.642967
+I16                                    7.0057628e-07 0.00067255323 0.166621
+Rleaders                               2.5154706e-07 0.00024148517 0.059827
+Rchord                                 6.3776571e-06 0.0061225509 1.516825
+Rhinge                                 2.7385013e-06 0.0026289613 0.651309
+Rzero                                  4.2399634e-06 0.0040703649 1.008409
+Ileaders                               4.0807022e-06 0.0039174741 0.970531
+Ichord                                 6.7141766e-06 0.0064456095 1.596861
+Ihinge                                 5.6651418e-06 0.0054385362 1.347365
+Izero                                  3.5294686e-08 3.3882899e-05 0.008394
+arrival k, rows, active-row and cell fractions, G/P work per row (setup pro rata), mean I,row x1e3, V/I, oracle/I, short/I, single/I, Rleaders/I, Rchord/I, Rhinge/I, Rzero/I
+3 8 0.98564 0.49016 24093 9066 9.9379 0.86979 0.84596 0.01062 0.83361 0.04096 1.50505 1.02534 1.00000
+4 24 0.98306 0.46575 19606 8274 9.16637 0.86565 0.83759 0.01110 0.83863 0.04666 1.53804 0.85435 1.00000
+5 48 0.98939 0.38766 15777 8986 6.06621 0.80560 0.77487 0.01687 0.88065 0.04063 1.62551 0.98040 1.00000
+6 80 0.99026 0.38975 12315 7947 5.76958 0.80313 0.77156 0.01840 0.88170 0.03895 1.66181 0.98173 1.00000
+7 120 0.98690 0.38478 9246 6790 5.67008 0.87996 0.85622 0.01942 0.87159 0.04931 1.70746 0.95093 1.00000
+8 168 0.98341 0.32366 6726 6479 4.34203 0.85362 0.82881 0.02611 0.89638 0.05665 1.55526 0.71568 1.00000
+9 224 0.98423 0.28025 4725 5689 3.38877 0.83334 0.80653 0.03812 0.91308 0.06281 1.46940 0.45666 1.00000
+10 288 0.98205 0.22838 3477 4630 2.27004 0.82043 0.78988 0.05746 0.92613 0.10087 1.17414 0.00000 1.04984
+group (4*band+2*left+right), mean count, switch fraction, share I, V/I, oracle/I, occupancy floor/I, Cauchy floor/I
+branch 0
+0 103.73 0.01112 0.00964 0.99666 0.99449 0.98659 0.98933
+1 160.0 0.45349 0.24046 0.80582 0.80134 0.53313 0.65377
+4 20.52 0.01005 0.00322 0.99533 0.99465 0.98988 0.99111
+5 59.92 0.47408 0.07131 0.79901 0.78990 0.49830 0.62026
+6 59.92 0.54492 0.26860 0.73125 0.72959 0.44541 0.54010
+7 100.08 0.64820 0.20044 0.88774 0.77876 0.35081 0.59816
+8 103.83 0.20607 0.08319 0.99260 0.95854 0.76607 0.90183
+10 160.0 0.55056 0.12314 0.82377 0.79822 0.45419 0.62058
+branch 1
+0 1208.77 0.02274 0.01942 0.99156 0.99010 0.97535 0.98155
+1 800.0 0.46930 0.21064 0.81011 0.80490 0.53035 0.65094
+4 525.78 0.01960 0.01993 0.99419 0.99060 0.97954 0.98289
+5 427.16 0.47982 0.10971 0.77355 0.76700 0.50331 0.59230
+6 427.16 0.46431 0.23826 0.78969 0.78743 0.53583 0.62526
+7 372.84 0.60400 0.14220 0.91418 0.78983 0.39879 0.61652
+8 1206.29 0.12480 0.11158 0.99859 0.96934 0.85990 0.92996
+10 800.0 0.49532 0.14826 0.82748 0.80712 0.49383 0.63797
+large age in sequences, panels, acc, N*I, N*V, N*V/T, V/I, min/I, short/I, Rchord/I, Rhinge/I, Rleaders/I, Rzero/I
+0 512 0.113375 0.000502 0.000501 0.004997 0.99755 0.99007 0.00814 0.81400 0.48933 2.20528 1.04639
+1048576 64 0.256157 0.004505 0.004150 0.021794 0.92111 0.91925 0.00732 0.53007 0.47980 0.10988 1.00922
+2097152 64 0.370186 0.005591 0.005274 0.022711 0.94337 0.91092 0.00555 0.94651 0.84020 0.07811 1.00761
+4194304 64 0.469289 0.006978 0.006617 0.026735 0.94830 0.90188 0.00648 1.00979 0.79867 0.10585 1.00456
+8388608 64 0.656069 0.007670 0.007064 0.031633 0.92103 0.87592 0.01206 1.14879 0.73560 0.13257 1.00353
+16777216 64 0.744758 0.006993 0.006251 0.032910 0.89389 0.85717 0.01552 1.19565 0.72777 0.12686 1.00492
+33554432 64 0.794236 0.005982 0.005225 0.032107 0.87332 0.84387 0.01775 1.20915 0.67301 0.09841 1.00554
+67108864 64 0.831285 0.005627 0.004847 0.034827 0.86145 0.83086 0.01907 1.32065 0.70015 0.08385 1.00593
+134217728 64 0.860353 0.005145 0.004398 0.037020 0.85477 0.82791 0.02198 1.37585 0.62029 0.08811 1.00663
+268435456 64 0.895571 0.004497 0.003783 0.040786 0.84136 0.81567 0.02711 1.50364 0.60613 0.06870 1.00757
+536870912 64 0.909886 0.004100 0.003455 0.042475 0.84268 0.81588 0.02902 1.49399 0.64102 0.05980 1.00830
+1073741824 512 0.912127 0.004036 0.003391 0.042652 0.84007 0.81267 0.02979 1.51683 0.65131 0.05983 1.00841
+small age in sequences, panels, acc, N*I, N*V, N*V/T, V/I, min/I, short/I, Rchord/I, Rhinge/I, Rleaders/I, Rzero/I
+0 256 0.379488 0.005360 0.004823 0.020566 0.89992 0.88340 0.00310 0.97007 0.00000 0.00000 1.24630
+16777216 256 0.879266 0.006331 0.005250 0.052024 0.82927 0.78048 0.01993 1.76399 -0.00000 -0.00000 1.27632
+67108864 256 0.878821 0.006328 0.005097 0.050150 0.80538 0.75645 0.02417 1.39041 -0.00000 -0.00000 1.26576
+1073741824 256 0.897283 0.004579 0.003929 0.045482 0.85800 0.80993 0.02492 1.86973 -0.00000 -0.00000 1.35040
+M4,3 final
+G by model [0.984499 0.892959 0.75944  0.904548 0.944969] T 0.0863757593457407
+branch-weighted whole grid per estimate    absolute      N x value       / I
+I                                      3.577154e-05 0.0045787571 1.000000
+V                                      3.0691947e-05 0.0039285692 0.857999
+occupancy                              1.7143498e-05 0.0021943677 0.479250
+cauchy                                 2.3114098e-05 0.0029586046 0.646159
+oracle                                 2.8972493e-05 0.0037084791 0.809931
+loss                                   1.293398e-06 0.00016555495 0.036157
+pool                                   3.4452914e-05 0.004409973 0.963138
+short                                  8.9143156e-07 0.00011410324 0.024920
+smallmid                               8.3088864e-06 0.0010635375 0.232276
+mid                                    1.2377675e-05 0.0015843425 0.346020
+wide                                   1.4193546e-05 0.0018167739 0.396783
+q0                                     1.1040125e-05 0.0014131359 0.308629
+q1                                     1.2150834e-05 0.0015553067 0.339679
+q2                                     1.2580582e-05 0.0016103145 0.351692
+single                                 3.3187638e-05 0.0042480177 0.927767
+edge                                   2.7701915e-05 0.0035458451 0.774412
+flatI                                  3.992497e-05 0.0051103962 1.116110
+flatV                                  3.3852048e-05 0.0043330621 0.946340
+unaligned                              5.3167475e-05 0.0068054367 1.486307
+I3                                     0.00012160704 0.015565701 3.399547
+I8                                     1.5182047e-05 0.001943302 0.424417
+I16                                    4.2832228e-06 0.00054825252 0.119738
+Rleaders                               -3.0389264e-21 -3.8898259e-19 -0.000000
+Rchord                                 6.6883094e-05 0.0085610361 1.869729
+Rhinge                                 -3.0389264e-21 -3.8898259e-19 -0.000000
+Rzero                                  4.8305719e-05 0.006183132 1.350395
+Ileaders                               3.577154e-05 0.0045787571 1.000000
+Ichord                                 6.1192095e-05 0.0078325882 1.710636
+Ihinge                                 3.577154e-05 0.0045787571 1.000000
+Izero                                  1.7708851e-05 0.002266733 0.495054
+arrival k, rows, active-row and cell fractions, G/P work per row (setup pro rata), mean I,row x1e3, V/I, oracle/I, short/I, single/I, Rleaders/I, Rchord/I, Rhinge/I, Rzero/I
+3 128 0.93828 0.41615 0 0 4.57876 0.85800 0.80993 0.02492 0.92777 -0.00000 1.86973 -0.00000 1.35040
+group (4*band+2*left+right), mean count, switch fraction, share I, V/I, oracle/I, occupancy floor/I, Cauchy floor/I
+branch 0
+0 92.04 0.14218 0.10443 0.97885 0.91109 0.69910 0.82180
+1 128.0 0.57673 0.20420 0.81642 0.77983 0.38607 0.59999
+4 20.59 0.00004 0.00000 1.00000 1.00000 1.00000 1.00000
+5 51.14 0.47540 0.08941 0.76560 0.76120 0.42685 0.57510
+6 51.14 0.45399 0.10932 0.77894 0.77863 0.45583 0.59816
+7 76.86 0.61634 0.14094 0.84099 0.75814 0.32262 0.54251
+8 92.23 0.15998 0.12116 0.97244 0.91320 0.70494 0.82117
+10 128.0 0.54507 0.23053 0.86366 0.80190 0.47077 0.62920
+P5 M4,3 V/I > .60, 256 layouts, bootstrap 95% [[0.857999 0.857315 0.858683]]
+direct large dimensions (64, 4, 5, 32) bias 1.3595427883500847e-05
+per layout schedule, empirical/predicted; empirical/independent
+0 0.9904311099355354 0.8175216593683605
+1 0.9992932852577396 0.8747148847198323
+2 1.0051285299651267 0.8264096141022268
+3 1.002353340445406 0.8655633295757937
+pooled by branch, 95% simultaneous whole-layout bootstrap [[0.993845 0.968626 1.019063]
+ [0.999831 0.970314 1.029348]]
+empirical/predicted by schedule and model [[0.994439 1.0831   0.988262 0.926486 0.955726]
+ [1.029142 0.977821 0.97624  0.943469 1.042501]
+ [0.993106 0.968808 1.02813  0.992035 1.042148]
+ [1.022813 0.992559 1.019287 0.952813 1.018082]]
+exploratory normalized squared loss vs predicted V on second half of layouts
+independent, fixed per model+schedule, rescaled independent, simultaneous 95% [[ 0.0338595  0.0262417  0.0414773]
+ [ 0.0052431  0.0018223  0.0086639]
+ [ 0.0002059 -0.000467   0.0008789]]
+direct small dimensions (128, 1, 5, 32) bias -1.4110574794075701e-05
+per layout schedule, empirical/predicted; empirical/independent
+0 1.010380023225807 0.8670600061091336
+pooled by branch, 95% simultaneous whole-layout bootstrap [[1.01038 0.99096 1.0298 ]]
+empirical/predicted by schedule and model [[1.018031 1.01586  0.95698  1.019512 1.020436]]
+exploratory normalized squared loss vs predicted V on second half of layouts
+independent, fixed per model+schedule, rescaled independent, simultaneous 95% [[ 0.0755078  0.0557143  0.0953013]
+ [ 0.0041653  0.0001538  0.0081768]
+ [ 0.0002399 -0.000504   0.0009839]]
+
+EXPLORATORY frontier
+Exploratory branch 0 layouts 1536 joint 95% per branch critical 2.7975540569577384
+A: k separately, branch with mixed Latin, branch s0..4
+[[0.832422 0.790004 0.87484 ]
+ [0.885483 0.851027 0.919939]
+ [0.973176 0.948016 0.998336]
+ [1.070405 1.04722  1.093589]
+ [1.023554 0.999476 1.047632]
+ [1.215673 1.156757 1.274588]
+ [0.903405 0.871616 0.935194]
+ [0.743491 0.709583 0.777399]
+ [0.937817 0.891403 0.98423 ]
+ [1.333549 1.270657 1.396441]]
+arrival rows then whole branch columns: no jitter, Latin, independent, V/G, work ratio, A s0..4
+[[0.39369 0.83242 0.88764 1.11193 0.37559 1.07927 0.84775 0.60462 0.61776 0.97204]
+ [0.44663 0.88548 0.96056 0.97782 0.42169 1.01416 0.70556 0.63725 0.91888 1.19743]
+ [0.5964  0.97318 1.05854 0.62816 0.56962 1.20047 0.84868 0.69323 0.88445 1.27548]
+ [0.67041 1.0704  1.15991 0.59387 0.64482 1.25345 1.05769 0.76488 0.96524 1.28775]
+ [0.58084 1.02355 1.11863 0.75831 0.55591 1.21567 0.90341 0.74349 0.93782 1.33355]]
+fixed counts 3..9 per k, other policy means over 192 layouts
+[[0.95248 0.83052 0.80929 0.83452 0.88429 0.93701 1.00301]
+ [1.00839 0.88603 0.88006 0.91422 0.97177 1.03536 1.10671]
+ [1.16877 0.99343 0.96992 1.00153 1.05579 1.12251 1.19452]
+ [1.29898 1.10002 1.06917 1.09871 1.15329 1.22157 1.29898]]
+Exploratory branch 1 layouts 512 joint 95% per branch critical 2.843610243966603
+A: k separately, branch with mixed Latin, branch s0..4
+[[1.227131 1.181496 1.272766]
+ [1.392073 1.348631 1.435514]
+ [1.550934 1.518398 1.58347 ]
+ [1.534715 1.517143 1.552287]
+ [1.395234 1.367211 1.423257]
+ [1.444806 1.374397 1.515216]
+ [1.378185 1.331476 1.424894]
+ [1.187528 1.144027 1.231029]
+ [1.370151 1.295243 1.445059]
+ [1.536352 1.464401 1.608302]]
+arrival rows then whole branch columns: no jitter, Latin, independent, V/G, work ratio, A s0..4
+[[0.762   1.22713 1.33354 0.60832 0.73462 1.32031 1.2365  0.91878 1.11932 1.46217]
+ [0.98165 1.39207 1.48567 0.41601 0.96348 1.46006 1.46644 1.07995 1.28744 1.61485]
+ [1.22165 1.55093 1.62273 0.26875 1.20379 1.54758 1.5305  1.43311 1.58128 1.62922]
+ [1.33397 1.53471 1.56641 0.14972 1.33177 1.56457 1.48237 1.50055 1.57899 1.56845]
+ [1.07209 1.39523 1.45357 0.29999 1.04939 1.44481 1.37818 1.18753 1.37015 1.53635]]
+fixed counts 3..9 per k, other policy means over 192 layouts
+[[1.51967 1.27205 1.22755 1.24832 1.30012 1.36774 1.44458]
+ [1.79722 1.46413 1.38741 1.39108 1.43148 1.491   1.56364]
+ [2.0248  1.64321 1.53835 1.52394 1.55069 1.59972 1.66152]
+ [2.25947 1.75089 1.57994 1.5158  1.50006 1.51002 1.53455]]
+
+EXPLORATORY bridge
+Exploratory matched rates. 44 archived starts x 8 grids x 480 histories x 5 cells.
+D N step peak G T N*V N*V/T last N*V/T V/I Rleaders/I Rchord/I Rhinge/I
+4 3 0 0.02 0.32435 [0.217181 0.007136 0.032856 0.032856 0.879303 0.       1.104236 0.      ]
+4 3 512 0.02 0.42338 [ 0.240782  0.00737   0.030608  0.030608  0.919353 -0.        1.085643 -0.      ]
+4 3 1024 0.02 0.61937 [0.226567 0.009042 0.039908 0.039908 0.903486 0.       0.967126 0.      ]
+4 3 2048 0.02 0.73833 [ 0.178128  0.006777  0.038045  0.038045  0.876199 -0.        1.13395  -0.      ]
+4 3 4096 0.02 0.80118 [ 0.142409  0.005012  0.035197  0.035197  0.854765 -0.        1.420111 -0.      ]
+4 3 8192 0.02 0.83394 [ 0.121502  0.004477  0.036848  0.036848  0.840176 -0.        1.495078 -0.      ]
+4 3 4096 0.01 0.77206 [ 0.159384  0.005646  0.035421  0.035421  0.867134 -0.        1.299659 -0.      ]
+4 4 0 0.02 0.23862 [0.180002 0.004936 0.02742  0.032556 0.961887 0.607323 1.048296 0.09293 ]
+4 4 512 0.02 0.29798 [0.208121 0.006187 0.029726 0.031195 0.971803 0.404597 0.999864 0.120948]
+4 4 1024 0.02 0.38615 [0.23404  0.008763 0.037441 0.036094 0.952311 0.168121 1.023671 0.131287]
+4 4 2048 0.02 0.45704 [0.24468  0.00951  0.038867 0.036763 0.94644  0.160037 1.055433 0.161131]
+4 4 4096 0.02 0.47051 [0.245838 0.009925 0.040371 0.038928 0.945742 0.137824 1.046396 0.148683]
+4 4 8192 0.02 0.48072 [0.246485 0.009581 0.038869 0.03608  0.947598 0.146445 1.039529 0.164349]
+4 4 4096 0.01 0.46801 [0.245684 0.009897 0.040285 0.039124 0.943788 0.147173 1.020315 0.143161]
+4 10 0 0.02 0.09841 [8.847900e-02 7.510000e-04 8.493000e-03 1.333500e-02 9.989580e-01 2.144314e+00 9.394960e-01 5.516310e-01]
+4 10 512 0.02 0.14433 [1.226200e-01 1.073000e-03 8.749000e-03 1.090700e-02 9.948120e-01 1.730755e+00 8.297530e-01 4.371360e-01]
+4 10 1024 0.02 0.23248 [0.177507 0.003091 0.017413 0.021636 0.950737 0.92126  0.457353 0.186237]
+4 10 2048 0.02 0.27285 [0.197962 0.003467 0.017512 0.021993 0.939302 0.645625 0.936516 0.282709]
+4 10 4096 0.02 0.28307 [0.202611 0.003771 0.018611 0.023255 0.945018 0.606328 1.014136 0.308384]
+4 10 8192 0.02 0.28735 [0.204459 0.004031 0.019716 0.023507 0.940643 0.610019 1.060071 0.353272]
+4 10 4096 0.01 0.2796 [0.200924 0.003701 0.018422 0.022704 0.943335 0.629143 0.984852 0.27442 ]
+16 3 0 0.01 0.32737 [0.218348 0.007416 0.033965 0.033965 0.912855 0.       1.089272 0.      ]
+16 3 512 0.01 0.63096 [ 0.228737  0.010884  0.047582  0.047582  0.88178  -0.        1.105224 -0.      ]
+16 3 1024 0.01 0.89662 [0.092319 0.008028 0.08696  0.08696  0.820203 0.       0.74072  0.      ]
+16 3 2048 0.01 0.98441 [0.015336 0.001668 0.108775 0.108775 0.773316 0.       0.829733 0.      ]
+16 3 4096 0.01 0.99192 [ 8.01100e-03  8.79000e-04  1.09670e-01  1.09670e-01  7.12914e-01 -0.00000e+00  9.24249e-01 -0.00000e+00]
+16 3 8192 0.01 0.99253 [7.408000e-03 7.770000e-04 1.048710e-01 1.048710e-01 6.879980e-01 0.000000e+00 1.326455e+00 0.000000e+00]
+16 3 4096 0.02 0.99043 [9.476000e-03 1.004000e-03 1.059680e-01 1.059680e-01 6.919430e-01 0.000000e+00 1.146193e+00 0.000000e+00]
+16 4 0 0.01 0.24368 [0.182566 0.005398 0.02957  0.034888 0.976536 0.640495 0.962831 0.070578]
+16 4 512 0.01 0.37638 [0.233831 0.008295 0.035475 0.036609 0.94224  0.137574 0.924464 0.157261]
+16 4 1024 0.01 0.71407 [0.203234 0.008923 0.043906 0.040081 0.929626 0.065065 0.901198 0.167151]
+16 4 2048 0.01 0.92419 [0.069974 0.005555 0.079394 0.078322 0.834435 0.017994 0.877246 0.146861]
+16 4 4096 0.01 0.96467 [0.03406  0.003092 0.090782 0.088977 0.786111 0.006021 1.072275 0.179805]
+16 4 8192 0.01 0.97561 [0.023777 0.002238 0.094128 0.091148 0.753697 0.004126 1.256354 0.165563]
+16 4 4096 0.02 0.96864 [0.03036  0.002755 0.090738 0.088659 0.75674  0.00517  1.164026 0.171636]
+16 10 0 0.01 0.09935 [8.908600e-02 8.430000e-04 9.461000e-03 1.409500e-02 9.976070e-01 2.502183e+00 7.599920e-01 4.077180e-01]
+16 10 512 0.01 0.21619 [0.168897 0.002803 0.016595 0.019517 0.958055 0.96041  0.336805 0.158469]
+16 10 1024 0.01 0.25405 [0.188418 0.00616  0.032692 0.035076 0.895978 0.131437 0.35619  0.272399]
+16 10 2048 0.01 0.37118 [0.231156 0.007593 0.032847 0.031164 0.922065 0.101596 0.825162 0.580621]
+16 10 4096 0.01 0.48374 [0.247644 0.009682 0.039096 0.02991  0.924629 0.138751 0.995393 0.655145]
+16 10 8192 0.01 0.59849 [0.233388 0.01038  0.044476 0.035732 0.902376 0.14625  1.087652 0.645689]
+16 10 4096 0.02 0.54019 [0.243839 0.010315 0.042303 0.033002 0.917113 0.150404 1.048652 0.698254]
+joint 95% over 12 paired contrasts, within-start T, resample starts. critical 2.6819900899078184
+d=4 then 16; rows n3-n10 init, growth advantage n10 at .01 and .02; columns all and last
+[[[[ 0.024363  0.019359  0.029367]
+   [ 0.019521  0.013729  0.025314]]
+
+  [[ 0.007364 -0.002447  0.017174]
+   [ 0.006804 -0.004316  0.017924]]
+
+  [[ 0.007777 -0.001483  0.017037]
+   [ 0.00758  -0.003028  0.018187]]]
+
+
+ [[[ 0.024504  0.018914  0.030094]
+   [ 0.01987   0.013261  0.026479]]
+
+  [[-0.046071 -0.053751 -0.03839 ]
+   [-0.05989  -0.068267 -0.051513]]
+
+  [[-0.039161 -0.047544 -0.030779]
+   [-0.053097 -0.063098 -0.043095]]]]
+
+EXPLORATORY local
+Ratios to independent jitter ('V', 'width', 'tie', 'tangent', 'arrival', 'active', 'direction', 'Rtangent', 'Rarrival', 'Itangent', 'Iarrival', 'Rleader')
+age_small 1073741824_0
+3 [0.86791 0.84835 0.75458 0.78576 0.77651 0.74927 0.71524 0.62208 0.38914 0.76586 0.77764 0.04325]
+4 [0.86539 0.84209 0.74922 0.7799  0.7734  0.74637 0.70845 0.53863 0.40552 0.8218  0.81817 0.04988]
+5 [0.8064  0.79197 0.64339 0.68378 0.68364 0.63849 0.59045 0.54463 0.37457 0.91934 0.83536 0.03823]
+6 [0.80368 0.78813 0.63812 0.67709 0.66903 0.62984 0.58417 0.51602 0.37125 0.90299 0.88339 0.03798]
+7 [0.87942 0.84146 0.75733 0.78232 0.78015 0.75026 0.70721 0.50262 0.38504 0.92368 0.90938 0.04934]
+8 [0.85302 0.82478 0.70903 0.73211 0.72877 0.69356 0.64297 0.43597 0.41298 0.88139 0.95694 0.05487]
+9 [0.83329 0.81604 0.67126 0.69406 0.6838  0.64703 0.58896 0.46027 0.30309 0.90622 0.9048  0.06436]
+10 [0.82039 0.81877 0.64417 0.65494 0.63147 0.59847 0.50665 0.46573 0.29973 0.77849 0.83248 0.10039]
+pooled [0.83984 0.81957 0.68888 0.71396 0.70545 0.67063 0.61476 0.48476 0.35861 0.87604 0.88791 0.05966]
+Rarrival/Rtangent, Vtie/Vwidth joint 95% [[0.73978 0.73637 0.74319]
+ [0.84054 0.8398  0.84128]]
+age_small 16777216_0
+3 [0.90381 0.8753  0.82392 0.84149 0.84346 0.7862  0.73159 0.70357 0.67032 0.7009  0.75526 0.05665]
+4 [0.89332 0.86157 0.79845 0.82807 0.82756 0.76975 0.71796 0.68482 0.64591 0.77749 0.87348 0.05945]
+5 [0.85861 0.84383 0.74409 0.76818 0.76611 0.68149 0.60922 0.7473  0.66388 0.78951 0.84241 0.07154]
+6 [0.85288 0.83686 0.73297 0.75619 0.75584 0.6719  0.60017 0.71368 0.64824 0.83089 0.87138 0.07126]
+7 [0.92484 0.88893 0.84539 0.85069 0.85265 0.79915 0.73698 0.70044 0.63076 0.79456 0.80725 0.10745]
+8 [0.90419 0.87621 0.8233  0.80976 0.80534 0.74517 0.66741 0.68132 0.60343 0.86252 0.88622 0.13652]
+9 [0.89289 0.87621 0.8059  0.78054 0.76899 0.70535 0.60617 0.69556 0.55335 0.82784 0.85541 0.15732]
+10 [0.88918 0.88722 0.7893  0.75378 0.71359 0.64703 0.49679 0.78717 0.59723 0.80855 0.94421 0.22957]
+pooled [0.89353 0.87192 0.80079 0.79676 0.78846 0.72341 0.63812 0.71249 0.61335 0.81631 0.86341 0.12754]
+Rarrival/Rtangent, Vtie/Vwidth joint 95% [[0.86085 0.85594 0.86576]
+ [0.91842 0.91741 0.91943]]
+age_small 0_0
+3 [1.00083 1.00151 0.99983 1.00085 1.00085 1.02687 0.99764 2.64095 2.67577 1.64095 1.67577 1.86927]
+4 [0.99922 0.9991  0.99372 0.99918 0.99918 0.96388 0.99516 3.10335 2.90761 2.15466 1.95892 2.80994]
+5 [0.99988 1.00031 0.98215 0.99992 0.99994 1.0046  0.98127 3.45794 3.52288 2.48726 2.54126 2.95082]
+6 [1.00045 1.00057 0.98797 1.00206 1.00386 1.0174  0.97717 2.812   2.79223 1.99934 1.99924 2.76096]
+7 [0.99924 0.99839 0.9735  0.99723 0.99749 0.96855 0.8021  3.78889 3.81191 2.90833 2.9389  3.14884]
+8 [0.99785 0.9963  0.93663 0.99552 0.99589 0.92826 0.71736 2.01213 1.99035 1.34317 1.35582 1.66003]
+9 [0.99631 0.99558 0.93549 0.98848 0.98508 0.84392 0.63836 2.58188 2.5116  1.79129 1.75856 2.14986]
+10 [0.9977  0.99757 0.93469 0.993   0.98808 0.92252 0.53073 2.49889 2.4665  1.82516 1.98428 2.18491]
+pooled [0.99759 0.99683 0.94209 0.99307 0.99083 0.90837 0.66147 2.57072 2.53619 1.83041 1.87053 2.17766]
+Rarrival/Rtangent, Vtie/Vwidth joint 95% [[0.98656 0.98162 0.99151]
+ [0.94508 0.94292 0.94724]]
+age_small 1073741824_1
+3 [ 0.85947  0.84821  0.74039  0.77498  0.75224  0.75584  0.64863  0.79541  0.32601  0.65028  0.72824 -0.     ]
+pooled [ 0.85947  0.84821  0.74039  0.77498  0.75224  0.75584  0.64863  0.79541  0.32601  0.65028  0.72824 -0.     ]
+Rarrival/Rtangent, Vtie/Vwidth joint 95% [[0.40986 0.40313 0.41659]
+ [0.87288 0.86988 0.87589]]
+
+EXPLORATORY scaling
+small_age 0_1073741824 paired layouts 96 switches per row 2.1474066840277786
+linear phase prediction N*C^2*I bend and no bend [0.22976  0.369997]
+C, N*I, N*C^2*I, V/I, single-sum/I, phase/I, upper/I, all<.05, all<.1, any<.1, all<.2, short&all<.1, edge, multi
+production 0.004042 0.000000 0.840526 1.035937 2.104418 3.156627 0.486574 0.743592 0.763123 0.851894 0.025066 0.862692 0.106598
+4 0.009952 0.159225 0.830483 1.040553 2.665850 3.998774 0.397635 0.672970 0.713625 0.815315 0.010181 0.903783 0.157126
+8 0.002602 0.166513 0.841879 1.031938 1.700440 2.550660 0.517008 0.743864 0.754886 0.843494 0.038940 0.812357 0.079862
+12 0.001183 0.170422 0.873773 1.028018 1.486323 2.229484 0.531281 0.739078 0.744968 0.841722 0.085606 0.695567 0.057265
+16 0.000674 0.172525 0.901805 1.025182 1.400543 2.100815 0.523025 0.735026 0.738871 0.836166 0.119132 0.586325 0.046015
+24 0.000307 0.176558 0.938814 1.020734 1.319099 1.978649 0.515470 0.728800 0.730964 0.829551 0.138690 0.418842 0.033777
+32 0.000176 0.180032 0.958074 1.017697 1.279242 1.918863 0.512516 0.724539 0.725951 0.825170 0.140296 0.316795 0.028054
+64 0.000046 0.187100 0.983315 1.011257 1.221204 1.831806 0.509538 0.716101 0.716635 0.813982 0.151529 0.151417 0.018827
+joint four per panel 95%, limit/m64, I64/I32, V64/I64, all-near10/I (production)
+[[1.228006 1.224914 1.231099]
+ [0.259815 0.259354 0.260276]
+ [0.983315 0.983179 0.98345 ]
+ [0.743592 0.740878 0.746307]]
+per-start limit/m64 [1.297937 1.309605 1.128009 1.139942 1.215337]
+small_age 0_0 paired layouts 32 switches per row 0.1324348958333334
+linear phase prediction N*C^2*I bend and no bend [0.040713 0.023709]
+C, N*I, N*C^2*I, V/I, single-sum/I, phase/I, upper/I, all<.05, all<.1, any<.1, all<.2, short&all<.1, edge, multi
+production 0.000498 0.000000 0.997716 1.046359 1.521668 2.282502 0.036556 0.099675 0.102371 0.222771 0.003607 0.269559 0.074761
+4 0.001765 0.028247 0.995361 1.086127 1.400779 2.101169 0.026862 0.092268 0.107800 0.258127 0.001017 0.664671 0.090351
+8 0.000399 0.025515 0.997813 1.049790 1.396727 2.095090 0.042634 0.108075 0.111105 0.237997 0.004504 0.214036 0.066991
+12 0.000182 0.026192 0.998579 1.035826 1.386700 2.080050 0.042983 0.100751 0.102476 0.244349 0.009872 0.112376 0.055232
+16 0.000105 0.026860 0.998998 1.030199 1.380795 2.071192 0.040047 0.100462 0.102231 0.238491 0.013190 0.070655 0.047161
+24 0.000048 0.027717 0.999345 1.022225 1.368245 2.052368 0.039532 0.100575 0.101480 0.236803 0.015033 0.038253 0.039871
+32 0.000028 0.028342 0.999530 1.019413 1.359577 2.039365 0.039425 0.099493 0.100155 0.233683 0.014040 0.023968 0.036560
+64 0.000007 0.029693 0.999783 1.014294 1.331870 1.997804 0.038290 0.097386 0.097609 0.226296 0.014837 0.008610 0.031719
+joint four per panel 95%, limit/m64, I64/I32, V64/I64, all-near10/I (production)
+[[1.371127 1.351041 1.391214]
+ [0.261923 0.258434 0.265413]
+ [0.999783 0.999764 0.999802]
+ [0.099675 0.093648 0.105702]]
+per-start limit/m64 [1.349461 1.268983 1.413576 1.211042 1.762826]
+small_age 1_1073741824 paired layouts 96 switches per row 2.2427408854166666
+linear phase prediction N*C^2*I bend and no bend [0.22526  0.380504]
+C, N*I, N*C^2*I, V/I, single-sum/I, phase/I, upper/I, all<.05, all<.1, any<.1, all<.2, short&all<.1, edge, multi
+production 0.004591 0.000000 0.860484 1.028125 3.010791 4.516186 0.215411 0.347991 0.366842 0.528376 0.011821 0.775052 0.068329
+4 0.006741 0.107857 0.870778 1.045632 3.807727 5.711590 0.199085 0.325537 0.379426 0.503270 0.008051 0.843319 0.117470
+8 0.001941 0.124241 0.858015 1.017089 2.267411 3.401117 0.260246 0.411461 0.416333 0.574375 0.027957 0.727114 0.043800
+12 0.000927 0.133552 0.869391 1.012192 1.906700 2.860050 0.299471 0.447377 0.449603 0.581021 0.058518 0.649608 0.036994
+16 0.000549 0.140608 0.881482 1.011196 1.729564 2.594346 0.320889 0.455524 0.457332 0.580632 0.082797 0.576849 0.033957
+24 0.000262 0.150928 0.899176 1.008599 1.529482 2.294222 0.329460 0.449309 0.451014 0.580539 0.100813 0.477326 0.025262
+32 0.000151 0.155129 0.912866 1.007031 1.454888 2.182331 0.325592 0.441714 0.442622 0.570331 0.105232 0.418146 0.018887
+64 0.000039 0.160506 0.956874 1.004269 1.376972 2.065457 0.304648 0.424865 0.425152 0.549039 0.107020 0.253057 0.010512
+joint four per panel 95%, limit/m64, I64/I32, V64/I64, all-near10/I (production)
+[[1.403439 1.393061 1.413816]
+ [0.258664 0.25681  0.260519]
+ [0.956874 0.956259 0.957488]
+ [0.347991 0.34402  0.351963]]
+per-start limit/m64 [1.027951 1.848294 1.409571 1.206273 1.14347 ]
+small_age 1_0 paired layouts 32 switches per row 0.698583984375
+linear phase prediction N*C^2*I bend and no bend [0.141247 0.123899]
+C, N*I, N*C^2*I, V/I, single-sum/I, phase/I, upper/I, all<.05, all<.1, any<.1, all<.2, short&all<.1, edge, multi
+production 0.005397 0.000000 0.903063 1.253654 1.236088 1.854132 0.013898 0.049723 0.062868 0.154895 0.000963 0.476645 0.067082
+4 0.008328 0.133249 0.895681 1.309224 1.423251 2.134877 0.011953 0.043036 0.065567 0.138204 0.000624 0.735788 0.103664
+8 0.001859 0.118966 0.957783 1.172423 1.197537 1.796306 0.021150 0.072348 0.078844 0.180813 0.002796 0.262154 0.059032
+12 0.000799 0.114999 0.974654 1.134932 1.187201 1.780801 0.027250 0.079851 0.081906 0.170185 0.006508 0.166268 0.060082
+16 0.000452 0.115585 0.982808 1.112029 1.174853 1.762280 0.030186 0.074355 0.075267 0.175840 0.008792 0.111076 0.060801
+24 0.000207 0.119419 0.989391 1.085623 1.136997 1.705495 0.028639 0.064371 0.064746 0.174863 0.009830 0.059236 0.053404
+32 0.000119 0.121916 0.992384 1.068145 1.116812 1.675217 0.024498 0.069004 0.069275 0.173076 0.008782 0.037286 0.040825
+64 0.000030 0.124813 0.996475 1.046562 1.100980 1.651471 0.025899 0.069146 0.069280 0.171287 0.010363 0.013191 0.022380
+joint four per panel 95%, limit/m64, I64/I32, V64/I64, all-near10/I (production)
+[[1.131668 1.112824 1.150512]
+ [0.255941 0.251538 0.260343]
+ [0.996475 0.996328 0.996623]
+ [0.049723 0.046166 0.053281]]
+per-start limit/m64 [1.014146 0.999511 1.034598 1.38288  1.027933]
+
+EXPLORATORY phase
+large C N*C^2 times [limit observed width-gap phase-gap collision-gap phase-top>3 phase-top<=3 phase-bottom boundary-cap limit-top>3]
+4 0.2293711 0.1588447 -0.1946537 0.2587121 0.0064680 0.0385697 0.0551300 0.0349965 0.1194548 0.0438463
+8 0.2293711 0.1660427 -0.0537464 0.1117198 0.0053549 0.0350285 0.0229829 0.0061741 0.1511185 0.0438463
+16 0.2293711 0.1721432 -0.0118205 0.0647343 0.0043140 0.0362817 0.0106763 0.0014998 0.1699974 0.0438463
+32 0.2293711 0.1794412 -0.0003217 0.0470968 0.0031548 0.0372071 0.0042109 0.0004272 0.1807288 0.0438463
+64 0.2293711 0.1865599 0.0014625 0.0392113 0.0021374 0.0367382 0.0007513 0.0001150 0.1873389 0.0438463
+256 0.2293711 0.1956674 0.0006229 0.0321060 0.0009747 0.0315883 0.0003433 -0.0000768 0.1956556 0.0438463
+1024 0.2293711 0.2020547 0.0001696 0.0266392 0.0005076 0.0265831 -0.0000058 0.0000240 0.2017476 0.0438463
+4096 0.2293711 0.2076980 0.0000335 0.0212624 0.0003772 0.0213723 -0.0000661 -0.0000095 0.2071801 0.0438463
+65536 0.2293711 0.2175955 0.0000026 0.0115348 0.0002382 0.0113391 0.0000213 0.0000589 0.2173028 0.0438463
+1048576 0.2293711 0.2259053 0.0000007 0.0033499 0.0001151 0.0032743 0.0000381 0.0000047 0.2253766 0.0438463
+95% simultaneous, top>3 phase/gen gap at 64; limit/observed at 65536; boundary-cap/obs at 64
+[[0.858146 0.852856 0.863435]
+ [1.054117 1.052174 1.056059]
+ [1.004176 1.002844 1.005508]]
+small C N*C^2 times [limit observed width-gap phase-gap collision-gap phase-top>3 phase-top<=3 phase-bottom boundary-cap limit-top>3]
+4 0.2253533 0.1085202 -0.1861839 0.2978618 0.0051552 0.0148909 0.0524851 0.0743272 0.0869565 0.0288034
+8 0.2253533 0.1245915 -0.0573050 0.1558430 0.0022238 0.0169773 0.0218740 0.0447976 0.1136254 0.0288034
+16 0.2253533 0.1401714 -0.0176123 0.1011126 0.0016817 0.0203306 0.0113322 0.0373056 0.1355369 0.0288034
+32 0.2253533 0.1554047 -0.0006104 0.0694012 0.0011578 0.0226197 0.0041252 0.0323140 0.1500562 0.0288034
+64 0.2253533 0.1617648 0.0033782 0.0593961 0.0008142 0.0239222 0.0013349 0.0299356 0.1600949 0.0288034
+256 0.2253533 0.1746302 0.0023541 0.0478711 0.0004979 0.0231337 -0.0012153 0.0257282 0.1726057 0.0288034
+1024 0.2253533 0.1814423 0.0008440 0.0428271 0.0002399 0.0177834 0.0001766 0.0246937 0.1804344 0.0288034
+4096 0.2253533 0.1876205 0.0002453 0.0373845 0.0001031 0.0148311 -0.0000837 0.0226184 0.1865748 0.0288034
+65536 0.2253533 0.1979550 0.0000406 0.0273065 0.0000512 0.0079759 -0.0001546 0.0195076 0.1967260 0.0288034
+1048576 0.2253533 0.2059445 0.0000006 0.0193926 0.0000157 0.0028345 0.0000654 0.0164218 0.2050949 0.0288034
+95% simultaneous, top>3 phase/gen gap at 64; limit/observed at 65536; boundary-cap/obs at 64
+[[0.376204 0.367259 0.385149]
+ [1.138407 1.131854 1.14496 ]
+ [0.989677 0.985143 0.99421 ]]
+
+EXPLORATORY transfer
+Transport. C=20/48/192. Pooled uncensored / exact, boundary correction / exact.
+zoo_0_1073741824 [1.31514 1.24721 1.18009] [0.99952 1.00619 0.99996]
+zoo_0_16777216 [1.50951 1.41406 1.30605] [1.01369 1.00671 0.99749]
+zoo_1_1073741824 [1.5248 1.4102 1.3042] [0.95232 0.97798 0.98699]
+zoo_1_16777216 [1.50639 1.44323 1.33706] [0.96073 0.99826 0.99353]
+4_3 [1.48797 1.38948 1.31103] [0.98934 0.99308 0.99811]
+16_3 [1.19637 1.00605 1.02913] [0.79195 0.85283 0.97641]
+4_4 [1.27265 1.21373 1.15243] [1.00884 1.00722 1.00433]
+16_4 [1.0817  1.07998 1.04992] [0.93618 0.99858 1.00297]
+4_10 [1.08354 1.06614 1.05048] [0.98846 0.99306 1.00003]
+16_10 [1.40583 1.3174  1.22243] [1.00382 0.99652 0.98989]
+Joint 95%, 6 corrected ratios M16,10 then M4,3, fixed models. critical 2.6407286161111494
+[[0.99952  0.997353 1.001687]
+ [1.006195 1.004053 1.008336]
+ [0.999962 0.997647 1.002277]
+ [0.952319 0.947455 0.957183]
+ [0.977978 0.971835 0.984121]
+ [0.986989 0.981432 0.992546]]
+
+EXPLORATORY cuts
+Exploratory conditional priors. Shared primary counts; development m4 early. Work sensitivity only.
+name I/stock V/stock Pwork/stock A+0 A+128 additional break-even overhead per row vs stock
+stock 1.0 1.0 1.0 1.023082 1.038707 0.0
+counts 0.97479 0.980179 1.000327 1.014728 1.030219 69.030497
+cuts 0.988168 1.033466 1.000091 1.038221 1.054071 -122.257297
+joint 0.943675 0.988681 1.000378 1.018787 1.034335 35.361388
+narrow 1.005134 1.095859 1.000405 1.066328 1.082598 -340.22356
+broad 0.962756 0.972084 1.000273 1.011201 1.026637 98.526035
+physical 0.992373 1.06865 1.000379 1.054006 1.070093 -246.056488
+middle 0.97687 0.976898 1.000214 1.013172 1.028641 82.002143
+Per alternative, I and V vs stock, joint 95% 2.5858464602064624
+[[[0.97479  0.972255 0.977326]
+  [0.980179 0.977277 0.983081]]
+
+ [[0.988168 0.984199 0.992137]
+  [1.033466 1.028948 1.037983]]
+
+ [[0.943675 0.9388   0.948551]
+  [0.988681 0.983093 0.99427 ]]
+
+ [[1.005134 0.99784  1.012428]
+  [1.095859 1.087598 1.104121]]
+
+ [[0.962756 0.959886 0.965627]
+  [0.972084 0.968774 0.975393]]
+
+ [[0.992373 0.984168 1.000578]
+  [1.06865  1.059343 1.077957]]
+
+ [[0.97687  0.974517 0.979222]
+  [0.976898 0.974321 0.979475]]]
+
+EXPLORATORY lotteries
+jitter component at expected work vs stock [1.       0.986081 0.974951 1.091891]
+128 paired m4 early grids x 5 models x 32 lotteries, empirical/predicted joint 95%, critical 2.4859475748080873
+method V/stock I/stock cost/stock empirical/predicted [95%] mean error
+stock [1. 1. 1.] [0.984055 0.957918 1.010193] -2.6347474813592277e-05
+joint05 [0.984764 0.94056  1.000365] [1.0042   0.976635 1.031765] -3.88221623119133e-05
+joint10 [0.974098 0.964624 1.000264] [0.996503 0.97232  1.020686] 6.9672817302176085e-06
+ties [0.814883 1.       1.340508] [1.013313 0.987964 1.038663] -2.52756289184694e-05
+
+EXPLORATORY roles
+Roles, 256 grids x 5 models x 16 pulse replays, 95% simultaneous 2.7760802094353836
+order [0.992211 0.991739 0.992683]
+label [1.006961 1.00616  1.007762]
+role [1.098646 1.096299 1.100992]
+pulse [0.975857 0.974936 0.976777]
+sham [1.00396  1.003289 1.004632]
+mass [0.966974 0.965634 0.968315]
+pulse+mass [0.97974  0.97803  0.981451]
+ties [0.817574 0.816048 0.8191  ]
+order fraction [0.042698 0.040157 0.045238]
+pulse fraction [0.132346 0.127335 0.137358]
+empirical/predicted [1.003334 0.975302 1.031365]
+per model pulse charge incl 720+72 geometry, share of point work [177448. 165064. 161350. 171844. 171880.] [0.126634 0.1266   0.126824 0.126408 0.126937]
+
+Raw final regeneration
+----------------------
+Running bridge
+f18519929f14b97d5c6b76412a3cc3392f7885ba:runs/08262e753f7c6983/states.npz 688bd0b8cd2a6d74362c8316f639ce37df9adab2f768b13cf6f9a0bf9108abc6
+verify 4 3 (44, 7, 9) first-grid midpoints matched
+progress 0 128 elapsed 14.039
+verify 16 3 (44, 7, 9) first-grid midpoints matched
+verify 4 4 (44, 7, 9) first-grid midpoints matched
+progress 0 256 elapsed 23.766
+verify 16 4 (44, 7, 9) first-grid midpoints matched
+progress 0 384 elapsed 33.574
+verify 4 10 (44, 7, 9) first-grid midpoints matched
+progress 0 512 elapsed 44.503
+large0 layouts 512 seed 5480100 full controls True sha256 19b2cb2b1d1125ab3991593c8d5cfcef3de92ee262235447f468d10a9dbf3d9c max_sweep_diff 6.158545895473821e-13 elapsed 44.642
+verify 16 10 (44, 7, 9) first-grid midpoints matched
+Running cuts
+cuts 128
+progress 1073741824 128 elapsed 12.332
+cuts 256
+cuts 384
+cuts 512
+Running frontier
+progress 1073741824 256 elapsed 23.953
+crossover 0 256
+crossover 0 512
+progress 1073741824 384 elapsed 35.226
+crossover 0 768
+crossover 0 1024
+crossover 0 1280
+progress 1073741824 512 elapsed 46.31
+large1073741824 layouts 512 seed 5480100 full controls True sha256 a327e412ffdff4c6bc639b2c5545db3d3a6af2022e8fcaf4b9ce97cb388bf1b7 max_sweep_diff 7.229039415690419e-11 elapsed 46.45
+crossover 0 1536
+large1048576 layouts 64 seed 5482000 full controls True sha256 09decd34f955a0ffacb156d2488954ad09fc1ae7957ae3d0a4f5b27e72696b95 max_sweep_diff 7.127354262337349e-13 elapsed 4.163
+large2097152 layouts 64 seed 5482000 full controls True sha256 080481f2e3503f82df90039b298f7bcedb6db935b3d35f1c8c1c7925370865bf max_sweep_diff 1.4063195052926858e-12 elapsed 4.369
+large4194304 layouts 64 seed 5482000 full controls True sha256 6709c7e69ada8435fa64ecec2f7524762086479b9028c13162711bc478bb8213 max_sweep_diff 3.116118474366658e-12 elapsed 5.07
+crossover 1 256
+large8388608 layouts 64 seed 5482000 full controls True sha256 a3c74b1eeaac5cb6d12538bbade4f11d72a3de218c38c7500c045d067c4d913c max_sweep_diff 8.882838908874646e-12 elapsed 6.133
+crossover 1 512
+Running local
+large16777216 layouts 64 seed 5482000 full controls True sha256 09cc4f85a9d3bfd24324c3c106d54694acc3695877f783059084953b42b25ef3 max_sweep_diff 3.548134008823922e-12 elapsed 6.584
+large33554432 layouts 64 seed 5482000 full controls True sha256 917d694a026e6094f58ba6ec1564e2d59c3b8a3432d43a48b0d9f9ef1a0813ed max_sweep_diff 3.4432283413377007e-12 elapsed 6.595
+large67108864 layouts 64 seed 5482000 full controls True sha256 9d7dcad22722c7245c1e98e8912613464697f9e3dd3bea340f5d792b82e6a687 max_sweep_diff 3.8835601401387976e-12 elapsed 7.402
+anchors 1073741824 False (128, 5, 8, 13)
+large134217728 layouts 64 seed 5482000 full controls True sha256 4bd00cf3cea4d73934378f43b4532f7a2afc1572d9080a5f57e274014d9b406d max_sweep_diff 5.1739307282971936e-12 elapsed 6.646
+anchors 16777216 False (32, 5, 8, 13)
+large268435456 layouts 64 seed 5482000 full controls True sha256 489daf7581dccedd8cff92d55ed93e7ec9d3a5423065520c1178c07cdb66c3bc max_sweep_diff 1.2269060767344797e-11 elapsed 6.447
+anchors 0 False (32, 5, 8, 13)
+anchors 1073741824 True (32, 5, 8, 13)
+Running phase
+large536870912 layouts 64 seed 5482000 full controls True sha256 687b9e45761d8c46df69d1a9b5a798eedc718ca8ed42324a0fa1758478860fce max_sweep_diff 1.7026713372558788e-11 elapsed 6.175
+phase False (96, 5, 10, 10) audit passed
+progress 0 128 elapsed 1.259
+progress 0 256 elapsed 2.354
+small0 layouts 256 seed 5486000 full controls True sha256 b79022c0d2f5d5a8b7ade4d6bb9a9999571d85e8b69db4053fe03a2e5e7560bf max_sweep_diff 0.0 elapsed 2.361
+phase True (96, 5, 10, 10) audit passed
+Running roles
+progress 16777216 128 elapsed 1.475
+progress 16777216 256 elapsed 2.918
+small16777216 layouts 256 seed 5486000 full controls True sha256 6ce3c86c7d27f5b9e0d5064146e2ac0866f170fca98cf9e27d52c2a59bce5b86 max_sweep_diff 0.0 elapsed 2.926
+pulse 64
+progress 67108864 128 elapsed 1.663
+progress 67108864 256 elapsed 3.055
+small67108864 layouts 256 seed 5486000 full controls True sha256 1397ba0ddaed74bc755747e1ae601ce8ee92dc301b70dc27024f48867ee9a9c2 max_sweep_diff 0.0 elapsed 3.062
+pulse 128
+progress 1073741824 128 elapsed 1.604
+progress 1073741824 256 elapsed 2.916
+small1073741824 layouts 256 seed 5486000 full controls True sha256 2961e60d7bde39c6a7bd3dcc227e3136ab755028c41fd3a780347a2c577c6eb0 max_sweep_diff 0.0 elapsed 2.923
+pulse 192
+pulse 256
+Running scaling
+large predictions (64, 4, 5, 3) sha256 1b0e19fa9d973250af7f0f17fbb6274e43cec3994af9ff6a83762caddae809bc max sweep diff 2.9491409314630346e-11
+geometry False 1073741824 32
+geometry False 1073741824 64
+geometry False 1073741824 96
+geometry False 0 32
+geometry True 1073741824 32
+geometry True 1073741824 64
+geometry True 1073741824 96
+geometry True 0 32
+Running transfer
+zoo False 1073741824 (64, 5, 3, 3) matches rebinning
+zoo False 16777216 (64, 5, 3, 3) matches rebinning
+zoo True 1073741824 (64, 5, 3, 3) matches rebinning
+zoo True 16777216 (64, 5, 3, 3) matches rebinning
+width-bridge t4096 3 (2, 44, 3, 3) matches rebinning
+width-bridge t4096 4 (2, 44, 3, 3) matches rebinning
+width-bridge t4096 10 (2, 44, 3, 3) matches rebinning
+fresh intervention 32
+large draws (64, 4, 5, 32) sha256 16e99cf3d0f862dd1d8dbb51ecbaab395aabbaded78e40faa882d3852f0b0473
+small predictions (128, 1, 5, 3) sha256 095a239c453858348d10e61043ba3178e77f45baa82ce13bebdf2f46b6befce1 max sweep diff 0.0
+fresh intervention 64
+small draws (128, 1, 5, 32) sha256 3020b7a54e0a42367e3318b12b6d3b5d239c339e3ff3028dc229b7cf7e4a9eed
+fresh intervention 96
+fresh intervention 128
+All 29 saved result files exactly reproduced, including source forecasts.

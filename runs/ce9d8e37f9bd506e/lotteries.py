@@ -95,6 +95,8 @@ def score():
     m = a[..., :4].mean((0, 1))
     err = (a[..., 4:]**2).mean(-1)
     ci, z = bounds(np.stack([err, a[..., 1]], -1).mean(1), lambda v: v[..., 0]/v[..., 1], 5489013)
+    jittercost = (a[..., 1].mean(0)*a[..., 3].mean(0)).sum(0)
+    print("jitter component at expected work vs stock", (jittercost/jittercost[0]).round(6))
     print("128 paired m4 early grids x 5 models x 32 lotteries, empirical/predicted joint 95%, critical", z)
     print("method V/stock I/stock cost/stock empirical/predicted [95%] mean error")
     for i, key in enumerate(NAMES):

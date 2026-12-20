@@ -169,6 +169,19 @@ def replay():
             x = x.reshape(len(x), 2, 2, 2).sum(1)
         bands, z = bounds(x, lambda a: a[..., 0]/a[..., 1], SEED+2)
         print("pooled by branch, 95% simultaneous whole-layout bootstrap", bands.round(6))
+        print("empirical/predicted by schedule and model", (risk.sum(0)/pred.sum(0)).round(6))
+        # Extra checks on conditional calibration. Train baselines on exact first-half forecasts.
+        split = len(obs)//2
+        independent = f[..., 2]
+        prior = pred[:split].mean(0)
+        scale = (pred[:split]*independent[:split]).sum(0)/(independent[:split]**2).sum(0)
+        actual = risk[split:]
+        reference = (pred[split:]-actual)**2
+        controls = (independent[split:], prior, independent[split:]*scale)
+        excess = np.stack([(((a-actual)**2-reference)/prior**2).mean((1, 2)) for a in controls], -1)
+        ci, _ = bounds(excess, lambda y: y, SEED+19)
+        print("exploratory normalized squared loss vs predicted V on second half of layouts")
+        print("independent, fixed per model+schedule, rescaled independent, simultaneous 95%", ci.round(7))
 
 
 def report():

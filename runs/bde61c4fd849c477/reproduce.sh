@@ -5,6 +5,7 @@ study_run() { bash "$D/run.sh" "$@"; }
 case "${1:-report}" in
     report) study_run summary ;;
     verify)
+        study_run crosscheck
         study_run audit panels
         study_run audit endpoint
         study_run audit replay 0 74

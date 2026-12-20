@@ -57,10 +57,16 @@ def elapsed():
     return np.array([process_time(), perf_counter()])
 
 
-def train(i, rules=POLICIES, small=False):
+def train(i, rules=POLICIES, small=False, *, initial_weights=None):
     lesson, end = (STEP, 2 * STEP) if small else (LESSON, END)
     a = elapsed()
     w = np.repeat(starts(i)[None], len(rules), axis=0)
+    if initial_weights is not None:
+        init = np.asarray(initial_weights, dtype="f")
+        if init.shape != (432,) or not np.isfinite(init).all():
+            raise ValueError("expected 432 finite initial weights")
+        w[:, 0, 0] = init
+    members = 2 if initial_weights is None else 1
     select(w[0, 0], 0, np.empty((0, 2, 10, 1024), "f"), "easy")
     advance(w[0, 0], 0, np.empty((0, 10, 1024), "f"))
     setup = elapsed() - a
@@ -75,7 +81,9 @@ def train(i, rules=POLICIES, small=False):
         x = next(gen)
         draw[k] = elapsed() - a
         for j, name in enumerate(rules):
-            for r, u in enumerate(w[j]):
+            # For a single requested start the donor only supplies its easy choices.
+            donor = t < lesson and name == "easy" and "other" in rules
+            for r, u in enumerate(w[j, : 2 if donor else members]):
                 a = elapsed()
                 if t >= lesson:
                     advance(u, t, x)
@@ -98,15 +106,15 @@ def train(i, rules=POLICIES, small=False):
         if (t + CHUNK) % STEP == 0:
             if not np.isfinite(w).all():
                 raise ArithmeticError(f"nonfinite state at {t + CHUNK}")
-            checkpoints.append(w.copy())
+            checkpoints.append(w[:, :members].copy())
     return {
         "index": i,
         "rules": rules,
         "states": np.stack(checkpoints, axis=2),
-        "bits": bits,
+        "bits": bits[:, :members],
         "setup": setup,
         "draw": draw,
-        "cost": cost,
+        "cost": cost[:, :, :members],
     }
 
 

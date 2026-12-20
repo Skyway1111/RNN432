@@ -80,3 +80,27 @@ To recover a data stream, use `batches(i, bits, permutation=True)` from
 [train.py](train.py) with `bits` equal to one policy and start in the
 saved training file. Leave out the flag for selection. Each chunk has
 shape (128, 10, 1024) in update, position and batch order.
+
+## Search from one initialization
+
+Give [courses](courses.py) a flat array of 432 initial weights in input,
+recurrent and readout order. Adam starts at zero. Choose a data index from
+0 to 199. Only the `other` rule uses the separate start 5620200 + index.
+The search trains all ten policies on both schedules. The resulting file
+holds the initial weights, packed choices, validation scores and hashes.
+
+```sh
+"$SCIENCE" -m experiments.lessons.courses courses.npz --weights initial.npy --index 0
+"$SCIENCE" -m experiments.lessons.courses courses.npz --target .75 --verify
+```
+
+The second command ranks the courses, verifies one example of each finite
+extreme and reports misses separately. A miss could take longer than every
+success or never achieve the target. The ranks describe this search on the
+saved panels. They are selected in hindsight. Searching and verifying take
+additional work beyond the number of training updates in a winning course.
+
+To train directly from the saved inputs without a teacher, load the bundle
+as `z`. Pass `int(z["index"])` and `z["bits"][j]` to `batches` for the
+policy at `z["rules"][j]`. Use `permutation=True` to include the other half.
+The learner computes the true labels as it trains.

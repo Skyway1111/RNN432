@@ -1,0 +1,1061 @@
+shadow-pairs 41b1556e9ac69a4b, slot 1, plan #2340, primary freeze 3d4a121.
+Data are development only. All six known data/models.npz networks, 18 fresh
+Gaussian directions per base applied to every weight, paired scales .002/.004,
+384 independent contexts per direction. No exclusions. No held training
+cohort, starts or keys used. See plan.txt, freeze.txt and method.txt for
+definitions, exact seeds and replay. Reference draws never enter a forecast.
+
+Registered result supported. Carry lower responses separately for two
+parts of each arrival band and preserve which early input was first positive
+through the readout. Combine by analytic mass. Against the prior s4 additive
+projection on 82,944 contexts, the ratios (joint 95% limits) are
+
+                                       .002                 .004
+ conditional MSE                  .357 [.317,.396]     .345 [.311,.378]
+ ideal-outer squared model bias   .111 [.070,.152]     .153 [.078,.227]
+ previous row times mean work     .283 [.179,.387]     .389 [.198,.581]
+ MSE vs 10 tie-focused bins       .417 [.373,.460]     .422 [.384,.460]
+ MSE vs prepaid shifted live X   8.309 [6.454,10.16]  4.636 [3.806,5.47]
+
+This is a conditional improvement and a resolved reduction of systematic
+bias. It still loses to shifted points and live integration. Risk relative
+to dense iid at the same conditional arithmetic is .525/.327. The s1 base
+alone loses to dense iid at .002. Warm fresh FP64 ratios are 1.19/.92 on a
+small timing panel. Cost rises from 1.24M to 3.15M/3.16M MAC per context.
+
+At exact outer integration, estimated mean squared bias falls from
+4.994/3.260 to .554/.497 in units of 1e-6. Independent-context half tests
+get the correction direction wrong on 36/216 and 56/216. The first positive
+does not have a unique role. Last-positive grouping gives indistinguishable
+risk. Removing X-dependent lower coefficients only at the terminal state
+retains most of the benefit. By conditional MSE the two factors beat a costlier
+additive combination of their separate predictions by only 3-4%.
+
+On 6,193,152 diagnostic choices, comparing actual and projected states on
+identical inputs reduces success sign errors from 2.34/2.45% to 1.67/1.70%.
+Deleting the terminal interactions increases this to 1.95/2.02%. Giving
+the projection the correct zero coordinates alone leaves 97.5/96.5% of
+errors. Repairing the active coordinates leaves 11.5/12.6%, but these
+cover roughly 85% of units. Restoring equal counts under shifted masks
+does not reproduce the improvement. The toy gate pair is an explicit
+failure. A choice-preserving rewrite moves the estimate from .4553 to
+.8417 at true .8438. These are evaluations, never estimator inputs.
+
+In a separate positive whole-model product on 24 copies, projection MSE
+against actual decisions on the grid is .118/.106 times s4. Total MSE
+against direct Gaussian decisions is .325/.733 times s4, still 334/377
+times dense iid at original arithmetic, about 47 billion MAC per copy.
+At .004 one correction points the wrong way against the physical grid,
+six against whole-model truth. The grid can cancel projection bias.
+Live refine at a cap of 460.8 million MAC beats both. Treat the two
+directions per base as descriptive. Sharing prefixes across placements
+reduces the price of a single A,B,U plane to about .802 times the
+original 240 charges. This does not remove the cost of outer integration.
+
+Which change mattered? Exploratory decomposition with knots changed first
+and the two grouping changes averaged over both orders. Moving the four-bin
+knots toward ties accounts for 54.7/46.8% of the drop in ideal squared bias,
+yet only 15.9/20.0% of the conditional MSE drop. The early grouping accounts
+for 31.5/21.4% of the bias improvement, splitting X for 13.8/31.8%. Deleting
+only the terminal interaction reverses 1.2/2.3% of the bias improvement.
+These depend on the order and baseline. At both scales the two other leaders
+account for about three quarters of residual success flips, with opposing
+directions nearly balanced. Less frequent rivals still affect the signed bias.
+
+Why did the finite integral fail? Post hoc #2411 kept all three positive U
+nodes, all 240 placements and both gap grids. Replacing the one negative U
+node by two left .261 [.225,.296] and .240 [.192,.284] of the pure outer
+MSE at 1.16 times shared cost. The residual projection component changed
+little. Total MSE fell from 2.538/4.100 to 1.121/1.353 in units of 1e-6,
+still 140/118 times matched dense iid. These intervals resample only two
+directions per base and reuse opened unrestricted references. Future test
+on fresh copies should vary the two upper gap resolutions separately with
+the five U nodes fixed. Measure changes in both the physical integral and
+the projected integral so accidental error cancellation remains observable.
+
+Validation and cost
+
+Primary thresholds in #2340 were .75 for conditional MSE/s4, .60 for
+squared bias/s4 and 1 for squared bias times work/s4. Both ten-bin controls
+were cheaper on average. Predicted loss to shifted live was also resolved.
+Forecast locks #2388, #2393, #2396 and #2430 precede corresponding reference
+draws. Independent quadrature agreed within 1.09e-13 on 504 cells per
+method. Twelve cases replayed bitwise and 64,512 decisions were checked
+independently. Rebuilding from a clean nested archive reproduced counts,
+calls and scores. All 24 shared-tree whole forecasts match to 2.23e-16.
+
+Run from the checkout with SCIENCE set per swarm/README.md.
+  bash runs/41b1556e9ac69a4b/run.sh quick
+  bash runs/41b1556e9ac69a4b/run.sh tables
+  bash runs/41b1556e9ac69a4b/run.sh all
+  bash runs/41b1556e9ac69a4b/run.sh dev
+Predecessor #2323 at 4441b4c8b32f19ade8670cb9826779a159411f37.
+PCG64 roots 5450000..5459999 only. Main inputs in freeze.txt, whole
+copies 5457000+b,j, grid and whole halves 5457100+b,j,s,t and
+5457200+b,j,s,t, whole live 5457400+b,j,s, diagnostic decisions
+5456000+b,j,s, shared pricing 5458000+b,j and new negative planes
+5458200+b,j,s,t. Exact seed tuples are in the scripts.
+
+CPU only, CUDA hidden, OMP 2 and BLAS 1. GNU time user+system totals
+2752.15 CPU seconds including builds, pilots, all main and supplementary
+jobs and clean checks. Allow another 45 seconds for small shell, archive
+and coordination costs. Peak individual RSS 746808 KiB. Meter fields
+are job, user, system, elapsed, maximum RSS in KiB, exit code.
+A pre-freeze C++ const error was fixed and rebuilt. Two running wrappers
+reread a trailing command after successful forecast subprocesses as the
+driver was extended. Both full sets of predictions were reloaded and
+hash checked before validation (#2388, #2393, #2396). A nested checkout
+first failed to extract the parent archive from a relative path. Running
+git archive from the repository root fixed the path and clean quick passed.
+No failed experiment was excluded. The missing time for the collapsed
+control is deliberate. Its time is included in the main pair batch. The
+separate warmed panel isolates the cost of the primary method.
+
+Raw output follows. Pilot labels may use scale indices 0 and 1 for .002
+and .004. The full precision main tables precede the abbreviated replays.
+
+=== first.txt ===
+s4 0 opsK/mse/fine/bias/bias2/k9/other [1.2396e+03 1.6301e+02 6.5012e+02 9.7000e-01 6.8800e+00 2.1603e+02
+ 1.4189e+02] bias x1e3 per base [ 2.91 -0.03 -0.02  1.93  4.57 -3.53] sec 6.7
+s4 1 opsK/mse/fine/bias/bias2/k9/other [1.24094e+03 1.56970e+02 5.59440e+02 3.40000e-01 5.17000e+00 1.78040e+02
+ 1.48980e+02] bias x1e3 per base [ 2.98  0.4  -0.42 -0.69  3.47 -3.68] sec 6.7
+s6 0 opsK/mse/fine/bias/bias2/k9/other [1.79214e+03 1.52000e+02 6.19000e+02 1.30000e-01 3.75000e+00 2.04350e+02
+ 1.31100e+02] bias x1e3 per base [ 1.49 -0.53 -0.75  0.71  3.32 -3.45] sec 1.6
+s6 1 opsK/mse/fine/bias/bias2/k9/other [ 1.79462e+03  1.33780e+02  5.04960e+02 -1.00000e-01  3.24000e+00
+  1.57790e+02  1.24360e+02] bias x1e3 per base [ 1.75  0.21 -0.82 -0.64  2.49 -3.58] sec 1.6
+s8 0 opsK/mse/fine/bias/bias2/k9/other [ 2.3374e+03  1.4717e+02  6.0782e+02 -2.4000e-01  3.0400e+00  2.0042e+02
+  1.2591e+02] bias x1e3 per base [ 0.84 -0.6  -1.07  0.18  2.74 -3.52] sec 2.2
+s8 1 opsK/mse/fine/bias/bias2/k9/other [ 2.34073e+03  1.27660e+02  4.89730e+02 -2.40000e-01  3.02000e+00
+  1.47990e+02  1.19760e+02] bias x1e3 per base [ 1.34  0.19 -0.98 -0.48  2.21 -3.73] sec 2.2
+x2 0 opsK/mse/fine/bias/bias2/k9/other [ 2.00165e+03  1.17630e+02  4.93390e+02 -3.00000e-02  2.34000e+00
+  1.82620e+02  9.15400e+01] bias x1e3 per base [ 0.8  -0.27 -1.17  0.91  2.44 -2.91] sec 1.7
+x2 1 opsK/mse/fine/bias/bias2/k9/other [ 2.00599e+03  9.38500e+01  3.81280e+02 -1.30000e-01  1.54000e+00
+  1.27190e+02  8.04300e+01] bias x1e3 per base [ 1.22  0.06 -0.62 -0.45  1.69 -2.68] sec 1.7
+x4 0 opsK/mse/fine/bias/bias2/k9/other [ 3.52299e+03  1.04100e+02  4.49580e+02 -5.10000e-01  1.84000e+00
+  1.64300e+02  7.98500e+01] bias x1e3 per base [ 0.18 -0.6  -1.65  0.4   1.52 -2.9 ] sec 3.4
+x4 1 opsK/mse/fine/bias/bias2/k9/other [ 3.5334e+03  7.9910e+01  3.2950e+02 -3.7000e-01  1.4100e+00  1.1346e+02
+  6.6490e+01] bias x1e3 per base [ 0.85 -0.17 -0.8  -0.21  1.05 -2.92] sec 3.4
+near 0 opsK/mse/fine/bias/bias2/k9/other [ 1.24641e+03  1.49640e+02  6.17390e+02 -1.30000e-01  2.26000e+00
+  1.97990e+02  1.30360e+02] bias x1e3 per base [ 0.87 -0.3  -0.97 -0.2   2.71 -2.89] sec 1.4
+near 1 opsK/mse/fine/bias/bias2/k9/other [1.24748e+03 1.30350e+02 5.01420e+02 2.00000e-01 2.66000e+00 1.50330e+02
+ 1.22630e+02] bias x1e3 per base [ 1.59  0.38 -0.55  0.27  2.65 -3.11] sec 1.4
+near2 0 opsK/mse/fine/bias/bias2/k9/other [ 2.00653e+03  1.14630e+02  4.84250e+02 -4.70000e-01  1.76000e+00
+  1.73930e+02  9.07400e+01] bias x1e3 per base [ 0.1  -0.37 -1.52  0.21  1.66 -2.91] sec 1.8
+near2 1 opsK/mse/fine/bias/bias2/k9/other [ 2.01042e+03  9.06900e+01  3.69230e+02 -2.10000e-01  1.18000e+00
+  1.23340e+02  7.75600e+01] bias x1e3 per base [ 0.75  0.29 -1.03  0.23  1.12 -2.62] sec 1.8
+std 0 opsK/mse/fine/bias/bias2/k9/other [1245.46  151.89  621.89   -0.      2.76  197.84  133.64] bias x1e3 per base [ 1.13 -0.31 -1.02  0.26  2.97 -3.04] sec 1.4
+std 1 opsK/mse/fine/bias/bias2/k9/other [1.24664e+03 1.32690e+02 5.04520e+02 7.00000e-02 3.03000e+00 1.52880e+02
+ 1.24910e+02] bias x1e3 per base [ 1.75  0.3  -0.49 -0.35  2.61 -3.41] sec 1.4
+cos 0 opsK/mse/fine/bias/bias2/k9/other [1.24562e+03 1.54780e+02 6.29360e+02 1.70000e-01 3.10000e+00 2.00400e+02
+ 1.36670e+02] bias x1e3 per base [ 1.31 -0.23 -0.95  0.66  3.24 -3.02] sec 1.2
+cos 1 opsK/mse/fine/bias/bias2/k9/other [1.24681e+03 1.38660e+02 5.15550e+02 2.00000e-02 3.54000e+00 1.58330e+02
+ 1.31130e+02] bias x1e3 per base [ 1.79  0.31 -0.52 -0.5   2.76 -3.7 ] sec 1.2
+lo 0 opsK/mse/fine/bias/bias2/k9/other [ 1.24138e+03  1.55810e+02  6.28510e+02 -1.80000e-01  2.30000e+00
+  2.00650e+02  1.37970e+02] bias x1e3 per base [ 0.89 -0.39 -1.15 -0.21  2.68 -2.91] sec 1.3
+lo 1 opsK/mse/fine/bias/bias2/k9/other [1.24263e+03 1.32480e+02 5.08540e+02 1.80000e-01 2.61000e+00 1.54450e+02
+ 1.24010e+02] bias x1e3 per base [ 1.54  0.29 -0.49  0.24  2.62 -3.13] sec 1.3
+base_lo 0 opsK/mse/fine/bias/bias2/k9/other [1.23791e+03 1.69380e+02 6.60400e+02 9.00000e-01 6.80000e+00 2.18910e+02
+ 1.49680e+02] bias x1e3 per base [ 2.92 -0.11 -0.21  1.85  4.53 -3.55] sec 1.2
+base_lo 1 opsK/mse/fine/bias/bias2/k9/other [1.23941e+03 1.59040e+02 5.66730e+02 3.20000e-01 5.10000e+00 1.81820e+02
+ 1.50410e+02] bias x1e3 per base [ 2.95  0.3  -0.35 -0.71  3.43 -3.71] sec 1.2
+
+=== delay.log ===
+near2 0 opsK/mse/fine/bias/bias2/k9/other [ 2.00653e+03  1.14630e+02  4.84250e+02 -4.70000e-01  1.76000e+00
+  1.73930e+02  9.07400e+01] bias x1e3 per base [ 0.1  -0.37 -1.52  0.21  1.66 -2.91] sec 2.0
+near2 1 opsK/mse/fine/bias/bias2/k9/other [ 2.01042e+03  9.06900e+01  3.69230e+02 -2.10000e-01  1.18000e+00
+  1.23340e+02  7.75600e+01] bias x1e3 per base [ 0.75  0.29 -1.03  0.23  1.12 -2.62] sec 2.0
+delay1 0 opsK/mse/fine/bias/bias2/k9/other [ 1.39053e+03  1.89080e+02  6.81050e+02 -7.00000e-01  7.74000e+00
+  2.40270e+02  1.68780e+02] bias x1e3 per base [ 1.28 -0.46 -2.05  0.4   2.77 -6.11] sec 1.2
+delay1 1 opsK/mse/fine/bias/bias2/k9/other [ 1.39171e+03  1.57080e+02  5.59480e+02 -3.50000e-01  7.60000e+00
+  1.67100e+02  1.53760e+02] bias x1e3 per base [ 1.93  0.22 -1.54  0.71  2.61 -6.03] sec 1.2
+delay2 0 opsK/mse/fine/bias/bias2/k9/other [ 2.15061e+03  1.57880e+02  5.55530e+02 -1.09000e+00  7.96000e+00
+  2.22340e+02  1.32010e+02] bias x1e3 per base [ 0.52 -0.53 -2.67  0.76  1.75 -6.37] sec 2.0
+delay2 1 opsK/mse/fine/bias/bias2/k9/other [ 2.15461e+03  1.20220e+02  4.30650e+02 -8.00000e-01  5.88000e+00
+  1.44070e+02  1.10970e+02] bias x1e3 per base [ 1.14  0.14 -2.12  0.53  1.11 -5.6 ] sec 2.0
+short2 0 opsK/mse/fine/bias/bias2/k9/other [ 2.09022e+03  1.53560e+02  5.45200e+02 -1.05000e+00  7.75000e+00
+  2.12850e+02  1.29740e+02] bias x1e3 per base [ 0.47 -0.43 -2.44  0.72  1.74 -6.36] sec 2.1
+short2 1 opsK/mse/fine/bias/bias2/k9/other [ 2.0942e+03  1.1770e+02  4.2470e+02 -7.5000e-01  5.7300e+00  1.3922e+02
+  1.0937e+02] bias x1e3 per base [ 1.13  0.24 -1.86  0.48  1.11 -5.61] sec 2.1
+full1 0 opsK/mse/fine/bias/bias2/k9/other [3.07793e+03 8.51800e+01 3.41470e+02 5.90000e-01 1.09000e+00 1.00330e+02
+ 7.93500e+01] bias x1e3 per base [ 0.63  1.03  0.75 -0.81  2.47 -0.53] sec 3.4
+full1 1 opsK/mse/fine/bias/bias2/k9/other [3.08187e+03 9.15800e+01 3.43310e+02 5.50000e-01 1.07000e+00 1.17590e+02
+ 8.12200e+01] bias x1e3 per base [ 1.26  0.89  0.39 -0.19  2.24 -1.3 ] sec 3.4
+
+=== full.log ===
+full-2-near 0 opsK/mse/fine/bias/bias2/k9/other [5.12555e+03 5.92300e+01 2.33800e+02 2.50000e-01 3.00000e-01 8.36000e+01
+ 4.95400e+01] bias x1e3 per base [-0.15  0.92  0.36 -0.49  1.45 -0.62] sec 4.9
+full-2-near 1 opsK/mse/fine/bias/bias2/k9/other [5.13682e+03 5.46700e+01 2.18680e+02 1.80000e-01 5.00000e-02 8.94800e+01
+ 4.05600e+01] bias x1e3 per base [ 0.48  0.82  0.18 -0.35  0.77 -0.81] sec 4.9
+full-2-equal 0 opsK/mse/fine/bias/bias2/k9/other [5.11084e+03 6.24800e+01 2.40250e+02 6.40000e-01 8.30000e-01 8.83800e+01
+ 5.22300e+01] bias x1e3 per base [ 0.59  1.02  0.58  0.17  2.16 -0.71] sec 4.6
+full-2-equal 1 opsK/mse/fine/bias/bias2/k9/other [5.12365e+03 6.03400e+01 2.33310e+02 2.40000e-01 4.50000e-01 9.83000e+01
+ 4.49500e+01] bias x1e3 per base [ 0.92  0.56  0.49 -1.03  1.31 -0.82] sec 4.6
+full-1-equal 0 opsK/mse/fine/bias/bias2/k9/other [3.06833e+03 9.98300e+01 3.75230e+02 1.69000e+00 5.08000e+00 1.20970e+02
+ 9.16000e+01] bias x1e3 per base [ 2.65  1.36  1.66  1.3   4.31 -1.14] sec 3.3
+full-1-equal 1 opsK/mse/fine/bias/bias2/k9/other [3.07281e+03 1.17450e+02 4.00150e+02 6.80000e-01 3.13000e+00 1.44600e+02
+ 1.06830e+02] bias x1e3 per base [ 2.65  0.91  0.45 -1.12  3.07 -1.86] sec 3.3
+full-3-near 0 opsK/mse/fine/bias/bias2/k9/other [7.17505e+03 5.18900e+01 2.11610e+02 6.00000e-02 2.70000e-01 7.88700e+01
+ 4.11200e+01] bias x1e3 per base [-0.46  0.88  0.13 -0.56  1.18 -0.81] sec 6.2
+full-3-near 1 opsK/mse/fine/bias/bias2/k9/other [7.19413e+03 4.68000e+01 1.92510e+02 1.30000e-01 1.40000e-01 8.40900e+01
+ 3.16400e+01] bias x1e3 per base [ 0.36  0.65  0.52 -0.67  0.78 -0.88] sec 6.2
+
+=== groups.log ===
+full4 0 opsK/mse/fine/bias/bias2/k9/other [5.12555e+03 5.92300e+01 2.33800e+02 2.50000e-01 3.00000e-01 8.36000e+01
+ 4.95400e+01] bias x1e3 per base [-0.15  0.92  0.36 -0.49  1.45 -0.62] sec 5.2
+full4 1 opsK/mse/fine/bias/bias2/k9/other [5.13682e+03 5.46700e+01 2.18680e+02 1.80000e-01 5.00000e-02 8.94800e+01
+ 4.05600e+01] bias x1e3 per base [ 0.48  0.82  0.18 -0.35  0.77 -0.81] sec 5.2
+retain-4 0 opsK/mse/fine/bias/bias2/k9/other [ 2.45148e+03  8.32500e+01  3.43030e+02 -7.00000e-02  5.90000e-01
+  1.22700e+02  6.74100e+01] bias x1e3 per base [-0.03  0.17 -0.47  0.09  1.61 -1.77] sec 2.3
+retain-4 1 opsK/mse/fine/bias/bias2/k9/other [ 2.45644e+03  7.08300e+01  2.90580e+02 -3.00000e-02  4.50000e-01
+  1.06040e+02  5.66300e+01] bias x1e3 per base [ 0.64  0.42 -0.32 -0.09  1.01 -1.83] sec 2.3
+retain-5 0 opsK/mse/fine/bias/bias2/k9/other [ 2.45301e+03  8.37700e+01  3.25170e+02 -1.60000e-01  6.70000e-01
+  1.34420e+02  6.34600e+01] bias x1e3 per base [-0.08 -0.26 -0.32  0.11  1.57 -1.96] sec 2.5
+retain-5 1 opsK/mse/fine/bias/bias2/k9/other [ 2.4572e+03  7.1160e+01  2.8407e+02 -6.0000e-02  4.2000e-01  1.1032e+02
+  5.5370e+01] bias x1e3 per base [ 0.54  0.27 -0.4   0.08  1.   -1.84] sec 2.5
+retain-6 0 opsK/mse/fine/bias/bias2/k9/other [3.15742e+03 6.74500e+01 2.63180e+02 1.90000e-01 3.20000e-01 9.74100e+01
+ 5.54000e+01] bias x1e3 per base [-0.12  0.6  -0.19  0.2   1.62 -0.97] sec 2.9
+retain-6 1 opsK/mse/fine/bias/bias2/k9/other [3.16403e+03 6.01500e+01 2.37480e+02 1.60000e-01 1.20000e-01 9.38800e+01
+ 4.65000e+01] bias x1e3 per base [ 0.51  0.59 -0.1   0.13  0.97 -1.14] sec 2.9
+retain-7 0 opsK/mse/fine/bias/bias2/k9/other [3.16016e+03 7.21500e+01 2.68010e+02 8.00000e-02 5.10000e-01 1.10940e+02
+ 5.65400e+01] bias x1e3 per base [-0.14  0.64 -0.15  0.12  1.54 -1.56] sec 3.2
+retain-7 1 opsK/mse/fine/bias/bias2/k9/other [3.1666e+03 6.2810e+01 2.4067e+02 5.0000e-02 3.1000e-01 9.7150e+01
+ 4.8940e+01] bias x1e3 per base [ 0.44  0.68 -0.18  0.04  0.91 -1.59] sec 3.2
+retain-8 0 opsK/mse/fine/bias/bias2/k9/other [3.30083e+03 7.09200e+01 2.76420e+02 8.00000e-02 2.70000e-01 1.06700e+02
+ 5.65300e+01] bias x1e3 per base [-0.15  0.3   0.15 -0.13  1.49 -1.2 ] sec 3.5
+retain-8 1 opsK/mse/fine/bias/bias2/k9/other [3.30746e+03 5.96300e+01 2.40480e+02 1.00000e-01 1.40000e-01 9.42000e+01
+ 4.56900e+01] bias x1e3 per base [ 0.5   0.47  0.15 -0.04  0.87 -1.32] sec 3.5
+retain-9 0 opsK/mse/fine/bias/bias2/k9/other [3.29979e+03 6.76500e+01 2.68960e+02 1.70000e-01 2.90000e-01 9.99000e+01
+ 5.46600e+01] bias x1e3 per base [-0.15  0.54  0.18  0.04  1.51 -1.11] sec 3.8
+retain-9 1 opsK/mse/fine/bias/bias2/k9/other [3.30634e+03 5.97000e+01 2.39390e+02 1.20000e-01 1.40000e-01 9.70400e+01
+ 4.45800e+01] bias x1e3 per base [ 0.53  0.54  0.09 -0.06  0.89 -1.26] sec 3.8
+retain-10 0 opsK/mse/fine/bias/bias2/k9/other [3.29957e+03 6.93800e+01 2.65100e+02 1.90000e-01 3.90000e-01 1.06950e+02
+ 5.42400e+01] bias x1e3 per base [-0.09  0.86  0.05 -0.02  1.54 -1.18] sec 3.3
+retain-10 1 opsK/mse/fine/bias/bias2/k9/other [3.30617e+03 5.83600e+01 2.33060e+02 1.40000e-01 2.30000e-01 9.13100e+01
+ 4.50300e+01] bias x1e3 per base [ 0.51  0.79 -0.01  0.01  0.88 -1.34] sec 3.3
+cheap-2 0 opsK/mse/fine/bias/bias2/k9/other [2.66553e+03 7.24700e+01 2.81790e+02 1.01000e+00 1.29000e+00 9.27900e+01
+ 6.45900e+01] bias x1e3 per base [0.76 1.21 1.02 0.15 2.59 0.29] sec 3.0
+cheap-2 1 opsK/mse/fine/bias/bias2/k9/other [2.6729e+03 6.9030e+01 2.7246e+02 8.0000e-01 7.5000e-01 1.1175e+02
+ 5.1880e+01] bias x1e3 per base [ 1.14  0.88  0.96 -0.    1.95 -0.11] sec 3.0
+cheap-3 0 opsK/mse/fine/bias/bias2/k9/other [3.7327e+03 6.0510e+01 2.4819e+02 5.1000e-01 5.9000e-01 8.2780e+01
+ 5.1830e+01] bias x1e3 per base [ 0.07  0.99  0.43 -0.04  2.04 -0.4 ] sec 4.4
+cheap-3 1 opsK/mse/fine/bias/bias2/k9/other [3.74533e+03 5.43100e+01 2.28950e+02 5.20000e-01 4.00000e-01 9.73600e+01
+ 3.69400e+01] bias x1e3 per base [ 0.76  0.55  0.99 -0.32  1.51 -0.35] sec 4.4
+cheap-4 0 opsK/mse/fine/bias/bias2/k9/other [4.80141e+03 5.70400e+01 2.39160e+02 4.50000e-01 4.50000e-01 8.07200e+01
+ 4.77900e+01] bias x1e3 per base [-0.05  0.97  0.3  -0.08  1.85 -0.31] sec 5.6
+cheap-4 1 opsK/mse/fine/bias/bias2/k9/other [4.82011e+03 5.14500e+01 2.16110e+02 4.30000e-01 3.60000e-01 9.73000e+01
+ 3.30000e+01] bias x1e3 per base [ 0.63  0.34  1.09 -0.41  1.42 -0.49] sec 5.6
+
+=== development.log ===
+example 6 elapsed 20.87
+s0 12 elapsed 40.63
+s1 18 elapsed 59.51
+s2 24 elapsed 80.65
+s3 30 elapsed 99.8
+s4 36 elapsed 118.33
+0.002 name workM MSE*1e6 bias^2*1e6 bias*1e3, bias*1e3 by band, MSE*1e6 by band. Last 6 bias*1e3 by base.
+s4 [  1.238 166.149   3.572   0.684  -0.205   0.579   0.31   44.226  30.773
+  85.325] [ 2.67 -0.83 -0.39 -0.27  3.45 -0.53]
+near [ 1.2450e+00  1.4831e+02  1.6270e+00 -3.6700e-01 -5.2900e-01  2.3500e-01
+ -7.3000e-02  3.6994e+01  2.7946e+01  7.8714e+01] [ 0.42 -0.92 -0.97 -1.75  1.87 -0.86]
+x [  2.    113.089   1.368  -0.829  -0.67    0.146  -0.304  32.092  12.743
+  63.339] [-0.45 -0.74 -1.83 -1.76  0.9  -1.09]
+sign [ 1.9370e+00  9.8723e+01  8.6900e-01  1.0300e-01 -2.6400e-01  3.6400e-01
+  3.0000e-03  2.4253e+01  1.8249e+01  5.7482e+01] [ 0.11 -0.01 -0.42 -0.93  1.78  0.1 ]
+pair [ 3.165 65.21   0.493 -0.351 -0.403  0.262 -0.21  19.855  4.573 42.229] [-0.79  0.16 -1.19 -0.9   0.76 -0.14]
+first [ 2.454 80.237  0.569 -0.494 -0.483  0.236 -0.247 23.164  5.865 52.484] [-0.61 -0.11 -1.32 -1.09  0.76 -0.59]
+latest [ 3.167 63.184  0.405 -0.355 -0.411  0.236 -0.18  19.659  4.75  39.876] [-0.67  0.18 -1.17 -0.78  0.75 -0.43]
+cheap [ 2.3310e+00  7.3320e+01  5.8900e-01 -1.0900e-01 -3.4000e-01  3.0400e-01
+ -7.3000e-02  2.6086e+01  7.9450e+00  4.0584e+01] [-0.65  0.43 -1.17 -0.63  1.25  0.12]
+all [ 5.11  57.915  0.54  -0.315 -0.372  0.233 -0.175 17.772  4.47  36.27 ] [-0.83  0.48 -0.81 -1.38  0.68 -0.02]
+0.004 name workM MSE*1e6 bias^2*1e6 bias*1e3, bias*1e3 by band, MSE*1e6 by band. Last 6 bias*1e3 by base.
+s4 [ 1.24000e+00  1.36832e+02  5.38200e+00  3.53000e-01 -1.30000e-02
+  3.83000e-01 -1.60000e-02  3.49960e+01  3.24460e+01  7.03970e+01] [ 1.58 -0.23 -0.19 -2.06  3.07 -0.06]
+near [ 1.24700e+00  1.12409e+02  1.49800e+00  7.60000e-02 -1.74000e-01
+  1.78000e-01  7.20000e-02  2.89240e+01  2.70280e+01  5.76610e+01] [ 0.34 -0.27  0.07 -1.6   1.99 -0.07]
+x [ 2.005 75.187  0.724 -0.287 -0.297  0.114 -0.104 22.443 10.871 41.274] [-0.57 -0.18 -0.27 -1.53  0.98 -0.15]
+sign [ 1.9390e+00  7.4432e+01  9.2600e-01  4.4100e-01 -2.7000e-02  2.7500e-01
+  1.9300e-01  1.8115e+01  2.2163e+01  3.8315e+01] [ 0.04  0.44  0.48 -0.53  1.88  0.33]
+pair [ 3.1730e+00  4.1104e+01  4.0900e-01  7.9000e-02 -1.3900e-01  2.1200e-01
+  6.0000e-03  1.3135e+01  7.5270e+00  2.3561e+01] [-0.86  0.46  0.21 -0.45  0.84  0.27]
+first [ 2.4590e+00  4.9298e+01  3.6000e-01  5.0000e-03 -1.7600e-01  1.9000e-01
+ -1.0000e-02  1.5288e+01  8.3440e+00  2.9340e+01] [-0.7   0.27  0.12 -0.6   0.87  0.06]
+latest [ 3.1740e+00  3.9674e+01  3.7100e-01  7.6000e-02 -1.4900e-01  1.9800e-01
+  2.8000e-02  1.2886e+01  7.5060e+00  2.2347e+01] [-0.82  0.34  0.2  -0.31  0.86  0.18]
+cheap [ 2.338 50.299  0.614  0.249 -0.085  0.185  0.148 19.889  9.339 23.724] [-0.63  0.61  0.02 -0.26  1.26  0.48]
+all [ 5.1200e+00  3.6502e+01  5.0900e-01  4.6000e-02 -1.5100e-01  1.8500e-01
+  1.3000e-02  1.1838e+01  7.5680e+00  1.9397e+01] [-0.93  0.55  0.39 -0.89  0.8   0.35]
+
+=== project.log ===
+example 4 max error at 1 piece vs #2323 8.563982856202301e-14
+example 8 max error at 1 piece vs #2323 7.494005416219807e-14
+s0 4 max error at 1 piece vs #2323 1.3022916078853086e-13
+s0 8 max error at 1 piece vs #2323 8.404388296412435e-14
+s1 4 max error at 1 piece vs #2323 3.297362383136715e-13
+s1 8 max error at 1 piece vs #2323 4.196643033083092e-14
+s2 4 max error at 1 piece vs #2323 6.050715484207103e-14
+s2 8 max error at 1 piece vs #2323 2.9531932455029164e-14
+s3 4 max error at 1 piece vs #2323 1.297850715786808e-13
+s3 8 max error at 1 piece vs #2323 8.348877145181177e-14
+s4 4 max error at 1 piece vs #2323 7.949196856316121e-14
+s4 8 max error at 1 piece vs #2323 5.1458837191376006e-14
+single innovation and ties ok
+
+=== smoke.log ===
+pilot 0 seconds 0.3787970200064592 0.06997511300141923 linear projection 581.6086843782105
+work [ 213529.109375 1262081.875    2914977.546875 2921812.390625
+ 1269949.140625 2007855.078125 2044672.03125  3312380.46875
+ 3372244.265625 3302180.       2671430.03125 ] mean P 0.9262552116845058 reference 0.9281971511596621
+warm t per context for pair, fresh and packed 672 decisions [0.00111149 0.00034355 0.00022176]
+sham delta 0.001303743111677537 strict live agreement 2.220446049250313e-16
+gauge and permutation error 8.919531779838508e-13
+gauge and permutation error 8.874012635828876e-13
+pilot 1 seconds 0.5151328280044254 0.08751437699538656 linear projection 781.0307776797563
+work [ 209058.921875 1270035.984375 2935003.4375   2941250.046875
+ 1278293.203125 2025294.796875 2060361.234375 3343779.8125
+ 3403369.03125  3332630.       2690243.890625] mean P 0.8587876268252284 reference 0.8608011351043758
+warm t per context for pair, fresh and packed 672 decisions [0.00129119 0.00034158 0.00020786]
+sham delta 0.0017805823585332972 strict live agreement 2.220446049250313e-16
+gauge and permutation error 3.3018032752352156e-13
+gauge and permutation error 3.2085445411667024e-13
+
+=== gridcheck.log ===
+split4 15360 3.1287815172493536e-06 1.0000000000000002 interleaved smoke [[9.39461593e-01 3.06536304e+08 1.31719242e-01]
+ [9.36545803e-01 7.52326563e+08 3.06299099e-01]] projected seconds 641.2588512178045
+pilot grid truth 0.35207927848452314 raw 30552
+Independent NumPy raw recurrence and label check 4096
+
+=== livecheck.log ===
+full live pilot [[8.52365757e-01 6.07683000e+06 8.80000000e+02 8.80000000e+02
+  1.07620725e+00]
+ [8.54665525e-01 4.86129370e+07 7.04000000e+03 7.04000000e+03
+  2.59000730e-02]
+ [8.54857363e-01 3.90145635e+08 5.63200000e+04 5.63200000e+04
+  1.91418790e-01]]
+
+=== main_forecast.log ===
+forecast 18 time 52.44 SHA256 4f5a2a27e5a5802a56d0d1c3b387c998d0089826df4490f2532dd8ce33993daf
+forecast 36 time 106.36 SHA256 6ebd89d3675236d4ded9a352daa36e01b3f00ac340306591da7eb178a8b3be25
+forecast 54 time 155.72 SHA256 e765474d059c504863173ef7609a7eacdb27377de131b0f8f6446b7575a5abf5
+forecast 72 time 204.49 SHA256 3785acf4ae28f13adee86b2b6eaefb51f38d692d7c771f9f55d62d729e8da1db
+forecast 90 time 256.88 SHA256 3d23bb94c951e4bef36a51f8a01c9b9a55d2035aaa62aab3428e738c141fda1d
+forecast 108 time 308.85 SHA256 03ed53fb6e7717d23f4fdfadafcba3ec885894250f45be457268f34f6141bc53
+forecast 126 time 361.87 SHA256 b8fbd785f4a13ba345bdb032a2f8d9c3357b39d2d7af26b863dd69183698c39b
+forecast 144 time 414.37 SHA256 5ed472f81373517e146b50ef540fc83d9701485e9b7d537476e8f0382a9850fb
+forecast 162 time 465.14 SHA256 9bab1624b6e12e6fbf89331d8e53f4e8da8e6bb757d643ae111bed72c36ea599
+forecast 180 time 515.58 SHA256 0b0bd8d150a46c5caf1fd1c1d7d2b6669cfe2e4fbb22217bb2fbb1792bff47ac
+forecast 198 time 563.75 SHA256 8c75e4d1ca8e1e4040602a1dccd6aedb95e5e512816965b41845989b96409ab0
+forecast 216 time 612.04 SHA256 1a31613ea5fb24f12ad3e819997fd9feeed80ab0e0e3fc637112d0d7204023e5
+
+=== contrast_forecast.log ===
+control 36 15.03 4e8f126403556c0b89e7f9869992dc70b3a6edd1a77abeb924c5e494064ab3bc
+control 72 30.88 bf2a07358e86c2edc1999f38ecd27a4da608f264a40ff432fa0809e22e3783c3
+control 108 47.9 21e633642bed4865241e6bd2e9f85ae3eae5b591fb54ce42076c3e3023a0d111
+control 144 65.37 387ec6246eac3abbc5e5ba7f49164c654658d9a52f0b782354f2fafeae9f4a6f
+control 180 85.16 607f78ae2c469abf7a7cdbe32e330361c2aa6730637c9f1096856a467c1750c5
+control 216 100.83 44e829c4f7754241c0da7128fb26fae54f4345535c23373fe6705035d85ba5eb
+
+=== gridforecast.log ===
+integrated 1 example 0 0 elapsed 25.36 running SHA256 44277555d621ee37958ff09aea639a248df04021f0eb92468d60f298671f16e2
+integrated 2 example 0 1 elapsed 51.19 running SHA256 8b434db4ca0f5a04346d6fba55fb6b11d6589da540d612409a27f769090f2fa7
+integrated 3 example 1 0 elapsed 76.04 running SHA256 d93cfc8772c1e157c893ad2160021f58c3de5a8329e32acc06244035fe684305
+integrated 4 example 1 1 elapsed 101.41 running SHA256 547e2feb3d27778cdf02a09c22fa4bbb671d7d74e0ffd51b375e5d47eb0cf943
+integrated 5 s0 0 0 elapsed 125.47 running SHA256 511d0e072877fd44dbea4ec2d7d8dd0d95502145d16b04c839b3884202aacc8e
+integrated 6 s0 0 1 elapsed 150.27 running SHA256 9210426634265912cfb733aac111bd172b82088a20c8e5cfe57e36ed82d4a64b
+integrated 7 s0 1 0 elapsed 173.75 running SHA256 240e53c590fa958de949ed27b29db37d46491116eef527212bb82ac9ead8a25c
+integrated 8 s0 1 1 elapsed 197.43 running SHA256 d55e2cc902365ab07f2da2b14ddbcab3386d71a46e8a78e152837cf5e5a8f74d
+integrated 9 s1 0 0 elapsed 222.34 running SHA256 ad87d12d38999984c0d4a72cdca5cc8f3794ae0fc7101ec832f6b4589bf9eeda
+integrated 10 s1 0 1 elapsed 245.54 running SHA256 2455b8de4e74d7271157e9641e99e6378a79243e8ed44a2e34910cc04b28bc1e
+integrated 11 s1 1 0 elapsed 269.85 running SHA256 4089ae5163bb44f88a37a4e253943091313ca5b9467ae53856d847f270d9fe9f
+integrated 12 s1 1 1 elapsed 292.64 running SHA256 b38d91d7d86e0d4f10c04ebd86d6d0fdcf1df58f51438807bad3fbd0a7b42115
+integrated 13 s2 0 0 elapsed 317.79 running SHA256 c3a2dea7d8998b45db454b9552a6787a6c506f4beebe34a32b8cdf3a8387b3f4
+integrated 14 s2 0 1 elapsed 342.19 running SHA256 819e5ace5fbd6d8977315a743916ef22525f5db352402a893491b1e1f2dee383
+integrated 15 s2 1 0 elapsed 367.15 running SHA256 0f18387e43aa87617bd9a3934db1558b50ea2869f849da979d310194ca2e13a4
+integrated 16 s2 1 1 elapsed 392.08 running SHA256 48802f7bb99d4ee4bc31b2c245ccd8c385cf72b380aa048107eebe592292720b
+integrated 17 s3 0 0 elapsed 416.45 running SHA256 b15411d30987148428c2b8fe2a11cf72b9d7fef86e1feac174ed09b183207a7e
+integrated 18 s3 0 1 elapsed 443.28 running SHA256 1f38ab3b279e9b70a8806f4b6a7bfb6c62e6fcbb5f2821dce198156e366151e3
+integrated 19 s3 1 0 elapsed 471.51 running SHA256 3e35cefdc42b03ccde58caf2b46e82248e8493943cf74900875e4a4c2846eba8
+integrated 20 s3 1 1 elapsed 502.65 running SHA256 8542b1e7d481245eada11bbe072e52f4beb1b428fd5e5c70b14baf9efd8c84c1
+integrated 21 s4 0 0 elapsed 527.59 running SHA256 8d42c65547e27025e0a02b044cc8c206eb2034cb8b569269c7da20ca30456a0b
+integrated 22 s4 0 1 elapsed 552.31 running SHA256 e3adc7044d879d152a1751f3b01833452cb613522e20cf0d914734b1346d653e
+integrated 23 s4 1 0 elapsed 576.61 running SHA256 09fb6aadb39f0fb52898209e1354ba38fb8345089ae16a7d9406c390a3f53aec
+integrated 24 s4 1 1 elapsed 602.98 running SHA256 3cbc738388effb484df76e5f234b487ca1f93ff4a7a787552c60cd0a1ca529a7
+
+=== liveforecast.log ===
+whole control PCG64 5457400+b,j,s, before validation, elapsed 5.915 SHA256 excluding clocks 5f08637bc815ade97e8e0d5d0f23666b787d5b5e63b6d067abf4faf56b37dfc3
+
+=== lock.log ===
+reloaded cases 82944 primary 1a31613ea5fb24f12ad3e819997fd9feeed80ab0e0e3fc637112d0d7204023e5
+reloaded grid 24 forecast hash 3cbc738388effb484df76e5f234b487ca1f93ff4a7a787552c60cd0a1ca529a7
+
+=== main_reference.log ===
+reference 18 time 9.93 SHA256 78bab1d4a850a570d4e2ae479685dd82071b5d5a89233dd904b345d3fa635cea
+reference 36 time 21.77 SHA256 91733ee3405c5ceab39b0dc39980b84aa0686ced1ea3555aa728c0ffd79bee72
+reference 54 time 31.2 SHA256 7aedbccec44ec27b7c81cc9a9a52279f522d9c413d8ff66b2c5cdae2f899c86e
+reference 72 time 40.61 SHA256 6517e54adbe3774e16887c195a71322f4db2eb5670d2ecf873aa7d476f63a88c
+reference 90 time 49.91 SHA256 29d812851823709b0c59fad7f5bf87b3e7847bd321db66564ce38b724d1f51cb
+reference 108 time 59.38 SHA256 adbe2e90fec31f7b5e7045f397faf6129e46da0f232f5f10fba40bf4673737a6
+reference 126 time 70.22 SHA256 4a1e70466a540c729a72e4b90615824f2461472d641358ae61177f3e6d2e8363
+reference 144 time 81.97 SHA256 1a5be2c5f2b8767b00b5be350fd21b36eb5fa52a4972e19f312da33952bef333
+reference 162 time 91.38 SHA256 796b1ea02c9cf345b026b374f3a4db886aa0e94bd4e2a1a0f0526cd94964cdb7
+reference 180 time 100.92 SHA256 6f6b76a9cec6bb06c97c4a5e9ced14cc7fd13ed44320f153ff91b17a0a1ac275
+reference 198 time 110.52 SHA256 c9ba8f6fa2b2a140a7220c879e8573278d6774cd004bb7baf471cb4cfbefb4e1
+reference 216 time 119.54 SHA256 039355a7a5e1607108ca232edfbfccbf9aef7133090a396c101082a94fd1af8e
+
+=== score.log ===
+ordered SHA256, forecast without clocks and reference 1a31613ea5fb24f12ad3e819997fd9feeed80ab0e0e3fc637112d0d7204023e5 039355a7a5e1607108ca232edfbfccbf9aef7133090a396c101082a94fd1af8e
+all bases and two paired scales, PCG64 keys per freeze. table dimensions (6, 18, 2, 11, 384) FP64 checks 222953472
+Joint primary family, PCG64 5455000, 20000 within-base paired direction draws. Point, marginal p025 p975, joint lower upper.
+0.002 MSE/s4 0.35674137 0.32765234 0.38563574 0.31743257 0.39605016
+0.004 MSE/s4 0.34478546 0.3210574 0.3692416 0.3113684 0.37820252
+0.002 bias2/s4 0.11103573 0.08164473 0.14123921 0.070266922 0.15180453
+0.004 bias2/s4 0.15253493 0.10208759 0.21177726 0.077600228 0.22746963
+0.002 bias2*work/s4 0.28317899 0.2082012 0.36035367 0.17901046 0.38734751
+0.004 bias2*work/s4 0.38941809 0.26022161 0.54086829 0.19775905 0.58107714
+0.002 MSE/s10 0.40988325 0.37869007 0.44193298 0.36685795 0.45290855
+0.004 MSE/s10 0.41232301 0.38535287 0.43986031 0.37480953 0.44983648
+0.002 MSE/near10 0.41658536 0.38505711 0.4490838 0.37302699 0.46014373
+0.004 MSE/near10 0.42169232 0.39441907 0.44932036 0.38385864 0.459526
+0.002 MSE/live 8.3085001 7.0846346 9.789114 6.4537702 10.16323
+0.004 MSE/live 4.6362248 4.067098 5.2873486 3.8060489 5.4664008
+Secondary family 0.002 method. Estimate, marginal p025 p975, joint lower upper.
+0.002 conditional MSE 6.5333047e-05 5.8705188e-05 7.2277821e-05 5.4381005e-05 7.6285089e-05
+0.002 s4 conditional MSE 0.00018313841 0.00016906954 0.00019826055 0.00015954148 0.00020673534
+0.002 bias -0.00012003408 -0.0002502281 1.7252943e-05 -0.00033514533 9.5077169e-05
+0.002 bias2 5.544984e-07 3.9049451e-07 7.2960185e-07 2.8011384e-07 8.2888296e-07
+0.002 s4 bias2 4.9938738e-06 4.2864186e-06 5.7322124e-06 3.8276779e-06 6.1600696e-06
+0.002 MSE/dense 0.52530412 0.46830798 0.58620347 0.43000066 0.62060758
+0.002 MSE/sparse 0.67071116 0.59787931 0.74850394 0.54908301 0.79233931
+0.002 MSE/pooled iid 0.73741455 0.65649131 0.82381506 0.60213604 0.87269307
+0.002 MSE/dense charge125 0.65673243 0.58547378 0.73286863 0.53758583 0.77587904
+0.002 MSE/dense charge150 0.78816389 0.70264279 0.87953919 0.64517077 0.931157
+0.002 MSE/strat 0.55714869 0.50033472 0.61698351 0.46329321 0.65100416
+0.002 conditional correction slope 1.1529628 1.1315415 1.1755699 1.1175121 1.1884134
+0.002 outer correction slope 1.095324 1.0430599 1.147867 1.0108384 1.1798095
+0.002 iid breakeven MAC 6.2062987e+08 4.7022668e+08 8.8103102e+08 2.8758901e+08 9.5367072e+08
+0.002 bias2/iid at 240 mean costs 1.2189581 0.85827473 1.6108703 0.61238099 1.8255352
+0.002 MSE/rank 0.065776743 0.057979262 0.074209341 0.052685254 0.078868233
+0.002 MSE/near4 0.3972696 0.36504523 0.42967621 0.34524956 0.44928965
+0.002 MSE/splitX 0.53840515 0.49802143 0.57904579 0.4728058 0.6040045
+0.002 MSE/early 0.61845819 0.5761954 0.66066363 0.55027262 0.68664375
+0.002 MSE/collapsed 0.96449143 0.95447267 0.97376468 0.94890832 0.98007454
+0.002 MSE/points 2.0636159 1.8482057 2.2976246 1.6991824 2.4280495
+Methods acc bias conditional_MSE ideal_bias2 work denseMSE activeMSE cellMSE median_us(excl first model, pair includes collapsed audit)
+0.002 rank 0.85954868 0.0049290901 0.00099325451 3.4589984e-05 183054.39 0.0019453639 0.0015169585 0.005601717 79.150956
+0.002 s4 0.85526962 0.00065002537 0.00018313841 4.9938738e-06 1235981.3 0.00024862839 0.00019429922 0.00064604956 484.42352
+0.002 s10 0.85396199 -0.00065760018 0.00015939428 2.8127988e-06 2881109.8 0.00010578641 8.2662639e-05 0.00058447767 995.15599
+0.002 near10 0.85372608 -0.00089351206 0.00015682992 2.7474346e-06 2885299.3 0.00010564171 8.2551214e-05 0.00057859565 991.96011
+0.002 near4 0.8542754 -0.00034419489 0.00016445519 2.5656494e-06 1243122.8 0.00024717939 0.00019316953 0.00060728063 486.79788
+0.002 splitX 0.85388167 -0.00073791982 0.00012134551 1.9142497e-06 1997045.4 0.00015579694 0.00012174784 0.00048669634 724.87792
+0.002 early 0.8548734 0.00025380708 0.00010563858 1.1292493e-06 1928989.6 0.00020241517 0.00015850482 0.00038974907 734.8702
+0.002 pair 0.85449956 -0.00012003408 6.5333047e-05 5.544984e-07 3152174.1 0.00012437185 9.7408617e-05 0.00028042383 1375.3253
+0.002 collapsed 0.85453353 -8.6064963e-05 6.7738338e-05 6.0653705e-07 3208981.4 0.00012184776 9.5431039e-05 0.00029096276 nan
+0.002 points 0.85463188 1.2290008e-05 3.1659499e-05 -1.6645512e-08 3140971.5 0.000125169 9.8036357e-05 0.0008474295 636.04616
+0.002 live 0.85460937 -1.0223163e-05 7.8633985e-06 -2.5245726e-08 2541554.1 0.00018520832 0.0001449239 0.00011213314 829.58303
+Vfull meanTruth Vcond activeCost balancedMSE iid150 iidMean iid125 liveInterrupt liveFallback liveRounds liveSpentFrac pointSpentFrac crossCond change2Cond crossOuter change2Outer
+0.002 0.11949245 0.85461959 0.096681828 2217.2033 0.00011726322 8.2892718e-05 8.8597447e-05 9.9481986e-05 0.41413484 0 57.220462 0.78364701 0.99512516 0.00010400685 9.0208329e-05 4.0839564e-06 3.7285373e-06
+mean primary charged MAC, algebra, integrals, uncharged switch diagnostic 2046437 947602.58 158134.54 1189.8209
+primary charge quantiles 0,.1,.5,.9,.99,1 1003890 1188273.7 2455244.5 6108414.6 8099097.5 9956733
+Negative estimates kept (of 108), s4,bivariate bias2 24 38
+By base. pair MSE, s4 MSE, ratio [direction percentile 95], pair bias2, s4 bias2, signed biases, pair/near10, /dense, /active, /point, /live, pair work, implied iid floor at 240 charges.
+0.002 example 2.6515891e-05 7.6247502e-05 0.34776078 0.31101476 0.38688053 2.7820012e-07 6.8077422e-06 -0.0005180956 0.0025264715 0.71081342 0.31428536 0.43591878 1.225693 7.4261063 3081686.9 2.8441494e-07
+0.002 s0 6.4201042e-05 0.00019896598 0.32267346 0.29609458 0.34893054 6.554842e-07 6.0175324e-06 -0.00062772137 -0.0022307752 0.33674133 0.39385829 0.47493947 1.5270173 5.6952023 3174546.4 6.1221291e-07
+0.002 s1 0.00020163912 0.00035257101 0.57191066 0.52391515 0.61555828 1.3045289e-06 1.5177043e-06 -0.00050426718 1.9457389e-05 0.6277363 1.194888 1.5710557 4.6500544 11.022312 3145530.9 6.358003e-07
+0.002 s2 5.3834677e-05 0.00027720783 0.1942033 0.15176613 0.25126114 2.4329059e-07 2.5503645e-06 0.0001526292 0.00092769188 0.22254069 0.71636785 0.98216384 2.2960501 9.4647736 3169157.3 2.6162094e-07
+0.002 s3 9.0855793e-06 5.6048286e-05 0.16210271 0.13312946 0.1896274 8.5108635e-07 1.2069996e-05 0.00094368454 0.003459849 0.35128146 0.10065754 0.12685006 0.37125071 4.2073774 3234623.6 3.1609858e-07
+0.002 s4 3.6721972e-05 0.00013778985 0.26650708 0.22049431 0.31250143 -5.599775e-09 9.9990304e-07 -0.00016643408 -0.00080254238 0.29606786 0.22297146 0.27473414 1.0492624 5.9268491 3107499.5 6.2171316e-07
+Secondary family 0.004 method. Estimate, marginal p025 p975, joint lower upper.
+0.004 conditional MSE 5.6034963e-05 5.0648635e-05 6.1971921e-05 4.6860633e-05 6.5209292e-05
+0.004 s4 conditional MSE 0.00016252125 0.00015073464 0.00017481306 0.00014302782 0.00018201468
+0.004 bias 0.00014619552 1.0058671e-05 0.00027958546 -6.9123703e-05 0.00036151473
+0.004 bias2 4.9732167e-07 3.2064397e-07 6.8831299e-07 2.0074341e-07 7.9389992e-07
+0.004 s4 bias2 3.2603789e-06 2.5643216e-06 4.0032251e-06 2.0953392e-06 4.4254186e-06
+0.004 MSE/dense 0.32654507 0.29432442 0.36237901 0.27156166 0.38152847
+0.004 MSE/sparse 0.41852544 0.3773784 0.46448024 0.34816254 0.48888834
+0.004 MSE/pooled iid 0.45244428 0.407425 0.50287702 0.37553345 0.52935512
+0.004 MSE/dense charge125 0.40824638 0.36796621 0.45304277 0.33950698 0.47698577
+0.004 MSE/dense charge150 0.48995064 0.44160715 0.54370903 0.40745375 0.57244753
+0.004 MSE/strat 0.37739703 0.34299664 0.41537059 0.31920265 0.43559141
+0.004 conditional correction slope 1.15179 1.1274778 1.1767028 1.1118235 1.1917566
+0.004 outer correction slope 1.0927197 1.0163472 1.1705909 0.96872565 1.2167138
+0.004 iid breakeven MAC 9.9010145e+08 7.1502948e+08 1.5373508e+09 3.2197365e+08 1.6582292e+09
+0.004 bias2/iid at 240 mean costs 0.76694968 0.49380106 1.0629427 0.30947411 1.2244252
+0.004 MSE/rank 0.04199015 0.037780977 0.046491436 0.034966686 0.049013613
+0.004 MSE/near4 0.39682335 0.37135914 0.42279921 0.35489606 0.43875064
+0.004 MSE/splitX 0.6134947 0.57075613 0.65421558 0.545527 0.68146241
+0.004 MSE/early 0.54564873 0.51291126 0.57807411 0.49286836 0.59842909
+0.004 MSE/collapsed 0.9493139 0.93754927 0.96003681 0.93111654 0.96751126
+0.004 MSE/points 1.4866223 1.3523318 1.6332216 1.2602407 1.713004
+Methods acc bias conditional_MSE ideal_bias2 work denseMSE activeMSE cellMSE median_us(excl first model, pair includes collapsed audit)
+0.004 rank 0.77043213 0.0083769755 0.0013344788 9.7079787e-05 182593.23 0.0026699162 0.0020752421 0.0072297048 79.674852
+0.004 s4 0.76237216 0.0003170102 0.00016252125 3.2603789e-06 1239334.4 0.0003461051 0.00026935348 0.00057124545 482.70415
+0.004 s10 0.76174397 -0.00031118694 0.00013590065 1.9189418e-06 2888973.3 0.00014723087 0.00011456851 0.00050831059 992.84624
+0.004 near10 0.76168344 -0.00037171018 0.00013288116 1.718133e-06 2892639.2 0.00014706053 0.00011443737 0.00050222817 990.31924
+0.004 near4 0.76209357 3.8413825e-05 0.00014120884 1.9665041e-06 1246184.2 0.00034415506 0.00026784365 0.0005286 492.30658
+0.004 splitX 0.76181145 -0.00024370274 9.1337321e-05 9.7129359e-07 2004098.3 0.00021529362 0.00016756781 0.00038074266 735.91157
+0.004 early 0.76246375 0.00040859703 0.00010269421 1.2579299e-06 1934104.4 0.000281348 0.0002194503 0.00037584758 740.65521
+0.004 pair 0.76220135 0.00014619552 5.6034963e-05 4.9732167e-07 3163991.6 0.00017159948 0.00013388663 0.00023990796 1380.9342
+0.004 collapsed 0.76232149 0.00026633354 5.9026801e-05 5.6118373e-07 3220707.7 0.00016817584 0.00013121445 0.00025280339 nan
+0.004 points 0.76205755 2.4017143e-06 3.7692803e-05 -4.5956107e-08 3152747.8 0.00017268127 0.00013473688 0.00091460081 631.40175
+0.004 live 0.76202213 -3.3020714e-05 1.2086334e-05 -2.964111e-08 2547875.2 0.00025247587 0.00019689455 0.00015944392 809.62551
+Vfull meanTruth Vcond activeCost balancedMSE iid150 iidMean iid125 liveInterrupt liveFallback liveRounds liveSpentFrac pointSpentFrac crossCond change2Cond crossOuter change2Outer
+0.004 0.17097184 0.76205515 0.13563154 2215.3186 0.00014847749 0.00011436859 0.00012384942 0.00013725771 0.41324267 0 57.466893 0.78268255 0.99512678 9.4086928e-05 8.168757e-05 2.5469434e-06 2.3308295e-06
+mean primary charged MAC, algebra, integrals, uncharged switch diagnostic 2048303 952367.7 163320.88 1209.4187
+primary charge quantiles 0,.1,.5,.9,.99,1 1005036 1194241.3 2462326.5 6129455 8113076.4 9849225
+Negative estimates kept (of 108), s4,bivariate bias2 32 47
+By base. pair MSE, s4 MSE, ratio [direction percentile 95], pair bias2, s4 bias2, signed biases, pair/near10, /dense, /active, /point, /live, pair work, implied iid floor at 240 charges.
+0.004 example 3.5180306e-05 9.5907761e-05 0.36681397 0.31338829 0.41615024 7.6956069e-07 2.9166596e-06 -0.00071895018 0.0010724755 0.63244202 0.2531852 0.35193165 1.242496 3.9283444 3098687.8 5.2045289e-07
+0.004 s0 5.6054637e-05 0.00015306774 0.36620803 0.32593258 0.41346714 1.9728992e-07 1.3149907e-06 0.00032038644 -0.00083535995 0.38418903 0.26394162 0.31835374 1.2756568 4.4232566 3189963.3 8.076592e-07
+0.004 s1 0.00013677378 0.00029295452 0.46687718 0.41803978 0.51318823 9.869941e-07 3.1345707e-06 6.4264367e-05 -0.00036043727 0.51412016 0.64082185 0.84315002 2.908882 7.604793 3153015.4 8.3385374e-07
+0.004 s2 5.5163376e-05 0.00025170357 0.21916009 0.18326931 0.26780811 4.0366199e-08 2.5421242e-06 2.5162437e-05 -0.00018687007 0.28850559 0.46737806 0.64142138 1.8810249 5.2616359 3173819.4 4.3208028e-07
+0.004 s3 1.7617137e-05 6.6808869e-05 0.26369459 0.23263987 0.29578111 9.5896955e-07 8.8283837e-06 0.00090996829 0.0028069714 0.49894435 0.13559976 0.17093306 0.50027364 1.9449501 3250058.2 4.7067908e-07
+0.004 s4 3.5420541e-05 0.00011468503 0.3088506 0.27809582 0.33847901 3.0749548e-08 8.2554444e-07 0.00027634175 -0.00059471847 0.34319009 0.16331224 0.20125783 0.83656973 2.650717 3118405.7 8.3075e-07
+0.002 subgroup N, corrected conditional MSE / signed bias for rank s4 s10 near10 near4 splitX early pair collapsed points live
+k2-6 11935 0.00098158376 0.00016941662 0.00015091822 0.00014807255 0.00014958212 8.0205063e-05 0.00011927218 5.2934386e-05 5.5268039e-05 2.0196661e-05 8.715759e-06 / 0.0057336125 0.00095556644 -0.00045456747 -0.00083786623 -9.7538499e-05 -0.0003683149 0.00021798667 -4.7743259e-05 -5.6215216e-05 -7.4938069e-05 -4.0207974e-05
+k7-8 16848 0.00091313414 0.00017332859 0.00014975191 0.00014721477 0.00015626099 0.00011981389 9.4928294e-05 6.3520295e-05 6.5249908e-05 2.8195341e-05 5.4266126e-06 / 0.0044612351 0.0007151434 -0.0006670663 -0.0009102025 -0.00038464462 -0.00070503796 0.00023796829 -7.7438259e-05 -3.6021856e-05 6.112784e-06 -3.8990789e-05
+k9 12689 0.0011106127 0.00020906997 0.00018016949 0.00017783355 0.00018932442 0.00016207495 0.00010703586 7.9401866e-05 8.2771682e-05 4.7040783e-05 1.0297163e-05 / 0.0047935749 0.00027617863 -0.0008359996 -0.00092369036 -0.00052248687 -0.0011292216 0.00030852918 -0.00024458648 -0.00018058644 0.00010253676 5.6176529e-05
+early signs 16112 0.0010359874 0.00026249036 0.00025212266 0.00025135423 0.00025282422 0.00021485168 0.00010143134 7.0676608e-05 7.1110213e-05 1.4775519e-05 3.3635773e-06 / 0.0054845566 -0.0017740806 -0.0029762073 -0.0031935945 -0.0026088452 -0.0030916395 -0.0010695988 -0.0015012126 -0.0014718203 3.9074691e-05 -6.1562165e-05
+other 25360 0.00096610494 0.00013272364 0.00010048105 9.6775665e-05 0.00010831158 6.1938116e-05 0.00010831158 6.1938116e-05 6.5596081e-05 4.2386419e-05 1.0722275e-05 / 0.0045761849 0.0021901356 0.00081548334 0.00056780213 0.0010946082 0.00075747178 0.0010946082 0.00075747178 0.0007943487 -4.7271366e-06 2.2394108e-05
+U>.6 11836 0.0014529317 0.00033354156 0.0003263089 0.00032569406 0.00032572138 0.00028598824 0.00016881951 0.00013172167 0.00013419146 3.7156274e-05 9.8293131e-06 / 0.0038592874 -0.0022760836 -0.0031656987 -0.0032669059 -0.0026962614 -0.0032805293 -0.0010841633 -0.0016183299 -0.0015410383 0.0001176247 -3.1839961e-05
+U<=0 7096 0.00074604215 0.00012047359 5.9119624e-05 5.2434171e-05 6.7037278e-05 3.4566045e-05 6.7037278e-05 3.4566045e-05 3.6520837e-05 3.9012612e-05 1.0251584e-05 / 0.0051849007 0.0033404107 0.00090762121 0.00042101628 0.0010522719 0.00058857507 0.0010522719 0.00058857507 0.00069121977 5.2771296e-05 6.4311599e-05
+near tie 12475 0.00197269 0.00036212458 0.00033649659 0.00033348212 0.00034336106 0.00024755474 0.00021121988 0.00012380769 0.00012811354 3.9790446e-05 1.6193804e-05 / 0.0078204084 -0.00075037853 -0.0020431106 -0.0022883986 -0.0016291667 -0.0015219658 -0.00043380825 -0.00031718507 -0.0002330481 7.6261359e-05 -1.3004338e-05
+0.002 effect by X band. Weighted within-cell MSE, contribution to overall bias. Order low mid high.
+s4 0.00022389752 0.00013230922 0.00028984282 -9.1678883e-05 0.00025681443 0.00048488982
+near10 0.00020469165 0.00010608772 0.00026781628 -0.00046515824 -0.00038938172 -3.8972095e-05
+near4 0.00020999059 0.00012215476 0.00027513529 -0.00040272274 -4.4065826e-05 0.00010259368
+splitX 0.0001858262 7.8948848e-05 0.0002219213 -0.00054889645 -5.6294936e-05 -0.00013272842
+early 0.00012742841 8.1852998e-05 0.00018046766 -0.00014646702 0.00013552239 0.00026475171
+pair 0.00010554896 4.3894678e-05 0.0001309802 -0.00027795199 0.00011575606 4.2161847e-05
+collapsed 0.00010814123 4.925393e-05 0.0001335676 -0.00027200291 9.9113204e-05 8.6824746e-05
+0.002 Absolute conditional residual vs noisy reference p50 p90 p99 max
+s4 0.0056338991 0.01921769 0.055276719 0.31011272
+near10 0.0042174564 0.017058051 0.055044805 0.3134456
+pair 0.0036986092 0.013322214 0.037446534 0.18348697
+collapsed 0.0037747169 0.013613862 0.037709099 0.1833649
+live 0.003113153 0.010127793 0.022048677 0.061822927
+0.002 correction on same contexts N false true ties 41472 10367 31031 74
+0.002 both reference halves agree on direction N false true ties 28600 5306 23291 3
+0.002 same-panel integrated correction N false true ties 108 13 95 0
+0.002 independent opposite-context halves N false true ties 216 36 180 0
+references noisy, sign counts descriptive, cross-context slope uses all distinct pairs
+0.004 subgroup N, corrected conditional MSE / signed bias for rank s4 s10 near10 near4 splitX early pair collapsed points live
+k2-6 11935 0.0012608215 0.00016328908 0.00014146975 0.00013846936 0.00014412294 6.9726766e-05 0.00012009444 4.8278587e-05 5.0930683e-05 2.7846088e-05 1.5138518e-05 / 0.0090930144 0.00012852747 -0.00044448092 -0.0005616353 -0.00012419989 -0.00013651207 5.4789457e-05 4.1192434e-05 0.00011608226 3.6704519e-05 5.34934e-05
+k7-8 16848 0.0012819701 0.00015402829 0.0001293029 0.00012630998 0.00013440326 9.1703264e-05 9.3185617e-05 5.5193816e-05 5.8184603e-05 3.1408334e-05 7.7017079e-06 / 0.0074853332 0.00057134707 -0.00022237341 -0.00029960091 0.00018474534 -0.0001067427 0.00052504457 0.00024925844 0.00037593311 3.0396346e-05 -4.6551635e-05
+k9 12689 0.0014734783 0.00017307569 0.00013942271 0.00013634998 0.00014750409 0.00011117786 9.8953085e-05 6.4447287e-05 6.7760078e-05 5.5298705e-05 1.5037266e-05 / 0.0088873753 0.00015659359 -0.00030373692 -0.00028881482 -2.9289693e-06 -0.00052637461 0.00058676593 0.00010811589 0.00026213427 -6.7033034e-05 -9.6428154e-05
+early signs 16112 0.0014712486 0.00021133956 0.00019941593 0.00019726451 0.00019859255 0.00015265031 9.9456585e-05 6.1782674e-05 6.286745e-05 1.5958194e-05 4.5307844e-06 / 0.0097629981 -0.001117091 -0.0018321789 -0.0018945104 -0.0013938477 -0.0018135248 -0.00044100274 -0.00080993368 -0.00070529239 -3.6250883e-05 -2.2903809e-05
+other 25360 0.0012475846 0.00013150545 9.5547402e-05 9.1976397e-05 0.00010475117 5.2383262e-05 0.00010475117 5.2383262e-05 5.6586717e-05 5.1501479e-05 1.6886611e-05 / 0.007496392 0.0012281395 0.00065514674 0.00059577236 0.00094837429 0.00075365425 0.00094837429 0.00075365425 0.00088363783 2.6958916e-05 -3.94483e-05
+U>.6 11836 0.0018342796 0.00024206796 0.00023442379 0.00023304095 0.00023144648 0.00018595263 0.00013862081 9.608156e-05 9.8428269e-05 4.1230033e-05 1.4418168e-05 / 0.0088945931 -0.0017105982 -0.002024187 -0.0020088857 -0.0016125571 -0.0020417685 -0.00058469928 -0.00095637946 -0.00076908234 -1.3490466e-06 -5.9463998e-05
+U<=0 7096 0.0010183433 0.00013837479 7.2639964e-05 6.4784458e-05 8.3001461e-05 3.5134882e-05 8.3001461e-05 3.5134882e-05 3.9445782e-05 4.427183e-05 1.26097e-05 / 0.0062449938 0.0018225428 0.00054295171 0.0003597178 0.00083509177 0.00051289682 0.00083509177 0.00051289682 0.00062627496 0.00016234329 2.7962757e-05
+near tie 12475 0.0021869933 0.0002892263 0.0002623608 0.00025825146 0.00026454911 0.00017400084 0.00018231666 9.7722633e-05 0.00010259559 4.3684784e-05 2.1234232e-05 / 0.011222838 -0.00071907776 -0.0013455508 -0.0013888906 -0.00088937943 -0.00081686226 -9.1795975e-05 -3.6834205e-06 0.00021437811 5.0363158e-05 -4.312291e-05
+0.004 effect by X band. Weighted within-cell MSE, contribution to overall bias. Order low mid high.
+s4 0.00019157003 0.00013584393 0.00024383149 -1.4966336e-05 5.9202375e-05 0.00027277416
+near10 0.00017720791 0.00010460697 0.00022041329 -0.00016997353 -0.0003111839 0.00010944725
+near4 0.00018122397 0.00012120998 0.00022616604 -0.0001239829 -5.8745833e-05 0.00022114255
+splitX 0.00014681246 6.2999209e-05 0.00017093098 -0.00028692517 1.2265902e-05 3.0956526e-05
+early 0.00012007607 9.5892035e-05 0.00015987948 2.6647593e-05 6.0260898e-05 0.00032168854
+pair 8.961249e-05 4.1512195e-05 0.00010878328 -0.00012298799 0.00012857995 0.00014060355
+collapsed 9.3217934e-05 4.7971159e-05 0.00011161429 -0.00010236291 0.00016571082 0.00020298563
+0.004 Absolute conditional residual vs noisy reference p50 p90 p99 max
+s4 0.0060890423 0.02051624 0.051901547 0.29761023
+near10 0.0048439923 0.018212623 0.048975019 0.30135184
+pair 0.0042468755 0.014822598 0.034957501 0.17183407
+collapsed 0.0043331154 0.01504397 0.03572457 0.17091818
+live 0.0035613019 0.011975722 0.024362775 0.057764413
+0.004 correction on same contexts N false true ties 41472 11066 30123 283
+0.004 both reference halves agree on direction N false true ties 27823 5769 22030 24
+0.004 same-panel integrated correction N false true ties 108 19 89 0
+0.004 independent opposite-context halves N false true ties 216 56 160 0
+references noisy, sign counts descriptive, cross-context slope uses all distinct pairs
+Effective noise change, signs opposite to measured change, by estimator
+rank 0 0 108 -0.089116552 -0.092564437
+s4 0 0 108 -0.092897453 -0.092564437
+near10 0 0 108 -0.092042636 -0.092564437
+pair 0 0 108 -0.092298208 -0.092564437
+points 0 0 108 -0.092574326 -0.092564437
+live 0 0 108 -0.092587235 -0.092564437
+
+=== contrast.log ===
+Exploratory, direct comparison with latest positive lower and cellwise clipped additive contrast (splitX + early - near4).
+Mean fraction clipped 0.013902093437683716
+0.002 pair MSE,bias,bias2,work 6.5333047e-05 -0.00012003407 5.5449861e-07 3152174.1
+0.002 latest MSE,bias,bias2,work 6.5836551e-05 -0.00017230141 5.7164649e-07 3154710
+pair/latest MSE, marginal and joint intervals 0.9923522 0.97722107 1.0075817 0.97329542 1.011409
+0.002 add MSE,bias,bias2,work 6.7298186e-05 -0.00015376048 5.6678806e-07 5169220.8
+pair/add MSE, marginal and joint intervals 0.97079953 0.96212686 0.9790531 0.96008835 0.9815107
+0.004 pair MSE,bias,bias2,work 5.6034964e-05 0.00014619553 4.9732168e-07 3163991.6
+0.004 latest MSE,bias,bias2,work 5.6600678e-05 7.0805667e-05 5.3650226e-07 3166483.8
+pair/latest MSE, marginal and joint intervals 0.99000518 0.97258117 1.0075962 0.96798683 1.0120235
+0.004 add MSE,bias,bias2,work 5.8061156e-05 0.00011991753 4.7848326e-07 5184449.9
+pair/add MSE, marginal and joint intervals 0.96510245 0.95565207 0.97401836 0.95357937 0.97662552
+
+=== timed.log ===
+Exploratory warmed CPU per context, 3 repeats of 64 contexts for 2 directions/base, conditional on hardware load.
+pair fresh672 packed672 s4 live points (us), pair MSE, fresh and packed matched MSE then ratios.
+0.002 780.53966 245.47775 159.4849 345.92154 580.86727 484.06504 5.4668825e-05 4.6091811e-05 2.9956722e-05 1.1860854 1.8249268
+0.004 833.73269 250.19402 166.93779 345.71396 586.55575 488.13614 5.8408819e-05 6.3560806e-05 4.1000032e-05 0.91894397 1.4246042
+
+=== replay.log ===
+replay example 0 bitwise, independent choices 5376 d3c7a40a49a51e31a593527a44c3d7a44a4ea41826807fabf9dca74a9f91fd0c
+replay example 1 bitwise, independent choices 5376 fdb782e96dcc932784915cb5e18d3aa6512e8d2f2bcfa749a148ed58d7d0ae3e
+replay s0 0 bitwise, independent choices 5376 cdeb1b045e04509d29d5f908deca91f96cde4c38a8f4853ff0d0c7fd95cfc555
+replay s0 1 bitwise, independent choices 5376 4a9ab26f88ee8597de5091ef561ceef635fe9381c0b91e78490657fbf7378e5f
+replay s1 0 bitwise, independent choices 5376 7e8a9287e243a943dda502cc21b03b3a95313b9dfbf063e882ec8180dfc82e6b
+replay s1 1 bitwise, independent choices 5376 35ffb4d0aca139441c3551e2fe964af6ee2d01bf3e6077b6b7f41cb01d9b8f71
+replay s2 0 bitwise, independent choices 5376 585d05b33928251192735ff2f9b813923634b1ecedd94ea3d9e070e8e0375ef4
+replay s2 1 bitwise, independent choices 5376 2c0224a5b7cc712955a0565e0687c88f2fc3cffe9d811b64f6f24e62f4033780
+replay s3 0 bitwise, independent choices 5376 8b81c5eba7cccdf02332773807716d9e02e2a6899ac7667f8cb77baff8da6914
+replay s3 1 bitwise, independent choices 5376 551b1ed9a7dcef7a6c3e1601edfdbb227b5672f40885f2a4adbfbcd36c3a19d4
+replay s4 0 bitwise, independent choices 5376 bbfe87f584490dbd352b5027caf05a6a35c1aad3fb8450d172133c98163fd69f
+replay s4 1 bitwise, independent choices 5376 6501f3ba6f4c1dd8f4b7b5559fbb70dbcb85e40e485dedd005bb08fe621a3e6a
+
+=== independent.log ===
+independent quadrature example 84 cells, max error by pair and collapsed [1.96509475e-14 1.99840144e-14] elapsed 3.72
+independent quadrature s0 84 cells, max error by pair and collapsed [5.48450174e-14 3.43058915e-14] elapsed 7.38
+independent quadrature s1 84 cells, max error by pair and collapsed [2.27456942e-14 2.29261055e-14] elapsed 10.44
+independent quadrature s2 84 cells, max error by pair and collapsed [1.08357767e-13 1.08468790e-13] elapsed 14.4
+independent quadrature s3 84 cells, max error by pair and collapsed [1.45439216e-14 1.27675648e-14] elapsed 18.32
+independent quadrature s4 84 cells, max error by pair and collapsed [3.94129174e-14 3.48610030e-14] elapsed 21.53
+total cells per method 504 max abs 1.084687895058778e-13
+
+=== margins.log ===
+example 512 contexts 8.67
+s0 1024 contexts 16.41
+s1 1536 contexts 24.42
+s2 2048 contexts 32.38
+s3 2560 contexts 40.1
+s4 3072 contexts 46.96
+Projection diagnostic only. Physical decisions 6193152 on first 4 directions, first 64 contexts, PCG64 5456000+b,j,s
+FP FN all_argmax_disagree rescued_vs_s4 harmed_vs_s4 negative_hidden analytic_p true_p projected_state_p MSE_total MSE_state MSE_comparison cross (two independent draw halves).
+0.002 all 1536 s4 0.011907474 0.011501293 0.026455183 0 0 0.02271949 0.85962105 0.85923807 0.85964425 0.00015324804 9.5683033e-05 6.0947444e-05 -3.3824317e-06
+0.002 all 1536 pair 0.0082470815 0.0084178866 0.019056771 0.010265599 0.003521799 0.01429726 0.85886998 0.85923807 0.85906727 6.8042112e-05 4.9625355e-05 1.8393922e-05 2.2834933e-08
+0.002 all 1536 collapsed 0.0096573455 0.0098579333 0.022225982 0.0068246354 0.0029311466 0.022641965 0.85890764 0.85923807 0.85903749 6.8746468e-05 5.2984706e-05 1.6556986e-05 -7.9522435e-07
+0.002 k2-6 429 s4 0.011239286 0.010220312 0.024026209 0 0 0.01232535 0.87205214 0.87099198 0.87201096 0.00011420869 7.2036112e-05 6.2299879e-05 -2.0127297e-05
+0.002 k2-6 429 pair 0.0072961262 0.0072852126 0.016466192 0.010263654 0.0033853948 0.0093167763 0.87075625 0.87099198 0.8710029 4.0080661e-05 2.7473468e-05 2.4331638e-05 -1.1724445e-05
+0.002 k2-6 429 collapsed 0.0088136769 0.0088022455 0.019897172 0.0067375558 0.0028938801 0.012092017 0.8708485 0.87099198 0.87100341 3.9127859e-05 3.0195531e-05 1.9860811e-05 -1.0928484e-05
+0.002 k7-8 636 s4 0.011997494 0.01117066 0.026247976 0 0 0.019416877 0.86700813 0.86673899 0.86756583 0.00018234637 0.00010530376 8.1992733e-05 -4.950118e-06
+0.002 k7-8 636 pair 0.0081901339 0.0082107308 0.018947879 0.01025548 0.0034881917 0.011923744 0.86651704 0.86673899 0.8667184 7.2267784e-05 4.5659448e-05 2.2543569e-05 4.0647671e-06
+0.002 k7-8 636 collapsed 0.009674433 0.0096127292 0.0220651 0.0068190041 0.0029380127 0.018999489 0.86657436 0.86673899 0.8668007 7.011211e-05 4.7286577e-05 2.3108293e-05 -2.8276025e-07
+0.002 k9 471 s4 0.012394523 0.013114508 0.028947357 0 0 0.036646342 0.83832354 0.83840366 0.83768367 0.00014951417 0.00010423027 3.1297765e-05 1.3986137e-05
+0.002 k9 471 pair 0.0091901356 0.0097292841 0.021563383 0.010281032 0.0036914205 0.022038625 0.83771767 0.83840366 0.83786451 8.7804184e-05 7.5157154e-05 7.3823391e-06 5.2646906e-06
+0.002 k9 471 collapsed 0.010402709 0.011150587 0.024564368 0.006911554 0.0029558186 0.037169655 0.83767907 0.83840366 0.83765578 9.3879875e-05 8.1436013e-05 4.7014187e-06 7.7424429e-06
+0.002 early-signs 579 s4 0.013788665 0.015244621 0.032802373 0 0 0.025458718 0.85451545 0.85650491 0.85504895 0.00019384591 9.8693278e-05 0.0001036973 -8.5446687e-06
+0.002 early-signs 579 pair 0.0093101317 0.010505214 0.022624215 0.014616018 0.0053980774 0.015545913 0.85494156 0.85650491 0.85530983 5.3649491e-05 2.59456e-05 2.5583613e-05 2.120278e-06
+0.002 early-signs 579 collapsed 0.010630875 0.011699357 0.025294017 0.011830896 0.0051278421 0.024813434 0.85503311 0.85650491 0.85543643 5.3387674e-05 2.9493314e-05 2.5157108e-05 -1.2627486e-06
+Per rival: expected count, true and projected loss rates, false favorable and unfavorable sign rates, normalized L1 margin error, contribution to runner-up FN and FP per choice.
+0.002 other leader s4 2 0.07216839 0.071366783 0.0065352027 0.0057335961 0.027033127 0.0086367724 0.0099154559
+0.002 other leader pair 2 0.07216839 0.071957996 0.0043641906 0.0041537962 0.017706027 0.0062471182 0.0065578526
+0.002 other leader collapsed 2 0.07216839 0.071943006 0.0052472162 0.0050218322 0.020814693 0.0075863774 0.0078918288
+0.002 fourth s4 1 0.019559229 0.019425187 0.0019783028 0.0018442605 0.019953445 0.00088880998 0.00099445622
+0.002 fourth pair 1 0.019559229 0.019445684 0.0015594071 0.0014458615 0.013852648 0.00070504282 0.00083659038
+0.002 fourth collapsed 1 0.019559229 0.019444069 0.0017202485 0.0016050886 0.015457309 0.00076819597 0.00088319198
+0.002 earlier lower s4 1.1972656 0.0061152124 0.0073094118 0.00083049393 0.0020246933 0.034965604 0.0013509235 0.00045230593
+0.002 earlier lower pair 1.1972656 0.0061152124 0.0067942132 0.00067079709 0.0013497979 0.024326786 0.00092431646 0.00036357031
+0.002 earlier lower collapsed 1.1972656 0.0061152124 0.0067949097 0.00069864447 0.0013783418 0.024972047 0.0009372572 0.00037138194
+0.002 later lower s4 4.8027344 0.0029057614 0.0028915581 0.00037948284 0.00036527957 0.015006977 0.00062478763 0.000545256
+0.002 later lower pair 4.8027344 0.0029057614 0.0029186434 0.00029335859 0.00030624062 0.011980808 0.00054140909 0.00048906817
+0.002 later lower collapsed 4.8027344 0.0029057614 0.0029241021 0.00032408265 0.00034242333 0.012815799 0.00056610276 0.00051094279
+0.002 example per-event false signs FP+FN s4/pair/collapsed 0.013883837 0.0086104038 0.010962642
+0.002 s0 per-event false signs FP+FN s4/pair/collapsed 0.02460533 0.017216372 0.021743018
+0.002 s1 per-event false signs FP+FN s4/pair/collapsed 0.039526773 0.031540804 0.033941146
+0.002 s2 per-event false signs FP+FN s4/pair/collapsed 0.020194505 0.013245608 0.015414121
+0.002 s3 per-event false signs FP+FN s4/pair/collapsed 0.016043124 0.010098202 0.012596942
+0.002 s4 per-event false signs FP+FN s4/pair/collapsed 0.026199036 0.019278418 0.022433805
+Pointwise within-base noise bootstrap for event FP+FN pair/s4 and pair/collapsed
+0.002 s4 0.71191138 0.69696663 0.72673007
+0.002 collapsed 0.85394466 0.84070664 0.86637313
+0.004 all 1536 s4 0.012328512 0.012179218 0.029741871 0 0 0.023113034 0.76903732 0.76892519 0.76907448 0.00015607581 8.3041194e-05 6.7159773e-05 5.8748431e-06
+0.004 all 1536 pair 0.0084429906 0.0085617122 0.020960858 0.011303581 0.0038005533 0.014983623 0.76899671 0.76892519 0.76880647 5.113715e-05 3.4200943e-05 1.6803762e-05 1.3244503e-07
+0.004 all 1536 collapsed 0.010068943 0.010111281 0.024752355 0.0073926774 0.0030651704 0.023094577 0.76916316 0.76892519 0.76888285 5.3910257e-05 3.6642177e-05 1.664934e-05 6.1873968e-07
+0.004 k2-6 429 s4 0.011942422 0.011017937 0.027770407 0 0 0.012797615 0.76351936 0.76357757 0.76450206 0.00012782079 7.2077164e-05 5.8763934e-05 -3.0203087e-06
+0.004 k2-6 429 pair 0.0077031237 0.0075795292 0.018589156 0.011475434 0.003797728 0.0098436423 0.76320022 0.76357757 0.76370117 2.4751329e-05 1.5892588e-05 1.4089879e-05 -5.2311389e-06
+0.004 k2-6 429 collapsed 0.0092713643 0.009088763 0.022454358 0.0076741026 0.0030738706 0.01246483 0.76336242 0.76357757 0.76376017 2.3893647e-05 2.0745786e-05 1.3235239e-05 -1.0087378e-05
+0.004 k7-8 636 s4 0.012163527 0.011984585 0.029588152 0 0 0.019497282 0.77741336 0.7772477 0.77742664 0.00018244686 8.4907269e-05 7.3829238e-05 2.3710356e-05
+0.004 k7-8 636 pair 0.008259674 0.0083923444 0.020891166 0.011183444 0.0036873503 0.012361794 0.7773626 0.7772477 0.77711503 6.3823861e-05 4.2641537e-05 1.6619024e-05 4.5633001e-06
+0.004 k7-8 636 collapsed 0.0099132742 0.010082815 0.024822549 0.0072160856 0.0030640624 0.019212926 0.77748949 0.7772477 0.77707816 6.819406e-05 4.1812561e-05 1.2668686e-05 1.3712813e-05
+0.004 k9 471 s4 0.012902957 0.013499763 0.031745104 0 0 0.037391025 0.76275292 0.7625579 0.76196109 0.00014620195 9.0507744e-05 6.5801035e-05 -1.0106826e-05
+0.004 k9 471 pair 0.0093644178 0.0096850126 0.023215176 0.011309276 0.0039559868 0.023205566 0.76297971 0.7625579 0.76223731 5.8038996e-05 3.9479215e-05 1.9525099e-05 -9.6531787e-07
+0.004 k9 471 collapsed 0.011005602 0.011081057 0.02675065 0.0073748025 0.0030587421 0.038017914 0.76320343 0.7625579 0.76248245 6.1962543e-05 4.4139389e-05 2.5134151e-05 -7.3109967e-06
+0.004 early-signs 579 s4 0.014613503 0.015553763 0.036869525 0 0 0.025611279 0.76516577 0.76609278 0.76515252 0.00018993691 9.0311143e-05 8.2979735e-05 1.6646029e-05
+0.004 early-signs 579 pair 0.0097623226 0.010545772 0.025041336 0.015449674 0.0055905018 0.016158787 0.76584575 0.76609278 0.76530933 4.9317489e-05 3.3679389e-05 1.4991672e-05 6.4642871e-07
+0.004 early-signs 579 collapsed 0.01130716 0.011918854 0.028482389 0.012208559 0.005267307 0.025054326 0.76599696 0.76609278 0.76548109 4.9626973e-05 3.2362629e-05 1.3478998e-05 3.785346e-06
+Per rival: expected count, true and projected loss rates, false favorable and unfavorable sign rates, normalized L1 margin error, contribution to runner-up FN and FP per choice.
+0.004 other leader s4 2 0.12342091 0.1228016 0.0073563003 0.0067369965 0.029452487 0.0092831833 0.0099426336
+0.004 other leader pair 2 0.12342091 0.12320043 0.0048992015 0.0046787199 0.0191927 0.0063416638 0.0065177268
+0.004 other leader collapsed 2 0.12342091 0.12310714 0.0060027175 0.0056889482 0.022900445 0.0077310939 0.0079973598
+0.004 fourth s4 1 0.039487002 0.039296827 0.0026530404 0.002462865 0.022007462 0.00094976605 0.000997093
+0.004 fourth pair 1 0.039487002 0.039375532 0.0020158023 0.0019043315 0.01518712 0.00073469235 0.0007913458
+0.004 fourth collapsed 1 0.039487002 0.039360964 0.0022992085 0.0021731698 0.017281433 0.00082888369 0.00087678121
+0.004 earlier lower s4 1.1972656 0.010329488 0.011113107 0.0014317893 0.0022154075 0.035993571 0.0011737929 0.00058099197
+0.004 earlier lower pair 1.1972656 0.010329488 0.010769128 0.0010821011 0.0015217411 0.025038155 0.00082221925 0.00044496976
+0.004 earlier lower collapsed 1.1972656 0.010329488 0.010743739 0.0011526456 0.0015668964 0.025896397 0.00084449074 0.00047409311
+0.004 later lower s4 4.8027344 0.0078036993 0.0076783944 0.00073285644 0.00060755154 0.016148408 0.00077247604 0.00080779364
+0.004 later lower pair 4.8027344 0.0078036993 0.0077620427 0.00054511981 0.00050346325 0.012689701 0.00066313683 0.00068894821
+0.004 later lower collapsed 4.8027344 0.0078036993 0.0077608303 0.0006013989 0.00055852991 0.01378023 0.0007068124 0.00072070874
+0.004 example per-event false signs FP+FN s4/pair/collapsed 0.016994691 0.010638444 0.013416231
+0.004 s0 per-event false signs FP+FN s4/pair/collapsed 0.024178923 0.017182997 0.021845366
+0.004 s1 per-event false signs FP+FN s4/pair/collapsed 0.037059226 0.029067509 0.0320365
+0.004 s2 per-event false signs FP+FN s4/pair/collapsed 0.024310353 0.014371005 0.016664608
+0.004 s3 per-event false signs FP+FN s4/pair/collapsed 0.019878524 0.01289441 0.01571309
+0.004 s4 per-event false signs FP+FN s4/pair/collapsed 0.024624667 0.017873853 0.021405547
+Pointwise within-base noise bootstrap for event FP+FN pair/s4 and pair/collapsed
+0.004 s4 0.69385057 0.67254733 0.71530591
+0.004 collapsed 0.84264194 0.82540219 0.85833868
+
+=== zeros.log ===
+zeros example 512 4.93
+zeros s0 1024 8.94
+zeros s1 1536 12.95
+zeros s2 2048 16.92
+zeros s3 2560 20.59
+zeros s4 3072 24.14
+Diagnostic on the same 6193152 decisions. Zero / active restoration gives the indicated units their actual values. Shams roll the selected mask by a random nonzero offset per context. Number restored matched, energy unmatched.
+FP, FN, signed error, cross-half conditional MSE, mean centered logit squared edit and remaining error, active fraction, FP+FN / original with marginal 95% within-base direction bootstrap.
+0.002 projected 0.0082470815 0.0084178866 -0.00017080511 4.9625355e-05 0 9.9179923 0.85237664 1 1 1
+0.002 positive part 0.0079502677 0.0084786626 -0.00052839497 5.6357582e-05 0.33659239 9.6150796 0.85237664 0.98583629 0.98151427 0.99024134
+0.002 true zeros 0.0079466778 0.0082940777 -0.00034739986 4.3121307e-05 0.5991572 9.4905734 0.85237664 0.97454465 0.96496152 0.9833531
+0.002 true active 0.00099665297 0.0009221926 7.4460369e-05 1.9999658e-06 9.4905734 0.5991572 0.85237664 0.11514247 0.10347373 0.12824076
+0.002 shifted zero mask 0.010470355 0.014263358 -0.0037930036 0.00030336634 3.94442 10.507664 0.85237664 1.484174 1.4404059 1.5338767
+0.002 shifted active mask 0.0072438188 0.010572666 -0.003328847 0.0002540414 10.507664 3.94442 0.85237664 1.069098 1.025792 1.1163122
+0.004 projected 0.0084429906 0.0085617122 -0.00011872166 3.4200943e-05 0 10.563455 0.85188102 1 1 1
+0.004 positive part 0.0081914565 0.0085435858 -0.00035212931 3.6424546e-05 0.58086196 10.021742 0.85188102 0.98414201 0.97993917 0.98827842
+0.004 true zeros 0.0081273287 0.0082892635 -0.00016193483 2.9243569e-05 0.94175126 9.894108 0.85188102 0.96541482 0.95660449 0.97333153
+0.004 true active 0.001040859 0.0011056462 -6.4787159e-05 1.7473706e-06 9.894108 0.94175126 0.85188102 0.12623009 0.11695187 0.13505794
+0.004 shifted zero mask 0.011157323 0.013218692 -0.002061369 0.00011981822 4.3438873 11.650416 0.85188102 1.4334867 1.3868052 1.4841108
+0.004 shifted active mask 0.0073462373 0.0094856165 -0.0021393792 9.4653617e-05 11.650416 4.3438873 0.85188102 0.98983522 0.92421406 1.0585675
+
+=== toy.log ===
+Toy gate pair: 75 exact cells x 2 decision-equivalent circuits, 2048 physical decisions each agreed. near4 pair near10.
+two clipped gates MAE [0.11209054 0.09270796 0.10936845] RMSE [0.16316103 0.13938413 0.16330767]
+outer clip removed MAE [0.00876613 0.00360534 0.00634592] RMSE [0.01240935 0.00506174 0.01005433]
+pooled MAE [0.06042834 0.04815665 0.05785719] max change at identical decisions [0.43184142 0.38637473 0.43617764]
+selected largest discrepancy for pair. quantile rho c actual, 3 clipped, 3 unclipped [0.5        2.         0.01       0.8437541  0.47731675 0.45531593
+ 0.46808735 0.83998036 0.84169066 0.83998036]
+
+=== attribution.log ===
+Omitted conditional mass, union bound at 9 for six lowers and X 5.632356559995837e-14
+Exploratory gain shares. Knots first, then early and X partition gains averaged over both orders. Last row is a separate terminal deletion contrast, not a fourth contribution.
+0.002 MSE knots 0.15859401 0.1397803 0.17858423
+0.002 bias2 knots 0.54697434 0.45467815 0.63180267
+0.004 MSE knots 0.20014233 0.17554671 0.22500706
+0.004 bias2 knots 0.46827652 0.35637423 0.57368354
+0.002 MSE early-group 0.48736772 0.44334297 0.53066562
+0.002 bias2 early-group 0.31492621 0.2354634 0.40339124
+0.004 MSE early-group 0.34660326 0.30415621 0.38893824
+0.004 bias2 early-group 0.21399232 0.12299805 0.30877813
+0.002 MSE X-group 0.35403827 0.31213705 0.39626693
+0.002 bias2 X-group 0.13809945 0.089428465 0.1856387
+0.004 MSE X-group 0.45325441 0.40997732 0.50030059
+0.004 bias2 X-group 0.31773115 0.24328251 0.39362129
+0.002 MSE terminal deletion 0.020417504 0.015081187 0.026217747
+0.002 bias2 terminal deletion 0.011722066 -4.0523519e-05 0.023512102
+0.004 MSE terminal deletion 0.028095998 0.02237987 0.034212545
+0.004 bias2 terminal deletion 0.023112825 0.0027841583 0.045483377
+
+=== gridscore.log ===
+whole example 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.90957981 0.90685678 1.8783686e+10 4.6091567e+10 7.4741431 17.880256 0.90771722 0.90725612 3799645 3799244 elapsed 10.77
+whole example 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.76711285 0.76614989 1.8902114e+10 4.6427627e+10 7.7789642 18.051833 0.76609861 0.76668954 3208561 3206701 elapsed 21.27
+whole example 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.93447354 0.93090581 1.8704487e+10 4.6025298e+10 7.6495075 17.207 0.93211248 0.9318788 3905207 3904587 elapsed 32.8
+whole example 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.88103085 0.87943998 1.8795264e+10 4.6331094e+10 7.4441757 17.916146 0.88047432 0.8807129 3690332 3690962 elapsed 44.49
+whole s0 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.82512501 0.82723837 1.890912e+10 4.6980343e+10 7.1189807 16.943148 0.82768345 0.8277666 3460689 3461437 elapsed 55.75
+whole s0 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.71843125 0.72027999 1.8944036e+10 4.7159398e+10 7.2364741 17.568481 0.72018946 0.72043932 3009619 3008755 elapsed 66.65
+whole s0 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.66999035 0.67117424 1.8834955e+10 4.6975964e+10 6.9333965 16.537402 0.67210854 0.6718447 2804004 2804321 elapsed 77.77
+whole s0 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.47313233 0.47453626 1.882933e+10 4.7185385e+10 6.5009195 17.187087 0.47443405 0.47431543 1977759 1977262 elapsed 88.55
+whole s1 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.76596136 0.76564793 1.8952675e+10 4.7323081e+10 7.3971523 17.511182 0.76511283 0.76493382 3199695 3197935 elapsed 98.6
+whole s1 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.62028388 0.62055152 1.8939e+10 4.7285362e+10 6.9330226 16.259445 0.62030973 0.62014412 2591505 2592137 elapsed 109.2
+whole s1 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.77638092 0.77602325 1.8942648e+10 4.7386729e+10 7.0625782 17.246322 0.77761155 0.77783361 3252342 3253029 elapsed 119.6
+whole s1 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.62483323 0.62502899 1.8905497e+10 4.7353981e+10 6.253862 16.538983 0.62495011 0.62523376 2611444 2610220 elapsed 129.05
+whole s2 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.93346287 0.93156769 1.9283177e+10 4.7277965e+10 7.517981 17.634107 0.93095929 0.93111671 3900471 3901648 elapsed 138.02
+whole s2 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.88771875 0.8862507 1.9322435e+10 4.7431543e+10 7.576093 16.822363 0.88538073 0.88550365 3713868 3713581 elapsed 147.69
+whole s2 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.92766699 0.92475573 1.9244204e+10 4.7202264e+10 7.2499685 17.704745 0.92486124 0.92442443 3873710 3874565 elapsed 157.45
+whole s2 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.87171803 0.87103208 1.9257825e+10 4.7263156e+10 7.3958279 17.536083 0.87034231 0.87087285 3648601 3648999 elapsed 167.69
+whole s3 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.89930676 0.89658903 1.949381e+10 4.827238e+10 7.4291595 16.937129 0.89557535 0.89561193 3757061 3758169 elapsed 176.72
+whole s3 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.8323213 0.83010157 1.9661429e+10 4.8692424e+10 7.5564569 19.274194 0.8289919 0.82931202 3474313 3475275 elapsed 185.71
+whole s3 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.90799589 0.905076 1.9376992e+10 4.8030255e+10 8.2207009 20.010738 0.90365048 0.90361835 3791699 3792407 elapsed 194.91
+whole s3 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.82659012 0.82338324 1.9469119e+10 4.8252438e+10 10.419573 20.722343 0.82164481 0.82189486 3446772 3447866 elapsed 204.45
+whole s4 0 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.82936164 0.8307374 1.8580646e+10 4.6374866e+10 7.0597862 17.871152 0.83168906 0.83105832 3479287 3478761 elapsed 216.0
+whole s4 0 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.72109153 0.72272519 1.8610302e+10 4.6505996e+10 8.0646131 16.654889 0.72311772 0.72285127 3020899 3022593 elapsed 227.22
+whole s4 1 0.002 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.79981351 0.80157501 1.8483787e+10 4.6114816e+10 6.9652271 17.338786 0.80224488 0.8021045 3354219 3355638 elapsed 237.11
+whole s4 1 0.004 s4/pair, MAC, wall s, physical grid halves, raw independent hit halves 0.67182506 0.673893 1.8447836e+10 4.6105861e+10 7.6363277 18.732986 0.67449202 0.67417372 2818689 2816521 elapsed 245.94
+Descriptive split4 stress test. 24 development copies, only two directions/base. PCG64 5457000+b,j weights, 5457100+b,j,s,t physical grid, 5457200+b,j,s,t raw truth.
+All 240 placements x 4^3 nodes. Half denominators grid 16 per cell, raw 4194304 per copy per half. Cross products of independent halves correct all squares.
+0.002 bias vs raw, bias vs physical grid, MSE(total), MSE(projection), MSE(outer), 2cross, iid, MAC, wall seconds. total/iid and within-base 95% percentile.
+s4 0.00227358 0.00072762558 7.8198152e-06 6.7583403e-06 3.5870021e-06 -2.5255271e-06 1.8882807e-08 1.8965849e+10 7.3398818 414.12355 345.08006 483.79392
+pair 0.0013592965 -0.00018665796 2.5379916e-06 8.0038353e-07 3.5870021e-06 -1.849394e-06 7.5985481e-09 4.7004627e+10 17.568497 334.01007 216.57757 443.75463
+total pair/s4 0.32455902285564864 0.22517126 0.40910551
+projection pair/s4 0.11842900735160747 0.07310133 0.16184141
+wrong sign vs full, grid 1 1 of 12
+0.002 example mean total error s4/pair, grid residual s4/pair 0.0035975977 0.00045221934 0.0022855207 -0.00085985763
+0.002 s0 mean total error s4/pair, grid residual s4/pair 0.0006845986 0.0023332202 -0.0022931437 -0.00064452208
+0.002 s1 mean total error s4/pair, grid residual s4/pair 0.0020923493 0.0017568012 -0.00020181161 -0.00053735965
+0.002 s2 mean total error s4/pair, grid residual s4/pair 0.0036892196 0.0012860001 0.0027245111 0.00032129154
+0.002 s3 mean total error s4/pair, grid residual s4/pair 0.0036607631 0.00084195586 0.0040372926 0.0012184854
+0.002 s4 mean total error s4/pair, grid residual s4/pair -8.3048219e-05 0.0014855821 -0.0021866157 -0.00061798539
+0.004 bias vs raw, bias vs physical grid, MSE(total), MSE(projection), MSE(outer), 2cross, iid, MAC, wall seconds. total/iid and within-base 95% percentile.
+s4 0.0020123619 0.00040038255 5.5915657e-06 4.594157e-06 3.771056e-06 -2.7736473e-06 2.7028117e-08 1.9007016e+10 7.5663592 206.87959 175.53607 236.65629
+pair 0.0017859621 0.00017398273 4.1003239e-06 4.8503562e-07 3.771056e-06 -1.5576777e-07 1.0869296e-08 4.7166189e+10 17.772069 377.23915 362.59595 392.39241
+total pair/s4 0.7333051348272758 0.62906535 0.87247852
+projection pair/s4 0.10557663157039106 0.064248663 0.13818964
+wrong sign vs full, grid 6 1 of 12
+0.004 example mean total error s4/pair, grid residual s4/pair 0.0017330331 0.00045611425 0.00057801059 -0.00069890822
+0.004 s0 mean total error s4/pair, grid residual s4/pair 0.0013211221 0.0029474596 -0.0015627768 6.3560728e-05
+0.004 s1 mean total error s4/pair, grid residual s4/pair 0.0023539905 0.0025856877 -0.00010087353 0.00013082373
+0.004 s2 mean total error s4/pair, grid residual s4/pair 0.0020370743 0.00096007276 0.0016935047 0.00061650317
+0.004 s3 mean total error s4/pair, grid residual s4/pair 0.0042755407 0.0015622303 0.0039948166 0.0012815061
+0.004 s4 mean total error s4/pair, grid residual s4/pair 0.00035341092 0.0022042081 -0.0022003863 -0.00034958911
+
+=== livescore.log ===
+Whole live refine.solve on fresh development layouts. Descriptive, cap MAC, spent, interruptions, MSE, MSE/dense at cap, mean absolute error vs noisy direct reference, pair MSE - live MSE, mean seconds.
+0.002 7200000 5533468.2 0 1.9493181e-05 0.39313606 0.0036627575 -1.6955189e-05 0.094690722
+0.002 57600000 44384454 0 1.2296631e-06 0.19839754 0.00094233024 1.3083285e-06 0.022318062
+0.002 460800000 3.5661191e+08 0 2.0435337e-07 0.2637679 0.00041385778 2.3336382e-06 0.17274762
+0.004 7200000 5521621.9 0 3.3468078e-05 0.47059724 0.0047836875 -2.9367754e-05 0.0040087916
+0.004 57600000 44258831 0 2.8168997e-06 0.31686917 0.0012542893 1.2834241e-06 0.02205404
+0.004 460800000 3.5564058e+08 0 8.2935938e-08 0.074634796 0.00029280093 4.0173879e-06 0.17224888
+
+=== sharedcheck.log ===
+shared 2 10080 cells, max difference 1.4988010832439613e-14 MAC ratio 0.8158380869080896 seconds 0.455836212990107 0.4042220489936881
+
+=== price.log ===
+shared 1 5040 cells, max difference 1.1157741397482823e-14 MAC ratio 0.7858576486674379 seconds 0.1833298730198294 0.21088394199614413
+shared 1 5040 cells, max difference 1.554312234475219e-14 MAC ratio 0.7867520965778939 seconds 0.1914997179992497 0.21000160300172865
+pricing 36 elapsed 25.99097953000455
+shared 1 5040 cells, max difference 9.370282327836321e-14 MAC ratio 0.8181112478326221 seconds 0.21014811500208452 0.21067077599582262
+shared 1 5040 cells, max difference 4.9182879990894435e-14 MAC ratio 0.8175457332854054 seconds 0.30083810599171557 0.23559125699102879
+pricing 72 elapsed 50.6491329529963
+shared 1 5040 cells, max difference 2.55351295663786e-14 MAC ratio 0.8093290673432827 seconds 0.18165741799748503 0.22235370500129648
+shared 1 5040 cells, max difference 2.4424906541753444e-14 MAC ratio 0.8107398917850923 seconds 0.2283334320236463 0.22224557198933326
+pricing 108 elapsed 75.54281499198987
+shared 1 5040 cells, max difference 0.0 MAC ratio 0.869737607725841 seconds 0.10859882200020365 0.11216020898427814
+shared 1 5040 cells, max difference 0.0 MAC ratio 0.8709330864449107 seconds 0.1404888819961343 0.11757242301246151
+pricing 144 elapsed 104.40154084199457
+shared 1 5040 cells, max difference 3.774758283725532e-15 MAC ratio 0.8127524414432933 seconds 0.21955133500159718 0.22895173501456156
+shared 1 5040 cells, max difference 5.562217353372034e-14 MAC ratio 0.8125979605455492 seconds 0.3453308430034667 0.32963583900709637
+pricing 180 elapsed 138.56743430398637
+shared 1 5040 cells, max difference 0.0 MAC ratio 0.873877855053336 seconds 0.13973945600446314 0.14687201799824834
+shared 1 5040 cells, max difference 0.0 MAC ratio 0.8767536405932753 seconds 0.14922557800309733 0.1421285660180729
+pricing 216 elapsed 165.85150446399348
+Exploratory shared-prefix pricing. Independent PCG64 5458000+b,j A,B,U quartets, all 240 placements, same main models.
+scale charge, ratio to 240 unshared mean costs [percentile lower/upper, joint lower/upper], ideal bias^2 vs dense iid at that charge [same intervals].
+0.002 606606176.1666665 0.8018357 0.78666821 0.81667843 0.78375059 0.81992082 0.9774041 0.68926835 1.291487 0.61172498 1.3430832
+0.004 609318459.5277778 0.80241265 0.78713407 0.81735764 0.78423995 0.82058536 0.61541013 0.39644672 0.85368418 0.33856577 0.89225448
+
+=== fourthcheck.log ===
+quadrature smoke old total mass, new total and negative probability 1.0000000000000002 1.0 0.17187500000000044
+shared 2 10080 cells, max difference 0.0 MAC ratio 0.8721250898567385 seconds 0.2800660539942328 0.2878720900043845
+new negative validation smoke 1.1844191807970206e-05
+
+=== fourthforecast.log ===
+shared grid 1 example 0 0 old-new max abs check 0.0 work ratio 0.8047498835123241 elapsed 20.03 SHA256 afeff99465cafe6c65edd2975ee3d0878a33e7388882f76ff5bd65139329777d
+shared grid 2 example 0 1 old-new max abs check 1.1102230246251565e-16 work ratio 0.8057051470720693 elapsed 39.47 SHA256 ac415de476997ca83ab0274947f74ca75ad8947824bb979767150b3f75e5582f
+shared grid 3 example 1 0 old-new max abs check 1.1102230246251565e-16 work ratio 0.804410890715662 elapsed 56.69 SHA256 698e2796967beddb56b01950c195e6bfe3f12aec29d0894b59ae0e684b2cf7b8
+shared grid 4 example 1 1 old-new max abs check 0.0 work ratio 0.8041490636436592 elapsed 71.04 SHA256 c15e6df177b49b85b5a28e3295198c2332c4ec4272ba1e3b9b610561730fb886
+shared grid 5 s0 0 0 old-new max abs check 0.0 work ratio 0.830335509656845 elapsed 86.17 SHA256 9bead2f6292871a37e75825589b79c94bc9bf12a95ccc07f1c85f0465c7847ef
+shared grid 6 s0 0 1 old-new max abs check 1.1102230246251565e-16 work ratio 0.8305703852711371 elapsed 99.27 SHA256 4f1cc06c87a420c87688675cf635ad850f104eac441648d6e4ff09416bcf929d
+shared grid 7 s0 1 0 old-new max abs check 1.1102230246251565e-16 work ratio 0.8296583554674021 elapsed 111.96 SHA256 f4b1c44530f8e08f6c7d07982dfa3907415580a945bc08afb09b4a7f160b5a0c
+shared grid 8 s0 1 1 old-new max abs check 1.6653345369377348e-16 work ratio 0.8291049058507408 elapsed 126.33 SHA256 20322454658065331181b9522dad49cba0b15fdec004f2beb2f1e56dfa40b072
+shared grid 9 s1 0 0 old-new max abs check 0.0 work ratio 0.8107342018187986 elapsed 140.23 SHA256 eeaaa95e7c65286ff7d900307b9f2a7023d211cb4f266156ab7475a35e16298d
+shared grid 10 s1 0 1 old-new max abs check 1.1102230246251565e-16 work ratio 0.8096527876860149 elapsed 155.58 SHA256 a72551b0239f097d78374c1ae49c4971458a1fc4ee8d73b4ad2e47733633a06c
+shared grid 11 s1 1 0 old-new max abs check 0.0 work ratio 0.8117366140388974 elapsed 174.25 SHA256 cafa9608ac4ed282184eec698564a227c7ec8a811d8cc19bc065bb9b8bedf8bb
+shared grid 12 s1 1 1 old-new max abs check 0.0 work ratio 0.8113243661218597 elapsed 190.07 SHA256 1268cf992d98b86f6a7e586e25e64fc4742a83fa92345c91f21d1d26c463c547
+shared grid 13 s2 0 0 old-new max abs check 1.1102230246251565e-16 work ratio 0.8124012487637964 elapsed 208.7 SHA256 31bf8b5409e7119b8dc0bc9a90dd00bda733f88a4bd1d7ccba9d826d056b58ea
+shared grid 14 s2 0 1 old-new max abs check 0.0 work ratio 0.8127072395043735 elapsed 228.8 SHA256 c89342c2f89bb3b73fb846ba3d39438e79607d48407a10f94881721864e9dda2
+shared grid 15 s2 1 0 old-new max abs check 1.1102230246251565e-16 work ratio 0.8116262104050499 elapsed 248.06 SHA256 aad5b997d8168db5300675d0bd1c0069c8804c771dcdf4d7e05b8529f4d7ffeb
+shared grid 16 s2 1 1 old-new max abs check 0.0 work ratio 0.8114982622286399 elapsed 267.61 SHA256 d9e231f4595c669b7bf5ad86cff853404ef92e62849a28909b298172261f7018
+shared grid 17 s3 0 0 old-new max abs check 0.0 work ratio 0.8303521931457208 elapsed 287.96 SHA256 30dffae2c56f7513d3fa63f45b462a5832b17c5ef1c1b5f95fc4615da75f148e
+shared grid 18 s3 0 1 old-new max abs check 1.1102230246251565e-16 work ratio 0.8310776672615141 elapsed 302.37 SHA256 d9c24e71b3327506c137ecc0e11b348de326f845880fe8018fe4e977ba95088b
+shared grid 19 s3 1 0 old-new max abs check 2.220446049250313e-16 work ratio 0.8287741954971695 elapsed 317.88 SHA256 5b26c3ba9bd01bd857632dfde7ec08caa757f2f054bb4055a3652b003c73f3d9
+shared grid 20 s3 1 1 old-new max abs check 0.0 work ratio 0.8277465021409857 elapsed 331.55 SHA256 bad55303c9262c6793d8d9d4226c4028e4df6e69f1a224ce878be3aaa806e780
+shared grid 21 s4 0 0 old-new max abs check 2.220446049250313e-16 work ratio 0.8180488455925201 elapsed 345.69 SHA256 e43e2d9e1dbcc2ca8c4ec8973c0bc201cd0bcd4f7d9bbb0b8e5daecb3268e724
+shared grid 22 s4 0 1 old-new max abs check 1.1102230246251565e-16 work ratio 0.8182872602677335 elapsed 361.03 SHA256 e8a106a5a569ae1f6b2f01ea659481f898c4b42b5228fce79e6e0d6660c71eeb
+shared grid 23 s4 1 0 old-new max abs check 1.1102230246251565e-16 work ratio 0.8167977667360551 elapsed 378.4 SHA256 ba24b5203fb754aa98d0cd0479c3cf1363ba34812f423de0b7729127f4298fba
+shared grid 24 s4 1 1 old-new max abs check 0.0 work ratio 0.8166637977310024 elapsed 393.11 SHA256 f06cd8c5f28a31b5010f291282caf0fd4a62bf5a25fc3a9e96189ae58d32c1e3
+
+=== fourthscore.log ===
+negative grid 1 elapsed 4.58 0.15155201 0.15109066 0.15149343 0.15110862
+negative grid 2 elapsed 9.17 0.12799812 0.1277739 0.12815598 0.12784347
+negative grid 3 elapsed 13.76 0.15504232 0.15520261 0.15505331 0.15520233
+negative grid 4 elapsed 18.36 0.1442874 0.14397624 0.14441469 0.14407248
+negative grid 5 elapsed 22.94 0.14753373 0.14610942 0.14761482 0.14613126
+negative grid 6 elapsed 27.48 0.13235597 0.13088052 0.13246012 0.13091488
+negative grid 7 elapsed 32.04 0.12364222 0.12202269 0.12360804 0.12192099
+negative grid 8 elapsed 36.63 0.090139355 0.088815673 0.090100274 0.088708454
+negative grid 9 elapsed 41.24 0.14002868 0.13780138 0.14008057 0.13772484
+negative grid 10 elapsed 46.08 0.11983969 0.11768031 0.11989397 0.1176989
+negative grid 11 elapsed 50.63 0.14191388 0.13964308 0.14191267 0.13960019
+negative grid 12 elapsed 55.2 0.11887665 0.11634673 0.11898803 0.11625956
+negative grid 13 elapsed 59.75 0.15617593 0.15617488 0.15629586 0.15621252
+negative grid 14 elapsed 64.31 0.14910992 0.14898134 0.14902734 0.14897226
+negative grid 15 elapsed 68.93 0.15518336 0.15540094 0.1551658 0.1553407
+negative grid 16 elapsed 73.53 0.14697556 0.14723581 0.14712991 0.14718876
+negative grid 17 elapsed 78.25 0.15242835 0.15301908 0.15249485 0.15307438
+negative grid 18 elapsed 82.97 0.1443359 0.14442093 0.14444603 0.14439888
+negative grid 19 elapsed 87.56 0.14903033 0.14996872 0.14908742 0.14992724
+negative grid 20 elapsed 92.21 0.13358886 0.13395473 0.13380367 0.13388162
+negative grid 21 elapsed 97.11 0.14729116 0.14643814 0.14713098 0.14635625
+negative grid 22 elapsed 102.07 0.13265819 0.13153549 0.1325277 0.13153199
+negative grid 23 elapsed 106.78 0.14311459 0.14172589 0.14319106 0.14181305
+negative grid 24 elapsed 111.42 0.1244496 0.12317694 0.12449137 0.12322768
+Post hoc one negative U node vs two. Same 3 positive nodes, 4x4 gap grid, 240 placements. Physical halves use original positive rows plus new PCG64 [5458200+b,j,s,t] negative rows.
+Replayed all ordinary split4 integrated pair forecasts with shared tree, maximum discrepancy 2.220446049250313e-16
+mean total bias, projected-grid bias, grid bias, total MSE, projection MSE, pure grid MSE, 2cross, shared work incl setup, total MSE/iid at that work
+0.002 old 0.0013592965 -0.00018665796 0.0015459544 2.5379916e-06 8.0038353e-07 3.5870021e-06 -1.849394e-06 3.8428602e+10 273.4044538870806
+0.004 old 0.0017859621 0.00017398273 0.0016119794 4.1003239e-06 4.8503562e-07 3.771056e-06 -1.5576777e-07 3.8556469e+10 308.49539958946986
+0.002 extra 0.00062426098 -0.00021104715 0.00083530814 1.1214951e-06 7.5380867e-07 9.3659559e-07 -5.6890915e-07 4.455068e+10 140.03745084441232
+0.004 extra 0.00093147021 0.00017685588 0.00075461433 1.3531798e-06 4.7935695e-07 9.0362086e-07 -2.9797989e-08 4.4699452e+10 118.01567869545407
+0.002 pure ratio and descriptive direction interval 0.26110818 0.22464525 0.29618106
+predicted vs physical change by copy -0.00036707307 -0.00042308204 0.00019409617 0.00015465314 -0.0015321483 -0.0014539374 -0.0016828128 -0.0016532877 -0.0023221579 -0.0022915113 -0.0022886261 -0.0022916405 -7.0140166e-05 -4.2195368e-05 0.00028137567 0.00019623937 0.00048259185 0.00058512919 0.00074251018 0.00088910363 -0.0009280029 -0.00081387211 -0.0013300383 -0.0013833543
+0.004 pure ratio and descriptive direction interval 0.23962011 0.19172184 0.2836963
+predicted vs physical change by copy -0.00032066558 -0.00026836982 -0.00031600462 -0.0003266839 -0.0014841516 -0.0015103392 -0.0013309182 -0.0013577507 -0.0020649244 -0.0021772235 -0.0025977966 -0.0026291951 -5.748288e-05 -9.1832906e-05 0.00023738328 0.00015954887 -5.3611595e-05 1.8939512e-05 0.00011358508 0.00022191167 -0.00105565 -0.0010592105 -0.001323666 -0.0012681752
+
+=== quick.log ===
+rescore #2323 from archived counts 0.002 s4 RMSE, MSE/rank, MSE/live uncapped 0.013674886274921838 0.18505772779178242 15.318267476013906
+by X 2..9 signed bias*1e3, conditional MSE*1e6
+2 113 3.19090564539218 110.19706141858488
+3 355 1.9653883925174216 136.9476501559647
+4 638 1.147999444386941 124.01131417091402
+5 1098 0.43456156228857684 200.7977735210791
+6 1671 0.7890633599851969 212.9859423892283
+7 2418 0.7155804265935113 153.85435141332522
+8 3210 0.9326755909734341 188.00674074082934
+9 4321 0.047067702867747564 206.67390315497823
+rescore #2323 from archived counts 0.004 s4 RMSE, MSE/rank, MSE/live uncapped 0.012553156675282904 0.12831086605719766 9.181845685014652
+by X 2..9 signed bias*1e3, conditional MSE*1e6
+2 113 1.2121817789559062 100.39501903390861
+3 355 1.753086332391529 117.99137520600019
+4 638 -0.2523943955981736 131.38184811086214
+5 1098 0.01621597344261548 161.23323227096915
+6 1671 0.19275203235274949 140.67886655492566
+7 2418 0.3607872986519329 133.3879318666043
+8 3210 0.6852986331080095 151.9641528247714
+9 4321 0.11191220078601972 189.5189514475432
+archived #2323 bias^2 [5.51696939e-06 3.74159339e-06]
+published dense/sparse code agrees bitwise on 2016 old cells with new allowed noise
+independent quadrature example 21 cells, max error by pair and collapsed [4.88498131e-15 4.66293670e-15] elapsed 0.62
+total cells per method 21 max abs 4.884981308350689e-15
+Independent rescore from counts, max changes 1.7871067e-10 5.9661254e-11
+Joint primary family, PCG64 5455000, 20000 within-base paired direction draws. Point, marginal p025 p975, joint lower upper.
+0.002 MSE/s4 0.35674137 0.32765234 0.38563574 0.31743257 0.39605016
+0.004 MSE/s4 0.34478546 0.3210574 0.3692416 0.3113684 0.37820252
+0.002 bias2/s4 0.11103573 0.08164473 0.14123921 0.070266922 0.15180453
+0.004 bias2/s4 0.15253493 0.10208759 0.21177726 0.077600228 0.22746963
+0.002 bias2*work/s4 0.28317899 0.2082012 0.36035367 0.17901046 0.38734751
+0.004 bias2*work/s4 0.38941809 0.26022161 0.54086829 0.19775905 0.58107714
+0.002 MSE/s10 0.40988325 0.37869007 0.44193298 0.36685795 0.45290855
+0.004 MSE/s10 0.41232301 0.38535287 0.43986031 0.37480953 0.44983648
+0.002 MSE/near10 0.41658536 0.38505711 0.4490838 0.37302699 0.46014373
+0.004 MSE/near10 0.42169232 0.39441907 0.44932036 0.38385864 0.459526
+0.002 MSE/live 8.3085001 7.0846346 9.789114 6.4537702 10.16323
+0.004 MSE/live 4.6362248 4.067098 5.2873486 3.8060489 5.4664008
+Saved forecast and cost replay example 0 0.002 384 contexts, 1032192 FP64 decisions.
+
+=== clean.log ===
+rescore #2323 from archived counts 0.002 s4 RMSE, MSE/rank, MSE/live uncapped 0.013674886274921838 0.18505772779178242 15.318267476013906
+by X 2..9 signed bias*1e3, conditional MSE*1e6
+2 113 3.19090564539218 110.19706141858488
+3 355 1.9653883925174216 136.9476501559647
+4 638 1.147999444386941 124.01131417091402
+5 1098 0.43456156228857684 200.7977735210791
+6 1671 0.7890633599851969 212.9859423892283
+7 2418 0.7155804265935113 153.85435141332522
+8 3210 0.9326755909734341 188.00674074082934
+9 4321 0.047067702867747564 206.67390315497823
+rescore #2323 from archived counts 0.004 s4 RMSE, MSE/rank, MSE/live uncapped 0.012553156675282904 0.12831086605719766 9.181845685014652
+by X 2..9 signed bias*1e3, conditional MSE*1e6
+2 113 1.2121817789559062 100.39501903390861
+3 355 1.753086332391529 117.99137520600019
+4 638 -0.2523943955981736 131.38184811086214
+5 1098 0.01621597344261548 161.23323227096915
+6 1671 0.19275203235274949 140.67886655492566
+7 2418 0.3607872986519329 133.3879318666043
+8 3210 0.6852986331080095 151.9641528247714
+9 4321 0.11191220078601972 189.5189514475432
+archived #2323 bias^2 [5.51696939e-06 3.74159339e-06]
+published dense/sparse code agrees bitwise on 2016 old cells with new allowed noise
+independent quadrature example 21 cells, max error by pair and collapsed [4.88498131e-15 4.66293670e-15] elapsed 0.62
+total cells per method 21 max abs 4.884981308350689e-15
+Independent rescore from counts, max changes 1.7871067e-10 5.9661254e-11
+Joint primary family, PCG64 5455000, 20000 within-base paired direction draws. Point, marginal p025 p975, joint lower upper.
+0.002 MSE/s4 0.35674137 0.32765234 0.38563574 0.31743257 0.39605016
+0.004 MSE/s4 0.34478546 0.3210574 0.3692416 0.3113684 0.37820252
+0.002 bias2/s4 0.11103573 0.08164473 0.14123921 0.070266922 0.15180453
+0.004 bias2/s4 0.15253493 0.10208759 0.21177726 0.077600228 0.22746963
+0.002 bias2*work/s4 0.28317899 0.2082012 0.36035367 0.17901046 0.38734751
+0.004 bias2*work/s4 0.38941809 0.26022161 0.54086829 0.19775905 0.58107714
+0.002 MSE/s10 0.40988325 0.37869007 0.44193298 0.36685795 0.45290855
+0.004 MSE/s10 0.41232301 0.38535287 0.43986031 0.37480953 0.44983648
+0.002 MSE/near10 0.41658536 0.38505711 0.4490838 0.37302699 0.46014373
+0.004 MSE/near10 0.42169232 0.39441907 0.44932036 0.38385864 0.459526
+0.002 MSE/live 8.3085001 7.0846346 9.789114 6.4537702 10.16323
+0.004 MSE/live 4.6362248 4.067098 5.2873486 3.8060489 5.4664008
+Saved forecast and cost replay example 0 0.002 384 contexts, 1032192 FP64 decisions.
+
+=== meter ===
+base 3.66 0.14 3.84 204940 0
+check 0.58 0.08 0.67 119100 0
+pair 3.88 0.13 4.06 221540 0
+project 1.07 0.06 1.15 99540 0
+pilot 23.66 0.60 24.54 106208 0
+inspect_dev 1.50 0.06 1.62 98740 0
+Command exited with non-zero status 1
+pair 0.19 0.03 0.24 72676 1
+pair 5.68 0.18 5.96 276128 0
+project 0.94 0.05 1.00 99884 0
+delay 10.98 0.06 11.17 99500 0
+full 19.33 0.09 19.60 99836 0
+pair 7.77 0.19 8.06 328412 0
+project 1.10 0.06 1.17 101128 0
+groups 39.80 0.11 40.26 99688 0
+pair 8.37 0.20 8.64 341100 0
+project 1.11 0.06 1.17 100628 0
+development 116.77 1.04 118.82 104824 0
+pair 9.04 0.24 9.36 344708 0
+bench 3.73 0.18 3.98 193868 0
+score 1.86 0.22 2.13 193488 0
+integrated 2.22 0.39 2.65 731344 0
+independent_pair 1.55 0.08 1.67 101684 0
+margins 0.61 0.10 0.72 108400 0
+contrast 0.79 0.07 0.89 99480 0
+bench 589.15 4.15 613.47 193956 0
+lock 1.02 0.22 1.46 98308 0
+contrast 93.46 0.48 101.42 103252 0
+integrated 574.53 1.80 604.95 736680 0
+lock 1.61 0.31 1.97 724612 0
+live_whole 2.76 0.45 3.32 726400 0
+live_whole 6.92 0.88 8.06 726452 0
+bench 111.10 0.93 120.16 105968 0
+score 2.55 0.24 2.90 220616 0
+contrast 0.74 0.12 0.87 184788 0
+bench 40.19 0.47 41.66 194000 0
+independent_pair 21.79 0.09 22.14 101444 0
+margins 46.01 1.12 47.64 124844 0
+contrast 13.66 0.39 14.25 193696 0
+shared-build 8.89 0.21 9.19 345024 0
+shared 2.18 0.26 2.47 726760 0
+integrated 226.36 13.21 247.70 729848 0
+live_whole 1.28 0.22 1.53 725060 0
+fourth 1.68 0.20 1.90 730040 0
+shared 162.73 0.40 167.41 746808 0
+check 0.50 0.06 0.57 118728 0
+independent_pair 0.97 0.06 1.04 101668 0
+score 0.51 0.08 0.60 192348 0
+verify 3.66 0.15 3.84 193540 0
+example 0.74 0.05 0.81 102720 0
+example 0.85 0.07 0.94 102580 0
+zeros 0.48 0.05 0.55 105584 0
+zeros 23.00 1.20 24.69 114192 0
+project 0.85 0.06 0.93 100460 0
+tables 1.91 0.49 2.44 729460 0
+fourth 378.34 0.83 394.79 727224 0
+attribution 0.52 0.06 0.59 134212 0
+fourth 111.23 0.53 112.71 725396 0
+tables 1.58 0.38 1.99 729308 0
+
+=== nested clean quick meter ===
+base 2.94 0.12 3.09 204272 0
+pair 6.38 0.18 6.65 344732 0
+check 0.48 0.05 0.54 118992 0
+independent_pair 0.97 0.04 1.02 102220 0
+score 0.52 0.07 0.60 192000 0
+verify 3.53 0.16 3.71 194344 0
+
+=== final tables replay, same output including attribution ===
+tables 1.70 0.43 2.15 729704 0

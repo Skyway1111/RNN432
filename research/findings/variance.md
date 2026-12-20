@@ -2,7 +2,7 @@
 
 > In five clean zoo models, motion within a fixed label rose from 12% to 66% of the variance removed by integrating one input.
 
-[Winning intervals](../angles/integration.md) · [Paired estimator comparisons](../angles/strata.md) · [conditional-payoff](../evidence.md#estimating-accuracy-from-the-weights)
+[Winning intervals](../angles/integration.md) · [Paired estimator comparisons](../angles/strata.md) · [conditional-payoff](../evidence/estimation.md)
 
 Hold nine inputs fixed. Vary the [last arrival among the top three](../angles/strata.md#what-gets-reused).
 Call it $X$ and call the fixed information $C$. The two earlier leaders split

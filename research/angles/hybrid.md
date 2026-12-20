@@ -121,5 +121,5 @@ Compared with float64 the hybrid RMS difference is 0.0000084 and maximum
 difference 0.000752. A single point near a tie caused the maximum.
 All 12,288 early and late row counts agreed. A full dense charge for the
 padded computation exceeds the nominal cutoff by 13–27% on average across
-the four levels. See [arc-fast](../evidence.md) for the stricter stop,
+the four levels. See [arc-fast](../evidence/estimation.md) for the stricter stop,
 independent segment checks, both clocks and precision controls.

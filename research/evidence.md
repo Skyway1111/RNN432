@@ -102,26 +102,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 
 ## Estimating accuracy from the weights
 
-| Topic | Verdict | Plan → result | Commit | Main observation |
-|---|---|---:|---|---|
-| `gap-control` | refuted | 27 → 102 | `63583711` | An extra gate correction failed to improve on a secant approximation at the same task. |
-| `winner-recheck` | mixed | 123 → 244 | `f0f2677e` | Rechecking suspicious winners fixes many errors in a selected region. A lattice sampler remains stronger overall. |
-| `gate-warning` | mixed | 260 → 425 | `fd09ca98` | A gate-based warning misses too many cases. A simpler five-point secant test is competitive. |
-| `rank-elimination` | supported | 1383 → 1495 | `dcfc389c` | Integrate over the latest of the top three inputs through ReLU switches and all nine rival margins. |
-| `gap-budget` | supported | 1380 → 1549 | `97e73445` | Following the narrower rank gap wins at low arithmetic budgets. Approximation error dominates later. |
-| `rank-refinement` | supported | 1502 → 1675 | `a6194a12` | Refining every rank beats independent sampling at nine budgets on the six familiar networks. |
-| `gap-time` | supported | 1560 → 1750 | `595ba83f` | A faster gap method beats warm float64 sampling at four budgets on every base. Precision and setup matter. |
-| `strong-sampling` | mixed | 1683 → 1809 | `0aeafc66` | Rank refinement transfers to 192 ordinary models. Individual wins can reverse with budget. |
-| `gap-bias` | mixed | 1814 → 1951 | `bcc1c82d` | Straight gaps reduce high-budget bias. The pooled arithmetic advantage does not guarantee a wall-time win. |
-| `triangle-area` | supported | 1756 → 1974 | `3f841d90` | Integrating over two moving inputs helps near ties. Much of the low-budget gain on six bases is a mean offset. |
-| `closing-rivals` | supported | 1960 → 2086 | `73f14dd2` | Tracking every rival beats warm float32 sampling at seven budgets on six known networks. One budget transfers to 192 new networks at both noise levels. |
-| `centerline-transfer` | mixed | 1980 → 2100 | `6dcac19d` | Live integration lost on time. Sharing prefixes beat warm float32 iid at all four budgets on three cohorts. Equal-mass cuts stayed competitive. |
-| `conditional-payoff` | supported | 2121 → 2168 | `853d9295` | [Variation at fixed label](findings/variance.md) rose from 12% to 66% of variance removed by averaging the last of the three leaders. |
-| `arc-starts` | mixed | 2213 → 2311 | `d6107e3f` | Prepared 192 unselected ordinary starts and 48 with a changed warmup. Some local optimizer checks missed an absolute tolerance. |
-| `arc-audit` | supported | 2215 → 2322 | `e212b183` | An independent solver confirmed interval endpoints. A [hybrid](angles/hybrid.md) improved on intervals at equal arithmetic on familiar learners. |
-| `stochastic-shadow` | mixed | 2217 → 2323 | `4441b4c8` | Projecting individual input effects can beat sampling conditional on three values. Integrating over those values erased the gain. |
-| `arc-cost` | supported | 2295 → 2410 | `e98d0172` | In the time used by the rival sweep at 115.2M operations, fresh and banked sampling processed 100,832 and 126,944 inputs. Arithmetic alone grants 40,000. |
-| `arc-fast` | mixed | 2417 → 2538 | `32557d07` | The [accelerated hybrid](angles/hybrid.md#what-wins-on-a-cpu) beat warm fresh sampling, tied the precomputed bank within uncertainty and lost to more shared points. |
+[Estimator studies and controls](evidence/estimation.md) cover arithmetic, wall time, model transfer and the sources of bias and variance.
 
 ## Where the follow-up tests live
 
@@ -135,6 +116,8 @@ All original study commits are ancestors of `master`. The snapshot
 `493c6850def8c378782540a48b61d068c46ee2a0` holds the next five on training updates and estimator controls.
 `8468b7edfc03e94aba0c5c3a9a814845f13e6dec` holds the gate, margin and timing studies.
 `08bc30f41eb241e53c1c935690eeec13911aced8` holds the native CPU comparison.
+`6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies.
+`549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

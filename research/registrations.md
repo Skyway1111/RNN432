@@ -38,3 +38,4 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Do the gates have to match the prefix?](findings/order.md#do-the-gates-have-to-match-the-prefix) | 2499, 2500, 2501 |
 | [When should we integrate the last leader?](angles/hybrid.md) | 2364, 2367, 2378, 2394 |
 | [What do the public estimator calls cost?](../experiments/arc/README.md) | 2458, 2469 |
+| [Which estimators beat sampling on new models and perturbations?](../experiments/arc/README.md#decision-rules) | 2575 |

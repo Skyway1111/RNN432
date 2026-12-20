@@ -104,7 +104,28 @@ The full edit loses 11.6 and 10.5 accuracy points on nonrecords alone.
 In the other groups those losses are under 0.01 point. The same edit can
 target a dedicated record response or interfere with a broader calculation.
 
-Run `python -m experiments.veto --verify-all` to reproduce all four panels.
+## Why does the penalty keep growing?
+
+On a new record, position 9 is wrong. Its softmax probability $p_9$ times
+the activation $h_i$ is the loss gradient on $O_{9i}$. If its score trails
+by $b$, this is at most $h_i e^{-b}$. Close calls can still train the same
+weight that multiplies a much larger activation on a clear record.
+
+In the [veto-origin intervention](../evidence.md#record-detection-and-comparison),
+62 of 192 learners had $s\ge100$ at update 131,072. Records within 0.10 of
+$M$ supplied 98.77% of the record gradient on this weight on average.
+Wider gaps supplied 99.58% of the squared penalty $L^2$ on records.
+Follow the signed slope of the selected unit for 8,192 updates. It grew
+by 12.43 on average. Cutting all record feedback there instead reduced it
+by 175.58 and cost 1.57 accuracy points.
+
+Late in training, 51 of the first 128 starts passed the same threshold.
+Over the final 8,192 updates, the slope grew by 1.92. Cutting near-record
+feedback reduced it by 7.88. Cutting only wider gaps left growth of 1.90.
+The full cut changed ordinary accuracy by just +0.0084 points.
+Forecasts of which individual learners would stop growing remained weak.
+
+Run `python -m experiments.veto --verify-all` to reproduce the four scale panels.
 Each registered family uses 20,000 start resamples and simultaneous
 95% bands. The 25/25 subgroup has zero bootstrap variation, so it gives
 no such interval. The substitution shares describe how two scores compare.

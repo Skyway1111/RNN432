@@ -19,7 +19,7 @@ The adjusted mean $m'$ must then satisfy
 
 $$|o+v|-D < m' < D-|o-v|.$$
 
-The interval exists precisely when **$D>\\max(|o|,|v|)$**. Each inequality
+The interval exists precisely when **$D>\max(|o|,|v|)$**. Each inequality
 identifies a different requirement.
 
 * Swapping the prefix leaders must move the score in the right direction for
@@ -57,13 +57,36 @@ use the answers separately for each quartet. In the smaller
 total $D$ are impossible with any common output offsets. A second draw gives
 1,743 of 5,181. Moving a gate can change more than a constant preference.
 
+## Can the prefix alone specify a repair?
+
+Move each final gate’s drive by the same amount in both prefix orders,
+bounded by the absolute difference between its two drives. Require $D$ to
+stay fixed for **every** $H>M,L<S$. Since $4D=G(H)-G(L)$, the derivative
+of $G$ must stay fixed on both tails. Each gate contributes a signed slope
+on the interval between its two thresholds. The possible sums of these
+slopes are distinct for each of the 10,944 model and position pairs checked.
+So every moved interval must stay inside $[S,M]$, before and after the shift.
+
+On fresh inputs to the 304 models, even allowing each required margin
+to improve separately leaves at most 16,250 of 453,296 later gains
+reachable (3.58%). Learning within the bound recovered 0.91%. Protecting
+only the central 97.5% of each conditional tail recovered 9.83%.
+
+Without protecting $D$, using both prefix orders gave 6.55 points on the
+four cases and 5.28 on ordinary accuracy. Simply discarding every output
+except the two true prefix leaders and the last position gained 8.11 on
+ordinary inputs. Both procedures used external sorting. Training the
+recurrent matrix alone gained 4.56 and 1.80 points respectively.
+See [prefix-shift](../evidence.md#record-detection-and-comparison) for the
+held-out position failures and the independent slope check.
+
 ## Would a higher record fix the direction?
 
 For unit $i$ let $r_i^s$ be its recurrent drive and $g_i$ its input weight.
 Write $q_i(x)$ for the fraction of the segment joining $r_i^+$ and $r_i^-$
 above $-g_i x$. Integrating the ReLU slope along that segment gives
 
-$$G(x)=\\sum_i c_i q_i(x),\\qquad c_i=(O_{ai}-O_{bi})(r_i^+-r_i^-).$$
+$$G(x)=\sum_i c_i q_i(x),\qquad c_i=(O_{ai}-O_{bi})(r_i^+-r_i^-).$$
 
 A zero-length segment contributes zero. Each term has at most two knots.
 Solve for the sign between consecutive knots, including the two tails, and
@@ -112,7 +135,7 @@ Run `python -m experiments.order --verify-all` in a full clone. The two
 archived cohorts are the ordinary starts of `pulse-growth` and `paired-ranks`.
 Warmup ends at update 16,384 and training at 1,048,576. Use 8,192 fresh
 prefixes per learner for offsets and two separate sets of 4,096 for the record
-and exchange tests. Weight by $\\min(\\Phi(-M),\\Phi(S))$ and draw both last
+and exchange tests. Weight by $\min(\Phi(-M),\Phi(S))$ and draw both last
 values from the conditional normal laws. Repeat on independent inputs.
 Each test has simultaneous 95% intervals across both cohorts from 20,000
 learner resamples. Checks include the full recurrence, extended precision at

@@ -83,6 +83,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `threshold-audit` | mixed | 2214 → 2291 | `4a5d589d` | [Amplifying order](findings/veto.md) improved the interaction alone but lost four-way decisions when all scores changed. |
 | `revision-flux` | supported | 2216 → 2330 | `4b127a9b` | [One update](findings/teaching.md#what-will-the-next-update-change) brought in a previously absent winner on 10.37% of switches. |
 | `gate-polytope` | supported | 2335 → 2434 | `e49b194f` | An oracle moving the gates at fixed total interaction permits 55.7% of later four-case gains. [Constant offsets](findings/order.md) miss a third of those repairs. |
+| `prefix-shift` | supported | 2453 → 2558 | `2b11ada4` | A [shift chosen before the last input](findings/order.md#can-the-prefix-alone-specify-a-repair) preserving the interaction for every ending can fix at most 3.58% within the tested bounds. |
+| `veto-origin` | mixed | 2439 → 2566 | `779113b0` | [Near ties](findings/veto.md#why-does-the-penalty-keep-growing) teach the gate that drives the score down on clear records. A full cut early costs accuracy. |
 | `threshold-origin` | mixed | 2325 → 2426 | `2f3cbf16` | Targeting the weakest margin gained 0.71 points on quartets and lost 0.34 points on ordinary accuracy. Refreshing the target mattered. |
 
 ## How individual connections change
@@ -118,6 +120,7 @@ All original study commits are ancestors of `master`. The snapshot
 `08bc30f41eb241e53c1c935690eeec13911aced8` holds the native CPU comparison.
 `6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies.
 `549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study.
+`1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

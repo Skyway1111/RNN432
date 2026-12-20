@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-dea95cf4-c073c9e0d76a886c/runs/bde61c4fd849c477/suffix.py", line 126, in <module>
+    for rec in pool.map(run,range(int(sys.argv[2]),int(sys.argv[3]))):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/Matthew/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-dea95cf4-c073c9e0d76a886c/runs/bde61c4fd849c477/suffix.py", line 99, in run
+    g=grade(w[:,:,0],f if u==SHOCK else valid)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/Matthew/.t3/worktrees/RNN432/t3-dea95cf4-c073c9e0d76a886c/runs/bde61c4fd849c477/study.py", line 43, in grade
+    return (pred==y).reshape(*w.shape[:-1],2,16384).sum(-1,dtype=np.int32)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 442368 into shape (9,3,2,16384)

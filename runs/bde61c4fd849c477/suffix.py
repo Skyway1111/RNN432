@@ -35,9 +35,9 @@ def run(i):
     native=list(z["states"][:,:,0])
     tail=rng(i,2)
     valid=[rng(i,3),rng(i,4)]
-    f=[rng(i,5)] # Disjoint shock panel comes after train and test panels.
+    f=rng(i,5) # Disjoint shock panel comes after train and test panels.
     _,test=panels(i)
-    f[0].normal(size=(2,len(test[1]),10))
+    f.normal(size=(2,len(test[1]),10))
     checks=np.zeros((END//STEP,3,2),int)
     meter=np.zeros(((END-BEGIN)//STEP,COUNT,3,2))
     draw=np.zeros(((END-BEGIN)//STEP,2))
@@ -96,7 +96,7 @@ def run(i):
                         np.testing.assert_array_equal(w[child,I],w[parent,I])
                     ages.append(u)
                     snapshots.append(w[:,:,0].copy())
-                    g=grade(w[:,:,0],f if u==SHOCK else valid)
+                    g=grade(w[:,:,0],[f,f] if u==SHOCK else valid)
                     extras.append(g)
                     if u==STEP:
                         after=np.array([score(row.astype(float),*test) for row in w[0,:,0]])

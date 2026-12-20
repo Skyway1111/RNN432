@@ -58,3 +58,71 @@ slopes. An independent calculation matched 59,790 forecast choices. This is
 a prediction with a donor. Fitting additive scores to all four known corners
 can also reproduce nearly all the aggregate variation. At arrival ten the
 gate correction is exact and was excluded from the forecast test.
+
+## What can we discard below fourth place?
+
+[Code](../../experiments/lower_bins.py) · [Measurements](../../results/experiments/lower_bins.npz) · [Results](../../results/experiments/lower_bins.txt)
+
+Let $f$ be the Gaussian CDF of the fourth largest input. Conditional on its
+position and the leaders, the remaining six values are independent draws
+below that threshold. Divide their CDF range into six bins of mass $f/6$.
+Between endpoints $l,r$ in input units the conditional mean is
+$6(\phi(l)-\phi(r))/f$. Use these means instead of the actual values, or
+force every bin to occur once, or do both. A random permutation of six
+distinct bins keeps the same single-slot distribution as six independent
+bin choices. It changes the joint law.
+
+| Change in accuracy × 1,000 | Noise .002 | Noise .004 |
+|---|---:|---:|
+| Replace values by bin means | +.762 | +.994 |
+| Force distinct bins, keep continuous values inside | −.323 | −.816 |
+| Both | +.565 | +.367 |
+| Replace just the lowest bin by its mean | +.238 | +.258 |
+| Replace just the highest bin by its mean | +.448 | +.668 |
+
+The comparison integrates $X$ over 15,360 histories per model on all 192
+archived learners, using [direction 2](../../experiments/gap_lines.py).
+The highest bin holds only 3.7% of the discarded variance versus 78.5% for
+the lowest. Yet it mattered more. The predicted sign was wrong. The highest
+minus lowest shifts were .209 [.129, .290] and .409 [.311, .507] in table
+units. Direct evaluation on 65,536 independent Gaussian sequences per learner
+confirmed both signs with simultaneous 95% bands over ten comparisons.
+
+Why does compressing the highest bin raise the estimate? It can hide a competing response
+to the fifth largest input. At .002 there were 40,740 fixes and 35,377 newly
+wrong answers in the direct check. The network chose an edited slot on the
+wrong side of 6,177 fixes and 2,406 regressions. That leaves 3,771 of the
+5,363 net fixes, **70%**. At .004 the share was **76%**. We predicted under
+half. This split uses the wrong choice to identify the competitor. It does
+not establish what would happen if its score were removed.
+
+Moving the lowest value matters in a different comparison. With distinct
+bins, taking CDF midpoints instead of conditional means introduces a large
+mean error in the negative tail. Correcting just the lowest midpoint removes
+93% and 92% of the excess bias. Applying the same shift to its neighbor
+preserves the total input change but removes only 61% and 65%.
+
+### Do these projections estimate accuracy better?
+
+On 180 familiar starts with direction 0, compare the conditional integral
+under each rule at a provisional 138.24M arithmetic cap. Charge 24,000 setup
+and 1,024 per history plus the sweep. The common allowance for constructing
+each rule is a sensitivity check. It does not time or fully price quadrature.
+
+| Lower inputs | MSE relative to iid at .002 | .004 |
+|---|---:|---:|
+| Original continuous distribution | .277 | .261 |
+| Independent 24-bin means | .291 | .263 |
+| Distinct six-bin means | .481 | .459 |
+| Independent six-bin means | .562 | .597 |
+| Distinct six-bin midpoints | 1.225 | .953 |
+| Expected order statistics | 2.819 | 3.156 |
+| Fourteen-atom moment rule | 2.414 | 3.088 |
+
+The last rule places the fourth value and the six lower values together.
+Cyclic shifts and a sign flip match all first and second moments and each
+marginal third moment in CDF units. The errors remain large. The best
+six-bin rule benefits from partial cancellation. It loses to the full
+distribution by .201 [.114, .288] iid units pooled across scales. The
+outer histories still use structured sampling. These are development
+comparisons. Run the module with `--verify-all` to reproduce all three panels.

@@ -1,0 +1,100 @@
+Development, direction 0, starts 2160012–2160191. Two layouts, 15360 histories, cap 138240000.
+Provisional cost per history 1024 plus sweep. Capped MSE/iid, uncapped shift vs full, mean M, stops/720.
+full       [0.276642 0.260757] [0. 0.] 119.5678 50
+distinct   [0.481454 0.459238] [0.0005449 0.0002582] 119.5178 50
+iid6       [0.562337 0.597142] [0.000769  0.0010341] 119.5215 50
+iid24      [0.291481 0.262927] [0.0001155 0.0001322] 119.5637 50
+midpoint   [1.225201 0.953122] [0.001411  0.0014229] 119.5416 50
+order      [2.818976 3.155743] [0.0021668 0.002809 ] 119.3069 50
+moments    [2.414209 3.088157] [0.0019355 0.0026799] 119.5234 50
+Joint 95% bands, critical 2.8529
+distinct 0.002                  [0.4814545 0.3849239 0.577985 ]
+distinct 0.004                  [0.4592381 0.3455627 0.5729134]
+distinct minus midpoint 0.002   [-0.7437466 -0.9004454 -0.5870477]
+distinct minus midpoint 0.004   [-0.4938836 -0.6626231 -0.3251441]
+distinct minus moments 0.002    [-1.9327544 -2.5112486 -1.3542603]
+distinct minus moments 0.004    [-2.6289194 -3.3262252 -1.9316135]
+distinct minus order 0.002      [-2.3375218 -2.905271  -1.7697726]
+distinct minus order 0.004      [-2.6965054 -3.4006599 -1.9923509]
+iid6 minus distinct 0.002       [2.240e-04 8.090e-05 3.671e-04]
+iid6 minus distinct 0.004       [0.000776  0.000544  0.0010079]
+iid6 + distinct - 2 full 0.002  [0.0013139 0.0011616 0.0014662]
+iid6 + distinct - 2 full 0.004  [0.0012923 0.0010808 0.0015038]
+full minus distinct, pooled     [-0.2010425 -0.2884003 -0.1136847]
+
+Factorial, all 192 starts, direction 2. Two layouts of 7680 histories each.
+Within-bin variance, variance of the means, squared midpoint error
+[[1.719350e-01 4.238203e-01 1.222770e-02]
+ [1.656050e-02 4.238203e-01 6.670000e-05]
+ [8.986300e-03 4.238203e-01 7.300000e-06]
+ [6.910000e-03 4.238203e-01 1.100000e-06]
+ [6.603700e-03 4.238203e-01 1.000000e-06]
+ [8.140700e-03 4.238203e-01 1.370000e-05]]
+Each bin's fraction of removed variance [0.7846  0.07557 0.04101 0.03153 0.03014 0.03715]
+Shifts ×1000 in the three label bands under highest collapse
+[[0.139294 0.097194 0.21133 ]
+ [0.218495 0.184768 0.264388]]
+Uncapped accuracy change ×1000, magnitude and sign, scales .002 .004
+Mean accuracy [0.8705387 0.7816891]
+iid        [0. 0.]
+mean       [0.762418 0.994291]
+lowest     [0.238454 0.258221]
+middle     [0.092475 0.076219]
+highest    [0.447817 0.66765 ]
+distinct   [-0.322797 -0.815548]
+fixed      [0.564826 0.367341]
+midpoint   [1.47578  1.584484]
+repair     [0.628193 0.463179]
+adjacent   [0.923828 0.798152]
+Joint 95% bands, critical 2.7446
+mean 0.002                    [0.762418 0.668908 0.855928]
+mean 0.004                    [0.994291 0.887404 1.101179]
+distinct 0.002                [-0.322797 -0.483533 -0.162061]
+distinct 0.004                [-0.815548 -1.052791 -0.578305]
+interaction 0.002             [0.125206 0.052527 0.197884]
+interaction 0.004             [0.188597 0.105246 0.271949]
+lowest minus highest 0.002    [-0.209363 -0.28951  -0.129216]
+lowest minus highest 0.004    [-0.409429 -0.50737  -0.311488]
+repair beyond half 0.002      [0.39211  0.346166 0.438054]
+repair beyond half 0.004      [0.512734 0.448825 0.576642]
+Fractions of midpoint excess removed by lowest and adjacent shifts
+[[0.930439 0.605905]
+ [0.92126  0.646047]]
+
+Direct check with 65536 fresh Gaussian rows per start.
+Uncapped accuracy change ×1000, magnitude and sign, scales .002 .004
+Mean accuracy [0.8706385 0.7816815]
+iid        [0. 0.]
+mean       [0.746012 1.034498]
+lowest     [0.274102 0.283877]
+middle     [0.084559 0.108639]
+highest    [0.426213 0.636101]
+distinct   [-0.295877 -0.832955]
+fixed      [0.522772 0.348488]
+midpoint   [1.421134 1.567046]
+repair     [0.581821 0.440359]
+adjacent   [0.892878 0.810623]
+Joint 95% bands, critical 2.7894
+mean 0.002                    [0.746012 0.639488 0.852536]
+mean 0.004                    [1.034498 0.898513 1.170483]
+distinct 0.002                [-0.295877 -0.456347 -0.135408]
+distinct 0.004                [-0.832955 -1.068427 -0.597484]
+interaction 0.002             [ 0.072638 -0.038943  0.18422 ]
+interaction 0.004             [0.146945 0.011239 0.282652]
+lowest minus highest 0.002    [-0.152111 -0.234486 -0.069736]
+lowest minus highest 0.004    [-0.352224 -0.456535 -0.247912]
+repair beyond half 0.002      [0.390132 0.344833 0.435431]
+repair beyond half 0.004      [0.517408 0.450003 0.584813]
+Fractions of midpoint excess removed by lowest and adjacent shifts
+[[0.934271 0.588022]
+ [0.924607 0.620753]]
+Net fixes, choosing edited, choosing fifth, gross fixes, breaks, wrong→wrong, edited fixes and breaks
+[[ 5363  3771  4425 40740 35377 12420  6177  2406]
+ [ 8004  6117  7478 49175 41171 25107 10820  4703]]
+Edited fraction of gross fixes and breaks
+[[0.15162  0.06801 ]
+ [0.220031 0.114231]]
+Edited fraction of net fixes, exploratory
+Joint 95% bands, critical 2.2235
+0.002 [0.703151 0.62032  0.785982]
+0.004 [0.764243 0.688379 0.840106]

@@ -12,6 +12,7 @@ from score import load, show
 
 TUNE = DONORS + TEST
 EVAL = list(range(96, 112))
+QUADRATIC = list(range(144, 160))
 METHOD = ("flat", "stock", "iid", "across", "within")
 SIGMA = (.002, .004)
 PAIRS = ((1, 512), (8, 256))
@@ -47,6 +48,11 @@ def train():
 def integral(u, idx, mode, fit):
     if mode < 2:
         return make_grid(u, idx, (1., h.POWER)[mode])
+    if mode == 5:
+        v = u.copy()
+        a = u[..., 1]
+        v[..., 1] = a*(1+a)/2
+        return make_grid(v, idx, 1.)._replace(tilt=(.5+a).ravel())
     density = fit["density"][mode-2]
     cdf = np.r_[0., np.cumsum(density*np.diff(EDGES))]
     cdf[-1] = 1.
@@ -81,20 +87,22 @@ def predict(i, fit, n=256):
     return res
 
 
-def test(i, fit, pilot=False):
+def test(i, fit, pilot=False, quadratic=False):
     family = weights(i)
     runs = {}
-    for m, count in PAIRS:
+    modes = (1, 4, 5) if quadratic else range(len(METHOD))
+    seed = 5527500 if quadratic else 5526100
+    for m, count in (((8, 192),) if quadratic else PAIRS):
         if pilot:
             count = 8
-        rng = np.random.default_rng([5526100+i, m])
-        res = np.empty((len(SIGMA), len(METHOD), count, 2))
+        rng = np.random.default_rng([seed+i, m])
+        res = np.empty((len(SIGMA), len(modes), count, 2))
         for start in range(0, count, 32):
             a = min(32, count-start)
             u, role = base_rows(a, np.full(8, m), rng)
             idx = h.ROLES[role]
-            for j in range(len(METHOD)):
-                grid = integral(u, idx, j, fit)
+            for j, mode in enumerate(modes):
+                grid = integral(u, idx, mode, fit)
                 for k, w in enumerate(family):
                     e, price = solve(w, grid)
                     res[k, j, start:start+a, 0] = e.sum(1).reshape(a, -1).mean(1)
@@ -156,6 +164,18 @@ def score(fc, z):
     show(terms, 5528301)
 
 
+def simple_report(z):
+    a = z["m8"]
+    v = a[..., 0].var(-1, ddof=1)
+    print("\nQuadratic transfer i=144..159. Stock, histogram within, quadratic. 192 layouts, m=8.")
+    for k, scale in enumerate(SIGMA):
+        print(scale, "variances x1e6", *(v[:, k].mean(0)*1e6).round(6),
+              "mean active charge", *a[:, k, ..., 1].mean((0, 2)).round(1))
+    s, w, q = v.mean(1).T
+    show({"quadratic / stock": (q, s), "quadratic / within": (q, w),
+          "within / stock": (w, s)}, 5528600)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == "pilot":
@@ -183,5 +203,20 @@ if __name__ == '__main__':
     elif cmd == "pack":
         z = stack([load(TMP/f"proposal-{i}.npz") for i in EVAL])
         np.savez_compressed(TMP/"proposal-test.npz", **z)
+    elif cmd == "simple-pilot":
+        z = test(2, load(HERE/"proposal-forecast.npz"), pilot=True, quadratic=True)
+        a = np.linspace(0, 1, 1001)
+        np.testing.assert_allclose(np.sqrt(.25+a*(1+a)), a+.5, atol=1e-14)
+        assert np.isfinite(z["m8"]).all()
+        print("paired quadratic pilot", z["m8"].shape)
+    elif cmd == "simple":
+        fit = load(HERE/"proposal-forecast.npz")
+        for i in (map(int, sys.argv[2:]) if sys.argv[2:] else QUADRATIC):
+            np.savez(TMP/f"quad-{i}.npz", **test(i, fit, quadratic=True))
+            print("quadratic", i, round(process_time(), 3), flush=True)
+    elif cmd == "simple-pack":
+        z = stack([load(TMP/f"quad-{i}.npz") for i in QUADRATIC])
+        np.savez_compressed(TMP/"quadratic.npz", **z)
     elif cmd == "score":
         score(load(HERE/"proposal-forecast.npz"), load(HERE/"proposal-test.npz"))
+        simple_report(load(HERE/"quadratic.npz"))

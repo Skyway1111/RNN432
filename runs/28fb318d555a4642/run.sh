@@ -39,6 +39,9 @@ case "${1:-quick}" in
         study proposal test
         study proposal pack
         study audit proposal-test
+        study proposal simple
+        study proposal simple-pack
+        study audit quadratic
         study replay run
         study replay pack
         study audit replay

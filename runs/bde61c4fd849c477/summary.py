@@ -6,6 +6,7 @@ import revision,gauge
 import clock_probe
 
 if __name__=="__main__":
+    print((HERE/"findings.txt").read_text())
     print((HERE/"method.txt").read_text())
     print((HERE/"platform.txt").read_text())
     print((HERE/"lock.txt").read_text())

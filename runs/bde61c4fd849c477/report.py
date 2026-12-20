@@ -115,7 +115,7 @@ def prediction(z,b):
 def cost(z,b):
     p,t,_=scores(z)
     prefix=z["meter"][:,:,:,0]
-    tail=z["tailtime"][:,:,:,0]
+    tail=z["tailtime"][...,0]
     clock=np.concatenate([prefix[:,:,1:],tail[:,:,0,:]],1)
     samples=len(t)
     print("\nCosts, measured thread CPU seconds. Prefix and continuation generation charged separately.")

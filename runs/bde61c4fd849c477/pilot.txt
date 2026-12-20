@@ -1,0 +1,3 @@
+posterior identities and redraw (7, 3, 7) one panel CPU 0.2565347979999999
+gauge first control max match discrepancy 1.0939416905664245e-07 R 8.925115863589461e-06 CE [1.33309054 1.33309054 1.33309053] final SHA256 97b4faaec46719658ae959e1dee84babca02b6b0b94b573edec031855e6b9b09 CPU 1.6750234590000002
+CPU self 3.38478 children 1.06306 RSS KiB 717492 maxchild 648548

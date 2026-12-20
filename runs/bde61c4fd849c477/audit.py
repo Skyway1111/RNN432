@@ -56,13 +56,29 @@ def return_path(z,i,full):
     s=prefix(z,i)
     p=prerelease(i,s)
     release_checks(p)
-    check_probe(i,p)
+    independent=check_probe(i,p)
     u=p["out"]
     assert digest(u)==z["reset"][i]
     for k in ("sc","quart","factors","mixedfit","check"):
         np.testing.assert_allclose(p[k],z[k][i],rtol=1e-10,atol=1e-11)
     g=np.random.default_rng(5652000+i)
     batch=g.standard_normal((2048,10,1024),dtype="f")
+    for j,copy in enumerate(independent):
+        if not np.array_equal(copy,u[7,j]):
+            obs=[np.random.default_rng(key+i) for key in (5653000,5654000)]
+            for tick in range(20):
+                panel=np.vstack([g.normal(size=(16384,10)) for g in obs])
+                if tick not in [15,19]:
+                    continue
+                if tick==19:
+                    advance(copy,8192,batch)
+                ref=u[7,j,0] if tick==15 else z["fork"][i,7,j]
+                pred=classify(copy[0],panel)
+                orig=classify(ref,panel)
+                labels=panel.argsort(1)[:,-2]
+                print("1 ULP replay at",i,j,(tick+1)*512,"switches",np.sum(pred!=orig),
+                      "/32768; net hits",np.sum(pred==labels)-np.sum(orig==labels),
+                      "max |dW|",np.abs(copy[0]-ref).max(),flush=True)
     errs=np.array([step(u[k,j],batch[:1]) for j in range(3) for k in (0,7)])
     print("Torch gradient and analytic AdamW max differences W,m,v",errs.max(0),flush=True)
     # Independently compute the first 2048 steps, directly tick the two matched

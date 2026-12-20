@@ -7,7 +7,7 @@ case "${1:-report}" in
     verify)
         study_run crosscheck
         study_run audit panels
-        study_run audit endpoint
+        study_run audit endpoint all
         study_run audit replay 0 74
         ;;
     full)

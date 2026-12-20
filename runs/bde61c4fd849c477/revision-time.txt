@@ -1,0 +1,17 @@
+starts 10
+CPU self 6.21703 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 20
+CPU self 10.35689 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 30
+CPU self 14.52684 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 40
+CPU self 19.10990 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 50
+CPU self 23.91221 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 60
+CPU self 28.11601 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 70
+CPU self 32.20998 children 0.17309 RSS KiB 640776 maxchild 617060
+starts 80
+CPU self 36.59816 children 0.17309 RSS KiB 640776 maxchild 617060
+CPU self 36.59893 children 0.17309 RSS KiB 640776 maxchild 617060

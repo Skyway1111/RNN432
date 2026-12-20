@@ -121,6 +121,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `arc-audit` | supported | 2215 → 2322 | `e212b183` | An independent solver confirmed interval endpoints. A [hybrid](angles/hybrid.md) improved on intervals at equal arithmetic on familiar learners. |
 | `stochastic-shadow` | mixed | 2217 → 2323 | `4441b4c8` | Projecting individual input effects can beat sampling conditional on three values. Integrating over those values erased the gain. |
 | `arc-cost` | supported | 2295 → 2410 | `e98d0172` | In the time used by the rival sweep at 115.2M operations, fresh and banked sampling processed 100,832 and 126,944 inputs. Arithmetic alone grants 40,000. |
+| `arc-fast` | mixed | 2417 → 2538 | `32557d07` | The [accelerated hybrid](angles/hybrid.md#what-wins-on-a-cpu) beat warm fresh sampling, tied the precomputed bank within uncertainty and lost to more shared points. |
 
 ## Where the follow-up tests live
 
@@ -133,6 +134,7 @@ All original study commits are ancestors of `master`. The snapshot
 `1a5296f83e429dc223bec3cfaaaeb83364aa6672` holds the five follow-ups on comparisons and variance.
 `493c6850def8c378782540a48b61d068c46ee2a0` holds the next five on training updates and estimator controls.
 `8468b7edfc03e94aba0c5c3a9a814845f13e6dec` holds the gate, margin and timing studies.
+`08bc30f41eb241e53c1c935690eeec13911aced8` holds the native CPU comparison.
 To recover one study or the conductor’s original plans and sealed measurements,
 
 ```sh

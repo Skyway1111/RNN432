@@ -76,7 +76,50 @@ are simultaneous over six registered comparisons, resampling starts 20,000
 times. See [registrations](../registrations.md). Reproduce with
 `python -m experiments.hybrid --verify-all`.
 
-These prices measure arithmetic. Latency and transfer to fresh models need
-separate tests. The late line integral follows from the model. The other
+These prices measure arithmetic. The late line integral follows from the model. The other
 nine inputs and early point evaluations still use structured sampling.
 This leaves [ARC's mechanistic requirement](strata.md#what-does-this-establish-on-arcs-example) open.
+
+## What wins on a CPU?
+
+Use [Prepared](../../az/estimators/prepared.py) on an AVX-512 CPU with GCC.
+The [native kernel](../../az/estimators/prepared.cpp) groups histories by arrival,
+then applies the original stopping rule in history order. Its cut uses active
+columns. The CPU also evaluates padded lanes and rows after that cut.
+Use these paths for latency tests only.
+
+```python
+from az.estimators.prepared import Prepared
+
+points = Prepared(8_640_000, seed=5462000)
+hybrid = Prepared(8_640_000, seed=5462000, integrate=True)
+# Reuse the prepared queries on new 432-weight vectors.
+p, h = points(weights), hybrid(weights)
+```
+
+On six familiar bases, use 128 new directions per base at both noise scales.
+For each of four levels give iid the number of rows it can finish in each
+method’s measured CPU time. Give each direction a new layout shared over
+scales. The following means price grids as resident. Averages over new
+layouts describe the risk before choosing one for reuse.
+
+| MSE relative to equal-time sampling | Fresh | Precomputed bank |
+|---|---:|---:|
+| Hybrid | .845 | 1.052 |
+| Points | .374 | .449 |
+| More points, using 78–92% of hybrid time | .304 | .373 |
+| Shifted family lattice | .389 | .471 |
+
+The hybrid’s simultaneous 95% intervals were [.800, .890] and [.996, 1.108].
+At the top level 88% of its time went to the late integral. Multiplying error
+by CPU time gives 2.35 times the points cost. The points and lattice products
+remain unresolved against each other. Building the grid for each model raises
+the hybrid ratio to 6.82 against fresh sampling. Sharing the cost across
+192 queries gives .88. These times depend on this Ryzen 7 7800X3D.
+
+Compared with float64 the hybrid RMS difference is 0.0000084 and maximum
+difference 0.000752. A single point near a tie caused the maximum.
+All 12,288 early and late row counts agreed. A full dense charge for the
+padded computation exceeds the nominal cutoff by 13–27% on average across
+the four levels. See [arc-fast](../evidence.md) for the stricter stop,
+independent segment checks, both clocks and precision controls.

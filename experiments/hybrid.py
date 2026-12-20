@@ -37,10 +37,7 @@ def layout(seed, cap):
 
     pe, late = h.layout(cap, seed)
     eg = h.Query(h.lines(ge, rng(3)), ce)
-    counts = h.schedule(cap, h.POINT_COST)
-    if cap == 2160000:
-        counts[-2:] = 2
-    p = h.point_query(h.lines(counts, rng(4)), cap, rng(5))
+    p = h.all_points(cap, seed)
     g = h.Query(h.lines(h.schedule(cap, h.GC), rng(4)), cap)
     return (
         pe,

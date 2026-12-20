@@ -227,6 +227,15 @@ def point_query(grid, cap, rng, *, plain=False):
     return Query(grid, cap, spec, trial)
 
 
+def all_points(cap, seed):
+    """All-point reference using the same role allocation and edge offsets."""
+    counts = schedule(cap, POINT_COST)
+    if cap == 2160000:
+        counts[-2:] = 2
+    grid = lines(counts, np.random.default_rng([seed, int(cap), 4]))
+    return point_query(grid, cap, np.random.default_rng([seed, int(cap), 5]))
+
+
 def layout(budget, seed):
     if not np.isfinite(budget) or budget < 900000:
         raise ValueError("minimum arithmetic cap 900000")

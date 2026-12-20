@@ -24,6 +24,10 @@ else
     complete) file=complete ;;
     outer) file=outer ;;
     pricing) file=pricing ;;
+    bias) file=bias ;;
+    audit) file=audit ;;
+    independent) file=independent ;;
+    oracle|oraclecheck) file=oracle ;;
     probe|probecheck) file=probe ;;
     reuse|reusecheck) file=reuse ;;
     *) file=panel ;;

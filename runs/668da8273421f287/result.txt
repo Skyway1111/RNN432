@@ -1,0 +1,32 @@
+# Twins at 2,048. Same initial weights, different early data
+  difference between twins repeats across futures, r = 0.739, rms difference 4144 updates
+  relative weight distance in/rec/out [0.172 0.214 0.191]
+Share of the twin's finish time that moves with the part
+  adam                                0.060 [-0.029, 0.144]
+  input                               0.093 [-0.005, 0.191]
+  recurrent                           0.640 [0.496, 0.796]
+  output                              0.245 [0.105, 0.361]
+  sum of the three matrices           0.978 [0.816, 1.116]
+  recurrent minus next best           0.395 [0.181, 0.650]
+  all four parent futures finished, n=86: [0.021 0.128 0.639 0.255]
+Mean delay of the chimera against its parents, updates
+  adam                               92.000 [-126.000, 318.000]
+  input                              90.000 [-308.000, 446.000]
+  recurrent                          182.000 [-220.050, 600.000]
+  output                             264.000 [-170.000, 698.000]
+  parents finish at 17202 on average, misses 0.173
+
+# Starting weights at 0. Share of all variance in finish time
+  two published futures               0.470 [0.339, 0.598]
+  intact start, this pipeline         0.494 [0.377, 0.609]
+  only input matrix shared           -0.125 [-0.250, 0.003]
+  only recurrent matrix shared        0.009 [-0.108, 0.128]
+  only output matrix shared          -0.013 [-0.142, 0.118]
+  all but input shared               -0.028 [-0.153, 0.097]
+  all but recurrent shared            0.074 [-0.044, 0.194]
+  all but output shared               0.068 [-0.040, 0.178]
+  units relabeled everywhere          0.463 [0.346, 0.577]
+  units relabeled in recurrent only  -0.102 [-0.207, 0.003]
+  mean finish: intact 17011.0 relabeled everywhere, recurrent only [17304. 16725.]
+  relabeled everywhere against intact on the same data: r = 0.919, median gap 0
+CPU seconds 7953

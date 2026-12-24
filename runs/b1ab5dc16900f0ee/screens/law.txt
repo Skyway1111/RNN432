@@ -1,0 +1,19 @@
+drift by 2,048 from the intact start on other data (rows from round two add data drift in quadrature)
+different data only        drift  0.70  share of fate +0.595
+1 weight anywhere          drift  1.14  share of fate +0.475
+0.1% of everything         drift  1.17  share of fate +0.465
+4 weights anywhere         drift  2.69  share of fate +0.283
+1.0% of everything         drift  2.69  share of fate +0.234
+2.0% of everything         drift  3.52  share of fate +0.250
+all but self loops         drift  3.57  share of fate +0.146
+16 recurrent weights       drift  4.09  share of fate +0.052
+95% of everything          drift  4.23  share of fate +0.118
+16 weights anywhere        drift  4.27  share of fate +0.096
+16 output weights          drift  4.31  share of fate +0.083
+80% of everything          drift  5.53  share of fate +0.020
+16 input weights           drift  6.10  share of fate +0.004
+all signs                  drift  6.26  share of fate +0.048
+8 strongest neurons        drift  7.32  share of fate +0.006
+8 weakest neurons          drift  7.52  share of fate -0.033
+all magnitudes             drift  8.17  share of fate -0.055
+rank correlation of drift and share over 17 kinds of change: -0.97

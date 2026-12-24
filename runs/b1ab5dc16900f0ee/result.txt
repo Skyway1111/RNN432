@@ -1,0 +1,58 @@
+## One aspect kept
+1024 starts. Later accuracy 0.724, sd 0.0575. Two base streams agree r = 0.611
+kept                       share of fate, 95% range      of what a full copy keeps   mean accuracy
+everything                 +0.599 [+0.555, +0.640]   +1.00 [+1.00, +1.00]   0.725
+all signs                  +0.048 [-0.008, +0.107]   +0.08 [-0.01, +0.18]   0.722
+all magnitudes             -0.056 [-0.111, -0.000]   -0.09 [-0.19, -0.00]   0.720
+8 strongest neurons        +0.006 [-0.048, +0.060]   +0.01 [-0.08, +0.10]   0.727
+8 weakest neurons          -0.034 [-0.085, +0.017]   -0.06 [-0.14, +0.03]   0.725
+all but self loops         +0.147 [+0.093, +0.202]   +0.25 [+0.15, +0.34]   0.724
+95% of everything          +0.119 [+0.065, +0.175]   +0.20 [+0.11, +0.29]   0.725
+80% of everything          +0.020 [-0.039, +0.080]   +0.03 [-0.06, +0.13]   0.723
+
+## Small changes
+1024 starts. Later accuracy 0.724, sd 0.0575. Two base streams agree r = 0.611
+kept                       share of fate, 95% range      of what a full copy keeps   mean accuracy
+nothing                    +0.599 [+0.555, +0.640]   +1.00 [+1.00, +1.00]   0.725
+0.1% of everything         +0.468 [+0.412, +0.523]   +0.78 [+0.69, +0.88]   0.723
+1.0% of everything         +0.236 [+0.178, +0.291]   +0.39 [+0.30, +0.49]   0.724
+2.0% of everything         +0.252 [+0.193, +0.309]   +0.42 [+0.32, +0.52]   0.722
+16 input weights           +0.004 [-0.050, +0.056]   +0.01 [-0.08, +0.09]   0.724
+16 recurrent weights       +0.052 [-0.005, +0.112]   +0.09 [-0.01, +0.19]   0.724
+16 output weights          +0.084 [+0.029, +0.142]   +0.14 [+0.05, +0.24]   0.724
+16 weights anywhere        +0.097 [+0.039, +0.154]   +0.16 [+0.06, +0.26]   0.723
+4 weights anywhere         +0.285 [+0.225, +0.348]   +0.48 [+0.38, +0.58]   0.725
+1 weight anywhere          +0.478 [+0.427, +0.527]   +0.80 [+0.72, +0.88]   0.724
+median distance from the intact copy on the same data, by step
+redrawn at birth                  0      512     1024     2048     4096   growth to 2,048 (middle half of starts)
+0.1% of everything            0.095    0.141    0.375    0.936    1.918   x9.8 [5.9, 20.3]
+1.0% of everything            0.300    0.448    1.138    2.599    4.560   x8.6 [5.9, 12.7]
+2.0% of everything            0.425    0.630    1.608    3.451    5.399   x8.1 [5.6, 10.6]
+16 input weights              0.811    2.131    4.044    6.059    8.427   x7.4 [6.6, 8.5]
+16 recurrent weights          0.810    0.988    2.129    4.025    6.107   x4.9 [3.9, 6.0]
+16 output weights             0.804    1.057    2.289    4.251    6.323   x5.3 [4.3, 6.4]
+16 weights anywhere           0.803    1.073    2.294    4.209    6.225   x5.2 [4.2, 6.3]
+4 weights anywhere            0.391    0.503    1.145    2.597    4.490   x6.6 [4.5, 9.4]
+1 weight anywhere             0.141    0.176    0.396    0.906    1.822   x6.0 [4.0, 11.4]
+weight length                 2.999    3.527    4.790    5.834    6.972
+
+## Drift and fate
+drift by 2,048 from the intact start on other data (rows from round two add data drift in quadrature)
+different data only        drift  0.70  share of fate +0.595
+1 weight anywhere          drift  1.14  share of fate +0.475
+0.1% of everything         drift  1.17  share of fate +0.465
+4 weights anywhere         drift  2.69  share of fate +0.283
+1.0% of everything         drift  2.69  share of fate +0.234
+2.0% of everything         drift  3.52  share of fate +0.250
+all but self loops         drift  3.57  share of fate +0.146
+16 recurrent weights       drift  4.09  share of fate +0.052
+95% of everything          drift  4.23  share of fate +0.118
+16 weights anywhere        drift  4.27  share of fate +0.096
+16 output weights          drift  4.31  share of fate +0.083
+80% of everything          drift  5.53  share of fate +0.020
+16 input weights           drift  6.10  share of fate +0.004
+all signs                  drift  6.26  share of fate +0.048
+8 strongest neurons        drift  7.32  share of fate +0.006
+8 weakest neurons          drift  7.52  share of fate -0.033
+all magnitudes             drift  8.17  share of fate -0.055
+rank correlation of drift and share over 17 kinds of change: -0.97

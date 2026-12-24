@@ -45,3 +45,4 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Which of ten training rules teaches RNN432 fastest?](evidence/training_sets.md) | 2633, 2667, 2681, 2700, 2718, 2731, 2749, 2854 |
 | [Do the chosen courses transfer to fresh continuations?](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation) | 2865, 2870, 2873, 2888, 2889 |
 | [How much does tracking the strongest rival explain?](evidence/competition.md) | 2761, 2771, 2777, 2825, 2838 |
+| [When is the finish time decided?](findings/clock.md) | 2893, 2895, 2896, 2897 |

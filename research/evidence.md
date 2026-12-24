@@ -95,6 +95,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `forecast-ensemble` | mixed | 2773 → 2877 | `23d733a4` | Two half-size forecasts did not improve [late individual decisions](evidence/curricula.md#forecast-from-initial-weights) over a common prior. |
 | `extreme-inhibitor` | inconclusive | 2830 → 2882 | `064fe775` | Among 57 completed starts, 56 very negative entries carried 71% of recurrent energy. Causal testing was interrupted. |
 | `gate-curriculum` | mixed | 2794 → 2879 | `68ab99cd` | [The effect of early examples](evidence/training_sets.md#where-does-the-difference-persist) survived a fresh readout and an optimizer reset on 80 starts. |
+| `finish-clock` | refuted | 2893 → 2897 | `9e57642f` | The time to 75% is [mostly decided by update 2,048](findings/clock.md), earlier than predicted and before accuracy shows it. |
 | `branch-transfer` | mixed | 2786 → 2878 | `b2d92b20` | The [two-branch decoder](findings/gate_memory.md) missed 852 of 983,040 decisions, but failed on cases selected to expose discarded sign changes. |
 
 ## How individual connections change

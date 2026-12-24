@@ -58,6 +58,8 @@ let you replay the first start or search from another initialization.
 With [fresh batches after 8,192 updates](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation),
 the previously fastest course remained fastest or tied on 55/64 starts.
 Selecting it required trying the courses first.
+In ordinary training the [finish time is mostly decided by update 2,048](findings/clock.md),
+when accuracy still says almost nothing about it.
 
 ## What the 432 weights do
 

@@ -3,7 +3,6 @@
 > Start with the [TLDR](TLDR.md), then use the [experiment index](evidence.md) to find the test behind a claim.
 
 [Notation](notation.md) · [Prior work](prior-work.md) · [Benchmarks](../benchmarks.md) · [Parked work](../parked/README.md)
-
 Link raw outputs in `findings/` or `angles/`. Run `python -m az.check --fix` to index the opening summary and check links and sizes.
 
 <!-- index:start -->

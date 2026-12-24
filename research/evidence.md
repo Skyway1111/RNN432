@@ -2,8 +2,7 @@
 
 > Find a result, its registered predictions, review and raw evidence by question. Start with the [TLDR](TLDR.md).
 
-In a full clone, read one verdict with reviews, its report or individual entries.
-[Replay at the study commit](../swarm/README.md#recover-a-study).
+In a full clone, read one verdict with reviews, its report or individual entries. [Replay at the study commit](../swarm/README.md#recover-a-study).
 
 ```sh
 python -m az.swarm init
@@ -96,6 +95,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `extreme-inhibitor` | inconclusive | 2830 → 2882 | `064fe775` | Among 57 completed starts, 56 very negative entries carried 71% of recurrent energy. Causal testing was interrupted. |
 | `gate-curriculum` | mixed | 2794 → 2879 | `68ab99cd` | [The effect of early examples](evidence/training_sets.md#where-does-the-difference-persist) survived a fresh readout and an optimizer reset on 80 starts. |
 | `finish-clock` | refuted | 2893 → 2897 | `9e57642f` | The time to 75% is [mostly decided by update 2,048](findings/clock.md), earlier than predicted and before accuracy shows it. |
+| `clock-transplant` | mixed | 2900 → 2904 | `7dbd5ea0` | At 2,048 the [recurrent matrix carries 64%](findings/clock.md#which-part-carries-it) of what early data decided. At step 0 only the alignment of all three matrices carries the advantage. |
 | `branch-transfer` | mixed | 2786 → 2878 | `b2d92b20` | The [two-branch decoder](findings/gate_memory.md) missed 852 of 983,040 decisions, but failed on cases selected to expose discarded sign changes. |
 
 ## How individual connections change

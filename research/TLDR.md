@@ -60,6 +60,7 @@ the previously fastest course remained fastest or tied on 55/64 starts.
 Selecting it required trying the courses first.
 In ordinary training the [finish time is mostly decided by update 2,048](findings/clock.md),
 when accuracy still says almost nothing about it.
+Between twins from one start, [64% of the difference](findings/clock.md#which-part-carries-it) moves with the recurrent matrix and 6% with Adam’s moments.
 
 ## What the 432 weights do
 

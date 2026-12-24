@@ -61,6 +61,7 @@ Selecting it required trying the courses first.
 In ordinary training the [finish time is mostly decided by update 2,048](findings/clock.md),
 when accuracy still says almost nothing about it.
 Between twins from one start, [64% of the difference](findings/clock.md#which-part-carries-it) moves with the recurrent matrix and 6% with Adam’s moments.
+What a random start contributes sits in [no single part](findings/clock.md#what-must-be-kept-for-the-fate-to-survive). Redrawing one weight of 432 loses a fifth of it.
 
 ## What the 432 weights do
 

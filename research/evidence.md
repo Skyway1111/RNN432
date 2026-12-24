@@ -97,6 +97,7 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `finish-clock` | refuted | 2893 → 2897 | `9e57642f` | The time to 75% is [mostly decided by update 2,048](findings/clock.md), earlier than predicted and before accuracy shows it. |
 | `clock-transplant` | mixed | 2900 → 2904 | `7dbd5ea0` | At 2,048 the [recurrent matrix carries 64%](findings/clock.md#which-part-carries-it) of what early data decided. At step 0 only the alignment of all three matrices carries the advantage. |
 | `clock-direction` | mixed | 2907 → 2911 | `79108449` | Twins of one start [reveal their later accuracy](findings/clock.md#can-we-read-it-early) in raw weights at 2,048 for two of three selected starts. No description worked across starts. |
+| `birth-cause` | refuted | 2914 → 2916 | `e859cf82` | [No part of a random start](findings/clock.md#what-must-be-kept-for-the-fate-to-survive) carries its advantage. Redrawing one weight loses a fifth, and drift by 2,048 ranks the loss. |
 | `branch-transfer` | mixed | 2786 → 2878 | `b2d92b20` | The [two-branch decoder](findings/gate_memory.md) missed 852 of 983,040 decisions, but failed on cases selected to expose discarded sign changes. |
 
 ## How individual connections change
@@ -132,8 +133,7 @@ All original study commits are ancestors of `master`. The snapshot
 `08bc30f41eb241e53c1c935690eeec13911aced8` holds the native CPU comparison.
 `6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies.
 `549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study. `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
-`9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests.
-`c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
+`9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests. `c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
 `d8d5e840a2123b71de7ca5f36b1b64716c15dde6` holds the paired training precision tests.
 `0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals.
 `ec048087742f0158e296c2bfd647781664623725` holds the forecast, inhibition, curriculum and margin tests.

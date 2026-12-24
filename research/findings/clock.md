@@ -2,6 +2,7 @@
 
 > The time to sustained 75% is mostly decided by update 2,048, when accuracy explains under 1% of it.
 > The recurrent matrix carries most of what early data decides. The initial advantage is in how the three matrices align.
+> No part of a random start carries that advantage. Redrawing one weight of 432 loses a fifth of it.
 
 Take one ordinary run at some step, continue it on two independent streams
 and correlate the two times to sustained 75%. Raw output:
@@ -86,3 +87,31 @@ the gap for unit 9 of 5724059 but .195 [.052, .323] for unit 2 of 5724098.
 Control units moved .416 and .316. The input weight alone moves nothing.
 The side marks a coordinated change in several units. What sets the better
 arrangement, in terms that carry across starts, is open.
+
+## What must be kept for the fate to survive?
+
+Keep one aspect of 1,024 random starts, redraw the rest and compare mean
+accuracy over 12,288–16,384 with the intact start on other data. An intact
+copy shares .599 [.555, .640] of the variance. The table gives each share as
+a fraction of that. Raw output: `git show e859cf82:runs/b1ab5dc16900f0ee/result.txt`.
+
+| Kept | Fraction | Redrawn | Fraction |
+|---|---:|---|---:|
+| All signs | .08 | One weight | .80 [.72, .88] |
+| All magnitudes | −.09 | 0.1% of the variance of all | .78 [.69, .88] |
+| 8 strongest units | .01 | Four weights | .48 [.38, .58] |
+| 8 weakest units | −.06 | 1% of all | .39 [.30, .49] |
+| All but 16 self loops | .25 | 5% of all | .20 [.11, .29] |
+
+We had predicted that signs keep at least half and that a 5% change barely
+matters. Redrawing 16 weights keeps .01 to .16 wherever they sit. Small
+changes grow. A 0.1% change is 9.8 times further from the intact copy by
+2,048 on identical data. Across all 17 kinds of change, including other
+data alone, the distance reached by 2,048 and the share kept have rank
+correlation −.97. This pattern was noticed after both rounds.
+
+So the search for one early feature shared across starts was looking for
+something this test does not find. In two of the three families above,
+70% of the late gap is failing to promote the old leader when a new maximum
+arrives. That skill is where slow runs differ later. Its strength at 2,048
+barely ranks finish times across starts (.07).

@@ -58,3 +58,31 @@ Relabeling only the recurrent matrix keeps every entry, norm and eigenvalue.
 The initial advantage is therefore in the alignment between matrices. We had
 predicted that the recurrent matrix alone would carry the most. Intervals
 still allow a share near .19 for some pairs. Which aligned paths matter is open.
+
+## Can we read it early?
+
+Not across starts. On 1,536 timed starts, 20 descriptions that ignore unit
+labels explain at most 10% of finish time at 2,048 and nothing at 0. They
+cover loss, lone-pulse responses, loop spectra, firing rates and what the
+state encodes. Within one initialization units keep their identity. Grow
+512 twins to 2,048 on separate data and predict mean accuracy over
+12,288–16,384 with ridge on the raw weights. The three starts were selected
+for large twin differences. Raw output: `git show 79108449:runs/99bc2c6a96e4b5be/result.txt`.
+
+| Start | Held-out R² | Steering beyond random, accuracy |
+|---|---:|---:|
+| 5724059 | .657 [.594, .709] | +.0145 [.0070, .0221] |
+| 5724098 | .671 [.608, .728] | +.0190 [.0115, .0263] |
+| 5724108 | .147 [.076, .202] | +.0167 [.0069, .0275] |
+
+Steering moves 48 unseen twins two standard deviations along the frozen
+direction and trains them on a new future. It works in all three but misses
+the registered .02 margin.
+
+Twins fall into clumps. Units with small initial input weights settle on
+either sign, and those signs alone reach R² .532, .305 and .013. Exchanging
+one whole unit between twins on opposite sides moves .697 [.588, .850] of
+the gap for unit 9 of 5724059 but .195 [.052, .323] for unit 2 of 5724098.
+Control units moved .416 and .316. The input weight alone moves nothing.
+The side marks a coordinated change in several units. What sets the better
+arrangement, in terms that carry across starts, is open.

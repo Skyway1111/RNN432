@@ -1,0 +1,125 @@
+## Reading
+# Start 5724059: later accuracy 0.744, sd 0.035, range 0.618 to 0.794
+  all 432 weights         0.657 [0.594, 0.709]
+  input weights only      0.573
+  recurrent weights only  0.658
+  output weights only     0.635
+  accuracy at 2,560       0.355
+  shuffled outcomes       -0.010
+  twins used for fitting: 48 0.531, 96 0.633, 192 0.626, 384 0.642
+# Start 5724098: later accuracy 0.767, sd 0.031, range 0.688 to 0.820
+  all 432 weights         0.671 [0.608, 0.728]
+  input weights only      0.649
+  recurrent weights only  0.644
+  output weights only     0.663
+  accuracy at 2,560       0.260
+  shuffled outcomes       -0.014
+  twins used for fitting: 48 0.532, 96 0.596, 192 0.648, 384 0.676
+# Start 5724108: later accuracy 0.716, sd 0.030, range 0.611 to 0.781
+  all 432 weights         0.147 [0.076, 0.202]
+  input weights only      0.105
+  recurrent weights only  0.136
+  output weights only     0.148
+  accuracy at 2,560       -0.006
+  shuffled outcomes       -0.005
+  twins used for fitting: 48 0.036, 96 0.120, 192 0.066, 384 0.141
+
+## Steering
+# Start 5724059: untouched 0.735, nudge 0.228 of the weight length
+  toward the light           +0.0250 [+0.0152, +0.0351]  same sign in 0.69
+  away from it               -0.0124 [-0.0232, -0.0018]  same sign in 0.71
+  random, one way            +0.0105 [+0.0007, +0.0203]  same sign in 0.67
+  random, other way          +0.0021 [-0.0086, +0.0127]  same sign in 0.54
+  light, toward minus away   +0.0187 [+0.0131, +0.0243]  same sign in 0.81
+  random, one minus other    +0.0042 [-0.0015, +0.0102]  same sign in 0.54
+  light minus random, signed +0.0145 [+0.0070, +0.0221]  same sign in 0.73
+  accuracy straight after (2,560): untouched, toward, away, random x2 [0.452 0.467 0.439 0.455 0.451]
+# Start 5724098: untouched 0.766, nudge 0.248 of the weight length
+  toward the light           +0.0096 [-0.0001, +0.0189]  same sign in 0.69
+  away from it               -0.0280 [-0.0364, -0.0190]  same sign in 0.83
+  random, one way            -0.0132 [-0.0238, -0.0027]  same sign in 0.56
+  random, other way          -0.0127 [-0.0233, -0.0022]  same sign in 0.60
+  light, toward minus away   +0.0188 [+0.0137, +0.0237]  same sign in 0.85
+  random, one minus other    -0.0002 [-0.0058, +0.0056]  same sign in 0.56
+  light minus random, signed +0.0190 [+0.0115, +0.0263]  same sign in 0.75
+  accuracy straight after (2,560): untouched, toward, away, random x2 [0.411 0.409 0.403 0.408 0.408]
+# Start 5724108: untouched 0.713, nudge 0.061 of the weight length
+  toward the light           +0.0085 [-0.0022, +0.0197]  same sign in 0.60
+  away from it               -0.0199 [-0.0322, -0.0081]  same sign in 0.67
+  random, one way            -0.0017 [-0.0116, +0.0082]  same sign in 0.52
+  random, other way          +0.0034 [-0.0073, +0.0140]  same sign in 0.56
+  light, toward minus away   +0.0142 [+0.0068, +0.0218]  same sign in 0.67
+  random, one minus other    -0.0025 [-0.0096, +0.0045]  same sign in 0.52
+  light minus random, signed +0.0167 [+0.0069, +0.0275]  same sign in 0.65
+  accuracy straight after (2,560): untouched, toward, away, random x2 [0.391 0.389 0.39  0.39  0.39 ]
+
+## One unit
+# Start 5724059: later accuracy 0.750 with unit 9 positive, 0.694 otherwise, gap 0.0565 [0.0436, 0.0683]
+  whole unit 9               share +0.697 [+0.588, +0.850]  accuracy change from mixing +0.0201  up host 0.731 down host 0.753
+  input weight of 9 only     share -0.017 [-0.068, +0.030]  accuracy change from mixing -0.0027  up host 0.748 down host 0.690
+  control unit 12            share +0.416 [+0.288, +0.523]  accuracy change from mixing +0.0243  up host 0.751 down host 0.741
+# Start 5724098: later accuracy 0.773 with unit 2 positive, 0.722 otherwise, gap 0.0519 [0.0434, 0.0595]
+  whole unit 2               share +0.195 [+0.052, +0.323]  accuracy change from mixing -0.0185  up host 0.745 down host 0.713
+  input weight of 2 only     share +0.014 [-0.005, +0.031]  accuracy change from mixing -0.0006  up host 0.772 down host 0.722
+  control unit 11            share +0.316 [+0.201, +0.426]  accuracy change from mixing +0.0097  up host 0.767 down host 0.748
+
+## Exploratory: invariant descriptions across 1,536 starts, held-out R2, trees
+step                               0     512    1024    2048    4096
+clock (loop spectrum)         -0.026  -0.015   0.001   0.018   0.025
+clock (angles)                -0.012  -0.017  -0.005   0.025   0.020
+how often units fire          -0.026  -0.017  -0.020   0.030   0.148
+memory shape                  -0.012  -0.017  -0.016  -0.013   0.044
+what memory contains          -0.018  -0.024   0.014   0.049   0.161
+five main units               -0.016  -0.015   0.002   0.055   0.123
+matrix sizes                   0.001  -0.005  -0.002   0.028   0.084
+everything inside             -0.008  -0.011   0.019   0.089   0.210
+echo test                     -0.016  -0.013   0.008   0.047   0.145
+behaviour, 40 directions      -0.006  -0.005  -0.003   0.054   0.151
+inside + behaviour            -0.002  -0.014   0.026   0.102   0.218
+
+## Exploratory: which side each undecided unit took
+
+# 59 undecided units (input weight ends on either side): [0, 3, 5, 7, 9, 10, 12]
+  unit  0: starts at +0.079 (rank 7 of 16 in size). positive in 0.46 of twins, ends near +0.06 or -0.00, |.|<.05 in 0.76. later accuracy 0.738 vs 0.750
+  unit  3: starts at -0.092 (rank 9 of 16 in size). positive in 0.14 of twins, ends near +0.07 or -0.09, |.|<.05 in 0.15. later accuracy 0.704 vs 0.751
+  unit  5: starts at +0.103 (rank 10 of 16 in size). positive in 0.29 of twins, ends near +0.06 or -0.03, |.|<.05 in 0.78. later accuracy 0.740 vs 0.746
+  unit  7: starts at -0.070 (rank 6 of 16 in size). positive in 0.22 of twins, ends near +0.00 or -0.01, |.|<.05 in 0.95. later accuracy 0.735 vs 0.747
+  unit  9: starts at +0.067 (rank 5 of 16 in size). positive in 0.83 of twins, ends near +0.44 or -0.16, |.|<.05 in 0.02. later accuracy 0.753 vs 0.701
+  unit 10: starts at -0.067 (rank 4 of 16 in size). positive in 0.05 of twins, ends near +0.04 or -0.46, |.|<.05 in 0.04. later accuracy 0.726 vs 0.745
+  unit 12: starts at -0.061 (rank 3 of 16 in size). positive in 0.12 of twins, ends near +0.24 or -0.19, |.|<.05 in 0.05. later accuracy 0.717 vs 0.748
+  held-out R2 from only which side each undecided unit took: 0.532  raw weights: 0.657  input weights: 0.573
+    pattern ------- n= 12 later accuracy 0.680 sd within 0.005
+    pattern +------ n= 16 later accuracy 0.717 sd within 0.024
+    pattern ++----- n= 15 later accuracy 0.705 sd within 0.017
+    pattern ---+--- n= 19 later accuracy 0.684 sd within 0.010
+    pattern ----+-- n=138 later accuracy 0.762 sd within 0.017
+    pattern +---+-- n= 73 later accuracy 0.763 sd within 0.020
+    pattern --+-+-- n= 52 later accuracy 0.763 sd within 0.016
+    pattern +-+-+-- n= 25 later accuracy 0.763 sd within 0.015
+    pattern ---++-- n= 37 later accuracy 0.756 sd within 0.019
+    pattern +--++-- n= 20 later accuracy 0.747 sd within 0.024
+    pattern +++-+-+ n= 26 later accuracy 0.690 sd within 0.039
+
+# 98 undecided units (input weight ends on either side): [0, 2, 10, 12, 14]
+  unit  0: starts at -0.232 (rank 16 of 16 in size). positive in 0.90 of twins, ends near +0.16 or -0.09, |.|<.05 in 0.00. later accuracy 0.769 vs 0.750
+  unit  2: starts at -0.000 (rank 1 of 16 in size). positive in 0.86 of twins, ends near +0.24 or -0.01, |.|<.05 in 0.27. later accuracy 0.774 vs 0.727
+  unit 10: starts at -0.165 (rank 12 of 16 in size). positive in 0.11 of twins, ends near +0.00 or -0.05, |.|<.05 in 0.68. later accuracy 0.758 vs 0.768
+  unit 12: starts at -0.038 (rank 3 of 16 in size). positive in 0.61 of twins, ends near +0.00 or -0.00, |.|<.05 in 1.00. later accuracy 0.763 vs 0.773
+  unit 14: starts at +0.137 (rank 9 of 16 in size). positive in 0.94 of twins, ends near +0.07 or -0.07, |.|<.05 in 0.30. later accuracy 0.770 vs 0.722
+  held-out R2 from only which side each undecided unit took: 0.305  raw weights: 0.671  input weights: 0.649
+    pattern +--+- n= 21 later accuracy 0.723 sd within 0.009
+    pattern -+--+ n= 11 later accuracy 0.757 sd within 0.016
+    pattern ++--+ n=158 later accuracy 0.781 sd within 0.027
+    pattern +++-+ n= 12 later accuracy 0.760 sd within 0.021
+    pattern +--++ n= 32 later accuracy 0.730 sd within 0.014
+    pattern -+-++ n= 23 later accuracy 0.751 sd within 0.019
+    pattern ++-++ n=192 later accuracy 0.776 sd within 0.029
+    pattern +++++ n= 33 later accuracy 0.761 sd within 0.022
+
+# 108 undecided units (input weight ends on either side): [5, 8]
+  unit  5: starts at +0.183 (rank 12 of 16 in size). positive in 0.40 of twins, ends near +0.05 or -0.10, |.|<.05 in 0.25. later accuracy 0.712 vs 0.719
+  unit  8: starts at +0.071 (rank 4 of 16 in size). positive in 0.92 of twins, ends near +0.03 or -0.01, |.|<.05 in 0.91. later accuracy 0.715 vs 0.726
+  held-out R2 from only which side each undecided unit took: 0.013  raw weights: 0.147  input weights: 0.105
+    pattern -- n= 31 later accuracy 0.734 sd within 0.026
+    pattern -+ n=275 later accuracy 0.717 sd within 0.026
+    pattern ++ n=197 later accuracy 0.713 sd within 0.032

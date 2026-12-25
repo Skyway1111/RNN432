@@ -1,0 +1,17 @@
+QUESTION. Why do some starts do better, and can the cause be named? Later accuracy is the mean over updates 12,288 to 16,384.
+PRIMARY HYPOTHESIS, expected to fail. At 4,096 updates the gap between networks has a compact cause: either separate contributions of 48 groups of weights add up to at least half of the variance among random mixtures of two siblings, or a general reader of the weights ranks those mixtures with mean r of at least .5. It is refuted if the unbiased additive share is under .5 and the reader's mean r is under .5. The verdict is supported if either reaches .5 with its 95% interval above .4, and mixed otherwise.
+FRESH NETWORKS. Starts 5850000-5850095 (lives, releases, forbidding), 5851000-5851047 (rescaling, pushes), 5852000-5852095 (displacements, cliffs), 5853001-5853006 (families of 32 siblings, 256 mixtures each), 5846400-5846911 (512 lives for the readings). None has been grown. All data streams follow from these numbers.
+NINE PREDICTIONS, scored by verdict.py as written there, each reported whether it holds or fails.
+1. Changes over .02 in later accuracy are at least half as large at displacements of .0003-.003 as at .1-.3 (interval above .4), and at .0003 under a third as frequent as at .3.
+2. Given the distance at 4,096 the starting displacement adds a partial rank r within .2 of zero. Given the displacement the distance adds over .2.
+3. The first 16 starts in seed order with a change over .02 at a displacement up to .003, bisected four times by ten: the median gap left is at least .7 of the first gap.
+4. Rescaling units by e^(.3 z) at 4,096 without changing the function leaves r of at least .85 with the intact copy. Other data after 4,096 leaves at least .93.
+5. Forbidding a releasing unit to switch, from 512 updates before its release, costs at least .008 of later accuracy with the interval below zero. Forbidding another always-on unit costs within .005 of zero.
+6. Forbidding all always-on units to switch from 4,096 removes .05 to .5 of networks' advantages (one minus the slope on intact accuracy).
+7. The unbiased additive share among mixtures averages under .5, and the largest of 48 groups carries under .33 of the gap in every family.
+8. The mean effect of earlier inputs on later positions at 4,096 correlates .2 to .45 with later accuracy and more than accuracy does. Pushing it up against down by one spread at equal loss changes later accuracy by under .005, and under a tenth of the push is left at 6,144.
+9. Two readers trained on 2,048 exploratory lives (weights in readers/) reach R2 of at least .2 on the 512 fresh lives and a mean r of at least .3 within families of siblings, but under .2 within their mixtures.
+CONTROLS. A sham unit for 5, a random change of equal length for 8, an estimator checked on synthetic mixtures of known additive share for 7.
+NOT BLIND. Every prediction was formed on exploratory networks where it held. The exploration also tried and dropped: threshold margins, one linear memory channel per position, a time shift, holding units near threshold, distilling one sibling into another, comparator strength, and freezing the releasing unit's input weight.
+LIMITS KNOWN NOW. Mixtures may be unlike anything the readers saw, so 9 cannot by itself tell a marker from a failure to generalize. Mixtures join the best and worst of 32 siblings, not unrelated starts. One architecture, one outcome window.
+COST. About 80 minutes on four cores. No interim look at outcomes. A crash is rerun from the same seeds.

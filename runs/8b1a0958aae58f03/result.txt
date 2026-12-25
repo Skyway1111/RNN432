@@ -1,0 +1,40 @@
+## Push nine traits and a random direction
+1024 networks pushed at 4096. Intact later accuracy 0.727, spread 0.058
+pushed up by about one spread    effect on wealth, simultaneous 95%     up - intact  down - intact   score 512 steps on (up - down)/2   trait gap left at 8192, spreads
+larger weights                   -0.0033 [-0.0042, -0.0023] *      -0.0036      +0.0029          +0.0013                      -0.08
+knows where the leader was       +0.0008 [-0.0000, +0.0016]        +0.0009      -0.0007          +0.0008                      +0.03
+knows where the runner-up was    +0.0008 [+0.0002, +0.0013] *      +0.0012      -0.0003          +0.0008                      +0.03
+random                           -0.0006 [-0.0019, +0.0006]        -0.0004      +0.0009          -0.0000                      
+neurons that go silent           +0.0003 [-0.0001, +0.0007]        +0.0005      -0.0001          +0.0002                      +0.01
+independent signals              +0.0003 [-0.0000, +0.0006]        +0.0005      -0.0000          +0.0004                      +0.00
+lower loss                       -0.0002 [-0.0004, +0.0001]        +0.0002      +0.0005          +0.0000                      -0.00
+more than adding up              +0.0001 [-0.0002, +0.0005]        +0.0004      +0.0002          +0.0000                      +0.02
+raw memory of every input        -0.0001 [-0.0007, +0.0005]        -0.0000      +0.0002          -0.0001                      +0.03
+dethrones a long-ago leader      +0.0000 [-0.0006, +0.0006]        +0.0003      +0.0003          +0.0001                      +0.02
+
+## Each network's own direction to wealth
+net  wealth   spread of shaken copies   direction read on held-out shakes (R2), streams 1, 2   used on the other stream (r)   agreement of the two directions   by matrix: input, recurrent, output
+0    0.724    0.0157                    0.46 0.35                                            0.60 0.62                         0.67                           0.03 0.74 0.24
+1    0.742    0.0109                    0.17 0.16                                            0.44 0.44                         0.53                           0.02 0.74 0.25
+2    0.690    0.0110                    0.63 0.56                                            0.78 0.80                         0.84                           0.01 0.77 0.22
+3    0.623    0.0038                    0.27 0.29                                            0.51 0.50                         0.57                           0.02 0.79 0.19
+4    0.742    0.0146                    0.16 0.12                                            0.29 0.30                         0.37                           0.02 0.65 0.33
+5    0.817    0.0189                    0.48 0.17                                            0.51 0.60                         0.62                           0.02 0.79 0.19
+6    0.744    0.0047                    0.65 0.75                                            0.83 0.82                         0.84                           0.01 0.77 0.22
+7    0.746    0.0066                    0.23 0.19                                            0.38 0.40                         0.45                           0.03 0.79 0.18
+
+## What the directions share
+cosine of each network's direction to wealth with each trait's direction (chance is about +-.10 at 95%)
+                                 networks 0..7                                     mean   same sign
+lower loss                       [ 0.01 -0.    0.07  0.05 -0.05  0.04 -0.02 -0.  ]   +0.01   4/8
+larger weights                   [ 0.   -0.   -0.01  0.01 -0.02 -0.02  0.01  0.05]   +0.00   4/8
+raw memory of every input        [-0.02 -0.08  0.05 -0.04 -0.    0.01  0.02  0.09]   +0.00   4/8
+knows where the runner-up was    [-0.03 -0.04  0.04 -0.05 -0.09 -0.01  0.01  0.01]   -0.02   5/8
+knows where the leader was       [-0.05 -0.05  0.02  0.04  0.1   0.03  0.   -0.01]   +0.01   5/8
+neurons that go silent           [ 0.02  0.04 -0.03  0.04  0.05 -0.01 -0.01  0.  ]   +0.01   5/8
+more than adding up              [ 0.02  0.05 -0.04  0.04  0.12  0.01 -0.02 -0.02]   +0.02   5/8
+dethrones a long-ago leader      [-0.03  0.05 -0.04 -0.02 -0.    0.01  0.03  0.01]   +0.00   4/8
+independent signals              [ 0.02  0.05 -0.02  0.03  0.02 -0.03  0.   -0.  ]   +0.01   5/8
+share of each direction explained by all nine traits together [0.01 0.02 0.01 0.01 0.03 0.01 0.   0.02] chance about 0.02
+energy on self loops [0.05 0.08 0.09 0.04 0.07 0.04 0.06 0.07] chance .06
+largest single receiving neuron's share [0.22 0.17 0.32 0.18 0.09 0.3  0.17 0.21] sending [0.12 0.14 0.18 0.17 0.12 0.17 0.24 0.11] even split .06

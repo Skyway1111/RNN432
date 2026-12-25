@@ -12,7 +12,7 @@ if __name__=="__main__":
     for h in range(H_):
         for side,own,opp in (("lo",Lo,Hi),("hi",Hi,Lo)):
             base=own[h]; o=opp[h]; same=own[H_+h%(len(own)-H_)]; r=int(g.choice([i for i in range(16) if i!=1]))
-            for name,donor,m in (("intact",base,None),("unit 1, opposite",o,idx(1)),("unit 1 incoming only, opposite",o,idx(1,"row")),("all but unit 1, opposite",o,~idx(1)),("random other unit, opposite",o,idx(r)),("SHAM unit 1, same side",same,idx(1))):
+            for name,donor,m in (("intact",base,None),("unit 1, opposite",o,idx(1)),("unit 1 incoming only, opposite",o,idx(1,"row")),("random other unit, opposite",o,idx(r)),("SHAM unit 1, same side",same,idx(1))):
                 u=base.copy()
                 if m is not None: u[:,m]=donor[:,m]
                 arms.append(u); tag.append((side,name))

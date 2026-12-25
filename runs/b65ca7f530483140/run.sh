@@ -4,7 +4,9 @@ set -eu
 d=$(dirname "$0"); export PYTHONPATH=".:$d"
 if [ "${1:-}" = race ]; then
   mkdir -p "$2"
-  seq 5810001 5810024 | xargs -P 4 -I{} sh -c "'$SCIENCE' '$d/family.py' '$2' 32 {} && '$SCIENCE' '$d/swap.py' '$2' 6 {} && '$SCIENCE' '$d/shake.py' '$2' 12 {}"
-  exec "$SCIENCE" "$d/score.py" "$2" 5810001 5810024
+  seq 5810001 5810024 | xargs -P 4 -I{} sh -c "'$SCIENCE' '$d/family.py' '$2' 32 {} && '$SCIENCE' '$d/swap.py' '$2' 6 {} && '$SCIENCE' '$d/shake.py' '$2' 12 {} && '$SCIENCE' '$d/later.py' '$2' {}"
 fi
-"$SCIENCE" "$d/score.py" "$d/data" 5810001 5810024
+D=${2:-$d/data}
+echo "## Registered test"; "$SCIENCE" "$d/score.py" "$D" 5810001 5810024
+echo; echo "## Checks written after reading the registered result"; "$SCIENCE" "$d/robust.py" "$D"
+echo; echo "## Follow-up, logged after the registered result and before it ran"; "$SCIENCE" "$d/later.py" "$D"

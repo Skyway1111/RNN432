@@ -1,7 +1,7 @@
 import numpy as np
 np.set_printoptions(precision=3,suppress=True,linewidth=170)
 r=lambda a,b:np.corrcoef(a,b)[0,1]
-A="a/runs/8b1a0958aae58f03/data/"; G="a/runs/7733d158f375c081/data/"
+A="runs/8b1a0958aae58f03/data/"; G="runs/7733d158f375c081/data/"
 z=np.load(A+"shake.npz"); c=z["curves"]; print("shake",{k:z[k].shape for k in z.files})
 st=4096+512*(np.arange(c.shape[-1])+1); late=(st>=12288)&(st<=16384); L=c[...,late].mean(-1).astype(float)
 sc=np.load(A+"screen.npz"); I=sc["intact"]; s2=4096+512*(np.arange(I.shape[-1])+1); Li=I[:,(s2>=12288)&(s2<=16384)].mean(-1)
@@ -17,6 +17,3 @@ P=sc["pushed"]; Lp=P[...,(s2>=12288)&(s2<=16384)].mean(-1); print("push fate cor
 g=np.load(G+"gift.npz"); arms=list(g["arms"]); C=g["curves"]; s3=4096+512*(np.arange(C.shape[-1])+1); q=(s3>=12288)&(s3<=16384); Lg=C[:,:,q].mean(-1); base=g["rank"][:,q].mean(1)
 print("\nGIFT: corr of later accuracy with intact copy on independent stream, slope, sd")
 for i,a in enumerate(arms): print(f"  {a:18s} r {r(Lg[i],base):+.3f}  same-stream r with intact {r(Lg[i],Lg[0]):+.3f} slope {np.polyfit(Lg[0],Lg[i],1)[0]:.2f} sd {Lg[i].std():.3f}")
-S0=g["start"]; print(" size of replacement at 4096: |dW|/|W|",{a:round(float(np.median(np.linalg.norm(S0[i]-S0[0],axis=1)/np.linalg.norm(S0[0],axis=1))),3) for i,a in enumerate(arms)})
-for age,k in (("8192","mid"),("16384","end")):
-    X=g[k]; print(" distance at",age,{a:round(float(np.median(np.linalg.norm(X[i]-X[0],axis=1)/np.linalg.norm(X[0],axis=1))),3) for i,a in enumerate(arms)})

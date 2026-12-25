@@ -1,6 +1,6 @@
 import numpy as np
 np.set_printoptions(precision=3,suppress=True,linewidth=200)
-z=np.load("a/runs/8b1a0958aae58f03/data/shake.npz"); c=z["curves"].astype(float); S=z["S"]
+z=np.load("runs/8b1a0958aae58f03/data/shake.npz"); c=z["curves"].astype(float); S=z["S"]
 D=np.random.default_rng(5795000).standard_normal((8,2,1024,432)).astype("f"); D*=0.04*np.linalg.norm(S[:,0],axis=1)[:,None,None,None]/432**0.5; D[:,:,0]=0; D=D.astype(float)
 st=4096+512*(np.arange(24)+1); late=(st>=12288); L=c[...,late].mean(-1)
 def split(x):

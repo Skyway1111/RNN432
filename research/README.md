@@ -31,7 +31,7 @@
 | [connections](findings/connections.md) | In 85 of 96 new 432-weight models, training reversed a chosen connection’s response to a designed edit. Matched controls reversed it in 7. |
 | [dependence](findings/dependence.md) | By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Loss clears the cut limit later. |
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
-| [fate](findings/fate.md) | Open. Each network has a measurable direction to later accuracy, but none of nine traits we named describes it or causes the gap. |
+| [fate](findings/fate.md) | Open. Splits of single units decide some outcomes, but carry about 15% of the variance between networks. Nine named traits carry little. |
 | [feedback](findings/feedback.md) | Removing an early gradient path changed the learned comparison in 142 of 258 predicted cases, versus 50 of 1,790 other starts. |
 | [formation](findings/formation.md) | Starting at initialization, a forecast got the direction of 90.2% of the 432 weight changes right at update 1,024 and 75.0% at 4,096. |
 | [gate_memory](findings/gate_memory.md) | One pulse identified the strongest input to a gate in all six models. Replaying two leaders at that gate preserved 94.3% of choices. |

@@ -51,3 +51,4 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [What must be kept for the fate to survive?](findings/clock.md#what-must-be-kept-for-the-fate-to-survive) | 2914, 2915, 2916 |
 | [Do better networks owe it to units that switch off?](findings/fate.md#do-those-traits-cause-it) | 2919, 2920, 2921, 2922, 2929, 2931 |
 | [Which traits cause later accuracy?](findings/fate.md#can-a-network-tell-us) | 2925, 2926, 2930, 2932 |
+| [Do splits of single units add up to the gap?](findings/fate.md#do-such-splits-add-up-to-the-gap) | 2935, 2936, 2937, 2938, 2939, 2940, 2941, 2942 |

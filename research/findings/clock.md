@@ -85,6 +85,8 @@ either sign, and those signs alone reach R² .532, .305 and .013. Exchanging
 one whole unit between twins on opposite sides moves .697 [.588, .850] of
 the gap for unit 9 of 5724059 but .195 [.052, .323] for unit 2 of 5724098.
 Control units moved .416 and .316. The input weight alone moves nothing.
+These exchanges had no same-side control. In [fresh networks with one](fate.md#do-such-splits-add-up-to-the-gap)
+the exchange alone moves .120 for a single unit, so some of each share may be disruption.
 The side marks a coordinated change in several units. What sets the better
 arrangement, in terms that carry across starts, is open.
 

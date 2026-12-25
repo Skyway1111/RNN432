@@ -98,6 +98,8 @@ The earlier `tiny-constant` proof predates the ledger. Use event 2047 and
 | `clock-transplant` | mixed | 2900 → 2904 | `7dbd5ea0` | At 2,048 the [recurrent matrix carries 64%](findings/clock.md#which-part-carries-it) of what early data decided. At step 0 only the alignment of all three matrices carries the advantage. |
 | `clock-direction` | mixed | 2907 → 2911 | `79108449` | Twins of one start [reveal their later accuracy](findings/clock.md#can-we-read-it-early) in raw weights at 2,048 for two of three selected starts. No description worked across starts. |
 | `birth-cause` | refuted | 2914 → 2916 | `e859cf82` | [No part of a random start](findings/clock.md#what-must-be-kept-for-the-fate-to-survive) carries its advantage. Redrawing one weight loses a fifth, and drift by 2,048 ranks the loss. |
+| `referees` | refuted | 2919 → 2931 | `4dfff473` | Better networks have more units that switch off for a new maximum. [Giving one](findings/fate.md#do-those-traits-cause-it) lowers later accuracy. |
+| `trait-trial` | mixed | 2925 → 2932 | `4dfff473` | Pushes of nine traits heal and barely matter. Each network has [its own direction to accuracy](findings/fate.md#can-a-network-tell-us), which the traits do not describe. |
 | `branch-transfer` | mixed | 2786 → 2878 | `b2d92b20` | The [two-branch decoder](findings/gate_memory.md) missed 852 of 983,040 decisions, but failed on cases selected to expose discarded sign changes. |
 
 ## How individual connections change
@@ -131,12 +133,10 @@ All original study commits are ancestors of `master`. The snapshot
 `493c6850def8c378782540a48b61d068c46ee2a0` holds the next five on training updates and estimator controls.
 `8468b7edfc03e94aba0c5c3a9a814845f13e6dec` holds the gate, margin and timing studies.
 `08bc30f41eb241e53c1c935690eeec13911aced8` holds the native CPU comparison.
-`6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies.
-`549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study. `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
+`6dba32738f1f48761bdd3bedccdc5846758ad7ed` holds the rank-five and projection studies. `549f985c77e37d2f1ef21a7b77451d9cd5215faf` holds the offset covariance study. `1529af7446d83845e441ffb7842d59437e2f8b6f` holds the prefix and record interventions.
 `9568592479a7efd7d7510e01ddd26906641fad32` holds the momentum and grid variance tests. `c26239fc81b2c06cf21332e8344021b763707565` holds the decoder and analytic quadrature tests.
 `d8d5e840a2123b71de7ca5f36b1b64716c15dde6` holds the paired training precision tests.
-`0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals.
-`ec048087742f0158e296c2bfd647781664623725` holds the forecast, inhibition, curriculum and margin tests.
+`0dbe8b75322d97302121f8bb7b7d69296ce85b72` holds the forecasts, training sets and symbolic integrals. `ec048087742f0158e296c2bfd647781664623725` holds the forecast, inhibition, curriculum and margin tests.
 `6dc6118d6f069d6f62f7b3b46b2615b5837d68c7` holds [competitor forecasts and validation](evidence/competition.md).
 `c9bbf318549ad2ec053e4c7d842c5ebd3425f0cc` holds the [64-start training measurements](../experiments/lessons/README.md#replay).
 `d8c25e75c42b07591deff47a5b448c29451d3e75` holds the [ARC comparison](evidence/arc.md) and [fresh continuations](evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).

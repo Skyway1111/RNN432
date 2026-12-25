@@ -114,4 +114,5 @@ So the search for one early feature shared across starts was looking for
 something this test does not find. In two of the three families above,
 70% of the late gap is failing to promote the old leader when a new maximum
 arrives. That skill is where slow runs differ later. Its strength at 2,048
-barely ranks finish times across starts (.07).
+barely ranks finish times across starts (.07). [Why some
+starts do better](fate.md) is a separate question.

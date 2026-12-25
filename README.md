@@ -21,6 +21,12 @@ initialization remains open. We can [search for a training set](experiments/less
 for a given start. With fresh batches after 8,192 updates, the previously fastest
 course [remained fastest or tied on 55 of 64 starts](research/evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).
 
+Two copies of one start trained on different data share about half of their
+[finish time](research/findings/clock.md), and 86% if they split at update 2,048,
+when accuracy hardly hints at it. Redrawing one weight at birth loses a fifth of what
+the start contributes. By 4,096 small pushes heal. [Why some starts do
+better](research/findings/fate.md) is still open.
+
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
 In a [held comparison](research/evidence/arc.md) on perturbations of 192 new networks,

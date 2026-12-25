@@ -49,3 +49,5 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Which part carries the finish time?](findings/clock.md#which-part-carries-it) | 2900, 2901, 2902, 2903, 2904 |
 | [Can we read the finish early?](findings/clock.md#can-we-read-it-early) | 2907, 2908, 2909, 2910, 2911 |
 | [What must be kept for the fate to survive?](findings/clock.md#what-must-be-kept-for-the-fate-to-survive) | 2914, 2915, 2916 |
+| [Do better networks owe it to units that switch off?](findings/fate.md#do-those-traits-cause-it) | 2919, 2920, 2921, 2922, 2929, 2931 |
+| [Which traits cause later accuracy?](findings/fate.md#can-a-network-tell-us) | 2925, 2926, 2930, 2932 |

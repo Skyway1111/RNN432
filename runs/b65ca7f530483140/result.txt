@@ -1,0 +1,43 @@
+## Registered test
+24 fresh starts, 32 siblings each. Later accuracy 0.724, standard deviation 0.0563 between networks, 0.0522 between siblings
+siblings cover this share of the variance between networks   +0.859 [+0.796, +0.943]
+
+144 random pairs. Gap repeats across futures r = 0.989. Forked units per pair [14, 28, 35, 27, 12, 11, 13, 2, 2], mean 2.71
+share of a pair's later difference that follows the exchanged units, 95% over starts        mean accuracy change
+  top                  +0.247 [+0.194, +0.297]      +0.008 [+0.003, +0.013]
+  group                +0.415 [+0.340, +0.479]      +0.017 [+0.010, +0.026]
+  calm units           +0.261 [+0.185, +0.348]      +0.015 [+0.008, +0.021]
+  top, same side       +0.120 [+0.070, +0.172]      +0.005 [-0.001, +0.010]
+  group, same side     +0.241 [+0.154, +0.324]      +0.011 [+0.006, +0.016]
+excess over the same-side exchange
+  top                  +0.127 [+0.070, +0.182]
+    times coverage, share of the variance between networks   +0.109 [+0.060, +0.163]
+  group                +0.173 [+0.096, +0.249]
+    times coverage, share of the variance between networks   +0.149 [+0.084, +0.216]
+  group minus calm     +0.153 [+0.065, +0.231]
+
+shakes of 4% at 4,096, variance over the variance between networks   0.028 [0.016, 0.042]   per start [0.0, 0.001, 0.001, 0.003, 0.003, 0.005, 0.006, 0.006, 0.007, 0.008, 0.008, 0.016, 0.017, 0.017, 0.018, 0.022, 0.028, 0.039, 0.047, 0.057, 0.059, 0.059, 0.073, 0.164]
+side at 8,192 read from the same unit's on-share at 4096: mean AUC 0.932 over 154 divided units
+side at 8,192 read from the same unit's on-share at 6144: mean AUC 0.985 over 154 divided units
+
+## Checks written after reading the registered result
+second computation: coverage 0.859, group excess +0.173, times coverage +0.149
+raw share of all forked units times coverage, nothing subtracted   +0.356 [+0.291, +0.412]
+leaving out any one start: +0.130 to +0.169
+pairs whose same-side donors match within .1 on every forked unit   79 +0.147 [+0.070, +0.211]
+pairs with worse matches                                           65 +0.203 [+0.083, +0.338]
+1 to 1 forked units,  28 pairs: exchanged +0.23, same side +0.08, excess +0.148 [-0.013, +0.235]
+2 to 2 forked units,  35 pairs: exchanged +0.38, same side +0.15, excess +0.232 [+0.111, +0.403]
+3 to 4 forked units,  39 pairs: exchanged +0.44, same side +0.35, excess +0.092 [-0.112, +0.269]
+5 to 8 forked units,  28 pairs: exchanged +0.63, same side +0.36, excess +0.265 [+0.062, +0.522]
+group excess start by start [-0.48, -0.18, -0.13, -0.06, -0.02, 0.07, 0.07, 0.08, 0.1, 0.11, 0.12, 0.15, 0.17, 0.2, 0.21, 0.23, 0.24, 0.26, 0.26, 0.28, 0.3, 0.43, 0.71, 0.72]
+top-unit excess start by start [-0.45, -0.19, -0.18, -0.06, -0.03, 0.01, 0.02, 0.07, 0.09, 0.1, 0.1, 0.11, 0.13, 0.17, 0.17, 0.17, 0.18, 0.23, 0.24, 0.26, 0.32, 0.33, 0.44, 0.5]
+pairs with a gap over .05: 73. One unit moves at least half the gap in 0.19, its same-side exchange in 0.10
+
+## Follow-up, logged after the registered result and before it ran
+units that disagree by 8,192, exchanged at 6,144. 144 pairs, 3.36 units per pair
+  opposite sibling                               +0.520 [+0.418, +0.619]
+  same-side sibling                              +0.265 [+0.189, +0.351]
+  excess                                         +0.254 [+0.132, +0.372]
+  excess times coverage                          +0.219 [+0.114, +0.320]
+  opposite times coverage, nothing subtracted    +0.447 [+0.359, +0.532]

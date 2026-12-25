@@ -1,6 +1,6 @@
 # Why do some starts do better?
 
-> Open. Each network has a measurable direction to later accuracy, but none of nine traits we named describes it or causes the gap.
+> Open. Splits of single units decide some outcomes, but carry about 15% of the variance between networks. Nine named traits carry little.
 > Fate forms early, then heals. One redrawn weight matters at birth. Pushes of one natural spread at 4,096 mostly vanish.
 
 [When the finish is decided](clock.md) shows that random starts share later
@@ -58,6 +58,61 @@ it, where chance is .02. One unit's incoming recurrent weights hold .09 to .32
 of the recurrent part. A random direction would give .11, and at most .135 in
 95% of draws.
 
-So the cause is there to be measured in each network, and our vocabulary
-misses it. The next test follows one network along its own direction and
-records what changes, unit by unit.
+These directions describe little of the gap between networks. The 4% shakes
+spread later accuracy by .044 of the variance between starts in these eight
+networks, and by .028 [.016, .042] in 24 fresh ones. An earlier version of this
+page said the cause of the gap was there to be measured. That went too far.
+
+## What does one direction do?
+
+Exploratory. Network 5 was picked because its shaken copies fell in two groups.
+Raw output: `git show ac862413:runs/b65ca7f530483140/pilot/network5.txt`.
+
+* The groups end near .78 and .82 and look the same until about 9,000. On a new
+  stream the frozen direction picks the group with AUC .95 (96 shakes).
+* Moving .2% of the weight length along the direction sends unit 1's input
+  weight to 1.87 or .94 by 8,192. In the better group the unit stops being on
+  for nearly every input: 32% of inputs at 10,240, against 80%.
+* Exchanging unit 1 at 6,144 moves .56 [.49, .65] of the later gap. The same
+  unit from a copy on the same side moves −.08 [−.19, −.01] and a random other
+  unit .01 [−.02, .05] (14 pairs). Unit 1 and the other 390 weights have about
+  equal say, since either half of a chimera wins about half the time.
+* Two copies 7e-8 of the weight length apart stay close until about 6,400, then
+  separate at a doubling time near 490 updates, mostly in unit 1.
+
+Network 0 lost its two groups on the new stream.
+
+## Do such splits add up to the gap?
+
+Registered, and no. Take 24 fresh starts with 32 siblings each. A sibling has
+1% of its birth variance redrawn and its own data to 4,096, so units still
+match. Siblings cover .859 [.796, .943] of the variance between networks. Two
+siblings disagree on a unit when it is on for shares of inputs more than .1
+apart at 6,144. Exchange those units between 144 random pairs, choosing
+units, pairs and donors from weights alone. Raw output:
+`git show ac862413:runs/b65ca7f530483140/result.txt`.
+
+| Exchanged at 6,144 | Share of the pair's later gap that follows |
+|---|---:|
+| All units they disagree on, on average 2.7 units and a quarter of the weights | .415 [.340, .479] |
+| The same units from a sibling that agrees with the host | .241 [.154, .324] |
+| As many units they agree on | .261 [.185, .348] |
+| The one unit they disagree on most | .247 [.194, .297] |
+| The same unit from a sibling that agrees with the host | .120 [.070, .172] |
+
+An exchange that only scrambles both networks scores .5 here, so the evidence is
+the excess over the agreeing sibling. It is .173 [.096, .249], or .149 [.084,
+.216] of the variance between networks. The registered bar was half. With
+nothing subtracted it is .356 [.291, .412], still below the bar.
+
+* The unit's side is readable early. On-share at 4,096 ranks siblings by their
+  side at 8,192 with mean AUC .932 over 154 divided units.
+* The rule misses splits that have not shown yet, including unit 1 of network 5.
+  A follow-up, logged before it ran, counts units that disagree by 8,192. It
+  gives .219 [.114, .320], and .447 [.359, .532] with nothing subtracted.
+* All six registered predictions held. Twelve development pairs had already
+  suggested the answer, so they were not blind.
+
+So splits of single units are real, readable and causal, and most of the gap is
+elsewhere. Exchanging units is blunt, since any foreign unit costs a network part
+of its fate. The next test should follow what the other 85% has in common.
